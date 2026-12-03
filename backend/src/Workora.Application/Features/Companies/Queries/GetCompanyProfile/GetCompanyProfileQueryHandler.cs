@@ -15,7 +15,7 @@ namespace Workora.Application.Features.Companies.Queries.GetCompanyProfile;
 public class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyProfileQuery, ApiResponse<CompanyDto>>
 {
     private readonly ICompanyRepository _companyRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
     private readonly IMapper _mapper;
 
@@ -24,12 +24,12 @@ public class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyProfileQu
     /// </summary>
     public GetCompanyProfileQueryHandler(
         ICompanyRepository companyRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         ICurrentUserService currentUserService,
         IMapper mapper)
     {
         _companyRepository = companyRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _currentUserService = currentUserService;
         _mapper = mapper;
     }
@@ -37,7 +37,7 @@ public class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyProfileQu
     /// <inheritdoc />
     public async Task<ApiResponse<CompanyDto>> Handle(GetCompanyProfileQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         Domain.Entities.Company? company = null;
         if (targetCompanyId.HasValue && targetCompanyId.Value > 0)

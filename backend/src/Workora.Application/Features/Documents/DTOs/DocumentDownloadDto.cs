@@ -1,4 +1,6 @@
-﻿namespace Workora.Application.Features.Documents.DTOs;
+using Workora.Application.Common.Security;
+
+namespace Workora.Application.Features.Documents.DTOs;
 
 /// <summary>
 /// DTO representing a secure document download link response.
@@ -23,5 +25,6 @@ public class DocumentDownloadDto
     /// <summary>
     /// Gets or sets signed secure storage URL.
     /// </summary>
+    [SensitiveData(SensitiveMask.Hidden)]
     public string DownloadUrl { get; set; } = string.Empty;
 }

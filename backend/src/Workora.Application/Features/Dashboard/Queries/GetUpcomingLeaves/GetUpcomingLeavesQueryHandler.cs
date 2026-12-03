@@ -12,23 +12,23 @@ namespace Workora.Application.Features.Dashboard.Queries.GetUpcomingLeaves;
 public class GetUpcomingLeavesQueryHandler : IRequestHandler<GetUpcomingLeavesQuery, ApiResponse<IReadOnlyList<UpcomingLeaveDto>>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetUpcomingLeavesQueryHandler"/> class.
     /// </summary>
     public GetUpcomingLeavesQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> Handle(GetUpcomingLeavesQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
 
         if (effectiveCompanyId <= 0 && targetCompanyId.HasValue)

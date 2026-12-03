@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Branches.Queries.GetBranchesList;
 public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery, ApiResponse<PagedResponse<BranchDto>>>
 {
     private readonly IBranchRepository _branchRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
     /// </summary>
     public GetBranchesListQueryHandler(
         IBranchRepository branchRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _branchRepository = branchRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<BranchDto>>> Handle(GetBranchesListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var branches = await _branchRepository.GetPagedListAsync(
             request.PageNumber,

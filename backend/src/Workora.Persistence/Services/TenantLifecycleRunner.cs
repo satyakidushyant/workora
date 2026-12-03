@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
 namespace Workora.Persistence.Services;
@@ -16,15 +18,24 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
     private readonly DbContextOptions<AppDbContext> _options;
     private readonly ITenantSnapshotProvider _snapshots;
     private readonly ILogger<TenantLifecycleRunner> _logger;
+    private readonly ITenantDataPurger _purger;
+    private readonly bool _autoPurge;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TenantLifecycleRunner"/> class.
     /// </summary>
-    public TenantLifecycleRunner(DbContextOptions<AppDbContext> options, ITenantSnapshotProvider snapshots, ILogger<TenantLifecycleRunner> logger)
+    public TenantLifecycleRunner(
+        DbContextOptions<AppDbContext> options,
+        ITenantSnapshotProvider snapshots,
+        ILogger<TenantLifecycleRunner> logger,
+        ITenantDataPurger purger,
+        IConfiguration configuration)
     {
         _options = options;
         _snapshots = snapshots;
         _logger = logger;
+        _purger = purger;
+        _autoPurge = !bool.TryParse(configuration["Tenancy:AutoPurge"], out var autoPurge) || autoPurge;
     }
 
     /// <inheritdoc />
@@ -37,9 +48,10 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
                         (s.Status == SubscriptionStatus.Trial || s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.PastDue))
             .ToListAsync(ct);
 
+        var purged = await PurgeDueTenantsAsync(db, today, ct);
         if (due.Count == 0)
         {
-            return new TenantLifecycleResult(0, 0, 0);
+            return new TenantLifecycleResult(0, 0, 0, purged);
         }
 
         var tenantIds = due.Select(s => s.TenantId).Distinct().ToList();
@@ -99,6 +111,40 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
                 today, expired, pastDue, suspended);
         }
 
-        return new TenantLifecycleResult(expired, pastDue, suspended);
+        return new TenantLifecycleResult(expired, pastDue, suspended, purged);
+    }
+
+    /// <summary>
+    /// Purges tenants cancelled at least <see cref="Tenant.PurgeAfterDays"/> days before <paramref name="today"/>
+    /// (MultiTenancy_Architecture.md §9.3). Disabled with <c>Tenancy:AutoPurge = false</c>. One failure does not stop the others.
+    /// </summary>
+    private async Task<int> PurgeDueTenantsAsync(AppDbContext db, DateOnly today, CancellationToken ct)
+    {
+        if (!_autoPurge)
+        {
+            return 0;
+        }
+
+        var cutoff = new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).AddDays(-Tenant.PurgeAfterDays);
+        var dueIds = await db.Tenants
+            .Where(t => t.Status == TenantStatus.Cancelled && t.DataPurgedAt == null && t.CancelledAt != null && t.CancelledAt <= cutoff)
+            .Select(t => t.Id)
+            .ToListAsync(ct);
+
+        var purged = 0;
+        foreach (var tenantId in dueIds)
+        {
+            try
+            {
+                await _purger.PurgeAsync(tenantId, ct);
+                purged++;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Purging tenant {TenantId} failed; it will be retried on the next run.", tenantId);
+            }
+        }
+
+        return purged;
     }
 }

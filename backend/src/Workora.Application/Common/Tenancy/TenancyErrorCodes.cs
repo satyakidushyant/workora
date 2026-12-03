@@ -11,6 +11,7 @@ public static class TenancyErrorCodes
     public const string CompanyAccessDenied = "COMPANY_ACCESS_DENIED";
     public const string SupportModeReadOnly = "SUPPORT_MODE_READ_ONLY";
     public const string TenantContextMissing = "TENANT_CONTEXT_MISSING";
+    public const string SensitiveDataRestricted = "SENSITIVE_DATA_RESTRICTED";
     public const string CrossTenantWrite = "CROSS_TENANT_WRITE";
     public const string SessionUpgradeRequired = "SESSION_UPGRADE_REQUIRED";
     public const string PermissionNotAssignable = "PERMISSION_NOT_ASSIGNABLE";
@@ -66,4 +67,5 @@ public static class TenancyPermissions
 {
     public const string Support = "superadmin.tenant.support";
     public const string SupportWrite = "superadmin.tenant.write";
+    public const string SupportSensitive = "superadmin.tenant.sensitive";
 }

@@ -33,6 +33,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
     private readonly ITokenService _tokenService;
     private readonly CompanyProvisioner _companyProvisioner;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAppLinkBuilder _links;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RegisterOrganizationCommandHandler"/> class.
@@ -49,8 +50,10 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
         IPasswordHasher passwordHasher,
         ITokenService tokenService,
         CompanyProvisioner companyProvisioner,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IAppLinkBuilder links)
     {
+        _links = links;
         _companyRepository = companyRepository;
         _tenantRepository = tenantRepository;
         _planRepository = planRepository;
@@ -165,7 +168,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
 
         // 7. Invitation (sent by the PasswordResetRequested event handler after the save).
         var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-        var link = $"https://app.workora.com/auth/set-password?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(owner.Email.Value)}";
+        var link = _links.SetPassword(rawToken, owner.Email.Value);
         var invitation = PasswordResetToken.Create(
             owner.Id,
             _tokenService.HashToken(rawToken),

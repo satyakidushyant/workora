@@ -15,6 +15,8 @@ public class DocumentMappingProfile : Profile
     public DocumentMappingProfile()
     {
         CreateMap<Document, DocumentDto>()
-            .ForMember(d => d.EmployeeName, opt => opt.MapFrom(s => s.Employee != null ? $"{s.Employee.FirstName} {s.Employee.LastName}".Trim() : null));
+            // DocumentDto is a positional record: AutoMapper fills it through the constructor, so the computed
+            // name must be a constructor-parameter mapping (ForMember is ignored for constructor parameters).
+            .ForCtorParam(nameof(DocumentDto.EmployeeName), opt => opt.MapFrom(s => s.Employee != null ? $"{s.Employee.FirstName} {s.Employee.LastName}".Trim() : null));
     }
 }

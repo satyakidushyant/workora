@@ -40,6 +40,7 @@ public sealed class TenantResolutionMiddleware
     public async Task InvokeAsync(
         HttpContext context,
         ITenantContextSetter tenantContext,
+        ITenantContext currentTenant,
         ITenantSnapshotProvider snapshots,
         ISupportAccessAuditor supportAuditor)
     {
@@ -69,7 +70,10 @@ public sealed class TenantResolutionMiddleware
                 "Your session has expired. Please sign in again.");
         }
 
+        // Every log line of the request carries the tenant, company and support flag (§10).
         using (ScopeContext.PushProperty("TenantId", tenantLabel))
+        using (ScopeContext.PushProperty("CompanyId", currentTenant.CompanyId?.ToString() ?? "-"))
+        using (ScopeContext.PushProperty("SupportMode", currentTenant.IsSupportMode))
         {
             await _next(context);
         }
@@ -273,7 +277,8 @@ public sealed class TenantResolutionMiddleware
             companies.Select(c => c.Id).ToArray(),
             IsPlatformUser: true,
             IsSupportMode: true,
-            IsSupportWriteAllowed: writeAllowed));
+            IsSupportWriteAllowed: writeAllowed,
+            IsSupportSensitiveAllowed: HasPermission(context, TenancyPermissions.SupportSensitive)));
 
         return tenant.Code;
     }

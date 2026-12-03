@@ -1,0 +1,95 @@
+using System.Globalization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Npgsql;
+using Workora.Application.Common.Interfaces;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+
+namespace Workora.Persistence.Services;
+
+/// <summary>
+/// Deletes every row of a cancelled tenant (MultiTenancy_Architecture.md §9.3). Runs in one transaction:
+/// optional references to the tenant's rows are cleared first, then tables are emptied of the tenant's rows with
+/// dependents before principals. The tenant row stays as a platform record and is marked purged.
+/// </summary>
+public sealed class TenantDataPurger : ITenantDataPurger
+{
+    private readonly DbContextOptions<AppDbContext> _options;
+    private readonly ITenantSnapshotProvider _snapshots;
+    private readonly ILogger<TenantDataPurger> _logger;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TenantDataPurger"/> class.
+    /// </summary>
+    public TenantDataPurger(DbContextOptions<AppDbContext> options, ITenantSnapshotProvider snapshots, ILogger<TenantDataPurger> logger)
+    {
+        _options = options;
+        _snapshots = snapshots;
+        _logger = logger;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<string, int>> PurgeAsync(int tenantId, CancellationToken ct = default)
+    {
+        await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
+        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, ct)
+                     ?? throw new InvalidOperationException($"Tenant {tenantId} does not exist.");
+        if (tenant.Status != TenantStatus.Cancelled)
+        {
+            throw new InvalidOperationException($"Tenant {tenant.Code} is not cancelled and cannot be purged.");
+        }
+
+        var catalog = TenantTableCatalog.From(db.Model);
+        var tenantTables = catalog.TenantTables.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
+        var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+
+        // 1. Clear optional references to the tenant's rows (self references, cycles, platform rows pointing in).
+        foreach (var table in catalog.Tables)
+        {
+            foreach (var fk in table.ForeignKeys.Where(fk => fk.IsNullable && tenantTables.Contains(fk.PrincipalTable)))
+            {
+                var set = string.Join(", ", fk.Columns.Select(c => $"{TenantTableCatalog.Quote(c)} = NULL"));
+                await ExecuteAsync(db, $"UPDATE {TenantTableCatalog.Quote(table.Name)} SET {set} WHERE {TenantPurgeSql.References(fk)}", tenantId, ct);
+            }
+        }
+
+        // 2. Delete the tenant's rows, dependents first.
+        foreach (var table in catalog.Tables)
+        {
+            var where = TenantPurgeSql.RowsOfTenant(table, tenantTables);
+            if (where is null)
+            {
+                continue;
+            }
+
+            var deleted = await ExecuteAsync(db, $"DELETE FROM {TenantTableCatalog.Quote(table.Name)} WHERE {where}", tenantId, ct);
+            if (deleted > 0)
+            {
+                counts[table.Name] = deleted;
+            }
+        }
+
+        // 3. Keep the tenant row as a platform record and leave a platform audit entry.
+        var now = DateTimeOffset.UtcNow;
+        tenant.MarkPurged(now);
+        db.AuditLogs.Add(AuditLog.Create(
+            "TenantDataPurged",
+            "Tenant",
+            tenant.Uuid.ToString(),
+            newValues: System.Text.Json.JsonSerializer.Serialize(new { tenant.Code, rows = counts.Values.Sum(), purgedAt = now })));
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+
+        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        _logger.LogWarning("Purged tenant {TenantCode} ({TenantUuid}): {Rows} rows in {Tables} tables.",
+            tenant.Code, tenant.Uuid, counts.Values.Sum(), counts.Count);
+
+        return counts;
+    }
+
+    private static Task<int> ExecuteAsync(AppDbContext db, string sql, int tenantId, CancellationToken ct) =>
+        db.Database.ExecuteSqlRawAsync(sql, new object[] { new NpgsqlParameter("tenant_id", tenantId) }, ct);
+}

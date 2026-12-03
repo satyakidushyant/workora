@@ -20,6 +20,7 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
     private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContextSetter _tenantContext;
+    private readonly IAppLinkBuilder _links;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ForgotPasswordCommandHandler"/> class.
@@ -29,9 +30,11 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         IPasswordResetTokenRepository resetTokenRepository,
         ITokenService tokenService,
         IUnitOfWork unitOfWork,
-        ITenantContextSetter tenantContext)
+        ITenantContextSetter tenantContext,
+        IAppLinkBuilder links)
     {
         _tenantContext = tenantContext;
+        _links = links;
         _userRepository = userRepository;
         _resetTokenRepository = resetTokenRepository;
         _tokenService = tokenService;
@@ -60,7 +63,7 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         var resetTokenHash = _tokenService.HashToken(resetTokenRaw);
 
         // Normally you'd construct the link from appsettings/config
-        var resetLink = $"https://app.workora.com/auth/reset-password?token={Uri.EscapeDataString(resetTokenRaw)}&email={Uri.EscapeDataString(user.Email.Value)}";
+        var resetLink = _links.ResetPassword(resetTokenRaw, user.Email.Value);
 
         var resetTokenEntity = PasswordResetToken.Create(
             user.Id,

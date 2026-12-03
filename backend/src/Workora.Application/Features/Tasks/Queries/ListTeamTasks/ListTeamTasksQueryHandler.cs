@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Tasks.Queries.ListTeamTasks;
 public class ListTeamTasksQueryHandler : IRequestHandler<ListTeamTasksQuery, ApiResponse<PagedResponse<TaskItemDto>>>
 {
     private readonly ITaskItemRepository _taskRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class ListTeamTasksQueryHandler : IRequestHandler<ListTeamTasksQuery, Api
     /// </summary>
     public ListTeamTasksQueryHandler(
         ITaskItemRepository taskRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _taskRepository = taskRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<TaskItemDto>>> Handle(ListTeamTasksQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var tasks = await _taskRepository.GetCompanyTasksAsync(targetCompanyId, request.Status, request.Priority, ct);
         var filtered = tasks
             .Where(t => string.IsNullOrWhiteSpace(request.SearchTerm) ||

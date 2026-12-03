@@ -24,4 +24,5 @@ internal sealed class SystemTenantContext : ITenantContext
     public bool IsSystem => true;
     public bool BypassTenantFilter => true;
     public bool HasTenant => false;
+    public bool CanViewSensitiveData => true;
 }

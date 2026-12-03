@@ -12,25 +12,25 @@ namespace Workora.Application.Features.Dashboard.Queries.GetDashboardSummary;
 public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSummaryQuery, ApiResponse<DashboardSummaryDto>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDashboardSummaryQueryHandler"/> class.
     /// </summary>
     /// <param name="analyticsRepository">The analytics repository.</param>
-    /// <param name="tenantResolutionService">The tenant resolution service.</param>
+    /// <param name="tenantContext">The tenant context.</param>
     public GetDashboardSummaryQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<DashboardSummaryDto>> Handle(GetDashboardSummaryQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
 
         if (effectiveCompanyId <= 0 && targetCompanyId.HasValue)

@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Designations.Queries.GetDesignationsList;
 public class GetDesignationsListQueryHandler : IRequestHandler<GetDesignationsListQuery, ApiResponse<PagedResponse<DesignationDto>>>
 {
     private readonly IDesignationRepository _designationRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetDesignationsListQueryHandler : IRequestHandler<GetDesignationsLi
     /// </summary>
     public GetDesignationsListQueryHandler(
         IDesignationRepository designationRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _designationRepository = designationRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<DesignationDto>>> Handle(GetDesignationsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var designations = await _designationRepository.GetPagedListAsync(
             request.PageNumber,

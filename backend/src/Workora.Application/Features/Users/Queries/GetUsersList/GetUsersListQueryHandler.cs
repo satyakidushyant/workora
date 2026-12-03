@@ -16,7 +16,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ICompanyRepository _companyRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -26,20 +26,20 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
         IUserRepository userRepository,
         IEmployeeRepository employeeRepository,
         ICompanyRepository companyRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
         _companyRepository = companyRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<UserDto>>> Handle(GetUsersListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var users = await _userRepository.GetPagedListAsync(
             request.PageNumber,

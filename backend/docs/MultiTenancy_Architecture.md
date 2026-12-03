@@ -11,7 +11,7 @@
 | **Project** | Workora — 360° HRMS & Payroll SaaS |
 | **Document** | Multi-Tenancy Architecture Specification |
 | **Version** | 1.0 |
-| **Status** | Approved baseline — implementation pending (see §15 Gap Analysis) |
+| **Status** | Implemented through P5 — see §18 for what is in the code and what is still open |
 | **Created** | 2026-12-03 |
 | **Owner** | Backend Architecture |
 | **Applies to** | `backend/src/*` (all six projects), `frontend/workora-ui` |
@@ -24,6 +24,7 @@ This document is the **single source of truth for tenancy**. Where `Workora_FRD.
 
 | Version | Date | Description |
 |---|---|---|
+| 1.1 | 2026-12-03 | P1–P5 implemented; §18 records what is in the code and what is still open. |
 | 1.0 | 2026-12-03 | First canonical spec. Fixes the tenant model (Tenant → Companies), isolation strategy (shared DB + `TenantId` + EF Core named query filters, RLS as second line), resolution (JWT claims only), and the migration path from the current code. |
 
 ### Architecture Decisions (ADR summary)
@@ -385,6 +386,8 @@ CREATE POLICY tenant_isolation ON employees
 - A `TenantConnectionInterceptor` (DbConnectionInterceptor) runs `SELECT set_config('app.tenant_id', @tid, false)` when a connection opens.
 - The application connects as role `workora_app` (subject to RLS). Migrations and platform jobs use `workora_platform` (`BYPASSRLS`).
 - Connection pooling: the setting is re-applied on every `ConnectionOpened`, so pooled connections never keep another tenant's value.
+- System and platform scopes (sign-in, seeders, jobs, SuperAdmin outside support mode) set `app.bypass_rls = on` instead of a tenant; an anonymous scope sets neither and sees no tenant rows. The policy is `bypass_rls = 'on' OR tenant_id = app.tenant_id`; on nullable `tenant_id` columns NULL rows are hidden from tenant sessions except system `roles`.
+- RLS is opt-in (`Database:EnableRowLevelSecurity`) because policies do not bind the table owner. Staging/production: create the app role with `backend/scripts/rls/create_app_role.sql`, point `DefaultConnection` at it and `MigrationConnection` at the owner.
 
 ---
 
@@ -554,7 +557,9 @@ Adding another company later: `POST /api/v1/companies` (TenantAdmin, `company.cr
 
 ### 9.3 Offboarding
 
-- `CancelTenantCommand` → status `Cancelled`, all sessions revoked (`security_stamp++`), scheduled `TenantDataExportJob` (ZIP of CSVs + documents) and `TenantPurgeJob` at +90 days.
+- Cancel → status `Cancelled`, `cancelled_at` recorded, all sessions revoked (`security_version++`).
+- Export on demand: `GET /api/v1/tenant/export` (TenantAdmin) or `GET /api/v1/superadmin/organizations/{uuid}/export` → ZIP of CSVs (one per table) + `manifest.json`; secrets never exported; document files stay in storage.
+- Purge at +90 days by the hourly lifecycle run (`Tenancy:AutoPurge`), or at once with `POST …/organizations/{uuid}/purge` (`confirmCode` = organization code). All tenant rows are deleted in one transaction; the tenant row stays as a platform record (`data_purged_at`, contact details removed) and cannot be reactivated.
 
 ---
 
@@ -677,6 +682,9 @@ CREATE UNIQUE INDEX ux_user_company_default ON user_company_access(user_id) WHER
 | Platform | `PATCH …/organizations/{uuid}/suspend` · `/reactivate` · `/cancel` *(cancel new)* | Lifecycle. |
 | Platform | `GET/PUT …/organizations/{uuid}/subscription` *(new)* | Change plan, seat/company limit, dates. |
 | Platform | `GET/PUT …/organizations/{uuid}/modules` *(new)* | Module overrides. |
+| Tenant | `GET /api/v1/tenant/export` *(new)* | ZIP of the organization's data (`tenant.manage`). |
+| Platform | `GET …/organizations/{uuid}/export` *(new)* | Same export for platform staff. |
+| Platform | `POST …/organizations/{uuid}/purge` *(new)* | Purge a cancelled organization now (`confirmCode`). |
 | Platform | `GET /api/v1/superadmin/metrics` | Adds MRR, tenants by status, seats used vs sold. |
 | All tenant APIs | — | Must **not** accept `tenantId`; any `companyId`/`companyUuid` parameter is validated against `AllowedCompanyIds`. |
 
@@ -709,6 +717,7 @@ Headers:
 | `PERMISSION_NOT_ASSIGNABLE` | 422 | Platform permission added to a tenant role. |
 | `LAST_TENANT_ADMIN` | 409 | Removing the last TenantAdmin. |
 | `SESSION_REVOKED` | 401 | Token `sv` is older than the user's security version (roles, access or password changed; tenant cancelled). Refresh or sign in again. |
+| `SENSITIVE_DATA_RESTRICTED` | 403 | Support mode without `superadmin.tenant.sensitive` opens a document file or exports the tenant (other sensitive fields are masked instead). |
 
 All are returned in the standard `ApiResponse<T>` envelope with `errorCode`.
 
@@ -737,13 +746,18 @@ Seed **Tenant A** (2 companies) and **Tenant B** (1 company) with the same emplo
 | AC-MT-13 | Cache key | Tenant A cached item not returned to B. |
 | AC-MT-14 | Background job for tenant A | Writes only A rows. |
 
-### 14.2 Architecture tests (`Workora.ArchitectureTests`, NetArchTest)
+### 14.2 Architecture tests (`Workora.ArchitectureTests`)
 
 1. Every class in `Workora.Domain.Entities` implements exactly one scope marker or is on the Platform allow-list (§3.1).
 2. Every `ICompanyScoped` entity also implements `ITenantEntity`.
 3. `IgnoreQueryFilters` is referenced only from `Features.SuperAdmin`, `Features.Platform`, `Persistence.Seeders`, and `Authentication/Login`.
 4. No command/query DTO in `Workora.Application` has a property named `TenantId`.
 5. No entity configuration calls the unnamed `HasQueryFilter(...)`.
+6. Every tenant entity maps a `tenant_id` column, and the purge order (required foreign keys) has no cycle.
+7. Every feature controller has `[RequiresModule]` (allow-list: Auth, SuperAdmin, Tenant, AuditLogs, SystemSettings).
+8. No code builds a `t:` cache key by hand (tenant keys are scoped by `TenantAwareCacheService`).
+
+Implemented with reflection and a source scan (no NetArchTest dependency). Rule 3 allows all of `Workora.Persistence` (repositories and services that own their filters).
 
 ### 14.3 Release gate
 
@@ -871,17 +885,34 @@ Copy into every PR that touches data access:
 | Security stamp | `users.security_version` → claim `sv`; checked on every request (`401 SESSION_REVOKED`, the client refreshes). Raised by role assignment, role permission changes (all holders), company access changes, password change/reset, deactivation and tenant cancellation; the user-access cache is cleared on save |
 | Backfill | Existing plans get codes from their names; existing tenants get a current subscription on a non-public LEGACY plan with every module and high limits (Trial tenants keep a 30-day trial), so nothing they use is taken away |
 
+### P5 — done (2026-12-03, migration `AddTenantHardening`)
+
+| Area | What is in the code |
+|---|---|
+| Cache (§10) | `ICacheService` is the scoped `TenantAwareCacheService`: `p:` keys are platform keys; every other key is stored as `t:{tenantUuid}:{key}` and throws without a tenant. Memory and Redis stores are unchanged underneath |
+| Storage (§10) | `IFileStorageService.UploadAsync(stream, fileName, module)` writes to `{root}/tenants/{tenantUuid}/companies/{companyUuid or shared}/{module}/{yyyy}/{MM}/{uuid}`; platform uploads go to `{root}/platform/…`. The original file name is never part of the path |
+| Logging (§10) | Every log line of a signed-in request carries `TenantId` (tenant code), `CompanyId` and `SupportMode` (`nlog.config` layout `tenant: … company: … support: …`) |
+| Rate limiting (§10) | Runs after authentication. Partition: `t:{tenantUuid}` for tenant users (`RateLimiting:TenantPermitPerMinute`, 1000), `u:{userId}` for platform users (300), `ip:{address}` for anonymous calls (100). Sign-in (`LoginPolicy`) is now per IP (`RateLimiting:LoginPermitPerMinute`, 5) — it used to be one bucket shared by every user |
+| Sensitive data (MT-P-03) | Permission `superadmin.tenant.sensitive`. In support mode without it, `[SensitiveData]` response fields are masked by `SensitiveDataMaskingBehavior` (bank account numbers → last four digits, document links → empty), `GET /documents/{id}/download` and `GET /tenant/export` return `403 SENSITIVE_DATA_RESTRICTED` |
+| Export (§9.3) | `GET /tenant/export` (`tenant.manage`) and `GET /superadmin/organizations/{uuid}/export`: ZIP with one CSV per table holding the tenant's rows + `manifest.json`. Password hashes, refresh tokens and reset tokens are never exported; document files stay in storage (their links are in `documents.csv`). Generated on demand from the EF model, so new tables are included automatically |
+| Purge (§9.3) | Cancel records `tenants.cancelled_at`. The hourly lifecycle run purges tenants cancelled ≥ 90 days ago (`Tenancy:AutoPurge`, default on); `POST /superadmin/organizations/{uuid}/purge` with `{ "confirmCode": "<org code>" }` purges a cancelled tenant at once. One transaction: optional references cleared, rows deleted dependents first (order from the EF model), tenant row kept as a platform record with `data_purged_at` and no contact details; a purged tenant cannot be reactivated |
+| Composite FKs (MT-DB-03) | `(tenant_id, x_id) → x (tenant_id, id)` for employees (company, department, designation, branch, manager), departments (company), payroll_runs (company), payslips (run, employee), leave_requests (employee, leave type) |
+| RLS (§5.5) | Policy `tenant_isolation` on every table with `tenant_id`. Opt-in with `Database:EnableRowLevelSecurity`: `TenantConnectionInterceptor` sets `app.tenant_id` / `app.bypass_rls` on every connection open. Production setup: `backend/scripts/rls/create_app_role.sql` + `ConnectionStrings:MigrationConnection` for the owner |
+| Architecture tests (§14.2) | New project `tests/Workora.ArchitectureTests` (reflection + source scan, no extra packages): scope marker on every entity, company-scoped ⇒ tenant entity, `tenant_id` column on every tenant table, purge order has no cycle, no request with `TenantId`, every feature controller has `[RequiresModule]`, `IgnoreQueryFilters` only in Persistence / SuperAdmin / Platform, no unnamed `HasQueryFilter`, no hand-built `t:` cache keys |
+| Cleanup | `ITenantResolutionService` removed; the 27 list/dashboard handlers call `ITenantContext.ResolveCompanyId(requested)`. Invitation and reset links use `App:FrontendBaseUrl` (`IAppLinkBuilder`) |
+| Verified | Unit 42/42, architecture 10/10; smoke on a throwaway database, as table owner and again as a non-owner role with RLS on: P5 41/41 (+7 direct RLS checks), P4 50/50, P2 22/23 and P3 30/32 (same known results as P4) |
+
 ### Not done yet (differs from the target above)
 
 | Item | Now | Target phase |
 |---|---|---|
-| Route ids | Users and the legacy organization routes still take `int` ids; new organization routes take the tenant uuid | P5 cleanup |
-| Child tables | Carry `tenant_id` only, no denormalized `company_id` | P5 |
+| Route ids | Users and the legacy organization routes still take `int` ids; new organization routes take the tenant uuid | Before the Next.js app goes live |
+| Child tables | Carry `tenant_id` only, no denormalized `company_id` | When a module needs company-level filtering on child rows |
 | Plan masters | Weekly-off policy and default payheads are not seeded (their entities do not exist yet) | With those modules |
 | Billing | No payment gateway or invoices: the platform records payments by setting the subscription (`PUT …/subscription`). `superadmin/metrics` has no MRR / seats-sold yet | Later |
-| Invitation link | Uses the existing reset-password email with a fixed `https://app.workora.com/auth/set-password` URL; not configurable yet | P5 |
-| Data export and purge | `TenantDataExportJob`, `TenantPurgeJob` (90 days after cancel) not built | P5 |
-| Sensitive data in support mode | `superadmin.tenant.sensitive` (MT-P-03) not enforced | P5 |
-| PostgreSQL RLS | Not enabled | P5 |
-| Legacy handlers | ~30 list/dashboard handlers still use `ITenantResolutionService` (an adapter over `ITenantContext`) | P5 cleanup |
+| Export files | The export lists document links; it does not copy the files from storage. Export is on demand (no scheduled export at cancellation) | Later |
+| Signed download URLs | `GET /documents/{id}/download` returns the stored link; no short-lived signed URL yet | With the storage upload flow |
+| RLS coverage | Join tables without `tenant_id` (`user_roles`, `role_permissions`) are protected by the EF filters only. RLS is off unless `Database:EnableRowLevelSecurity` is set and the app connects as a non-owner role | Enable in staging, then production |
+| SuperAdmin permissions | Sign-in gives SuperAdmin every permission regardless of its role rows, so `superadmin.tenant.sensitive` / `.write` restrict only other platform roles | Review |
 | HRAdmin authorization bypass | HRAdmin/CompanyAdmin still pass every non-platform, non-owner permission check | Review |
+| Integration test suite | AC-MT tests are run as scripted smoke tests, not yet as `Workora.API.IntegrationTests/Tenancy` | Next |

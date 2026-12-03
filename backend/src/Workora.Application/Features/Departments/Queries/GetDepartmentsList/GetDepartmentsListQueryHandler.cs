@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Departments.Queries.GetDepartmentsList;
 public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsListQuery, ApiResponse<PagedResponse<DepartmentDto>>>
 {
     private readonly IDepartmentRepository _departmentRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
     /// </summary>
     public GetDepartmentsListQueryHandler(
         IDepartmentRepository departmentRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _departmentRepository = departmentRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<DepartmentDto>>> Handle(GetDepartmentsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var departments = await _departmentRepository.GetPagedListAsync(
             request.PageNumber,

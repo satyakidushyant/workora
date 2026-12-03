@@ -36,6 +36,15 @@ public class Tenant : AuditableEntity
     /// <summary>Gets the reason recorded when the tenant was suspended.</summary>
     public string? SuspendedReason { get; private set; }
 
+    /// <summary>Gets when the tenant was cancelled; its data is purged <see cref="PurgeAfterDays"/> days later.</summary>
+    public DateTimeOffset? CancelledAt { get; private set; }
+
+    /// <summary>Gets when the tenant's data was purged. A purged tenant can never be reactivated.</summary>
+    public DateTimeOffset? DataPurgedAt { get; private set; }
+
+    /// <summary>Days between cancellation and the data purge (MultiTenancy_Architecture.md §9.3).</summary>
+    public const int PurgeAfterDays = 90;
+
     private readonly List<Company> _companies = new();
 
     /// <summary>Gets the companies owned by this tenant.</summary>
@@ -82,7 +91,13 @@ public class Tenant : AuditableEntity
     /// <summary>Activates the tenant (paid plan or reactivation).</summary>
     public void Activate()
     {
+        if (DataPurgedAt.HasValue)
+        {
+            throw new InvalidOperationException("A purged organization cannot be reactivated.");
+        }
+
         Status = TenantStatus.Active;
+        CancelledAt = null;
         SuspendedReason = null;
         IsActive = true;
     }
@@ -102,10 +117,37 @@ public class Tenant : AuditableEntity
     }
 
     /// <summary>Cancels the tenant.</summary>
-    public void Cancel()
+    /// <param name="at">When the tenant was cancelled (default: now).</param>
+    public void Cancel(DateTimeOffset? at = null)
     {
         Status = TenantStatus.Cancelled;
         IsActive = false;
+        CancelledAt ??= at ?? DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>Gets the date from which the tenant's data may be purged, or <c>null</c> if it is not cancelled.</summary>
+    public DateTimeOffset? PurgeDueAt =>
+        Status == TenantStatus.Cancelled && CancelledAt.HasValue && !DataPurgedAt.HasValue
+            ? CancelledAt.Value.AddDays(PurgeAfterDays)
+            : null;
+
+    /// <summary>
+    /// Records that the tenant's data was purged and removes the contact details kept on the tenant row.
+    /// The row itself stays as a platform record (code, name, dates).
+    /// </summary>
+    /// <param name="at">When the purge ran.</param>
+    public void MarkPurged(DateTimeOffset at)
+    {
+        if (Status != TenantStatus.Cancelled)
+        {
+            throw new InvalidOperationException("Only a cancelled organization can be purged.");
+        }
+
+        DataPurgedAt = at;
+        PrimaryEmail = $"purged-{Code.ToLowerInvariant()}@invalid.workora";
+        Phone = null;
+        LegalName = null;
+        SuspendedReason = null;
     }
 
     /// <summary>

@@ -27,19 +27,31 @@ public static class DependencyInjection
         services.AddScoped<TenantStampingInterceptor>();
         services.AddScoped<UserAccessCacheInterceptor>();
 
+        // Row-level security (L4): opt-in, because the policies only bind a database role that does not own the tables.
+        var enableRls = bool.TryParse(configuration["Database:EnableRowLevelSecurity"], out var rls) && rls;
+        services.AddSingleton<TenantConnectionInterceptor>();
+
         // Domain events are published first, so rows their handlers add are stamped and checked too.
         services.AddDbContext<AppDbContext>((provider, options) =>
+        {
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
                    .UseSnakeCaseNamingConvention()
                    .AddInterceptors(
                        provider.GetRequiredService<PublishDomainEventsInterceptor>(),
                        provider.GetRequiredService<TenantStampingInterceptor>(),
-                       provider.GetRequiredService<UserAccessCacheInterceptor>()));
+                       provider.GetRequiredService<UserAccessCacheInterceptor>());
+            if (enableRls)
+            {
+                options.AddInterceptors(provider.GetRequiredService<TenantConnectionInterceptor>());
+            }
+        });
 
         services.AddScoped<ITenantSnapshotProvider, TenantSnapshotProvider>();
         services.AddScoped<ISupportAccessAuditor, SupportAccessAuditor>();
         services.AddScoped<IPlanLimitService, PlanLimitService>();
         services.AddScoped<ITenantLifecycleRunner, TenantLifecycleRunner>();
+        services.AddScoped<ITenantDataExporter, TenantDataExporter>();
+        services.AddScoped<ITenantDataPurger, TenantDataPurger>();
 
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
 

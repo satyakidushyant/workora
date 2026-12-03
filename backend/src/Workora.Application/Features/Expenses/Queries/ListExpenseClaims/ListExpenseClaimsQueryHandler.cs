@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Expenses.Queries.ListExpenseClaims;
 public class ListExpenseClaimsQueryHandler : IRequestHandler<ListExpenseClaimsQuery, ApiResponse<PagedResponse<ExpenseClaimDto>>>
 {
     private readonly IExpenseClaimRepository _expenseRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class ListExpenseClaimsQueryHandler : IRequestHandler<ListExpenseClaimsQu
     /// </summary>
     public ListExpenseClaimsQueryHandler(
         IExpenseClaimRepository expenseRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _expenseRepository = expenseRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> Handle(ListExpenseClaimsQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var claims = await _expenseRepository.GetClaimsAsync(request.Status, request.Category, targetCompanyId, ct);
         var filtered = claims
             .Where(c => string.IsNullOrWhiteSpace(request.SearchTerm) ||

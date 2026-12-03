@@ -12,23 +12,23 @@ namespace Workora.Application.Features.Reports.Queries.GetLeaveReport;
 public class GetLeaveReportQueryHandler : IRequestHandler<GetLeaveReportQuery, ApiResponse<LeaveReportDto>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLeaveReportQueryHandler"/> class.
     /// </summary>
     public GetLeaveReportQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveReportDto>> Handle(GetLeaveReportQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
         var year = request.Year ?? DateTime.UtcNow.Year;

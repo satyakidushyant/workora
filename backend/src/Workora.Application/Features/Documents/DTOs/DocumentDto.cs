@@ -1,4 +1,5 @@
-﻿using Workora.Domain.Enums;
+using Workora.Application.Common.Security;
+using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.DTOs;
@@ -14,7 +15,7 @@ public record DocumentDto(
     string? EmployeeName,
     string Title,
     string FileName,
-    string FilePath,
+    [property: SensitiveData(SensitiveMask.Hidden)] string FilePath,
     string ContentType,
     long FileSizeBytes,
     DocumentCategory Category,

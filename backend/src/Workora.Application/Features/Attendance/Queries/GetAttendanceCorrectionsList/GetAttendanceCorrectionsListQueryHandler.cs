@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Attendance.Queries.GetAttendanceCorrectio
 public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAttendanceCorrectionsListQuery, ApiResponse<PagedResponse<AttendanceCorrectionDto>>>
 {
     private readonly IAttendanceRepository _attendanceRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     /// </summary>
     public GetAttendanceCorrectionsListQueryHandler(
         IAttendanceRepository attendanceRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _attendanceRepository = attendanceRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetAttendanceCorrectionsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var corrections = await _attendanceRepository.GetCorrectionsPagedAsync(
             request.PageNumber,

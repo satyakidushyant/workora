@@ -12,23 +12,23 @@ namespace Workora.Application.Features.Reports.Queries.GetHeadcountReport;
 public class GetHeadcountReportQueryHandler : IRequestHandler<GetHeadcountReportQuery, ApiResponse<HeadcountReportDto>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetHeadcountReportQueryHandler"/> class.
     /// </summary>
     public GetHeadcountReportQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<HeadcountReportDto>> Handle(GetHeadcountReportQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
         var summary = await _analyticsRepository.GetDashboardSummaryAsync(effectiveCompanyId, ct);

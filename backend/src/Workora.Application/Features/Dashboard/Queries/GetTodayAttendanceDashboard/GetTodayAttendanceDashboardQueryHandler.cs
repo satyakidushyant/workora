@@ -12,23 +12,23 @@ namespace Workora.Application.Features.Dashboard.Queries.GetTodayAttendanceDashb
 public class GetTodayAttendanceDashboardQueryHandler : IRequestHandler<GetTodayAttendanceDashboardQuery, ApiResponse<TodayAttendanceDashboardDto>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetTodayAttendanceDashboardQueryHandler"/> class.
     /// </summary>
     public GetTodayAttendanceDashboardQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<TodayAttendanceDashboardDto>> Handle(GetTodayAttendanceDashboardQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
 
         if (effectiveCompanyId <= 0 && targetCompanyId.HasValue)

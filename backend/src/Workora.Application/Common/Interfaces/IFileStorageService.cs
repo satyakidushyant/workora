@@ -10,9 +10,14 @@ public interface IFileStorageService
     /// </summary>
     /// <param name="fileData">The file data stream.</param>
     /// <param name="fileName">The original name of the file.</param>
+    /// <param name="module">The module the file belongs to (folder name, e.g. <c>documents</c>).</param>
     /// <param name="ct">The cancellation token.</param>
     /// <returns>A task that represents the asynchronous operation, returning the generated file URI or identifier.</returns>
-    Task<string> UploadAsync(Stream fileData, string fileName, CancellationToken ct = default);
+    /// <remarks>
+    /// Files are stored under <c>tenants/{tenantUuid}/companies/{companyUuid}/{module}/{yyyy}/{MM}</c>
+    /// (MultiTenancy_Architecture.md §10); files uploaded without a tenant go under <c>platform/{module}</c>.
+    /// </remarks>
+    Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken ct = default);
 
     /// <summary>
     /// Deletes a file asynchronously.

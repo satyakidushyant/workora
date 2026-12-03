@@ -43,6 +43,12 @@ public interface ITenantContext
 
     /// <summary>Gets a value indicating whether a tenant is set.</summary>
     bool HasTenant { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the caller may see sensitive data (bank details, document files).
+    /// False only in support mode without <c>superadmin.tenant.sensitive</c> (MT-P-03).
+    /// </summary>
+    bool CanViewSensitiveData { get; }
 }
 
 /// <summary>
@@ -78,4 +84,5 @@ public sealed record TenantContextSnapshot(
     IReadOnlyCollection<int> AllowedCompanyIds,
     bool IsPlatformUser = false,
     bool IsSupportMode = false,
-    bool IsSupportWriteAllowed = false);
+    bool IsSupportWriteAllowed = false,
+    bool IsSupportSensitiveAllowed = false);

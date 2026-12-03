@@ -16,17 +16,17 @@ namespace Workora.Application.Features.Reports.Queries.GetAttritionReport;
 public class GetAttritionReportQueryHandler : IRequestHandler<GetAttritionReportQuery, ApiResponse<AttritionReportDto>>
 {
     private readonly IGenericRepository<Employee> _employeeRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAttritionReportQueryHandler"/> class.
     /// </summary>
     public GetAttritionReportQueryHandler(
         IGenericRepository<Employee> employeeRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _employeeRepository = employeeRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <summary>
@@ -34,7 +34,7 @@ public class GetAttritionReportQueryHandler : IRequestHandler<GetAttritionReport
     /// </summary>
     public async Task<ApiResponse<AttritionReportDto>> Handle(GetAttritionReportQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, cancellationToken);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         
         var query = _employeeRepository.GetQueryable();
         if (targetCompanyId.HasValue)

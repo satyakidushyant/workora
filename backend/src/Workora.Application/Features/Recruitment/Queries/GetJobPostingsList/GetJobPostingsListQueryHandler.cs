@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Recruitment.Queries.GetJobPostingsList;
 public class GetJobPostingsListQueryHandler : IRequestHandler<GetJobPostingsListQuery, ApiResponse<PagedResponse<JobPostingDto>>>
 {
     private readonly IRecruitmentRepository _recruitmentRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetJobPostingsListQueryHandler : IRequestHandler<GetJobPostingsList
     /// </summary>
     public GetJobPostingsListQueryHandler(
         IRecruitmentRepository recruitmentRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _recruitmentRepository = recruitmentRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<JobPostingDto>>> Handle(GetJobPostingsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var jobs = await _recruitmentRepository.GetJobsPagedAsync(
             request.PageNumber,

@@ -12,23 +12,23 @@ namespace Workora.Application.Features.Dashboard.Queries.GetHeadcountByDepartmen
 public class GetHeadcountByDepartmentQueryHandler : IRequestHandler<GetHeadcountByDepartmentQuery, ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>>
 {
     private readonly IAnalyticsRepository _analyticsRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetHeadcountByDepartmentQueryHandler"/> class.
     /// </summary>
     public GetHeadcountByDepartmentQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _analyticsRepository = analyticsRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> Handle(GetHeadcountByDepartmentQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
 
         if (effectiveCompanyId <= 0 && targetCompanyId.HasValue)

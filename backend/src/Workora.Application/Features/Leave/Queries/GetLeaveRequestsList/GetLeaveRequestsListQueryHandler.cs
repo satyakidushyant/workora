@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Leave.Queries.GetLeaveRequestsList;
 public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequestsListQuery, ApiResponse<PagedResponse<LeaveRequestDto>>>
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
     /// </summary>
     public GetLeaveRequestsListQueryHandler(
         ILeaveRequestRepository leaveRequestRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _leaveRequestRepository = leaveRequestRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetLeaveRequestsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var requests = await _leaveRequestRepository.GetPagedListAsync(
             request.PageNumber,

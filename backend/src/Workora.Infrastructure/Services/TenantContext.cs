@@ -49,6 +49,11 @@ public sealed class TenantContext : ITenantContext, ITenantContextSetter
     public bool HasTenant => TenantId.HasValue;
 
     /// <inheritdoc />
+    public bool CanViewSensitiveData => !IsSupportMode || IsSupportSensitiveAllowed;
+
+    private bool IsSupportSensitiveAllowed { get; set; }
+
+    /// <inheritdoc />
     public void SetTenant(TenantContextSnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -61,6 +66,7 @@ public sealed class TenantContext : ITenantContext, ITenantContextSetter
         IsPlatformUser = snapshot.IsPlatformUser;
         IsSupportMode = snapshot.IsSupportMode;
         IsSupportWriteAllowed = snapshot.IsSupportWriteAllowed;
+        IsSupportSensitiveAllowed = snapshot.IsSupportSensitiveAllowed;
         IsSystem = false;
     }
 
@@ -89,6 +95,7 @@ public sealed class TenantContext : ITenantContext, ITenantContextSetter
 
     private void Reset()
     {
+        IsSupportSensitiveAllowed = false;
         TenantId = null;
         TenantUuid = null;
         TenantStatus = null;

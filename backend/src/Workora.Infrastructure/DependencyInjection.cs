@@ -28,7 +28,8 @@ public static class DependencyInjection
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());
-        services.AddScoped<ITenantResolutionService, TenantResolutionService>();
+
+        services.AddSingleton<IAppLinkBuilder, AppLinkBuilder>();
 
         services.Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
         services.AddScoped<IFileStorageService, CloudinaryFileStorageService>();
@@ -40,12 +41,16 @@ public static class DependencyInjection
             {
                 options.Configuration = configuration.GetValue<string>("CacheSettings:RedisConnectionString");
             });
-            services.AddSingleton<ICacheService, RedisCacheService>();
+            services.AddSingleton<RedisCacheService>();
+            services.AddScoped<ICacheService>(sp => new TenantAwareCacheService(
+                sp.GetRequiredService<RedisCacheService>(), sp.GetRequiredService<ITenantContext>()));
         }
         else
         {
             services.AddMemoryCache();
-            services.AddSingleton<ICacheService, MemoryCacheService>();
+            services.AddSingleton<MemoryCacheService>();
+            services.AddScoped<ICacheService>(sp => new TenantAwareCacheService(
+                sp.GetRequiredService<MemoryCacheService>(), sp.GetRequiredService<ITenantContext>()));
         }
 
         return services;

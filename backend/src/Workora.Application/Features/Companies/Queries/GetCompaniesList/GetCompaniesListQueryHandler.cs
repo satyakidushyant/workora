@@ -15,7 +15,7 @@ namespace Workora.Application.Features.Companies.Queries.GetCompaniesList;
 public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuery, ApiResponse<IReadOnlyList<CompanyDto>>>
 {
     private readonly ICompanyRepository _companyRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUserService;
     private readonly IMapper _mapper;
 
@@ -24,12 +24,12 @@ public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuer
     /// </summary>
     public GetCompaniesListQueryHandler(
         ICompanyRepository companyRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         ICurrentUserService currentUserService,
         IMapper mapper)
     {
         _companyRepository = companyRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _currentUserService = currentUserService;
         _mapper = mapper;
     }
@@ -37,7 +37,7 @@ public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuer
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> Handle(GetCompaniesListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(ct: ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId();
 
         IReadOnlyList<Company> companies;
         if (targetCompanyId.HasValue && targetCompanyId.Value > 0)

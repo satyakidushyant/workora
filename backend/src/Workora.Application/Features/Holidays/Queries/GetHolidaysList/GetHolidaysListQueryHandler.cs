@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Holidays.Queries.GetHolidaysList;
 public class GetHolidaysListQueryHandler : IRequestHandler<GetHolidaysListQuery, ApiResponse<IReadOnlyList<HolidayDto>>>
 {
     private readonly IHolidayRepository _holidayRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetHolidaysListQueryHandler : IRequestHandler<GetHolidaysListQuery,
     /// </summary>
     public GetHolidaysListQueryHandler(
         IHolidayRepository holidayRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _holidayRepository = holidayRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<HolidayDto>>> Handle(GetHolidaysListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
         var holidays = await _holidayRepository.GetHolidaysAsync(year, request.BranchId, targetCompanyId, ct);
         var dtos = _mapper.Map<IReadOnlyList<HolidayDto>>(holidays);

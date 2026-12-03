@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Employees.Queries.GetEmployeesList;
 public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuery, ApiResponse<PagedResponse<EmployeeDto>>>
 {
     private readonly IEmployeeRepository _employeeRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
     /// </summary>
     public GetEmployeesListQueryHandler(
         IEmployeeRepository employeeRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _employeeRepository = employeeRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<EmployeeDto>>> Handle(GetEmployeesListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var employees = await _employeeRepository.GetPagedListAsync(
             request.PageNumber,

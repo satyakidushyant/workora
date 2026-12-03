@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Workora.Application.Features.Tenancy;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
@@ -42,4 +43,10 @@ public class TenantController : ControllerBase
     [Authorize(Policy = "tenant.manage")]
     public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> GetSupportAccessLog([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
         => await _mediator.Send(new GetSupportAccessLogQuery(pageNumber, pageSize));
+
+    /// <summary>Downloads every record of the organization as a ZIP of CSV files.</summary>
+    [HttpGet("export")]
+    [Authorize(Policy = "tenant.manage")]
+    public async Task<IActionResult> Export()
+        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery()));
 }

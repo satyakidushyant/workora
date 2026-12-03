@@ -192,6 +192,16 @@ public class SuperAdminController : ControllerBase
     public async Task<ApiResponse<TenantProfileDto>> CancelOrganization(Guid uuid, [FromBody] TenantStatusRequest? request = null)
         => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Cancel, request?.Reason));
 
+    /// <summary>Downloads every record of an organization as a ZIP of CSV files.</summary>
+    [HttpGet("organizations/{uuid:guid}/export")]
+    public async Task<IActionResult> ExportOrganization(Guid uuid)
+        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new Workora.Application.Features.Tenancy.ExportTenantDataQuery(uuid)));
+
+    /// <summary>Permanently deletes a cancelled organization's data now. <paramref name="request"/> must repeat the organization code.</summary>
+    [HttpPost("organizations/{uuid:guid}/purge")]
+    public async Task<ApiResponse<IReadOnlyDictionary<string, int>>> PurgeOrganization(Guid uuid, [FromBody] TenantPurgeRequest request)
+        => await _mediator.Send(new Workora.Application.Features.Tenancy.PurgeTenantDataCommand(uuid, request.ConfirmCode));
+
     /// <summary>Runs the subscription lifecycle rules now (normally hourly).</summary>
     [HttpPost("lifecycle/run")]
     public async Task<ApiResponse<Workora.Application.Common.Interfaces.TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null)
@@ -206,3 +216,7 @@ public class SuperAdminController : ControllerBase
         return await _mediator.Send(new GetSuperAdminMetricsQuery());
     }
 }
+
+/// <summary>Body of the purge request.</summary>
+/// <param name="ConfirmCode">The organization code, typed again to confirm.</param>
+public sealed record TenantPurgeRequest(string ConfirmCode);

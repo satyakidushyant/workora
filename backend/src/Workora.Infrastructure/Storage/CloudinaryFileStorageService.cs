@@ -12,14 +12,20 @@ public class CloudinaryFileStorageService : IFileStorageService
 {
     private readonly Cloudinary _cloudinary;
     private readonly CloudinarySettings _settings;
+    private readonly ITenantContext _tenantContext;
+    private readonly TimeProvider _clock;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CloudinaryFileStorageService"/> class.
     /// </summary>
     /// <param name="options">The configured Cloudinary options.</param>
-    public CloudinaryFileStorageService(IOptions<CloudinarySettings> options)
+    /// <param name="tenantContext">The tenant context, used to build the tenant folder.</param>
+    /// <param name="clock">The clock, used for the year/month folder.</param>
+    public CloudinaryFileStorageService(IOptions<CloudinarySettings> options, ITenantContext tenantContext, TimeProvider? clock = null)
     {
         _settings = options.Value;
+        _tenantContext = tenantContext;
+        _clock = clock ?? TimeProvider.System;
         var account = new Account(
             _settings.CloudName,
             _settings.ApiKey,
@@ -34,10 +40,12 @@ public class CloudinaryFileStorageService : IFileStorageService
     /// </summary>
     /// <param name="fileData">The binary file data stream.</param>
     /// <param name="fileName">The original filename including extension.</param>
+    /// <param name="module">The module folder.</param>
     /// <param name="ct">Cancellation token for async operations.</param>
     /// <returns>The secure HTTPS URL of the uploaded file on Cloudinary.</returns>
-    public async Task<string> UploadAsync(Stream fileData, string fileName, CancellationToken ct = default)
+    public async Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken ct = default)
     {
+        var folder = StorageFolders.For(_settings.Folder, _tenantContext, module, _clock.GetUtcNow());
         if (fileData == null || fileData.Length == 0)
         {
             throw new ArgumentException("File stream cannot be null or empty.", nameof(fileData));
@@ -51,8 +59,8 @@ public class CloudinaryFileStorageService : IFileStorageService
             var uploadParams = new ImageUploadParams
             {
                 File = new FileDescription(fileName, fileData),
-                Folder = _settings.Folder,
-                PublicId = $"{Path.GetFileNameWithoutExtension(fileName)}_{Guid.NewGuid():N}",
+                Folder = folder,
+                PublicId = Guid.NewGuid().ToString("N"),
                 Overwrite = true
             };
 
@@ -69,8 +77,8 @@ public class CloudinaryFileStorageService : IFileStorageService
             var rawUploadParams = new RawUploadParams
             {
                 File = new FileDescription(fileName, fileData),
-                Folder = _settings.Folder,
-                PublicId = $"{Path.GetFileNameWithoutExtension(fileName)}_{Guid.NewGuid():N}",
+                Folder = folder,
+                PublicId = Guid.NewGuid().ToString("N"),
                 Overwrite = true
             };
 

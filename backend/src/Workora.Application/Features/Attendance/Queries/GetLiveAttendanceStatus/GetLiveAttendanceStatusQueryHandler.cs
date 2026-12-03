@@ -17,7 +17,7 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
 {
     private readonly IGenericRepository<AttendanceRecord> _attendanceRepository;
     private readonly IGenericRepository<Employee> _employeeRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLiveAttendanceStatusQueryHandler"/> class.
@@ -25,11 +25,11 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
     public GetLiveAttendanceStatusQueryHandler(
         IGenericRepository<AttendanceRecord> attendanceRepository,
         IGenericRepository<Employee> employeeRepository,
-        ITenantResolutionService tenantResolutionService)
+        ITenantContext tenantContext)
     {
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
     }
 
     /// <summary>
@@ -37,7 +37,7 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
     /// </summary>
     public async Task<ApiResponse<LiveAttendanceStatusDto>> Handle(GetLiveAttendanceStatusQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, cancellationToken);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
         var employeeQuery = _employeeRepository.GetQueryable().Where(e => e.IsActive);

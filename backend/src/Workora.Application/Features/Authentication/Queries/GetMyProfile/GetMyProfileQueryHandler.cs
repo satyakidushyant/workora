@@ -17,8 +17,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
     private readonly ICurrentUserService _currentUserService;
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRepository _employeeRepository;
-    private readonly IPermissionRepository _permissionRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly IPermissionRepository _permissionRepository;
     private readonly ICompanyRepository _companyRepository;
     private readonly ITenantContext _tenantContext;
     private readonly ITenantSnapshotProvider _tenantSnapshots;
@@ -30,14 +29,13 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
     /// <param name="userRepository">The user repository.</param>
     /// <param name="employeeRepository">The employee repository.</param>
     /// <param name="permissionRepository">The permission repository.</param>
-    /// <param name="tenantResolutionService">The tenant resolution service.</param>
+    /// <param name="tenantContext">The tenant context.</param>
     /// <param name="companyRepository">The company repository.</param>
     public GetMyProfileQueryHandler(
         ICurrentUserService currentUserService,
         IUserRepository userRepository,
         IEmployeeRepository employeeRepository,
         IPermissionRepository permissionRepository,
-        ITenantResolutionService tenantResolutionService,
         ICompanyRepository companyRepository,
         ITenantContext tenantContext,
         ITenantSnapshotProvider tenantSnapshots)
@@ -47,8 +45,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         _currentUserService = currentUserService;
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
-        _permissionRepository = permissionRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _permissionRepository = permissionRepository;
         _companyRepository = companyRepository;
     }
 
@@ -128,7 +125,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
 
         if (!companyId.HasValue)
         {
-            var resolvedCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(null, cancellationToken);
+            var resolvedCompanyId = _tenantContext.ResolveCompanyId(null);
             if (resolvedCompanyId.HasValue && resolvedCompanyId.Value > 0)
             {
                 var comp = await _companyRepository.GetByIdAsync(resolvedCompanyId.Value, cancellationToken);

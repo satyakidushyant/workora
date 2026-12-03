@@ -13,7 +13,7 @@ namespace Workora.Application.Features.Payroll.Queries.GetPayrollRunsList;
 public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsListQuery, ApiResponse<PagedResponse<PayrollRunDto>>>
 {
     private readonly IPayrollRepository _payrollRepository;
-    private readonly ITenantResolutionService _tenantResolutionService;
+    private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -21,18 +21,18 @@ public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsList
     /// </summary>
     public GetPayrollRunsListQueryHandler(
         IPayrollRepository payrollRepository,
-        ITenantResolutionService tenantResolutionService,
+        ITenantContext tenantContext,
         IMapper mapper)
     {
         _payrollRepository = payrollRepository;
-        _tenantResolutionService = tenantResolutionService;
+        _tenantContext = tenantContext;
         _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> Handle(GetPayrollRunsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = await _tenantResolutionService.GetCurrentCompanyIdAsync(request.CompanyId, ct);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         var runs = await _payrollRepository.GetPagedRunsAsync(request.PageNumber, request.PageSize, targetCompanyId, request.Status, ct);
         var totalCount = await _payrollRepository.GetRunsCountAsync(targetCompanyId, request.Status, ct);

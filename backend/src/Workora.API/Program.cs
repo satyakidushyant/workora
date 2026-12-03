@@ -79,25 +79,37 @@
     builder.Services.AddRateLimiter(options =>
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        // Per-tenant fairness (MultiTenancy_Architecture.md §10): signed-in tenant users share one budget per tenant,
+        // platform users get one per user, anonymous callers one per IP. Runs after authentication.
+        var tenantLimit = builder.Configuration.GetValue("RateLimiting:TenantPermitPerMinute", 1000);
+        var platformLimit = builder.Configuration.GetValue("RateLimiting:PlatformUserPermitPerMinute", 300);
+        var anonymousLimit = builder.Configuration.GetValue("RateLimiting:AnonymousPermitPerMinute", 100);
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
-            RateLimitPartition.GetFixedWindowLimiter(
-                partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? context.Request.Headers.Host.ToString(),
-                factory: partition => new FixedWindowRateLimiterOptions
+        {
+            var (key, limit) = Workora.API.Extensions.RateLimitPartitions.For(context, tenantLimit, platformLimit, anonymousLimit);
+            return RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: key,
+                factory: _ => new FixedWindowRateLimiterOptions
                 {
                     AutoReplenishment = true,
-                    PermitLimit = 100,
+                    PermitLimit = limit,
+                    QueueLimit = 0,
+                    Window = TimeSpan.FromMinutes(1)
+                });
+        });
+
+        // Sign-in attempts: limited per client IP. (A single shared bucket would let one client block sign-in for everyone.)
+        var loginLimit = builder.Configuration.GetValue("RateLimiting:LoginPermitPerMinute", 5);
+        options.AddPolicy("LoginPolicy", context =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: "login:" + (context.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    AutoReplenishment = true,
+                    PermitLimit = loginLimit,
                     QueueLimit = 0,
                     Window = TimeSpan.FromMinutes(1)
                 }));
-
-        // Configure specific LoginPolicy rate limiter for authentication endpoints
-        options.AddFixedWindowLimiter(policyName: "LoginPolicy", opt =>
-        {
-            opt.AutoReplenishment = true;
-            opt.PermitLimit = 5;
-            opt.QueueLimit = 0;
-            opt.Window = TimeSpan.FromMinutes(1);
-        });
     });
 
     // Configure CORS policy to allow Angular frontend origins in development
@@ -122,7 +134,7 @@
             var context = services.GetRequiredService<AppDbContext>();
             if (context.Database.IsRelational())
             {
-                await context.Database.MigrateAsync();
+                await DatabaseMigrator.MigrateAsync(context, builder.Configuration);
             }
 
             var seeder = services.GetRequiredService<DatabaseSeeder>();
@@ -148,10 +160,10 @@
 
         app.UseHttpsRedirection();
         
-        app.UseRateLimiter();
         app.UseCors("AllowWorkoraUI");
 
         app.UseAuthentication();
+        app.UseRateLimiter();
         app.UseMiddleware<UserContextMiddleware>();
         app.UseMiddleware<TenantResolutionMiddleware>();
         app.UseAuthorization();

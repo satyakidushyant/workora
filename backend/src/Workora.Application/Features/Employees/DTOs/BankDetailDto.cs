@@ -1,5 +1,7 @@
-﻿using Workora.Domain.Enums;
+using Workora.Domain.Enums;
 using Workora.Shared.Responses;
+
+using Workora.Application.Common.Security;
 
 namespace Workora.Application.Features.Employees.DTOs;
 
@@ -15,6 +17,7 @@ public class BankDetailDto
     public string BankName { get; set; } = string.Empty;
 
     /// <summary>Bank account number.</summary>
+    [SensitiveData]
     public string AccountNumber { get; set; } = string.Empty;
 
     /// <summary>Account holder name.</summary>
