@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Leave.Commands.ApplyLeave;
@@ -47,9 +47,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The leave application command payload.</param>
     /// <returns>The created leave request.</returns>
     [HttpPost("requests")]
-    [Authorize(Policy = "leave.apply")]
-    public async Task<ApiResponse<LeaveRequestDto>> ApplyLeave([FromBody] ApplyLeaveCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Leave.Apply)]
+    public async Task<ApiResponse<LeaveRequestDto>> ApplyLeave([FromBody] ApplyLeaveCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets a paginated list of leave requests with filters.
@@ -57,9 +57,9 @@ public class LeaveController : ControllerBase
     /// <param name="query">Filter parameters.</param>
     /// <returns>A paginated list of leave requests.</returns>
     [HttpGet("requests")]
-    [Authorize(Policy = "leave.view")]
-    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> GetLeaveRequests([FromQuery] GetLeaveRequestsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Leave.View)]
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> GetLeaveRequests([FromQuery] GetLeaveRequestsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets the caller's own leave requests.
@@ -67,9 +67,9 @@ public class LeaveController : ControllerBase
     /// <param name="query">Paging and status filter.</param>
     /// <returns>A paginated list of the caller's leave requests.</returns>
     [HttpGet("requests/mine")]
-    [Authorize(Policy = "leave.apply")]
-    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> GetMyLeaveRequests([FromQuery] GetMyLeaveRequestsQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Leave.Apply)]
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> GetMyLeaveRequests([FromQuery] GetMyLeaveRequestsQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Approves a pending leave request.
@@ -78,9 +78,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">Optional approval command.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/approve")]
-    [Authorize(Policy = "leave.approve")]
-    public async Task<ApiResponse<LeaveRequestDto>> ApproveLeave(int id, [FromBody] ApproveLeaveCommand? command)
-        => await _mediator.Send((command ?? new ApproveLeaveCommand(id, null)) with { Id = id });
+    [Authorize(Policy = PolicyNames.Leave.Approve)]
+    public async Task<ApiResponse<LeaveRequestDto>> ApproveLeave(int id, [FromBody] ApproveLeaveCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send((command ?? new ApproveLeaveCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Rejects a pending leave request.
@@ -89,9 +89,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">Optional rejection command.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/reject")]
-    [Authorize(Policy = "leave.approve")]
-    public async Task<ApiResponse<LeaveRequestDto>> RejectLeave(int id, [FromBody] RejectLeaveCommand? command)
-        => await _mediator.Send((command ?? new RejectLeaveCommand(id, null)) with { Id = id });
+    [Authorize(Policy = PolicyNames.Leave.Approve)]
+    public async Task<ApiResponse<LeaveRequestDto>> RejectLeave(int id, [FromBody] RejectLeaveCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send((command ?? new RejectLeaveCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Cancels a leave request.
@@ -99,9 +99,9 @@ public class LeaveController : ControllerBase
     /// <param name="id">The leave request ID.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/cancel")]
-    [Authorize(Policy = "leave.apply")]
-    public async Task<ApiResponse<LeaveRequestDto>> CancelLeave(int id)
-        => await _mediator.Send(new CancelLeaveCommand(id));
+    [Authorize(Policy = PolicyNames.Leave.Apply)]
+    public async Task<ApiResponse<LeaveRequestDto>> CancelLeave(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CancelLeaveCommand(id), cancellationToken);
 
     /// <summary>
     /// Gets an employee's annual leave balance quotas.
@@ -110,9 +110,9 @@ public class LeaveController : ControllerBase
     /// <param name="year">The calendar year.</param>
     /// <returns>A list of balances by leave type.</returns>
     [HttpGet("balances/{employeeId:int}")]
-    [Authorize(Policy = "leave.view")]
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year)
-        => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year));
+    [Authorize(Policy = PolicyNames.Leave.View)]
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year), cancellationToken);
 
     /// <summary>
     /// Sets an employee's allocated days for a leave type and year.
@@ -122,9 +122,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The allocation payload.</param>
     /// <returns>The saved balance.</returns>
     [HttpPut("balances/{employeeId:int}/{leaveTypeId:int}")]
-    [Authorize(Policy = "leave.manage")]
-    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(int employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command)
-        => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId });
+    [Authorize(Policy = PolicyNames.Leave.Manage)]
+    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(int employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId }, cancellationToken);
 
     /// <summary>
     /// Gets the current caller's personal leave balance quotas for a calendar year.
@@ -133,8 +133,8 @@ public class LeaveController : ControllerBase
     /// <returns>A list of caller's balances by leave type.</returns>
     [HttpGet("balances/me")]
     [Authorize]
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetMyLeaveBalances([FromQuery] int year = 0)
-        => await _mediator.Send(new GetMyLeaveBalancesQuery(year));
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetMyLeaveBalances([FromQuery] int year = 0, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyLeaveBalancesQuery(year), cancellationToken);
 
     /// <summary>
     /// Gets all configured leave types.
@@ -142,9 +142,9 @@ public class LeaveController : ControllerBase
     /// <param name="companyId">Optional company identifier.</param>
     /// <returns>A list of leave types.</returns>
     [HttpGet("types")]
-    [Authorize(Policy = "leave.view")]
-    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> GetLeaveTypes([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetLeaveTypesListQuery(companyId));
+    [Authorize(Policy = PolicyNames.Leave.View)]
+    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> GetLeaveTypes([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveTypesListQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Creates a new leave type policy.
@@ -152,9 +152,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The leave type creation command payload.</param>
     /// <returns>The created leave type.</returns>
     [HttpPost("types")]
-    [Authorize(Policy = "leave.manage")]
-    public async Task<ApiResponse<LeaveTypeDto>> CreateLeaveType([FromBody] CreateLeaveTypeCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Leave.Manage)]
+    public async Task<ApiResponse<LeaveTypeDto>> CreateLeaveType([FromBody] CreateLeaveTypeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing leave type policy.
@@ -163,9 +163,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The update leave type command payload.</param>
     /// <returns>The updated leave type.</returns>
     [HttpPut("types/{id:int}")]
-    [Authorize(Policy = "leave.manage")]
-    public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(int id, [FromBody] UpdateLeaveTypeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Leave.Manage)]
+    public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(int id, [FromBody] UpdateLeaveTypeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Retrieves approved leave schedule across employees for calendar display.
@@ -176,11 +176,11 @@ public class LeaveController : ControllerBase
     /// <param name="includePending">Also return requests that are waiting for approval.</param>
     /// <returns>A list of calendar leave events.</returns>
     [HttpGet("calendar")]
-    [Authorize(Policy = "leave.view")]
+    [Authorize(Policy = PolicyNames.Leave.View)]
     public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> GetLeaveCalendar(
         [FromQuery] DateOnly startDate,
         [FromQuery] DateOnly endDate,
         [FromQuery] int? departmentId = null,
-        [FromQuery] bool includePending = false)
-        => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId, includePending));
+        [FromQuery] bool includePending = false, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId, includePending), cancellationToken);
 }

@@ -40,9 +40,9 @@ public class ReportsController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Headcount analytics.</returns>
     [HttpGet("headcount")]
-    [Authorize(Policy = "reports.view")]
-    public async Task<ApiResponse<HeadcountReportDto>> GetHeadcountReport([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetHeadcountReportQuery(companyId));
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<HeadcountReportDto>> GetHeadcountReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetHeadcountReportQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Generates attendance and punctuality analytics.
@@ -50,9 +50,9 @@ public class ReportsController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Attendance analytics.</returns>
     [HttpGet("attendance")]
-    [Authorize(Policy = "reports.view")]
-    public async Task<ApiResponse<AttendanceReportDto>> GetAttendanceReport([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetAttendanceReportQuery(companyId));
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<AttendanceReportDto>> GetAttendanceReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttendanceReportQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Generates leave type utilization breakdown analytics.
@@ -61,11 +61,11 @@ public class ReportsController : ControllerBase
     /// <param name="year">Optional calendar year.</param>
     /// <returns>Leave utilization statistics.</returns>
     [HttpGet("leave")]
-    [Authorize(Policy = "reports.view")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
     public async Task<ApiResponse<LeaveReportDto>> GetLeaveReport(
         [FromQuery] int? companyId = null,
-        [FromQuery] int? year = null)
-        => await _mediator.Send(new GetLeaveReportQuery(companyId, year));
+        [FromQuery] int? year = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveReportQuery(companyId, year), cancellationToken);
 
     /// <summary>
     /// Generates payroll expenditure history trends.
@@ -73,9 +73,9 @@ public class ReportsController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Payroll analytics.</returns>
     [HttpGet("payroll")]
-    [Authorize(Policy = "reports.view")]
-    public async Task<ApiResponse<PayrollReportDto>> GetPayrollReport([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetPayrollReportQuery(companyId));
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<PayrollReportDto>> GetPayrollReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollReportQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Generates attrition and turnover rate metrics.
@@ -84,9 +84,9 @@ public class ReportsController : ControllerBase
     /// <param name="year">Calendar year filter (defaults to current year).</param>
     /// <returns>Attrition report metrics.</returns>
     [HttpGet("attrition")]
-    [Authorize(Policy = "reports.view")]
-    public async Task<ApiResponse<AttritionReportDto>> GetAttritionReport([FromQuery] int? companyId = null, [FromQuery] int year = 0)
-        => await _mediator.Send(new GetAttritionReportQuery(companyId, year == 0 ? DateTime.UtcNow.Year : year));
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<AttritionReportDto>> GetAttritionReport([FromQuery] int? companyId = null, [FromQuery] int year = 0, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttritionReportQuery(companyId, year == 0 ? DateTime.UtcNow.Year : year), cancellationToken);
 
     /// <summary>
     /// Generates a custom dynamic Excel report export.
@@ -94,7 +94,7 @@ public class ReportsController : ControllerBase
     /// <param name="command">Custom export request payload.</param>
     /// <returns>Export file metadata.</returns>
     [HttpPost("custom/export")]
-    [Authorize(Policy = "reports.export")]
-    public async Task<ApiResponse<CustomReportExportDto>> ExportCustomReport([FromBody] ExportCustomReportCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Reports.Export)]
+    public async Task<ApiResponse<CustomReportExportDto>> ExportCustomReport([FromBody] ExportCustomReportCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

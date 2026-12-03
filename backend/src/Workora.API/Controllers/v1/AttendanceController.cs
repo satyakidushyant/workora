@@ -50,9 +50,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional check-in command parameters.</param>
     /// <returns>The created/updated attendance record.</returns>
     [HttpPost("check-in")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<AttendanceRecordDto>> CheckIn([FromBody] CheckInCommand? command)
-        => await _mediator.Send(command ?? new CheckInCommand(null));
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckIn([FromBody] CheckInCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command ?? new CheckInCommand(null), cancellationToken);
 
     /// <summary>
     /// Registers the current employee's check-out timestamp for today.
@@ -60,18 +60,18 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional check-out command parameters.</param>
     /// <returns>The updated attendance record.</returns>
     [HttpPost("check-out")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<AttendanceRecordDto>> CheckOut([FromBody] CheckOutCommand? command)
-        => await _mediator.Send(command ?? new CheckOutCommand(null));
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckOut([FromBody] CheckOutCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command ?? new CheckOutCommand(null), cancellationToken);
 
     /// <summary>
     /// Gets today's check-in / check-out status for the current employee.
     /// </summary>
     /// <returns>Today's attendance record or null if not yet checked in.</returns>
     [HttpGet("today")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<AttendanceRecordDto?>> GetTodayStatus()
-        => await _mediator.Send(new GetTodayAttendanceStatusQuery());
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<AttendanceRecordDto?>> GetTodayStatus(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTodayAttendanceStatusQuery(), cancellationToken);
 
     /// <summary>
     /// Gets the caller's own attendance records in a date range.
@@ -80,9 +80,9 @@ public class AttendanceController : ControllerBase
     /// <param name="endDate">Last day.</param>
     /// <returns>The caller's records, newest first.</returns>
     [HttpGet("me")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetMyAttendance([FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate)
-        => await _mediator.Send(new GetMyAttendanceQuery(startDate, endDate));
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetMyAttendance([FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyAttendanceQuery(startDate, endDate), cancellationToken);
 
     /// <summary>
     /// Gets the caller's own month summary.
@@ -91,9 +91,9 @@ public class AttendanceController : ControllerBase
     /// <param name="month">The month (1-12).</param>
     /// <returns>Counts of present, late, absent and other days.</returns>
     [HttpGet("me/summary")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<AttendanceSummaryDto>> GetMyAttendanceSummary([FromQuery] int year, [FromQuery] int month)
-        => await _mediator.Send(new GetMyAttendanceSummaryQuery(year, month));
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<AttendanceSummaryDto>> GetMyAttendanceSummary([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyAttendanceSummaryQuery(year, month), cancellationToken);
 
     /// <summary>
     /// Gets the caller's own correction requests.
@@ -101,9 +101,9 @@ public class AttendanceController : ControllerBase
     /// <param name="query">Paging and status filter.</param>
     /// <returns>A paginated list of the caller's correction requests.</returns>
     [HttpGet("corrections/mine")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> GetMyCorrections([FromQuery] GetMyCorrectionsQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> GetMyCorrections([FromQuery] GetMyCorrectionsQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets the daily register: every employee of the company on a date with their attendance that day.
@@ -111,9 +111,9 @@ public class AttendanceController : ControllerBase
     /// <param name="query">Date, search, department and paging.</param>
     /// <returns>A paginated register.</returns>
     [HttpGet("daily")]
-    [Authorize(Policy = "attendance.view")]
-    public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> GetDaily([FromQuery] GetDailyAttendanceQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Attendance.View)]
+    public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> GetDaily([FromQuery] GetDailyAttendanceQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Sets an employee's attendance for one day (creates or overwrites the record).
@@ -121,9 +121,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Employee, day, status and times.</param>
     /// <returns>The saved record.</returns>
     [HttpPost("manual")]
-    [Authorize(Policy = "attendance.manage")]
-    public async Task<ApiResponse<AttendanceRecordDto>> Mark([FromBody] MarkAttendanceCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Attendance.Manage)]
+    public async Task<ApiResponse<AttendanceRecordDto>> Mark([FromBody] MarkAttendanceCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets the attendance history for a specific employee across a date range.
@@ -133,12 +133,12 @@ public class AttendanceController : ControllerBase
     /// <param name="endDate">The end date.</param>
     /// <returns>A list of attendance records.</returns>
     [HttpGet("{employeeId:int}")]
-    [Authorize(Policy = "attendance.view")]
+    [Authorize(Policy = PolicyNames.Attendance.View)]
     public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetAttendanceHistory(
         int employeeId,
         [FromQuery] DateOnly startDate,
-        [FromQuery] DateOnly endDate)
-        => await _mediator.Send(new GetAttendanceHistoryQuery(employeeId, startDate, endDate));
+        [FromQuery] DateOnly endDate, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttendanceHistoryQuery(employeeId, startDate, endDate), cancellationToken);
 
     /// <summary>
     /// Gets a monthly attendance aggregation summary for an employee.
@@ -148,12 +148,12 @@ public class AttendanceController : ControllerBase
     /// <param name="year">The calendar year.</param>
     /// <returns>Monthly summary stats.</returns>
     [HttpGet("summary")]
-    [Authorize(Policy = "attendance.view")]
+    [Authorize(Policy = PolicyNames.Attendance.View)]
     public async Task<ApiResponse<AttendanceSummaryDto>> GetSummary(
         [FromQuery] int employeeId,
         [FromQuery] int month,
-        [FromQuery] int year)
-        => await _mediator.Send(new GetAttendanceSummaryQuery(employeeId, month, year));
+        [FromQuery] int year, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttendanceSummaryQuery(employeeId, month, year), cancellationToken);
 
     /// <summary>
     /// Submits a correction request for a specific attendance record.
@@ -162,9 +162,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">The correction command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/correction")]
-    [Authorize(Policy = "attendance.self")]
-    public async Task<ApiResponse<bool>> RequestCorrection(int id, [FromBody] RequestAttendanceCorrectionCommand command)
-        => await _mediator.Send(command with { AttendanceRecordId = id });
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<bool>> RequestCorrection(int id, [FromBody] RequestAttendanceCorrectionCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { AttendanceRecordId = id }, cancellationToken);
 
     /// <summary>
     /// Gets a paginated list of attendance correction requests for review.
@@ -172,9 +172,9 @@ public class AttendanceController : ControllerBase
     /// <param name="query">Pagination and status filter.</param>
     /// <returns>A paginated list of correction requests.</returns>
     [HttpGet("corrections")]
-    [Authorize(Policy = "attendance.view")]
-    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> GetCorrections([FromQuery] GetAttendanceCorrectionsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Attendance.View)]
+    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> GetCorrections([FromQuery] GetAttendanceCorrectionsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Approves an attendance correction request.
@@ -183,9 +183,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional approval command.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("corrections/{id:int}/approve")]
-    [Authorize(Policy = "attendance.approve")]
-    public async Task<ApiResponse<bool>> ApproveCorrection(int id, [FromBody] ApproveAttendanceCorrectionCommand? command)
-        => await _mediator.Send((command ?? new ApproveAttendanceCorrectionCommand(id, null)) with { Id = id });
+    [Authorize(Policy = PolicyNames.Attendance.Approve)]
+    public async Task<ApiResponse<bool>> ApproveCorrection(int id, [FromBody] ApproveAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send((command ?? new ApproveAttendanceCorrectionCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Rejects an attendance correction request.
@@ -194,9 +194,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional rejection command.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("corrections/{id:int}/reject")]
-    [Authorize(Policy = "attendance.approve")]
-    public async Task<ApiResponse<bool>> RejectCorrection(int id, [FromBody] RejectAttendanceCorrectionCommand? command)
-        => await _mediator.Send((command ?? new RejectAttendanceCorrectionCommand(id, null)) with { Id = id });
+    [Authorize(Policy = PolicyNames.Attendance.Approve)]
+    public async Task<ApiResponse<bool>> RejectCorrection(int id, [FromBody] RejectAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
+        => await _mediator.Send((command ?? new RejectAttendanceCorrectionCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Bulk imports attendance records from biometric devices or external systems.
@@ -204,9 +204,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">The batch import command.</param>
     /// <returns>The total number of records processed.</returns>
     [HttpPost("bulk-import")]
-    [Authorize(Policy = "attendance.manage")]
-    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportAttendanceCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Attendance.Manage)]
+    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportAttendanceCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Retrieves real-time presence dashboard for active company employees.
@@ -214,9 +214,9 @@ public class AttendanceController : ControllerBase
     /// <param name="companyId">The company ID.</param>
     /// <returns>Real-time attendance metrics.</returns>
     [HttpGet("live-status")]
-    [Authorize(Policy = "attendance.view")]
-    public async Task<ApiResponse<LiveAttendanceStatusDto>> GetLiveStatus([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetLiveAttendanceStatusQuery(companyId));
+    [Authorize(Policy = PolicyNames.Attendance.View)]
+    public async Task<ApiResponse<LiveAttendanceStatusDto>> GetLiveStatus([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLiveAttendanceStatusQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Pushes biometric device punch logs into the system.
@@ -224,7 +224,7 @@ public class AttendanceController : ControllerBase
     /// <param name="command">The biometric punches payload.</param>
     /// <returns>Number of punches processed.</returns>
     [HttpPost("device-punches")]
-    [Authorize(Policy = "attendance.manage")]
-    public async Task<ApiResponse<int>> PushDevicePunches([FromBody] PushBiometricDevicePunchesCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Attendance.Manage)]
+    public async Task<ApiResponse<int>> PushDevicePunches([FromBody] PushBiometricDevicePunchesCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

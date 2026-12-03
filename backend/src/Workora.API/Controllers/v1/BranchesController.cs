@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Branches.Commands.CreateBranch;
@@ -39,9 +39,9 @@ public class BranchesController : ControllerBase
     /// <param name="query">The search and pagination query parameters.</param>
     /// <returns>A paginated list of branches.</returns>
     [HttpGet]
-    [Authorize(Policy = "branches.view")]
-    public async Task<ApiResponse<PagedResponse<BranchDto>>> GetBranches([FromQuery] GetBranchesListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Branches.View)]
+    public async Task<ApiResponse<PagedResponse<BranchDto>>> GetBranches([FromQuery] GetBranchesListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a single branch.
@@ -49,9 +49,9 @@ public class BranchesController : ControllerBase
     /// <param name="id">The branch ID.</param>
     /// <returns>The branch details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "branches.view")]
-    public async Task<ApiResponse<BranchDto>> GetBranchById(int id)
-        => await _mediator.Send(new GetBranchByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Branches.View)]
+    public async Task<ApiResponse<BranchDto>> GetBranchById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetBranchByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new branch office.
@@ -59,9 +59,9 @@ public class BranchesController : ControllerBase
     /// <param name="command">The create branch command payload.</param>
     /// <returns>The newly created branch.</returns>
     [HttpPost]
-    [Authorize(Policy = "branches.manage")]
-    public async Task<ApiResponse<BranchDto>> CreateBranch([FromBody] CreateBranchCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Branches.Manage)]
+    public async Task<ApiResponse<BranchDto>> CreateBranch([FromBody] CreateBranchCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing branch office.
@@ -70,9 +70,9 @@ public class BranchesController : ControllerBase
     /// <param name="command">The update branch command payload.</param>
     /// <returns>The updated branch.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "branches.manage")]
-    public async Task<ApiResponse<BranchDto>> UpdateBranch(int id, [FromBody] UpdateBranchCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Branches.Manage)]
+    public async Task<ApiResponse<BranchDto>> UpdateBranch(int id, [FromBody] UpdateBranchCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a branch office.
@@ -80,7 +80,7 @@ public class BranchesController : ControllerBase
     /// <param name="id">The branch ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "branches.manage")]
-    public async Task<ApiResponse<bool>> DeleteBranch(int id)
-        => await _mediator.Send(new DeleteBranchCommand(id));
+    [Authorize(Policy = PolicyNames.Branches.Manage)]
+    public async Task<ApiResponse<bool>> DeleteBranch(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteBranchCommand(id), cancellationToken);
 }

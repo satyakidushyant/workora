@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Employees.Commands.CreateEmployee;
@@ -52,9 +52,9 @@ public class EmployeesController : ControllerBase
     /// <param name="query">The search, department, branch, and status filters.</param>
     /// <returns>A paginated list of employee summaries.</returns>
     [HttpGet]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<PagedResponse<EmployeeDto>>> GetEmployees([FromQuery] GetEmployeesListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<PagedResponse<EmployeeDto>>> GetEmployees([FromQuery] GetEmployeesListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets the authenticated employee's own profile.
@@ -62,8 +62,8 @@ public class EmployeesController : ControllerBase
     /// <returns>The employee details.</returns>
     [HttpGet("me")]
     [Authorize]
-    public async Task<ApiResponse<EmployeeDetailDto>> GetMyProfile()
-        => await _mediator.Send(new GetMyEmployeeProfileQuery());
+    public async Task<ApiResponse<EmployeeDetailDto>> GetMyProfile(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyEmployeeProfileQuery(), cancellationToken);
 
     /// <summary>
     /// Allows the authenticated employee to update their own contact information.
@@ -72,8 +72,8 @@ public class EmployeesController : ControllerBase
     /// <returns>The updated employee profile.</returns>
     [HttpPut("me")]
     [Authorize]
-    public async Task<ApiResponse<EmployeeDetailDto>> UpdateMyProfile([FromBody] UpdateMyEmployeeProfileCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<EmployeeDetailDto>> UpdateMyProfile([FromBody] UpdateMyEmployeeProfileCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Exports the employee list based on criteria (CSV/Excel data payload).
@@ -81,9 +81,9 @@ public class EmployeesController : ControllerBase
     /// <param name="query">The filter query.</param>
     /// <returns>The list of employees.</returns>
     [HttpGet("export")]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> ExportEmployees([FromQuery] ExportEmployeesQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> ExportEmployees([FromQuery] ExportEmployeesQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets full details for a specific employee by ID.
@@ -91,9 +91,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <returns>The employee detail DTO.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<EmployeeDetailDto>> GetEmployeeById(int id)
-        => await _mediator.Send(new GetEmployeeByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<EmployeeDetailDto>> GetEmployeeById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Onboards a new employee into the system.
@@ -101,9 +101,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The create employee command payload.</param>
     /// <returns>The newly created employee.</returns>
     [HttpPost]
-    [Authorize(Policy = "employees.create")]
-    public async Task<ApiResponse<EmployeeDto>> CreateEmployee([FromBody] CreateEmployeeCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Employees.Create)]
+    public async Task<ApiResponse<EmployeeDto>> CreateEmployee([FromBody] CreateEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing employee profile.
@@ -112,9 +112,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <returns>The updated employee summary.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<EmployeeDto>> UpdateEmployee(int id, [FromBody] UpdateEmployeeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<EmployeeDto>> UpdateEmployee(int id, [FromBody] UpdateEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Transfers an employee to a different department, designation, or branch.
@@ -123,9 +123,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The transfer command payload.</param>
     /// <returns>The updated employee.</returns>
     [HttpPatch("{id:int}/transfer")]
-    [Authorize(Policy = "employees.transfer")]
-    public async Task<ApiResponse<EmployeeDto>> TransferEmployee(int id, [FromBody] TransferEmployeeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Employees.Transfer)]
+    public async Task<ApiResponse<EmployeeDto>> TransferEmployee(int id, [FromBody] TransferEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Terminates an employee's employment.
@@ -134,9 +134,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The termination command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/terminate")]
-    [Authorize(Policy = "employees.terminate")]
-    public async Task<ApiResponse<bool>> TerminateEmployee(int id, [FromBody] TerminateEmployeeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Employees.Terminate)]
+    public async Task<ApiResponse<bool>> TerminateEmployee(int id, [FromBody] TerminateEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Reactivates a previously terminated employee.
@@ -145,9 +145,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The rehire command payload.</param>
     /// <returns>The reactivated employee.</returns>
     [HttpPatch("{id:int}/reactivate")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<EmployeeDto>> ReactivateEmployee(int id, [FromBody] ReactivateEmployeeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<EmployeeDto>> ReactivateEmployee(int id, [FromBody] ReactivateEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Gets the organizational hierarchy reporting chain for an employee.
@@ -155,9 +155,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <returns>The org chart node tree.</returns>
     [HttpGet("{id:int}/org-chart")]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<OrgChartNodeDto>> GetEmployeeOrgChart(int id)
-        => await _mediator.Send(new GetEmployeeOrgChartQuery(id));
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<OrgChartNodeDto>> GetEmployeeOrgChart(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeOrgChartQuery(id), cancellationToken);
 
     /// <summary>
     /// Gets the career employment history for an employee.
@@ -165,9 +165,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <returns>A list of career transition events.</returns>
     [HttpGet("{id:int}/employment-history")]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> GetEmploymentHistory(int id)
-        => await _mediator.Send(new GetEmployeeEmploymentHistoryQuery(id));
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> GetEmploymentHistory(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeEmploymentHistoryQuery(id), cancellationToken);
 
     /// <summary>
     /// Lists all direct subordinate reports for an employee.
@@ -175,9 +175,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The manager's employee ID.</param>
     /// <returns>A list of reporting employees.</returns>
     [HttpGet("{id:int}/direct-reports")]
-    [Authorize(Policy = "employees.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> GetDirectReports(int id)
-        => await _mediator.Send(new GetEmployeeDirectReportsQuery(id));
+    [Authorize(Policy = PolicyNames.Employees.View)]
+    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> GetDirectReports(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeDirectReportsQuery(id), cancellationToken);
 
     /// <summary>
     /// Adds or updates an emergency contact for an employee.
@@ -186,9 +186,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The contact command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/emergency-contacts")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<bool>> UpsertEmergencyContact(int id, [FromBody] UpsertEmergencyContactCommand command)
-        => await _mediator.Send(command with { EmployeeId = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<bool>> UpsertEmergencyContact(int id, [FromBody] UpsertEmergencyContactCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
     /// Creates or updates bank disbursement details for an employee.
@@ -197,9 +197,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The bank details command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/bank-details")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<bool>> UpsertBankDetails(int id, [FromBody] UpsertBankDetailsCommand command)
-        => await _mediator.Send(command with { EmployeeId = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<bool>> UpsertBankDetails(int id, [FromBody] UpsertBankDetailsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
     /// Sets an employee's PAN, UAN and ESIC number.
@@ -208,9 +208,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The statutory numbers.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/statutory-ids")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<bool>> SetStatutoryIds(int id, [FromBody] SetStatutoryIdsCommand command)
-        => await _mediator.Send(command with { EmployeeId = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<bool>> SetStatutoryIds(int id, [FromBody] SetStatutoryIdsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
     /// Bulk uploads new employee records into the system.
@@ -218,9 +218,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The bulk employee payload.</param>
     /// <returns>Number of created employee records.</returns>
     [HttpPost("bulk-import")]
-    [Authorize(Policy = "employees.create")]
-    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportEmployeesCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Employees.Create)]
+    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportEmployeesCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Promotes an employee to a new designation.
@@ -229,7 +229,7 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The promotion command payload.</param>
     /// <returns>The updated employee.</returns>
     [HttpPatch("{id:int}/promote")]
-    [Authorize(Policy = "employees.update")]
-    public async Task<ApiResponse<EmployeeDto>> PromoteEmployee(int id, [FromBody] PromoteEmployeeCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Employees.Update)]
+    public async Task<ApiResponse<EmployeeDto>> PromoteEmployee(int id, [FromBody] PromoteEmployeeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 }

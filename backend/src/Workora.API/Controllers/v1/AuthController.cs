@@ -48,8 +48,8 @@ public class AuthController : ControllerBase
     [HttpPost("login")]
     [AllowAnonymous]
     [EnableRateLimiting(ApiPolicyNames.LoginRateLimit)]
-    public async Task<ApiResponse<AuthResultDto>> Login([FromBody] LoginCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<AuthResultDto>> Login([FromBody] LoginCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Refreshes the access token using a valid refresh token.
@@ -58,8 +58,8 @@ public class AuthController : ControllerBase
     /// <returns>An API response with new tokens.</returns>
     [HttpPost("refresh-token")]
     [AllowAnonymous]
-    public async Task<ApiResponse<AuthResultDto>> RefreshToken([FromBody] RefreshTokenCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<AuthResultDto>> RefreshToken([FromBody] RefreshTokenCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Re-issues the tokens with another company the user may use as the active company.
@@ -68,8 +68,8 @@ public class AuthController : ControllerBase
     /// <returns>An API response with new tokens.</returns>
     [HttpPost("switch-company")]
     [Authorize]
-    public async Task<ApiResponse<AuthResultDto>> SwitchCompany([FromBody] SwitchCompanyCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<AuthResultDto>> SwitchCompany([FromBody] SwitchCompanyCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Logs out a user by revoking their refresh tokens.
@@ -77,9 +77,9 @@ public class AuthController : ControllerBase
     /// <param name="command">The logout command.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("logout")]
-    [Authorize(Policy = "auth.logout")]
-    public async Task<ApiResponse<LogoutResponseDto>> Logout([FromBody] LogoutCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Auth.Logout)]
+    public async Task<ApiResponse<LogoutResponseDto>> Logout([FromBody] LogoutCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Initiates the forgot password flow by sending a reset email.
@@ -88,8 +88,8 @@ public class AuthController : ControllerBase
     /// <returns>An API response indicating success.</returns>
     [HttpPost("forgot-password")]
     [AllowAnonymous]
-    public async Task<ApiResponse<ForgotPasswordResponseDto>> ForgotPassword([FromBody] ForgotPasswordCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<ForgotPasswordResponseDto>> ForgotPassword([FromBody] ForgotPasswordCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Resets a user's password using a valid reset token.
@@ -98,8 +98,8 @@ public class AuthController : ControllerBase
     /// <returns>An API response indicating success.</returns>
     [HttpPost("reset-password")]
     [AllowAnonymous]
-    public async Task<ApiResponse<ResetPasswordResponseDto>> ResetPassword([FromBody] ResetPasswordCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<ResetPasswordResponseDto>> ResetPassword([FromBody] ResetPasswordCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Allows an authenticated user to change their password.
@@ -107,36 +107,36 @@ public class AuthController : ControllerBase
     /// <param name="command">The change password command.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("change-password")]
-    [Authorize(Policy = "auth.change-password")]
-    public async Task<ApiResponse<ChangePasswordResponseDto>> ChangePassword([FromBody] ChangePasswordCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Auth.ChangePassword)]
+    public async Task<ApiResponse<ChangePasswordResponseDto>> ChangePassword([FromBody] ChangePasswordCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets the current authenticated user's profile details.
     /// </summary>
     /// <returns>An API response with the user profile.</returns>
     [HttpGet("me")]
-    [Authorize(Policy = "auth.me")]
-    public async Task<ApiResponse<UserProfileDto>> GetMyProfile()
-        => await _mediator.Send(new GetMyProfileQuery());
+    [Authorize(Policy = PolicyNames.Auth.Me)]
+    public async Task<ApiResponse<UserProfileDto>> GetMyProfile(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyProfileQuery(), cancellationToken);
 
     /// <summary>
     /// Lists all active sessions/devices for the current authenticated user.
     /// </summary>
     /// <returns>An API response with active user sessions.</returns>
     [HttpGet("sessions")]
-    [Authorize(Policy = "auth.sessions")]
-    public async Task<ApiResponse<IReadOnlyList<UserSessionDto>>> ListMySessions()
-        => await _mediator.Send(new ListMySessionsQuery());
+    [Authorize(Policy = PolicyNames.Auth.Sessions)]
+    public async Task<ApiResponse<IReadOnlyList<UserSessionDto>>> ListMySessions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ListMySessionsQuery(), cancellationToken);
 
     /// <summary>
     /// Revokes all sessions/refresh tokens for the current authenticated user.
     /// </summary>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("logout-all")]
-    [Authorize(Policy = "auth.logout-all")]
-    public async Task<ApiResponse<LogoutResponseDto>> LogoutAll()
-        => await _mediator.Send(new LogoutAllCommand());
+    [Authorize(Policy = PolicyNames.Auth.LogoutAll)]
+    public async Task<ApiResponse<LogoutResponseDto>> LogoutAll(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new LogoutAllCommand(), cancellationToken);
 
     #endregion
 }

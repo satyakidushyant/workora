@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Payroll.Commands.ApprovePayrollRun;
@@ -53,9 +53,9 @@ public class PayrollController : ControllerBase
     /// <param name="companyId">The company ID.</param>
     /// <returns>A list of salary structures.</returns>
     [HttpGet("structures")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetSalaryStructuresListQuery(companyId));
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetSalaryStructuresListQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Gets a specific salary structure by ID.
@@ -63,9 +63,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The salary structure ID.</param>
     /// <returns>The salary structure details.</returns>
     [HttpGet("structures/{id:int}")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<SalaryStructureDto>> GetStructureById(int id)
-        => await _mediator.Send(new GetSalaryStructureByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<SalaryStructureDto>> GetStructureById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetSalaryStructureByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new salary structure template with component breakdowns.
@@ -73,9 +73,9 @@ public class PayrollController : ControllerBase
     /// <param name="command">The creation command payload.</param>
     /// <returns>The created salary structure.</returns>
     [HttpPost("structures")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<SalaryStructureDto>> CreateStructure([FromBody] CreateSalaryStructureCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<SalaryStructureDto>> CreateStructure([FromBody] CreateSalaryStructureCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing salary structure template.
@@ -84,9 +84,9 @@ public class PayrollController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <returns>The updated salary structure.</returns>
     [HttpPut("structures/{id:int}")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<SalaryStructureDto>> UpdateStructure(int id, [FromBody] UpdateSalaryStructureCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<SalaryStructureDto>> UpdateStructure(int id, [FromBody] UpdateSalaryStructureCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Assigns a salary structure and base rate to an employee.
@@ -94,9 +94,9 @@ public class PayrollController : ControllerBase
     /// <param name="command">The assignment command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("assign-structure")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<bool>> AssignStructure([FromBody] AssignSalaryStructureCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<bool>> AssignStructure([FromBody] AssignSalaryStructureCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets the current active salary compensation structure for an employee.
@@ -104,9 +104,9 @@ public class PayrollController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <returns>The active salary assignment.</returns>
     [HttpGet("employee-structure/{employeeId:int}")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> GetEmployeeStructure(int employeeId)
-        => await _mediator.Send(new GetEmployeeSalaryStructureQuery(employeeId));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> GetEmployeeStructure(int employeeId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeSalaryStructureQuery(employeeId), cancellationToken);
 
     /// <summary>
     /// Gets a paginated list of payroll run cycles.
@@ -114,9 +114,9 @@ public class PayrollController : ControllerBase
     /// <param name="query">Pagination and status filter.</param>
     /// <returns>A paginated list of payroll runs.</returns>
     [HttpGet("runs")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> GetRuns([FromQuery] GetPayrollRunsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> GetRuns([FromQuery] GetPayrollRunsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a specific payroll run with all payslips.
@@ -124,9 +124,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <returns>The payroll run details.</returns>
     [HttpGet("runs/{id:int}")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<PayrollRunDetailDto>> GetRunById(int id)
-        => await _mediator.Send(new GetPayrollRunByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayrollRunDetailDto>> GetRunById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollRunByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Calculates and initiates a monthly payroll computation cycle.
@@ -134,9 +134,9 @@ public class PayrollController : ControllerBase
     /// <param name="command">The payroll run command payload.</param>
     /// <returns>The calculated payroll run.</returns>
     [HttpPost("runs")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<PayrollRunDetailDto>> CreateRun([FromBody] CreatePayrollRunCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayrollRunDetailDto>> CreateRun([FromBody] CreatePayrollRunCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Approves a calculated payroll run.
@@ -144,9 +144,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <returns>The approved payroll run.</returns>
     [HttpPost("runs/{id:int}/approve")]
-    [Authorize(Policy = "payroll.approve")]
-    public async Task<ApiResponse<PayrollRunDto>> ApproveRun(int id)
-        => await _mediator.Send(new ApprovePayrollRunCommand(id));
+    [Authorize(Policy = PolicyNames.Payroll.Approve)]
+    public async Task<ApiResponse<PayrollRunDto>> ApproveRun(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ApprovePayrollRunCommand(id), cancellationToken);
 
     /// <summary>
     /// Disburses payment for an approved payroll run.
@@ -157,14 +157,14 @@ public class PayrollController : ControllerBase
     /// Cancels a payroll run that has not been paid, so the month can be run again.
     /// </summary>
     [HttpPost("runs/{id:int}/cancel")]
-    [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<PayrollRunDto>> CancelRun(int id)
-        => await _mediator.Send(new CancelPayrollRunCommand(id));
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayrollRunDto>> CancelRun(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CancelPayrollRunCommand(id), cancellationToken);
 
     [HttpPost("runs/{id:int}/disburse")]
-    [Authorize(Policy = "payroll.disburse")]
-    public async Task<ApiResponse<PayrollRunDto>> DisburseRun(int id)
-        => await _mediator.Send(new DisbursePayrollRunCommand(id));
+    [Authorize(Policy = PolicyNames.Payroll.Disburse)]
+    public async Task<ApiResponse<PayrollRunDto>> DisburseRun(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DisbursePayrollRunCommand(id), cancellationToken);
 
     /// <summary>
     /// Gets itemized breakdown details for a single payslip.
@@ -172,9 +172,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payslip ID.</param>
     /// <returns>The payslip details.</returns>
     [HttpGet("payslips/{id:int}")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<PayslipDto>> GetPayslipById(int id)
-        => await _mediator.Send(new GetPayslipByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayslipDto>> GetPayslipById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayslipByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Retrieves all issued payslips for the authenticated employee.
@@ -182,9 +182,9 @@ public class PayrollController : ControllerBase
     /// <param name="year">Optional calendar year filter.</param>
     /// <returns>A list of payslips.</returns>
     [HttpGet("my-payslips")]
-    [Authorize(Policy = "payroll.self")]
-    public async Task<ApiResponse<IReadOnlyList<PayslipDto>>> GetMyPayslips([FromQuery] int? year = null)
-        => await _mediator.Send(new GetMyPayslipsQuery(year));
+    [Authorize(Policy = PolicyNames.Payroll.Self)]
+    public async Task<ApiResponse<IReadOnlyList<PayslipDto>>> GetMyPayslips([FromQuery] int? year = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyPayslipsQuery(year), cancellationToken);
 
     /// <summary>
     /// Computes earnings and statutory deductions for a draft payroll run.
@@ -192,9 +192,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <returns>Processed payroll run status.</returns>
     [HttpPost("runs/{id:int}/process")]
-    [Authorize(Policy = "payroll.process")]
-    public async Task<ApiResponse<PayrollRunDto>> ProcessRun(int id)
-        => await _mediator.Send(new ProcessPayrollRunCommand(id));
+    [Authorize(Policy = PolicyNames.Payroll.Process)]
+    public async Task<ApiResponse<PayrollRunDto>> ProcessRun(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ProcessPayrollRunCommand(id), cancellationToken);
 
     /// <summary>
     /// Downloads an employee's itemized payslip for a specific payroll run.
@@ -203,9 +203,9 @@ public class PayrollController : ControllerBase
     /// <param name="empId">The employee ID.</param>
     /// <returns>Single employee payslip details.</returns>
     [HttpGet("runs/{id:int}/payslips/{empId:int}")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, int empId)
-        => await _mediator.Send(new GetEmployeePayslipQuery(id, empId));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, int empId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeePayslipQuery(id, empId), cancellationToken);
 
     /// <summary>
     /// Downloads all generated payslips for a payroll run in bulk.
@@ -213,9 +213,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <returns>Bulk payslips archive package information.</returns>
     [HttpGet("runs/{id:int}/payslips/bulk")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<BulkPayslipsExportDto>> GetBulkPayslips(int id)
-        => await _mediator.Send(new GetBulkPayslipsExportQuery(id));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<BulkPayslipsExportDto>> GetBulkPayslips(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetBulkPayslipsExportQuery(id), cancellationToken);
 
     /// <summary>
     /// Exports bank payment disbursement file for a finalized payroll run.
@@ -223,9 +223,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <returns>Bank payment disbursement file information.</returns>
     [HttpGet("runs/{id:int}/disbursement")]
-    [Authorize(Policy = "payroll.export")]
-    public async Task<ApiResponse<PayrollDisbursementFileDto>> GetDisbursementFile(int id)
-        => await _mediator.Send(new GetPayrollDisbursementFileQuery(id));
+    [Authorize(Policy = PolicyNames.Payroll.Export)]
+    public async Task<ApiResponse<PayrollDisbursementFileDto>> GetDisbursementFile(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollDisbursementFileQuery(id), cancellationToken);
 
     /// <summary>
     /// Retrieves salary structure revision and assignment history for an employee.
@@ -234,8 +234,8 @@ public class PayrollController : ControllerBase
     /// <returns>A list of past and present salary assignments.</returns>
     [HttpGet("structures/history/{employeeId:int}")]
     [HttpGet("/api/v1/salary-structures/history/{employeeId:int}")]
-    [Authorize(Policy = "payroll.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>> GetSalaryStructureHistory(int employeeId)
-        => await _mediator.Send(new GetSalaryStructureHistoryQuery(employeeId));
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>> GetSalaryStructureHistory(int employeeId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetSalaryStructureHistoryQuery(employeeId), cancellationToken);
 }
 

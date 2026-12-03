@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.FinancialYears.Commands.CloseFinancialYear;
@@ -36,9 +36,9 @@ public class FinancialYearsController : ControllerBase
     /// </summary>
     /// <returns>A list of financial years.</returns>
     [HttpGet]
-    [Authorize(Policy = "settings.view")]
-    public async Task<ApiResponse<IReadOnlyList<FinancialYearDto>>> GetFinancialYears()
-        => await _mediator.Send(new GetFinancialYearsListQuery());
+    [Authorize(Policy = PolicyNames.Settings.View)]
+    public async Task<ApiResponse<IReadOnlyList<FinancialYearDto>>> GetFinancialYears(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetFinancialYearsListQuery(), cancellationToken);
 
     /// <summary>
     /// Creates a new financial year.
@@ -46,9 +46,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="command">The financial year details.</param>
     /// <returns>The created financial year.</returns>
     [HttpPost]
-    [Authorize(Policy = "settings.manage")]
-    public async Task<ApiResponse<FinancialYearDto>> CreateFinancialYear([FromBody] CreateFinancialYearCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<FinancialYearDto>> CreateFinancialYear([FromBody] CreateFinancialYearCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Closes a financial year, preventing further edits.
@@ -56,7 +56,7 @@ public class FinancialYearsController : ControllerBase
     /// <param name="id">The financial year ID.</param>
     /// <returns>The updated financial year.</returns>
     [HttpPatch("{id:int}/close")]
-    [Authorize(Policy = "settings.manage")]
-    public async Task<ApiResponse<FinancialYearDto>> CloseFinancialYear(int id)
-        => await _mediator.Send(new CloseFinancialYearCommand(id));
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<FinancialYearDto>> CloseFinancialYear(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CloseFinancialYearCommand(id), cancellationToken);
 }

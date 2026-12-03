@@ -33,35 +33,35 @@ public class ExpensesController : ControllerBase
     /// Lists claims the caller reviews: a manager sees their direct reports' claims, finance sees all.
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "expenses.view")]
-    public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> GetClaims([FromQuery] GetExpenseClaimsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Expenses.View)]
+    public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> GetClaims([FromQuery] GetExpenseClaimsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets a claim the caller may see.
     /// </summary>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "expenses.view")]
-    public async Task<ApiResponse<ExpenseClaimDto>> GetClaim(int id)
-        => await _mediator.Send(new GetExpenseClaimByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Expenses.View)]
+    public async Task<ApiResponse<ExpenseClaimDto>> GetClaim(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetExpenseClaimByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Lists the signed-in employee's claims.
     /// </summary>
     [HttpGet("me")]
-    [Authorize(Policy = "expenses.submit")]
-    public async Task<ApiResponse<IReadOnlyList<ExpenseClaimDto>>> GetMyClaims()
-        => await _mediator.Send(new GetMyExpenseClaimsQuery());
+    [Authorize(Policy = PolicyNames.Expenses.Submit)]
+    public async Task<ApiResponse<IReadOnlyList<ExpenseClaimDto>>> GetMyClaims(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyExpenseClaimsQuery(), cancellationToken);
 
     /// <summary>
     /// The signed-in employee submits a claim, with an optional receipt (PDF or image).
     /// </summary>
     [HttpPost("me")]
-    [Authorize(Policy = "expenses.submit")]
+    [Authorize(Policy = PolicyNames.Expenses.Submit)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<ApiResponse<ExpenseClaimDto>> Submit([FromForm] SubmitExpenseClaimForm form, CancellationToken ct)
+    public async Task<ApiResponse<ExpenseClaimDto>> Submit([FromForm] SubmitExpenseClaimForm form, CancellationToken cancellationToken)
     {
         UploadedFile? receipt = null;
         if (form.Receipt is { Length: > 0 } file)
@@ -72,7 +72,7 @@ public class ExpensesController : ControllerBase
         try
         {
             return await _mediator.Send(new SubmitExpenseClaimCommand(
-                form.Category, form.ExpenseDate, form.Amount, form.MerchantName, form.Description ?? string.Empty, receipt), ct);
+                form.Category, form.ExpenseDate, form.Amount, form.MerchantName, form.Description ?? string.Empty, receipt), cancellationToken);
         }
         finally
         {
@@ -88,9 +88,10 @@ public class ExpensesController : ControllerBase
     /// </summary>
     [HttpGet("{id:int}/receipt")]
     [Authorize]
-    public async Task<IActionResult> GetReceipt(int id, CancellationToken ct)
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/pdf", "image/jpeg", "image/png")]
+    public async Task<IActionResult> GetReceipt(int id, CancellationToken cancellationToken)
     {
-        var result = await _mediator.Send(new GetExpenseReceiptQuery(id), ct);
+        var result = await _mediator.Send(new GetExpenseReceiptQuery(id), cancellationToken);
         if (!result.IsSuccess || result.Data == null)
         {
             return Ok(result);
@@ -103,25 +104,25 @@ public class ExpensesController : ControllerBase
     /// The reporting manager approves a submitted claim.
     /// </summary>
     [HttpPost("{id:int}/approve")]
-    [Authorize(Policy = "expenses.approve")]
-    public async Task<ApiResponse<ExpenseClaimDto>> ManagerApprove(int id)
-        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.ManagerApprove, null));
+    [Authorize(Policy = PolicyNames.Expenses.Approve)]
+    public async Task<ApiResponse<ExpenseClaimDto>> ManagerApprove(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.ManagerApprove, null), cancellationToken);
 
     /// <summary>
     /// Finance approves a claim for reimbursement in the next payroll.
     /// </summary>
     [HttpPost("{id:int}/finance-approve")]
-    [Authorize(Policy = "expenses.finance")]
-    public async Task<ApiResponse<ExpenseClaimDto>> FinanceApprove(int id)
-        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.FinanceApprove, null));
+    [Authorize(Policy = PolicyNames.Expenses.Finance)]
+    public async Task<ApiResponse<ExpenseClaimDto>> FinanceApprove(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.FinanceApprove, null), cancellationToken);
 
     /// <summary>
     /// Rejects a claim with a reason. Allowed for the claimant's manager (submitted claims) and finance (unpaid claims).
     /// </summary>
     [HttpPost("{id:int}/reject")]
-    [Authorize(Policy = "expenses.view")]
-    public async Task<ApiResponse<ExpenseClaimDto>> Reject(int id, [FromBody] RejectExpenseRequest body)
-        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.Reject, body.Reason));
+    [Authorize(Policy = PolicyNames.Expenses.View)]
+    public async Task<ApiResponse<ExpenseClaimDto>> Reject(int id, [FromBody] RejectExpenseRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.Reject, body.Reason), cancellationToken);
 }
 
 /// <summary>

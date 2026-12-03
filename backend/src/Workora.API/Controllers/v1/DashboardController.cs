@@ -20,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 [ApiController]
 [Route("api/v1/dashboard")]
 [RequiresModule(ModuleCodes.Reports)]
+[Authorize(Policy = PolicyNames.Dashboard.View)]
 public class DashboardController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -39,9 +40,8 @@ public class DashboardController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Executive dashboard summary.</returns>
     [HttpGet("summary")]
-    [Authorize(Policy = "dashboard.view")]
-    public async Task<ApiResponse<DashboardSummaryDto>> GetSummary([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetDashboardSummaryQuery(companyId));
+    public async Task<ApiResponse<DashboardSummaryDto>> GetSummary([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDashboardSummaryQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Gets headcount distribution by department for visual donut / bar charts.
@@ -49,9 +49,8 @@ public class DashboardController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Headcount counts by department.</returns>
     [HttpGet("headcount-by-department")]
-    [Authorize(Policy = "dashboard.view")]
-    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> GetHeadcountByDepartment([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetHeadcountByDepartmentQuery(companyId));
+    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> GetHeadcountByDepartment([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetHeadcountByDepartmentQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Gets a stream of recent system-wide actions for the dashboard activity feed.
@@ -59,9 +58,8 @@ public class DashboardController : ControllerBase
     /// <param name="limit">Number of activity items to retrieve (default: 10).</param>
     /// <returns>Recent activity list.</returns>
     [HttpGet("recent-activities")]
-    [Authorize(Policy = "dashboard.view")]
-    public async Task<ApiResponse<IReadOnlyList<RecentActivityDto>>> GetRecentActivities([FromQuery] int limit = 10)
-        => await _mediator.Send(new GetRecentActivitiesQuery(limit));
+    public async Task<ApiResponse<IReadOnlyList<RecentActivityDto>>> GetRecentActivities([FromQuery] int limit = 10, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetRecentActivitiesQuery(limit), cancellationToken);
 
     /// <summary>
     /// Gets upcoming approved leaves for the next 7 days.
@@ -70,11 +68,10 @@ public class DashboardController : ControllerBase
     /// <param name="daysAhead">Days ahead horizon (default: 7).</param>
     /// <returns>Upcoming leaves list.</returns>
     [HttpGet("upcoming-leaves")]
-    [Authorize(Policy = "dashboard.view")]
     public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves(
         [FromQuery] int? companyId = null,
-        [FromQuery] int daysAhead = 7)
-        => await _mediator.Send(new GetUpcomingLeavesQuery(companyId, daysAhead));
+        [FromQuery] int daysAhead = 7, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetUpcomingLeavesQuery(companyId, daysAhead), cancellationToken);
 
     /// <summary>
     /// Gets real-time attendance KPIs for today.
@@ -82,7 +79,6 @@ public class DashboardController : ControllerBase
     /// <param name="companyId">The optional company ID.</param>
     /// <returns>Today's attendance metrics.</returns>
     [HttpGet("attendance-today")]
-    [Authorize(Policy = "dashboard.view")]
-    public async Task<ApiResponse<TodayAttendanceDashboardDto>> GetTodayAttendance([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetTodayAttendanceDashboardQuery(companyId));
+    public async Task<ApiResponse<TodayAttendanceDashboardDto>> GetTodayAttendance([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTodayAttendanceDashboardQuery(companyId), cancellationToken);
 }

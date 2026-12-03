@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Policies.Commands.AcknowledgePolicy;
@@ -40,9 +40,9 @@ public class PoliciesController : ControllerBase
     /// <param name="query">Pagination and company filter.</param>
     /// <returns>A paginated list of policies.</returns>
     [HttpGet]
-    [Authorize(Policy = "policies.view")]
-    public async Task<ApiResponse<PagedResponse<PolicyDto>>> GetPolicies([FromQuery] GetPoliciesListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Policies.View)]
+    public async Task<ApiResponse<PagedResponse<PolicyDto>>> GetPolicies([FromQuery] GetPoliciesListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets details of a specific corporate policy.
@@ -50,9 +50,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <returns>The policy details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "policies.view")]
-    public async Task<ApiResponse<PolicyDto>> GetPolicyById(int id)
-        => await _mediator.Send(new GetPolicyByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Policies.View)]
+    public async Task<ApiResponse<PolicyDto>> GetPolicyById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPolicyByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new corporate policy.
@@ -60,9 +60,9 @@ public class PoliciesController : ControllerBase
     /// <param name="command">The policy creation command payload.</param>
     /// <returns>The created policy.</returns>
     [HttpPost]
-    [Authorize(Policy = "policies.manage")]
-    public async Task<ApiResponse<PolicyDto>> CreatePolicy([FromBody] CreatePolicyCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Policies.Manage)]
+    public async Task<ApiResponse<PolicyDto>> CreatePolicy([FromBody] CreatePolicyCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Records the authenticated employee's acknowledgment of a corporate policy.
@@ -70,9 +70,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/acknowledge")]
-    [Authorize(Policy = "policies.view")]
-    public async Task<ApiResponse<bool>> AcknowledgePolicy(int id)
-        => await _mediator.Send(new AcknowledgePolicyCommand(id));
+    [Authorize(Policy = PolicyNames.Policies.View)]
+    public async Task<ApiResponse<bool>> AcknowledgePolicy(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AcknowledgePolicyCommand(id), cancellationToken);
 
     /// <summary>
     /// Publishes a new version for an existing policy.
@@ -81,9 +81,9 @@ public class PoliciesController : ControllerBase
     /// <param name="command">Version creation command payload.</param>
     /// <returns>Updated policy details.</returns>
     [HttpPost("{id:int}/versions")]
-    [Authorize(Policy = "policies.manage")]
-    public async Task<ApiResponse<PolicyDto>> CreatePolicyVersion(int id, [FromBody] CreatePolicyVersionCommand command)
-        => await _mediator.Send(command with { PolicyId = id });
+    [Authorize(Policy = PolicyNames.Policies.Manage)]
+    public async Task<ApiResponse<PolicyDto>> CreatePolicyVersion(int id, [FromBody] CreatePolicyVersionCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { PolicyId = id }, cancellationToken);
 
     /// <summary>
     /// Gets policy compliance acknowledgment audit report.
@@ -91,7 +91,7 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <returns>Compliance audit statistics.</returns>
     [HttpGet("{id:int}/compliance")]
-    [Authorize(Policy = "policies.manage")]
-    public async Task<ApiResponse<PolicyComplianceAuditDto>> GetComplianceReport(int id)
-        => await _mediator.Send(new GetPolicyComplianceReportQuery(id));
+    [Authorize(Policy = PolicyNames.Policies.Manage)]
+    public async Task<ApiResponse<PolicyComplianceAuditDto>> GetComplianceReport(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPolicyComplianceReportQuery(id), cancellationToken);
 }

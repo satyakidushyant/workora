@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Designations.Commands.CreateDesignation;
@@ -39,9 +39,9 @@ public class DesignationsController : ControllerBase
     /// <param name="query">The query parameters.</param>
     /// <returns>A paginated list of designations.</returns>
     [HttpGet]
-    [Authorize(Policy = "designations.view")]
-    public async Task<ApiResponse<PagedResponse<DesignationDto>>> GetDesignations([FromQuery] GetDesignationsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Designations.View)]
+    public async Task<ApiResponse<PagedResponse<DesignationDto>>> GetDesignations([FromQuery] GetDesignationsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a single designation.
@@ -49,9 +49,9 @@ public class DesignationsController : ControllerBase
     /// <param name="id">The designation ID.</param>
     /// <returns>The designation details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "designations.view")]
-    public async Task<ApiResponse<DesignationDto>> GetDesignationById(int id)
-        => await _mediator.Send(new GetDesignationByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Designations.View)]
+    public async Task<ApiResponse<DesignationDto>> GetDesignationById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDesignationByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new designation.
@@ -59,9 +59,9 @@ public class DesignationsController : ControllerBase
     /// <param name="command">The create designation command payload.</param>
     /// <returns>The newly created designation.</returns>
     [HttpPost]
-    [Authorize(Policy = "designations.create")]
-    public async Task<ApiResponse<DesignationDto>> CreateDesignation([FromBody] CreateDesignationCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Designations.Create)]
+    public async Task<ApiResponse<DesignationDto>> CreateDesignation([FromBody] CreateDesignationCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing designation.
@@ -70,9 +70,9 @@ public class DesignationsController : ControllerBase
     /// <param name="command">The update designation command payload.</param>
     /// <returns>The updated designation.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "designations.update")]
-    public async Task<ApiResponse<DesignationDto>> UpdateDesignation(int id, [FromBody] UpdateDesignationCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Designations.Update)]
+    public async Task<ApiResponse<DesignationDto>> UpdateDesignation(int id, [FromBody] UpdateDesignationCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a designation.
@@ -80,7 +80,7 @@ public class DesignationsController : ControllerBase
     /// <param name="id">The designation ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "designations.delete")]
-    public async Task<ApiResponse<bool>> DeleteDesignation(int id)
-        => await _mediator.Send(new DeleteDesignationCommand(id));
+    [Authorize(Policy = PolicyNames.Designations.Delete)]
+    public async Task<ApiResponse<bool>> DeleteDesignation(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteDesignationCommand(id), cancellationToken);
 }

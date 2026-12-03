@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Workora.API.Policies;
+using Workora.Shared.Constants;
 
 namespace Workora.API.Extensions.Startup;
 
@@ -22,31 +23,31 @@ public static class AuthorizationPolicyExtensions
         services.AddAuthorization(options =>
         {
             // Module 1: Authentication Policies
-            options.AddPolicy("auth.logout", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("auth.change-password", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("auth.me", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("auth.sessions", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("auth.logout-all", policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Auth.Logout, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Auth.ChangePassword, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Auth.Me, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Auth.Sessions, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Auth.LogoutAll, policy => policy.RequireAuthenticatedUser());
 
             // Module 2: Users Module Policies
-            options.AddPolicy("users.view", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.create", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.update", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.deactivate", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.activate", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.assign-roles", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.delete", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("users.reset-password", policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.View, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.Create, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.Update, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.Deactivate, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.Activate, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.AssignRoles, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.Delete, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Users.ResetPassword, policy => policy.RequireAuthenticatedUser());
 
             // Module 3: Roles Module Policies
-            options.AddPolicy("roles.view", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("roles.create", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("roles.update", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("roles.delete", policy => policy.RequireAuthenticatedUser());
-            options.AddPolicy("roles.manage-permissions", policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Roles.View, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Roles.Create, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Roles.Update, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Roles.Delete, policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Roles.ManagePermissions, policy => policy.RequireAuthenticatedUser());
 
             // Module 4: Permissions Module Policies
-            options.AddPolicy("permissions.view", policy => policy.RequireAuthenticatedUser());
+            options.AddPolicy(PolicyNames.Permissions.View, policy => policy.RequireAuthenticatedUser());
         });
 
 

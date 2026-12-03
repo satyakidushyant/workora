@@ -30,47 +30,47 @@ public class LoansController : ControllerBase
     /// Lists the company's loans, optionally filtered by status.
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "loans.view")]
-    public async Task<ApiResponse<PagedResponse<LoanDto>>> GetLoans([FromQuery] GetLoansListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Loans.View)]
+    public async Task<ApiResponse<PagedResponse<LoanDto>>> GetLoans([FromQuery] GetLoansListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets a loan with its repayment schedule.
     /// </summary>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "loans.view")]
-    public async Task<ApiResponse<LoanDto>> GetLoan(int id)
-        => await _mediator.Send(new GetLoanByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Loans.View)]
+    public async Task<ApiResponse<LoanDto>> GetLoan(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLoanByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Lists the signed-in employee's loans with their schedules.
     /// </summary>
     [HttpGet("me")]
-    [Authorize(Policy = "loans.apply")]
-    public async Task<ApiResponse<IReadOnlyList<LoanDto>>> GetMyLoans()
-        => await _mediator.Send(new GetMyLoansQuery());
+    [Authorize(Policy = PolicyNames.Loans.Apply)]
+    public async Task<ApiResponse<IReadOnlyList<LoanDto>>> GetMyLoans(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyLoansQuery(), cancellationToken);
 
     /// <summary>
     /// The signed-in employee asks for a loan or salary advance.
     /// </summary>
     [HttpPost("me")]
-    [Authorize(Policy = "loans.apply")]
-    public async Task<ApiResponse<LoanDto>> Apply([FromBody] ApplyForLoanCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Loans.Apply)]
+    public async Task<ApiResponse<LoanDto>> Apply([FromBody] ApplyForLoanCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Approves a pending request and builds its repayment schedule from the payout date.
     /// </summary>
     [HttpPost("{id:int}/approve")]
-    [Authorize(Policy = "loans.approve")]
-    public async Task<ApiResponse<LoanDto>> Approve(int id, [FromBody] ApproveLoanRequest body)
-        => await _mediator.Send(new ApproveLoanCommand(id, body.DisbursementDate));
+    [Authorize(Policy = PolicyNames.Loans.Approve)]
+    public async Task<ApiResponse<LoanDto>> Approve(int id, [FromBody] ApproveLoanRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ApproveLoanCommand(id, body.DisbursementDate), cancellationToken);
 
     /// <summary>
     /// Rejects a pending request with a reason.
     /// </summary>
     [HttpPost("{id:int}/reject")]
-    [Authorize(Policy = "loans.approve")]
-    public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body)
-        => await _mediator.Send(new RejectLoanCommand(id, body.Reason));
+    [Authorize(Policy = PolicyNames.Loans.Approve)]
+    public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RejectLoanCommand(id, body.Reason), cancellationToken);
 }

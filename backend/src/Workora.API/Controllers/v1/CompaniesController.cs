@@ -38,9 +38,9 @@ public class CompaniesController : ControllerBase
     /// </summary>
     /// <returns>The company profile details.</returns>
     [HttpGet("company")]
-    [Authorize(Policy = "company.view")]
-    public async Task<ApiResponse<CompanyDto>> GetCompanyProfile([FromQuery] int? id = null)
-        => await _mediator.Send(new GetCompanyProfileQuery(id));
+    [Authorize(Policy = PolicyNames.Company.View)]
+    public async Task<ApiResponse<CompanyDto>> GetCompanyProfile([FromQuery] int? id = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetCompanyProfileQuery(id), cancellationToken);
 
     /// <summary>
     /// Updates the company profile information.
@@ -49,9 +49,9 @@ public class CompaniesController : ControllerBase
     /// <param name="id">Optional company ID.</param>
     /// <returns>The updated company profile.</returns>
     [HttpPut("company")]
-    [Authorize(Policy = "company.manage")]
-    public async Task<ApiResponse<CompanyDto>> UpdateCompanyProfile([FromBody] UpdateCompanyProfileCommand command, [FromQuery] int? id = null)
-        => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command);
+    [Authorize(Policy = PolicyNames.Company.Manage)]
+    public async Task<ApiResponse<CompanyDto>> UpdateCompanyProfile([FromBody] UpdateCompanyProfileCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
 
     /// <summary>
     /// Updates or uploads the company logo.
@@ -60,21 +60,21 @@ public class CompaniesController : ControllerBase
     /// <param name="id">Optional company ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("company/logo")]
-    [Authorize(Policy = "company.manage")]
-    public async Task<ApiResponse<bool>> UploadCompanyLogo([FromBody] UploadCompanyLogoCommand command, [FromQuery] int? id = null)
-        => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command);
+    [Authorize(Policy = PolicyNames.Company.Manage)]
+    public async Task<ApiResponse<bool>> UploadCompanyLogo([FromBody] UploadCompanyLogoCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
 
     /// <summary>
     /// Lists all companies visible to the user (multi-tenant SuperAdmin accounts).
     /// </summary>
     /// <returns>A list of company summaries.</returns>
     [HttpPost("companies")]
-    [Authorize(Policy = "company.create")]
-    public async Task<ApiResponse<CompanyDto>> CreateCompany([FromBody] CreateCompanyCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Company.Create)]
+    public async Task<ApiResponse<CompanyDto>> CreateCompany([FromBody] CreateCompanyCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     [HttpGet("companies")]
-    [Authorize(Policy = "company.view")]
-    public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList()
-        => await _mediator.Send(new GetCompaniesListQuery());
+    [Authorize(Policy = PolicyNames.Company.View)]
+    public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetCompaniesListQuery(), cancellationToken);
 }

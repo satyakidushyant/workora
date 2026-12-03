@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.AuditLogs.DTOs;
@@ -7,6 +7,8 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.AuditLogs.Queries.GetEntityAuditLogs;
 using Workora.Application.Features.AuditLogs.Queries.ExportAuditLogs;
 
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -14,6 +16,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/audit-logs")]
+[Authorize(Policy = PolicyNames.Audit.View)]
 public class AuditLogsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -33,9 +36,8 @@ public class AuditLogsController : ControllerBase
     /// <param name="query">Filter parameters.</param>
     /// <returns>A paginated list of audit records.</returns>
     [HttpGet]
-    [Authorize(Policy = "audit.view")]
-    public async Task<ApiResponse<PagedResponse<AuditLogDto>>> GetAuditLogs([FromQuery] GetAuditLogsListQuery query)
-        => await _mediator.Send(query);
+    public async Task<ApiResponse<PagedResponse<AuditLogDto>>> GetAuditLogs([FromQuery] GetAuditLogsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets entity-specific change history logs.
@@ -44,9 +46,8 @@ public class AuditLogsController : ControllerBase
     /// <param name="id">Target entity ID.</param>
     /// <returns>List of audit log change entries.</returns>
     [HttpGet("{entity}/{id:int}")]
-    [Authorize(Policy = "audit.view")]
-    public async Task<ApiResponse<IReadOnlyList<AuditLogDto>>> GetEntityAuditLogs(string entity, int id)
-        => await _mediator.Send(new GetEntityAuditLogsQuery(entity, id));
+    public async Task<ApiResponse<IReadOnlyList<AuditLogDto>>> GetEntityAuditLogs(string entity, int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEntityAuditLogsQuery(entity, id), cancellationToken);
 
     /// <summary>
     /// Exports audit log records as a CSV file.
@@ -54,7 +55,6 @@ public class AuditLogsController : ControllerBase
     /// <param name="companyId">Company identifier.</param>
     /// <returns>CSV file download URL.</returns>
     [HttpGet("export")]
-    [Authorize(Policy = "audit.view")]
-    public async Task<ApiResponse<string>> ExportAuditLogs([FromQuery] int companyId)
-        => await _mediator.Send(new ExportAuditLogsQuery(companyId));
+    public async Task<ApiResponse<string>> ExportAuditLogs([FromQuery] int companyId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ExportAuditLogsQuery(companyId), cancellationToken);
 }

@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Onboarding.Commands.CreateOnboardingChecklist;
@@ -37,9 +37,9 @@ public class OnboardingController : ControllerBase
     /// </summary>
     /// <returns>A list of onboarding checklists.</returns>
     [HttpGet("checklists")]
-    [Authorize(Policy = "onboarding.view")]
-    public async Task<ApiResponse<IReadOnlyList<OnboardingChecklistDto>>> GetChecklists()
-        => await _mediator.Send(new GetOnboardingChecklistsQuery());
+    [Authorize(Policy = PolicyNames.Onboarding.View)]
+    public async Task<ApiResponse<IReadOnlyList<OnboardingChecklistDto>>> GetChecklists(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetOnboardingChecklistsQuery(), cancellationToken);
 
     /// <summary>
     /// Creates a new onboarding checklist item.
@@ -47,9 +47,9 @@ public class OnboardingController : ControllerBase
     /// <param name="command">The checklist details.</param>
     /// <returns>The created checklist item.</returns>
     [HttpPost("checklists")]
-    [Authorize(Policy = "onboarding.manage")]
-    public async Task<ApiResponse<OnboardingChecklistDto>> CreateChecklist([FromBody] CreateOnboardingChecklistCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Onboarding.Manage)]
+    public async Task<ApiResponse<OnboardingChecklistDto>> CreateChecklist([FromBody] CreateOnboardingChecklistCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets the onboarding status for a specific employee.
@@ -57,9 +57,9 @@ public class OnboardingController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <returns>The employee's onboarding state.</returns>
     [HttpGet("employee/{id:int}")]
-    [Authorize(Policy = "onboarding.view")]
-    public async Task<ApiResponse<EmployeeOnboardingStateDto>> GetEmployeeOnboardingState(int id)
-        => await _mediator.Send(new GetEmployeeOnboardingStateQuery(id));
+    [Authorize(Policy = PolicyNames.Onboarding.View)]
+    public async Task<ApiResponse<EmployeeOnboardingStateDto>> GetEmployeeOnboardingState(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeOnboardingStateQuery(id), cancellationToken);
 
     /// <summary>
     /// Verifies an onboarding item for an employee.
@@ -67,7 +67,7 @@ public class OnboardingController : ControllerBase
     /// <param name="command">The verify payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("verify-item")]
-    [Authorize(Policy = "onboarding.manage")]
-    public async Task<ApiResponse<bool>> VerifyItem([FromBody] VerifyOnboardingItemCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Onboarding.Manage)]
+    public async Task<ApiResponse<bool>> VerifyItem([FromBody] VerifyOnboardingItemCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

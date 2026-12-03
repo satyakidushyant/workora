@@ -7,6 +7,8 @@ using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
 using Workora.Shared.Responses;
 
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -28,25 +30,26 @@ public class TenantController : ControllerBase
 
     /// <summary>Gets the organization profile, plan, seats, companies and modules.</summary>
     [HttpGet]
-    [Authorize(Policy = "billing.view")]
-    public async Task<ApiResponse<TenantProfileDto>> Get()
-        => await _mediator.Send(new GetMyTenantQuery());
+    [Authorize(Policy = PolicyNames.Billing.View)]
+    public async Task<ApiResponse<TenantProfileDto>> Get(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyTenantQuery(), cancellationToken);
 
     /// <summary>Updates the organization profile.</summary>
     [HttpPut]
-    [Authorize(Policy = "tenant.manage")]
-    public async Task<ApiResponse<TenantProfileDto>> Update([FromBody] UpdateMyTenantCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Tenant.Manage)]
+    public async Task<ApiResponse<TenantProfileDto>> Update([FromBody] UpdateMyTenantCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>Lists platform support access to this organization.</summary>
     [HttpGet("support-access-log")]
-    [Authorize(Policy = "tenant.manage")]
-    public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> GetSupportAccessLog([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
-        => await _mediator.Send(new GetSupportAccessLogQuery(pageNumber, pageSize));
+    [Authorize(Policy = PolicyNames.Tenant.Manage)]
+    public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> GetSupportAccessLog([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetSupportAccessLogQuery(pageNumber, pageSize), cancellationToken);
 
     /// <summary>Downloads every record of the organization as a ZIP of CSV files.</summary>
     [HttpGet("export")]
-    [Authorize(Policy = "tenant.manage")]
-    public async Task<IActionResult> Export()
-        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery()));
+    [Authorize(Policy = PolicyNames.Tenant.Manage)]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/zip")]
+    public async Task<IActionResult> Export(CancellationToken cancellationToken = default)
+        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery(), cancellationToken));
 }

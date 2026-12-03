@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Holidays.Commands.CreateHoliday;
@@ -44,9 +44,9 @@ public class HolidaysController : ControllerBase
     /// <param name="companyId">Optional company identifier.</param>
     /// <returns>A list of holidays.</returns>
     [HttpGet]
-    [Authorize(Policy = "holidays.view")]
-    public async Task<ApiResponse<IReadOnlyList<HolidayDto>>> GetHolidays([FromQuery] int year, [FromQuery] int? branchId = null, [FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetHolidaysListQuery(year, branchId, companyId));
+    [Authorize(Policy = PolicyNames.Holidays.View)]
+    public async Task<ApiResponse<IReadOnlyList<HolidayDto>>> GetHolidays([FromQuery] int year, [FromQuery] int? branchId = null, [FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetHolidaysListQuery(year, branchId, companyId), cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a single holiday.
@@ -54,9 +54,9 @@ public class HolidaysController : ControllerBase
     /// <param name="id">The holiday ID.</param>
     /// <returns>The holiday details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "holidays.view")]
-    public async Task<ApiResponse<HolidayDto>> GetHolidayById(int id)
-        => await _mediator.Send(new GetHolidayByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Holidays.View)]
+    public async Task<ApiResponse<HolidayDto>> GetHolidayById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetHolidayByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new holiday entry.
@@ -64,9 +64,9 @@ public class HolidaysController : ControllerBase
     /// <param name="command">The create holiday command payload.</param>
     /// <returns>The newly created holiday.</returns>
     [HttpPost]
-    [Authorize(Policy = "holidays.manage")]
-    public async Task<ApiResponse<HolidayDto>> CreateHoliday([FromBody] CreateHolidayCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Holidays.Manage)]
+    public async Task<ApiResponse<HolidayDto>> CreateHoliday([FromBody] CreateHolidayCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing holiday entry.
@@ -75,9 +75,9 @@ public class HolidaysController : ControllerBase
     /// <param name="command">The update holiday command payload.</param>
     /// <returns>The updated holiday.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "holidays.manage")]
-    public async Task<ApiResponse<HolidayDto>> UpdateHoliday(int id, [FromBody] UpdateHolidayCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Holidays.Manage)]
+    public async Task<ApiResponse<HolidayDto>> UpdateHoliday(int id, [FromBody] UpdateHolidayCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a holiday entry.
@@ -85,9 +85,9 @@ public class HolidaysController : ControllerBase
     /// <param name="id">The holiday ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "holidays.manage")]
-    public async Task<ApiResponse<bool>> DeleteHoliday(int id)
-        => await _mediator.Send(new DeleteHolidayCommand(id));
+    [Authorize(Policy = PolicyNames.Holidays.Manage)]
+    public async Task<ApiResponse<bool>> DeleteHoliday(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteHolidayCommand(id), cancellationToken);
 
     /// <summary>
     /// Bulk imports annual holiday entries.
@@ -95,9 +95,9 @@ public class HolidaysController : ControllerBase
     /// <param name="command">The bulk import payload.</param>
     /// <returns>Number of imported holidays.</returns>
     [HttpPost("import")]
-    [Authorize(Policy = "holidays.manage")]
-    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportHolidaysCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Holidays.Manage)]
+    public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportHolidaysCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Gets the weekly-off policy for a company.
@@ -105,9 +105,9 @@ public class HolidaysController : ControllerBase
     /// <param name="companyId">The company ID.</param>
     /// <returns>Weekly off policy details.</returns>
     [HttpGet("/api/v1/weekly-offs")]
-    [Authorize(Policy = "settings.view")]
-    public async Task<ApiResponse<WeeklyOffPolicyDto>> GetWeeklyOffPolicy([FromQuery] int companyId)
-        => await _mediator.Send(new GetWeeklyOffPolicyQuery(companyId));
+    [Authorize(Policy = PolicyNames.Settings.View)]
+    public async Task<ApiResponse<WeeklyOffPolicyDto>> GetWeeklyOffPolicy([FromQuery] int companyId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetWeeklyOffPolicyQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Updates the weekly-off policy for a company.
@@ -115,7 +115,7 @@ public class HolidaysController : ControllerBase
     /// <param name="command">The update policy payload.</param>
     /// <returns>Updated weekly off policy.</returns>
     [HttpPut("/api/v1/weekly-offs")]
-    [Authorize(Policy = "settings.manage")]
-    public async Task<ApiResponse<WeeklyOffPolicyDto>> UpdateWeeklyOffPolicy([FromBody] UpdateWeeklyOffPolicyCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<WeeklyOffPolicyDto>> UpdateWeeklyOffPolicy([FromBody] UpdateWeeklyOffPolicyCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

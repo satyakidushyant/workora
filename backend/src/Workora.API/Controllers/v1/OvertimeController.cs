@@ -30,47 +30,47 @@ public class OvertimeController : ControllerBase
     /// Lists requests the caller reviews (HR: everyone's; manager: direct reports'), with the total hours.
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "overtime.view")]
-    public async Task<ApiResponse<OvertimePageDto>> GetList([FromQuery] GetOvertimeListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Overtime.View)]
+    public async Task<ApiResponse<OvertimePageDto>> GetList([FromQuery] GetOvertimeListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Lists the signed-in employee's requests.
     /// </summary>
     [HttpGet("me")]
-    [Authorize(Policy = "overtime.self")]
-    public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> GetMine()
-        => await _mediator.Send(new GetMyOvertimeQuery());
+    [Authorize(Policy = PolicyNames.Overtime.Self)]
+    public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> GetMine(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyOvertimeQuery(), cancellationToken);
 
     /// <summary>
     /// The signed-in employee asks for overtime on a day (an end time before the start means the next day).
     /// </summary>
     [HttpPost("me")]
-    [Authorize(Policy = "overtime.self")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Create([FromBody] CreateOvertimeCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Overtime.Self)]
+    public async Task<ApiResponse<OvertimeRequestDto>> Create([FromBody] CreateOvertimeCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// The signed-in employee withdraws a pending request.
     /// </summary>
     [HttpPost("me/{id:int}/cancel")]
-    [Authorize(Policy = "overtime.self")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Cancel(int id)
-        => await _mediator.Send(new CancelOvertimeCommand(id));
+    [Authorize(Policy = PolicyNames.Overtime.Self)]
+    public async Task<ApiResponse<OvertimeRequestDto>> Cancel(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CancelOvertimeCommand(id), cancellationToken);
 
     /// <summary>
     /// Approves a pending request, with an optional comment.
     /// </summary>
     [HttpPost("{id:int}/approve")]
-    [Authorize(Policy = "overtime.view")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ReviewOvertimeRequest? body)
-        => await _mediator.Send(new ReviewOvertimeCommand(id, true, body?.Comments));
+    [Authorize(Policy = PolicyNames.Overtime.View)]
+    public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewOvertimeCommand(id, true, body?.Comments), cancellationToken);
 
     /// <summary>
     /// Rejects a pending request with a reason.
     /// </summary>
     [HttpPost("{id:int}/reject")]
-    [Authorize(Policy = "overtime.view")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ReviewOvertimeRequest? body)
-        => await _mediator.Send(new ReviewOvertimeCommand(id, false, body?.Comments));
+    [Authorize(Policy = PolicyNames.Overtime.View)]
+    public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewOvertimeCommand(id, false, body?.Comments), cancellationToken);
 }

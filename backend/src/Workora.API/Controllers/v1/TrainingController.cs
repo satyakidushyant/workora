@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Training.Commands.CompleteTrainingEnrollment;
@@ -39,9 +39,9 @@ public class TrainingController : ControllerBase
     /// <param name="query">Pagination and company filter.</param>
     /// <returns>A paginated list of programs.</returns>
     [HttpGet("programs")]
-    [Authorize(Policy = "training.view")]
-    public async Task<ApiResponse<PagedResponse<TrainingProgramDto>>> GetPrograms([FromQuery] GetTrainingProgramsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Training.View)]
+    public async Task<ApiResponse<PagedResponse<TrainingProgramDto>>> GetPrograms([FromQuery] GetTrainingProgramsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets details of a specific training program.
@@ -49,9 +49,9 @@ public class TrainingController : ControllerBase
     /// <param name="id">The program ID.</param>
     /// <returns>The training program details.</returns>
     [HttpGet("programs/{id:int}")]
-    [Authorize(Policy = "training.view")]
-    public async Task<ApiResponse<TrainingProgramDto>> GetProgramById(int id)
-        => await _mediator.Send(new GetTrainingProgramByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Training.View)]
+    public async Task<ApiResponse<TrainingProgramDto>> GetProgramById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTrainingProgramByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new corporate training course.
@@ -59,9 +59,9 @@ public class TrainingController : ControllerBase
     /// <param name="command">The creation command payload.</param>
     /// <returns>The created program.</returns>
     [HttpPost("programs")]
-    [Authorize(Policy = "training.manage")]
-    public async Task<ApiResponse<TrainingProgramDto>> CreateProgram([FromBody] CreateTrainingProgramCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Training.Manage)]
+    public async Task<ApiResponse<TrainingProgramDto>> CreateProgram([FromBody] CreateTrainingProgramCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Enrolls an employee in a training program.
@@ -69,9 +69,9 @@ public class TrainingController : ControllerBase
     /// <param name="command">The enrollment command payload.</param>
     /// <returns>The enrollment confirmation.</returns>
     [HttpPost("enroll")]
-    [Authorize(Policy = "training.manage")]
-    public async Task<ApiResponse<TrainingEnrollmentDto>> Enroll([FromBody] EnrollInTrainingCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Training.Manage)]
+    public async Task<ApiResponse<TrainingEnrollmentDto>> Enroll([FromBody] EnrollInTrainingCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Marks an employee's training program as completed.
@@ -79,7 +79,7 @@ public class TrainingController : ControllerBase
     /// <param name="id">The enrollment ID.</param>
     /// <returns>The updated enrollment record.</returns>
     [HttpPatch("enrollments/{id:int}/complete")]
-    [Authorize(Policy = "training.manage")]
-    public async Task<ApiResponse<TrainingEnrollmentDto>> CompleteEnrollment(int id)
-        => await _mediator.Send(new CompleteTrainingEnrollmentCommand(id));
+    [Authorize(Policy = PolicyNames.Training.Manage)]
+    public async Task<ApiResponse<TrainingEnrollmentDto>> CompleteEnrollment(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CompleteTrainingEnrollmentCommand(id), cancellationToken);
 }

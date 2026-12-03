@@ -45,18 +45,18 @@ public class UsersController : ControllerBase
     /// <param name="query">The query parameters.</param>
     /// <returns>A paginated list of users.</returns>
     [HttpGet]
-    [Authorize(Policy = "users.view")]
-    public async Task<ApiResponse<PagedResponse<UserDto>>> GetUsers([FromQuery] GetUsersListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Users.View)]
+    public async Task<ApiResponse<PagedResponse<UserDto>>> GetUsers([FromQuery] GetUsersListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets the current authenticated user's own account profile.
     /// </summary>
     /// <returns>The user's account details.</returns>
     [HttpGet("me")]
-    [Authorize(Policy = "auth.me")]
-    public async Task<ApiResponse<UserDetailDto>> GetMyAccount()
-        => await _mediator.Send(new GetMyAccountQuery());
+    [Authorize(Policy = PolicyNames.Auth.Me)]
+    public async Task<ApiResponse<UserDetailDto>> GetMyAccount(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyAccountQuery(), cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a single user by ID.
@@ -64,9 +64,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The unique identifier of the user.</param>
     /// <returns>The user detail DTO.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "users.view")]
-    public async Task<ApiResponse<UserDetailDto>> GetUserById(int id)
-        => await _mediator.Send(new GetUserByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Users.View)]
+    public async Task<ApiResponse<UserDetailDto>> GetUserById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetUserByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new user account.
@@ -74,9 +74,9 @@ public class UsersController : ControllerBase
     /// <param name="command">The user creation parameters.</param>
     /// <returns>The newly created user summary.</returns>
     [HttpPost]
-    [Authorize(Policy = "users.create")]
-    public async Task<ApiResponse<UserDto>> CreateUser([FromBody] CreateUserCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Users.Create)]
+    public async Task<ApiResponse<UserDto>> CreateUser([FromBody] CreateUserCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates profile details for an existing user account.
@@ -85,9 +85,9 @@ public class UsersController : ControllerBase
     /// <param name="dto">The update request parameters.</param>
     /// <returns>The updated user summary.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "users.update")]
-    public async Task<ApiResponse<UserDto>> UpdateUser(int id, [FromBody] UpdateUserRequestDto dto)
-        => await _mediator.Send(new UpdateUserCommand(id, dto.FirstName, dto.LastName, dto.EmployeeId));
+    [Authorize(Policy = PolicyNames.Users.Update)]
+    public async Task<ApiResponse<UserDto>> UpdateUser(int id, [FromBody] UpdateUserRequestDto dto, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new UpdateUserCommand(id, dto.FirstName, dto.LastName, dto.EmployeeId), cancellationToken);
 
     /// <summary>
     /// Deactivates a user account.
@@ -95,9 +95,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/deactivate")]
-    [Authorize(Policy = "users.deactivate")]
-    public async Task<ApiResponse<bool>> DeactivateUser(int id)
-        => await _mediator.Send(new DeactivateUserCommand(id));
+    [Authorize(Policy = PolicyNames.Users.Deactivate)]
+    public async Task<ApiResponse<bool>> DeactivateUser(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeactivateUserCommand(id), cancellationToken);
 
     /// <summary>
     /// Reactivates a previously deactivated user account.
@@ -105,9 +105,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/activate")]
-    [Authorize(Policy = "users.deactivate")]
-    public async Task<ApiResponse<bool>> ActivateUser(int id)
-        => await _mediator.Send(new ActivateUserCommand(id));
+    [Authorize(Policy = PolicyNames.Users.Deactivate)]
+    public async Task<ApiResponse<bool>> ActivateUser(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ActivateUserCommand(id), cancellationToken);
 
     /// <summary>
     /// Assigns roles to a user account.
@@ -116,25 +116,25 @@ public class UsersController : ControllerBase
     /// <param name="dto">The role assignment parameters.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/roles")]
-    [Authorize(Policy = "users.assign-roles")]
-    public async Task<ApiResponse<bool>> AssignRoles(int id, [FromBody] AssignRolesDto dto)
-        => await _mediator.Send(new AssignUserRolesCommand(id, dto.RoleIds));
+    [Authorize(Policy = PolicyNames.Users.AssignRoles)]
+    public async Task<ApiResponse<bool>> AssignRoles(int id, [FromBody] AssignRolesDto dto, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AssignUserRolesCommand(id, dto.RoleIds), cancellationToken);
 
     /// <summary>
     /// Gets the companies a user may work in.
     /// </summary>
     [HttpGet("{id:int}/company-access")]
-    [Authorize(Policy = "users.view")]
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(int id)
-        => await _mediator.Send(new GetUserCompanyAccessQuery(id));
+    [Authorize(Policy = PolicyNames.Users.View)]
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetUserCompanyAccessQuery(id), cancellationToken);
 
     /// <summary>
     /// Sets the companies a user may work in and their default company.
     /// </summary>
     [HttpPut("{id:int}/company-access")]
-    [Authorize(Policy = "users.assign-roles")]
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(int id, [FromBody] SetUserCompanyAccessRequest request)
-        => await _mediator.Send(new SetUserCompanyAccessCommand(id, request.CompanyUuids, request.DefaultCompanyUuid));
+    [Authorize(Policy = PolicyNames.Users.AssignRoles)]
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(int id, [FromBody] SetUserCompanyAccessRequest request, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetUserCompanyAccessCommand(id, request.CompanyUuids, request.DefaultCompanyUuid), cancellationToken);
 
     /// <summary>
     /// Hard-deletes a user account.
@@ -142,9 +142,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "users.delete")]
-    public async Task<ApiResponse<bool>> DeleteUser(int id)
-        => await _mediator.Send(new DeleteUserCommand(id));
+    [Authorize(Policy = PolicyNames.Users.Delete)]
+    public async Task<ApiResponse<bool>> DeleteUser(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteUserCommand(id), cancellationToken);
 
     /// <summary>
     /// Resets a user's password (triggered by an administrator).
@@ -153,7 +153,7 @@ public class UsersController : ControllerBase
     /// <param name="dto">The password reset request parameters.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/reset-password")]
-    [Authorize(Policy = "users.manage")]
-    public async Task<ApiResponse<bool>> AdminResetPassword(int id, [FromBody] AdminResetPasswordRequestDto dto)
-        => await _mediator.Send(new AdminResetPasswordCommand(id, dto.NewPassword));
+    [Authorize(Policy = PolicyNames.Users.Manage)]
+    public async Task<ApiResponse<bool>> AdminResetPassword(int id, [FromBody] AdminResetPasswordRequestDto dto, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AdminResetPasswordCommand(id, dto.NewPassword), cancellationToken);
 }

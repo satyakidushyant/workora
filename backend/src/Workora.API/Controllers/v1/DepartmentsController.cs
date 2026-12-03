@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Departments.Commands.AssignDepartmentHead;
@@ -40,9 +40,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="query">The search and pagination query parameters.</param>
     /// <returns>A paginated list of departments.</returns>
     [HttpGet]
-    [Authorize(Policy = "departments.view")]
-    public async Task<ApiResponse<PagedResponse<DepartmentDto>>> GetDepartments([FromQuery] GetDepartmentsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Departments.View)]
+    public async Task<ApiResponse<PagedResponse<DepartmentDto>>> GetDepartments([FromQuery] GetDepartmentsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets detailed information for a single department including designations.
@@ -50,9 +50,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="id">The department ID.</param>
     /// <returns>The department details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "departments.view")]
-    public async Task<ApiResponse<DepartmentDetailDto>> GetDepartmentById(int id)
-        => await _mediator.Send(new GetDepartmentByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Departments.View)]
+    public async Task<ApiResponse<DepartmentDetailDto>> GetDepartmentById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDepartmentByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new department.
@@ -60,9 +60,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="command">The create department command payload.</param>
     /// <returns>The newly created department.</returns>
     [HttpPost]
-    [Authorize(Policy = "departments.create")]
-    public async Task<ApiResponse<DepartmentDto>> CreateDepartment([FromBody] CreateDepartmentCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Departments.Create)]
+    public async Task<ApiResponse<DepartmentDto>> CreateDepartment([FromBody] CreateDepartmentCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing department.
@@ -71,9 +71,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="command">The update department command payload.</param>
     /// <returns>The updated department.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "departments.update")]
-    public async Task<ApiResponse<DepartmentDto>> UpdateDepartment(int id, [FromBody] UpdateDepartmentCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Departments.Update)]
+    public async Task<ApiResponse<DepartmentDto>> UpdateDepartment(int id, [FromBody] UpdateDepartmentCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Assigns or updates the department head.
@@ -82,9 +82,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="command">The assign head command payload.</param>
     /// <returns>The updated department.</returns>
     [HttpPatch("{id:int}/assign-head")]
-    [Authorize(Policy = "departments.update")]
-    public async Task<ApiResponse<DepartmentDto>> AssignDepartmentHead(int id, [FromBody] AssignDepartmentHeadCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Departments.Update)]
+    public async Task<ApiResponse<DepartmentDto>> AssignDepartmentHead(int id, [FromBody] AssignDepartmentHeadCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a department.
@@ -92,7 +92,7 @@ public class DepartmentsController : ControllerBase
     /// <param name="id">The department ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "departments.delete")]
-    public async Task<ApiResponse<bool>> DeleteDepartment(int id)
-        => await _mediator.Send(new DeleteDepartmentCommand(id));
+    [Authorize(Policy = PolicyNames.Departments.Delete)]
+    public async Task<ApiResponse<bool>> DeleteDepartment(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteDepartmentCommand(id), cancellationToken);
 }

@@ -34,7 +34,7 @@ public class PermissionsController : ControllerBase
     /// </summary>
     /// <returns>A collection of permissions grouped by module.</returns>
     [HttpGet]
-    [Authorize(Policy = "permissions.view")]
-    public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> GetPermissions()
-        => await _mediator.Send(new GetPermissionsListQuery());
+    [Authorize(Policy = PolicyNames.Permissions.View)]
+    public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> GetPermissions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPermissionsListQuery(), cancellationToken);
 }

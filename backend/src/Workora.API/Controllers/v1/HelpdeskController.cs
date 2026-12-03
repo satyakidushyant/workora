@@ -40,9 +40,9 @@ public class HelpdeskController : ControllerBase
     /// Lists company support tickets with dynamic pagination and filtering options.
     /// </summary>
     [HttpGet]
-    [Authorize(Policy = "helpdesk.view")]
-    public async Task<ApiResponse<PagedResponse<HelpdeskTicketDto>>> GetTickets([FromQuery] ListHelpdeskTicketsQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Helpdesk.View)]
+    public async Task<ApiResponse<PagedResponse<HelpdeskTicketDto>>> GetTickets([FromQuery] ListHelpdeskTicketsQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
 
     /// <summary>
@@ -50,56 +50,56 @@ public class HelpdeskController : ControllerBase
     /// </summary>
     [HttpGet("me")]
     [Authorize]
-    public async Task<ApiResponse<List<HelpdeskTicketDto>>> GetMyTickets()
-        => await _mediator.Send(new ListMyTicketsQuery());
+    public async Task<ApiResponse<List<HelpdeskTicketDto>>> GetMyTickets(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ListMyTicketsQuery(), cancellationToken);
 
     /// <summary>
     /// Gets specific ticket with conversation comments.
     /// </summary>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "helpdesk.view")]
-    public async Task<ApiResponse<HelpdeskTicketDto>> GetTicketById(int id)
-        => await _mediator.Send(new GetTicketByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Helpdesk.View)]
+    public async Task<ApiResponse<HelpdeskTicketDto>> GetTicketById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTicketByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Raises a new support ticket.
     /// </summary>
     [HttpPost]
-    [Authorize(Policy = "helpdesk.create")]
-    public async Task<ApiResponse<HelpdeskTicketDto>> CreateTicket([FromBody] CreateTicketCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Helpdesk.Create)]
+    public async Task<ApiResponse<HelpdeskTicketDto>> CreateTicket([FromBody] CreateTicketCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Assigns a ticket to a support agent.
     /// </summary>
     [HttpPatch("{id:int}/assign")]
-    [Authorize(Policy = "helpdesk.manage")]
-    public async Task<ApiResponse<HelpdeskTicketDto>> AssignTicket(int id, [FromBody] int assignedToEmployeeId)
-        => await _mediator.Send(new AssignTicketCommand(id, assignedToEmployeeId));
+    [Authorize(Policy = PolicyNames.Helpdesk.Manage)]
+    public async Task<ApiResponse<HelpdeskTicketDto>> AssignTicket(int id, [FromBody] int assignedToEmployeeId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AssignTicketCommand(id, assignedToEmployeeId), cancellationToken);
 
     /// <summary>
     /// Resolves a ticket with explanation notes.
     /// </summary>
     [HttpPatch("{id:int}/resolve")]
-    [Authorize(Policy = "helpdesk.manage")]
-    public async Task<ApiResponse<HelpdeskTicketDto>> ResolveTicket(int id, [FromBody] ResolveTicketPayload payload)
-        => await _mediator.Send(new ResolveTicketCommand(id, payload.ResolutionNotes));
+    [Authorize(Policy = PolicyNames.Helpdesk.Manage)]
+    public async Task<ApiResponse<HelpdeskTicketDto>> ResolveTicket(int id, [FromBody] ResolveTicketPayload payload, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ResolveTicketCommand(id, payload.ResolutionNotes), cancellationToken);
 
     /// <summary>
     /// Closes a resolved ticket.
     /// </summary>
     [HttpPatch("{id:int}/close")]
     [Authorize]
-    public async Task<ApiResponse<HelpdeskTicketDto>> CloseTicket(int id)
-        => await _mediator.Send(new CloseTicketCommand(id));
+    public async Task<ApiResponse<HelpdeskTicketDto>> CloseTicket(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CloseTicketCommand(id), cancellationToken);
 
     /// <summary>
     /// Adds a comment or reply to the ticket thread.
     /// </summary>
     [HttpPost("{id:int}/comments")]
     [Authorize]
-    public async Task<ApiResponse<TicketCommentDto>> AddComment(int id, [FromBody] AddCommentPayload payload)
-        => await _mediator.Send(new AddTicketCommentCommand(id, payload.UserId, payload.CommentText, payload.AttachmentUrl, payload.IsInternalOnly));
+    public async Task<ApiResponse<TicketCommentDto>> AddComment(int id, [FromBody] AddCommentPayload payload, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddTicketCommentCommand(id, payload.UserId, payload.CommentText, payload.AttachmentUrl, payload.IsInternalOnly), cancellationToken);
 }
 
 /// <summary>

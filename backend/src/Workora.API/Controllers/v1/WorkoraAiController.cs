@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.WorkoraAI.Commands.AskWorkoraAiAssistant;
@@ -35,6 +35,6 @@ public class WorkoraAiController : ControllerBase
     /// <returns>Assistant reply, intent, and actionable recommendations.</returns>
     [HttpPost("ask")]
     [Authorize]
-    public async Task<ApiResponse<AiAssistantResponseDto>> AskAssistant([FromBody] AskWorkoraAiAssistantCommand command)
-        => await _mediator.Send(command);
+    public async Task<ApiResponse<AiAssistantResponseDto>> AskAssistant([FromBody] AskWorkoraAiAssistantCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

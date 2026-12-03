@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Documents.Commands.CreateDocument;
@@ -40,9 +40,9 @@ public class DocumentsController : ControllerBase
     /// <param name="query">Filter criteria.</param>
     /// <returns>A paginated list of documents.</returns>
     [HttpGet]
-    [Authorize(Policy = "documents.view")]
-    public async Task<ApiResponse<PagedResponse<DocumentDto>>> GetDocuments([FromQuery] GetDocumentsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Documents.View)]
+    public async Task<ApiResponse<PagedResponse<DocumentDto>>> GetDocuments([FromQuery] GetDocumentsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets details for a document record.
@@ -50,9 +50,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <returns>The document metadata.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "documents.view")]
-    public async Task<ApiResponse<DocumentDto>> GetDocumentById(int id)
-        => await _mediator.Send(new GetDocumentByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Documents.View)]
+    public async Task<ApiResponse<DocumentDto>> GetDocumentById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDocumentByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Records an uploaded document and its storage path.
@@ -60,9 +60,9 @@ public class DocumentsController : ControllerBase
     /// <param name="command">The document creation command payload.</param>
     /// <returns>The created document record.</returns>
     [HttpPost]
-    [Authorize(Policy = "documents.manage")]
-    public async Task<ApiResponse<DocumentDto>> CreateDocument([FromBody] CreateDocumentCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Documents.Manage)]
+    public async Task<ApiResponse<DocumentDto>> CreateDocument([FromBody] CreateDocumentCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Deletes a document record.
@@ -70,9 +70,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "documents.manage")]
-    public async Task<ApiResponse<bool>> DeleteDocument(int id)
-        => await _mediator.Send(new DeleteDocumentCommand(id));
+    [Authorize(Policy = PolicyNames.Documents.Manage)]
+    public async Task<ApiResponse<bool>> DeleteDocument(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteDocumentCommand(id), cancellationToken);
 
     /// <summary>
     /// Gets a secure download link for a document.
@@ -80,9 +80,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <returns>Secure download payload.</returns>
     [HttpGet("{id:int}/download")]
-    [Authorize(Policy = "documents.view")]
-    public async Task<ApiResponse<DocumentDownloadDto>> DownloadDocument(int id)
-        => await _mediator.Send(new DownloadDocumentQuery(id));
+    [Authorize(Policy = PolicyNames.Documents.View)]
+    public async Task<ApiResponse<DocumentDownloadDto>> DownloadDocument(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DownloadDocumentQuery(id), cancellationToken);
 
     /// <summary>
     /// Retrieves documents expiring in the next 30 days.
@@ -90,7 +90,7 @@ public class DocumentsController : ControllerBase
     /// <param name="companyId">Company identifier.</param>
     /// <returns>List of expiring documents.</returns>
     [HttpGet("expiring")]
-    [Authorize(Policy = "documents.view")]
-    public async Task<ApiResponse<IReadOnlyList<DocumentDto>>> GetExpiringDocuments([FromQuery] int companyId)
-        => await _mediator.Send(new GetExpiringDocumentsQuery(companyId));
+    [Authorize(Policy = PolicyNames.Documents.View)]
+    public async Task<ApiResponse<IReadOnlyList<DocumentDto>>> GetExpiringDocuments([FromQuery] int companyId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetExpiringDocumentsQuery(companyId), cancellationToken);
 }

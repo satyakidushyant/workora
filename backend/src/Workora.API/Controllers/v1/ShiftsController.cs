@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Shifts.Commands.AssignShift;
@@ -44,9 +44,9 @@ public class ShiftsController : ControllerBase
     /// <param name="query">The search and pagination query.</param>
     /// <returns>A paginated list of shifts.</returns>
     [HttpGet]
-    [Authorize(Policy = "shifts.view")]
-    public async Task<ApiResponse<PagedResponse<ShiftDto>>> GetShifts([FromQuery] GetShiftsListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Shifts.View)]
+    public async Task<ApiResponse<PagedResponse<ShiftDto>>> GetShifts([FromQuery] GetShiftsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets details for a single shift.
@@ -54,9 +54,9 @@ public class ShiftsController : ControllerBase
     /// <param name="id">The shift ID.</param>
     /// <returns>The shift details.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "shifts.view")]
-    public async Task<ApiResponse<ShiftDto>> GetShiftById(int id)
-        => await _mediator.Send(new GetShiftByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Shifts.View)]
+    public async Task<ApiResponse<ShiftDto>> GetShiftById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetShiftByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new shift definition.
@@ -64,9 +64,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">The create shift command payload.</param>
     /// <returns>The newly created shift.</returns>
     [HttpPost]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<ShiftDto>> CreateShift([FromBody] CreateShiftCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<ShiftDto>> CreateShift([FromBody] CreateShiftCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing shift definition.
@@ -75,9 +75,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">The update shift command payload.</param>
     /// <returns>The updated shift.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<ShiftDto>> UpdateShift(int id, [FromBody] UpdateShiftCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<ShiftDto>> UpdateShift(int id, [FromBody] UpdateShiftCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a shift.
@@ -85,9 +85,9 @@ public class ShiftsController : ControllerBase
     /// <param name="id">The shift ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<bool>> DeleteShift(int id)
-        => await _mediator.Send(new DeleteShiftCommand(id));
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<bool>> DeleteShift(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteShiftCommand(id), cancellationToken);
 
     /// <summary>
     /// Assigns a shift to an employee.
@@ -95,9 +95,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">The shift assignment command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("assign")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<bool>> AssignShift([FromBody] AssignShiftCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<bool>> AssignShift([FromBody] AssignShiftCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Unassigns / ends an active shift assignment for an employee.
@@ -105,9 +105,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">The unassign shift command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("unassign")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<bool>> UnassignShift([FromBody] UnassignShiftCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<bool>> UnassignShift([FromBody] UnassignShiftCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Retrieves monthly shift roster for company workforce.
@@ -117,9 +117,9 @@ public class ShiftsController : ControllerBase
     /// <param name="year">Target year.</param>
     /// <returns>List of employee shift roster entries.</returns>
     [HttpGet("roster")]
-    [Authorize(Policy = "shifts.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetMonthlyShiftRosterQuery(companyId, month, year));
+    [Authorize(Policy = PolicyNames.Shifts.View)]
+    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMonthlyShiftRosterQuery(companyId, month, year), cancellationToken);
 
     /// <summary>
     /// Assigns rotational shift roster to multiple employees.
@@ -127,9 +127,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">Rotational roster command payload.</param>
     /// <returns>Confirmation boolean.</returns>
     [HttpPost("roster/assign")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<bool>> AssignRotationalRoster([FromBody] AssignRotationalRosterCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<bool>> AssignRotationalRoster([FromBody] AssignRotationalRosterCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Swaps shift assignments between two employees.
@@ -137,7 +137,7 @@ public class ShiftsController : ControllerBase
     /// <param name="command">Shift swap payload.</param>
     /// <returns>Confirmation boolean.</returns>
     [HttpPost("roster/swap")]
-    [Authorize(Policy = "shifts.manage")]
-    public async Task<ApiResponse<bool>> SwapRoster([FromBody] SwapEmployeeShiftsCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Shifts.Manage)]
+    public async Task<ApiResponse<bool>> SwapRoster([FromBody] SwapEmployeeShiftsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

@@ -41,9 +41,9 @@ public class RolesController : ControllerBase
     /// <param name="query">The query parameters.</param>
     /// <returns>A paginated list of roles.</returns>
     [HttpGet]
-    [Authorize(Policy = "roles.view")]
-    public async Task<ApiResponse<PagedResponse<RoleDto>>> GetRoles([FromQuery] GetRolesListQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Roles.View)]
+    public async Task<ApiResponse<PagedResponse<RoleDto>>> GetRoles([FromQuery] GetRolesListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets role details including assigned permissions by ID.
@@ -51,9 +51,9 @@ public class RolesController : ControllerBase
     /// <param name="id">The role ID.</param>
     /// <returns>The role detail object.</returns>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "roles.view")]
-    public async Task<ApiResponse<RoleDetailDto>> GetRoleById(int id)
-        => await _mediator.Send(new GetRoleByIdQuery(id));
+    [Authorize(Policy = PolicyNames.Roles.View)]
+    public async Task<ApiResponse<RoleDetailDto>> GetRoleById(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetRoleByIdQuery(id), cancellationToken);
 
     /// <summary>
     /// Creates a new custom or system role.
@@ -61,9 +61,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The role creation command payload.</param>
     /// <returns>The newly created role summary.</returns>
     [HttpPost]
-    [Authorize(Policy = "roles.create")]
-    public async Task<ApiResponse<RoleDto>> CreateRole([FromBody] CreateRoleCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Roles.Create)]
+    public async Task<ApiResponse<RoleDto>> CreateRole([FromBody] CreateRoleCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing role's name and description.
@@ -72,9 +72,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <returns>The updated role summary.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "roles.update")]
-    public async Task<ApiResponse<RoleDto>> UpdateRole(int id, [FromBody] UpdateRoleCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Roles.Update)]
+    public async Task<ApiResponse<RoleDto>> UpdateRole(int id, [FromBody] UpdateRoleCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
     /// Deletes a custom role (protected system roles and in-use roles cannot be deleted).
@@ -82,9 +82,9 @@ public class RolesController : ControllerBase
     /// <param name="id">The role ID to delete.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = "roles.delete")]
-    public async Task<ApiResponse<bool>> DeleteRole(int id)
-        => await _mediator.Send(new DeleteRoleCommand(id));
+    [Authorize(Policy = PolicyNames.Roles.Delete)]
+    public async Task<ApiResponse<bool>> DeleteRole(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteRoleCommand(id), cancellationToken);
 
     /// <summary>
     /// Sets the full list of permissions assigned to a role.
@@ -93,9 +93,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The permission IDs command payload.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/permissions")]
-    [Authorize(Policy = "roles.manage-permissions")]
-    public async Task<ApiResponse<bool>> SetRolePermissions(int id, [FromBody] SetRolePermissionsCommand command)
-        => await _mediator.Send(command with { RoleId = id });
+    [Authorize(Policy = PolicyNames.Roles.ManagePermissions)]
+    public async Task<ApiResponse<bool>> SetRolePermissions(int id, [FromBody] SetRolePermissionsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { RoleId = id }, cancellationToken);
 
     /// <summary>
     /// Clones an existing role along with its assigned permissions as a new role.
@@ -104,7 +104,7 @@ public class RolesController : ControllerBase
     /// <param name="command">The clone command payload.</param>
     /// <returns>The new cloned role summary.</returns>
     [HttpPost("{id:int}/clone")]
-    [Authorize(Policy = "roles.create")]
-    public async Task<ApiResponse<RoleDto>> CloneRole(int id, [FromBody] CloneRoleCommand command)
-        => await _mediator.Send(command with { SourceRoleId = id });
+    [Authorize(Policy = PolicyNames.Roles.Create)]
+    public async Task<ApiResponse<RoleDto>> CloneRole(int id, [FromBody] CloneRoleCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { SourceRoleId = id }, cancellationToken);
 }

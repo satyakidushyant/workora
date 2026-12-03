@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Common.Models;
@@ -38,9 +38,9 @@ public class PayheadsController : ControllerBase
     /// <param name="companyId">Optional company filter.</param>
     /// <returns>List of payhead components.</returns>
     [HttpGet]
-    [Authorize(Policy = "salary.view")]
-    public async Task<ApiResponse<IReadOnlyList<PayheadDto>>> GetPayheads([FromQuery] int? companyId = null)
-        => await _mediator.Send(new GetPayheadsListQuery(companyId));
+    [Authorize(Policy = PolicyNames.Salary.View)]
+    public async Task<ApiResponse<IReadOnlyList<PayheadDto>>> GetPayheads([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayheadsListQuery(companyId), cancellationToken);
 
     /// <summary>
     /// Creates a new salary payhead / component.
@@ -48,9 +48,9 @@ public class PayheadsController : ControllerBase
     /// <param name="command">Payhead creation payload.</param>
     /// <returns>Created payhead component.</returns>
     [HttpPost]
-    [Authorize(Policy = "salary.manage")]
-    public async Task<ApiResponse<PayheadDto>> CreatePayhead([FromBody] CreatePayheadCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Salary.Manage)]
+    public async Task<ApiResponse<PayheadDto>> CreatePayhead([FromBody] CreatePayheadCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
     /// Updates an existing salary payhead / component.
@@ -59,7 +59,7 @@ public class PayheadsController : ControllerBase
     /// <param name="command">Payhead update payload.</param>
     /// <returns>Updated payhead component.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = "salary.manage")]
-    public async Task<ApiResponse<PayheadDto>> UpdatePayhead(int id, [FromBody] UpdatePayheadCommand command)
-        => await _mediator.Send(command with { Id = id });
+    [Authorize(Policy = PolicyNames.Salary.Manage)]
+    public async Task<ApiResponse<PayheadDto>> UpdatePayhead(int id, [FromBody] UpdatePayheadCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 }

@@ -1,10 +1,12 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.SystemSettings.Commands.UpdateCompanySettings;
 using Workora.Application.Features.SystemSettings.DTOs;
 using Workora.Application.Features.SystemSettings.Queries.GetCompanySettings;
 using Workora.Shared.Responses;
+
+using Workora.Shared.Constants;
 
 namespace Workora.API.Controllers.v1;
 
@@ -33,11 +35,11 @@ public class SystemSettingsController : ControllerBase
     /// <param name="group">Optional group category.</param>
     /// <returns>A list of system settings.</returns>
     [HttpGet]
-    [Authorize(Policy = "settings.view")]
+    [Authorize(Policy = PolicyNames.Settings.View)]
     public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> GetSettings(
         [FromQuery] int companyId,
-        [FromQuery] string? group = null)
-        => await _mediator.Send(new GetCompanySettingsQuery(companyId, group));
+        [FromQuery] string? group = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetCompanySettingsQuery(companyId, group), cancellationToken);
 
     /// <summary>
     /// Updates batch configuration settings for a company.
@@ -45,7 +47,7 @@ public class SystemSettingsController : ControllerBase
     /// <param name="command">The settings update command payload.</param>
     /// <returns>The updated list of settings.</returns>
     [HttpPut]
-    [Authorize(Policy = "settings.manage")]
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> UpdateSettings([FromBody] UpdateCompanySettingsCommand command)
-        => await _mediator.Send(command);
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> UpdateSettings([FromBody] UpdateCompanySettingsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 }

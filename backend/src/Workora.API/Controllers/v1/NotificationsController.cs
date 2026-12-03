@@ -1,4 +1,4 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Notifications.Commands.MarkAllNotificationsRead;
@@ -39,16 +39,16 @@ public class NotificationsController : ControllerBase
     /// <param name="query">Pagination and read status filter.</param>
     /// <returns>A paginated list of notifications.</returns>
     [HttpGet]
-    public async Task<ApiResponse<PagedResponse<NotificationDto>>> GetNotifications([FromQuery] GetNotificationsListQuery query)
-        => await _mediator.Send(query);
+    public async Task<ApiResponse<PagedResponse<NotificationDto>>> GetNotifications([FromQuery] GetNotificationsListQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
     /// Gets the count of unread notifications for the user's top-bar badge.
     /// </summary>
     /// <returns>The unread count.</returns>
     [HttpGet("unread-count")]
-    public async Task<ApiResponse<UnreadNotificationCountDto>> GetUnreadCount()
-        => await _mediator.Send(new GetUnreadNotificationsCountQuery());
+    public async Task<ApiResponse<UnreadNotificationCountDto>> GetUnreadCount(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetUnreadNotificationsCountQuery(), cancellationToken);
 
     /// <summary>
     /// Marks a specific notification as read.
@@ -56,14 +56,14 @@ public class NotificationsController : ControllerBase
     /// <param name="id">The notification ID.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/read")]
-    public async Task<ApiResponse<bool>> MarkRead(int id)
-        => await _mediator.Send(new MarkNotificationReadCommand(id));
+    public async Task<ApiResponse<bool>> MarkRead(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new MarkNotificationReadCommand(id), cancellationToken);
 
     /// <summary>
     /// Marks all notifications as read for the authenticated user.
     /// </summary>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("read-all")]
-    public async Task<ApiResponse<bool>> MarkAllRead()
-        => await _mediator.Send(new MarkAllNotificationsReadCommand());
+    public async Task<ApiResponse<bool>> MarkAllRead(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);
 }

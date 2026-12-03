@@ -12,7 +12,7 @@ namespace Workora.API.Controllers.v1;
 [ApiController]
 [Route("api/v1/tasks")]
 [RequiresModule(ModuleCodes.Tasks)]
-[Authorize(Policy = "tasks.view")]
+[Authorize(Policy = PolicyNames.Tasks.View)]
 public class TasksController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -22,57 +22,57 @@ public class TasksController : ControllerBase
 
     /// <summary>Team tasks with open, in-review and overdue counts.</summary>
     [HttpGet]
-    [Authorize(Policy = "tasks.create")]
-    public Task<ApiResponse<TaskPageDto>> GetTeam([FromQuery] GetTeamTasksQuery query) => _mediator.Send(query);
+    [Authorize(Policy = PolicyNames.Tasks.Create)]
+    public async Task<ApiResponse<TaskPageDto>> GetTeam([FromQuery] GetTeamTasksQuery query, CancellationToken cancellationToken = default) => await _mediator.Send(query, cancellationToken);
 
     /// <summary>The caller's tasks: given to them (<c>view=1</c>) or given by them to others (<c>view=2</c>).</summary>
     [HttpGet("me")]
-    public Task<ApiResponse<IReadOnlyList<TaskDto>>> GetMine([FromQuery] MyTasksView view = MyTasksView.Assigned) => _mediator.Send(new GetMyTasksQuery(view));
+    public async Task<ApiResponse<IReadOnlyList<TaskDto>>> GetMine([FromQuery] MyTasksView view = MyTasksView.Assigned, CancellationToken cancellationToken = default) => await _mediator.Send(new GetMyTasksQuery(view), cancellationToken);
 
     /// <summary>A task with its comments and activity.</summary>
     [HttpGet("{id:int}")]
-    public Task<ApiResponse<TaskDetailDto>> Get(int id) => _mediator.Send(new GetTaskQuery(id));
+    public async Task<ApiResponse<TaskDetailDto>> Get(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new GetTaskQuery(id), cancellationToken);
 
     /// <summary>Creates a task for the caller or someone they may assign to.</summary>
     [HttpPost]
-    public Task<ApiResponse<TaskDetailDto>> Create([FromBody] CreateTaskCommand command) => _mediator.Send(command);
+    public async Task<ApiResponse<TaskDetailDto>> Create([FromBody] CreateTaskCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command, cancellationToken);
 
     /// <summary>Changes an open task.</summary>
     [HttpPut("{id:int}")]
-    public Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command) => _mediator.Send(command with { Id = id });
+    public async Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>Adds a comment.</summary>
     [HttpPost("{id:int}/comments")]
-    public Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body) => _mediator.Send(new AddTaskCommentCommand(id, body.Body));
+    public async Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body, CancellationToken cancellationToken = default) => await _mediator.Send(new AddTaskCommentCommand(id, body.Body), cancellationToken);
 
     /// <summary>Starts work.</summary>
     [HttpPost("{id:int}/start")]
-    public Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Start, body);
+    public async Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Start, body, cancellationToken);
 
     /// <summary>Back to to do.</summary>
     [HttpPost("{id:int}/pause")]
-    public Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Pause, body);
+    public async Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Pause, body, cancellationToken);
 
     /// <summary>Hands it in for review.</summary>
     [HttpPost("{id:int}/submit")]
-    public Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Submit, body);
+    public async Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Submit, body, cancellationToken);
 
     /// <summary>Marks it done.</summary>
     [HttpPost("{id:int}/complete")]
-    public Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Complete, body);
+    public async Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Complete, body, cancellationToken);
 
     /// <summary>Sends it back from review (comment required).</summary>
     [HttpPost("{id:int}/send-back")]
-    public Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.SendBack, body);
+    public async Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.SendBack, body, cancellationToken);
 
     /// <summary>Reopens a done task.</summary>
     [HttpPost("{id:int}/reopen")]
-    public Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Reopen, body);
+    public async Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Reopen, body, cancellationToken);
 
     /// <summary>Cancels an open task.</summary>
     [HttpPost("{id:int}/cancel")]
-    public Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Cancel, body);
+    public async Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Cancel, body, cancellationToken);
 
-    private Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body) =>
-        _mediator.Send(new MoveTaskCommand(id, move, body?.Comment));
+    private async Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body, CancellationToken cancellationToken) =>
+        await _mediator.Send(new MoveTaskCommand(id, move, body?.Comment), cancellationToken);
 }
