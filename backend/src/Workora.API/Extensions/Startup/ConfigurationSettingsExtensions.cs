@@ -1,5 +1,5 @@
 using Workora.Infrastructure.Authentication;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Infrastructure;
 
 namespace Workora.API.Extensions.Startup;
 

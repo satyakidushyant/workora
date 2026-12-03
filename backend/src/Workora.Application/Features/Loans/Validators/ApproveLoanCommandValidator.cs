@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Loans.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Loans.Validators;
 
@@ -11,6 +11,6 @@ public class ApproveLoanCommandValidator : AbstractValidator<ApproveLoanCommand>
     public ApproveLoanCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0);
-        RuleFor(x => x.DisbursementDate).NotEmpty().WithMessage("Choose when the money is paid out.");
+        RuleFor(x => x.DisbursementDate).NotEmpty().WithMessage(LoanMessages.ChooseWhenMoneyIsPaidOut);
     }
 }

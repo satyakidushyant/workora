@@ -5,7 +5,7 @@ using Workora.API.Filters;
 using Workora.Application.Features.Designations.Commands;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Designations.Queries;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

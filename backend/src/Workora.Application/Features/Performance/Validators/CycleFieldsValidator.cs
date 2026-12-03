@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Performance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Performance.Validators;
 
@@ -10,11 +10,11 @@ public abstract class CycleFieldsValidator<T> : AbstractValidator<T> where T : C
     /// <summary>Initializes the rules.</summary>
     protected CycleFieldsValidator()
     {
-        RuleFor(x => x.Name).NotEmpty().WithMessage("Enter a name.").MaximumLength(100);
-        RuleFor(x => x.PeriodStart).NotEmpty().WithMessage("Enter the first day of the period.");
-        RuleFor(x => x.PeriodEnd).NotEmpty().WithMessage("Enter the last day of the period.")
-            .GreaterThanOrEqualTo(x => x.PeriodStart).WithMessage("The period cannot end before it starts.");
-        RuleFor(x => x.DueDate).NotEmpty().WithMessage("Enter when reviews are due.")
-            .GreaterThanOrEqualTo(x => x.PeriodStart).WithMessage("Reviews cannot be due before the period starts.");
+        RuleFor(x => x.Name).NotEmpty().WithMessage(PerformanceMessages.EnterName).MaximumLength(100);
+        RuleFor(x => x.PeriodStart).NotEmpty().WithMessage(PerformanceMessages.EnterFirstDayOfPeriod);
+        RuleFor(x => x.PeriodEnd).NotEmpty().WithMessage(PerformanceMessages.EnterLastDayOfPeriod)
+            .GreaterThanOrEqualTo(x => x.PeriodStart).WithMessage(PerformanceMessages.PeriodCannotEndBeforeItStarts);
+        RuleFor(x => x.DueDate).NotEmpty().WithMessage(PerformanceMessages.EnterWhenReviewsAreDue)
+            .GreaterThanOrEqualTo(x => x.PeriodStart).WithMessage(PerformanceMessages.ReviewsCannotBeDueBeforePeriod);
     }
 }

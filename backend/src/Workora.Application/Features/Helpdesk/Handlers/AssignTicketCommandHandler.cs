@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -40,13 +39,13 @@ public class AssignTicketCommandHandler : IRequestHandler<AssignTicketCommand, A
         var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
-            return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
+            return ApiResponse<HelpdeskTicketDto>.Fail(HelpdeskMessages.TicketNotFound);
         }
 
         var assignee = await _employeeRepository.GetByIdAsync(request.AssignedToEmployeeId, cancellationToken);
         if (assignee == null)
         {
-            return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<HelpdeskTicketDto>.Fail(EmployeeMessages.NotFound);
         }
 
         ticket.Assign(request.AssignedToEmployeeId);
@@ -55,6 +54,6 @@ public class AssignTicketCommandHandler : IRequestHandler<AssignTicketCommand, A
 
         var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, cancellationToken);
         var dto = _mapper.Map<HelpdeskTicketDto>(fullyLoaded ?? ticket);
-        return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketAssigned.GetDescription());
+        return ApiResponse<HelpdeskTicketDto>.Success(dto, HelpdeskMessages.TicketAssigned);
     }
 }

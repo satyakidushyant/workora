@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Shared.Responses;

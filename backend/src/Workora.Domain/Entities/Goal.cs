@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -64,7 +65,7 @@ public class Goal : TenantAuditableEntity, ICompanyScoped
     public void UpdateProgress(int percentage, string? note, DateTimeOffset at)
     {
         EnsureNotCancelled();
-        if (percentage is < 0 or > 100) throw new DomainException("Progress goes from 0 to 100.");
+        if (percentage is < 0 or > 100) throw new DomainException(PerformanceMessages.ProgressGoesFrom0To100);
         ProgressPercentage = percentage;
         ProgressNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         ProgressUpdatedAt = at;
@@ -89,12 +90,12 @@ public class Goal : TenantAuditableEntity, ICompanyScoped
 
     private void EnsureNotCancelled()
     {
-        if (Status == GoalStatus.Cancelled) throw new DomainException("The goal is cancelled.");
+        if (Status == GoalStatus.Cancelled) throw new DomainException(PerformanceMessages.GoalIsCancelled);
     }
 
     private void Set(string title, string? description, DateOnly targetDate)
     {
-        if (string.IsNullOrWhiteSpace(title)) throw new DomainException("Enter a title.");
+        if (string.IsNullOrWhiteSpace(title)) throw new DomainException(PerformanceMessages.EnterTitle);
         Title = title.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         TargetDate = targetDate;

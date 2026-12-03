@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -15,13 +15,13 @@ public class CreateSubscriptionPlanCommandValidator : AbstractValidator<CreateSu
     public CreateSubscriptionPlanCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Plan name is required.")
-            .MaximumLength(100).WithMessage("Plan name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(PlatformMessages.PlanNameIsRequired)
+            .MaximumLength(100).WithMessage(PlatformMessages.PlanNameMustNotExceed100);
 
         RuleFor(x => x.Price)
-            .GreaterThanOrEqualTo(0).WithMessage("Price cannot be negative.");
+            .GreaterThanOrEqualTo(0).WithMessage(PlatformMessages.PriceCannotBeNegative);
 
         RuleFor(x => x.MaxEmployees)
-            .GreaterThan(0).WithMessage("Max employees must be greater than zero.");
+            .GreaterThan(0).WithMessage(PlatformMessages.MaxEmployeesMustBeGreaterThan);
     }
 }

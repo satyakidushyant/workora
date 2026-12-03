@@ -5,8 +5,8 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Infrastructure.Authentication;
 
@@ -53,7 +53,7 @@ public class TokenService : ITokenService
         }
 
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
-        claims.AddRange(permissions.Select(p => new Claim("permission", p)));
+        claims.AddRange(permissions.Select(p => new Claim(ClaimNames.Permission, p)));
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.Secret));
         var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);

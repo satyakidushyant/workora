@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -15,8 +14,8 @@ public class SubmitInterviewFeedbackCommandValidator : AbstractValidator<SubmitI
     /// </summary>
     public SubmitInterviewFeedbackCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid interview ID is required.");
-        RuleFor(x => x.Feedback).NotEmpty().WithMessage("Feedback comments are required.");
-        RuleFor(x => x.Rating).InclusiveBetween(1, 5).WithMessage("Rating must be between 1 and 5 stars.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(RecruitmentMessages.ValidInterviewIDIsRequired);
+        RuleFor(x => x.Feedback).NotEmpty().WithMessage(RecruitmentMessages.FeedbackCommentsAreRequired);
+        RuleFor(x => x.Rating).InclusiveBetween(1, 5).WithMessage(RecruitmentMessages.RatingMustBeBetween1And);
     }
 }

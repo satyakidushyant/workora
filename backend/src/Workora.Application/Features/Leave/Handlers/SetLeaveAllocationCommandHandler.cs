@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -40,13 +39,13 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<LeaveBalanceDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<LeaveBalanceDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
-            return ApiResponse<LeaveBalanceDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription());
+            return ApiResponse<LeaveBalanceDto>.Fail(LeaveMessages.TypeNotFound);
         }
 
         var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, leaveType.Id, request.Year, cancellationToken);
@@ -60,7 +59,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
             var committed = balance.UsedDays + balance.PendingDays;
             if (request.AllocatedDays < committed && !leaveType.AllowNegativeBalance)
             {
-                var message = $"{committed:0.##} day(s) are already used or pending. Allocate at least that many.";
+                var message = string.Format(LeaveMessages.DaySAreAlreadyUsedOrFormat, committed);
                 return ApiResponse<LeaveBalanceDto>.Fail(message, [new FieldError("AllocatedDays", message)]);
             }
 
@@ -72,6 +71,6 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
 
         var dto = new LeaveBalanceDto(balance.Id, employee.Id, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
             balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays);
-        return ApiResponse<LeaveBalanceDto>.Success(dto, "Leave allocation saved.");
+        return ApiResponse<LeaveBalanceDto>.Success(dto, LeaveMessages.LeaveAllocationSaved);
     }
 }

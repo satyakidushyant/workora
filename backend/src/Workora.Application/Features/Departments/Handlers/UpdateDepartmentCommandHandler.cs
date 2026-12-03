@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Departments.Commands;
 using Workora.Application.Features.Departments.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Departments.Handlers;
@@ -38,13 +36,13 @@ public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCo
         var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<DepartmentDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.NotFound);
         }
 
         var isUnique = await _departmentRepository.IsCodeUniqueAsync(department.CompanyId, request.Code, request.Id, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<DepartmentDto>.Fail(ResponseMessage.DepartmentCodeAlreadyExists.GetDescription());
+            return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.CodeAlreadyExists);
         }
 
         department.Update(request.Code, request.Name, request.HeadEmployeeId, request.ParentDepartmentId);
@@ -52,6 +50,6 @@ public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCo
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DepartmentDto>(department);
-        return ApiResponse<DepartmentDto>.Success(dto, ResponseMessage.DepartmentUpdated.GetDescription());
+        return ApiResponse<DepartmentDto>.Success(dto, DepartmentMessages.Updated);
     }
 }

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -14,10 +15,10 @@ public class AdminResetPasswordCommandValidator : AbstractValidator<AdminResetPa
     public AdminResetPasswordCommandValidator()
     {
         RuleFor(x => x.UserId)
-            .GreaterThan(0).WithMessage("User ID must be greater than 0.");
+            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.NewPassword)
-            .NotEmpty().WithMessage("New password is required.")
-            .MinimumLength(8).WithMessage("New password must be at least 8 characters long.");
+            .NotEmpty().WithMessage(UserMessages.NewPasswordIsRequired)
+            .MinimumLength(8).WithMessage(UserMessages.NewPasswordMustBeAtLeast);
     }
 }

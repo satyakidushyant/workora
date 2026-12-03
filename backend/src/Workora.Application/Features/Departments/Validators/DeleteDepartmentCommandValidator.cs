@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Departments.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Departments.Validators;
 
@@ -13,6 +14,6 @@ public class DeleteDepartmentCommandValidator : AbstractValidator<DeleteDepartme
     /// </summary>
     public DeleteDepartmentCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid Id is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(DepartmentMessages.ValidIdIsRequired);
     }
 }

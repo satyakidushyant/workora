@@ -1,6 +1,5 @@
 using MediatR;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Entities;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Commands;

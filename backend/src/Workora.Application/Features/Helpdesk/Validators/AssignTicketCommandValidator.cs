@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Helpdesk.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Helpdesk.Validators;
 
@@ -13,7 +14,7 @@ public class AssignTicketCommandValidator : AbstractValidator<AssignTicketComman
     /// </summary>
     public AssignTicketCommandValidator()
     {
-        RuleFor(x => x.TicketId).GreaterThan(0).WithMessage("Valid TicketId is required.");
-        RuleFor(x => x.AssignedToEmployeeId).GreaterThan(0).WithMessage("Valid AssignedToEmployeeId is required.");
+        RuleFor(x => x.TicketId).GreaterThan(0).WithMessage(HelpdeskMessages.ValidTicketIdIsRequired);
+        RuleFor(x => x.AssignedToEmployeeId).GreaterThan(0).WithMessage(HelpdeskMessages.ValidAssignedToEmployeeIdIsRequired);
     }
 }

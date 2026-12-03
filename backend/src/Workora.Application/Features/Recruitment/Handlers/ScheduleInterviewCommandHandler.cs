@@ -1,12 +1,11 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -42,13 +41,13 @@ public class ScheduleInterviewCommandHandler : IRequestHandler<ScheduleInterview
         var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.CandidateId, cancellationToken);
         if (candidate == null)
         {
-            return ApiResponse<InterviewDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());
+            return ApiResponse<InterviewDto>.Fail(RecruitmentMessages.CandidateNotFound);
         }
 
         var interviewer = await _employeeRepository.GetByIdAsync(request.InterviewerEmployeeId, cancellationToken);
         if (interviewer == null)
         {
-            return ApiResponse<InterviewDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<InterviewDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var interview = Interview.Create(
@@ -66,6 +65,6 @@ public class ScheduleInterviewCommandHandler : IRequestHandler<ScheduleInterview
 
         var loaded = await _recruitmentRepository.GetInterviewByIdAsync(interview.Id, cancellationToken);
         var dto = _mapper.Map<InterviewDto>(loaded ?? interview);
-        return ApiResponse<InterviewDto>.Success(dto, ResponseMessage.InterviewScheduled.GetDescription());
+        return ApiResponse<InterviewDto>.Success(dto, RecruitmentMessages.InterviewScheduled);
     }
 }

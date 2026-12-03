@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Training.DTOs;
 using Workora.Application.Features.Training.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Training.Handlers;
@@ -32,7 +31,7 @@ public class GetTrainingProgramByIdQueryHandler : IRequestHandler<GetTrainingPro
         var program = await _trainingRepository.GetWithEnrollmentsAsync(request.Id, cancellationToken);
         if (program == null)
         {
-            return ApiResponse<TrainingProgramDto>.Fail(ResponseMessage.TrainingProgramNotFound.GetDescription());
+            return ApiResponse<TrainingProgramDto>.Fail(TrainingMessages.ProgramNotFound);
         }
 
         var dto = _mapper.Map<TrainingProgramDto>(program);

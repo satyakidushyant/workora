@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Application.Common.Interfaces;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Persistence.Services;
 

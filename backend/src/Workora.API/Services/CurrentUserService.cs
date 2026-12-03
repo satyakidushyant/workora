@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.API.Services;
 
@@ -27,7 +28,7 @@ public class CurrentUserService : ICurrentUserService
         get
         {
             var userIdStr = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                             ?? _httpContextAccessor.HttpContext?.User?.FindFirst("sub")?.Value;
+                             ?? _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimNames.Subject)?.Value;
 
             if (Guid.TryParse(userIdStr, out var parsedGuid))
             {
@@ -60,6 +61,6 @@ public class CurrentUserService : ICurrentUserService
     /// <returns>True if the user has the permission claim; otherwise, false.</returns>
     public bool HasPermission(string permission)
     {
-        return _httpContextAccessor.HttpContext?.User?.HasClaim(c => c.Type == "permission" && c.Value == permission) ?? false;
+        return _httpContextAccessor.HttpContext?.User?.HasClaim(c => c.Type == ClaimNames.Permission && c.Value == permission) ?? false;
     }
 }

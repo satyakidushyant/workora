@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Onboarding.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Onboarding.Validators;
 
@@ -15,7 +14,7 @@ public class VerifyOnboardingItemCommandValidator : AbstractValidator<VerifyOnbo
     /// </summary>
     public VerifyOnboardingItemCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
-        RuleFor(x => x.ChecklistId).GreaterThan(0).WithMessage("Valid checklist ID is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(OnboardingMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.ChecklistId).GreaterThan(0).WithMessage(OnboardingMessages.ValidChecklistIDIsRequired);
     }
 }

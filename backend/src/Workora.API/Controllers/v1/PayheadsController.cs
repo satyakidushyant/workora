@@ -5,7 +5,7 @@ using Workora.API.Filters;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

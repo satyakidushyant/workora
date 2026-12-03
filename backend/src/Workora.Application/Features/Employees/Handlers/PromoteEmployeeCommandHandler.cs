@@ -1,11 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -41,28 +40,28 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
         if (employee.EmploymentStatus != EmploymentStatus.Active)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.OnlyActiveEmployeesCanBePromoted.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.OnlyActiveEmployeesCanBePromoted);
         }
 
         var newDesignation = await _designationRepository.GetByIdAsync(request.NewDesignationId, cancellationToken);
         if (newDesignation == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(DesignationMessages.NotFound);
         }
 
         if (newDesignation.DepartmentId != employee.DepartmentId)
         {
-            return ApiResponse<EmployeeDto>.Fail("Choose a designation in the employee's department, or transfer the employee instead.");
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.ChooseDesignationInEmployeesDepartmentOr);
         }
 
         if (employee.DesignationId == request.NewDesignationId)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeAlreadyAtDesignation.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.AlreadyAtDesignation);
         }
 
         employee.Transfer(
@@ -77,6 +76,6 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
         var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
-        return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());
+        return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

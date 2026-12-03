@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Performance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Performance.Validators;
 
@@ -10,7 +10,7 @@ public class AddParticipantsCommandValidator : AbstractValidator<AddParticipants
     /// <summary>Initializes the rules.</summary>
     public AddParticipantsCommandValidator()
     {
-        RuleFor(x => x.EmployeeIds).NotEmpty().When(x => !x.Everyone).WithMessage("Choose at least one employee.");
+        RuleFor(x => x.EmployeeIds).NotEmpty().When(x => !x.Everyone).WithMessage(PerformanceMessages.ChooseAtLeastOneEmployee);
         RuleFor(x => x.EmployeeIds.Count).LessThanOrEqualTo(1000);
     }
 }

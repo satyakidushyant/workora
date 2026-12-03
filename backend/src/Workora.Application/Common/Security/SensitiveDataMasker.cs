@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Reflection;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Common.Security;
 

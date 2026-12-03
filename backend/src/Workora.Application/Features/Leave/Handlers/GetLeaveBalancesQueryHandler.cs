@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Leave.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -37,7 +36,7 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(EmployeeMessages.NotFound);
         }
 
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;

@@ -2,6 +2,9 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Common.Tenancy;
 
@@ -29,8 +32,8 @@ public sealed class RoleGuard : IRoleGuard
 
     /// <summary>Returns true for permission codes that only platform roles may hold.</summary>
     public static bool IsPlatformPermission(string code) =>
-        code.StartsWith("superadmin.", StringComparison.OrdinalIgnoreCase) ||
-        code.StartsWith("platform.", StringComparison.OrdinalIgnoreCase);
+        code.StartsWith(PermissionPrefixes.SuperAdmin, StringComparison.OrdinalIgnoreCase) ||
+        code.StartsWith(PermissionPrefixes.Platform, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Throws when the caller may not change <paramref name="role"/>: a tenant scope may only change its own custom roles.
@@ -40,7 +43,7 @@ public sealed class RoleGuard : IRoleGuard
         if (_tenantContext.HasTenant && role.TenantId != _tenantContext.TenantId)
         {
             throw new TenantAccessException(403, TenancyErrorCodes.RoleNotEditable,
-                $"'{role.Name}' is a system role and cannot be changed. Clone it to make your own version.");
+                string.Format(TenancyMessages.IsSystemRoleAndCannotBeFormat, role.Name));
         }
     }
 
@@ -65,7 +68,7 @@ public sealed class RoleGuard : IRoleGuard
         if (platform.Count > 0)
         {
             throw new TenantAccessException(403, TenancyErrorCodes.PermissionNotAssignable,
-                $"Platform permissions cannot be granted to this role: {string.Join(", ", platform)}.");
+                string.Format(TenancyMessages.PlatformPermissionsCannotBeGrantedToFormat, string.Join(", ", platform)));
         }
     }
 
@@ -83,7 +86,7 @@ public sealed class RoleGuard : IRoleGuard
             if (!allowed)
             {
                 throw new TenantAccessException(403, TenancyErrorCodes.RoleNotAssignable,
-                    $"The role '{role.Name}' cannot be given to this user.");
+                    string.Format(TenancyMessages.RoleCannotBeGivenToThisFormat, role.Name));
             }
         }
     }

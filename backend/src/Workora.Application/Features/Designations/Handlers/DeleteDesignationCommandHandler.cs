@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Designations.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Designations.Handlers;
@@ -30,12 +29,12 @@ public class DeleteDesignationCommandHandler : IRequestHandler<DeleteDesignation
         var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (designation == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(DesignationMessages.NotFound);
         }
 
         _designationRepository.Remove(designation);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.DesignationDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, DesignationMessages.Deleted);
     }
 }

@@ -1,5 +1,3 @@
-using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Shared.Responses;

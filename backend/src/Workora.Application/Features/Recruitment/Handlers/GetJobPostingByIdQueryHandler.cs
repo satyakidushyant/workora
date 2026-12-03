@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.Recruitment.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -32,7 +31,7 @@ public class GetJobPostingByIdQueryHandler : IRequestHandler<GetJobPostingByIdQu
         var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, cancellationToken);
         if (job == null)
         {
-            return ApiResponse<JobPostingDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
+            return ApiResponse<JobPostingDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         }
 
         var dto = _mapper.Map<JobPostingDto>(job);

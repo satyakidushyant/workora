@@ -1,5 +1,4 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Tenancy.Commands;
 
 namespace Workora.Application.Features.Tenancy.Validators;

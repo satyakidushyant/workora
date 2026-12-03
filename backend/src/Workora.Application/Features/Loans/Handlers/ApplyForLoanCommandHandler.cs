@@ -5,8 +5,8 @@ using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Loans.Handlers;
@@ -34,18 +34,18 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<LoanDto>.Fail(error!.Value.GetDescription());
+            return ApiResponse<LoanDto>.Fail(error!);
         }
 
         if (employee.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)
         {
-            return ApiResponse<LoanDto>.Fail("You cannot apply after leaving the company.");
+            return ApiResponse<LoanDto>.Fail(LoanMessages.YouCannotApplyAfterLeavingCompany);
         }
 
         var existing = await _loans.GetByEmployeeIdAsync(employee.Id, cancellationToken);
         if (existing.Any(l => l.Status == LoanStatus.PendingApproval))
         {
-            return ApiResponse<LoanDto>.Fail(ResponseMessage.LoanRequestAlreadyPending.GetDescription());
+            return ApiResponse<LoanDto>.Fail(LoanMessages.RequestAlreadyPending);
         }
 
         var today = DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);
@@ -55,6 +55,6 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _loans.GetWithSchedulesAsync(loan.Id, cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), ResponseMessage.LoanApplied.GetDescription());
+        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), LoanMessages.Applied);
     }
 }

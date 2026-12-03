@@ -1,13 +1,12 @@
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Documents.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.Handlers;
@@ -38,13 +37,13 @@ public class DownloadDocumentQueryHandler : IRequestHandler<DownloadDocumentQuer
         if (!_tenantContext.CanViewSensitiveData)
         {
             throw new TenantAccessException(403, TenancyErrorCodes.SensitiveDataRestricted,
-                "Document files are not available in support mode without the sensitive-data permission.");
+                DocumentMessages.DocumentFilesAreNotAvailableIn);
         }
 
         var doc = await _documentRepository.GetByIdAsync(request.DocumentId, cancellationToken);
         if (doc == null)
         {
-            return ApiResponse<DocumentDownloadDto>.Fail(ResponseMessage.DocumentNotFound.GetDescription());
+            return ApiResponse<DocumentDownloadDto>.Fail(DocumentMessages.NotFound);
         }
 
         var dto = new DocumentDownloadDto
@@ -55,6 +54,6 @@ public class DownloadDocumentQueryHandler : IRequestHandler<DownloadDocumentQuer
             DownloadUrl = doc.FilePath
         };
 
-        return ApiResponse<DocumentDownloadDto>.Success(dto, ResponseMessage.DocumentDownloadLinkGenerated.GetDescription());
+        return ApiResponse<DocumentDownloadDto>.Success(dto, DocumentMessages.DownloadLinkGenerated);
     }
 }

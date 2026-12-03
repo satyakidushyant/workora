@@ -3,9 +3,9 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Companies.Handlers;
@@ -45,14 +45,14 @@ public class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyProfileQu
         {
             company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, cancellationToken);
         }
-        else if (_currentUserService.IsInRole("SuperAdmin"))
+        else if (_currentUserService.IsInRole(RoleNames.SuperAdmin))
         {
             company = await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
         }
 
         if (company == null)
         {
-            return ApiResponse<CompanyDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<CompanyDto>.Fail(CompanyMessages.NotFound);
         }
 
         var dto = _mapper.Map<CompanyDto>(company);

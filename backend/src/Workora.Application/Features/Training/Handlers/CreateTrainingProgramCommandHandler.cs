@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Training.Handlers;
@@ -42,7 +40,7 @@ public class CreateTrainingProgramCommandHandler : IRequestHandler<CreateTrainin
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<TrainingProgramDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<TrainingProgramDto>.Fail(CompanyMessages.NotFound);
         }
 
         var program = TrainingProgram.Create(
@@ -58,6 +56,6 @@ public class CreateTrainingProgramCommandHandler : IRequestHandler<CreateTrainin
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<TrainingProgramDto>(program);
-        return ApiResponse<TrainingProgramDto>.Success(dto, ResponseMessage.TrainingProgramCreated.GetDescription());
+        return ApiResponse<TrainingProgramDto>.Success(dto, TrainingMessages.ProgramCreated);
     }
 }

@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Application.Features.Holidays.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Holidays.Handlers;
@@ -32,7 +31,7 @@ public class GetHolidayByIdQueryHandler : IRequestHandler<GetHolidayByIdQuery, A
         var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
-            return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayNotFound.GetDescription());
+            return ApiResponse<HolidayDto>.Fail(HolidayMessages.NotFound);
         }
 
         var dto = _mapper.Map<HolidayDto>(holiday);

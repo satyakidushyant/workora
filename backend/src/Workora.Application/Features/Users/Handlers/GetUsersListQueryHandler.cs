@@ -5,6 +5,7 @@ using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -67,7 +68,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
             var user = users.FirstOrDefault(u => u.Id == dto.Id);
             if (user == null) continue;
 
-            if (dto.Roles.Contains("SuperAdmin"))
+            if (dto.Roles.Contains(RoleNames.SuperAdmin))
             {
                 dto.CompanyName = "Platform Administration";
                 dto.CompanyCode = "SUPERADMIN";

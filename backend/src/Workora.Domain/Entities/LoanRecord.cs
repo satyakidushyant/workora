@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -74,10 +75,10 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
         DateOnly requestedDate)
     {
         if (principalAmount <= 0)
-            throw new DomainException("Loan principal amount must be greater than zero.");
+            throw new DomainException(LoanMessages.LoanPrincipalAmountMustBeGreater);
 
         if (tenureMonths <= 0)
-            throw new DomainException("Tenure months must be at least 1.");
+            throw new DomainException(LoanMessages.TenureMonthsMustBeAtLeast);
 
         return new LoanRecord
         {
@@ -103,7 +104,7 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     public void Approve(int approvedByUserId, DateOnly disbursementDate)
     {
         if (Status != LoanStatus.PendingApproval)
-            throw new DomainException($"Cannot approve a loan in {Status} status.");
+            throw new DomainException(string.Format(LoanMessages.CannotApproveLoanInStatusFormat, Status));
 
         Status = LoanStatus.Active;
         ApprovedByUserId = approvedByUserId;
@@ -129,7 +130,7 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     public void Reject(int rejectedByUserId, string rejectionReason)
     {
         if (Status != LoanStatus.PendingApproval)
-            throw new DomainException($"Cannot reject a loan in {Status} status.");
+            throw new DomainException(string.Format(LoanMessages.CannotRejectLoanInStatusFormat, Status));
 
         Status = LoanStatus.Rejected;
         ApprovedByUserId = rejectedByUserId;

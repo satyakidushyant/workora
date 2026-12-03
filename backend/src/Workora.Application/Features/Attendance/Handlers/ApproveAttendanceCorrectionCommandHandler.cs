@@ -2,8 +2,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -42,12 +42,12 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
         if (correction == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.AttendanceCorrectionNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionNotFound);
         }
 
         if (correction.Status != CorrectionStatus.Pending)
         {
-            return ApiResponse<bool>.Fail("This request has already been decided.");
+            return ApiResponse<bool>.Fail(AttendanceMessages.ThisRequestHasAlreadyBeenDecided);
         }
 
         int? approverEmployeeId = null;
@@ -72,7 +72,7 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
             var newOut = correction.RequestedCheckOutTime ?? correction.AttendanceRecord.CheckOutTime;
             if (newIn.HasValue && newOut.HasValue && newOut.Value <= newIn.Value)
             {
-                return ApiResponse<bool>.Fail("The corrected check-out would be before the check-in.");
+                return ApiResponse<bool>.Fail(AttendanceMessages.CorrectedCheckOutWouldBeBefore);
             }
 
             // A corrected day counts as worked; keep Late / Half day when the record already says so.
@@ -85,6 +85,6 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.AttendanceCorrectionApproved.GetDescription());
+        return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionApproved);
     }
 }

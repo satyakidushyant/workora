@@ -2,10 +2,9 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -41,7 +40,7 @@ public class UpdateSubscriptionPlanCommandHandler : IRequestHandler<UpdateSubscr
         var plan = await _subscriptions.GetPlanWithModulesAsync(request.Id, cancellationToken);
         if (plan == null)
         {
-            return ApiResponse<SubscriptionPlanDto>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
+            return ApiResponse<SubscriptionPlanDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);
         }
 
         plan.Update(
@@ -70,6 +69,6 @@ public class UpdateSubscriptionPlanCommandHandler : IRequestHandler<UpdateSubscr
             await _snapshots.InvalidateAsync(tenantUuid, cancellationToken);
         }
 
-        return ApiResponse<SubscriptionPlanDto>.Success(SubscriptionPlanDto.From(plan), ResponseMessage.SubscriptionPlanUpdated.GetDescription());
+        return ApiResponse<SubscriptionPlanDto>.Success(SubscriptionPlanDto.From(plan), PlatformMessages.SubscriptionPlanUpdated);
     }
 }

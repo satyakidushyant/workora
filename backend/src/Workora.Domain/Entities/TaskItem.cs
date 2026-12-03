@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -77,12 +78,12 @@ public class TaskItem : TenantAuditableEntity, ICompanyScoped
 
     private void RequireOpen()
     {
-        if (!IsOpen) throw new DomainException("The task is closed.");
+        if (!IsOpen) throw new DomainException(TaskMessages.TaskIsClosed);
     }
 
     private void Move(TaskItemStatus from, TaskItemStatus to)
     {
-        if (Status != from) throw new DomainException($"The task is not {Label(from)}.");
+        if (Status != from) throw new DomainException(string.Format(TaskMessages.TaskIsNotFormat, Label(from)));
         Status = to;
     }
 
@@ -99,7 +100,7 @@ public class TaskItem : TenantAuditableEntity, ICompanyScoped
     /// <summary>Changes the details of an open task.</summary>
     public void Edit(string title, string? description, TaskPriority priority, DateOnly dueDate)
     {
-        if (string.IsNullOrWhiteSpace(title)) throw new DomainException("Task title is required.");
+        if (string.IsNullOrWhiteSpace(title)) throw new DomainException(TaskMessages.TaskTitleIsRequired);
         Title = title.Trim();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         Priority = priority;
@@ -123,7 +124,7 @@ public class TaskItem : TenantAuditableEntity, ICompanyScoped
     /// <summary>The assignee hands it in for review.</summary>
     public void Submit()
     {
-        if (Status is not (TaskItemStatus.ToDo or TaskItemStatus.InProgress)) throw new DomainException("Only work to do or in progress can be handed in.");
+        if (Status is not (TaskItemStatus.ToDo or TaskItemStatus.InProgress)) throw new DomainException(TaskMessages.OnlyWorkToDoOrIn);
         Status = TaskItemStatus.InReview;
     }
 
@@ -141,7 +142,7 @@ public class TaskItem : TenantAuditableEntity, ICompanyScoped
     /// <summary>Opens a done task again.</summary>
     public void Reopen()
     {
-        if (Status != TaskItemStatus.Completed) throw new DomainException("Only a done task can be reopened.");
+        if (Status != TaskItemStatus.Completed) throw new DomainException(TaskMessages.OnlyDoneTaskCanBeReopened);
         Status = TaskItemStatus.InProgress;
         CompletedAt = null;
     }

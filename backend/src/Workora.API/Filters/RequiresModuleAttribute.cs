@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc.Filters;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.API.Filters;
 
@@ -58,7 +58,7 @@ public sealed class RequiresModuleAttribute : Attribute, IAsyncAuthorizationFilt
         }
 
         throw new TenantAccessException(403, TenancyErrorCodes.ModuleNotLicensed,
-            "This feature is not included in your organization's plan.",
+            TenancyMessages.ThisFeatureIsNotIncludedIn,
             new { modules = ModuleCodes });
     }
 }

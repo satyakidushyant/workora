@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Performance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Performance.Validators;
 
@@ -10,7 +10,7 @@ public class UpdateGoalProgressCommandValidator : AbstractValidator<UpdateGoalPr
     /// <summary>Initializes the rules.</summary>
     public UpdateGoalProgressCommandValidator()
     {
-        RuleFor(x => x.Progress).InclusiveBetween(0, 100).WithMessage("Progress goes from 0 to 100.");
+        RuleFor(x => x.Progress).InclusiveBetween(0, 100).WithMessage(PerformanceMessages.ProgressGoesFrom0To100);
         RuleFor(x => x.Note).MaximumLength(500);
     }
 }

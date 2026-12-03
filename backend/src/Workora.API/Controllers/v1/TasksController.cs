@@ -3,10 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Workora.API.Filters;
 using Workora.Application.Features.Tasks.Commands;
-using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
 using Workora.Application.Features.Tasks.Queries;
-using Workora.Shared.Constants;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

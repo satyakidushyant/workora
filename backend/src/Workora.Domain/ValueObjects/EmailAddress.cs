@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Workora.Domain.Common;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.ValueObjects;
 
@@ -17,12 +18,12 @@ public class EmailAddress : ValueObject
     {
         if (string.IsNullOrWhiteSpace(value))
         {
-            throw new ArgumentException("Email address cannot be empty.", nameof(value));
+            throw new ArgumentException(ValidationMessages.EmailAddressCannotBeEmpty, nameof(value));
         }
 
         if (!EmailRegex.IsMatch(value))
         {
-            throw new ArgumentException("Invalid email address format.", nameof(value));
+            throw new ArgumentException(ValidationMessages.InvalidEmailAddressFormat, nameof(value));
         }
 
         Value = value;

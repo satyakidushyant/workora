@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -41,13 +40,13 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
         var userUuid = _currentUserService.UserId;
         if (!userUuid.HasValue)
         {
-            return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserIdentityUnresolved.GetDescription());
+            return ApiResponse<UserDetailDto>.Fail(UserMessages.IdentityUnresolved);
         }
 
         var user = await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<UserDetailDto>.Fail(UserMessages.NotFound);
         }
 
         var dto = _mapper.Map<UserDetailDto>(user);

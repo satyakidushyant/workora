@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.FieldTracking.Commands;
 using Workora.Application.Features.FieldTracking.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.FieldTracking.Handlers;
@@ -37,7 +36,7 @@ public class CheckOutClientVisitCommandHandler : IRequestHandler<CheckOutClientV
         var visit = await _fieldVisitRepository.GetByIdAsync(request.VisitId, cancellationToken);
         if (visit == null)
         {
-            return ApiResponse<FieldVisitDto>.Fail(ResponseMessage.FieldVisitNotFound.GetDescription());
+            return ApiResponse<FieldVisitDto>.Fail(FieldTrackingMessages.FieldVisitNotFound);
         }
 
         visit.CheckOut(
@@ -51,6 +50,6 @@ public class CheckOutClientVisitCommandHandler : IRequestHandler<CheckOutClientV
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FieldVisitDto>(visit);
-        return ApiResponse<FieldVisitDto>.Success(dto, ResponseMessage.FieldVisitCheckedOut.GetDescription());
+        return ApiResponse<FieldVisitDto>.Success(dto, FieldTrackingMessages.FieldVisitCheckedOut);
     }
 }

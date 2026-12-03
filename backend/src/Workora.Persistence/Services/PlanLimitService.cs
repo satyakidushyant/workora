@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Services;
 
@@ -48,7 +49,7 @@ public sealed class PlanLimitService : IPlanLimitService
         if (active + requested > limits.Value.SeatLimit)
         {
             throw new TenantAccessException(422, TenancyErrorCodes.PlanSeatCapExceeded,
-                $"Your plan allows {limits.Value.SeatLimit} active employees. You have {active}, so {requested} more cannot be added.",
+                string.Format(TenancyMessages.YourPlanAllowsActiveEmployeesYouFormat, limits.Value.SeatLimit, active, requested),
                 new { seatLimit = limits.Value.SeatLimit, activeSeats = active, requested });
         }
     }
@@ -69,7 +70,7 @@ public sealed class PlanLimitService : IPlanLimitService
         if (companies + 1 > limits.Value.CompanyLimit)
         {
             throw new TenantAccessException(422, TenancyErrorCodes.PlanCompanyCapExceeded,
-                $"Your plan allows {limits.Value.CompanyLimit} companies and you already have {companies}.",
+                string.Format(TenancyMessages.YourPlanAllowsCompaniesAndYouFormat, limits.Value.CompanyLimit, companies),
                 new { companyLimit = limits.Value.CompanyLimit, companies });
         }
     }

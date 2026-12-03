@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Workora.Domain.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence;
 
@@ -129,7 +130,7 @@ public partial class AppDbContext
             if (node.Expression == _from)
             {
                 var property = _to.Type.GetProperty(node.Member.Name, BindingFlags.Public | BindingFlags.Instance)
-                               ?? throw new InvalidOperationException($"{_to.Type.Name} has no property {node.Member.Name}.");
+                               ?? throw new InvalidOperationException(string.Format(TenancyMessages.HasNoPropertyFormat, _to.Type.Name, node.Member.Name));
                 return Expression.Property(_to, property);
             }
 

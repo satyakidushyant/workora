@@ -3,8 +3,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -46,17 +46,17 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         if (run.Status == PayrollStatus.Disbursed)
         {
-            return ApiResponse<PayrollRunDto>.Fail("A paid payroll cannot be cancelled.");
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.PaidPayrollCannotBeCancelled);
         }
 
         if (run.Status == PayrollStatus.Cancelled)
         {
-            return ApiResponse<PayrollRunDto>.Fail("This payroll is already cancelled.");
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.ThisPayrollIsAlreadyCancelled);
         }
 
         if (run.Status == PayrollStatus.Approved)
@@ -82,6 +82,6 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         run.Cancel();
         _payrollRepository.Update(run);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), "Payroll run cancelled.");
+        return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), PayrollMessages.PayrollRunCancelled);
     }
 }

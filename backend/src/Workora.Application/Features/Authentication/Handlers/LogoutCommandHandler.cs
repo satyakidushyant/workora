@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -49,6 +48,6 @@ public class LogoutCommandHandler : IRequestHandler<LogoutCommand, ApiResponse<L
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        return ApiResponse<LogoutResponseDto>.Success(new LogoutResponseDto(ResponseMessage.Success.GetDescription()));
+        return ApiResponse<LogoutResponseDto>.Success(new LogoutResponseDto(CommonMessages.Success));
     }
 }

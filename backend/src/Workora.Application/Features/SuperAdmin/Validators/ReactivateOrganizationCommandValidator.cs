@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -14,6 +14,6 @@ public class ReactivateOrganizationCommandValidator : AbstractValidator<Reactiva
     /// </summary>
     public ReactivateOrganizationCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid organization ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PlatformMessages.ValidOrganizationIDIsRequired);
     }
 }

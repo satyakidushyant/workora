@@ -1,9 +1,7 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -31,23 +29,23 @@ public class TerminateEmployeeCommandHandler : IRequestHandler<TerminateEmployee
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         if (employee.EmploymentStatus is Domain.Enums.EmploymentStatus.Terminated or Domain.Enums.EmploymentStatus.Resigned)
         {
-            return ApiResponse<bool>.Fail("This employee has already left the company.");
+            return ApiResponse<bool>.Fail(EmployeeMessages.ThisEmployeeHasAlreadyLeftCompany);
         }
 
         if (request.TerminationDate < employee.HireDate)
         {
-            return ApiResponse<bool>.Fail("The last working day cannot be before the hire date.");
+            return ApiResponse<bool>.Fail(EmployeeMessages.LastWorkingDayCannotBeBefore);
         }
 
         employee.Terminate(request.TerminationDate, request.Reason);
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.EmployeeTerminated.GetDescription());
+        return ApiResponse<bool>.Success(true, EmployeeMessages.Terminated);
     }
 }

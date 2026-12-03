@@ -8,9 +8,6 @@ namespace Workora.Application.Common.Tenancy;
 /// </summary>
 public static class CompanyAccessResolver
 {
-    /// <summary>The system role that owns a tenant and implicitly has every company.</summary>
-    public const string TenantAdminRole = "TenantAdmin";
-
     /// <summary>
     /// Returns the active companies the user may use (default first), or an empty list when they may use none.
     /// </summary>

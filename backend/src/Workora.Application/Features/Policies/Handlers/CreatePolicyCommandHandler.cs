@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Policies.Commands;
 using Workora.Application.Features.Policies.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Policies.Handlers;
@@ -43,7 +41,7 @@ public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, A
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<PolicyDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<PolicyDto>.Fail(CompanyMessages.NotFound);
         }
 
         var policy = Policy.Create(
@@ -58,6 +56,6 @@ public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, A
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PolicyDto>(policy);
-        return ApiResponse<PolicyDto>.Success(dto, ResponseMessage.PolicyCreated.GetDescription());
+        return ApiResponse<PolicyDto>.Success(dto, PolicyMessages.Created);
     }
 }

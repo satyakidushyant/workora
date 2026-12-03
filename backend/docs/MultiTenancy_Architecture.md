@@ -491,7 +491,7 @@ erDiagram
 
 ### 8.2 Module enforcement
 
-- Module codes live in `Workora.Shared/Constants/ModuleCodes.cs` (list in `TechnicalDocument.md` §6.2).
+- Module codes live in `Workora.Shared/Constants/Authorization/ModuleCodes.cs` (list in `TechnicalDocument.md` §6.2).
 - Controllers declare `[RequiresModule(ModuleCodes.Payroll)]` at class level.
 - `ModuleLicenseAuthorizationHandler` returns `403 MODULE_NOT_LICENSED` when the module is not in the effective set.
 - Order of checks per request: authenticated → tenant resolved & status OK → module licensed → permission policy → handler.

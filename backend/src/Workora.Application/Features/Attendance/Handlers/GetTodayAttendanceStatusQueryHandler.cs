@@ -4,9 +4,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -44,19 +43,19 @@ public class GetTodayAttendanceStatusQueryHandler : IRequestHandler<GetTodayAtte
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<AttendanceRecordDto?>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto?>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
+            return ApiResponse<AttendanceRecordDto?>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
         var (today, _) = AttendanceClock.Local(DateTimeOffset.UtcNow, employee.Branch?.Timezone);

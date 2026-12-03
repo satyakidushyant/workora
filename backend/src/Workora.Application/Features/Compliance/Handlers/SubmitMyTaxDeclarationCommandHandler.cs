@@ -6,8 +6,8 @@ using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Handlers;
@@ -43,14 +43,14 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
         var current = TaxYear.Current(_clock.UtcNow);
         if (request.FinancialYearStart < current || request.FinancialYearStart > current + 1)
         {
-            return ApiResponse<TaxDeclarationDto>.Fail("Choose a financial year.",
-                new List<FieldError> { new("financialYearStart", "You can declare for this financial year or the next one.") });
+            return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.ChooseFinancialYear,
+                new List<FieldError> { new("financialYearStart", ComplianceMessages.YouCanDeclareForThisFinancial) });
         }
 
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<TaxDeclarationDto>.Fail(error!.Value.GetDescription());
+            return ApiResponse<TaxDeclarationDto>.Fail(error!);
         }
 
         // The new regime does not allow these deductions, so nothing is kept for it.
@@ -72,7 +72,7 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
         {
             if (declaration.Status == TaxDeclarationStatus.Verified)
             {
-                return ApiResponse<TaxDeclarationDto>.Fail(ResponseMessage.TaxDeclarationLocked.GetDescription());
+                return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationLocked);
             }
 
             declaration.Submit(request.Regime, c80, d80, rent, homeLoan, other);
@@ -81,6 +81,6 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, cancellationToken);
-        return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(saved!), ResponseMessage.TaxDeclarationSubmitted.GetDescription());
+        return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(saved!), ComplianceMessages.TaxDeclarationSubmitted);
     }
 }

@@ -1,3 +1,5 @@
+using Workora.Shared.Constants.Messages;
+
 namespace Workora.Shared.Guards;
 
 /// <summary>
@@ -10,7 +12,7 @@ public static class Guard
         public static void NullOrEmpty(string? value, string parameterName = "value")
         {
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("Value cannot be null or empty.", parameterName);
+                throw new ArgumentException(ValidationMessages.ValueCannotBeNullOrEmpty, parameterName);
         }
     }
 }

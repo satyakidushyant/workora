@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -60,9 +61,9 @@ public class Tenant : AuditableEntity
     /// </summary>
     public static Tenant Create(string code, string name, string primaryEmail, string? phone = null, string? legalName = null)
     {
-        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Tenant code is required.", nameof(code));
-        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Tenant name is required.", nameof(name));
-        if (string.IsNullOrWhiteSpace(primaryEmail)) throw new ArgumentException("Tenant email is required.", nameof(primaryEmail));
+        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException(TenancyMessages.TenantCodeIsRequired, nameof(code));
+        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException(TenancyMessages.TenantNameIsRequired, nameof(name));
+        if (string.IsNullOrWhiteSpace(primaryEmail)) throw new ArgumentException(TenancyMessages.TenantEmailIsRequired, nameof(primaryEmail));
 
         return new Tenant
         {
@@ -93,7 +94,7 @@ public class Tenant : AuditableEntity
     {
         if (DataPurgedAt.HasValue)
         {
-            throw new InvalidOperationException("A purged organization cannot be reactivated.");
+            throw new InvalidOperationException(TenancyMessages.PurgedOrganizationCannotBeReactivated);
         }
 
         Status = TenantStatus.Active;
@@ -140,7 +141,7 @@ public class Tenant : AuditableEntity
     {
         if (Status != TenantStatus.Cancelled)
         {
-            throw new InvalidOperationException("Only a cancelled organization can be purged.");
+            throw new InvalidOperationException(TenancyMessages.OnlyCancelledOrganizationCanBePurged2);
         }
 
         DataPurgedAt = at;

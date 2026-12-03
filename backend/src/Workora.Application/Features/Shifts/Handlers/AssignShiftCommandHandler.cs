@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Common;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -37,13 +35,13 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
         if (shift == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(ShiftMessages.NotFound);
         }
 
         var problem = ShiftPlacement.CheckEligible(employee, shift, request.EffectiveFrom);
@@ -55,6 +53,6 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
         await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.ShiftAssigned.GetDescription());
+        return ApiResponse<bool>.Success(true, ShiftMessages.Assigned);
     }
 }

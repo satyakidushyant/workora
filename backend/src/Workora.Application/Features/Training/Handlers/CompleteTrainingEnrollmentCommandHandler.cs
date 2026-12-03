@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Training.Handlers;
@@ -37,7 +36,7 @@ public class CompleteTrainingEnrollmentCommandHandler : IRequestHandler<Complete
         var enrollment = await _trainingRepository.GetEnrollmentByIdAsync(request.Id, cancellationToken);
         if (enrollment == null)
         {
-            return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingEnrollmentNotFound.GetDescription());
+            return ApiResponse<TrainingEnrollmentDto>.Fail(TrainingMessages.EnrollmentNotFound);
         }
 
         enrollment.Complete();
@@ -45,6 +44,6 @@ public class CompleteTrainingEnrollmentCommandHandler : IRequestHandler<Complete
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<TrainingEnrollmentDto>(enrollment);
-        return ApiResponse<TrainingEnrollmentDto>.Success(dto, ResponseMessage.TrainingProgramCompleted.GetDescription());
+        return ApiResponse<TrainingEnrollmentDto>.Success(dto, TrainingMessages.ProgramCompleted);
     }
 }

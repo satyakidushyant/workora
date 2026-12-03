@@ -4,9 +4,8 @@ using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Leave.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -45,7 +44,7 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
         var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success([], "Your user account is not linked to an employee record.");
+            return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success([], LeaveMessages.YourUserAccountIsNotLinked);
         }
 
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
@@ -53,6 +52,6 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
         var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
         return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(
             LeaveBalanceView.Build(employee.Id, year, types, balances),
-            ResponseMessage.LeaveBalancesRetrieved.GetDescription());
+            LeaveMessages.BalancesRetrieved);
     }
 }

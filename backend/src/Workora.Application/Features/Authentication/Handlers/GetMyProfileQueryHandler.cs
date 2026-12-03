@@ -5,6 +5,8 @@ using Workora.Application.Features.Authentication.DTOs;
 using Workora.Application.Features.Authentication.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -63,7 +65,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         var userUuid = _currentUserService.UserId;
         if (userUuid == null)
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedException(AuthMessages.UserIsNotAuthenticated);
         }
 
         var user = await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);
@@ -80,11 +82,11 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
 
         if (!roles.Any())
         {
-            roles.Add("Employee");
+            roles.Add(RoleNames.Employee);
         }
 
         List<string> permissions;
-        if (roles.Contains("SuperAdmin"))
+        if (roles.Contains(RoleNames.SuperAdmin))
         {
             var allPermissions = await _permissionRepository.GetAllAsync(cancellationToken);
             permissions = allPermissions.Select(p => p.Code).Distinct().ToList();

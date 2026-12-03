@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Shifts.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Validators;
 
@@ -14,6 +14,6 @@ public class UnassignShiftCommandValidator : AbstractValidator<UnassignShiftComm
     /// </summary>
     public UnassignShiftCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployeeIDIsRequired);
     }
 }

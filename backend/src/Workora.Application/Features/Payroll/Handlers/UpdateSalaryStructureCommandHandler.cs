@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -39,7 +37,7 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
         var structure = await _salaryStructureRepository.GetWithComponentsAsync(request.Id, cancellationToken);
         if (structure == null)
         {
-            return ApiResponse<SalaryStructureDto>.Fail(ResponseMessage.SalaryStructureNotFound.GetDescription());
+            return ApiResponse<SalaryStructureDto>.Fail(PayrollMessages.SalaryStructureNotFound);
         }
 
         if (await _salaryStructureRepository.IsNameTakenAsync(structure.CompanyId, request.Name, structure.Id, cancellationToken))
@@ -66,6 +64,6 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<SalaryStructureDto>(structure);
-        return ApiResponse<SalaryStructureDto>.Success(dto, ResponseMessage.SalaryStructureUpdated.GetDescription());
+        return ApiResponse<SalaryStructureDto>.Success(dto, PayrollMessages.SalaryStructureUpdated);
     }
 }

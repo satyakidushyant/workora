@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -42,7 +40,7 @@ public class AddTicketCommentCommandHandler : IRequestHandler<AddTicketCommentCo
         var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
-            return ApiResponse<TicketCommentDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
+            return ApiResponse<TicketCommentDto>.Fail(HelpdeskMessages.TicketNotFound);
         }
 
         var comment = HelpdeskTicketComment.Create(
@@ -67,6 +65,6 @@ public class AddTicketCommentCommandHandler : IRequestHandler<AddTicketCommentCo
             comment.IsInternalOnly,
             comment.CreatedAt);
 
-        return ApiResponse<TicketCommentDto>.Success(dto, ResponseMessage.TicketCommentPosted.GetDescription());
+        return ApiResponse<TicketCommentDto>.Success(dto, HelpdeskMessages.TicketCommentPosted);
     }
 }

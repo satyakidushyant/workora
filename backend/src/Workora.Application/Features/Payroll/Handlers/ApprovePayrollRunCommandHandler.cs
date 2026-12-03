@@ -5,8 +5,8 @@ using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -48,17 +48,17 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         if (run.Status != PayrollStatus.Calculated)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunMustBeCalculatedToApprove.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunMustBeCalculatedToApprove);
         }
 
         if (run.Payslips.Count == 0)
         {
-            return ApiResponse<PayrollRunDto>.Fail("This payroll has no payslips. Assign salaries and calculate it again.");
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.ThisPayrollHasNoPayslipsAssign);
         }
 
         var approverUserId = 0;
@@ -80,7 +80,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
                 || (expected?.LoanRecovery ?? 0m) != LineTotal(slip, PayrollAdjustments.LoanCode))
             {
                 return ApiResponse<PayrollRunDto>.Fail(
-                    "Overtime, loans or expense claims changed since this payroll was calculated. Calculate it again.");
+                    PayrollMessages.OvertimeLoansOrExpenseClaimsChanged);
             }
 
             if (expected != null)
@@ -113,7 +113,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run);
-        return ApiResponse<PayrollRunDto>.Success(dto, ResponseMessage.PayrollRunApproved.GetDescription());
+        return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunApproved);
     }
 
     private static decimal LineTotal(Domain.Entities.Payslip slip, string code) =>

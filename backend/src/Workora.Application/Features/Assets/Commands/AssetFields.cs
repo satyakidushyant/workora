@@ -1,6 +1,3 @@
-using FluentValidation;
-using MediatR;
-
 namespace Workora.Application.Features.Assets.Commands;
 
 /// <summary>Details of an asset, as entered.</summary>

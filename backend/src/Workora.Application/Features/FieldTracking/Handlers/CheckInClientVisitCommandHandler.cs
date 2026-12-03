@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.FieldTracking.Commands;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.FieldTracking.Handlers;
@@ -42,7 +40,7 @@ public class CheckInClientVisitCommandHandler : IRequestHandler<CheckInClientVis
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<FieldVisitDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<FieldVisitDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var visit = FieldVisit.CheckIn(
@@ -57,6 +55,6 @@ public class CheckInClientVisitCommandHandler : IRequestHandler<CheckInClientVis
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FieldVisitDto>(visit);
-        return ApiResponse<FieldVisitDto>.Success(dto, ResponseMessage.FieldVisitCheckedIn.GetDescription());
+        return ApiResponse<FieldVisitDto>.Success(dto, FieldTrackingMessages.FieldVisitCheckedIn);
     }
 }

@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -15,12 +14,12 @@ public class PromoteEmployeeCommandValidator : AbstractValidator<PromoteEmployee
     /// </summary>
     public PromoteEmployeeCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid employee ID is required.");
-        RuleFor(x => x.NewDesignationId).GreaterThan(0).WithMessage("Valid new designation ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.NewDesignationId).GreaterThan(0).WithMessage(EmployeeMessages.ValidNewDesignationIDIsRequired);
         RuleFor(x => x.NewBasicSalary)
             .GreaterThan(0).When(x => x.NewBasicSalary.HasValue)
-            .WithMessage("Salary must be greater than zero if provided.");
+            .WithMessage(EmployeeMessages.SalaryMustBeGreaterThanZero);
         RuleFor(x => x.Remarks)
-            .MaximumLength(500).WithMessage("Remarks cannot exceed 500 characters.");
+            .MaximumLength(500).WithMessage(EmployeeMessages.RemarksCannotExceed500Characters);
     }
 }

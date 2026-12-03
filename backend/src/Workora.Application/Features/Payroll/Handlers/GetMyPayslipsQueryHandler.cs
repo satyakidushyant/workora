@@ -4,8 +4,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -43,19 +43,19 @@ public class GetMyPayslipsQueryHandler : IRequestHandler<GetMyPayslipsQuery, Api
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
+            return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
         var payslips = await _payrollRepository.GetEmployeePayslipsAsync(employee.Id, request.Year, cancellationToken);

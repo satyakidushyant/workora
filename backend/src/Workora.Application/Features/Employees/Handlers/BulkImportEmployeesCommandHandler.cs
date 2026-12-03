@@ -1,12 +1,11 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -54,7 +53,7 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
                 var department = await _departmentRepository.GetByIdAsync(item.DepartmentId, cancellationToken);
                 if (department == null)
                 {
-                    return ApiResponse<int>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+                    return ApiResponse<int>.Fail(DepartmentMessages.NotFound);
                 }
 
                 companyId = department.CompanyId;
@@ -87,6 +86,6 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<int>.Success(count, ResponseMessage.EmployeesBulkImported.GetDescription());
+        return ApiResponse<int>.Success(count, EmployeeMessages.EmployeesBulkImported);
     }
 }

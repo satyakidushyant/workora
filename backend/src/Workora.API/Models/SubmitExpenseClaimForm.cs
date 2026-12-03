@@ -1,6 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using MediatR;
 using Workora.Domain.Enums;
 
 namespace Workora.API.Models;

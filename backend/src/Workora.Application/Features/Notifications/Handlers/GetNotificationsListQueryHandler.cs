@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.DTOs;
 using Workora.Application.Features.Notifications.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Notifications.Handlers;
@@ -40,13 +39,13 @@ public class GetNotificationsListQueryHandler : IRequestHandler<GetNotifications
     {
         if (!_currentUserService.UserId.HasValue)
         {
-            return ApiResponse<PagedResponse<NotificationDto>>.Fail(ResponseMessage.Unauthorized.GetDescription());
+            return ApiResponse<PagedResponse<NotificationDto>>.Fail(CommonMessages.Unauthorized);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<PagedResponse<NotificationDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<PagedResponse<NotificationDto>>.Fail(UserMessages.NotFound);
         }
 
         var notifications = await _notificationRepository.GetUserNotificationsPagedAsync(

@@ -6,7 +6,7 @@ using Workora.API.Models;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Application.Features.Helpdesk.Queries;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

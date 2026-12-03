@@ -4,10 +4,10 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -68,7 +68,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         var isUnique = await _userRepository.IsEmailUniqueAsync(emailObj, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<UserDto>.Fail(ResponseMessage.UserEmailAlreadyExists.GetDescription());
+            return ApiResponse<UserDto>.Fail(UserMessages.EmailAlreadyExists);
         }
 
         var hashedPassword = _passwordHasher.HashPassword(request.Password);
@@ -85,7 +85,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         }
         else
         {
-            var defaultRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
+            var defaultRole = await _roleRepository.GetByNameAsync(RoleNames.Employee, cancellationToken);
             if (defaultRole != null)
             {
                 await _userRepository.AssignUserRolesAsync(user.Id, new[] { defaultRole.Id }, cancellationToken);

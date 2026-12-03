@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Shifts.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Validators;
 
@@ -13,8 +14,8 @@ public class SwapEmployeeShiftsCommandValidator : AbstractValidator<SwapEmployee
     /// </summary>
     public SwapEmployeeShiftsCommandValidator()
     {
-        RuleFor(x => x.EmployeeId1).GreaterThan(0).WithMessage("Valid Employee 1 ID is required.");
-        RuleFor(x => x.EmployeeId2).GreaterThan(0).WithMessage("Valid Employee 2 ID is required.");
-        RuleFor(x => x.EmployeeId2).NotEqual(x => x.EmployeeId1).WithMessage("Choose two different employees.");
+        RuleFor(x => x.EmployeeId1).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployee1IDIsRequired);
+        RuleFor(x => x.EmployeeId2).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployee2IDIsRequired);
+        RuleFor(x => x.EmployeeId2).NotEqual(x => x.EmployeeId1).WithMessage(ShiftMessages.ChooseTwoDifferentEmployees);
     }
 }

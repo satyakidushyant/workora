@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Services;
 
@@ -31,7 +32,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
     {
         await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
         var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
-                     ?? throw new InvalidOperationException($"Tenant {tenantId} does not exist.");
+                     ?? throw new InvalidOperationException(string.Format(TenancyMessages.TenantDoesNotExistFormat, tenantId));
 
         var catalog = TenantTableCatalog.From(db.Model);
         var tenantTables = catalog.TenantTables.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
@@ -74,7 +75,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
                     tenant = new { tenant.Uuid, tenant.Code, tenant.Name, Status = tenant.Status.ToString() },
                     exportedAt = DateTimeOffset.UtcNow,
                     format = "CSV, UTF-8, comma separated, header row; timestamps in ISO 8601 UTC",
-                    excluded = "Password hashes, refresh tokens and password reset tokens. Document files stay in storage; documents.csv lists their links.",
+                    excluded = TenancyMessages.PasswordHashesRefreshTokensAndPassword,
                     tables = counts
                 }, new JsonSerializerOptions { WriteIndented = true }, cancellationToken);
             }

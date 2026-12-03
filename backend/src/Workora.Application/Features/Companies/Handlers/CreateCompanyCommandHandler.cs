@@ -1,5 +1,4 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
@@ -8,6 +7,9 @@ using Workora.Application.Features.Companies.Commands;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Companies.Handlers;
@@ -63,12 +65,12 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
     public async Task<ApiResponse<CompanyDto>> Handle(CreateCompanyCommand request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
-                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "Select an organization first.");
+                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, CompanyMessages.SelectOrganizationFirst);
 
         var code = request.Code.Trim().ToUpperInvariant();
         if (await _companies.GetFirstOrDefaultAsync(c => c.TenantId == tenantId && c.Code == code, cancellationToken) != null)
         {
-            return ApiResponse<CompanyDto>.Fail($"A company with code {code} already exists in this organization.");
+            return ApiResponse<CompanyDto>.Fail(string.Format(CompanyMessages.CompanyWithCodeAlreadyExistsInFormat, code));
         }
 
         // Locks the subscription row: two parallel requests cannot both take the last company slot.
@@ -96,7 +98,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
         // TenantAdmins see every company; anyone else who may create companies gets access to this one.
         Guid? grantedUserUuid = null;
         if (!_tenantContext.IsSupportMode && _currentUser.UserId is { } userUuid &&
-            !_currentUser.IsInRole(CompanyAccessResolver.TenantAdminRole))
+            !_currentUser.IsInRole(RoleNames.TenantAdmin))
         {
             var user = await _users.GetByUuidAsync(userUuid, cancellationToken);
             if (user != null && user.TenantId == tenantId)
@@ -120,6 +122,6 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
             await _snapshots.InvalidateUserAccessAsync(granted, cancellationToken);
         }
 
-        return ApiResponse<CompanyDto>.Success(_mapper.Map<CompanyDto>(company), "Company created.");
+        return ApiResponse<CompanyDto>.Success(_mapper.Map<CompanyDto>(company), CompanyMessages.CompanyCreated);
     }
 }

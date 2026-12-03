@@ -1,6 +1,3 @@
-using FluentValidation;
-using MediatR;
-
 namespace Workora.Application.Features.Attendance.DTOs;
 
 /// <summary>

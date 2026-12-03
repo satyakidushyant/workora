@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -15,8 +15,8 @@ public class ChangeTenantSubscriptionCommandValidator : AbstractValidator<Change
     public ChangeTenantSubscriptionCommandValidator()
     {
         RuleFor(x => x.PlanId).GreaterThan(0);
-        RuleFor(x => x.Status).Must(s => s is "Active" or "Trial").WithMessage("Status must be Active or Trial.");
-        RuleFor(x => x.EndDate).NotNull().When(x => x.Status == "Trial").WithMessage("A trial needs an end date.");
+        RuleFor(x => x.Status).Must(s => s is "Active" or "Trial").WithMessage(PlatformMessages.StatusMustBeActiveOrTrial);
+        RuleFor(x => x.EndDate).NotNull().When(x => x.Status == "Trial").WithMessage(PlatformMessages.TrialNeedsEndDate);
         RuleFor(x => x.SeatLimit).GreaterThan(0).When(x => x.SeatLimit.HasValue);
         RuleFor(x => x.CompanyLimit).GreaterThan(0).When(x => x.CompanyLimit.HasValue);
     }

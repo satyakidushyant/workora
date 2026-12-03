@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Holidays.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Holidays.Validators;
 
@@ -14,6 +15,6 @@ public class UpdateWeeklyOffPolicyCommandValidator : AbstractValidator<UpdateWee
     public UpdateWeeklyOffPolicyCommandValidator()
     {
         RuleFor(x => x.CompanyId).GreaterThan(0);
-        RuleFor(x => x.WeeklyOffDays).NotEmpty().WithMessage("Weekly off days setting is required.");
+        RuleFor(x => x.WeeklyOffDays).NotEmpty().WithMessage(HolidayMessages.WeeklyOffDaysSettingIsRequired);
     }
 }

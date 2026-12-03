@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Onboarding.Queries;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Onboarding.Validators;
 
@@ -15,6 +14,6 @@ public class GetEmployeeOnboardingStateQueryValidator : AbstractValidator<GetEmp
     /// </summary>
     public GetEmployeeOnboardingStateQueryValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(OnboardingMessages.ValidEmployeeIDIsRequired);
     }
 }

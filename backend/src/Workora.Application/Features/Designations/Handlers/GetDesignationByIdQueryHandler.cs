@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Designations.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Designations.Handlers;
@@ -32,7 +31,7 @@ public class GetDesignationByIdQueryHandler : IRequestHandler<GetDesignationById
         var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (designation == null)
         {
-            return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
+            return ApiResponse<DesignationDto>.Fail(DesignationMessages.NotFound);
         }
 
         var dto = _mapper.Map<DesignationDto>(designation);

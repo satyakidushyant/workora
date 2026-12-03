@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -37,7 +36,7 @@ public class MoveCandidateStageCommandHandler : IRequestHandler<MoveCandidateSta
         var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.Id, cancellationToken);
         if (candidate == null)
         {
-            return ApiResponse<CandidateDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());
+            return ApiResponse<CandidateDto>.Fail(RecruitmentMessages.CandidateNotFound);
         }
 
         candidate.MoveStage(request.Stage);
@@ -45,6 +44,6 @@ public class MoveCandidateStageCommandHandler : IRequestHandler<MoveCandidateSta
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<CandidateDto>(candidate);
-        return ApiResponse<CandidateDto>.Success(dto, ResponseMessage.CandidateStageUpdated.GetDescription());
+        return ApiResponse<CandidateDto>.Success(dto, RecruitmentMessages.CandidateStageUpdated);
     }
 }

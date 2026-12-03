@@ -6,8 +6,8 @@ using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -51,37 +51,37 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var now = DateTimeOffset.UtcNow;
         var (today, localTime) = AttendanceClock.Local(now, employee.Branch?.Timezone);
         if (today < employee.HireDate)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail($"You can check in from your joining date ({employee.HireDate:yyyy-MM-dd}).");
+            return ApiResponse<AttendanceRecordDto>.Fail(string.Format(AttendanceMessages.YouCanCheckInFromYourFormat, employee.HireDate));
         }
 
         if (employee.TerminationDate.HasValue && today > employee.TerminationDate.Value)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail("Your employment has ended.");
+            return ApiResponse<AttendanceRecordDto>.Fail(AttendanceMessages.YourEmploymentHasEnded);
         }
 
         var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
         if (existing != null && existing.CheckInTime.HasValue)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceAlreadyCheckedIn.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(AttendanceMessages.AlreadyCheckedIn);
         }
 
         var shiftAssignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, today, cancellationToken);
@@ -122,6 +122,6 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(record);
-        return ApiResponse<AttendanceRecordDto>.Success(dto, ResponseMessage.AttendanceCheckedIn.GetDescription());
+        return ApiResponse<AttendanceRecordDto>.Success(dto, AttendanceMessages.CheckedIn);
     }
 }

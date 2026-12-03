@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SystemSettings.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SystemSettings.Validators;
 
@@ -15,7 +14,7 @@ public class UpdateCompanySettingsCommandValidator : AbstractValidator<UpdateCom
     /// </summary>
     public UpdateCompanySettingsCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
-        RuleFor(x => x.Settings).NotEmpty().WithMessage("At least one setting parameter is required.");
+        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(SystemSettingMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.Settings).NotEmpty().WithMessage(SystemSettingMessages.AtLeastOneSettingParameterIs);
     }
 }

@@ -5,9 +5,9 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -62,13 +62,13 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
 
         if (existingToken == null || !existingToken.IsActiveToken)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidToken.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidToken);
         }
 
         var user = await _userRepository.GetByIdAsync(existingToken.UserId, cancellationToken);
         if (user == null || !user.IsActive)
         {
-            throw new UnauthorizedException(ResponseMessage.UserNotFound.GetDescription());
+            throw new UnauthorizedException(UserMessages.NotFound);
         }
 
         // Revoke the old token
@@ -84,11 +84,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
 
         if (!roles.Any())
         {
-            roles.Add("Employee");
+            roles.Add(RoleNames.Employee);
         }
 
         List<string> permissions;
-        if (roles.Contains("SuperAdmin"))
+        if (roles.Contains(RoleNames.SuperAdmin))
         {
             var allPermissions = await _permissionRepository.GetAllAsync(cancellationToken);
             permissions = allPermissions.Select(p => p.Code).Distinct().ToList();

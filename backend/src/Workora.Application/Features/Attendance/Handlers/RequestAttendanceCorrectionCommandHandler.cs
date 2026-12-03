@@ -3,8 +3,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -47,19 +47,19 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         var employee = user != null ? await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken) : null;
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
         var found = await _attendanceRepository.GetByIdAsync(request.AttendanceRecordId, cancellationToken);
         if (found == null || found.EmployeeId != employee.Id)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.AttendanceNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(AttendanceMessages.NotFound);
         }
 
         var record = await _attendanceRepository.GetByDateAsync(found.EmployeeId, found.AttendanceDate, cancellationToken);
         if (record != null && record.Corrections.Any(c => c.Status == CorrectionStatus.Pending))
         {
-            return ApiResponse<bool>.Fail("A correction for this day is already waiting for a decision.");
+            return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionForThisDayIsAlready);
         }
 
         var correction = AttendanceCorrection.Create(
@@ -71,6 +71,6 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         await _attendanceRepository.AddCorrectionAsync(correction, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.AttendanceCorrectionRequested.GetDescription());
+        return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionRequested);
     }
 }

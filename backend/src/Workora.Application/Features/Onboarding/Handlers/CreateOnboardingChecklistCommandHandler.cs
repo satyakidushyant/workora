@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Onboarding.Commands;
 using Workora.Application.Features.Onboarding.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Onboarding.Handlers;
@@ -41,6 +39,6 @@ public class CreateOnboardingChecklistCommandHandler : IRequestHandler<CreateOnb
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<OnboardingChecklistDto>(checklist);
-        return ApiResponse<OnboardingChecklistDto>.Success(dto, ResponseMessage.Created.GetDescription());
+        return ApiResponse<OnboardingChecklistDto>.Success(dto, CommonMessages.Created);
     }
 }

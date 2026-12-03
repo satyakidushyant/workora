@@ -1,10 +1,9 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -84,6 +83,6 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<int>.Success(importedCount, ResponseMessage.AttendanceBulkImported.GetDescription());
+        return ApiResponse<int>.Success(importedCount, AttendanceMessages.BulkImported);
     }
 }

@@ -4,8 +4,8 @@ using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Expenses.Handlers;
@@ -34,12 +34,12 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
         var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (claim == null || !reviewer.CanSee(claim))
         {
-            return ApiResponse<ExpenseClaimDto>.Fail(ResponseMessage.ExpenseClaimNotFound.GetDescription());
+            return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimNotFound);
         }
 
         if (claim.EmployeeId == reviewer.EmployeeId)
         {
-            return ApiResponse<ExpenseClaimDto>.Fail(ResponseMessage.CannotReviewOwnRequest.GetDescription());
+            return ApiResponse<ExpenseClaimDto>.Fail(CommonMessages.CannotReviewOwnRequest);
         }
 
         var (managerApprove, financeApprove, reject) = reviewer.ActionsFor(claim);
@@ -51,7 +51,7 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
         };
         if (!allowed)
         {
-            return ApiResponse<ExpenseClaimDto>.Fail(ResponseMessage.ExpenseClaimActionNotAllowed.GetDescription());
+            return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimActionNotAllowed);
         }
 
         var userId = await _self.CurrentUserIdAsync(cancellationToken);
@@ -70,7 +70,7 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
 
         _claims.Update(claim);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        var message = request.Action == ExpenseReviewAction.Reject ? ResponseMessage.ExpenseClaimRejected : ResponseMessage.ExpenseClaimApproved;
-        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer), message.GetDescription());
+        var message = request.Action == ExpenseReviewAction.Reject ? ExpenseMessages.ClaimRejected : ExpenseMessages.ClaimApproved;
+        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer), message);
     }
 }

@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Holidays.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Holidays.Handlers;
@@ -48,6 +46,6 @@ public class BulkImportHolidaysCommandHandler : IRequestHandler<BulkImportHolida
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<int>.Success(count, ResponseMessage.HolidaysBulkImported.GetDescription());
+        return ApiResponse<int>.Success(count, HolidayMessages.HolidaysBulkImported);
     }
 }

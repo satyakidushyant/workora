@@ -5,13 +5,14 @@ using Workora.API.Extensions;
 using Workora.API.Models;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SuperAdmin.Commands;
-using Workora.Application.Features.SuperAdmin.Common;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Application.Features.SuperAdmin.Queries;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
-using Workora.Shared.Constants;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -190,7 +191,7 @@ public class SuperAdminController : ControllerBase
 
     /// <summary>Downloads every record of an organization as a ZIP of CSV files.</summary>
     [HttpGet("organizations/{uuid:guid}/export")]
-    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/zip")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Zip)]
     public async Task<IActionResult> ExportOrganization(Guid uuid, CancellationToken cancellationToken = default)
         => TenantExportResult.From(await _mediator.Send(new ExportTenantDataQuery(uuid), cancellationToken));
 

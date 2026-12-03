@@ -1,7 +1,6 @@
 using MediatR;
 using Workora.Application.Features.AuditLogs.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.AuditLogs.Handlers;
@@ -17,6 +16,6 @@ public class ExportAuditLogsQueryHandler : IRequestHandler<ExportAuditLogsQuery,
     public Task<ApiResponse<string>> Handle(ExportAuditLogsQuery request, CancellationToken cancellationToken)
     {
         var downloadUrl = $"/api/v1/audit-logs/download-csv?companyId={request.CompanyId}";
-        return Task.FromResult(ApiResponse<string>.Success(downloadUrl, ResponseMessage.AuditLogExportGenerated.GetDescription()));
+        return Task.FromResult(ApiResponse<string>.Success(downloadUrl, AuditLogMessages.ExportGenerated));
     }
 }

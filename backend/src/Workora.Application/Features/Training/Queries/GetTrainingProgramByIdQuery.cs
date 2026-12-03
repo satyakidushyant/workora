@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Training.DTOs;
 using Workora.Shared.Responses;

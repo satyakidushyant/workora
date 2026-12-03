@@ -1,4 +1,3 @@
-using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 

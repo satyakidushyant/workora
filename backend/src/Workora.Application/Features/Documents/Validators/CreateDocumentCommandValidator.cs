@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Documents.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Documents.Validators;
 
@@ -15,10 +14,10 @@ public class CreateDocumentCommandValidator : AbstractValidator<CreateDocumentCo
     /// </summary>
     public CreateDocumentCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
-        RuleFor(x => x.Title).NotEmpty().MaximumLength(200).WithMessage("Title is required.");
-        RuleFor(x => x.FileName).NotEmpty().MaximumLength(255).WithMessage("File name is required.");
-        RuleFor(x => x.FilePath).NotEmpty().MaximumLength(500).WithMessage("File path is required.");
-        RuleFor(x => x.ContentType).NotEmpty().MaximumLength(100).WithMessage("Content type is required.");
+        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(DocumentMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.Title).NotEmpty().MaximumLength(200).WithMessage(DocumentMessages.TitleIsRequired);
+        RuleFor(x => x.FileName).NotEmpty().MaximumLength(255).WithMessage(DocumentMessages.FileNameIsRequired);
+        RuleFor(x => x.FilePath).NotEmpty().MaximumLength(500).WithMessage(DocumentMessages.FilePathIsRequired);
+        RuleFor(x => x.ContentType).NotEmpty().MaximumLength(100).WithMessage(DocumentMessages.ContentTypeIsRequired);
     }
 }

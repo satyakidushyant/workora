@@ -2,13 +2,15 @@ using Microsoft.Extensions.Logging;
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.Common;
 using Workora.Application.Features.Tenancy.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Logging;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tenancy.Handlers;
@@ -49,14 +51,14 @@ public sealed class TenantDataRequestsHandler :
     {
         if (_tenantContext.TenantId is not { } tenantId)
         {
-            throw new TenantAccessException(403, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
+            throw new TenantAccessException(403, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
         }
 
         // The export holds bank details and document links (MT-P-03).
         if (!_tenantContext.CanViewSensitiveData)
         {
             throw new TenantAccessException(403, TenancyErrorCodes.SensitiveDataRestricted,
-                "Exporting organization data in support mode requires the sensitive-data permission.");
+                TenancyMessages.ExportingOrganizationDataInSupportMode);
         }
 
         var tenant = await _tenants.GetFirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
@@ -77,21 +79,21 @@ public sealed class TenantDataRequestsHandler :
         var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
         if (tenant.Status != TenantStatus.Cancelled)
         {
-            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail("Only a cancelled organization can be purged. Cancel it first.");
+            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail(TenancyMessages.OnlyCancelledOrganizationCanBePurged);
         }
 
         if (tenant.DataPurgedAt.HasValue)
         {
-            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail("This organization's data was already purged.");
+            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail(TenancyMessages.ThisOrganizationsDataWasAlreadyPurged);
         }
 
         if (!string.Equals(request.ConfirmCode?.Trim(), tenant.Code, StringComparison.OrdinalIgnoreCase))
         {
-            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail("The confirmation code does not match the organization code.");
+            return ApiResponse<IReadOnlyDictionary<string, int>>.Fail(TenancyMessages.ConfirmationCodeDoesNotMatchOrganization);
         }
 
         var counts = await _purger.PurgeAsync(tenant.Id, cancellationToken);
-        return ApiResponse<IReadOnlyDictionary<string, int>>.Success(counts, $"Organization {tenant.Code} data purged.");
+        return ApiResponse<IReadOnlyDictionary<string, int>>.Success(counts, string.Format(TenancyMessages.OrganizationDataPurgedFormat, tenant.Code));
     }
 
     private async Task<TenantExportFile> ExportAsync(Tenant tenant, CancellationToken cancellationToken)
@@ -102,7 +104,7 @@ public sealed class TenantDataRequestsHandler :
             await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
             {
                 var counts = await _exporter.ExportAsync(tenant.Id, file, cancellationToken);
-                _logger.LogInformation("Exported tenant {TenantCode}: {Rows} rows in {Tables} tables.",
+                _logger.LogInformation(TenancyLogMessages.ExportedTenantRowsInTables,
                     tenant.Code, counts.Values.Sum(), counts.Count);
             }
 

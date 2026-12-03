@@ -1,6 +1,7 @@
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Application.Features.Performance.Common;
 
@@ -31,6 +32,6 @@ public sealed class PerformanceActorResolver : IPerformanceActorResolver
             name = user != null ? $"{user.FirstName} {user.LastName}".Trim() : "HR";
         }
         return new PerformanceActor(employee?.Id, name,
-            _currentUser.HasPermission("performance.manage"), _currentUser.HasPermission("performance.view"));
+            _currentUser.HasPermission(PolicyNames.Performance.Manage), _currentUser.HasPermission(PolicyNames.Performance.View));
     }
 }

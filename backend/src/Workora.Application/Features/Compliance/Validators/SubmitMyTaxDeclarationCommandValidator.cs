@@ -1,7 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Compliance.Commands;
-using Workora.Application.Features.Compliance.Common;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Compliance.Validators;
 
@@ -15,17 +15,17 @@ public class SubmitMyTaxDeclarationCommandValidator : AbstractValidator<SubmitMy
     /// </summary>
     public SubmitMyTaxDeclarationCommandValidator()
     {
-        RuleFor(x => x.FinancialYearStart).InclusiveBetween(2000, 2100).WithMessage("Choose a financial year.");
-        RuleFor(x => x.Regime).IsInEnum().WithMessage("Choose a tax regime.");
+        RuleFor(x => x.FinancialYearStart).InclusiveBetween(2000, 2100).WithMessage(ComplianceMessages.ChooseFinancialYear);
+        RuleFor(x => x.Regime).IsInEnum().WithMessage(ComplianceMessages.ChooseTaxRegime);
         RuleFor(x => x.Section80C).InclusiveBetween(0, TaxDeclarationLimits.Section80C)
-            .WithMessage("Section 80C can be from 0 to 1,50,000.");
+            .WithMessage(ComplianceMessages.Section80CCanBeFrom0);
         RuleFor(x => x.Section80D).InclusiveBetween(0, TaxDeclarationLimits.Section80D)
-            .WithMessage("Section 80D can be from 0 to 1,00,000.");
+            .WithMessage(ComplianceMessages.Section80DCanBeFrom0);
         RuleFor(x => x.HomeLoanInterest).InclusiveBetween(0, TaxDeclarationLimits.HomeLoanInterest)
-            .WithMessage("Home loan interest can be from 0 to 2,00,000.");
+            .WithMessage(ComplianceMessages.HomeLoanInterestCanBeFrom);
         RuleFor(x => x.RentPaidAnnual).InclusiveBetween(0, TaxDeclarationLimits.Other)
-            .WithMessage("Enter the rent you pay in the year.");
+            .WithMessage(ComplianceMessages.EnterRentYouPayInYear);
         RuleFor(x => x.OtherDeductions).InclusiveBetween(0, TaxDeclarationLimits.Other)
-            .WithMessage("Enter a valid amount.");
+            .WithMessage(ComplianceMessages.EnterValidAmount);
     }
 }

@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -42,6 +41,6 @@ public class GetPayheadsListQueryHandler : IRequestHandler<GetPayheadsListQuery,
             })
             .ToList();
 
-        return Task.FromResult(ApiResponse<IReadOnlyList<PayheadDto>>.Success(items, ResponseMessage.PayheadsRetrieved.GetDescription()));
+        return Task.FromResult(ApiResponse<IReadOnlyList<PayheadDto>>.Success(items, PayrollMessages.PayheadsRetrieved));
     }
 }

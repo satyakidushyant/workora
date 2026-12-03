@@ -3,8 +3,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -37,12 +37,12 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
         var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         if (run.Status != PayrollStatus.Approved)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunMustBeApprovedToDisburse.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunMustBeApprovedToDisburse);
         }
 
         run.Disburse();
@@ -50,6 +50,6 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run);
-        return ApiResponse<PayrollRunDto>.Success(dto, ResponseMessage.PayrollRunDisbursed.GetDescription());
+        return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunDisbursed);
     }
 }

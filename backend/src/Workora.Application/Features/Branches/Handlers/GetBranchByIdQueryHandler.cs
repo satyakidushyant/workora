@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Application.Features.Branches.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Branches.Handlers;
@@ -32,7 +31,7 @@ public class GetBranchByIdQueryHandler : IRequestHandler<GetBranchByIdQuery, Api
         var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
         if (branch == null)
         {
-            return ApiResponse<BranchDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
+            return ApiResponse<BranchDto>.Fail(BranchMessages.NotFound);
         }
 
         var dto = _mapper.Map<BranchDto>(branch);

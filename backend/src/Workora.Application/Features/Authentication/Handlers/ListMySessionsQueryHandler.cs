@@ -5,6 +5,7 @@ using Workora.Application.Features.Authentication.DTOs;
 using Workora.Application.Features.Authentication.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -47,7 +48,7 @@ public class ListMySessionsQueryHandler : IRequestHandler<ListMySessionsQuery, A
         var userUuid = _currentUserService.UserId;
         if (userUuid == null)
         {
-            throw new UnauthorizedException("User is not authenticated.");
+            throw new UnauthorizedException(AuthMessages.UserIsNotAuthenticated);
         }
 
         var user = await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);

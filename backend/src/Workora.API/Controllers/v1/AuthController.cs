@@ -5,8 +5,7 @@ using MediatR;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Application.Features.Authentication.Queries;
-using Workora.Domain.Entities;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

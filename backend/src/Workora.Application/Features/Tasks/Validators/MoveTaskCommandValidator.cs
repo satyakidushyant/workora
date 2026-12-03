@@ -1,7 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Tasks.Commands;
-using Workora.Application.Features.Tasks.Common;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Tasks.Validators;
 
@@ -12,7 +12,7 @@ public class MoveTaskCommandValidator : AbstractValidator<MoveTaskCommand>
     public MoveTaskCommandValidator()
     {
         RuleFor(x => x.Move).IsInEnum();
-        RuleFor(x => x.Comment).NotEmpty().When(x => x.Move == TaskMove.SendBack).WithMessage("Say what still needs doing.");
+        RuleFor(x => x.Comment).NotEmpty().When(x => x.Move == TaskMove.SendBack).WithMessage(TaskMessages.SayWhatStillNeedsDoing);
         RuleFor(x => x.Comment).MaximumLength(2000);
     }
 }

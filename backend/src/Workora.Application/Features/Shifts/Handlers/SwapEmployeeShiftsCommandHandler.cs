@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -33,12 +31,12 @@ public class SwapEmployeeShiftsCommandHandler : IRequestHandler<SwapEmployeeShif
         var a2 = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId2, request.SwapDate, cancellationToken);
         if (a1 == null || a2 == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.ShiftSwapInvalidAssignments.GetDescription());
+            return ApiResponse<bool>.Fail(ShiftMessages.SwapInvalidAssignments);
         }
 
         if (a1.ShiftId == a2.ShiftId)
         {
-            return ApiResponse<bool>.Fail("Both employees already work the same shift.");
+            return ApiResponse<bool>.Fail(ShiftMessages.BothEmployeesAlreadyWorkSameShift);
         }
 
         Replace(a1, request.SwapDate);
@@ -47,7 +45,7 @@ public class SwapEmployeeShiftsCommandHandler : IRequestHandler<SwapEmployeeShif
         await _shiftRepository.AssignShiftAsync(EmployeeShiftAssignment.Create(request.EmployeeId2, a1.ShiftId, request.SwapDate, a2.EffectiveTo), cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.ShiftSwapped.GetDescription());
+        return ApiResponse<bool>.Success(true, ShiftMessages.Swapped);
     }
 
     private static void Replace(EmployeeShiftAssignment assignment, DateOnly swapDate)

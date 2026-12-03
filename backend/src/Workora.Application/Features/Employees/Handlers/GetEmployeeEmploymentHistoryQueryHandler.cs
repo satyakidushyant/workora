@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -32,7 +31,7 @@ public class GetEmployeeEmploymentHistoryQueryHandler : IRequestHandler<GetEmplo
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Fail(EmployeeMessages.NotFound);
         }
 
         var dtos = _mapper.Map<IReadOnlyList<EmploymentHistoryDto>>(employee.EmploymentHistory);

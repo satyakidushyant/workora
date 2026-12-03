@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Holidays.Commands;
 using Workora.Application.Features.Holidays.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Holidays.Handlers;
@@ -38,13 +36,13 @@ public class UpdateHolidayCommandHandler : IRequestHandler<UpdateHolidayCommand,
         var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
-            return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayNotFound.GetDescription());
+            return ApiResponse<HolidayDto>.Fail(HolidayMessages.NotFound);
         }
 
         var isUnique = await _holidayRepository.IsDateUniqueAsync(holiday.CompanyId, request.Date, request.BranchId, request.Id, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayAlreadyExists.GetDescription());
+            return ApiResponse<HolidayDto>.Fail(HolidayMessages.AlreadyExists);
         }
 
         holiday.Update(request.Name, request.Date, request.Type, request.BranchId, request.Description);
@@ -52,6 +50,6 @@ public class UpdateHolidayCommandHandler : IRequestHandler<UpdateHolidayCommand,
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<HolidayDto>(holiday);
-        return ApiResponse<HolidayDto>.Success(dto, ResponseMessage.HolidayUpdated.GetDescription());
+        return ApiResponse<HolidayDto>.Success(dto, HolidayMessages.Updated);
     }
 }

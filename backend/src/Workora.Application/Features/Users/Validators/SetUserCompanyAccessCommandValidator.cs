@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -15,9 +15,9 @@ public class SetUserCompanyAccessCommandValidator : AbstractValidator<SetUserCom
     public SetUserCompanyAccessCommandValidator()
     {
         RuleFor(x => x.UserId).GreaterThan(0);
-        RuleFor(x => x.CompanyUuids).NotEmpty().WithMessage("At least one company is required.");
+        RuleFor(x => x.CompanyUuids).NotEmpty().WithMessage(UserMessages.AtLeastOneCompanyIsRequired);
         RuleFor(x => x.DefaultCompanyUuid).NotEmpty()
             .Must((cmd, uuid) => cmd.CompanyUuids != null && cmd.CompanyUuids.Contains(uuid))
-            .WithMessage("The default company must be one of the selected companies.");
+            .WithMessage(UserMessages.DefaultCompanyMustBeOneOf);
     }
 }

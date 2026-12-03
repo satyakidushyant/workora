@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.DTOs;
 using Workora.Application.Features.Notifications.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Notifications.Handlers;
@@ -36,13 +35,13 @@ public class GetUnreadNotificationsCountQueryHandler : IRequestHandler<GetUnread
     {
         if (!_currentUserService.UserId.HasValue)
         {
-            return ApiResponse<UnreadNotificationCountDto>.Fail(ResponseMessage.Unauthorized.GetDescription());
+            return ApiResponse<UnreadNotificationCountDto>.Fail(CommonMessages.Unauthorized);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<UnreadNotificationCountDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<UnreadNotificationCountDto>.Fail(UserMessages.NotFound);
         }
 
         var count = await _notificationRepository.GetUnreadCountAsync(user.Id, cancellationToken);

@@ -5,7 +5,6 @@ using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -36,7 +35,7 @@ public class GetMyTaxDeclarationQueryHandler : IRequestHandler<GetMyTaxDeclarati
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<MyTaxDeclarationDto>.Fail(error!.Value.GetDescription());
+            return ApiResponse<MyTaxDeclarationDto>.Fail(error!);
         }
 
         var current = TaxYear.Current(_clock.UtcNow);

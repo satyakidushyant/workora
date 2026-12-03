@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -37,13 +35,13 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         var structure = await _salaryStructureRepository.GetByIdAsync(request.SalaryStructureId, cancellationToken);
         if (structure == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.SalaryStructureNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(PayrollMessages.SalaryStructureNotFound);
         }
 
         if (structure.CompanyId != employee.CompanyId)
@@ -54,7 +52,7 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
 
         if (request.EffectiveFrom < employee.HireDate)
         {
-            var early = $"The salary cannot start before the joining date ({employee.HireDate:dd MMM yyyy}).";
+            var early = string.Format(PayrollMessages.SalaryCannotStartBeforeJoiningDateFormat, employee.HireDate);
             return ApiResponse<bool>.Fail(early, [new FieldError("EffectiveFrom", early)]);
         }
 
@@ -86,6 +84,6 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
         await _salaryStructureRepository.AssignStructureAsync(assignment, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.SalaryStructureAssigned.GetDescription());
+        return ApiResponse<bool>.Success(true, PayrollMessages.SalaryStructureAssigned);
     }
 }

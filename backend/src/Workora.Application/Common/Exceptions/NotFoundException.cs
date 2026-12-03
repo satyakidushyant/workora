@@ -1,3 +1,5 @@
+using Workora.Shared.Constants.Messages;
+
 namespace Workora.Application.Common.Exceptions;
 
 /// <summary>
@@ -28,7 +30,7 @@ public class NotFoundException : Exception
     /// <param name="name">The name of the entity type.</param>
     /// <param name="key">The key of the missing entity.</param>
     public NotFoundException(string name, object key)
-        : base($"Entity \"{name}\" ({key}) was not found.")
+        : base(string.Format(CommonMessages.EntityWasNotFoundFormat, name, key))
     {
     }
 }

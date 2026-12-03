@@ -1,11 +1,9 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -43,7 +41,7 @@ public class SuspendOrganizationCommandHandler : IRequestHandler<SuspendOrganiza
         var company = await _companyRepository.GetByIdAsync(request.Id, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.OrganizationNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(PlatformMessages.OrganizationNotFound);
         }
 
         company.IsActive = false;
@@ -53,7 +51,7 @@ public class SuspendOrganizationCommandHandler : IRequestHandler<SuspendOrganiza
         var tenant = await _tenantRepository.GetByIdAsync(company.TenantId, cancellationToken);
         if (tenant != null)
         {
-            tenant.Suspend("Suspended by platform administrator.");
+            tenant.Suspend(PlatformMessages.SuspendedByPlatformAdministrator);
             _tenantRepository.Update(tenant);
         }
 
@@ -64,6 +62,6 @@ public class SuspendOrganizationCommandHandler : IRequestHandler<SuspendOrganiza
             await _tenantSnapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
         }
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.OrganizationSuspended.GetDescription());
+        return ApiResponse<bool>.Success(true, PlatformMessages.OrganizationSuspended);
     }
 }

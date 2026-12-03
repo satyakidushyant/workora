@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Application.Features.Helpdesk.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -32,7 +31,7 @@ public class GetTicketByIdQueryHandler : IRequestHandler<GetTicketByIdQuery, Api
         var ticket = await _ticketRepository.GetWithCommentsAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
-            return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
+            return ApiResponse<HelpdeskTicketDto>.Fail(HelpdeskMessages.TicketNotFound);
         }
 
         var dto = _mapper.Map<HelpdeskTicketDto>(ticket);

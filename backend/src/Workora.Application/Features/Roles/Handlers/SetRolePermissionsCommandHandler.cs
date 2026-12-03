@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Roles.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Roles.Handlers;
@@ -38,7 +37,7 @@ public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissio
         var role = await _roleRepository.GetByIdAsync(request.RoleId, cancellationToken);
         if (role == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(RoleMessages.NotFound);
         }
 
         _roleGuard.EnsureEditable(role);
@@ -50,6 +49,6 @@ public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissio
         await _userRepository.BumpSecurityVersionForRoleAsync(request.RoleId, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.RolePermissionsUpdated.GetDescription());
+        return ApiResponse<bool>.Success(true, RoleMessages.PermissionsUpdated);
     }
 }

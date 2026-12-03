@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Onboarding.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Onboarding.Validators;
 
@@ -15,7 +14,7 @@ public class CreateOnboardingChecklistCommandValidator : AbstractValidator<Creat
     /// </summary>
     public CreateOnboardingChecklistCommandValidator()
     {
-        RuleFor(x => x.TaskName).NotEmpty().MaximumLength(150).WithMessage("Task name is required and cannot exceed 150 characters.");
-        RuleFor(x => x.AssignedRole).NotEmpty().MaximumLength(50).WithMessage("Assigned role is required.");
+        RuleFor(x => x.TaskName).NotEmpty().MaximumLength(150).WithMessage(OnboardingMessages.TaskNameIsRequiredAndCannot);
+        RuleFor(x => x.AssignedRole).NotEmpty().MaximumLength(50).WithMessage(OnboardingMessages.AssignedRoleIsRequired);
     }
 }

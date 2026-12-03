@@ -165,7 +165,7 @@ backend/
 | `Workora.Application` | Class library | Domain, Shared | Commands, queries, handlers, DTOs, validators, pipeline behaviors, AutoMapper profiles, service interfaces incl. **`ITenantContext`**. |
 | `Workora.Infrastructure` | Class library | Application, Domain | JWT/token, password hashing, SMTP email, Cloudinary storage, Redis/memory cache, **tenant-aware cache & storage paths**, background jobs (planned). |
 | `Workora.Persistence` | Class library | Application, Domain | `AppDbContext`, EF configurations, migrations, repositories, seeders, **query filters & tenancy interceptors**. |
-| `Workora.Shared` | Class library | none | `ApiResponse<T>`, `PagedResponse<T>`, `ErrorResponse`, guard clauses, **`ModuleCodes`, `ErrorCodes`** (planned). |
+| `Workora.Shared` | Class library | none | `ApiResponse<T>`, `PagedResponse<T>`, `ErrorResponse`, guard clauses, and every constant: `Constants/Messages`, `Logging`, `Authorization`, `Errors`, `Infrastructure`, `Domain` (§21). |
 | `Workora.API` | ASP.NET Core Web API | Application (+ Infrastructure/Persistence at composition root) | Controllers, middleware, authorization policies, `CurrentUserService`, **`TenantResolutionMiddleware`**, `Program.cs`. |
 | `Workora.Application.UnitTests` | xUnit | Application | Handler/validator/domain tests with Moq + FluentAssertions. |
 | `Workora.API.IntegrationTests` | xUnit | API | `WebApplicationFactory<Program>` tests, incl. **tenant isolation suite** (AC-MT-01…14). |
@@ -204,7 +204,6 @@ Workora.Domain/
 │   └── UserCompanyAccess.cs          (planned — MT P3)
 ├── Enums/                            # 34 today
 │   ├── EmploymentStatus.cs, LeaveRequestStatus.cs, PayrollStatus.cs, …
-│   ├── ResponseMessage.cs            # message catalogue used by ApiResponse
 │   ├── SubscriptionBillingCycle.cs
 │   ├── TenantStatus.cs               (planned — MT P1)  Provisioning|Trial|Active|PastDue|Expired|Suspended|Cancelled|Purged
 │   ├── SubscriptionStatus.cs         (planned — MT P4)
@@ -392,12 +391,13 @@ Workora.Shared/
 │   ├── ApiResponse.cs                # IsSuccess, Data, Message, Errors, CorrelationId (+ ErrorCode — MT P2)
 │   ├── PagedResponse.cs
 │   └── ErrorResponse.cs              # FieldError
-└── Constants/                        (planned — MT P2/P4)
-    ├── ModuleCodes.cs                # EMPLOYEE, ATTENDANCE, LEAVE_MGMT, PAYROLL, … (TechnicalDocument §6.2)
-    ├── ErrorCodes.cs                 # TENANT_SUSPENDED, MODULE_NOT_LICENSED, PLAN_SEAT_CAP_EXCEEDED, … (spec §13)
-    ├── TenantHeaders.cs              # X-Tenant-Id, X-Company-Id, X-Support-Reason
-    ├── WorkoraClaimTypes.cs          # tid, cid, utype, sv, permission
-    └── RoleNames.cs                  # SuperAdmin, PlatformSupport, PlatformBilling, TenantAdmin, HRAdmin, FinanceManager, Manager, Employee
+└── Constants/                        # JaxMart layout: one static class of `const` values per file
+    ├── Messages/                     # <Area>Messages: every user-facing text (EmployeeMessages.NotFound, …); "…Format" = string.Format template
+    ├── Logging/                      # <Area>LogMessages: structured log templates ("Purged tenant {TenantCode} …")
+    ├── Authorization/                # PolicyNames, ApiPolicyNames, ModuleCodes, RoleNames, ClaimNames, PermissionPrefixes, TenancyClaims, TenancyPermissions
+    ├── Errors/                       # ErrorCodes, TenancyErrorCodes (spec §13)
+    ├── Infrastructure/               # ApiHostSettings, ContentTypes, SecurityHeaders, TenancyHeaders
+    └── Domain/                       # business limits and codes: LoanLimits, OvertimeLimits, ExpenseLimits, TaxDeclarationLimits, StatutoryCodes, LeaveApprovalRoles
 ```
 
 > **Drift note:** v1.1 listed `Constants/` and `Extensions/` in Shared — they do not exist yet. Role and claim names are string literals today (`"SuperAdmin"`, `"permission"`); moving them into constants is part of MT P2.
@@ -1417,7 +1417,7 @@ catch (DbUpdateConcurrencyException)    => Write(409, ApiResponse<object>.Fail("
 catch (Exception ex)                    => { _logger.LogError(ex, "Unhandled"); Write(500, Generic); }
 ```
 
-Tenancy error codes and statuses are listed in `MultiTenancy_Architecture.md` §13 and mirrored in `Workora.Shared/Constants/ErrorCodes.cs`.
+Tenancy error codes and statuses are listed in `MultiTenancy_Architecture.md` §13 and mirrored in `Workora.Shared/Constants/Errors/TenancyErrorCodes.cs` (generic codes in `Errors/ErrorCodes.cs`).
 
 ---
 
@@ -1498,6 +1498,9 @@ Index & key rules (from spec §11.3): every tenant table has an index starting w
 - **Heavy work async:** bulk import (> 500 rows), payroll batch, statutory exports, tenant data export → return **202 Accepted** with `jobId`; run through `TenantJobRunner`.
 - **Idempotency:** payroll disbursement export, loan disbursal, bulk import and tenant provisioning accept an `Idempotency-Key` header (planned); duplicates return the first result.
 - **Clean code:** methods ≲ 30 lines, guard clauses, descriptive names.
+- **No inline text (JaxMart):** user-facing messages (validators, `ApiResponse.Fail/Success`, exceptions) come from `Workora.Shared/Constants/Messages/<Area>Messages`; log templates from `Constants/Logging/<Area>LogMessages`; role names, claim types, permission codes, error codes, content types and headers from their `Constants/*` class. A message with values is a `…Format` constant used through `string.Format`. Seed data (`PermissionCatalog`, role descriptions) and EF configuration stay as data.
+- **Enums:** all in `Workora.Domain/Enums`, one per file, every member with an explicit value; no enum is used as a message catalogue.
+- **Usings:** one block, no blank lines, sorted System → Microsoft → third-party → Workora → aliases; no unused usings (checked with `IDE0005`).
 
 ---
 

@@ -1,5 +1,7 @@
 using System.Security.Claims;
 using NLog;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.API.Middleware;
 
@@ -32,7 +34,7 @@ public class UserContextMiddleware
         try
         {
             var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                         ?? context.User?.FindFirst("sub")?.Value
+                         ?? context.User?.FindFirst(ClaimNames.Subject)?.Value
                          ?? "Anonymous";
 
             // Push the user ID into the NLog ScopeContext so it can be logged in every message
@@ -43,7 +45,7 @@ public class UserContextMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An error occurred while pushing UserContext properties.");
+            _logger.LogError(ex, CommonLogMessages.ErrorOccurredWhilePushingUserContextProperties);
             throw;
         }
     }

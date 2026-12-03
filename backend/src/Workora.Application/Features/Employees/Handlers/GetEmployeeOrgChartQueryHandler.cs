@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -29,7 +28,7 @@ public class GetEmployeeOrgChartQueryHandler : IRequestHandler<GetEmployeeOrgCha
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<OrgChartNodeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<OrgChartNodeDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var directReports = await _employeeRepository.GetDirectReportsAsync(employee.Id, cancellationToken);

@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Documents.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.Handlers;
@@ -32,7 +31,7 @@ public class GetDocumentByIdQueryHandler : IRequestHandler<GetDocumentByIdQuery,
         var doc = await _documentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (doc == null)
         {
-            return ApiResponse<DocumentDto>.Fail(ResponseMessage.DocumentNotFound.GetDescription());
+            return ApiResponse<DocumentDto>.Fail(DocumentMessages.NotFound);
         }
 
         var dto = _mapper.Map<DocumentDto>(doc);

@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Documents.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.Handlers;
@@ -48,6 +47,6 @@ public class GetExpiringDocumentsQueryHandler : IRequestHandler<GetExpiringDocum
                 d.CreatedAt))
             .ToList();
 
-        return Task.FromResult(ApiResponse<IReadOnlyList<DocumentDto>>.Success(items, ResponseMessage.ExpiringDocumentsRetrieved.GetDescription()));
+        return Task.FromResult(ApiResponse<IReadOnlyList<DocumentDto>>.Success(items, DocumentMessages.ExpiringDocumentsRetrieved));
     }
 }

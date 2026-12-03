@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -37,7 +36,7 @@ public class GetUserCompanyAccessQueryHandler : IRequestHandler<GetUserCompanyAc
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<List<UserCompanyAccessDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<List<UserCompanyAccessDto>>.Fail(UserMessages.NotFound);
         }
 
         var grants = await _accessRepository.GetByUserAsync(user.Id, cancellationToken);

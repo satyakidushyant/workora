@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -14,12 +14,12 @@ public class UpdateOrganizationCommandValidator : AbstractValidator<UpdateOrgani
     /// </summary>
     public UpdateOrganizationCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid organization ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PlatformMessages.ValidOrganizationIDIsRequired);
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Organization name is required.")
-            .MaximumLength(150).WithMessage("Organization name must not exceed 150 characters.");
+            .NotEmpty().WithMessage(PlatformMessages.OrganizationNameIsRequired)
+            .MaximumLength(150).WithMessage(PlatformMessages.OrganizationNameMustNotExceed150);
 
         RuleFor(x => x.FiscalYearStartMonth)
-            .InclusiveBetween(1, 12).WithMessage("Fiscal year start month must be between 1 and 12.");
+            .InclusiveBetween(1, 12).WithMessage(PlatformMessages.FiscalYearStartMonthMustBe);
     }
 }

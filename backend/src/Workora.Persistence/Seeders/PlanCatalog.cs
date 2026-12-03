@@ -1,4 +1,4 @@
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Persistence.Seeders;
 

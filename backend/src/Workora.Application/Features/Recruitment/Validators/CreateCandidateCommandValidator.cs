@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -15,9 +14,9 @@ public class CreateCandidateCommandValidator : AbstractValidator<CreateCandidate
     /// </summary>
     public CreateCandidateCommandValidator()
     {
-        RuleFor(x => x.JobPostingId).GreaterThan(0).WithMessage("Valid job posting ID is required.");
-        RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100).WithMessage("First name is required.");
-        RuleFor(x => x.LastName).NotEmpty().MaximumLength(100).WithMessage("Last name is required.");
-        RuleFor(x => x.Email).NotEmpty().EmailAddress().WithMessage("Valid email is required.");
+        RuleFor(x => x.JobPostingId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidJobPostingIDIsRequired);
+        RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100).WithMessage(RecruitmentMessages.FirstNameIsRequired);
+        RuleFor(x => x.LastName).NotEmpty().MaximumLength(100).WithMessage(RecruitmentMessages.LastNameIsRequired);
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().WithMessage(RecruitmentMessages.ValidEmailIsRequired);
     }
 }

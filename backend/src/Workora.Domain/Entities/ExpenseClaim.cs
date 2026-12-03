@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -81,10 +82,10 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
         string description)
     {
         if (amount <= 0)
-            throw new DomainException("Expense amount must be greater than zero.");
+            throw new DomainException(ExpenseMessages.ExpenseAmountMustBeGreaterThan);
 
         if (string.IsNullOrWhiteSpace(description))
-            throw new DomainException("Expense description is required.");
+            throw new DomainException(ExpenseMessages.ExpenseDescriptionIsRequired);
 
         return new ExpenseClaim
         {
@@ -116,7 +117,7 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
     public void ApproveByManager(int managerUserId)
     {
         if (Status != ExpenseStatus.Submitted)
-            throw new DomainException($"Cannot approve an expense in {Status} status.");
+            throw new DomainException(string.Format(ExpenseMessages.CannotApproveExpenseInStatusFormat, Status));
 
         Status = ExpenseStatus.ManagerApproved;
         ManagerApprovedByUserId = managerUserId;
@@ -129,7 +130,7 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
     public void ApproveByFinance(int financeUserId)
     {
         if (Status != ExpenseStatus.ManagerApproved && Status != ExpenseStatus.Submitted)
-            throw new DomainException($"Cannot approve an expense in {Status} status.");
+            throw new DomainException(string.Format(ExpenseMessages.CannotApproveExpenseInStatusFormat, Status));
 
         Status = ExpenseStatus.FinanceApproved;
         FinanceApprovedByUserId = financeUserId;
@@ -142,7 +143,7 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
     public void Reject(string reason)
     {
         if (Status is ExpenseStatus.Reimbursed or ExpenseStatus.Rejected)
-            throw new DomainException($"Cannot reject an expense in {Status} status.");
+            throw new DomainException(string.Format(ExpenseMessages.CannotRejectExpenseInStatusFormat, Status));
 
         Status = ExpenseStatus.Rejected;
         RejectionReason = reason;

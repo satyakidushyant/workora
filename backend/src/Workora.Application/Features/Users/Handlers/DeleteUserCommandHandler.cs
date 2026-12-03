@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -30,13 +29,13 @@ public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand, ApiRe
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(UserMessages.NotFound);
         }
 
         var hasOtherAdmin = await _userRepository.HasOtherSuperAdminAsync(user.Id, cancellationToken);
         if (!hasOtherAdmin)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.CannotDeleteSoleUser.GetDescription());
+            return ApiResponse<bool>.Fail(CommonMessages.CannotDeleteSoleUser);
         }
 
         await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);

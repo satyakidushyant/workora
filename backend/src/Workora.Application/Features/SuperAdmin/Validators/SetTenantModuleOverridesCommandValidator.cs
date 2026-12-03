@@ -1,7 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -18,9 +18,9 @@ public class SetTenantModuleOverridesCommandValidator : AbstractValidator<SetTen
         RuleFor(x => x.Overrides).NotNull();
         RuleForEach(x => x.Overrides)
             .Must(o => ModuleCodes.IsKnown(o.ModuleCode.Trim().ToUpperInvariant()))
-            .WithMessage(o => "Unknown module code.");
+            .WithMessage(o => PlatformMessages.UnknownModuleCode);
         RuleFor(x => x.Overrides)
             .Must(list => list.Select(o => o.ModuleCode.Trim().ToUpperInvariant()).Distinct().Count() == list.Count)
-            .WithMessage("Each module may appear only once.");
+            .WithMessage(PlatformMessages.EachModuleMayAppearOnlyOnce);
     }
 }

@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -38,13 +36,13 @@ public class SubmitInterviewFeedbackCommandHandler : IRequestHandler<SubmitInter
         var interview = await _recruitmentRepository.GetInterviewByIdAsync(request.Id, cancellationToken);
         if (interview == null)
         {
-            return ApiResponse<InterviewDto>.Fail(ResponseMessage.InterviewNotFound.GetDescription());
+            return ApiResponse<InterviewDto>.Fail(RecruitmentMessages.InterviewNotFound);
         }
 
         interview.SubmitFeedback(request.Feedback, request.Rating);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<InterviewDto>(interview);
-        return ApiResponse<InterviewDto>.Success(dto, ResponseMessage.InterviewFeedbackSubmitted.GetDescription());
+        return ApiResponse<InterviewDto>.Success(dto, RecruitmentMessages.InterviewFeedbackSubmitted);
     }
 }

@@ -3,9 +3,8 @@ using Workora.Application.Common;
 using Workora.Application.Features.Overtime.Commands;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Overtime.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Overtime.Handlers;
@@ -34,23 +33,23 @@ public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeComman
         var overtime = await _requests.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (overtime == null || !reviewer.CanSee(overtime))
         {
-            return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestNotFound.GetDescription());
+            return ApiResponse<OvertimeRequestDto>.Fail(OvertimeMessages.RequestNotFound);
         }
 
         if (overtime.EmployeeId == reviewer.EmployeeId)
         {
-            return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.CannotReviewOwnRequest.GetDescription());
+            return ApiResponse<OvertimeRequestDto>.Fail(CommonMessages.CannotReviewOwnRequest);
         }
 
         if (!overtime.IsPending)
         {
             return ApiResponse<OvertimeRequestDto>.Fail((request.Approve
-                ? ResponseMessage.OvertimeOnlyPendingCanBeApproved : ResponseMessage.OvertimeOnlyPendingCanBeRejected).GetDescription());
+                ? OvertimeMessages.OnlyPendingCanBeApproved : OvertimeMessages.OnlyPendingCanBeRejected));
         }
 
         if (!reviewer.CanReview(overtime))
         {
-            return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestNotFound.GetDescription());
+            return ApiResponse<OvertimeRequestDto>.Fail(OvertimeMessages.RequestNotFound);
         }
 
         var userId = await _self.CurrentUserIdAsync(cancellationToken);
@@ -62,6 +61,6 @@ public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeComman
         _requests.Update(overtime);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(overtime, reviewer),
-            (request.Approve ? ResponseMessage.OvertimeRequestApproved : ResponseMessage.OvertimeRequestRejected).GetDescription());
+            (request.Approve ? OvertimeMessages.RequestApproved : OvertimeMessages.RequestRejected));
     }
 }

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Shifts.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Validators;
 
@@ -13,6 +14,6 @@ public class DeleteShiftCommandValidator : AbstractValidator<DeleteShiftCommand>
     /// </summary>
     public DeleteShiftCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid Id is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(ShiftMessages.ValidIdIsRequired);
     }
 }

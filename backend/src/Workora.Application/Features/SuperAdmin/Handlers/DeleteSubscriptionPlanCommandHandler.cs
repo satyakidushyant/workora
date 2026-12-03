@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -39,17 +37,17 @@ public class DeleteSubscriptionPlanCommandHandler : IRequestHandler<DeleteSubscr
         var plan = await _planRepository.GetByIdAsync(request.Id, cancellationToken);
         if (plan == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(PlatformMessages.SubscriptionPlanNotFound);
         }
 
         if (await _subscriptions.IsPlanInUseAsync(plan.Id, cancellationToken))
         {
-            return ApiResponse<bool>.Fail("This plan is used by at least one organization and cannot be deleted. Deactivate it instead.");
+            return ApiResponse<bool>.Fail(PlatformMessages.ThisPlanIsUsedByAt);
         }
 
         _planRepository.Remove(plan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.SubscriptionPlanDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, PlatformMessages.SubscriptionPlanDeleted);
     }
 }

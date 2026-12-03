@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -38,12 +36,12 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
         var employee = await _employeeRepository.GetByIdAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
         if (request.ManagerId.HasValue && request.ManagerId.Value == request.Id)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeCannotBeOwnManager.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.CannotBeOwnManager);
         }
 
         employee.UpdateProfile(
@@ -61,6 +59,6 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
         var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
-        return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());
+        return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

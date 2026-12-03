@@ -1,4 +1,3 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Performance.DTOs;

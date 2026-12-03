@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.SuperAdmin.Validators;
 
@@ -14,6 +14,6 @@ public class DeleteSubscriptionPlanCommandValidator : AbstractValidator<DeleteSu
     /// </summary>
     public DeleteSubscriptionPlanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid subscription plan ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PlatformMessages.ValidSubscriptionPlanIDIsRequired);
     }
 }

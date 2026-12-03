@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -13,6 +14,6 @@ public class ResendOfferLetterCommandValidator : AbstractValidator<ResendOfferLe
     /// </summary>
     public ResendOfferLetterCommandValidator()
     {
-        RuleFor(x => x.OfferId).GreaterThan(0).WithMessage("Valid offer ID is required.");
+        RuleFor(x => x.OfferId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidOfferIDIsRequired);
     }
 }

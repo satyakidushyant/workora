@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Workora.Application.Common.Tenancy;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.API.Extensions;
 
@@ -28,7 +28,7 @@ public static class RateLimitPartitions
                 return ($"t:{tenant}", tenantLimit);
             }
 
-            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user.FindFirst("sub")?.Value;
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user.FindFirst(ClaimNames.Subject)?.Value;
             if (!string.IsNullOrEmpty(userId))
             {
                 return ($"u:{userId}", platformLimit);

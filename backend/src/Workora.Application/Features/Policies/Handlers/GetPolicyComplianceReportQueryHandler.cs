@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Policies.DTOs;
 using Workora.Application.Features.Policies.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Policies.Handlers;
@@ -39,7 +38,7 @@ public class GetPolicyComplianceReportQueryHandler : IRequestHandler<GetPolicyCo
         var policy = await _policyRepository.GetByIdAsync(request.PolicyId, cancellationToken);
         if (policy == null)
         {
-            return ApiResponse<PolicyComplianceAuditDto>.Fail(ResponseMessage.PolicyNotFound.GetDescription());
+            return ApiResponse<PolicyComplianceAuditDto>.Fail(PolicyMessages.NotFound);
         }
 
         var totalEmployees = _employeeRepository.GetQueryable().Count(e => e.IsActive);
@@ -56,6 +55,6 @@ public class GetPolicyComplianceReportQueryHandler : IRequestHandler<GetPolicyCo
             CompliancePercentage = percentage
         };
 
-        return ApiResponse<PolicyComplianceAuditDto>.Success(dto, ResponseMessage.PolicyComplianceReportCalculated.GetDescription());
+        return ApiResponse<PolicyComplianceAuditDto>.Success(dto, PolicyMessages.ComplianceReportCalculated);
     }
 }

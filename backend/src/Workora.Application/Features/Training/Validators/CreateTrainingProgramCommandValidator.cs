@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Training.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Training.Validators;
 
@@ -15,10 +14,10 @@ public class CreateTrainingProgramCommandValidator : AbstractValidator<CreateTra
     /// </summary>
     public CreateTrainingProgramCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
-        RuleFor(x => x.Title).NotEmpty().MaximumLength(200).WithMessage("Title is required.");
-        RuleFor(x => x.TrainerName).NotEmpty().MaximumLength(150).WithMessage("Trainer name is required.");
-        RuleFor(x => x.Capacity).GreaterThan(0).WithMessage("Capacity must be greater than zero.");
-        RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage("End date must be on or after start date.");
+        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(TrainingMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.Title).NotEmpty().MaximumLength(200).WithMessage(TrainingMessages.TitleIsRequired);
+        RuleFor(x => x.TrainerName).NotEmpty().MaximumLength(150).WithMessage(TrainingMessages.TrainerNameIsRequired);
+        RuleFor(x => x.Capacity).GreaterThan(0).WithMessage(TrainingMessages.CapacityMustBeGreaterThanZero);
+        RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage(TrainingMessages.EndDateMustBeOnOr);
     }
 }

@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.SystemSettings.Commands;
 using Workora.Application.Features.SystemSettings.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SystemSettings.Handlers;
@@ -50,6 +48,6 @@ public class UpdateCompanySettingsCommandHandler : IRequestHandler<UpdateCompany
 
         var updated = await _systemSettingRepository.GetCompanySettingsAsync(request.CompanyId, null, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<SystemSettingDto>>(updated);
-        return ApiResponse<IReadOnlyList<SystemSettingDto>>.Success(dtos, ResponseMessage.SystemSettingUpdated.GetDescription());
+        return ApiResponse<IReadOnlyList<SystemSettingDto>>.Success(dtos, SystemSettingMessages.Updated);
     }
 }

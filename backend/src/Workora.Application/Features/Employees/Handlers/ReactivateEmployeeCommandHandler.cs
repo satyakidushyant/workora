@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -51,31 +49,31 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(DepartmentMessages.NotFound);
         }
 
         var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(DesignationMessages.NotFound);
         }
 
         var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
-            return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
+            return ApiResponse<EmployeeDto>.Fail(BranchMessages.NotFound);
         }
 
         // An employee never moves between companies (legal entities); that is an exit plus a new hire.
         if (department.CompanyId != employee.CompanyId || branch.CompanyId != employee.CompanyId)
         {
-            return ApiResponse<EmployeeDto>.Fail("The department and branch must belong to the employee's company.");
+            return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.DepartmentAndBranchMustBelongTo);
         }
 
         // Only an employee who does not hold a seat now takes a new one.
@@ -89,6 +87,6 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<EmployeeDto>(employee);
-        return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeReactivated.GetDescription());
+        return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Reactivated);
     }
 }

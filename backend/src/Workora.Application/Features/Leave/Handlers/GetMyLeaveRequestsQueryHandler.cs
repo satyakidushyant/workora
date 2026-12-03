@@ -5,6 +5,7 @@ using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Leave.Queries;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -45,7 +46,7 @@ public class GetMyLeaveRequestsQueryHandler : IRequestHandler<GetMyLeaveRequests
         {
             return ApiResponse<PagedResponse<LeaveRequestDto>>.Success(
                 new PagedResponse<LeaveRequestDto>([], 0, request.PageNumber, request.PageSize),
-                "Your user account is not linked to an employee record.");
+                LeaveMessages.YourUserAccountIsNotLinked);
         }
 
         var items = await _leaveRequestRepository.GetPagedListAsync(

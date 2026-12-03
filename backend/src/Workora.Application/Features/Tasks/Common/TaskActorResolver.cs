@@ -1,6 +1,7 @@
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Application.Features.Tasks.Common;
 
@@ -27,6 +28,6 @@ public sealed class TaskActorResolver : ITaskActorResolver
         var name = employee != null ? $"{employee.FirstName} {employee.LastName}".Trim()
             : user != null ? $"{user.FirstName} {user.LastName}".Trim() : "Someone";
         return new TaskActor(employee?.Id, _currentUser.UserId, user?.Id ?? 0, name,
-            _currentUser.HasPermission("tasks.manage"), _currentUser.HasPermission("tasks.create"));
+            _currentUser.HasPermission("tasks.manage"), _currentUser.HasPermission(PolicyNames.Tasks.Create));
     }
 }

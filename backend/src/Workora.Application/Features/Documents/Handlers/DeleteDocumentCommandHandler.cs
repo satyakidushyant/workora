@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Documents.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.Handlers;
@@ -30,12 +29,12 @@ public class DeleteDocumentCommandHandler : IRequestHandler<DeleteDocumentComman
         var doc = await _documentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (doc == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.DocumentNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(DocumentMessages.NotFound);
         }
 
         _documentRepository.Remove(doc);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.DocumentDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, DocumentMessages.Deleted);
     }
 }

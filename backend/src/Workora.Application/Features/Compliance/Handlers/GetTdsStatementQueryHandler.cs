@@ -6,8 +6,9 @@ using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Handlers;
@@ -52,7 +53,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
             employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
-                return ApiResponse<TdsStatementDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+                return ApiResponse<TdsStatementDto>.Fail(EmployeeMessages.NotFound);
             }
         }
         else
@@ -60,7 +61,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
             var (self, error) = await _self.ResolveAsync(cancellationToken);
             if (self == null)
             {
-                return ApiResponse<TdsStatementDto>.Fail(error!.Value.GetDescription());
+                return ApiResponse<TdsStatementDto>.Fail(error!);
             }
 
             employee = self;

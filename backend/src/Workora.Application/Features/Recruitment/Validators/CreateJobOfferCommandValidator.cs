@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -15,8 +14,8 @@ public class CreateJobOfferCommandValidator : AbstractValidator<CreateJobOfferCo
     /// </summary>
     public CreateJobOfferCommandValidator()
     {
-        RuleFor(x => x.CandidateId).GreaterThan(0).WithMessage("Valid candidate ID is required.");
-        RuleFor(x => x.OfferedSalary).GreaterThan(0).WithMessage("Offered salary must be greater than zero.");
-        RuleFor(x => x.ExpiryDate).Must((cmd, exp) => exp >= DateOnly.FromDateTime(DateTime.UtcNow)).WithMessage("Expiry date cannot be in the past.");
+        RuleFor(x => x.CandidateId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidCandidateIDIsRequired);
+        RuleFor(x => x.OfferedSalary).GreaterThan(0).WithMessage(RecruitmentMessages.OfferedSalaryMustBeGreaterThan);
+        RuleFor(x => x.ExpiryDate).Must((cmd, exp) => exp >= DateOnly.FromDateTime(DateTime.UtcNow)).WithMessage(RecruitmentMessages.ExpiryDateCannotBeInPast);
     }
 }

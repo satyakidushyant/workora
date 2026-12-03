@@ -1,6 +1,5 @@
 using MediatR;
 using Workora.Application.Features.Compliance.DTOs;
-using Workora.Domain.Entities;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Queries;

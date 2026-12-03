@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Roles.Commands;
 using Workora.Application.Features.Roles.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Roles.Handlers;
@@ -37,7 +36,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
         var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
-            return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<RoleDto>.Fail(RoleMessages.NotFound);
         }
 
         _roleGuard.EnsureEditable(role);
@@ -45,7 +44,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
         var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, request.Id, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
+            return ApiResponse<RoleDto>.Fail(RoleMessages.NameAlreadyExists);
         }
 
         role.Update(request.Name, request.Description);
@@ -53,6 +52,6 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<RoleDto>(role);
-        return ApiResponse<RoleDto>.Success(dto, ResponseMessage.RoleUpdated.GetDescription());
+        return ApiResponse<RoleDto>.Success(dto, RoleMessages.Updated);
     }
 }

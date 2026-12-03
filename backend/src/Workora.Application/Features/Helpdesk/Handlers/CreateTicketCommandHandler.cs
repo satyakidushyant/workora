@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -42,7 +40,7 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, A
         var employee = await _employeeRepository.GetByIdAsync(request.RaisedByEmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<HelpdeskTicketDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var year = DateTimeOffset.UtcNow.Year;
@@ -62,6 +60,6 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, A
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<HelpdeskTicketDto>(ticket);
-        return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketCreated.GetDescription());
+        return ApiResponse<HelpdeskTicketDto>.Success(dto, HelpdeskMessages.TicketCreated);
     }
 }

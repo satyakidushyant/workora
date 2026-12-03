@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -31,9 +30,9 @@ public class ResendOfferLetterCommandHandler : IRequestHandler<ResendOfferLetter
         var offer = await _offerRepository.GetByIdAsync(request.OfferId, cancellationToken);
         if (offer == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.JobOfferNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(RecruitmentMessages.JobOfferNotFound);
         }
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.JobOfferResent.GetDescription());
+        return ApiResponse<bool>.Success(true, RecruitmentMessages.JobOfferResent);
     }
 }

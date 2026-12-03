@@ -1,5 +1,4 @@
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
 
 namespace Workora.Application.Common;
 
@@ -11,7 +10,7 @@ public interface ISelfServiceEmployeeResolver
     /// <summary>
     /// Returns the linked employee, or the reason there is none.
     /// </summary>
-    Task<(Employee? Employee, ResponseMessage? Error)> ResolveAsync(CancellationToken cancellationToken);
+    Task<(Employee? Employee, string? Error)> ResolveAsync(CancellationToken cancellationToken);
 
     /// <summary>
     /// Returns the signed-in user's internal id, or 0.

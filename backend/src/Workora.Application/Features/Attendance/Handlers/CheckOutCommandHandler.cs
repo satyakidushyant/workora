@@ -4,9 +4,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -47,19 +46,19 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var now = DateTimeOffset.UtcNow;
@@ -75,7 +74,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
             }
             else
             {
-                return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceMustCheckInFirst.GetDescription());
+                return ApiResponse<AttendanceRecordDto>.Fail(AttendanceMessages.MustCheckInFirst);
             }
         }
 
@@ -84,6 +83,6 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(existing);
-        return ApiResponse<AttendanceRecordDto>.Success(dto, ResponseMessage.AttendanceCheckedOut.GetDescription());
+        return ApiResponse<AttendanceRecordDto>.Success(dto, AttendanceMessages.CheckedOut);
     }
 }

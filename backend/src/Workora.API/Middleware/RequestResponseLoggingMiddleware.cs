@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.API.Middleware;
 
@@ -45,7 +46,7 @@ public class RequestResponseLoggingMiddleware
                 requestBody = "[REDACTED FOR SECURITY]";
             }
 
-            _logger.LogInformation("HTTP Request: {Method} {Path} | Body: {Body}",
+            _logger.LogInformation(CommonLogMessages.HTTPRequestBody,
                 context.Request.Method, context.Request.Path, requestBody);
 
             context.Response.Body = responseBody;
@@ -57,7 +58,7 @@ public class RequestResponseLoggingMiddleware
             var responseBodyText = await ReadResponseBodyAsync(context.Response);
 
             _logger.LogInformation(
-                "HTTP Response: {Method} {Path} responded {StatusCode} in {ElapsedMilliseconds} ms | Body: {Body}",
+                CommonLogMessages.HTTPResponseRespondedInMsBody,
                 context.Request.Method,
                 context.Request.Path,
                 context.Response.StatusCode,
@@ -68,7 +69,7 @@ public class RequestResponseLoggingMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An error occurred during request/response logging.");
+            _logger.LogError(ex, CommonLogMessages.ErrorOccurredDuringRequestResponseLogging);
             throw; // Re-throw to allow GlobalExceptionMiddleware to handle it
         }
         finally

@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -82,7 +83,7 @@ public class TenantSubscription : TenantAuditableEntity
     {
         if (endDate.HasValue && endDate.Value < StartDate)
         {
-            throw new ArgumentException("The end date cannot be before the start date.", nameof(endDate));
+            throw new ArgumentException(TenancyMessages.EndDateCannotBeBeforeStart, nameof(endDate));
         }
 
         EndDate = endDate;

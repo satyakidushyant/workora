@@ -2,7 +2,6 @@ using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Loans.Queries;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -27,7 +26,7 @@ public class GetMyLoansQueryHandler : IRequestHandler<GetMyLoansQuery, ApiRespon
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<LoanDto>>.Fail(error!.Value.GetDescription());
+            return ApiResponse<IReadOnlyList<LoanDto>>.Fail(error!);
         }
 
         var loans = await _loans.GetByEmployeeIdAsync(employee.Id, cancellationToken);

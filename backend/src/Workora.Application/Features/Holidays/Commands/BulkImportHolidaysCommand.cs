@@ -1,4 +1,3 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Holidays.Common;
 using Workora.Shared.Responses;

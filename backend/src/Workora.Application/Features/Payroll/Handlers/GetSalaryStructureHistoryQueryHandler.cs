@@ -3,6 +3,7 @@ using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -30,6 +31,6 @@ public class GetSalaryStructureHistoryQueryHandler : IRequestHandler<GetSalarySt
         var assignments = await _salaryStructureRepository.GetAssignmentHistoryAsync(request.EmployeeId, cancellationToken);
         var dtos = _mapper.Map<List<EmployeeSalaryAssignmentDto>>(assignments);
         return ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>.Success(
-            dtos, "Employee salary structure revision history retrieved successfully.");
+            dtos, PayrollMessages.EmployeeSalaryStructureRevisionHistoryRetrieved);
     }
 }

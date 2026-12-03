@@ -1,0 +1,26 @@
+namespace Workora.Shared.Constants.Messages;
+
+/// <summary>User-facing messages for loan.</summary>
+public static class LoanMessages
+{
+    public const string Applied = "Loan application submitted successfully.";
+    public const string Approved = "Loan approved and EMI schedule generated successfully.";
+    public const string Rejected = "Loan application rejected.";
+    public const string NotFound = "Loan record not found.";
+    public const string RequestAlreadyPending = "You already have a loan request waiting for approval.";
+    public const string NotPending = "Only pending loan requests can be approved or rejected.";
+    public const string YouCannotApplyAfterLeavingCompany = "You cannot apply after leaving the company.";
+    public const string ChoosePayoutDate = "Choose a payout date.";
+    public const string PayOutWithinSixMonthsOf = "Pay out within six months of the request.";
+    public const string ChooseLoanType = "Choose a loan type.";
+    public const string EnterAmountYouNeed = "Enter the amount you need.";
+    public const string MostYouCanAskForIs = "The most you can ask for is 10,00,000.";
+    public const string RepayOver1To60Months = "Repay over 1 to 60 months.";
+    public const string SayWhatLoanIsFor = "Say what the loan is for.";
+    public const string ChooseWhenMoneyIsPaidOut = "Choose when the money is paid out.";
+    public const string GiveReason = "Give a reason.";
+    public const string LoanPrincipalAmountMustBeGreater = "Loan principal amount must be greater than zero.";
+    public const string TenureMonthsMustBeAtLeast = "Tenure months must be at least 1.";
+    public const string CannotApproveLoanInStatusFormat = "Cannot approve a loan in {0} status.";
+    public const string CannotRejectLoanInStatusFormat = "Cannot reject a loan in {0} status.";
+}

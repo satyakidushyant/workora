@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Infrastructure.Storage;
 
@@ -29,7 +30,7 @@ public sealed class LocalFileStorageService : IFileStorageService
     {
         if (fileData == null || fileData.Length == 0)
         {
-            throw new ArgumentException("File stream cannot be null or empty.", nameof(fileData));
+            throw new ArgumentException(InfrastructureMessages.FileStreamCannotBeNullOr, nameof(fileData));
         }
 
         var folder = StorageFolders.For(null, _tenantContext, module, DateTimeOffset.UtcNow);

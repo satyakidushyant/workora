@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -38,7 +36,7 @@ public class ResolveTicketCommandHandler : IRequestHandler<ResolveTicketCommand,
         var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
-            return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
+            return ApiResponse<HelpdeskTicketDto>.Fail(HelpdeskMessages.TicketNotFound);
         }
 
         ticket.Resolve(request.ResolutionNotes);
@@ -47,6 +45,6 @@ public class ResolveTicketCommandHandler : IRequestHandler<ResolveTicketCommand,
 
         var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, cancellationToken);
         var dto = _mapper.Map<HelpdeskTicketDto>(fullyLoaded ?? ticket);
-        return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketResolved.GetDescription());
+        return ApiResponse<HelpdeskTicketDto>.Success(dto, HelpdeskMessages.TicketResolved);
     }
 }

@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.WorkoraAI.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.WorkoraAI.Validators;
 
@@ -14,6 +14,6 @@ public class AskWorkoraAiAssistantCommandValidator : AbstractValidator<AskWorkor
     /// </summary>
     public AskWorkoraAiAssistantCommandValidator()
     {
-        RuleFor(x => x.Prompt).NotEmpty().MaximumLength(1000).WithMessage("Prompt cannot be empty.");
+        RuleFor(x => x.Prompt).NotEmpty().MaximumLength(1000).WithMessage(AiMessages.PromptCannotBeEmpty);
     }
 }

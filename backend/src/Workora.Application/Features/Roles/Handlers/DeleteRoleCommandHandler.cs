@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Roles.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Roles.Handlers;
@@ -33,25 +32,25 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
         var role = await _roleRepository.GetByIdAsync(request.Id, cancellationToken);
         if (role == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(RoleMessages.NotFound);
         }
 
         _roleGuard.EnsureEditable(role);
 
         if (role.IsSystemRole)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.SystemRoleImmutable.GetDescription());
+            return ApiResponse<bool>.Fail(RoleMessages.SystemRoleImmutable);
         }
 
         var inUse = await _roleRepository.IsInUseAsync(request.Id, cancellationToken);
         if (inUse)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.RoleInUseCannotBeDeleted.GetDescription());
+            return ApiResponse<bool>.Fail(RoleMessages.InUseCannotBeDeleted);
         }
 
         _roleRepository.Remove(role);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.RoleDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, RoleMessages.Deleted);
     }
 }

@@ -2,8 +2,8 @@ using MediatR;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -33,7 +33,7 @@ public class GetAttendanceSummaryQueryHandler : IRequestHandler<GetAttendanceSum
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<AttendanceSummaryDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<AttendanceSummaryDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var startDate = new DateOnly(request.Year, request.Month, 1);

@@ -7,6 +7,8 @@ using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tenancy.Handlers;
@@ -34,7 +36,7 @@ public class GetMyTenantQueryHandler : IRequestHandler<GetMyTenantQuery, ApiResp
     public async Task<ApiResponse<TenantProfileDto>> Handle(GetMyTenantQuery request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
-                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
+                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
 
         var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
                      ?? throw new NotFoundException("Organization", tenantId);

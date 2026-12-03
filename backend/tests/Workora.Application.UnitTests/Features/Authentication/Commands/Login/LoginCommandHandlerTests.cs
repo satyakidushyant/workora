@@ -2,14 +2,14 @@ using FluentAssertions;
 using Moq;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.Handlers;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.UnitTests.Features.Authentication.Commands.Login;
 
@@ -103,7 +103,7 @@ public class LoginCommandHandlerTests
 
         // Assert
         var exception = await act.Should().ThrowAsync<UnauthorizedException>();
-        exception.WithMessage(ResponseMessage.InvalidCredentials.GetDescription());
+        exception.WithMessage(AuthMessages.InvalidCredentials);
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class LoginCommandHandlerTests
 
         // Assert
         var exception = await act.Should().ThrowAsync<UnauthorizedException>();
-        exception.WithMessage(ResponseMessage.InvalidCredentials.GetDescription());
+        exception.WithMessage(AuthMessages.InvalidCredentials);
 
         user.FailedLoginAttempts.Should().Be(1);
         _userRepositoryMock.Verify(repo => repo.Update(user), Times.Once);

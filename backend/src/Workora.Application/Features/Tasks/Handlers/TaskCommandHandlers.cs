@@ -5,8 +5,8 @@ using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tasks.Handlers;
@@ -42,7 +42,7 @@ public class TaskCommandHandlers :
     private static ApiResponse<TaskDetailDto> FieldFail(string field, string message) =>
         ApiResponse<TaskDetailDto>.Fail(message, new List<FieldError> { new(field, message) });
 
-    private static ApiResponse<TaskDetailDto> NotAllowed() => ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskActionNotAllowed.GetDescription());
+    private static ApiResponse<TaskDetailDto> NotAllowed() => ApiResponse<TaskDetailDto>.Fail(TaskMessages.ActionNotAllowed);
 
     private static string NameOf(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
 
@@ -51,22 +51,22 @@ public class TaskCommandHandlers :
     {
         var id = assigneeId ?? actor.EmployeeId;
         if (id == null)
-            return (null, FieldFail("assigneeId", "Choose who does it."));
+            return (null, FieldFail("assigneeId", TaskMessages.ChooseWhoDoesIt));
         var employee = await _employees.GetByIdAsync(id.Value, cancellationToken);
         if (employee == null || (companyId.HasValue && employee.CompanyId != companyId))
-            return (null, FieldFail("assigneeId", "Choose an employee of this company."));
+            return (null, FieldFail("assigneeId", TaskMessages.ChooseEmployeeOfThisCompany));
         if (employee.TerminationDate.HasValue && employee.TerminationDate.Value < Today)
-            return (null, FieldFail("assigneeId", "That employee has left."));
+            return (null, FieldFail("assigneeId", TaskMessages.ThatEmployeeHasLeft));
         if (!actor.MayAssignTo(employee))
-            return (null, FieldFail("assigneeId", "You can give tasks only to yourself or the people who report to you."));
+            return (null, FieldFail("assigneeId", TaskMessages.YouCanGiveTasksOnlyTo));
         return (employee, null);
     }
 
-    private async Task<ApiResponse<TaskDetailDto>> SavedAsync(TaskItem task, TaskActor actor, ResponseMessage message, CancellationToken cancellationToken)
+    private async Task<ApiResponse<TaskDetailDto>> SavedAsync(TaskItem task, TaskActor actor, string message, CancellationToken cancellationToken)
     {
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _tasks.GetDetailAsync(task.Id, cancellationToken);
-        return ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(saved!, actor, Today), message.GetDescription());
+        return ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(saved!, actor, Today), message);
     }
 
     /// <inheritdoc />
@@ -74,7 +74,7 @@ public class TaskCommandHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (request.DueDate < Today)
-            return FieldFail("dueDate", "The due date cannot be in the past.");
+            return FieldFail("dueDate", TaskMessages.DueDateCannotBeInPast);
         var (employee, error) = await AssigneeAsync(actor, request.AssigneeId, _tenant.ResolveCompanyId() ?? -1, cancellationToken);
         if (employee == null) return error!;
 
@@ -84,8 +84,8 @@ public class TaskCommandHandlers :
         await _tasks.AddAsync(task, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name,
-            employee.Id == actor.EmployeeId ? "Created the task." : $"Created the task for {NameOf(employee)}.", _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskCreated, cancellationToken);
+            employee.Id == actor.EmployeeId ? TaskMessages.CreatedTask : string.Format(TaskMessages.CreatedTaskForFormat, NameOf(employee)), _clock.UtcNow);
+        return await SavedAsync(task, actor, TaskMessages.Created, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -94,18 +94,18 @@ public class TaskCommandHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
-            return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
+            return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
         if (!actor.Actions(task).Edit)
             return NotAllowed();
         if (request.DueDate != task.DueDate && request.DueDate < Today)
-            return FieldFail("dueDate", "The due date cannot be in the past.");
+            return FieldFail("dueDate", TaskMessages.DueDateCannotBeInPast);
 
         var changes = new List<string>();
         var newAssignee = request.AssigneeId ?? task.AssignedToEmployeeId;
         if (newAssignee != task.AssignedToEmployeeId)
         {
             if (task.IsSelfTask && !actor.IsOwner(task))
-                return FieldFail("assigneeId", "You can give tasks only to yourself or the people who report to you.");
+                return FieldFail("assigneeId", TaskMessages.YouCanGiveTasksOnlyTo);
             var (employee, error) = await AssigneeAsync(actor, newAssignee, task.CompanyId, cancellationToken);
             if (employee == null) return error!;
             task.Reassign(employee.Id);
@@ -122,7 +122,7 @@ public class TaskCommandHandlers :
             task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name, char.ToUpperInvariant(text[0]) + text[1..] + ".", _clock.UtcNow);
         }
 
-        return await SavedAsync(task, actor, ResponseMessage.TaskUpdated, cancellationToken);
+        return await SavedAsync(task, actor, TaskMessages.Updated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -131,18 +131,18 @@ public class TaskCommandHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
-            return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
+            return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
 
         var can = actor.Actions(task);
         var (allowed, apply, line) = request.Move switch
         {
-            TaskMove.Start => (can.Start, (Action)task.Start, "Started work."),
-            TaskMove.Pause => (can.Pause, task.Pause, "Moved it back to to do."),
-            TaskMove.Submit => (can.Submit, task.Submit, "Handed it in for review."),
-            TaskMove.Complete => (can.Complete, () => task.Complete(_clock.UtcNow), "Marked it done."),
-            TaskMove.SendBack => (can.SendBack, task.SendBack, "Sent it back."),
-            TaskMove.Reopen => (can.Reopen, task.Reopen, "Reopened it."),
-            _ => (can.Cancel, task.Cancel, "Cancelled it.")
+            TaskMove.Start => (can.Start, (Action)task.Start, TaskMessages.StartedWork),
+            TaskMove.Pause => (can.Pause, task.Pause, TaskMessages.MovedItBackToToDo),
+            TaskMove.Submit => (can.Submit, task.Submit, TaskMessages.HandedItInForReview),
+            TaskMove.Complete => (can.Complete, () => task.Complete(_clock.UtcNow), TaskMessages.MarkedItDone),
+            TaskMove.SendBack => (can.SendBack, task.SendBack, TaskMessages.SentItBack),
+            TaskMove.Reopen => (can.Reopen, task.Reopen, TaskMessages.ReopenedIt),
+            _ => (can.Cancel, task.Cancel, TaskMessages.CancelledIt)
         };
         if (!allowed)
             return NotAllowed();
@@ -151,7 +151,7 @@ public class TaskCommandHandlers :
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name, line, _clock.UtcNow);
         if (!string.IsNullOrWhiteSpace(request.Comment))
             task.AddComment(TaskCommentKind.Comment, actor.UserId, actor.Name, request.Comment, _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskStatusUpdated, cancellationToken);
+        return await SavedAsync(task, actor, TaskMessages.StatusUpdated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -160,9 +160,9 @@ public class TaskCommandHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
-            return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
+            return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
 
         task.AddComment(TaskCommentKind.Comment, actor.UserId, actor.Name, request.Body, _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskCommentAdded, cancellationToken);
+        return await SavedAsync(task, actor, TaskMessages.CommentAdded, cancellationToken);
     }
 }

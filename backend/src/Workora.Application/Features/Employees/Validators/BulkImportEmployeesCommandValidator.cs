@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -15,6 +15,6 @@ public class BulkImportEmployeesCommandValidator : AbstractValidator<BulkImportE
     public BulkImportEmployeesCommandValidator()
     {
         RuleFor(x => x.Employees)
-            .NotEmpty().WithMessage("Employee bulk import list cannot be empty.");
+            .NotEmpty().WithMessage(EmployeeMessages.EmployeeBulkImportListCannotBe);
     }
 }

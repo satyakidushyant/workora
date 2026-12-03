@@ -1,12 +1,10 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -49,7 +47,7 @@ public class CreateSubscriptionPlanCommandHandler : IRequestHandler<CreateSubscr
 
         if (await _planRepository.GetFirstOrDefaultAsync(p => p.Code == plan.Code, cancellationToken) != null)
         {
-            return ApiResponse<SubscriptionPlanDto>.Fail($"A plan with code {plan.Code} already exists.");
+            return ApiResponse<SubscriptionPlanDto>.Fail(string.Format(PlatformMessages.PlanWithCodeAlreadyExistsFormat, plan.Code));
         }
 
         plan.SetModules(ModuleCodes.Core.Concat(request.Modules ?? new List<string>()));
@@ -59,6 +57,6 @@ public class CreateSubscriptionPlanCommandHandler : IRequestHandler<CreateSubscr
 
         var dto = SubscriptionPlanDto.From(plan);
 
-        return ApiResponse<SubscriptionPlanDto>.Success(dto, ResponseMessage.SubscriptionPlanCreated.GetDescription());
+        return ApiResponse<SubscriptionPlanDto>.Success(dto, PlatformMessages.SubscriptionPlanCreated);
     }
 }

@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Compliance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Compliance.Validators;
 
@@ -15,8 +15,8 @@ public class ReviewTaxDeclarationCommandValidator : AbstractValidator<ReviewTaxD
     public ReviewTaxDeclarationCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0);
-        RuleFor(x => x.Comments).MaximumLength(500).WithMessage("Keep the comment under 500 characters.");
+        RuleFor(x => x.Comments).MaximumLength(500).WithMessage(ComplianceMessages.KeepCommentUnder500Characters);
         RuleFor(x => x.Comments).NotEmpty().When(x => !x.Accept)
-            .WithMessage("Add a comment explaining what the employee needs to fix.");
+            .WithMessage(ComplianceMessages.AddCommentExplainingWhatEmployeeNeeds);
     }
 }

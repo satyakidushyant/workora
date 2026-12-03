@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.FinancialYears.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.FinancialYears.Validators;
 
@@ -15,6 +14,6 @@ public class CloseFinancialYearCommandValidator : AbstractValidator<CloseFinanci
     /// </summary>
     public CloseFinancialYearCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid financial year ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidFinancialYearIDIsRequired);
     }
 }

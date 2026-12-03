@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Loans.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Loans.Validators;
 
@@ -11,6 +11,6 @@ public class RejectLoanCommandValidator : AbstractValidator<RejectLoanCommand>
     public RejectLoanCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0);
-        RuleFor(x => x.Reason).NotEmpty().WithMessage("Give a reason.").MaximumLength(500);
+        RuleFor(x => x.Reason).NotEmpty().WithMessage(LoanMessages.GiveReason).MaximumLength(500);
     }
 }

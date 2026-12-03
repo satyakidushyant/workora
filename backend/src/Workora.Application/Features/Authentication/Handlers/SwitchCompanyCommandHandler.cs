@@ -3,9 +3,8 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -42,14 +41,14 @@ public class SwitchCompanyCommandHandler : IRequestHandler<SwitchCompanyCommand,
     /// <inheritdoc />
     public async Task<ApiResponse<AuthResultDto>> Handle(SwitchCompanyCommand request, CancellationToken cancellationToken)
     {
-        var userUuid = _currentUser.UserId ?? throw new UnauthorizedException("User is not authenticated.");
+        var userUuid = _currentUser.UserId ?? throw new UnauthorizedException(AuthMessages.UserIsNotAuthenticated);
         var user = await _userRepository.GetByUuidAsync(userUuid, cancellationToken)
-                   ?? throw new UnauthorizedException(ResponseMessage.UserNotFound.GetDescription());
+                   ?? throw new UnauthorizedException(UserMessages.NotFound);
 
         var token = await _refreshTokenRepository.GetByTokenHashAsync(_tokenService.HashToken(request.RefreshToken), cancellationToken);
         if (token == null || !token.IsActiveToken || token.UserId != user.Id)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidToken.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidToken);
         }
 
         return await _sender.Send(new RefreshTokenCommand(request.RefreshToken, request.CompanyUuid, RequireCompany: true), cancellationToken);

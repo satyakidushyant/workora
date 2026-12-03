@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -14,6 +14,6 @@ public class TerminateEmployeeCommandValidator : AbstractValidator<TerminateEmpl
     /// </summary>
     public TerminateEmployeeCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid employee ID is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
     }
 }

@@ -1,7 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Overtime.Commands;
-using Workora.Application.Features.Overtime.Common;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Overtime.Validators;
 
@@ -11,9 +11,9 @@ public class CreateOvertimeCommandValidator : AbstractValidator<CreateOvertimeCo
     /// <summary>Initializes the rules.</summary>
     public CreateOvertimeCommandValidator()
     {
-        RuleFor(x => x.OvertimeDate).NotEmpty().WithMessage("Enter the date.");
+        RuleFor(x => x.OvertimeDate).NotEmpty().WithMessage(OvertimeMessages.EnterDate);
         RuleFor(x => x).Must(x => Domain.Entities.OvertimeRequest.HoursBetween(x.StartTime, x.EndTime) is >= OvertimeLimits.MinHours and <= OvertimeLimits.MaxHours)
-            .WithName("EndTime").WithMessage("Overtime must be between 30 minutes and 12 hours.");
-        RuleFor(x => x.Reason).NotEmpty().WithMessage("Say what the overtime is for.").MaximumLength(500);
+            .WithName("EndTime").WithMessage(OvertimeMessages.OvertimeMustBeBetween30Minutes);
+        RuleFor(x => x.Reason).NotEmpty().WithMessage(OvertimeMessages.SayWhatOvertimeIsFor).MaximumLength(500);
     }
 }

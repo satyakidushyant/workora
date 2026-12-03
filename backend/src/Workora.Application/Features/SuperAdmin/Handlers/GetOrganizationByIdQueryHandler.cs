@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Application.Features.SuperAdmin.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -49,7 +48,7 @@ public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationBy
         var company = await _companyRepository.GetByIdAsync(request.Id, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationNotFound.GetDescription());
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.OrganizationNotFound);
         }
 
         var branchCount = _branchRepository.GetQueryable()
@@ -84,6 +83,6 @@ public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationBy
             CreatedAt = company.CreatedAt
         };
 
-        return ApiResponse<OrganizationDto>.Success(dto, ResponseMessage.OrganizationRetrieved.GetDescription());
+        return ApiResponse<OrganizationDto>.Success(dto, PlatformMessages.OrganizationRetrieved);
     }
 }

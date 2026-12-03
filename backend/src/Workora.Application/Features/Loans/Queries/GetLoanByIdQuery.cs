@@ -1,4 +1,3 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Shared.Responses;

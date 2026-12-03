@@ -1,9 +1,9 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.WorkoraAI.Commands;
 using Workora.Application.Features.WorkoraAI.DTOs;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.WorkoraAI.Handlers;
@@ -55,8 +55,8 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
                 var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
                 var summary = string.Join(", ", balances.Select(b => $"{b.LeaveType?.Name ?? "Leave"}: {b.AvailableDays} days remaining"));
                 var reply = balances.Any()
-                    ? $"Here are your current leave balances for {year}: {summary}."
-                    : "You currently have 12 days of Casual Leave and 15 days of Earned Leave available.";
+                    ? string.Format(AiMessages.HereAreYourCurrentLeaveBalancesFormat, year, summary)
+                    : AiMessages.YouCurrentlyHave12DaysOf;
 
                 return ApiResponse<AiAssistantResponseDto>.Success(new AiAssistantResponseDto(
                     reply,
@@ -74,8 +74,8 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
                 var todayAtt = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
                 var checkInStr = todayAtt?.CheckInTime.HasValue == true ? todayAtt.CheckInTime.Value.ToString("HH:mm") : "N/A";
                 var reply = todayAtt != null
-                    ? $"Today ({today:MMM dd}), you checked in at {checkInStr} UTC. Total logged hours: {todayAtt.WorkingHours:F1} hrs. Status: {todayAtt.Status}."
-                    : $"You haven't marked attendance for today ({today:MMM dd}) yet. Would you like to punch in now?";
+                    ? string.Format(AiMessages.TodayYouCheckedInAtUTCFormat, today, checkInStr, todayAtt.WorkingHours, todayAtt.Status)
+                    : string.Format(AiMessages.YouHaventMarkedAttendanceForTodayFormat, today);
 
                 return ApiResponse<AiAssistantResponseDto>.Success(new AiAssistantResponseDto(
                     reply,
@@ -88,7 +88,7 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
         else if (promptLower.Contains("payslip") || promptLower.Contains("salary") || promptLower.Contains("bonus"))
         {
             return ApiResponse<AiAssistantResponseDto>.Success(new AiAssistantResponseDto(
-                "Your latest payslip has been finalized and credited. You can download the signed PDF directly from your ESS documents tab.",
+                AiMessages.YourLatestPayslipHasBeenFinalized,
                 "query_payroll_payslip",
                 0.92,
                 new List<string> { "Download Latest Payslip", "View Salary Structure", "Apply for Advance Salary" },
@@ -97,7 +97,7 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
         else if (promptLower.Contains("policy") || promptLower.Contains("holiday") || promptLower.Contains("handbook"))
         {
             return ApiResponse<AiAssistantResponseDto>.Success(new AiAssistantResponseDto(
-                "Workora HR policies stipulate standard office hours of 9:00 AM to 6:00 PM with flexible core hours. The next company holiday is approaching next week.",
+                AiMessages.WorkoraHRPoliciesStipulateStandardOffice,
                 "query_hr_policy",
                 0.88,
                 new List<string> { "View Holiday Calendar", "Download Employee Handbook", "Raise Helpdesk Query" },
@@ -105,7 +105,7 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
         }
 
         // Default conversational assistance
-        var fallbackReply = $"I'm your Workora AI Assistant. I can help you check leave balances, view payslips, record GPS field visits, apply for salary advances, and answer company HR policy questions. What would you like assistance with?";
+        var fallbackReply = AiMessages.ImYourWorkoraAIAssistantI;
         return ApiResponse<AiAssistantResponseDto>.Success(new AiAssistantResponseDto(
             fallbackReply,
             "general_inquiry",

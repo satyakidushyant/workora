@@ -4,9 +4,8 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Roles.Commands;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Roles.Handlers;
@@ -38,13 +37,13 @@ public class CloneRoleCommandHandler : IRequestHandler<CloneRoleCommand, ApiResp
         var sourceRole = await _roleRepository.GetByIdWithPermissionsAsync(request.SourceRoleId, cancellationToken);
         if (sourceRole == null)
         {
-            return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<RoleDto>.Fail(RoleMessages.NotFound);
         }
 
         var isUnique = await _roleRepository.IsNameUniqueAsync(request.NewName, cancellationToken: cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
+            return ApiResponse<RoleDto>.Fail(RoleMessages.NameAlreadyExists);
         }
 
         // A clone is a normal role, so it may not carry platform permissions (e.g. when cloning a platform role).
@@ -65,6 +64,6 @@ public class CloneRoleCommandHandler : IRequestHandler<CloneRoleCommand, ApiResp
 
         var resultRole = await _roleRepository.GetByIdWithPermissionsAsync(newRole.Id, cancellationToken) ?? newRole;
         var dto = _mapper.Map<RoleDto>(resultRole);
-        return ApiResponse<RoleDto>.Success(dto, ResponseMessage.RoleCreated.GetDescription());
+        return ApiResponse<RoleDto>.Success(dto, RoleMessages.Created);
     }
 }

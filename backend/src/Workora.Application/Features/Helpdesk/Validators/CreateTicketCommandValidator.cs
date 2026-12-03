@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Helpdesk.Validators;
 
@@ -15,8 +14,8 @@ public class CreateTicketCommandValidator : AbstractValidator<CreateTicketComman
     /// </summary>
     public CreateTicketCommandValidator()
     {
-        RuleFor(x => x.RaisedByEmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
-        RuleFor(x => x.Subject).NotEmpty().MaximumLength(200).WithMessage("Subject is required.");
-        RuleFor(x => x.Description).NotEmpty().MaximumLength(2000).WithMessage("Description is required.");
+        RuleFor(x => x.RaisedByEmployeeId).GreaterThan(0).WithMessage(HelpdeskMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.Subject).NotEmpty().MaximumLength(200).WithMessage(HelpdeskMessages.SubjectIsRequired);
+        RuleFor(x => x.Description).NotEmpty().MaximumLength(2000).WithMessage(HelpdeskMessages.DescriptionIsRequired);
     }
 }

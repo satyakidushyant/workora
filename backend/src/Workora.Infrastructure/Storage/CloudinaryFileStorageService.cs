@@ -2,6 +2,7 @@ using Microsoft.Extensions.Options;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Infrastructure.Storage;
 
@@ -48,7 +49,7 @@ public class CloudinaryFileStorageService : IFileStorageService
         var folder = StorageFolders.For(_settings.Folder, _tenantContext, module, _clock.GetUtcNow());
         if (fileData == null || fileData.Length == 0)
         {
-            throw new ArgumentException("File stream cannot be null or empty.", nameof(fileData));
+            throw new ArgumentException(InfrastructureMessages.FileStreamCannotBeNullOr, nameof(fileData));
         }
 
         var extension = Path.GetExtension(fileName).ToLowerInvariant();
@@ -67,7 +68,7 @@ public class CloudinaryFileStorageService : IFileStorageService
             var uploadResult = await _cloudinary.UploadAsync(uploadParams);
             if (uploadResult.Error != null)
             {
-                throw new InvalidOperationException($"Cloudinary upload failed: {uploadResult.Error.Message}");
+                throw new InvalidOperationException(string.Format(InfrastructureMessages.CloudinaryUploadFailedFormat, uploadResult.Error.Message));
             }
 
             return uploadResult.SecureUrl?.ToString() ?? uploadResult.Url?.ToString() ?? string.Empty;
@@ -85,7 +86,7 @@ public class CloudinaryFileStorageService : IFileStorageService
             var rawUploadResult = await _cloudinary.UploadAsync(rawUploadParams);
             if (rawUploadResult.Error != null)
             {
-                throw new InvalidOperationException($"Cloudinary raw upload failed: {rawUploadResult.Error.Message}");
+                throw new InvalidOperationException(string.Format(InfrastructureMessages.CloudinaryRawUploadFailedFormat, rawUploadResult.Error.Message));
             }
 
             return rawUploadResult.SecureUrl?.ToString() ?? rawUploadResult.Url?.ToString() ?? string.Empty;

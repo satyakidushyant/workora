@@ -5,6 +5,8 @@ using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.Persistence.Seeders;
 
@@ -36,7 +38,7 @@ public sealed class DatabaseSeeder
     private const string SuperAdminEmail = "admin@workora.com";
 
     private static readonly HashSet<string> PlatformRoleNames =
-        new(StringComparer.OrdinalIgnoreCase) { "SuperAdmin", "PlatformSupport", "PlatformBilling" };
+        new(StringComparer.OrdinalIgnoreCase) { RoleNames.SuperAdmin, RoleNames.PlatformSupport, RoleNames.PlatformBilling };
 
     public DatabaseSeeder(
         AppDbContext context,
@@ -59,14 +61,14 @@ public sealed class DatabaseSeeder
         _tenantContext.SetSystem();
 
         _logger.LogInformation(
-            "Starting Workora database seeding process...");
+            DataSeedLogMessages.StartingWorkoraDatabaseSeedingProcess);
 
         var canConnect = await _context.Database.CanConnectAsync();
 
         if (!canConnect)
         {
             _logger.LogWarning(
-                "Database connection failed. Seeding skipped.");
+                DataSeedLogMessages.DatabaseConnectionFailedSeedingSkipped);
 
             return;
         }
@@ -111,7 +113,7 @@ public sealed class DatabaseSeeder
             await transaction.CommitAsync();
 
             _logger.LogInformation(
-                "Workora database seeding completed successfully.");
+                DataSeedLogMessages.WorkoraDatabaseSeedingCompletedSuccessfully);
         }
         catch (Exception ex)
         {
@@ -119,7 +121,7 @@ public sealed class DatabaseSeeder
 
             _logger.LogError(
                 ex,
-                "Database seeding failed. Transaction rolled back.");
+                DataSeedLogMessages.DatabaseSeedingFailedTransactionRolledBack);
 
             throw;
         }
@@ -134,7 +136,7 @@ public sealed class DatabaseSeeder
     private async Task SeedPermissionsAsync()
     {
         _logger.LogInformation(
-            "Checking system permissions...");
+            DataSeedLogMessages.CheckingSystemPermissions);
 
         var existingCodes = await _context.Permissions
             .Select(p => p.Code)
@@ -159,7 +161,7 @@ public sealed class DatabaseSeeder
         if (!permissionsToAdd.Any())
         {
             _logger.LogInformation(
-                "All system permissions already exist.");
+                DataSeedLogMessages.AllSystemPermissionsAlreadyExist);
 
             return;
         }
@@ -168,7 +170,7 @@ public sealed class DatabaseSeeder
             permissionsToAdd);
 
         _logger.LogInformation(
-            "{Count} new permissions added.",
+            DataSeedLogMessages.NewPermissionsAdded,
             permissionsToAdd.Count);
     }
 
@@ -182,7 +184,7 @@ public sealed class DatabaseSeeder
     private async Task SeedRolesAsync()
     {
         _logger.LogInformation(
-            "Starting system role seeding...");
+            DataSeedLogMessages.StartingSystemRoleSeeding);
 
         var allPermissions =
             await _context.Permissions
@@ -208,7 +210,7 @@ public sealed class DatabaseSeeder
         }
 
         _logger.LogInformation(
-            "System role seeding completed.");
+            DataSeedLogMessages.SystemRoleSeedingCompleted);
     }
 
     /// <summary>
@@ -233,7 +235,7 @@ public sealed class DatabaseSeeder
             permissionMap.Keys
                 .Where(code =>
                     // Authentication
-                    code.StartsWith("auth.") ||
+                    code.StartsWith(PermissionPrefixes.Auth) ||
 
                     // Users
                     code.StartsWith("users.") ||
@@ -299,7 +301,7 @@ public sealed class DatabaseSeeder
                     code.StartsWith("dashboard.") ||
 
                     // Settings View Only
-                    code == "settings.view")
+                    code == PolicyNames.Settings.View)
                 .ToList();
 
 
@@ -311,19 +313,19 @@ public sealed class DatabaseSeeder
             permissionMap.Keys
                 .Where(code =>
                     // Authentication
-                    code.StartsWith("auth.") ||
+                    code.StartsWith(PermissionPrefixes.Auth) ||
 
                     // Company Read Access
-                    code == "company.view" ||
+                    code == PolicyNames.Company.View ||
                     code == "companies.view" ||
 
                     // Organization Read Access
-                    code == "branches.view" ||
-                    code == "departments.view" ||
-                    code == "designations.view" ||
+                    code == PolicyNames.Branches.View ||
+                    code == PolicyNames.Departments.View ||
+                    code == PolicyNames.Designations.View ||
 
                     // Employee Read Access
-                    code == "employees.view" ||
+                    code == PolicyNames.Employees.View ||
 
                     // Salary
                     code.StartsWith("salary.") ||
@@ -356,80 +358,80 @@ public sealed class DatabaseSeeder
             permissionMap.Keys
                 .Where(code =>
                     // Authentication
-                    code.StartsWith("auth.") ||
+                    code.StartsWith(PermissionPrefixes.Auth) ||
 
                     // Company
-                    code == "company.view" ||
+                    code == PolicyNames.Company.View ||
                     code == "companies.view" ||
 
                     // Employee
-                    code == "employees.view" ||
+                    code == PolicyNames.Employees.View ||
                     code == "employees.self" ||
 
                     // Organization
-                    code == "departments.view" ||
-                    code == "designations.view" ||
-                    code == "branches.view" ||
+                    code == PolicyNames.Departments.View ||
+                    code == PolicyNames.Designations.View ||
+                    code == PolicyNames.Branches.View ||
 
                     // Shift
-                    code == "shifts.view" ||
+                    code == PolicyNames.Shifts.View ||
 
                     // Holiday
-                    code == "holidays.view" ||
+                    code == PolicyNames.Holidays.View ||
 
                     // Attendance
-                    code == "attendance.view" ||
-                    code == "attendance.self" ||
-                    code == "attendance.approve" ||
+                    code == PolicyNames.Attendance.View ||
+                    code == PolicyNames.Attendance.Self ||
+                    code == PolicyNames.Attendance.Approve ||
 
                     // Leave
-                    code == "leave.view" ||
+                    code == PolicyNames.Leave.View ||
                     code == "leave.self" ||
-                    code == "leave.apply" ||
-                    code == "leave.approve" ||
+                    code == PolicyNames.Leave.Apply ||
+                    code == PolicyNames.Leave.Approve ||
 
                     // Expenses
-                    code == "expenses.view" ||
-                    code == "expenses.submit" ||
-                    code == "expenses.approve" ||
+                    code == PolicyNames.Expenses.View ||
+                    code == PolicyNames.Expenses.Submit ||
+                    code == PolicyNames.Expenses.Approve ||
 
                     // Overtime (direct reports only)
-                    code == "overtime.self" ||
+                    code == PolicyNames.Overtime.Self ||
 
                     // Assets (own only)
-                    code == "assets.self" ||
-                    code == "overtime.view" ||
+                    code == PolicyNames.Assets.Self ||
+                    code == PolicyNames.Overtime.View ||
                     code == "overtime.approve" ||
 
                     // Tasks (own and direct reports')
-                    code == "tasks.view" ||
-                    code == "tasks.create" ||
+                    code == PolicyNames.Tasks.View ||
+                    code == PolicyNames.Tasks.Create ||
 
                     // Performance (own, and reviews and goals of direct reports)
-                    code == "performance.self" ||
-                    code == "performance.view" ||
+                    code == PolicyNames.Performance.Self ||
+                    code == PolicyNames.Performance.View ||
 
                     // Helpdesk
-                    code == "helpdesk.view" ||
-                    code == "helpdesk.create" ||
+                    code == PolicyNames.Helpdesk.View ||
+                    code == PolicyNames.Helpdesk.Create ||
 
                     // Documents
-                    code == "documents.view" ||
+                    code == PolicyNames.Documents.View ||
 
                     // Policies
-                    code == "policies.view" ||
+                    code == PolicyNames.Policies.View ||
 
                     // Reports
-                    code == "reports.view" ||
+                    code == PolicyNames.Reports.View ||
 
                     // Dashboard
-                    code == "dashboard.view" ||
+                    code == PolicyNames.Dashboard.View ||
 
                     // Payroll Self
-                    code == "payroll.self" ||
+                    code == PolicyNames.Payroll.Self ||
 
                     // Loans (own requests only; the company list is for finance)
-                    code == "loans.apply")
+                    code == PolicyNames.Loans.Apply)
                 .ToList();
 
 
@@ -441,71 +443,71 @@ public sealed class DatabaseSeeder
             permissionMap.Keys
                 .Where(code =>
                     // Authentication
-                    code.StartsWith("auth.") ||
+                    code.StartsWith(PermissionPrefixes.Auth) ||
 
                     // Employee
                     code == "employees.self" ||
-                    code == "employees.view" ||
+                    code == PolicyNames.Employees.View ||
 
                     // Organization
-                    code == "departments.view" ||
-                    code == "designations.view" ||
-                    code == "branches.view" ||
+                    code == PolicyNames.Departments.View ||
+                    code == PolicyNames.Designations.View ||
+                    code == PolicyNames.Branches.View ||
 
                     // Company
-                    code == "company.view" ||
+                    code == PolicyNames.Company.View ||
                     code == "companies.view" ||
 
                     // Shift
-                    code == "shifts.view" ||
+                    code == PolicyNames.Shifts.View ||
 
                     // Holidays
-                    code == "holidays.view" ||
+                    code == PolicyNames.Holidays.View ||
 
                     // Training
-                    code == "training.view" ||
+                    code == PolicyNames.Training.View ||
 
                     // Attendance
-                    code == "attendance.self" ||
-                    code == "attendance.view" ||
+                    code == PolicyNames.Attendance.Self ||
+                    code == PolicyNames.Attendance.View ||
 
                     // Leave
                     code == "leave.self" ||
-                    code == "leave.apply" ||
+                    code == PolicyNames.Leave.Apply ||
 
                     // Payroll
-                    code == "payroll.self" ||
+                    code == PolicyNames.Payroll.Self ||
 
                     // Performance
-                    code == "performance.self" ||
+                    code == PolicyNames.Performance.Self ||
 
                     // Expenses (own claims only)
-                    code == "expenses.submit" ||
+                    code == PolicyNames.Expenses.Submit ||
 
                     // Overtime (own requests only)
-                    code == "overtime.self" ||
+                    code == PolicyNames.Overtime.Self ||
 
                     // Assets (own only)
-                    code == "assets.self" ||
+                    code == PolicyNames.Assets.Self ||
 
                     // Loans (own requests only)
-                    code == "loans.apply" ||
+                    code == PolicyNames.Loans.Apply ||
 
                     // Tasks
-                    code == "tasks.view" ||
+                    code == PolicyNames.Tasks.View ||
 
                     // Helpdesk
-                    code == "helpdesk.create" ||
-                    code == "helpdesk.view" ||
+                    code == PolicyNames.Helpdesk.Create ||
+                    code == PolicyNames.Helpdesk.View ||
 
                     // Documents
-                    code == "documents.view" ||
+                    code == PolicyNames.Documents.View ||
 
                     // Policies
-                    code == "policies.view" ||
+                    code == PolicyNames.Policies.View ||
 
                     // Dashboard
-                    code == "dashboard.view")
+                    code == PolicyNames.Dashboard.View)
                 .ToList();
 
 
@@ -525,9 +527,9 @@ public sealed class DatabaseSeeder
         var platformSupportPermissions =
             permissionMap.Keys
                 .Where(code => code.Equals("superadmin.tenant.support", StringComparison.OrdinalIgnoreCase) ||
-                               code.StartsWith("auth.", StringComparison.OrdinalIgnoreCase) ||
+                               code.StartsWith(PermissionPrefixes.Auth, StringComparison.OrdinalIgnoreCase) ||
                                code.EndsWith(".view", StringComparison.OrdinalIgnoreCase))
-                .Where(code => !code.Equals("billing.view", StringComparison.OrdinalIgnoreCase))
+                .Where(code => !code.Equals(PolicyNames.Billing.View, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
         // =============================================================
@@ -536,48 +538,48 @@ public sealed class DatabaseSeeder
 
         var platformBillingPermissions =
             permissionMap.Keys
-                .Where(code => code.StartsWith("auth.", StringComparison.OrdinalIgnoreCase))
+                .Where(code => code.StartsWith(PermissionPrefixes.Auth, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
         return new List<RoleSeedDefinition>
         {
             new(
-                "SuperAdmin",
+                RoleNames.SuperAdmin,
                 "Full platform owner with unrestricted access across all tenants, subscriptions, organizations, and system settings.",
                 superAdminPermissions),
 
             new(
-                "PlatformSupport",
+                RoleNames.PlatformSupport,
                 "Workora support staff: opens an organization in read-only support mode to help its users.",
                 platformSupportPermissions),
 
             new(
-                "PlatformBilling",
+                RoleNames.PlatformBilling,
                 "Workora billing staff: manages plans and subscriptions.",
                 platformBillingPermissions),
 
             new(
-                "TenantAdmin",
+                RoleNames.TenantAdmin,
                 "Organization owner: every organization permission, including users, roles, company access and billing.",
                 tenantAdminPermissions),
 
             new(
-                "HRAdmin",
+                RoleNames.HRAdmin,
                 "Human resource administrator responsible for workforce lifecycle, employees, attendance, leave, recruitment, and policies.",
                 hrAdminPermissions),
 
             new(
-                "FinanceManager",
+                RoleNames.FinanceManager,
                 "Finance and payroll administrator responsible for compensation, payroll, statutory compliance, loans, and expenses.",
                 financePermissions),
 
             new(
-                "Manager",
+                RoleNames.Manager,
                 "People manager with team management and approval authority.",
                 managerPermissions),
 
             new(
-                "Employee",
+                RoleNames.Employee,
                 "Standard employee self-service role.",
                 employeePermissions)
         };
@@ -610,7 +612,7 @@ public sealed class DatabaseSeeder
         if (role == null)
         {
             _logger.LogInformation(
-                "Creating system role: {RoleName}",
+                DataSeedLogMessages.CreatingSystemRole,
                 roleName);
 
             role = Role.Create(
@@ -697,7 +699,7 @@ public sealed class DatabaseSeeder
         }
 
         _logger.LogInformation(
-            "Role {RoleName} synchronized. Added: {Added}, Removed: {Removed}",
+            DataSeedLogMessages.RoleSynchronizedAddedRemoved,
             roleName,
             permissionsToAdd.Count,
             permissionsToRemove.Count);
@@ -713,7 +715,7 @@ public sealed class DatabaseSeeder
     private async Task SeedSubscriptionPlansAsync()
     {
         _logger.LogInformation(
-            "Checking subscription plans...");
+            DataSeedLogMessages.CheckingSubscriptionPlans);
 
         var subscriptionPlans =
             GetSubscriptionPlanDefinitions();
@@ -738,7 +740,7 @@ public sealed class DatabaseSeeder
                     existingPlan.SetModules(modules);
                     existingPlan.UpdateLimits(maxCompanies, trialDays, existingPlan.IsPublic);
                     _logger.LogInformation(
-                        "Added default modules to subscription plan: {PlanName}",
+                        DataSeedLogMessages.AddedDefaultModulesToSubscriptionPlan,
                         planDefinition.Name);
                 }
 
@@ -761,7 +763,7 @@ public sealed class DatabaseSeeder
                 .AddAsync(plan);
 
             _logger.LogInformation(
-                "Created subscription plan: {PlanName}",
+                DataSeedLogMessages.CreatedSubscriptionPlan,
                 planDefinition.Name);
         }
 
@@ -815,7 +817,7 @@ public sealed class DatabaseSeeder
     private async Task SeedSuperAdminUsersAsync()
     {
         _logger.LogInformation(
-            "Checking Root SuperAdmin account...");
+            DataSeedLogMessages.CheckingRootSuperAdminAccount);
 
         // =============================================================
         // GET SUPER ADMIN ROLE
@@ -825,7 +827,7 @@ public sealed class DatabaseSeeder
             await _context.Roles
                 .FirstOrDefaultAsync(
                     role =>
-                        role.Name == "SuperAdmin");
+                        role.Name == RoleNames.SuperAdmin);
 
         if (superAdminRole == null)
         {
@@ -879,13 +881,13 @@ public sealed class DatabaseSeeder
             await _context.SaveChangesAsync();
 
             _logger.LogInformation(
-                "Root SuperAdmin created successfully: {Email}",
+                DataSeedLogMessages.RootSuperAdminCreatedSuccessfully,
                 SuperAdminEmail);
         }
         else
         {
             _logger.LogInformation(
-                "Root SuperAdmin already exists: {Email}",
+                DataSeedLogMessages.RootSuperAdminAlreadyExists,
                 SuperAdminEmail);
         }
 
@@ -908,7 +910,7 @@ public sealed class DatabaseSeeder
                         superAdminRole.Id));
 
             _logger.LogInformation(
-                "SuperAdmin role assigned to {Email}",
+                DataSeedLogMessages.SuperAdminRoleAssignedTo,
                 SuperAdminEmail);
         }
     }

@@ -1,4 +1,3 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
@@ -8,6 +7,8 @@ using Workora.Application.Features.Tenancy.Common;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tenancy.Handlers;
@@ -44,7 +45,7 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
     public async Task<ApiResponse<TenantProfileDto>> Handle(UpdateMyTenantCommand request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
-                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
+                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
 
         var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
                      ?? throw new NotFoundException("Organization", tenantId);
@@ -54,6 +55,6 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, cancellationToken), "Organization updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, cancellationToken), TenancyMessages.OrganizationUpdated);
     }
 }

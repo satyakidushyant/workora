@@ -1,10 +1,11 @@
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tenancy.Handlers;
@@ -33,7 +34,7 @@ public class GetSupportAccessLogQueryHandler : IRequestHandler<GetSupportAccessL
     public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> Handle(GetSupportAccessLogQuery request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
-                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
+                       ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
 
         var pageNumber = Math.Max(1, request.PageNumber);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);

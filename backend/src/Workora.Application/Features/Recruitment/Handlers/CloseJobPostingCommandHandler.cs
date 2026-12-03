@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -37,7 +36,7 @@ public class CloseJobPostingCommandHandler : IRequestHandler<CloseJobPostingComm
         var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, cancellationToken);
         if (job == null)
         {
-            return ApiResponse<JobPostingDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
+            return ApiResponse<JobPostingDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         }
 
         job.Close();
@@ -45,6 +44,6 @@ public class CloseJobPostingCommandHandler : IRequestHandler<CloseJobPostingComm
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobPostingDto>(job);
-        return ApiResponse<JobPostingDto>.Success(dto, ResponseMessage.JobPostingClosed.GetDescription());
+        return ApiResponse<JobPostingDto>.Success(dto, RecruitmentMessages.JobPostingClosed);
     }
 }

@@ -4,10 +4,9 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -58,7 +57,7 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         if (user == null || !user.IsActive)
         {
             // For security, don't reveal that the user does not exist
-            return ApiResponse<ForgotPasswordResponseDto>.Success(new ForgotPasswordResponseDto(ResponseMessage.Success.GetDescription()));
+            return ApiResponse<ForgotPasswordResponseDto>.Success(new ForgotPasswordResponseDto(CommonMessages.Success));
         }
 
         var resetTokenRaw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
@@ -83,6 +82,6 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         await _resetTokenRepository.AddAsync(resetTokenEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<ForgotPasswordResponseDto>.Success(new ForgotPasswordResponseDto(ResponseMessage.Success.GetDescription()));
+        return ApiResponse<ForgotPasswordResponseDto>.Success(new ForgotPasswordResponseDto(CommonMessages.Success));
     }
 }

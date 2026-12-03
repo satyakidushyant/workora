@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -42,7 +40,7 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<SalaryStructureDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<SalaryStructureDto>.Fail(CompanyMessages.NotFound);
         }
 
         if (await _salaryStructureRepository.IsNameTakenAsync(request.CompanyId, request.Name, null, cancellationToken))
@@ -72,6 +70,6 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
 
         var loaded = await _salaryStructureRepository.GetWithComponentsAsync(structure.Id, cancellationToken);
         var dto = _mapper.Map<SalaryStructureDto>(loaded ?? structure);
-        return ApiResponse<SalaryStructureDto>.Success(dto, ResponseMessage.SalaryStructureCreated.GetDescription());
+        return ApiResponse<SalaryStructureDto>.Success(dto, PayrollMessages.SalaryStructureCreated);
     }
 }

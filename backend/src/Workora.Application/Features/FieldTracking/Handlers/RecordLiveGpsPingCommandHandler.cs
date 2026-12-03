@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Features.FieldTracking.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.FieldTracking.Handlers;
@@ -39,6 +38,6 @@ public class RecordLiveGpsPingCommandHandler : IRequestHandler<RecordLiveGpsPing
         await _fieldVisitRepository.AddGpsPingAsync(ping, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.GpsPingRecorded.GetDescription());
+        return ApiResponse<bool>.Success(true, FieldTrackingMessages.GpsPingRecorded);
     }
 }

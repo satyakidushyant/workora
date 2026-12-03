@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Leave.Validators;
 
@@ -13,13 +14,13 @@ public class ApplyLeaveCommandValidator : AbstractValidator<ApplyLeaveCommand>
     /// </summary>
     public ApplyLeaveCommandValidator()
     {
-        RuleFor(x => x.LeaveTypeId).GreaterThan(0).WithMessage("Choose a leave type.");
-        RuleFor(x => x.Reason).NotEmpty().WithMessage("Reason is required.")
-            .MaximumLength(500).WithMessage("Reason must be 500 characters or fewer.");
-        RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage("End date must be on or after start date.");
+        RuleFor(x => x.LeaveTypeId).GreaterThan(0).WithMessage(LeaveMessages.ChooseLeaveType);
+        RuleFor(x => x.Reason).NotEmpty().WithMessage(LeaveMessages.ReasonIsRequired)
+            .MaximumLength(500).WithMessage(LeaveMessages.ReasonMustBe500CharactersOr);
+        RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage(LeaveMessages.EndDateMustBeOnOr);
         RuleFor(x => x.EndDate).Must((cmd, end) => end.Year == cmd.StartDate.Year)
-            .WithMessage("Leave cannot cross into the next year. Apply separately for each year.");
+            .WithMessage(LeaveMessages.LeaveCannotCrossIntoNextYear);
         RuleFor(x => x.EndDate).Must((cmd, end) => !cmd.HalfDay || end == cmd.StartDate)
-            .WithMessage("A half day must start and end on the same day.");
+            .WithMessage(LeaveMessages.HalfDayMustStartAndEnd);
     }
 }

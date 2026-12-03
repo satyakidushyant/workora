@@ -2,6 +2,7 @@ using FluentValidation;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Payroll.Validators;
 
@@ -15,19 +16,19 @@ public sealed class SalaryComponentRules : AbstractValidator<CreateSalaryCompone
     /// </summary>
     public SalaryComponentRules()
     {
-        RuleFor(x => x.Name).NotEmpty().WithMessage("Enter a name.").MaximumLength(100);
+        RuleFor(x => x.Name).NotEmpty().WithMessage(PayrollMessages.EnterName).MaximumLength(100);
         RuleFor(x => x.Code)
-            .NotEmpty().WithMessage("Enter a code.")
+            .NotEmpty().WithMessage(PayrollMessages.EnterCode)
             .MaximumLength(20)
-            .Matches("^[A-Za-z0-9_]+$").WithMessage("Use letters, numbers and underscores only.")
+            .Matches("^[A-Za-z0-9_]+$").WithMessage(PayrollMessages.UseLettersNumbersAndUnderscoresOnly)
             .Must(c => !string.Equals(c?.Trim(), PayrollCalculator.BasicCode, StringComparison.OrdinalIgnoreCase))
-            .WithMessage("BASIC is used for the basic salary. Choose another code.");
-        RuleFor(x => x.Type).IsInEnum().WithMessage("Choose earning or deduction.");
-        RuleFor(x => x.CalculationType).IsInEnum().WithMessage("Choose how it is worked out.");
-        RuleFor(x => x.DefaultValue).GreaterThanOrEqualTo(0).WithMessage("Enter zero or more.");
+            .WithMessage(PayrollMessages.BasicIsUsedForBasicSalary);
+        RuleFor(x => x.Type).IsInEnum().WithMessage(PayrollMessages.ChooseEarningOrDeduction);
+        RuleFor(x => x.CalculationType).IsInEnum().WithMessage(PayrollMessages.ChooseHowItIsWorkedOut);
+        RuleFor(x => x.DefaultValue).GreaterThanOrEqualTo(0).WithMessage(PayrollMessages.EnterZeroOrMore);
         RuleFor(x => x.DefaultValue).LessThanOrEqualTo(100)
             .When(x => x.CalculationType != CalculationType.Fixed)
-            .WithMessage("A percentage cannot be more than 100.");
+            .WithMessage(PayrollMessages.PercentageCannotBeMoreThan100);
     }
 
     /// <summary>

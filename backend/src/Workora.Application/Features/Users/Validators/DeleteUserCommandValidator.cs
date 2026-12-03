@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -13,6 +14,6 @@ public class DeleteUserCommandValidator : AbstractValidator<DeleteUserCommand>
     /// </summary>
     public DeleteUserCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid Id is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(UserMessages.ValidIdIsRequired);
     }
 }

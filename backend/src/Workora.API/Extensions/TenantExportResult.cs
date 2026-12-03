@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Tenancy.Common;
+using Workora.Shared.Constants.Infrastructure;
 
 namespace Workora.API.Extensions;
 
@@ -13,6 +14,6 @@ public static class TenantExportResult
     {
         var stream = new FileStream(export.FilePath, FileMode.Open, FileAccess.Read, FileShare.None, 81920,
             FileOptions.Asynchronous | FileOptions.DeleteOnClose);
-        return new FileStreamResult(stream, "application/zip") { FileDownloadName = export.FileName };
+        return new FileStreamResult(stream, ContentTypes.Zip) { FileDownloadName = export.FileName };
     }
 }

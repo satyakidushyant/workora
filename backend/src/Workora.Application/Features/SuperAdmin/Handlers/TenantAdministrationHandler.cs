@@ -1,16 +1,15 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.SuperAdmin.Commands;
-using Workora.Application.Features.SuperAdmin.Common;
 using Workora.Application.Features.SuperAdmin.Queries;
 using Workora.Application.Features.Tenancy.Common;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -67,13 +66,13 @@ public class TenantAdministrationHandler :
         var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
         if (tenant.Status == TenantStatus.Cancelled)
         {
-            return ApiResponse<TenantProfileDto>.Fail("A cancelled organization cannot get a new subscription.");
+            return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.CancelledOrganizationCannotGetNewSubscription);
         }
 
         var plan = await _subscriptions.GetPlanWithModulesAsync(request.PlanId, cancellationToken);
         if (plan == null || !plan.IsActive)
         {
-            return ApiResponse<TenantProfileDto>.Fail("Subscription plan not found.");
+            return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);
         }
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -125,7 +124,7 @@ public class TenantAdministrationHandler :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), "Subscription updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), PlatformMessages.SubscriptionUpdated);
     }
 
     /// <inheritdoc />
@@ -158,7 +157,7 @@ public class TenantAdministrationHandler :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), "Modules updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), PlatformMessages.ModulesUpdated);
     }
 
     /// <inheritdoc />
@@ -172,16 +171,16 @@ public class TenantAdministrationHandler :
             case TenantStatusAction.Suspend:
                 if (tenant.Status == TenantStatus.Cancelled)
                 {
-                    return ApiResponse<TenantProfileDto>.Fail("A cancelled organization cannot be suspended.");
+                    return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.CancelledOrganizationCannotBeSuspended);
                 }
 
-                tenant.Suspend(string.IsNullOrWhiteSpace(request.Reason) ? "Suspended by platform administrator." : request.Reason.Trim());
+                tenant.Suspend(string.IsNullOrWhiteSpace(request.Reason) ? PlatformMessages.SuspendedByPlatformAdministrator : request.Reason.Trim());
                 break;
 
             case TenantStatusAction.Reactivate:
                 if (tenant.Status == TenantStatus.Cancelled)
                 {
-                    return ApiResponse<TenantProfileDto>.Fail("A cancelled organization cannot be reactivated.");
+                    return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.CancelledOrganizationCannotBeReactivated);
                 }
 
                 tenant.Activate();
@@ -203,14 +202,14 @@ public class TenantAdministrationHandler :
                 break;
 
             default:
-                return ApiResponse<TenantProfileDto>.Fail("Unknown action.");
+                return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.UnknownAction);
         }
 
         _tenants.Update(tenant);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), $"Organization status is now {tenant.Status}.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), string.Format(PlatformMessages.OrganizationStatusIsNowFormat, tenant.Status));
     }
 
     /// <inheritdoc />

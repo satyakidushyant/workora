@@ -1,5 +1,3 @@
-using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Shared.Responses;

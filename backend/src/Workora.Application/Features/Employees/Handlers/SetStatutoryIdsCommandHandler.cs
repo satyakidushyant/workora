@@ -1,10 +1,7 @@
-using System.Text.RegularExpressions;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -32,7 +29,7 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         var pan = SetStatutoryIdsCommand.Normalize(request.Pan);
@@ -41,9 +38,9 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
 
         var clashes = await _employeeRepository.GetStatutoryIdClashesAsync(employee.Id, pan, uan, esic, cancellationToken);
         var errors = new List<FieldError>();
-        if (clashes.Pan) errors.Add(new FieldError("pan", ResponseMessage.PanAlreadyUsed.GetDescription()));
-        if (clashes.Uan) errors.Add(new FieldError("uan", ResponseMessage.UanAlreadyUsed.GetDescription()));
-        if (clashes.EsicNumber) errors.Add(new FieldError("esicNumber", ResponseMessage.EsicNumberAlreadyUsed.GetDescription()));
+        if (clashes.Pan) errors.Add(new FieldError("pan", EmployeeMessages.PanAlreadyUsed));
+        if (clashes.Uan) errors.Add(new FieldError("uan", EmployeeMessages.UanAlreadyUsed));
+        if (clashes.EsicNumber) errors.Add(new FieldError("esicNumber", EmployeeMessages.EsicNumberAlreadyUsed));
         if (errors.Count > 0)
         {
             return ApiResponse<bool>.Fail(errors[0].Message, errors);
@@ -52,6 +49,6 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
         employee.SetStatutoryIds(pan, uan, esic);
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.StatutoryIdsUpdated.GetDescription());
+        return ApiResponse<bool>.Success(true, EmployeeMessages.StatutoryIdsUpdated);
     }
 }

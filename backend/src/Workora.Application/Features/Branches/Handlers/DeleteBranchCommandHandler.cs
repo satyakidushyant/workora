@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Branches.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Branches.Handlers;
@@ -30,12 +29,12 @@ public class DeleteBranchCommandHandler : IRequestHandler<DeleteBranchCommand, A
         var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
         if (branch == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.BranchNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(BranchMessages.NotFound);
         }
 
         _branchRepository.Remove(branch);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.BranchDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, BranchMessages.Deleted);
     }
 }

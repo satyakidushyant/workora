@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -13,6 +14,6 @@ public class AcceptJobOfferCommandValidator : AbstractValidator<AcceptJobOfferCo
     /// </summary>
     public AcceptJobOfferCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid Id is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(RecruitmentMessages.ValidIdIsRequired);
     }
 }

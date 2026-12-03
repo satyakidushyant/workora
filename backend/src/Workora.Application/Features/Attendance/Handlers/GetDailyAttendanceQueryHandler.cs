@@ -3,6 +3,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -38,12 +39,12 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         if (!companyId.HasValue)
         {
-            return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Fail("Choose a company.");
+            return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Fail(AttendanceMessages.ChooseCompany);
         }
 
         if (request.Date == default)
         {
-            return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Fail("Choose a date.");
+            return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Fail(AttendanceMessages.ChooseDate);
         }
 
         var (employees, total) = await _employeeRepository.GetWorkforceOnDateAsync(

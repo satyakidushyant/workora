@@ -2,6 +2,9 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Common.Tenancy;
 
@@ -36,16 +39,16 @@ public static class SessionTenantClaims
             if (requirePreferred)
             {
                 throw new TenantAccessException(400, TenancyErrorCodes.CompanyAccessDenied,
-                    "Platform users do not have an active company. Use support mode instead.");
+                    TenancyMessages.PlatformUsersDoNotHaveActive);
             }
 
             return null;
         }
 
         var tenant = await snapshots.GetByIdAsync(user.TenantId.Value, cancellationToken)
-                     ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, "Your organization was not found.");
+                     ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, TenancyMessages.YourOrganizationWasNotFound);
 
-        var isTenantAdmin = roles.Contains(CompanyAccessResolver.TenantAdminRole, StringComparer.OrdinalIgnoreCase);
+        var isTenantAdmin = roles.Contains(RoleNames.TenantAdmin, StringComparer.OrdinalIgnoreCase);
         EnsureSignInAllowed(tenant, isTenantAdmin);
 
         var access = await snapshots.GetUserAccessAsync(user.Uuid, cancellationToken);
@@ -58,7 +61,7 @@ public static class SessionTenantClaims
             if (company == null && requirePreferred)
             {
                 throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied,
-                    "You do not have access to this company.");
+                    TenancyMessages.YouDoNotHaveAccessTo);
             }
         }
 
@@ -81,9 +84,9 @@ public static class SessionTenantClaims
 
         throw tenant.Status switch
         {
-            TenantStatus.Cancelled => new TenantAccessException(403, TenancyErrorCodes.TenantCancelled, "Your organization's account has been cancelled."),
-            TenantStatus.Suspended => new TenantAccessException(403, TenancyErrorCodes.TenantSuspended, "Your organization's account is suspended. Please contact support."),
-            _ => new TenantAccessException(403, TenancyErrorCodes.TenantSuspended, "Your organization's account is not active yet.")
+            TenantStatus.Cancelled => new TenantAccessException(403, TenancyErrorCodes.TenantCancelled, TenancyMessages.YourOrganizationsAccountHasBeenCancelled),
+            TenantStatus.Suspended => new TenantAccessException(403, TenancyErrorCodes.TenantSuspended, TenancyMessages.YourOrganizationsAccountIsSuspendedPlease),
+            _ => new TenantAccessException(403, TenancyErrorCodes.TenantSuspended, TenancyMessages.YourOrganizationsAccountIsNotActive)
         };
     }
 }

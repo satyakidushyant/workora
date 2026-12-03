@@ -1,5 +1,3 @@
-using FluentValidation;
-using MediatR;
 using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Employees.DTOs;

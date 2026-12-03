@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Payroll.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Payroll.Validators;
 
@@ -13,7 +14,7 @@ public class CreatePayheadCommandValidator : AbstractValidator<CreatePayheadComm
     /// </summary>
     public CreatePayheadCommandValidator()
     {
-        RuleFor(x => x.Name).NotEmpty().WithMessage("Payhead name is required.");
-        RuleFor(x => x.Code).NotEmpty().WithMessage("Payhead code is required.");
+        RuleFor(x => x.Name).NotEmpty().WithMessage(PayrollMessages.PayheadNameIsRequired);
+        RuleFor(x => x.Code).NotEmpty().WithMessage(PayrollMessages.PayheadCodeIsRequired);
     }
 }

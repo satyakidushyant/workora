@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Roles.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Roles.Validators;
 
@@ -14,13 +15,13 @@ public class CloneRoleCommandValidator : AbstractValidator<CloneRoleCommand>
     public CloneRoleCommandValidator()
     {
         RuleFor(x => x.SourceRoleId)
-            .GreaterThan(0).WithMessage("Valid source role ID is required.");
+            .GreaterThan(0).WithMessage(RoleMessages.ValidSourceRoleIDIsRequired);
 
         RuleFor(x => x.NewName)
-            .NotEmpty().WithMessage("New role name is required.")
-            .MaximumLength(100).WithMessage("Role name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(RoleMessages.NewRoleNameIsRequired)
+            .MaximumLength(100).WithMessage(RoleMessages.RoleNameMustNotExceed100);
 
         RuleFor(x => x.Description)
-            .MaximumLength(500).WithMessage("Description must not exceed 500 characters.");
+            .MaximumLength(500).WithMessage(RoleMessages.DescriptionMustNotExceed500Characters);
     }
 }

@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -131,7 +132,7 @@ public class Appraisal : TenantAuditableEntity, ICompanyScoped
     public void ChangeReviewer(int? reviewerEmployeeId)
     {
         if (Status is not (AppraisalStatus.PendingSelfReview or AppraisalStatus.PendingManagerReview))
-            throw new DomainException("The manager review is already written.");
+            throw new DomainException(PerformanceMessages.ManagerReviewIsAlreadyWritten);
         ReviewerEmployeeId = reviewerEmployeeId == EmployeeId ? null : reviewerEmployeeId;
     }
 
@@ -147,12 +148,12 @@ public class Appraisal : TenantAuditableEntity, ICompanyScoped
 
     private void Expect(AppraisalStatus status)
     {
-        if (Status != status) throw new DomainException($"The review is {Label(Status)}.");
+        if (Status != status) throw new DomainException(string.Format(PerformanceMessages.ReviewIsFormat, Label(Status)));
     }
 
     private static int Rating(int rating) =>
-        rating is < 1 or > 5 ? throw new DomainException("Ratings go from 1 to 5.") : rating;
+        rating is < 1 or > 5 ? throw new DomainException(PerformanceMessages.RatingsGoFrom1To5) : rating;
 
     private static string Text(string comments) =>
-        string.IsNullOrWhiteSpace(comments) ? throw new DomainException("Write a few words with the rating.") : comments.Trim();
+        string.IsNullOrWhiteSpace(comments) ? throw new DomainException(PerformanceMessages.WriteFewWordsWithRating) : comments.Trim();
 }

@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.FinancialYears.Commands;
 using Workora.Application.Features.FinancialYears.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.FinancialYears.Handlers;
@@ -38,12 +36,12 @@ public class CloseFinancialYearCommandHandler : IRequestHandler<CloseFinancialYe
         var financialYear = await _financialYearRepository.GetByIdAsync(request.Id, cancellationToken);
         if (financialYear == null)
         {
-            return ApiResponse<FinancialYearDto>.Fail(ResponseMessage.NotFound.GetDescription());
+            return ApiResponse<FinancialYearDto>.Fail(CommonMessages.NotFound);
         }
 
         if (financialYear.IsClosed)
         {
-            return ApiResponse<FinancialYearDto>.Fail(ResponseMessage.FinancialYearAlreadyClosed.GetDescription());
+            return ApiResponse<FinancialYearDto>.Fail(FinancialYearMessages.AlreadyClosed);
         }
 
         financialYear.Close();
@@ -51,6 +49,6 @@ public class CloseFinancialYearCommandHandler : IRequestHandler<CloseFinancialYe
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FinancialYearDto>(financialYear);
-        return ApiResponse<FinancialYearDto>.Success(dto, ResponseMessage.Updated.GetDescription());
+        return ApiResponse<FinancialYearDto>.Success(dto, CommonMessages.Updated);
     }
 }

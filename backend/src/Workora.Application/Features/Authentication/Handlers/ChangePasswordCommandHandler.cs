@@ -3,9 +3,8 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -49,13 +48,13 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
             : null;
         if (user == null || !user.IsActive)
         {
-            throw new UnauthorizedException(ResponseMessage.UserNotFound.GetDescription());
+            throw new UnauthorizedException(UserMessages.NotFound);
         }
 
         if (!_passwordHasher.VerifyPassword(request.OldPassword, user.PasswordHash))
         {
             // A wrong current password is a form error, not a lost session (401 would sign the user out).
-            var message = ResponseMessage.IncorrectOldPassword.GetDescription();
+            var message = AuthMessages.IncorrectOldPassword;
             return ApiResponse<ChangePasswordResponseDto>.Fail(message, [new FieldError("OldPassword", message)]);
         }
 
@@ -64,6 +63,6 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<ChangePasswordResponseDto>.Success(new ChangePasswordResponseDto(ResponseMessage.Success.GetDescription()));
+        return ApiResponse<ChangePasswordResponseDto>.Success(new ChangePasswordResponseDto(CommonMessages.Success));
     }
 }

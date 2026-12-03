@@ -1,7 +1,6 @@
-using FluentValidation;
 using MediatR;
-using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
+using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Queries;

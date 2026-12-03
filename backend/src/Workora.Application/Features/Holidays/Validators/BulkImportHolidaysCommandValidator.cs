@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Holidays.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Holidays.Validators;
 
@@ -15,6 +15,6 @@ public class BulkImportHolidaysCommandValidator : AbstractValidator<BulkImportHo
     public BulkImportHolidaysCommandValidator()
     {
         RuleFor(x => x.Holidays)
-            .NotEmpty().WithMessage("Holiday import list cannot be empty.");
+            .NotEmpty().WithMessage(HolidayMessages.HolidayImportListCannotBeEmpty);
     }
 }

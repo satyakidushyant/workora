@@ -4,8 +4,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Assets.DTOs;
 using Workora.Application.Features.Assets.Queries;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Assets.Handlers;
@@ -46,7 +46,7 @@ public class AssetQueryHandlers :
     {
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         return asset == null
-            ? ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotFound.GetDescription())
+            ? ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound)
             : ApiResponse<AssetDetailDto>.Success(AssetDetailDto.From(asset));
     }
 
@@ -60,7 +60,7 @@ public class AssetQueryHandlers :
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<MyAssetDto>>.Fail(error!.Value.GetDescription());
+            return ApiResponse<IReadOnlyList<MyAssetDto>>.Fail(error!);
         }
 
         var items = await _assets.GetAssignmentsByEmployeeAsync(employee.Id, cancellationToken);

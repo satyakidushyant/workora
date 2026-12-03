@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -14,9 +14,9 @@ public class UpsertEmergencyContactCommandValidator : AbstractValidator<UpsertEm
     /// </summary>
     public UpsertEmergencyContactCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage("Contact name is required.");
-        RuleFor(x => x.Relationship).NotEmpty().MaximumLength(100).WithMessage("Relationship is required.");
-        RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(50).WithMessage("Phone number is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.ContactNameIsRequired);
+        RuleFor(x => x.Relationship).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.RelationshipIsRequired);
+        RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(50).WithMessage(EmployeeMessages.PhoneNumberIsRequired);
     }
 }

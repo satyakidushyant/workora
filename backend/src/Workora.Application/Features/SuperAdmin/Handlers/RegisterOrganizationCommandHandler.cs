@@ -5,10 +5,10 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -80,7 +80,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
         if (await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == code, cancellationToken) != null ||
             await _companyRepository.GetFirstOrDefaultAsync(c => c.Code == code, cancellationToken) != null)
         {
-            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.OrganizationCodeAlreadyExists);
         }
 
         EmailAddress ownerEmail;
@@ -95,7 +95,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
 
         if (!await _userRepository.IsEmailUniqueAsync(ownerEmail, cancellationToken))
         {
-            return ApiResponse<OrganizationDto>.Fail("A user with the owner's email already exists.");
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.UserWithOwnersEmailAlreadyExists);
         }
 
         var plan = request.PlanId is { } planId
@@ -104,13 +104,13 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
               ?? await _planRepository.GetFirstOrDefaultAsync(p => p.IsActive && p.IsPublic, cancellationToken);
         if (plan == null)
         {
-            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);
         }
 
-        var ownerRole = await _roleRepository.GetByNameAsync(CompanyAccessResolver.TenantAdminRole, cancellationToken);
+        var ownerRole = await _roleRepository.GetByNameAsync(RoleNames.TenantAdmin, cancellationToken);
         if (ownerRole == null || ownerRole.TenantId != null)
         {
-            return ApiResponse<OrganizationDto>.Fail("The TenantAdmin role is missing. Run the database seeder.");
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.TenantAdminRoleIsMissingRunDatabase);
         }
 
         // Everything below is one transaction: a failure leaves no half-created organization.
@@ -202,7 +202,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             CreatedAt = company.CreatedAt
         };
 
-        return ApiResponse<OrganizationDto>.Success(dto, ResponseMessage.OrganizationRegistered.GetDescription());
+        return ApiResponse<OrganizationDto>.Success(dto, PlatformMessages.OrganizationRegistered);
     }
 
     /// <summary>The plan used when none is chosen.</summary>

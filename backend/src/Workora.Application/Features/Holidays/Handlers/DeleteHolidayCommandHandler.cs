@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Holidays.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Holidays.Handlers;
@@ -30,12 +29,12 @@ public class DeleteHolidayCommandHandler : IRequestHandler<DeleteHolidayCommand,
         var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.HolidayNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(HolidayMessages.NotFound);
         }
 
         _holidayRepository.Remove(holiday);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.HolidayDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, HolidayMessages.Deleted);
     }
 }

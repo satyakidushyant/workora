@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Shifts.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -31,13 +30,13 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
     {
         if (request.Month is < 1 or > 12 || request.Year is < 2000 or > 2100)
         {
-            return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail("Choose a valid month.");
+            return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail(ShiftMessages.ChooseValidMonth);
         }
 
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         if (!companyId.HasValue)
         {
-            return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail("Choose a company.");
+            return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail(ShiftMessages.ChooseCompany);
         }
 
         var start = new DateOnly(request.Year, request.Month, 1);
@@ -62,6 +61,6 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
             EffectiveTo = a.EffectiveTo,
         }).ToList();
 
-        return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Success(rows, ResponseMessage.ShiftRosterRetrieved.GetDescription());
+        return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Success(rows, ShiftMessages.RosterRetrieved);
     }
 }

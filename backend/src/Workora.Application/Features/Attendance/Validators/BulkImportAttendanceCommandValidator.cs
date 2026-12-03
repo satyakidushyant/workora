@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Attendance.Validators;
 
@@ -14,6 +14,6 @@ public class BulkImportAttendanceCommandValidator : AbstractValidator<BulkImport
     /// </summary>
     public BulkImportAttendanceCommandValidator()
     {
-        RuleFor(x => x.Records).NotEmpty().WithMessage("At least one attendance record must be provided.");
+        RuleFor(x => x.Records).NotEmpty().WithMessage(AttendanceMessages.AtLeastOneAttendanceRecordMust);
     }
 }

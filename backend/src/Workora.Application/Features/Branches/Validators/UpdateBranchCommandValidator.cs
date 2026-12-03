@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Branches.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Branches.Validators;
 
@@ -15,9 +14,9 @@ public class UpdateBranchCommandValidator : AbstractValidator<UpdateBranchComman
     /// </summary>
     public UpdateBranchCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid branch ID is required.");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage("Branch name is required.");
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage("Branch code is required.");
-        RuleFor(x => x.Location).NotEmpty().MaximumLength(200).WithMessage("Location is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(BranchMessages.ValidBranchIDIsRequired);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.BranchNameIsRequired);
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(BranchMessages.BranchCodeIsRequired);
+        RuleFor(x => x.Location).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.LocationIsRequired);
     }
 }

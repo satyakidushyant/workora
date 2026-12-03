@@ -1,13 +1,11 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -40,7 +38,7 @@ public class CreateCandidateCommandHandler : IRequestHandler<CreateCandidateComm
         var job = await _recruitmentRepository.GetByIdAsync(request.JobPostingId, cancellationToken);
         if (job == null)
         {
-            return ApiResponse<CandidateDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
+            return ApiResponse<CandidateDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         }
 
         EmailAddress emailObj;
@@ -66,6 +64,6 @@ public class CreateCandidateCommandHandler : IRequestHandler<CreateCandidateComm
 
         var loaded = await _recruitmentRepository.GetCandidateByIdAsync(candidate.Id, cancellationToken);
         var dto = _mapper.Map<CandidateDto>(loaded ?? candidate);
-        return ApiResponse<CandidateDto>.Success(dto, ResponseMessage.CandidateCreated.GetDescription());
+        return ApiResponse<CandidateDto>.Success(dto, RecruitmentMessages.CandidateCreated);
     }
 }

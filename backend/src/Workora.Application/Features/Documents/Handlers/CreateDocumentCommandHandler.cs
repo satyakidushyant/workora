@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Documents.Commands;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.Handlers;
@@ -42,7 +40,7 @@ public class CreateDocumentCommandHandler : IRequestHandler<CreateDocumentComman
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<DocumentDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<DocumentDto>.Fail(CompanyMessages.NotFound);
         }
 
         var doc = Document.Create(
@@ -59,6 +57,6 @@ public class CreateDocumentCommandHandler : IRequestHandler<CreateDocumentComman
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DocumentDto>(doc);
-        return ApiResponse<DocumentDto>.Success(dto, ResponseMessage.DocumentUploaded.GetDescription());
+        return ApiResponse<DocumentDto>.Success(dto, DocumentMessages.Uploaded);
     }
 }

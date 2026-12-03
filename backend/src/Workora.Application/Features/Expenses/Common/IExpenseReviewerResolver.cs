@@ -1,5 +1,3 @@
-using MediatR;
-
 namespace Workora.Application.Features.Expenses.Common;
 
 /// <summary>

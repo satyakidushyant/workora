@@ -1,7 +1,8 @@
 using Workora.API.Converters;
 using Workora.API.Services;
 using Workora.Application.Common.Interfaces;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Infrastructure;
 
 namespace Workora.API.Extensions.Startup;
 

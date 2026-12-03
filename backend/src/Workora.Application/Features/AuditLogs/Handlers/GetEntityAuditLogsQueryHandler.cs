@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.AuditLogs.Handlers;
@@ -46,6 +45,6 @@ public class GetEntityAuditLogsQueryHandler : IRequestHandler<GetEntityAuditLogs
                 a.Timestamp))
             .ToList();
 
-        return Task.FromResult(ApiResponse<IReadOnlyList<AuditLogDto>>.Success(logs, ResponseMessage.AuditLogsRetrieved.GetDescription()));
+        return Task.FromResult(ApiResponse<IReadOnlyList<AuditLogDto>>.Success(logs, AuditLogMessages.AuditLogsRetrieved));
     }
 }

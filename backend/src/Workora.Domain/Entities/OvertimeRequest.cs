@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -69,7 +70,7 @@ public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
     public static OvertimeRequest Create(int companyId, int employeeId, DateOnly overtimeDate, TimeOnly startTime, TimeOnly endTime, string reason)
     {
         if (string.IsNullOrWhiteSpace(reason))
-            throw new DomainException("Overtime reason is required.");
+            throw new DomainException(OvertimeMessages.OvertimeReasonIsRequired);
 
         return new OvertimeRequest
         {
@@ -92,7 +93,7 @@ public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
     public void Approve(int reviewerUserId, string? comments)
     {
         if (!IsPending)
-            throw new DomainException("Only pending overtime can be approved.");
+            throw new DomainException(OvertimeMessages.OnlyPendingOvertimeCanBeApproved);
 
         Status = OvertimeRequestStatus.Approved;
         ReviewedByUserId = reviewerUserId;
@@ -104,7 +105,7 @@ public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
     public void Reject(int reviewerUserId, string reason)
     {
         if (!IsPending)
-            throw new DomainException("Only pending overtime can be rejected.");
+            throw new DomainException(OvertimeMessages.OnlyPendingOvertimeCanBeRejected);
 
         Status = OvertimeRequestStatus.Rejected;
         ReviewedByUserId = reviewerUserId;
@@ -116,7 +117,7 @@ public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
     public void Cancel()
     {
         if (!IsPending)
-            throw new DomainException("Only pending overtime can be cancelled.");
+            throw new DomainException(OvertimeMessages.OnlyPendingOvertimeCanBeCancelled);
 
         Status = OvertimeRequestStatus.Cancelled;
     }

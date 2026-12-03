@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -59,14 +60,14 @@ public class PerformanceCycle : TenantAuditableEntity, ICompanyScoped
     /// <summary>Throws when the cycle is closed.</summary>
     public void EnsureOpen()
     {
-        if (!IsOpen) throw new DomainException("The cycle is closed.");
+        if (!IsOpen) throw new DomainException(PerformanceMessages.CycleIsClosed);
     }
 
     private void Set(string name, DateOnly periodStart, DateOnly periodEnd, DateOnly dueDate)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new DomainException("Enter a name for the cycle.");
-        if (periodEnd < periodStart) throw new DomainException("The period cannot end before it starts.");
-        if (dueDate < periodStart) throw new DomainException("Reviews cannot be due before the period starts.");
+        if (string.IsNullOrWhiteSpace(name)) throw new DomainException(PerformanceMessages.EnterNameForCycle);
+        if (periodEnd < periodStart) throw new DomainException(PerformanceMessages.PeriodCannotEndBeforeItStarts);
+        if (dueDate < periodStart) throw new DomainException(PerformanceMessages.ReviewsCannotBeDueBeforePeriod);
         Name = name.Trim();
         PeriodStart = periodStart;
         PeriodEnd = periodEnd;

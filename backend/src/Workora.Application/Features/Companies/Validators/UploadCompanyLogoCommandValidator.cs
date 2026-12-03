@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Companies.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Companies.Validators;
 
@@ -15,7 +15,7 @@ public class UploadCompanyLogoCommandValidator : AbstractValidator<UploadCompany
     public UploadCompanyLogoCommandValidator()
     {
         RuleFor(x => x.LogoUrl)
-            .NotEmpty().WithMessage("Logo URL is required.")
-            .MaximumLength(500).WithMessage("Logo URL must not exceed 500 characters.");
+            .NotEmpty().WithMessage(CompanyMessages.LogoURLIsRequired)
+            .MaximumLength(500).WithMessage(CompanyMessages.LogoURLMustNotExceed500);
     }
 }

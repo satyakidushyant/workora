@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Branches.Handlers;
@@ -42,13 +40,13 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<BranchDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<BranchDto>.Fail(CompanyMessages.NotFound);
         }
 
         var isUnique = await _branchRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<BranchDto>.Fail(ResponseMessage.BranchCodeAlreadyExists.GetDescription());
+            return ApiResponse<BranchDto>.Fail(BranchMessages.CodeAlreadyExists);
         }
 
         var branch = Branch.Create(
@@ -64,6 +62,6 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<BranchDto>(branch);
-        return ApiResponse<BranchDto>.Success(dto, ResponseMessage.BranchCreated.GetDescription());
+        return ApiResponse<BranchDto>.Success(dto, BranchMessages.Created);
     }
 }

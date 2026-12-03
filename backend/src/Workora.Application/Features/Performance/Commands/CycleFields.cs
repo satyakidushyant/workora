@@ -1,6 +1,3 @@
-using FluentValidation;
-using MediatR;
-
 namespace Workora.Application.Features.Performance.Commands;
 
 /// <summary>Name and dates of a cycle.</summary>

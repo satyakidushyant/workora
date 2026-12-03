@@ -4,8 +4,8 @@ using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -67,6 +67,6 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
             TotalHeadcount = totalHeadcount
         };
 
-        return ApiResponse<LiveAttendanceStatusDto>.Success(dto, ResponseMessage.LiveAttendanceStatusRetrieved.GetDescription());
+        return ApiResponse<LiveAttendanceStatusDto>.Success(dto, AttendanceMessages.LiveAttendanceStatusRetrieved);
     }
 }

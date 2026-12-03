@@ -5,6 +5,7 @@ using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Companies.Handlers;
@@ -46,7 +47,7 @@ public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuer
             var company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, cancellationToken);
             companies = company != null ? new List<Company> { company } : new List<Company>();
         }
-        else if (_currentUserService.IsInRole("SuperAdmin"))
+        else if (_currentUserService.IsInRole(RoleNames.SuperAdmin))
         {
             companies = await _companyRepository.GetAllCompaniesAsync(cancellationToken);
         }

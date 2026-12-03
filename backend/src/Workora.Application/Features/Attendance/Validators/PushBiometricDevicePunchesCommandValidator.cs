@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Attendance.Validators;
 
@@ -14,6 +14,6 @@ public class PushBiometricDevicePunchesCommandValidator : AbstractValidator<Push
     /// </summary>
     public PushBiometricDevicePunchesCommandValidator()
     {
-        RuleFor(x => x.Punches).NotEmpty().WithMessage("Biometric punch batch cannot be empty.");
+        RuleFor(x => x.Punches).NotEmpty().WithMessage(AttendanceMessages.BiometricPunchBatchCannotBeEmpty);
     }
 }

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Attendance.Validators;
 
@@ -13,6 +14,6 @@ public class ApproveAttendanceCorrectionCommandValidator : AbstractValidator<App
     /// </summary>
     public ApproveAttendanceCorrectionCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid Id is required.");
+        RuleFor(x => x.Id).GreaterThan(0).WithMessage(AttendanceMessages.ValidIdIsRequired);
     }
 }

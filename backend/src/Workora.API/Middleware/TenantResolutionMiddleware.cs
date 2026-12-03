@@ -4,6 +4,11 @@ using NLog;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Infrastructure;
+using Workora.Shared.Constants.Logging;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.API.Middleware;
 
@@ -18,7 +23,6 @@ namespace Workora.API.Middleware;
 /// </summary>
 public sealed class TenantResolutionMiddleware
 {
-    private const string PermissionClaim = "permission";
     private static readonly PathString AuthPath = new("/api/v1/auth");
     private static readonly PathString TenantPath = new("/api/v1/tenant");
 
@@ -67,7 +71,7 @@ public sealed class TenantResolutionMiddleware
         {
             // Token issued before multi-tenancy: it has no tenant, so it must not reach tenant data.
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
-                "Your session has expired. Please sign in again.");
+                TenancyMessages.YourSessionHasExpiredPleaseSign);
         }
 
         // Every log line of the request carries the tenant, company and support flag (§10).
@@ -87,28 +91,28 @@ public sealed class TenantResolutionMiddleware
         if (context.Request.Headers.ContainsKey(TenancyHeaders.TenantId) ||
             context.Request.Headers.ContainsKey(TenancyHeaders.CompanyId))
         {
-            _logger.LogWarning("Ignored tenant/company headers sent by a tenant user on {Path}.", context.Request.Path);
+            _logger.LogWarning(TenancyLogMessages.IgnoredTenantCompanyHeadersSentBy, context.Request.Path);
         }
 
         if (!Guid.TryParse(FindClaim(context, TenancyClaims.TenantId), out var tenantUuid))
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
-                "Your session has expired. Please sign in again.");
+                TenancyMessages.YourSessionHasExpiredPleaseSign);
         }
 
         var tenant = await snapshots.GetByUuidAsync(tenantUuid, context.RequestAborted)
-                     ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, "Your organization was not found.");
+                     ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, TenancyMessages.YourOrganizationWasNotFound);
 
         var access = await EnsureSessionCurrentAsync(context, snapshots);
         if (access.TenantId != tenant.Id)
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
-                "Your session has expired. Please sign in again.");
+                TenancyMessages.YourSessionHasExpiredPleaseSign);
         }
 
         var isTenantAdmin = context.User.HasClaim(c =>
-            (c.Type == ClaimTypes.Role || c.Type == "role") &&
-            string.Equals(c.Value, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
+            (c.Type == ClaimTypes.Role || c.Type == ClaimNames.Role) &&
+            string.Equals(c.Value, RoleNames.TenantAdmin, StringComparison.OrdinalIgnoreCase));
 
         EnsureTenantStatusAllows(context, tenant, isTenantAdmin);
 
@@ -119,7 +123,7 @@ public sealed class TenantResolutionMiddleware
         {
             company = companies.Find(companyUuid)
                       ?? throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied,
-                          "You no longer have access to this company. Please sign in again.");
+                          TenancyMessages.YouNoLongerHaveAccessTo);
         }
 
         tenantContext.SetTenant(new TenantContextSnapshot(
@@ -154,7 +158,7 @@ public sealed class TenantResolutionMiddleware
             }
 
             throw new TenantAccessException(403, TenancyErrorCodes.TenantSuspended,
-                "Your organization's account is suspended. Please contact support.");
+                TenancyMessages.YourOrganizationsAccountIsSuspendedPlease);
         }
 
         SessionTenantClaims.EnsureSignInAllowed(tenant);
@@ -162,7 +166,7 @@ public sealed class TenantResolutionMiddleware
         if (IsWrite(context.Request.Method) && tenant.IsReadOnly(DateOnly.FromDateTime(DateTime.UtcNow)))
         {
             throw new TenantAccessException(402, TenancyErrorCodes.SubscriptionExpired,
-                "Your organization's subscription has expired. Data is read-only until the plan is renewed.");
+                TenancyMessages.YourOrganizationsSubscriptionHasExpiredData);
         }
     }
 
@@ -172,24 +176,24 @@ public sealed class TenantResolutionMiddleware
     /// </summary>
     private static async Task<UserAccessInfo> EnsureSessionCurrentAsync(HttpContext context, ITenantSnapshotProvider snapshots)
     {
-        if (!Guid.TryParse(FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
+        if (!Guid.TryParse(FindClaim(context, ClaimNames.Subject) ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
-                "Your session has expired. Please sign in again.");
+                TenancyMessages.YourSessionHasExpiredPleaseSign);
         }
 
         var access = await snapshots.GetUserAccessAsync(userUuid, context.RequestAborted);
         if (access == null || !access.IsActive)
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionRevoked,
-                "Your session has ended. Please sign in again.");
+                TenancyMessages.YourSessionHasEndedPleaseSign);
         }
 
         if (!int.TryParse(FindClaim(context, TenancyClaims.SecurityVersion), out var tokenVersion) ||
             tokenVersion != access.SecurityVersion)
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionRevoked,
-                "Your access has changed. Please refresh your session.");
+                TenancyMessages.YourAccessHasChangedPleaseRefresh);
         }
 
         return access;
@@ -213,23 +217,23 @@ public sealed class TenantResolutionMiddleware
 
         if (!HasPermission(context, TenancyPermissions.Support))
         {
-            throw new ForbiddenException("You are not allowed to open an organization in support mode.");
+            throw new ForbiddenException(TenancyMessages.YouAreNotAllowedToOpen);
         }
 
         var reason = context.Request.Headers[TenancyHeaders.SupportReason].ToString();
         if (string.IsNullOrWhiteSpace(reason))
         {
             throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing,
-                $"The {TenancyHeaders.SupportReason} header is required in support mode.");
+                string.Format(TenancyMessages.HeaderIsRequiredInSupportModeFormat, TenancyHeaders.SupportReason));
         }
 
         if (!Guid.TryParse(tenantHeader, out var tenantUuid))
         {
-            throw new TenantAccessException(404, TenancyErrorCodes.TenantNotFound, "Organization not found.");
+            throw new TenantAccessException(404, TenancyErrorCodes.TenantNotFound, PlatformMessages.OrganizationNotFound);
         }
 
         var tenant = await snapshots.GetByUuidAsync(tenantUuid, context.RequestAborted)
-                     ?? throw new TenantAccessException(404, TenancyErrorCodes.TenantNotFound, "Organization not found.");
+                     ?? throw new TenantAccessException(404, TenancyErrorCodes.TenantNotFound, PlatformMessages.OrganizationNotFound);
 
         var companies = tenant.Companies.ToList();
         TenantCompanyInfo? company = null;
@@ -242,15 +246,15 @@ public sealed class TenantResolutionMiddleware
 
             if (company == null)
             {
-                throw new TenantAccessException(404, TenancyErrorCodes.CompanyAccessDenied, "Company not found in this organization.");
+                throw new TenantAccessException(404, TenancyErrorCodes.CompanyAccessDenied, TenancyMessages.CompanyNotFoundInThisOrganization);
             }
         }
 
         var writeAllowed = HasPermission(context, TenancyPermissions.SupportWrite);
 
         _logger.LogWarning(
-            "Support mode: user {UserId} opened tenant {TenantCode} ({Access}) on {Method} {Path}. Reason: {Reason}",
-            context.User.FindFirst("sub")?.Value,
+            TenancyLogMessages.SupportModeUserOpenedTenantOn,
+            context.User.FindFirst(ClaimNames.Subject)?.Value,
             tenant.Code,
             writeAllowed ? "read-write" : "read-only",
             context.Request.Method,
@@ -259,7 +263,7 @@ public sealed class TenantResolutionMiddleware
 
         await supportAuditor.RecordAsync(new SupportAccessEntry(
             tenant.Id,
-            FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier),
+            FindClaim(context, ClaimNames.Subject) ?? FindClaim(context, ClaimTypes.NameIdentifier),
             context.User.FindFirst("email")?.Value ?? context.User.FindFirst(ClaimTypes.Email)?.Value,
             context.Request.Method,
             context.Request.Path.Value ?? string.Empty,
@@ -301,5 +305,5 @@ public sealed class TenantResolutionMiddleware
     }
 
     private static bool HasPermission(HttpContext context, string permission) =>
-        context.User.HasClaim(c => c.Type == PermissionClaim && string.Equals(c.Value, permission, StringComparison.OrdinalIgnoreCase));
+        context.User.HasClaim(c => c.Type == ClaimNames.Permission && string.Equals(c.Value, permission, StringComparison.OrdinalIgnoreCase));
 }

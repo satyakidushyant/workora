@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -32,7 +30,7 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
         var employee = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         if (request.Id.HasValue && request.Id.Value > 0)
@@ -59,6 +57,6 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.BankDetailsUpdated.GetDescription());
+        return ApiResponse<bool>.Success(true, EmployeeMessages.BankDetailsUpdated);
     }
 }

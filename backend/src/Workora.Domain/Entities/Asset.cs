@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -76,7 +77,7 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     public AssetAssignment AssignTo(int employeeId, DateOnly assignedDate, string? notes, int? userId)
     {
         if (Status != AssetStatus.Available)
-            throw new DomainException("Only an available asset can be assigned.");
+            throw new DomainException(AssetMessages.OnlyAvailableAssetCanBeAssigned);
         var assignment = AssetAssignment.Create(Id, employeeId, assignedDate, notes, userId);
         _assignments.Add(assignment);
         Status = AssetStatus.Assigned;
@@ -88,7 +89,7 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     {
         var current = CurrentAssignment;
         if (Status != AssetStatus.Assigned || current == null)
-            throw new DomainException("The asset is not with anyone.");
+            throw new DomainException(AssetMessages.AssetIsNotWithAnyone);
         current.MarkReturned(returnedDate, condition, userId);
         Status = needsRepair ? AssetStatus.InRepair : AssetStatus.Available;
     }
@@ -97,7 +98,7 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     public void SendToRepair()
     {
         if (Status != AssetStatus.Available)
-            throw new DomainException("Only an available asset can be sent for repair; take it back first.");
+            throw new DomainException(AssetMessages.OnlyAvailableAssetCanBeSent);
         Status = AssetStatus.InRepair;
     }
 
@@ -105,7 +106,7 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     public void BackFromRepair()
     {
         if (Status != AssetStatus.InRepair)
-            throw new DomainException("The asset is not in repair.");
+            throw new DomainException(AssetMessages.AssetIsNotInRepair);
         Status = AssetStatus.Available;
     }
 
@@ -113,9 +114,9 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     public void Retire()
     {
         if (Status is AssetStatus.Assigned)
-            throw new DomainException("Take the asset back before retiring it.");
+            throw new DomainException(AssetMessages.TakeAssetBackBeforeRetiringIt);
         if (Status is AssetStatus.Retired)
-            throw new DomainException("The asset is already retired.");
+            throw new DomainException(AssetMessages.AssetIsAlreadyRetired);
         Status = AssetStatus.Retired;
     }
 }

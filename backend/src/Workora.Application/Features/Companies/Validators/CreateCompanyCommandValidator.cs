@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Companies.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Companies.Validators;
 
@@ -17,7 +16,7 @@ public class CreateCompanyCommandValidator : AbstractValidator<CreateCompanyComm
     {
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(20).Matches("^[A-Za-z0-9_-]+$")
-            .WithMessage("Company code may contain only letters, digits, '-' and '_'.");
+            .WithMessage(CompanyMessages.CompanyCodeMayContainOnlyLetters);
         RuleFor(x => x.Email).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email));
         RuleFor(x => x.FiscalYearStartMonth).InclusiveBetween(1, 12);
         RuleFor(x => x.Currency).NotEmpty().Length(3);

@@ -1,4 +1,4 @@
-using Workora.Application.Common.Tenancy;
+using Workora.Shared.Constants.Errors;
 
 namespace Workora.Application.Common.Exceptions;
 

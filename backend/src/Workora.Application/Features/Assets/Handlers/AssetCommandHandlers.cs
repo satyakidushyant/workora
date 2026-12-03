@@ -2,13 +2,12 @@ using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Assets.Commands;
-using Workora.Application.Features.Assets.Common;
 using Workora.Application.Features.Assets.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Assets.Handlers;
@@ -48,18 +47,18 @@ public class AssetCommandHandlers :
     private async Task<ApiResponse<AssetDetailDto>?> CheckFieldsAsync(AssetFields f, int companyId, int? exceptId, CancellationToken cancellationToken)
     {
         if (f.PurchaseDate.HasValue && f.PurchaseDate.Value > Today)
-            return FieldFail("purchaseDate", "The purchase date cannot be in the future.");
+            return FieldFail("purchaseDate", AssetMessages.PurchaseDateCannotBeInFuture);
         if (await _assets.TagExistsAsync(companyId, f.AssetTag, exceptId, cancellationToken))
-            return FieldFail("assetTag", ResponseMessage.AssetTagTaken.GetDescription());
+            return FieldFail("assetTag", AssetMessages.TagTaken);
         return null;
     }
 
     // Takes the asset, not its id: a new asset only gets its id when saved.
-    private async Task<ApiResponse<AssetDetailDto>> SavedAsync(Asset asset, ResponseMessage message, CancellationToken cancellationToken)
+    private async Task<ApiResponse<AssetDetailDto>> SavedAsync(Asset asset, string message, CancellationToken cancellationToken)
     {
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _assets.GetWithAssignmentsAsync(asset.Id, cancellationToken);
-        return ApiResponse<AssetDetailDto>.Success(AssetDetailDto.From(saved!), message.GetDescription());
+        return ApiResponse<AssetDetailDto>.Success(AssetDetailDto.From(saved!), message);
     }
 
     /// <inheritdoc />
@@ -68,7 +67,7 @@ public class AssetCommandHandlers :
         var companyId = _tenant.ResolveCompanyId(request.CompanyId);
         if (companyId is null or <= 0)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(CompanyMessages.NotFound);
         }
 
         var problem = await CheckFieldsAsync(request, companyId.Value, null, cancellationToken);
@@ -77,7 +76,7 @@ public class AssetCommandHandlers :
         var asset = Asset.Create(companyId.Value, request.Name, request.AssetTag, request.Category, request.SerialNumber,
             request.PurchaseCost, request.PurchaseDate, request.Notes);
         await _assets.AddAsync(asset, cancellationToken);
-        return await SavedAsync(asset, ResponseMessage.AssetCreated, cancellationToken);
+        return await SavedAsync(asset, AssetMessages.Created, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -86,14 +85,14 @@ public class AssetCommandHandlers :
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         if (asset == null)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotFound.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
         }
 
         var problem = await CheckFieldsAsync(request, asset.CompanyId, asset.Id, cancellationToken);
         if (problem != null) return problem;
 
         asset.Update(request.Name, request.AssetTag, request.Category, request.SerialNumber, request.PurchaseCost, request.PurchaseDate, request.Notes);
-        return await SavedAsync(asset, ResponseMessage.AssetUpdated, cancellationToken);
+        return await SavedAsync(asset, AssetMessages.Updated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -102,33 +101,33 @@ public class AssetCommandHandlers :
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         if (asset == null)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotFound.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
         }
 
         if (asset.Status != AssetStatus.Available)
         {
             return ApiResponse<AssetDetailDto>.Fail(asset.Status switch
             {
-                AssetStatus.Assigned => $"This asset is with {AssetAssignmentDto.NameOf(asset.CurrentAssignment?.Employee)}. Take it back first.",
-                AssetStatus.InRepair => "This asset is in repair.",
-                _ => "This asset is retired."
+                AssetStatus.Assigned => string.Format(AssetMessages.ThisAssetIsWithTakeItFormat, AssetAssignmentDto.NameOf(asset.CurrentAssignment?.Employee)),
+                AssetStatus.InRepair => AssetMessages.ThisAssetIsInRepair,
+                _ => AssetMessages.ThisAssetIsRetired
             });
         }
 
         var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null || employee.CompanyId != asset.CompanyId)
-            return FieldFail("employeeId", "Choose an employee of this company.");
+            return FieldFail("employeeId", AssetMessages.ChooseEmployeeOfThisCompany);
         if (employee.TerminationDate.HasValue && employee.TerminationDate.Value < request.AssignedDate)
-            return FieldFail("employeeId", "That employee has left.");
+            return FieldFail("employeeId", AssetMessages.ThatEmployeeHasLeft);
         if (request.AssignedDate > Today)
-            return FieldFail("assignedDate", "The date cannot be in the future.");
+            return FieldFail("assignedDate", AssetMessages.DateCannotBeInFuture);
         if (request.AssignedDate < employee.HireDate)
-            return FieldFail("assignedDate", $"That is before they joined ({employee.HireDate:dd MMM yyyy}).");
+            return FieldFail("assignedDate", string.Format(AssetMessages.ThatIsBeforeTheyJoinedFormat, employee.HireDate));
         if (asset.LastReturnedDate is { } back && request.AssignedDate < back)
-            return FieldFail("assignedDate", $"The asset came back on {back:dd MMM yyyy}; pick that day or later.");
+            return FieldFail("assignedDate", string.Format(AssetMessages.AssetCameBackOnPickThatFormat, back));
 
         asset.AssignTo(employee.Id, request.AssignedDate, request.Notes, await _self.CurrentUserIdAsync(cancellationToken));
-        return await SavedAsync(asset, ResponseMessage.AssetAssigned, cancellationToken);
+        return await SavedAsync(asset, AssetMessages.Assigned, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -137,22 +136,22 @@ public class AssetCommandHandlers :
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         if (asset == null)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotFound.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
         }
 
         var current = asset.CurrentAssignment;
         if (asset.Status != AssetStatus.Assigned || current == null)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotAssigned.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotAssigned);
         }
 
         if (request.ReturnedDate > Today)
-            return FieldFail("returnedDate", "The date cannot be in the future.");
+            return FieldFail("returnedDate", AssetMessages.DateCannotBeInFuture);
         if (request.ReturnedDate < current.AssignedDate)
-            return FieldFail("returnedDate", $"It was handed over on {current.AssignedDate:dd MMM yyyy}; pick that day or later.");
+            return FieldFail("returnedDate", string.Format(AssetMessages.ItWasHandedOverOnPickFormat, current.AssignedDate));
 
         asset.TakeBack(request.ReturnedDate, request.Condition, request.NeedsRepair, await _self.CurrentUserIdAsync(cancellationToken));
-        return await SavedAsync(asset, ResponseMessage.AssetReturned, cancellationToken);
+        return await SavedAsync(asset, AssetMessages.Returned, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -161,7 +160,7 @@ public class AssetCommandHandlers :
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         if (asset == null)
         {
-            return ApiResponse<AssetDetailDto>.Fail(ResponseMessage.AssetNotFound.GetDescription());
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
         }
 
         try
@@ -180,9 +179,9 @@ public class AssetCommandHandlers :
 
         return await SavedAsync(asset, request.Change switch
         {
-            AssetStatusChange.Repair => ResponseMessage.AssetSentToRepair,
-            AssetStatusChange.Repaired => ResponseMessage.AssetBackFromRepair,
-            _ => ResponseMessage.AssetRetired
+            AssetStatusChange.Repair => AssetMessages.SentToRepair,
+            AssetStatusChange.Repaired => AssetMessages.BackFromRepair,
+            _ => AssetMessages.Retired
         }, cancellationToken);
     }
 }

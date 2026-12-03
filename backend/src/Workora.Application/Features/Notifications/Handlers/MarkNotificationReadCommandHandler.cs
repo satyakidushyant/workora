@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Notifications.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Notifications.Handlers;
@@ -30,13 +29,13 @@ public class MarkNotificationReadCommandHandler : IRequestHandler<MarkNotificati
         var notification = await _notificationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (notification == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.NotificationNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(NotificationMessages.NotFound);
         }
 
         notification.MarkAsRead();
         _notificationRepository.Update(notification);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.NotificationMarkedRead.GetDescription());
+        return ApiResponse<bool>.Success(true, NotificationMessages.MarkedRead);
     }
 }

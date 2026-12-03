@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Policies.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Policies.Validators;
 
@@ -13,8 +14,8 @@ public class CreatePolicyVersionCommandValidator : AbstractValidator<CreatePolic
     /// </summary>
     public CreatePolicyVersionCommandValidator()
     {
-        RuleFor(x => x.PolicyId).GreaterThan(0).WithMessage("Valid policy ID is required.");
-        RuleFor(x => x.VersionNumber).NotEmpty().WithMessage("Version number is required.");
-        RuleFor(x => x.Content).NotEmpty().WithMessage("Policy content is required.");
+        RuleFor(x => x.PolicyId).GreaterThan(0).WithMessage(PolicyMessages.ValidPolicyIDIsRequired);
+        RuleFor(x => x.VersionNumber).NotEmpty().WithMessage(PolicyMessages.VersionNumberIsRequired);
+        RuleFor(x => x.Content).NotEmpty().WithMessage(PolicyMessages.PolicyContentIsRequired);
     }
 }

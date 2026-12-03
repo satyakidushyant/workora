@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -44,17 +43,17 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<AttendanceRecordDto>.Fail(EmployeeMessages.NotFound);
         }
 
         if (request.Date < employee.HireDate)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail($"The employee joined on {employee.HireDate:yyyy-MM-dd}.");
+            return ApiResponse<AttendanceRecordDto>.Fail(string.Format(AttendanceMessages.EmployeeJoinedOnFormat, employee.HireDate));
         }
 
         if (employee.TerminationDate.HasValue && request.Date > employee.TerminationDate.Value)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail($"The employee's last working day was {employee.TerminationDate:yyyy-MM-dd}.");
+            return ApiResponse<AttendanceRecordDto>.Fail(string.Format(AttendanceMessages.EmployeesLastWorkingDayWasFormat, employee.TerminationDate));
         }
 
         var remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim();
@@ -80,6 +79,6 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
         record.ApplyCorrection(request.CheckInTime, request.CheckOutTime, request.Status, expectedHours);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<AttendanceRecordDto>.Success(_mapper.Map<AttendanceRecordDto>(record), "Attendance saved.");
+        return ApiResponse<AttendanceRecordDto>.Success(_mapper.Map<AttendanceRecordDto>(record), AttendanceMessages.AttendanceSaved);
     }
 }

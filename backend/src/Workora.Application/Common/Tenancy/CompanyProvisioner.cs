@@ -1,6 +1,7 @@
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Common.Tenancy;
 
@@ -59,7 +60,7 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
     {
         if (company.Id <= 0)
         {
-            throw new InvalidOperationException("Save the company before seeding its masters.");
+            throw new InvalidOperationException(TenancyMessages.SaveCompanyBeforeSeedingItsMasters);
         }
 
         var hasCurrentYear = !tenantIsNew &&

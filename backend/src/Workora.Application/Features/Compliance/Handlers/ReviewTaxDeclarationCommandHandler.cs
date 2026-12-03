@@ -4,8 +4,8 @@ using Workora.Application.Features.Compliance.Commands;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Handlers;
@@ -35,12 +35,12 @@ public class ReviewTaxDeclarationCommandHandler : IRequestHandler<ReviewTaxDecla
         var declaration = await _declarations.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (declaration == null)
         {
-            return ApiResponse<TaxDeclarationDto>.Fail(ResponseMessage.TaxDeclarationNotFound.GetDescription());
+            return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationNotFound);
         }
 
         if (declaration.Status != TaxDeclarationStatus.Submitted)
         {
-            return ApiResponse<TaxDeclarationDto>.Fail(ResponseMessage.TaxDeclarationNotPendingReview.GetDescription());
+            return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationNotPendingReview);
         }
 
         var reviewerId = await _self.CurrentUserIdAsync(cancellationToken);
@@ -48,7 +48,7 @@ public class ReviewTaxDeclarationCommandHandler : IRequestHandler<ReviewTaxDecla
         _declarations.Update(declaration);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var message = request.Accept ? ResponseMessage.TaxDeclarationVerified : ResponseMessage.TaxDeclarationRejected;
-        return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(declaration), message.GetDescription());
+        var message = request.Accept ? ComplianceMessages.TaxDeclarationVerified : ComplianceMessages.TaxDeclarationRejected;
+        return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(declaration), message);
     }
 }

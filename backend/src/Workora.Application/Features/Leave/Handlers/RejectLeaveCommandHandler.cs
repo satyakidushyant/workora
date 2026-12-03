@@ -5,8 +5,9 @@ using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -51,24 +52,24 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (leaveRequest == null)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestNotFound.GetDescription());
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.RequestNotFound);
         }
 
         if (leaveRequest.Status != LeaveRequestStatus.PendingManagerApproval &&
             leaveRequest.Status != LeaveRequestStatus.PendingHrApproval)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveOnlyPendingCanBeRejected.GetDescription());
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.OnlyPendingCanBeRejected);
         }
 
         var approver = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (approver != null && approver.Id == leaveRequest.EmployeeId)
         {
-            return ApiResponse<LeaveRequestDto>.Fail("You cannot approve or reject your own leave request.");
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YouCannotApproveOrRejectYour);
         }
 
         // 0 means the approver has no employee record (for example an HR admin account).
         var approverEmpId = approver?.Id ?? 0;
-        var role = leaveRequest.Status == LeaveRequestStatus.PendingHrApproval ? "HR" : "Manager";
+        var role = leaveRequest.Status == LeaveRequestStatus.PendingHrApproval ? LeaveApprovalRoles.Hr : LeaveApprovalRoles.Manager;
 
         leaveRequest.Reject(approverEmpId, role, request.Comments);
 
@@ -83,6 +84,6 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
-        return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveRejected.GetDescription());
+        return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Rejected);
     }
 }

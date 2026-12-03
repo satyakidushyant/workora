@@ -4,10 +4,12 @@ using MediatR;
 using Workora.API.Filters;
 using Workora.API.Models;
 using Workora.Application.Features.Expenses.Commands;
-using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.Expenses.Queries;
-using Workora.Shared.Constants;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -91,7 +93,7 @@ public class ExpensesController : ControllerBase
     /// </summary>
     [HttpGet("{id:int}/receipt")]
     [Authorize]
-    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/pdf", "image/jpeg", "image/png")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
     public async Task<IActionResult> GetReceipt(int id, CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(new GetExpenseReceiptQuery(id), cancellationToken);

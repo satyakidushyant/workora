@@ -3,8 +3,8 @@ using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -37,7 +37,7 @@ public class AcceptJobOfferCommandHandler : IRequestHandler<AcceptJobOfferComman
         var offer = await _recruitmentRepository.GetOfferByIdAsync(request.Id, cancellationToken);
         if (offer == null)
         {
-            return ApiResponse<JobOfferDto>.Fail(ResponseMessage.JobOfferNotFound.GetDescription());
+            return ApiResponse<JobOfferDto>.Fail(RecruitmentMessages.JobOfferNotFound);
         }
 
         offer.Accept();
@@ -51,6 +51,6 @@ public class AcceptJobOfferCommandHandler : IRequestHandler<AcceptJobOfferComman
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobOfferDto>(offer);
-        return ApiResponse<JobOfferDto>.Success(dto, ResponseMessage.JobOfferAccepted.GetDescription());
+        return ApiResponse<JobOfferDto>.Success(dto, RecruitmentMessages.JobOfferAccepted);
     }
 }

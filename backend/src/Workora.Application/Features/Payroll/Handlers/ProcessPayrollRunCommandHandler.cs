@@ -4,8 +4,8 @@ using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -42,14 +42,14 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
         var run = await _payrollRepository.GetWithPayslipsAsync(request.PayrollRunId, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         if (!run.CanRecalculate)
         {
             return ApiResponse<PayrollRunDto>.Fail(run.Status == PayrollStatus.Disbursed
-                ? "This payroll has already been paid."
-                : "This payroll is approved. Cancel it before calculating it again.");
+                ? PayrollMessages.ThisPayrollHasAlreadyBeenPaid
+                : PayrollMessages.ThisPayrollIsApprovedCancelIt);
         }
 
         var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
@@ -57,6 +57,6 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run) with { EmployeesWithoutSalary = withoutSalary };
-        return ApiResponse<PayrollRunDto>.Success(dto, ResponseMessage.PayrollRunCalculated.GetDescription());
+        return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunCalculated);
     }
 }

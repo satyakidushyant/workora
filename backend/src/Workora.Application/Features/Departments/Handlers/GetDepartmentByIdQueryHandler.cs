@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Departments.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Departments.Handlers;
@@ -32,7 +31,7 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
         var department = await _departmentRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<DepartmentDetailDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<DepartmentDetailDto>.Fail(DepartmentMessages.NotFound);
         }
 
         var dto = _mapper.Map<DepartmentDetailDto>(department);

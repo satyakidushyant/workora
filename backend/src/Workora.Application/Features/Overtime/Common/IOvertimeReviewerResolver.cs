@@ -1,5 +1,3 @@
-using MediatR;
-
 namespace Workora.Application.Features.Overtime.Common;
 
 /// <summary>Works out the signed-in user as an overtime reviewer.</summary>

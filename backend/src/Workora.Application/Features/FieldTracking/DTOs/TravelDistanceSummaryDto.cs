@@ -1,5 +1,3 @@
-using MediatR;
-
 namespace Workora.Application.Features.FieldTracking.DTOs;
 
 /// <summary>

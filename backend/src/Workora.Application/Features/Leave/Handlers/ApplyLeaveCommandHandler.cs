@@ -6,9 +6,9 @@ using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -61,15 +61,15 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         Employee? employee;
         if (request.EmployeeId.HasValue && request.EmployeeId.Value != self?.Id)
         {
-            if (!_currentUserService.HasPermission("leave.manage"))
+            if (!_currentUserService.HasPermission(PolicyNames.Leave.Manage))
             {
-                return ApiResponse<LeaveRequestDto>.Fail("You can only apply for your own leave.");
+                return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YouCanOnlyApplyForYour);
             }
 
             employee = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
-                return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+                return ApiResponse<LeaveRequestDto>.Fail(EmployeeMessages.NotFound);
             }
         }
         else
@@ -77,31 +77,31 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             employee = self;
             if (employee == null)
             {
-                return ApiResponse<LeaveRequestDto>.Fail("Your user account is not linked to an employee record.");
+                return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YourUserAccountIsNotLinked);
             }
         }
 
         if (request.StartDate < employee.HireDate)
         {
-            return ApiResponse<LeaveRequestDto>.Fail($"Leave cannot start before the joining date ({employee.HireDate:yyyy-MM-dd}).");
+            return ApiResponse<LeaveRequestDto>.Fail(string.Format(LeaveMessages.LeaveCannotStartBeforeJoiningDateFormat, employee.HireDate));
         }
 
         if (employee.TerminationDate.HasValue && request.EndDate > employee.TerminationDate.Value)
         {
-            return ApiResponse<LeaveRequestDto>.Fail($"Leave cannot end after the last working day ({employee.TerminationDate:yyyy-MM-dd}).");
+            return ApiResponse<LeaveRequestDto>.Fail(string.Format(LeaveMessages.LeaveCannotEndAfterLastWorkingFormat, employee.TerminationDate));
         }
 
         var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription(),
-                [new FieldError("LeaveTypeId", ResponseMessage.LeaveTypeNotFound.GetDescription())]);
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.TypeNotFound,
+                [new FieldError("LeaveTypeId", LeaveMessages.TypeNotFound)]);
         }
 
         if (!leaveType.IsActive)
         {
-            return ApiResponse<LeaveRequestDto>.Fail("This leave type is no longer in use.",
-                [new FieldError("LeaveTypeId", "This leave type is no longer in use.")]);
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.ThisLeaveTypeIsNoLonger,
+                [new FieldError("LeaveTypeId", LeaveMessages.ThisLeaveTypeIsNoLonger)]);
         }
 
         var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken);
@@ -111,13 +111,13 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
         if (days <= 0)
         {
-            return ApiResponse<LeaveRequestDto>.Fail("The selected dates are all weekly offs or holidays.");
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.SelectedDatesAreAllWeeklyOffs);
         }
 
         var hasOverlap = await _leaveRequestRepository.HasOverlappingLeaveAsync(employee.Id, request.StartDate, request.EndDate, null, cancellationToken);
         if (hasOverlap)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveAlreadyRequestedForRange.GetDescription());
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.AlreadyRequestedForRange);
         }
 
         var year = request.StartDate.Year;
@@ -126,7 +126,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         if (!leaveType.AllowNegativeBalance && available < days)
         {
             return ApiResponse<LeaveRequestDto>.Fail(
-                $"{ResponseMessage.InsufficientLeaveBalance.GetDescription()} Available: {available:0.##} day(s), requested: {days:0.##}.");
+                string.Format(LeaveMessages.AvailableDaySRequestedFormat, LeaveMessages.InsufficientLeaveBalance, available, days));
         }
 
         if (balance == null)
@@ -150,6 +150,6 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         var loaded = await _leaveRequestRepository.GetWithDetailsAsync(leaveRequest.Id, cancellationToken);
         var dto = _mapper.Map<LeaveRequestDto>(loaded ?? leaveRequest);
-        return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveApplied.GetDescription());
+        return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Applied);
     }
 }

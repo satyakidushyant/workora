@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.Infrastructure.Email;
 
@@ -22,7 +23,7 @@ public class SmtpEmailService : IEmailService
     /// <inheritdoc />
     public Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Sending password reset email to {Email}. Link: {Link}", toEmail, resetLink);
+        _logger.LogInformation(InfrastructureLogMessages.SendingPasswordResetEmailToLink, toEmail, resetLink);
         // Implement real SMTP sending logic here (e.g. using MailKit)
         return Task.CompletedTask;
     }
@@ -30,7 +31,7 @@ public class SmtpEmailService : IEmailService
     /// <inheritdoc />
     public Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("Sending welcome email to {Email}", toEmail);
+        _logger.LogInformation(InfrastructureLogMessages.SendingWelcomeEmailTo, toEmail);
         return Task.CompletedTask;
     }
 }

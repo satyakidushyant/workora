@@ -1,4 +1,5 @@
 using FluentValidation.Results;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Common.Exceptions;
@@ -18,7 +19,7 @@ public class ValidationException : Exception
     /// </summary>
     /// <param name="failures">The collection of validation failures.</param>
     public ValidationException(IEnumerable<ValidationFailure> failures)
-        : base("One or more validation failures have occurred.")
+        : base(CommonMessages.OneOrMoreValidationFailuresHave)
     {
         Errors = failures
             .Select(e => new FieldError(e.PropertyName, e.ErrorMessage))

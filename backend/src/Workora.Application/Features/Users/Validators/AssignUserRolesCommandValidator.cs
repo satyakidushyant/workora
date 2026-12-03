@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -14,9 +15,9 @@ public class AssignUserRolesCommandValidator : AbstractValidator<AssignUserRoles
     public AssignUserRolesCommandValidator()
     {
         RuleFor(x => x.UserId)
-            .GreaterThan(0).WithMessage("User ID must be greater than 0.");
+            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.RoleIds)
-            .NotNull().WithMessage("Role IDs list cannot be null.");
+            .NotNull().WithMessage(UserMessages.RoleIDsListCannotBeNull);
     }
 }

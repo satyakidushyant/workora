@@ -4,8 +4,8 @@ using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Loans.Handlers;
@@ -38,15 +38,15 @@ public class ReviewLoanCommandHandler :
 
         if (request.DisbursementDate < loan.DisbursementDate.AddMonths(-1) || request.DisbursementDate > loan.DisbursementDate.AddMonths(6))
         {
-            return ApiResponse<LoanDto>.Fail("Choose a payout date.",
-                new List<FieldError> { new("disbursementDate", "Pay out within six months of the request.") });
+            return ApiResponse<LoanDto>.Fail(LoanMessages.ChoosePayoutDate,
+                new List<FieldError> { new("disbursementDate", LoanMessages.PayOutWithinSixMonthsOf) });
         }
 
         loan.Approve(await _self.CurrentUserIdAsync(cancellationToken), request.DisbursementDate);
         _loans.Update(loan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _loans.GetWithSchedulesAsync(loan.Id, cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), ResponseMessage.LoanApproved.GetDescription());
+        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), LoanMessages.Approved);
     }
 
     /// <inheritdoc />
@@ -61,7 +61,7 @@ public class ReviewLoanCommandHandler :
         loan.Reject(await _self.CurrentUserIdAsync(cancellationToken), request.Reason.Trim());
         _loans.Update(loan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(loan, true), ResponseMessage.LoanRejected.GetDescription());
+        return ApiResponse<LoanDto>.Success(LoanDto.From(loan, true), LoanMessages.Rejected);
     }
 
     private async Task<(LoanRecord? Loan, string? Error)> LoadPendingAsync(int id, CancellationToken cancellationToken)
@@ -69,18 +69,18 @@ public class ReviewLoanCommandHandler :
         var loan = await _loans.GetWithSchedulesAsync(id, cancellationToken);
         if (loan == null)
         {
-            return (null, ResponseMessage.LoanNotFound.GetDescription());
+            return (null, LoanMessages.NotFound);
         }
 
         if (loan.Status != LoanStatus.PendingApproval)
         {
-            return (null, ResponseMessage.LoanNotPending.GetDescription());
+            return (null, LoanMessages.NotPending);
         }
 
         var (me, _) = await _self.ResolveAsync(cancellationToken);
         if (me != null && me.Id == loan.EmployeeId)
         {
-            return (null, ResponseMessage.CannotReviewOwnRequest.GetDescription());
+            return (null, CommonMessages.CannotReviewOwnRequest);
         }
 
         return (loan, null);

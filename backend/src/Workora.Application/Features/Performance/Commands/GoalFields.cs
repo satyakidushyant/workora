@@ -1,6 +1,3 @@
-using FluentValidation;
-using MediatR;
-
 namespace Workora.Application.Features.Performance.Commands;
 
 /// <summary>Title, details and date of a goal.</summary>

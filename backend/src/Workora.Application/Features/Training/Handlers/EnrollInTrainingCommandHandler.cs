@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Training.Handlers;
@@ -42,18 +40,18 @@ public class EnrollInTrainingCommandHandler : IRequestHandler<EnrollInTrainingCo
         var program = await _trainingRepository.GetWithEnrollmentsAsync(request.TrainingProgramId, cancellationToken);
         if (program == null)
         {
-            return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingProgramNotFound.GetDescription());
+            return ApiResponse<TrainingEnrollmentDto>.Fail(TrainingMessages.ProgramNotFound);
         }
 
         if (program.Enrollments.Count >= program.Capacity)
         {
-            return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingProgramFull.GetDescription());
+            return ApiResponse<TrainingEnrollmentDto>.Fail(TrainingMessages.ProgramFull);
         }
 
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<TrainingEnrollmentDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var enrollment = TrainingEnrollment.Create(request.TrainingProgramId, request.EmployeeId);
@@ -62,6 +60,6 @@ public class EnrollInTrainingCommandHandler : IRequestHandler<EnrollInTrainingCo
 
         var loaded = await _trainingRepository.GetEnrollmentByIdAsync(enrollment.Id, cancellationToken);
         var dto = _mapper.Map<TrainingEnrollmentDto>(loaded ?? enrollment);
-        return ApiResponse<TrainingEnrollmentDto>.Success(dto, ResponseMessage.EmployeeEnrolledInTraining.GetDescription());
+        return ApiResponse<TrainingEnrollmentDto>.Success(dto, TrainingMessages.EmployeeEnrolledInTraining);
     }
 }

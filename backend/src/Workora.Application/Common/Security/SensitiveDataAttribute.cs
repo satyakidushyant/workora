@@ -1,3 +1,5 @@
+using Workora.Domain.Enums;
+
 namespace Workora.Application.Common.Security;
 
 /// <summary>

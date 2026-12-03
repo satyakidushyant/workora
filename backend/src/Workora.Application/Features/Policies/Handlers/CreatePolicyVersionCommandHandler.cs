@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Policies.Commands;
 using Workora.Application.Features.Policies.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Policies.Handlers;
@@ -36,7 +35,7 @@ public class CreatePolicyVersionCommandHandler : IRequestHandler<CreatePolicyVer
         var policy = await _policyRepository.GetByIdAsync(request.PolicyId, cancellationToken);
         if (policy == null)
         {
-            return ApiResponse<PolicyDto>.Fail(ResponseMessage.PolicyNotFound.GetDescription());
+            return ApiResponse<PolicyDto>.Fail(PolicyMessages.NotFound);
         }
 
         var newPolicy = Policy.Create(
@@ -63,6 +62,6 @@ public class CreatePolicyVersionCommandHandler : IRequestHandler<CreatePolicyVer
             newPolicy.IsActive,
             newPolicy.CreatedAt);
 
-        return ApiResponse<PolicyDto>.Success(dto, ResponseMessage.PolicyVersionPublished.GetDescription());
+        return ApiResponse<PolicyDto>.Success(dto, PolicyMessages.VersionPublished);
     }
 }

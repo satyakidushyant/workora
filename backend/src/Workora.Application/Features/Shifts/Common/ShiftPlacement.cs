@@ -1,6 +1,7 @@
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Common;
 
@@ -17,17 +18,17 @@ public static class ShiftPlacement
         var name = $"{employee.FirstName} {employee.LastName}".Trim();
         if (employee.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)
         {
-            return $"{name} has left the company.";
+            return string.Format(ShiftMessages.HasLeftCompanyFormat, name);
         }
 
         if (employee.CompanyId != shift.CompanyId)
         {
-            return $"{name} works for another company than this shift.";
+            return string.Format(ShiftMessages.WorksForAnotherCompanyThanThisFormat, name);
         }
 
         if (from < employee.HireDate)
         {
-            return $"{name} joins on {employee.HireDate:yyyy-MM-dd}. Start the shift on or after that day.";
+            return string.Format(ShiftMessages.JoinsOnStartShiftOnOrFormat, name, employee.HireDate);
         }
 
         return null;

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -14,14 +15,14 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
     public UpdateUserCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage("User ID must be greater than 0.");
+            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.FirstName)
-            .NotEmpty().WithMessage("First name is required.")
-            .MaximumLength(100).WithMessage("First name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(UserMessages.FirstNameIsRequired)
+            .MaximumLength(100).WithMessage(UserMessages.FirstNameMustNotExceed100);
 
         RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage("Last name is required.")
-            .MaximumLength(100).WithMessage("Last name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(UserMessages.LastNameIsRequired)
+            .MaximumLength(100).WithMessage(UserMessages.LastNameMustNotExceed100);
     }
 }

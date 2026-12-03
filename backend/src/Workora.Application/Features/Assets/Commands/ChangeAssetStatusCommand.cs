@@ -1,7 +1,6 @@
-using FluentValidation;
 using MediatR;
-using Workora.Application.Features.Assets.Common;
 using Workora.Application.Features.Assets.DTOs;
+using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Assets.Commands;

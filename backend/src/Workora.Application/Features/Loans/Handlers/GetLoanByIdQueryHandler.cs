@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Loans.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Loans.Handlers;
@@ -21,7 +20,7 @@ public class GetLoanByIdQueryHandler : IRequestHandler<GetLoanByIdQuery, ApiResp
     {
         var loan = await _loans.GetWithSchedulesAsync(request.Id, cancellationToken);
         return loan == null
-            ? ApiResponse<LoanDto>.Fail(ResponseMessage.LoanNotFound.GetDescription())
+            ? ApiResponse<LoanDto>.Fail(LoanMessages.NotFound)
             : ApiResponse<LoanDto>.Success(LoanDto.From(loan, true));
     }
 }

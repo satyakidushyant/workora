@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
@@ -15,8 +14,8 @@ public class ScheduleInterviewCommandValidator : AbstractValidator<ScheduleInter
     /// </summary>
     public ScheduleInterviewCommandValidator()
     {
-        RuleFor(x => x.CandidateId).GreaterThan(0).WithMessage("Valid candidate ID is required.");
-        RuleFor(x => x.InterviewerEmployeeId).GreaterThan(0).WithMessage("Valid interviewer ID is required.");
-        RuleFor(x => x.LocationOrLink).NotEmpty().MaximumLength(500).WithMessage("Location or meeting link is required.");
+        RuleFor(x => x.CandidateId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidCandidateIDIsRequired);
+        RuleFor(x => x.InterviewerEmployeeId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidInterviewerIDIsRequired);
+        RuleFor(x => x.LocationOrLink).NotEmpty().MaximumLength(500).WithMessage(RecruitmentMessages.LocationOrMeetingLinkIsRequired);
     }
 }

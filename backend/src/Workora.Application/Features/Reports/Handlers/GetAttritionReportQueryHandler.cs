@@ -3,9 +3,8 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Reports.DTOs;
 using Workora.Application.Features.Reports.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Reports.Handlers;
@@ -60,6 +59,6 @@ public class GetAttritionReportQueryHandler : IRequestHandler<GetAttritionReport
             AttritionRatePercentage = rate
         };
 
-        return ApiResponse<AttritionReportDto>.Success(dto, ResponseMessage.AttritionReportComputed.GetDescription());
+        return ApiResponse<AttritionReportDto>.Success(dto, ReportMessages.AttritionReportComputed);
     }
 }

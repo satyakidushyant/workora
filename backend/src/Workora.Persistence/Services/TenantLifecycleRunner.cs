@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.Persistence.Services;
 
@@ -107,7 +108,7 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
         if (expired + pastDue + suspended > 0)
         {
             _logger.LogInformation(
-                "Tenant lifecycle {Today}: {Expired} expired, {PastDue} past due, {Suspended} suspended.",
+                TenancyLogMessages.TenantLifecycleExpiredPastDueSuspended,
                 today, expired, pastDue, suspended);
         }
 
@@ -141,7 +142,7 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.LogError(ex, "Purging tenant {TenantId} failed; it will be retried on the next run.", tenantId);
+                _logger.LogError(ex, TenancyLogMessages.PurgingTenantFailedItWillBe, tenantId);
             }
         }
 

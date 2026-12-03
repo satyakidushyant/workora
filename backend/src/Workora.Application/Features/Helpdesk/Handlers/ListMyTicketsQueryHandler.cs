@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Application.Features.Helpdesk.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Handlers;
@@ -43,19 +42,19 @@ public class ListMyTicketsQueryHandler : IRequestHandler<ListMyTicketsQuery, Api
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<List<HelpdeskTicketDto>>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<List<HelpdeskTicketDto>>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
+            return ApiResponse<List<HelpdeskTicketDto>>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
         var tickets = await _ticketRepository.GetTicketsByEmployeeAsync(employee.Id, cancellationToken);

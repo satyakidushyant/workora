@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.Recruitment.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -32,7 +31,7 @@ public class GetOfferLetterPdfQueryHandler : IRequestHandler<GetOfferLetterPdfQu
         var offer = await _offerRepository.GetByIdAsync(request.OfferId, cancellationToken);
         if (offer == null)
         {
-            return ApiResponse<OfferLetterPdfDto>.Fail(ResponseMessage.JobOfferNotFound.GetDescription());
+            return ApiResponse<OfferLetterPdfDto>.Fail(RecruitmentMessages.JobOfferNotFound);
         }
 
         var dto = new OfferLetterPdfDto
@@ -42,6 +41,6 @@ public class GetOfferLetterPdfQueryHandler : IRequestHandler<GetOfferLetterPdfQu
             DownloadUrl = $"/api/v1/recruitment/offers/{offer.Id}/download-pdf"
         };
 
-        return ApiResponse<OfferLetterPdfDto>.Success(dto, ResponseMessage.OfferLetterPdfGenerated.GetDescription());
+        return ApiResponse<OfferLetterPdfDto>.Success(dto, RecruitmentMessages.OfferLetterPdfGenerated);
     }
 }

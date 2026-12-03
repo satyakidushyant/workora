@@ -5,8 +5,8 @@ using Workora.Application.Features.Tasks.DTOs;
 using Workora.Application.Features.Tasks.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Tasks.Handlers;
@@ -63,7 +63,7 @@ public class TaskQueryHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         return task == null || !actor.CanSee(task)
-            ? ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription())
+            ? ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound)
             : ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(task, actor, Today));
     }
 }

@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -40,19 +39,19 @@ public class GetMyEmployeeProfileQueryHandler : IRequestHandler<GetMyEmployeePro
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
         var dto = _mapper.Map<EmployeeDetailDto>(employee);

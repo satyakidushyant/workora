@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Helpdesk.Validators;
 
@@ -15,7 +14,7 @@ public class AddTicketCommentCommandValidator : AbstractValidator<AddTicketComme
     /// </summary>
     public AddTicketCommentCommandValidator()
     {
-        RuleFor(x => x.TicketId).GreaterThan(0).WithMessage("Valid ticket ID is required.");
-        RuleFor(x => x.CommentText).NotEmpty().MaximumLength(2000).WithMessage("Comment text is required.");
+        RuleFor(x => x.TicketId).GreaterThan(0).WithMessage(HelpdeskMessages.ValidTicketIDIsRequired);
+        RuleFor(x => x.CommentText).NotEmpty().MaximumLength(2000).WithMessage(HelpdeskMessages.CommentTextIsRequired);
     }
 }

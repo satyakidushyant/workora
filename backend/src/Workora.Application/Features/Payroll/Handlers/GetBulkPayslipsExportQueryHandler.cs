@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -36,7 +35,7 @@ public class GetBulkPayslipsExportQueryHandler : IRequestHandler<GetBulkPayslips
         var run = await _runRepository.GetByIdAsync(request.PayrollRunId, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<BulkPayslipsExportDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<BulkPayslipsExportDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         var count = _payslipRepository.GetQueryable()
@@ -50,6 +49,6 @@ public class GetBulkPayslipsExportQueryHandler : IRequestHandler<GetBulkPayslips
             DownloadUrl = $"/api/v1/payroll/runs/{run.Id}/payslips/download-bulk-zip"
         };
 
-        return ApiResponse<BulkPayslipsExportDto>.Success(dto, ResponseMessage.BulkPayslipsArchivePrepared.GetDescription());
+        return ApiResponse<BulkPayslipsExportDto>.Success(dto, PayrollMessages.BulkPayslipsArchivePrepared);
     }
 }

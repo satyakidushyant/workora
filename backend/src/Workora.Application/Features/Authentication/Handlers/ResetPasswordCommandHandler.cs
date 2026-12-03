@@ -3,10 +3,9 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -56,7 +55,7 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
         var user = await _userRepository.GetByEmailAsync(EmailAddress.Create(request.Email), cancellationToken);
         if (user == null || !user.IsActive)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidToken.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidToken);
         }
 
         var hashedToken = _tokenService.HashToken(request.Token);
@@ -64,7 +63,7 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
 
         if (resetTokenEntity == null || !resetTokenEntity.IsValid || resetTokenEntity.UserId != user.Id)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidToken.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidToken);
         }
 
         user.UpdatePassword(_passwordHasher.HashPassword(request.NewPassword));
@@ -75,6 +74,6 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<ResetPasswordResponseDto>.Success(new ResetPasswordResponseDto(ResponseMessage.Success.GetDescription()));
+        return ApiResponse<ResetPasswordResponseDto>.Success(new ResetPasswordResponseDto(CommonMessages.Success));
     }
 }

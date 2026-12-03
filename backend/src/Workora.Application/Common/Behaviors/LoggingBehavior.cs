@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
 using MediatR;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.Application.Common.Behaviors;
 
@@ -32,17 +33,17 @@ public class LoggingBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, 
     {
         var requestName = typeof(TRequest).Name;
 
-        _logger.LogInformation("Handling request: {RequestName}", requestName);
+        _logger.LogInformation(CommonLogMessages.HandlingRequest, requestName);
 
         try
         {
             var response = await next();
-            _logger.LogInformation("Handled request: {RequestName}", requestName);
+            _logger.LogInformation(CommonLogMessages.HandledRequest, requestName);
             return response;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An error occurred while handling request: {RequestName}", requestName);
+            _logger.LogError(ex, CommonLogMessages.ErrorOccurredWhileHandlingRequest, requestName);
             throw;
         }
     }

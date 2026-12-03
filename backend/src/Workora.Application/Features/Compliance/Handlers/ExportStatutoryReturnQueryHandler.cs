@@ -7,8 +7,9 @@ using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Infrastructure;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Compliance.Handlers;
@@ -37,7 +38,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
         if (!StatutoryRules.IsFinal(run))
         {
-            return Fail(ResponseMessage.StatutoryPayrollNotApproved);
+            return Fail(ComplianceMessages.StatutoryPayrollNotApproved);
         }
 
         var report = StatutoryRules.BuildReport(request.Month, request.Year, run);
@@ -57,13 +58,13 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         var members = report.Rows.Where(r => r.PfEmployee > 0).ToList();
         if (members.Count == 0)
         {
-            return Fail(ResponseMessage.StatutoryNothingToFile);
+            return Fail(ComplianceMessages.StatutoryNothingToFile);
         }
 
         var missing = members.Where(r => r.Uan == null).Select(r => r.EmployeeCode).ToList();
         if (missing.Count > 0)
         {
-            return Fail(ResponseMessage.StatutoryMissingUan, missing);
+            return Fail(ComplianceMessages.StatutoryMissingUan, missing);
         }
 
         var sb = new StringBuilder();
@@ -86,7 +87,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
             sb.Append(string.Join("#~#", fields)).Append('\n');
         }
 
-        return File($"EPF_ECR_{report.Year}_{report.Month:D2}.txt", "text/plain", sb.ToString(), ResponseMessage.EpfEcrGenerated);
+        return File($"EPF_ECR_{report.Year}_{report.Month:D2}.txt", ContentTypes.PlainText, sb.ToString(), ComplianceMessages.EpfEcrGenerated);
     }
 
     /// <summary>
@@ -97,13 +98,13 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         var members = report.Rows.Where(r => r.EsiEmployee > 0).ToList();
         if (members.Count == 0)
         {
-            return Fail(ResponseMessage.StatutoryNothingToFile);
+            return Fail(ComplianceMessages.StatutoryNothingToFile);
         }
 
         var missing = members.Where(r => r.EsicNumber == null).Select(r => r.EmployeeCode).ToList();
         if (missing.Count > 0)
         {
-            return Fail(ResponseMessage.StatutoryMissingEsicNumber, missing);
+            return Fail(ComplianceMessages.StatutoryMissingEsicNumber, missing);
         }
 
         var sb = new StringBuilder();
@@ -117,7 +118,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
                 r.PaidDays.ToString(CultureInfo.InvariantCulture), Whole(r.GrossWages), reason, lastDay)).Append('\n');
         }
 
-        return File($"ESIC_{report.Year}_{report.Month:D2}.csv", "text/csv", sb.ToString(), ResponseMessage.EsicReturnGenerated);
+        return File($"ESIC_{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.EsicReturnGenerated);
     }
 
     /// <summary>
@@ -128,7 +129,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         var rows = report.Rows.Where(r => r.ProfessionalTax > 0).ToList();
         if (rows.Count == 0)
         {
-            return Fail(ResponseMessage.StatutoryNothingToFile);
+            return Fail(ComplianceMessages.StatutoryNothingToFile);
         }
 
         var sb = new StringBuilder();
@@ -140,7 +141,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         }
 
         sb.Append(string.Join(",", "Total", string.Empty, string.Empty, Money(rows.Sum(r => r.GrossWages)), Money(rows.Sum(r => r.ProfessionalTax)))).Append('\n');
-        return File($"PT_{report.Year}_{report.Month:D2}.csv", "text/csv", sb.ToString(), ResponseMessage.PtReturnGenerated);
+        return File($"PT_{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.PtReturnGenerated);
     }
 
     private static string Whole(decimal value) => StatutoryRules.Rupees(value).ToString("0", CultureInfo.InvariantCulture);
@@ -160,14 +161,14 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         return safe.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + safe.Replace("\"", "\"\"") + "\"" : safe;
     }
 
-    private static ApiResponse<StatutoryExportFileDto> File(string name, string contentType, string content, ResponseMessage message) =>
+    private static ApiResponse<StatutoryExportFileDto> File(string name, string contentType, string content, string message) =>
         ApiResponse<StatutoryExportFileDto>.Success(
             new StatutoryExportFileDto(name, contentType, Convert.ToBase64String(Encoding.UTF8.GetBytes(content))),
-            message.GetDescription());
+            message);
 
-    private static ApiResponse<StatutoryExportFileDto> Fail(ResponseMessage message, IReadOnlyList<string>? employeeCodes = null)
+    private static ApiResponse<StatutoryExportFileDto> Fail(string message, IReadOnlyList<string>? employeeCodes = null)
     {
-        var text = message.GetDescription();
+        var text = message;
         if (employeeCodes is { Count: > 0 })
         {
             text += " Employees: " + string.Join(", ", employeeCodes) + ".";

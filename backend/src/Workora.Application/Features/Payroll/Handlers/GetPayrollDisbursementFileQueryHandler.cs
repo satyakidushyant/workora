@@ -3,8 +3,8 @@ using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -32,12 +32,12 @@ public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayroll
         var run = await _payrollRepository.GetWithPayslipsAsync(request.PayrollRunId, cancellationToken);
         if (run == null)
         {
-            return ApiResponse<PayrollDisbursementFileDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+            return ApiResponse<PayrollDisbursementFileDto>.Fail(PayrollMessages.RunNotFound);
         }
 
         if (run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
         {
-            return ApiResponse<PayrollDisbursementFileDto>.Fail("Approve the payroll before downloading the bank file.");
+            return ApiResponse<PayrollDisbursementFileDto>.Fail(PayrollMessages.ApprovePayrollBeforeDownloadingBankFile);
         }
 
         var employeeIds = run.Payslips.Select(p => p.EmployeeId).Distinct().ToList();
@@ -67,6 +67,6 @@ public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayroll
             MissingBankDetails = rows.Count(r => r.AccountNumber == null),
             Rows = rows
         };
-        return ApiResponse<PayrollDisbursementFileDto>.Success(dto, ResponseMessage.PayrollDisbursementFileGenerated.GetDescription());
+        return ApiResponse<PayrollDisbursementFileDto>.Success(dto, PayrollMessages.DisbursementFileGenerated);
     }
 }

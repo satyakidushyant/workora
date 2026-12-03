@@ -2,8 +2,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -42,12 +42,12 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
         var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
         if (correction == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.AttendanceCorrectionNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionNotFound);
         }
 
         if (correction.Status != CorrectionStatus.Pending)
         {
-            return ApiResponse<bool>.Fail("This request has already been decided.");
+            return ApiResponse<bool>.Fail(AttendanceMessages.ThisRequestHasAlreadyBeenDecided);
         }
 
         int? approverEmployeeId = null;
@@ -67,6 +67,6 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
         correction.Reject(approverEmployeeId, request.Remarks);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.AttendanceCorrectionRejected.GetDescription());
+        return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionRejected);
     }
 }

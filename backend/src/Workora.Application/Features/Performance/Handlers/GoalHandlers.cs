@@ -6,8 +6,8 @@ using Workora.Application.Features.Performance.DTOs;
 using Workora.Application.Features.Performance.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Performance.Handlers;
@@ -42,7 +42,7 @@ public class GoalHandlers :
 
     private DateOnly Today => DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);
 
-    private static ApiResponse<GoalDto> NotFound() => ApiResponse<GoalDto>.Fail(ResponseMessage.GoalNotFound.GetDescription());
+    private static ApiResponse<GoalDto> NotFound() => ApiResponse<GoalDto>.Fail(PerformanceMessages.GoalNotFound);
 
     private static ApiResponse<GoalDto> FieldFail(string field, string message) =>
         ApiResponse<GoalDto>.Fail(message, new List<FieldError> { new(field, message) });
@@ -84,20 +84,20 @@ public class GoalHandlers :
     public async Task<ApiResponse<GoalDto>> Handle(CreateGoalCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        if (request.TargetDate < Today) return FieldFail("targetDate", "The target date cannot be in the past.");
+        if (request.TargetDate < Today) return FieldFail("targetDate", PerformanceMessages.TargetDateCannotBeInPast);
         var id = request.EmployeeId ?? actor.EmployeeId;
-        if (id == null) return FieldFail("employeeId", "Choose whose goal it is.");
+        if (id == null) return FieldFail("employeeId", PerformanceMessages.ChooseWhoseGoalItIs);
         var employee = await _employees.GetByIdAsync(id.Value, cancellationToken);
         if (employee == null || employee.CompanyId != (_tenant.ResolveCompanyId() ?? -1))
-            return FieldFail("employeeId", "Choose an employee of this company.");
+            return FieldFail("employeeId", PerformanceMessages.ChooseEmployeeOfThisCompany);
         if (employee.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)
-            return FieldFail("employeeId", "That employee has left.");
+            return FieldFail("employeeId", PerformanceMessages.ThatEmployeeHasLeft);
         if (!actor.MaySetGoalFor(employee))
-            return FieldFail("employeeId", "You can set goals only for yourself or the people who report to you.");
+            return FieldFail("employeeId", PerformanceMessages.YouCanSetGoalsOnlyFor);
 
         var goal = Goal.Create(employee.CompanyId, employee.Id, request.Title, request.Description, request.TargetDate, actor.Name);
         await _repo.AddGoalAsync(goal, cancellationToken);
-        return await SavedAsync(goal, actor, ResponseMessage.GoalCreated.GetDescription(), cancellationToken);
+        return await SavedAsync(goal, actor, PerformanceMessages.GoalCreated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -105,11 +105,11 @@ public class GoalHandlers :
     {
         var (g, actor) = await LoadAsync(request.Id, cancellationToken);
         if (g == null) return NotFound();
-        if (!actor.Actions(g).Edit) return ApiResponse<GoalDto>.Fail(ResponseMessage.PerformanceActionNotAllowed.GetDescription());
+        if (!actor.Actions(g).Edit) return ApiResponse<GoalDto>.Fail(PerformanceMessages.ActionNotAllowed);
         if (request.TargetDate != g.TargetDate && request.TargetDate < Today)
-            return FieldFail("targetDate", "The target date cannot be in the past.");
+            return FieldFail("targetDate", PerformanceMessages.TargetDateCannotBeInPast);
         g.Edit(request.Title, request.Description, request.TargetDate);
-        return await SavedAsync(g, actor, ResponseMessage.GoalUpdated.GetDescription(), cancellationToken);
+        return await SavedAsync(g, actor, PerformanceMessages.GoalUpdated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -117,9 +117,9 @@ public class GoalHandlers :
     {
         var (g, actor) = await LoadAsync(request.Id, cancellationToken);
         if (g == null) return NotFound();
-        if (!actor.Actions(g).Progress) return ApiResponse<GoalDto>.Fail(ResponseMessage.PerformanceActionNotAllowed.GetDescription());
+        if (!actor.Actions(g).Progress) return ApiResponse<GoalDto>.Fail(PerformanceMessages.ActionNotAllowed);
         g.UpdateProgress(request.Progress, request.Note, _clock.UtcNow);
-        return await SavedAsync(g, actor, ResponseMessage.GoalProgressUpdated.GetDescription(), cancellationToken);
+        return await SavedAsync(g, actor, PerformanceMessages.GoalProgressUpdated, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -127,8 +127,8 @@ public class GoalHandlers :
     {
         var (g, actor) = await LoadAsync(request.Id, cancellationToken);
         if (g == null) return NotFound();
-        if (!actor.Actions(g).Cancel) return ApiResponse<GoalDto>.Fail(ResponseMessage.PerformanceActionNotAllowed.GetDescription());
+        if (!actor.Actions(g).Cancel) return ApiResponse<GoalDto>.Fail(PerformanceMessages.ActionNotAllowed);
         g.Cancel();
-        return await SavedAsync(g, actor, ResponseMessage.GoalCancelled.GetDescription(), cancellationToken);
+        return await SavedAsync(g, actor, PerformanceMessages.GoalCancelled, cancellationToken);
     }
 }

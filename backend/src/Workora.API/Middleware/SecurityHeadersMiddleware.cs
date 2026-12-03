@@ -1,3 +1,6 @@
+using Workora.Shared.Constants.Infrastructure;
+using Workora.Shared.Constants.Logging;
+
 namespace Workora.API.Middleware;
 
 /// <summary>
@@ -30,21 +33,21 @@ public class SecurityHeadersMiddleware
         {
             context.Response.OnStarting(() =>
             {
-                if (!context.Response.Headers.ContainsKey("X-Frame-Options"))
+                if (!context.Response.Headers.ContainsKey(SecurityHeaders.FrameOptions))
                 {
-                    context.Response.Headers.Append("X-Frame-Options", "DENY");
+                    context.Response.Headers.Append(SecurityHeaders.FrameOptions, SecurityHeaders.FrameOptionsValue);
                 }
-                if (!context.Response.Headers.ContainsKey("X-Content-Type-Options"))
+                if (!context.Response.Headers.ContainsKey(SecurityHeaders.ContentTypeOptions))
                 {
-                    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+                    context.Response.Headers.Append(SecurityHeaders.ContentTypeOptions, SecurityHeaders.ContentTypeOptionsValue);
                 }
-                if (!context.Response.Headers.ContainsKey("X-XSS-Protection"))
+                if (!context.Response.Headers.ContainsKey(SecurityHeaders.XssProtection))
                 {
-                    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
+                    context.Response.Headers.Append(SecurityHeaders.XssProtection, SecurityHeaders.XssProtectionValue);
                 }
-                if (!context.Response.Headers.ContainsKey("Referrer-Policy"))
+                if (!context.Response.Headers.ContainsKey(SecurityHeaders.ReferrerPolicy))
                 {
-                    context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
+                    context.Response.Headers.Append(SecurityHeaders.ReferrerPolicy, SecurityHeaders.ReferrerPolicyValue);
                 }
 
                 return Task.CompletedTask;
@@ -54,7 +57,7 @@ public class SecurityHeadersMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An error occurred while appending security headers.");
+            _logger.LogError(ex, CommonLogMessages.ErrorOccurredWhileAppendingSecurityHeaders);
             throw;
         }
     }

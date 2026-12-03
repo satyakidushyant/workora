@@ -1,9 +1,7 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Shifts.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -31,12 +29,12 @@ public class UnassignShiftCommandHandler : IRequestHandler<UnassignShiftCommand,
         var activeAssignment = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId, request.EffectiveTo, cancellationToken);
         if (activeAssignment == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.ShiftNoActiveAssignment.GetDescription());
+            return ApiResponse<bool>.Fail(ShiftMessages.NoActiveAssignment);
         }
 
         activeAssignment.EndAssignment(request.EffectiveTo);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.ShiftUnassigned.GetDescription());
+        return ApiResponse<bool>.Success(true, ShiftMessages.Unassigned);
     }
 }

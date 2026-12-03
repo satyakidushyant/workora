@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -56,6 +55,6 @@ public class CreatePayheadCommandHandler : IRequestHandler<CreatePayheadCommand,
             IsTaxable = comp.IsTaxable
         };
 
-        return ApiResponse<PayheadDto>.Success(dto, ResponseMessage.PayheadCreated.GetDescription());
+        return ApiResponse<PayheadDto>.Success(dto, PayrollMessages.PayheadCreated);
     }
 }

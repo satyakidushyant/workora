@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Persistence;
 using Workora.Persistence.Seeders;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.API.Extensions.Startup;
 
@@ -32,7 +33,7 @@ public static class DatabaseInitializationExtensions
         catch (Exception ex)
         {
             var appLogger = services.GetRequiredService<ILogger<Program>>();
-            appLogger.LogError(ex, "An error occurred during database migration or seeding.");
+            appLogger.LogError(ex, StartupLogMessages.ErrorOccurredDuringDatabaseMigrationOr);
         }
     }
 }

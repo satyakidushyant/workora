@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Companies.Commands;
 using Workora.Application.Features.Companies.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Companies.Handlers;
@@ -41,7 +39,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
 
         if (company == null)
         {
-            return ApiResponse<CompanyDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<CompanyDto>.Fail(CompanyMessages.NotFound);
         }
 
         company.UpdateProfile(
@@ -59,6 +57,6 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<CompanyDto>(company);
-        return ApiResponse<CompanyDto>.Success(dto, ResponseMessage.CompanyUpdated.GetDescription());
+        return ApiResponse<CompanyDto>.Success(dto, CompanyMessages.Updated);
     }
 }

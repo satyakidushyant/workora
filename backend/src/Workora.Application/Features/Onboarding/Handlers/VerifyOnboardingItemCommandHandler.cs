@@ -1,11 +1,8 @@
-using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Onboarding.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Onboarding.Handlers;
@@ -44,18 +41,18 @@ public class VerifyOnboardingItemCommandHandler : IRequestHandler<VerifyOnboardi
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
         var onboarding = await _onboardingRepository.GetEmployeeOnboardingItemAsync(request.EmployeeId, request.ChecklistId, cancellationToken);
         if (onboarding == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.OnboardingItemNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(OnboardingMessages.ItemNotFound);
         }
 
         if (onboarding.IsCompleted)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.OnboardingItemAlreadyVerified.GetDescription());
+            return ApiResponse<bool>.Fail(OnboardingMessages.ItemAlreadyVerified);
         }
 
         var verifierEmpId = 0;
@@ -73,6 +70,6 @@ public class VerifyOnboardingItemCommandHandler : IRequestHandler<VerifyOnboardi
         _onboardingRepository.UpdateEmployeeOnboarding(onboarding);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.Updated.GetDescription());
+        return ApiResponse<bool>.Success(true, CommonMessages.Updated);
     }
 }

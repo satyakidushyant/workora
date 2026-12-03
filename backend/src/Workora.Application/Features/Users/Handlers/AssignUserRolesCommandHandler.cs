@@ -3,9 +3,9 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -43,7 +43,7 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(UserMessages.NotFound);
         }
 
         var roleIds = request.RoleIds ?? new List<int>();
@@ -52,12 +52,12 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         var roles = _roleRepository.GetQueryable().Where(r => roleIds.Contains(r.Id)).ToList();
         if (roles.Count != roleIds.Distinct().Count())
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(RoleMessages.NotFound);
         }
 
         RoleGuard.EnsureAssignableTo(user, roles);
 
-        var keepsTenantAdmin = roles.Any(r => string.Equals(r.Name, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
+        var keepsTenantAdmin = roles.Any(r => string.Equals(r.Name, RoleNames.TenantAdmin, StringComparison.OrdinalIgnoreCase));
         if (!keepsTenantAdmin)
         {
             await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);

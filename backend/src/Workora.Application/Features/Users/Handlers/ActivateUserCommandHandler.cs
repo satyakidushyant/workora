@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Users.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -29,7 +28,7 @@ public class ActivateUserCommandHandler : IRequestHandler<ActivateUserCommand, A
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(UserMessages.NotFound);
         }
 
         user.Activate();

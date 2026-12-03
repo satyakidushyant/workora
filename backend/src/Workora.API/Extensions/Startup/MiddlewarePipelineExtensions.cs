@@ -1,5 +1,5 @@
 using Workora.API.Middleware;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.API.Extensions.Startup;
 

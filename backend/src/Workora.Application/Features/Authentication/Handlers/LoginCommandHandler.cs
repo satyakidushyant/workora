@@ -5,10 +5,10 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Authentication.Handlers;
@@ -71,19 +71,19 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         }
         catch (ArgumentException)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidCredentials.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
         var user = await _userRepository.GetByEmailAsync(emailAddress, cancellationToken);
 
         if (user == null)
         {
-            throw new UnauthorizedException(ResponseMessage.InvalidCredentials.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
         if (user.IsLockedOut)
         {
-            throw new UnauthorizedException(ResponseMessage.AccountLocked.GetDescription());
+            throw new UnauthorizedException(AuthMessages.AccountLocked);
         }
 
         if (!_passwordHasher.VerifyPassword(request.Password, user.PasswordHash))
@@ -91,7 +91,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             user.RecordFailedLogin();
             _userRepository.Update(user);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            throw new UnauthorizedException(ResponseMessage.InvalidCredentials.GetDescription());
+            throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
         // Blocks users of suspended/cancelled tenants before anything is written.
@@ -111,7 +111,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         if (!roles.Any())
         {
             // A user without roles is a plain employee. Roles are never guessed from the email address.
-            var defaultRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
+            var defaultRole = await _roleRepository.GetByNameAsync(RoleNames.Employee, cancellationToken);
 
             if (defaultRole != null)
             {
@@ -121,13 +121,13 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             }
             else
             {
-                roles.Add("Employee");
+                roles.Add(RoleNames.Employee);
             }
         }
 
         // Dynamically resolve permissions from database
         List<string> permissions;
-        if (roles.Contains("SuperAdmin"))
+        if (roles.Contains(RoleNames.SuperAdmin))
         {
             var allPermissions = await _permissionRepository.GetAllAsync(cancellationToken);
             permissions = allPermissions.Select(p => p.Code).Distinct().ToList();
@@ -151,7 +151,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             // A role assigned just above (default Employee role) is not loaded on the user yet.
             if (!user.UserRoles.Any(ur => ur.Role != null))
             {
-                var employeeRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
+                var employeeRole = await _roleRepository.GetByNameAsync(RoleNames.Employee, cancellationToken);
                 foreach (var rp in employeeRole?.RolePermissions ?? Enumerable.Empty<RolePermission>())
                 {
                     if (rp.Permission != null && !string.IsNullOrWhiteSpace(rp.Permission.Code))
@@ -164,9 +164,9 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             // Always guarantee essential self-service authentication and ESS baseline permissions
             var basePermissions = new[]
             {
-                "auth.me", "auth.logout", "auth.change-password", "auth.sessions", "auth.logout-all",
-                "attendance.self", "attendance.view", "leave.self", "leave.apply", "payroll.self",
-                "holidays.view", "dashboard.view", "employees.self"
+                PolicyNames.Auth.Me, PolicyNames.Auth.Logout, PolicyNames.Auth.ChangePassword, PolicyNames.Auth.Sessions, PolicyNames.Auth.LogoutAll,
+                PolicyNames.Attendance.Self, PolicyNames.Attendance.View, "leave.self", PolicyNames.Leave.Apply, PolicyNames.Payroll.Self,
+                PolicyNames.Holidays.View, PolicyNames.Dashboard.View, "employees.self"
             };
 
             foreach (var bp in basePermissions)

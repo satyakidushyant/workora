@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -18,13 +18,13 @@ public class SetStatutoryIdsCommandValidator : AbstractValidator<SetStatutoryIds
         RuleFor(x => x.EmployeeId).GreaterThan(0);
         RuleFor(x => x.Pan)
             .Must(v => Matches(v, "^[A-Z]{5}[0-9]{4}[A-Z]$"))
-            .WithMessage("PAN is 10 characters, like ABCDE1234F.");
+            .WithMessage(EmployeeMessages.PANIs10CharactersLikeAbcde1234f);
         RuleFor(x => x.Uan)
             .Must(v => Matches(v, "^[0-9]{12}$"))
-            .WithMessage("UAN is 12 digits.");
+            .WithMessage(EmployeeMessages.UANIs12Digits);
         RuleFor(x => x.EsicNumber)
             .Must(v => Matches(v, "^([0-9]{10}|[0-9]{17})$"))
-            .WithMessage("ESIC number is 10 digits (or the 17-digit insurance number).");
+            .WithMessage(EmployeeMessages.ESICNumberIs10DigitsOr);
     }
 
     private static bool Matches(string? value, string pattern)

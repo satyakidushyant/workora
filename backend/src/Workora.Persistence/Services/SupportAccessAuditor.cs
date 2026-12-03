@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.Persistence.Services;
 
@@ -83,7 +84,7 @@ public sealed class SupportAccessAuditor : ISupportAccessAuditor
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Auditing must not take the request down; the middleware also writes a warning log line.
-            _logger.LogError(ex, "Could not write the support access audit row for tenant {TenantId}.", entry.TenantId);
+            _logger.LogError(ex, TenancyLogMessages.CouldNotWriteSupportAccessAudit, entry.TenantId);
         }
     }
 

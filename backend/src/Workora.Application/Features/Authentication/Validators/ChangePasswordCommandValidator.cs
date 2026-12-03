@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Authentication.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Authentication.Validators;
 
@@ -13,14 +14,14 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
     /// </summary>
     public ChangePasswordCommandValidator()
     {
-        RuleFor(v => v.OldPassword).NotEmpty().WithMessage("Enter your current password.");
-        RuleFor(v => v.NewPassword).NotEqual(v => v.OldPassword).WithMessage("Choose a password different from the current one.");
+        RuleFor(v => v.OldPassword).NotEmpty().WithMessage(AuthMessages.EnterYourCurrentPassword);
+        RuleFor(v => v.NewPassword).NotEqual(v => v.OldPassword).WithMessage(AuthMessages.ChoosePasswordDifferentFromCurrentOne);
         RuleFor(v => v.NewPassword)
             .NotEmpty()
             .MinimumLength(8)
-            .Matches("[A-Z]").WithMessage("Password must contain at least one uppercase letter.")
-            .Matches("[a-z]").WithMessage("Password must contain at least one lowercase letter.")
-            .Matches("[0-9]").WithMessage("Password must contain at least one digit.")
-            .Matches("[^a-zA-Z0-9]").WithMessage("Password must contain at least one special character.");
+            .Matches("[A-Z]").WithMessage(AuthMessages.PasswordMustContainAtLeastOne)
+            .Matches("[a-z]").WithMessage(AuthMessages.PasswordMustContainAtLeastOneLowercaseLetter)
+            .Matches("[0-9]").WithMessage(AuthMessages.PasswordMustContainAtLeastOneDigit)
+            .Matches("[^a-zA-Z0-9]").WithMessage(AuthMessages.PasswordMustContainAtLeastOneSpecialCharacter);
     }
 }

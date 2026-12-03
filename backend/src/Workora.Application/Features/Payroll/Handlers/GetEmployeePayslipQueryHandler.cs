@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -37,9 +36,9 @@ public class GetEmployeePayslipQueryHandler : IRequestHandler<GetEmployeePayslip
         var payslip = match == null ? null : await _payrollRepository.GetPayslipByIdAsync(match.Id, cancellationToken);
         if (payslip == null)
         {
-            return ApiResponse<PayslipDto>.Fail(ResponseMessage.PayslipNotFound.GetDescription());
+            return ApiResponse<PayslipDto>.Fail(PayrollMessages.PayslipNotFound);
         }
 
-        return ApiResponse<PayslipDto>.Success(_mapper.Map<PayslipDto>(payslip), ResponseMessage.PayslipRetrieved.GetDescription());
+        return ApiResponse<PayslipDto>.Success(_mapper.Map<PayslipDto>(payslip), PayrollMessages.PayslipRetrieved);
     }
 }

@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Handlers;
@@ -45,13 +43,13 @@ public class CreateJobPostingCommandHandler : IRequestHandler<CreateJobPostingCo
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<JobPostingDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<JobPostingDto>.Fail(CompanyMessages.NotFound);
         }
 
         var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<JobPostingDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<JobPostingDto>.Fail(DepartmentMessages.NotFound);
         }
 
         var job = JobPosting.Create(
@@ -73,6 +71,6 @@ public class CreateJobPostingCommandHandler : IRequestHandler<CreateJobPostingCo
 
         var loaded = await _recruitmentRepository.GetJobWithDetailsAsync(job.Id, cancellationToken);
         var dto = _mapper.Map<JobPostingDto>(loaded ?? job);
-        return ApiResponse<JobPostingDto>.Success(dto, ResponseMessage.JobPostingCreated.GetDescription());
+        return ApiResponse<JobPostingDto>.Success(dto, RecruitmentMessages.JobPostingCreated);
     }
 }

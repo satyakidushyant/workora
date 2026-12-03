@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Departments.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Departments.Handlers;
@@ -30,12 +29,12 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
         var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(DepartmentMessages.NotFound);
         }
 
         _departmentRepository.Remove(department);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.DepartmentDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, DepartmentMessages.Deleted);
     }
 }

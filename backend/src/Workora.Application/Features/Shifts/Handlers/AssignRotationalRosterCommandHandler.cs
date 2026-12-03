@@ -1,10 +1,8 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Common;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -38,7 +36,7 @@ public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotati
         var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
         if (shift == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(ShiftMessages.NotFound);
         }
 
         var employees = new List<Domain.Entities.Employee>();
@@ -47,7 +45,7 @@ public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotati
             var employee = await _employeeRepository.GetByIdAsync(id, cancellationToken);
             if (employee == null)
             {
-                return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+                return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
             }
 
             var problem = ShiftPlacement.CheckEligible(employee, shift, request.EffectiveFrom);
@@ -65,6 +63,6 @@ public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotati
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.ShiftRosterAssigned.GetDescription());
+        return ApiResponse<bool>.Success(true, ShiftMessages.RosterAssigned);
     }
 }

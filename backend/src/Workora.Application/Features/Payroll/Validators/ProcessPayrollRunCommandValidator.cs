@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Payroll.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Payroll.Validators;
 
@@ -13,6 +14,6 @@ public class ProcessPayrollRunCommandValidator : AbstractValidator<ProcessPayrol
     /// </summary>
     public ProcessPayrollRunCommandValidator()
     {
-        RuleFor(x => x.PayrollRunId).GreaterThan(0).WithMessage("Valid payroll run ID is required.");
+        RuleFor(x => x.PayrollRunId).GreaterThan(0).WithMessage(PayrollMessages.ValidPayrollRunIDIsRequired);
     }
 }

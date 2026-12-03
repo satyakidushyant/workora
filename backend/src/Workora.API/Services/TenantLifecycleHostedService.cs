@@ -1,4 +1,5 @@
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Logging;
 
 namespace Workora.API.Services;
 
@@ -49,7 +50,7 @@ public sealed class TenantLifecycleHostedService : BackgroundService
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "The tenant lifecycle run failed.");
+                _logger.LogError(ex, TenancyLogMessages.TenantLifecycleRunFailed);
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));

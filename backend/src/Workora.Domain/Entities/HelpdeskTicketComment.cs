@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -56,7 +57,7 @@ public class HelpdeskTicketComment : TenantAuditableEntity
         bool isInternalOnly)
     {
         if (string.IsNullOrWhiteSpace(commentText))
-            throw new DomainException("Comment text cannot be empty.");
+            throw new DomainException(HelpdeskMessages.CommentTextCannotBeEmpty);
 
         return new HelpdeskTicketComment
         {

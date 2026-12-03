@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -34,7 +33,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, ApiRe
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<UserDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<UserDto>.Fail(UserMessages.NotFound);
         }
 
         user.UpdateProfile(request.FirstName, request.LastName, request.EmployeeId);

@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authorization;
-using Workora.Domain.Entities;
 
 namespace Workora.API.Policies;
 

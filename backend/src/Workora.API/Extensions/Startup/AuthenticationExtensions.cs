@@ -1,7 +1,7 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Infrastructure;
 
 namespace Workora.API.Extensions.Startup;
 

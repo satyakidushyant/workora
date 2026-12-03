@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.FieldTracking.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.FieldTracking.Validators;
 
@@ -13,6 +14,6 @@ public class RecordLiveGpsPingCommandValidator : AbstractValidator<RecordLiveGps
     /// </summary>
     public RecordLiveGpsPingCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid EmployeeId is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidEmployeeIdIsRequired);
     }
 }

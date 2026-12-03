@@ -4,7 +4,6 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Overtime.DTOs;
 using Workora.Application.Features.Overtime.Queries;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -51,7 +50,7 @@ public class OvertimeQueryHandlers :
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Fail(error!.Value.GetDescription());
+            return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Fail(error!);
         }
 
         var items = await _requests.GetByEmployeeIdAsync(employee.Id, cancellationToken);

@@ -1,6 +1,6 @@
-using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.Application.Features.Expenses.Common;
 
@@ -25,7 +25,7 @@ public sealed class ExpenseReviewerResolver : IExpenseReviewerResolver
         var (employee, _) = await _self.ResolveAsync(cancellationToken);
         return new ExpenseReviewer(
             employee?.Id,
-            _currentUser.HasPermission("expenses.finance"),
-            _currentUser.HasPermission("expenses.approve"));
+            _currentUser.HasPermission(PolicyNames.Expenses.Finance),
+            _currentUser.HasPermission(PolicyNames.Expenses.Approve));
     }
 }

@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Designations.Commands;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Designations.Handlers;
@@ -42,13 +40,13 @@ public class CreateDesignationCommandHandler : IRequestHandler<CreateDesignation
         var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
-            return ApiResponse<DesignationDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+            return ApiResponse<DesignationDto>.Fail(DepartmentMessages.NotFound);
         }
 
         var isUnique = await _designationRepository.IsTitleUniqueAsync(request.DepartmentId, request.Title, null, cancellationToken);
         if (!isUnique)
         {
-            return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationTitleAlreadyExists.GetDescription());
+            return ApiResponse<DesignationDto>.Fail(DesignationMessages.TitleAlreadyExists);
         }
 
         var designation = Designation.Create(
@@ -62,6 +60,6 @@ public class CreateDesignationCommandHandler : IRequestHandler<CreateDesignation
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DesignationDto>(designation);
-        return ApiResponse<DesignationDto>.Success(dto, ResponseMessage.DesignationCreated.GetDescription());
+        return ApiResponse<DesignationDto>.Success(dto, DesignationMessages.Created);
     }
 }

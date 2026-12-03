@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -43,7 +41,7 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<LeaveTypeDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<LeaveTypeDto>.Fail(CompanyMessages.NotFound);
         }
 
         if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(request.CompanyId, request.Code, null, cancellationToken))
@@ -64,6 +62,6 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveTypeDto>(leaveType);
-        return ApiResponse<LeaveTypeDto>.Success(dto, ResponseMessage.LeaveTypeCreated.GetDescription());
+        return ApiResponse<LeaveTypeDto>.Success(dto, LeaveMessages.TypeCreated);
     }
 }

@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.FieldTracking.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.FieldTracking.Validators;
 
@@ -15,9 +14,9 @@ public class CheckInClientVisitCommandValidator : AbstractValidator<CheckInClien
     /// </summary>
     public CheckInClientVisitCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid EmployeeId is required.");
-        RuleFor(x => x.ClientName).NotEmpty().MaximumLength(150).WithMessage("Client name is required.");
-        RuleFor(x => x.VisitPurpose).NotEmpty().MaximumLength(250).WithMessage("Visit purpose is required.");
-        RuleFor(x => x.Address).NotEmpty().MaximumLength(300).WithMessage("Address is required.");
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidEmployeeIdIsRequired);
+        RuleFor(x => x.ClientName).NotEmpty().MaximumLength(150).WithMessage(FieldTrackingMessages.ClientNameIsRequired);
+        RuleFor(x => x.VisitPurpose).NotEmpty().MaximumLength(250).WithMessage(FieldTrackingMessages.VisitPurposeIsRequired);
+        RuleFor(x => x.Address).NotEmpty().MaximumLength(300).WithMessage(FieldTrackingMessages.AddressIsRequired);
     }
 }

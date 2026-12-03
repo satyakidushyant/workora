@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
-using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
 namespace Workora.Application.UnitTests.Common.Tenancy;

@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Training.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Training.Validators;
 
@@ -15,7 +14,7 @@ public class EnrollInTrainingCommandValidator : AbstractValidator<EnrollInTraini
     /// </summary>
     public EnrollInTrainingCommandValidator()
     {
-        RuleFor(x => x.TrainingProgramId).GreaterThan(0).WithMessage("Valid program ID is required.");
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
+        RuleFor(x => x.TrainingProgramId).GreaterThan(0).WithMessage(TrainingMessages.ValidProgramIDIsRequired);
+        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(TrainingMessages.ValidEmployeeIDIsRequired);
     }
 }

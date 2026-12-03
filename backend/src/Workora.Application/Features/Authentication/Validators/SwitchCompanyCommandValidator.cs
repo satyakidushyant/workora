@@ -1,5 +1,4 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Authentication.Commands;
 
 namespace Workora.Application.Features.Authentication.Validators;

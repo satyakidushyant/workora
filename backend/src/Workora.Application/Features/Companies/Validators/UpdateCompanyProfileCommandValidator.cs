@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Companies.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Companies.Validators;
 
@@ -16,18 +15,18 @@ public class UpdateCompanyProfileCommandValidator : AbstractValidator<UpdateComp
     public UpdateCompanyProfileCommandValidator()
     {
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Company name is required.")
-            .MaximumLength(200).WithMessage("Company name must not exceed 200 characters.");
+            .NotEmpty().WithMessage(CompanyMessages.CompanyNameIsRequired)
+            .MaximumLength(200).WithMessage(CompanyMessages.CompanyNameMustNotExceed200);
 
         RuleFor(x => x.FiscalYearStartMonth)
-            .InclusiveBetween(1, 12).WithMessage("Fiscal year start month must be between 1 and 12.");
+            .InclusiveBetween(1, 12).WithMessage(CompanyMessages.FiscalYearStartMonthMustBe);
 
         RuleFor(x => x.Currency)
-            .NotEmpty().WithMessage("Currency is required.")
-            .MaximumLength(10).WithMessage("Currency code must not exceed 10 characters.");
+            .NotEmpty().WithMessage(CompanyMessages.CurrencyIsRequired)
+            .MaximumLength(10).WithMessage(CompanyMessages.CurrencyCodeMustNotExceed10);
 
         RuleFor(x => x.Email)
             .EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email))
-            .WithMessage("Invalid email format.");
+            .WithMessage(CompanyMessages.InvalidEmailFormat);
     }
 }

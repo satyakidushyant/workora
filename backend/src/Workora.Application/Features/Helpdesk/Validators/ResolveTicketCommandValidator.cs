@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Helpdesk.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Helpdesk.Validators;
 
@@ -15,6 +14,6 @@ public class ResolveTicketCommandValidator : AbstractValidator<ResolveTicketComm
     /// </summary>
     public ResolveTicketCommandValidator()
     {
-        RuleFor(x => x.ResolutionNotes).NotEmpty().MaximumLength(2000).WithMessage("Resolution notes are required.");
+        RuleFor(x => x.ResolutionNotes).NotEmpty().MaximumLength(2000).WithMessage(HelpdeskMessages.ResolutionNotesAreRequired);
     }
 }

@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Application.Features.Roles.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Roles.Handlers;
@@ -32,7 +31,7 @@ public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, ApiResp
         var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
-            return ApiResponse<RoleDetailDto>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+            return ApiResponse<RoleDetailDto>.Fail(RoleMessages.NotFound);
         }
 
         var dto = _mapper.Map<RoleDetailDto>(role);

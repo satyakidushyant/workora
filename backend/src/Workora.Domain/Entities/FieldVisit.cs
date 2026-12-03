@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -92,7 +93,7 @@ public class FieldVisit : TenantAuditableEntity
         string address)
     {
         if (string.IsNullOrWhiteSpace(clientName))
-            throw new DomainException("Client name is required.");
+            throw new DomainException(FieldTrackingMessages.ClientNameIsRequired);
 
         return new FieldVisit
         {

@@ -1,4 +1,5 @@
 using Workora.Application.Common.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Infrastructure.Caching;
 
@@ -51,7 +52,7 @@ public sealed class TenantAwareCacheService : ICacheService
         if (_tenantContext.TenantUuid is not { } tenantUuid)
         {
             throw new InvalidOperationException(
-                $"Cache key '{key}' is a tenant key but no tenant is in scope. Use a '{PlatformPrefix}' key for platform data.");
+                string.Format(TenancyMessages.CacheKeyIsTenantKeyButFormat, key, PlatformPrefix));
         }
 
         return $"t:{tenantUuid:N}:{key}";

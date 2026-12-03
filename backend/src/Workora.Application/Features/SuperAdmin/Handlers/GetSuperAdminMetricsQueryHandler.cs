@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Application.Features.SuperAdmin.Queries;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -54,6 +53,6 @@ public class GetSuperAdminMetricsQueryHandler : IRequestHandler<GetSuperAdminMet
             ActiveSubscriptionPlans = plans.Count
         };
 
-        return Task.FromResult(ApiResponse<SuperAdminMetricsDto>.Success(metrics, ResponseMessage.SuperAdminMetricsRetrieved.GetDescription()));
+        return Task.FromResult(ApiResponse<SuperAdminMetricsDto>.Success(metrics, PlatformMessages.SuperAdminMetricsRetrieved));
     }
 }

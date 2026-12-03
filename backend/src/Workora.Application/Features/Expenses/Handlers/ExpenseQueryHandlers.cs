@@ -4,9 +4,9 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.Expenses.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Infrastructure;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Expenses.Handlers;
@@ -58,7 +58,7 @@ public class ExpenseQueryHandlers :
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
         var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
         return claim == null || !reviewer.CanSee(claim)
-            ? ApiResponse<ExpenseClaimDto>.Fail(ResponseMessage.ExpenseClaimNotFound.GetDescription())
+            ? ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimNotFound)
             : ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer));
     }
 
@@ -68,7 +68,7 @@ public class ExpenseQueryHandlers :
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Fail(error!.Value.GetDescription());
+            return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Fail(error!);
         }
 
         var claims = await _claims.GetByEmployeeIdAsync(employee.Id, cancellationToken);
@@ -81,19 +81,19 @@ public class ExpenseQueryHandlers :
         var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (claim == null || !claim.HasReceipt)
         {
-            return ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription());
+            return ApiResponse<ReceiptFile>.Fail(ExpenseMessages.ReceiptNotFound);
         }
 
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
         if (!reviewer.CanSee(claim))
         {
-            return ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription());
+            return ApiResponse<ReceiptFile>.Fail(ExpenseMessages.ReceiptNotFound);
         }
 
         var stream = await _storage.OpenReadAsync(claim.ReceiptUrl, cancellationToken);
         return stream == null
-            ? ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription())
+            ? ApiResponse<ReceiptFile>.Fail(ExpenseMessages.ReceiptNotFound)
             : ApiResponse<ReceiptFile>.Success(new ReceiptFile(stream, claim.ReceiptFileName ?? "receipt",
-                claim.ReceiptContentType ?? "application/octet-stream"));
+                claim.ReceiptContentType ?? ContentTypes.OctetStream));
     }
 }

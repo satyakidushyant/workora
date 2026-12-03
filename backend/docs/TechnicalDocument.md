@@ -337,7 +337,7 @@ workora/
 │   │   │
 │   │   ├── Workora.Shared/
 │   │   │   ├── Responses/           (ApiResponse<T>, PagedResponse<T>, ErrorResponse)
-│   │   │   ├── Constants/           (PermissionConstants, RoleConstants, ModuleCodes, ErrorCodes, CacheKeys)
+│   │   │   ├── Constants/           (Messages, Logging, Authorization, Errors, Infrastructure, Domain)
 │   │   │   ├── Guards/              (Guard.AgainstNull, Guard.AgainstNegative)
 │   │   │   └── Extensions/          (DateTimeExtensions, QueryableExtensions)
 │   │   │

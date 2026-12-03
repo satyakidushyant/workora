@@ -1,11 +1,9 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Onboarding.DTOs;
 using Workora.Application.Features.Onboarding.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Onboarding.Handlers;
@@ -38,7 +36,7 @@ public class GetEmployeeOnboardingStateQueryHandler : IRequestHandler<GetEmploye
         var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeOnboardingStateDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<EmployeeOnboardingStateDto>.Fail(EmployeeMessages.NotFound);
         }
 
         var items = await _onboardingRepository.GetEmployeeOnboardingAsync(request.EmployeeId, cancellationToken);

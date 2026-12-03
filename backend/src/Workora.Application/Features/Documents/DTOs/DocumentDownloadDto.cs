@@ -1,4 +1,5 @@
 using Workora.Application.Common.Security;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Documents.DTOs;
 

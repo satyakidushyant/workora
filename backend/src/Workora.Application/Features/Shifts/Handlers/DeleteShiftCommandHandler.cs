@@ -1,8 +1,7 @@
 using MediatR;
 using Workora.Application.Features.Shifts.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -30,12 +29,12 @@ public class DeleteShiftCommandHandler : IRequestHandler<DeleteShiftCommand, Api
         var shift = await _shiftRepository.GetByIdAsync(request.Id, cancellationToken);
         if (shift == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(ShiftMessages.NotFound);
         }
 
         _shiftRepository.Remove(shift);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.ShiftDeleted.GetDescription());
+        return ApiResponse<bool>.Success(true, ShiftMessages.Deleted);
     }
 }

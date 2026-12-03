@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -32,7 +31,7 @@ public class GetPayslipByIdQueryHandler : IRequestHandler<GetPayslipByIdQuery, A
         var payslip = await _payrollRepository.GetPayslipByIdAsync(request.Id, cancellationToken);
         if (payslip == null)
         {
-            return ApiResponse<PayslipDto>.Fail(ResponseMessage.PayslipNotFound.GetDescription());
+            return ApiResponse<PayslipDto>.Fail(PayrollMessages.PayslipNotFound);
         }
 
         var dto = _mapper.Map<PayslipDto>(payslip);

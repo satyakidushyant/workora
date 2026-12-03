@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Shifts.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Shifts.Handlers;
@@ -32,7 +31,7 @@ public class GetShiftByIdQueryHandler : IRequestHandler<GetShiftByIdQuery, ApiRe
         var shift = await _shiftRepository.GetByIdAsync(request.Id, cancellationToken);
         if (shift == null)
         {
-            return ApiResponse<ShiftDto>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+            return ApiResponse<ShiftDto>.Fail(ShiftMessages.NotFound);
         }
 
         var dto = _mapper.Map<ShiftDto>(shift);

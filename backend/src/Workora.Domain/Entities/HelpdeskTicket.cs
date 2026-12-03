@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -96,10 +97,10 @@ public class HelpdeskTicket : TenantAuditableEntity, ICompanyScoped
         TicketPriority priority)
     {
         if (string.IsNullOrWhiteSpace(subject))
-            throw new DomainException("Ticket subject is required.");
+            throw new DomainException(HelpdeskMessages.TicketSubjectIsRequired);
 
         if (string.IsNullOrWhiteSpace(description))
-            throw new DomainException("Ticket description is required.");
+            throw new DomainException(HelpdeskMessages.TicketDescriptionIsRequired);
 
         return new HelpdeskTicket
         {

@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -34,7 +33,7 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, ApiResp
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<UserDetailDto>.Fail(UserMessages.NotFound);
         }
 
         var dto = _mapper.Map<UserDetailDto>(user);

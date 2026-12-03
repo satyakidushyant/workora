@@ -5,7 +5,8 @@ using Workora.API.Extensions;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -48,7 +49,7 @@ public class TenantController : ControllerBase
     /// <summary>Downloads every record of the organization as a ZIP of CSV files.</summary>
     [HttpGet("export")]
     [Authorize(Policy = PolicyNames.Tenant.Manage)]
-    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/zip")]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Zip)]
     public async Task<IActionResult> Export(CancellationToken cancellationToken = default)
         => TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery(), cancellationToken));
 }

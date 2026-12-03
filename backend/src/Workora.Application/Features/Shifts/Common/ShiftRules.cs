@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Common;
 
@@ -25,30 +26,30 @@ public static class ShiftRules
             var e = end(x);
             if (e == s)
             {
-                ctx.AddFailure("EndTime", "The shift cannot start and end at the same time.");
+                ctx.AddFailure("EndTime", ShiftMessages.ShiftCannotStartAndEndAt);
             }
             else if (spansMidnight(x) && e > s)
             {
-                ctx.AddFailure("EndTime", "A shift that ends the next day must end earlier than it starts (for example 22:00 to 06:00).");
+                ctx.AddFailure("EndTime", ShiftMessages.ShiftThatEndsNextDayMust);
             }
             else if (!spansMidnight(x) && e < s)
             {
-                ctx.AddFailure("EndTime", "The end time is before the start time. Tick \"Ends the next day\" for a night shift.");
+                ctx.AddFailure("EndTime", ShiftMessages.EndTimeIsBeforeStartTime);
             }
 
             if (grace(x) is < 0 or > 240)
             {
-                ctx.AddFailure("GracePeriodMinutes", "Grace period must be between 0 and 240 minutes.");
+                ctx.AddFailure("GracePeriodMinutes", ShiftMessages.GracePeriodMustBeBetween0);
             }
 
             var brk = breakMinutes(x);
             if (brk < 0)
             {
-                ctx.AddFailure("BreakMinutes", "The break cannot be negative.");
+                ctx.AddFailure("BreakMinutes", ShiftMessages.BreakCannotBeNegative);
             }
             else if (e != s && brk >= Shift.DurationMinutes(s, e, spansMidnight(x)))
             {
-                ctx.AddFailure("BreakMinutes", "The break must be shorter than the shift.");
+                ctx.AddFailure("BreakMinutes", ShiftMessages.BreakMustBeShorterThanShift);
             }
         });
     }

@@ -3,9 +3,8 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Employees.Handlers;
@@ -43,19 +42,19 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
     {
         if (_currentUserService.UserId == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<EmployeeDetailDto>.Fail(EmployeeMessages.NotFound);
         }
 
         employee.UpdateSelfProfile(request.Phone, request.Address);
@@ -63,6 +62,6 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<EmployeeDetailDto>(employee);
-        return ApiResponse<EmployeeDetailDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());
+        return ApiResponse<EmployeeDetailDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

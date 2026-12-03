@@ -4,7 +4,7 @@ using MediatR;
 using Workora.API.Filters;
 using Workora.Application.Features.WorkoraAI.Commands;
 using Workora.Application.Features.WorkoraAI.DTOs;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
 
@@ -14,9 +15,9 @@ public class UpdateMyEmployeeProfileCommandValidator : AbstractValidator<UpdateM
     public UpdateMyEmployeeProfileCommandValidator()
     {
         RuleFor(x => x.Phone)
-            .MaximumLength(20).WithMessage("Phone must be 20 characters or fewer.")
-            .Matches(@"^\+?[0-9 ()-]{6,20}$").WithMessage("Enter a valid phone number.")
+            .MaximumLength(20).WithMessage(EmployeeMessages.PhoneMustBe20CharactersOr)
+            .Matches(@"^\+?[0-9 ()-]{6,20}$").WithMessage(EmployeeMessages.EnterValidPhoneNumber)
             .When(x => !string.IsNullOrWhiteSpace(x.Phone));
-        RuleFor(x => x.Address).MaximumLength(500).WithMessage("Address must be 500 characters or fewer.");
+        RuleFor(x => x.Address).MaximumLength(500).WithMessage(EmployeeMessages.AddressMustBe500CharactersOr);
     }
 }

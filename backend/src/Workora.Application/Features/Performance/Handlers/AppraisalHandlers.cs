@@ -6,8 +6,8 @@ using Workora.Application.Features.Performance.DTOs;
 using Workora.Application.Features.Performance.Queries;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Performance.Handlers;
@@ -41,9 +41,9 @@ public class AppraisalHandlers :
         _unitOfWork = unitOfWork;
     }
 
-    private static ApiResponse<AppraisalDto> NotFound() => ApiResponse<AppraisalDto>.Fail(ResponseMessage.AppraisalNotFound.GetDescription());
+    private static ApiResponse<AppraisalDto> NotFound() => ApiResponse<AppraisalDto>.Fail(PerformanceMessages.AppraisalNotFound);
 
-    private static ApiResponse<AppraisalDto> NotAllowed() => ApiResponse<AppraisalDto>.Fail(ResponseMessage.PerformanceActionNotAllowed.GetDescription());
+    private static ApiResponse<AppraisalDto> NotAllowed() => ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ActionNotAllowed);
 
     private async Task<(Appraisal? Appraisal, PerformanceActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
     {
@@ -97,13 +97,13 @@ public class AppraisalHandlers :
         {
             case AppraisalStep.SelfReview when can.SelfReview:
                 a.SubmitSelfReview(request.Rating, request.Comments!, now);
-                return await SavedAsync(a, actor, ResponseMessage.SelfReviewSubmitted.GetDescription(), cancellationToken);
+                return await SavedAsync(a, actor, PerformanceMessages.SelfReviewSubmitted, cancellationToken);
             case AppraisalStep.ManagerReview when can.ManagerReview:
                 a.SubmitManagerReview(request.Rating, request.Comments!, actor.Name, now);
-                return await SavedAsync(a, actor, ResponseMessage.ManagerReviewSubmitted.GetDescription(), cancellationToken);
+                return await SavedAsync(a, actor, PerformanceMessages.ManagerReviewSubmitted, cancellationToken);
             case AppraisalStep.Finalize when can.Finalize:
                 a.Finalize(request.Rating, request.Comments, actor.Name, now);
-                return await SavedAsync(a, actor, ResponseMessage.AppraisalFinalized.GetDescription(), cancellationToken);
+                return await SavedAsync(a, actor, PerformanceMessages.AppraisalFinalized, cancellationToken);
             default:
                 return NotAllowed();
         }
@@ -119,10 +119,10 @@ public class AppraisalHandlers :
         {
             case AppraisalMove.SkipSelfReview when can.SkipSelfReview:
                 a.SkipSelfReview();
-                return await SavedAsync(a, actor, ResponseMessage.SelfReviewSkipped.GetDescription(), cancellationToken);
+                return await SavedAsync(a, actor, PerformanceMessages.SelfReviewSkipped, cancellationToken);
             case AppraisalMove.ReturnToManager when can.ReturnToManager:
                 a.ReturnToManager();
-                return await SavedAsync(a, actor, ResponseMessage.AppraisalReturnedToManager.GetDescription(), cancellationToken);
+                return await SavedAsync(a, actor, PerformanceMessages.AppraisalReturnedToManager, cancellationToken);
             default:
                 return NotAllowed();
         }
@@ -139,24 +139,24 @@ public class AppraisalHandlers :
             var reviewer = await _employees.GetByIdAsync(request.ReviewerEmployeeId.Value, cancellationToken);
             const string field = "reviewerEmployeeId";
             if (reviewer == null || reviewer.CompanyId != a.CompanyId)
-                return ApiResponse<AppraisalDto>.Fail("Choose an employee of this company.", new List<FieldError> { new(field, "Choose an employee of this company.") });
+                return ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ChooseEmployeeOfThisCompany, new List<FieldError> { new(field, PerformanceMessages.ChooseEmployeeOfThisCompany) });
             if (reviewer.Id == a.EmployeeId)
-                return ApiResponse<AppraisalDto>.Fail("Nobody reviews themselves.", new List<FieldError> { new(field, "Nobody reviews themselves.") });
+                return ApiResponse<AppraisalDto>.Fail(PerformanceMessages.NobodyReviewsThemselves, new List<FieldError> { new(field, PerformanceMessages.NobodyReviewsThemselves) });
             if (reviewer.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)
-                return ApiResponse<AppraisalDto>.Fail("That employee has left.", new List<FieldError> { new(field, "That employee has left.") });
+                return ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ThatEmployeeHasLeft, new List<FieldError> { new(field, PerformanceMessages.ThatEmployeeHasLeft) });
         }
         a.ChangeReviewer(request.ReviewerEmployeeId);
-        return await SavedAsync(a, actor, ResponseMessage.AppraisalReviewerChanged.GetDescription(), cancellationToken);
+        return await SavedAsync(a, actor, PerformanceMessages.AppraisalReviewerChanged, cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(RemoveAppraisalCommand request, CancellationToken cancellationToken)
     {
         var (a, actor) = await LoadAsync(request.Id, cancellationToken);
-        if (a == null) return ApiResponse<bool>.Fail(ResponseMessage.AppraisalNotFound.GetDescription());
-        if (!actor.Actions(a).Remove) return ApiResponse<bool>.Fail(ResponseMessage.PerformanceActionNotAllowed.GetDescription());
+        if (a == null) return ApiResponse<bool>.Fail(PerformanceMessages.AppraisalNotFound);
+        if (!actor.Actions(a).Remove) return ApiResponse<bool>.Fail(PerformanceMessages.ActionNotAllowed);
         _repo.Remove(a);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.AppraisalRemoved.GetDescription());
+        return ApiResponse<bool>.Success(true, PerformanceMessages.AppraisalRemoved);
     }
 }

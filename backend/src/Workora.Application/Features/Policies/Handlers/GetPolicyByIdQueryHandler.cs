@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Policies.DTOs;
 using Workora.Application.Features.Policies.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Policies.Handlers;
@@ -32,7 +31,7 @@ public class GetPolicyByIdQueryHandler : IRequestHandler<GetPolicyByIdQuery, Api
         var policy = await _policyRepository.GetWithAcknowledgmentsAsync(request.Id, cancellationToken);
         if (policy == null)
         {
-            return ApiResponse<PolicyDto>.Fail(ResponseMessage.PolicyNotFound.GetDescription());
+            return ApiResponse<PolicyDto>.Fail(PolicyMessages.NotFound);
         }
 
         var dto = _mapper.Map<PolicyDto>(policy);

@@ -1,9 +1,7 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Companies.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Companies.Handlers;
@@ -34,13 +32,13 @@ public class UploadCompanyLogoCommandHandler : IRequestHandler<UploadCompanyLogo
 
         if (company == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(CompanyMessages.NotFound);
         }
 
         company.UpdateLogo(request.LogoUrl);
         _companyRepository.Update(company);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<bool>.Success(true, ResponseMessage.CompanyUpdated.GetDescription());
+        return ApiResponse<bool>.Success(true, CompanyMessages.Updated);
     }
 }

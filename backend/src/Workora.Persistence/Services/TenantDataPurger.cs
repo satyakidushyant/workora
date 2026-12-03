@@ -1,10 +1,11 @@
-using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Logging;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Services;
 
@@ -34,10 +35,10 @@ public sealed class TenantDataPurger : ITenantDataPurger
     {
         await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
         var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
-                     ?? throw new InvalidOperationException($"Tenant {tenantId} does not exist.");
+                     ?? throw new InvalidOperationException(string.Format(TenancyMessages.TenantDoesNotExistFormat, tenantId));
         if (tenant.Status != TenantStatus.Cancelled)
         {
-            throw new InvalidOperationException($"Tenant {tenant.Code} is not cancelled and cannot be purged.");
+            throw new InvalidOperationException(string.Format(TenancyMessages.TenantIsNotCancelledAndCannotFormat, tenant.Code));
         }
 
         var catalog = TenantTableCatalog.From(db.Model);
@@ -84,7 +85,7 @@ public sealed class TenantDataPurger : ITenantDataPurger
         await transaction.CommitAsync(cancellationToken);
 
         await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
-        _logger.LogWarning("Purged tenant {TenantCode} ({TenantUuid}): {Rows} rows in {Tables} tables.",
+        _logger.LogWarning(TenancyLogMessages.PurgedTenantRowsInTables,
             tenant.Code, tenant.Uuid, counts.Values.Sum(), counts.Count);
 
         return counts;

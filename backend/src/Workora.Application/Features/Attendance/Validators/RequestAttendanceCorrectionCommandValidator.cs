@@ -1,6 +1,6 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Attendance.Validators;
 
@@ -14,15 +14,15 @@ public class RequestAttendanceCorrectionCommandValidator : AbstractValidator<Req
     /// </summary>
     public RequestAttendanceCorrectionCommandValidator()
     {
-        RuleFor(x => x.AttendanceRecordId).GreaterThan(0).WithMessage("Valid attendance record ID is required.");
-        RuleFor(x => x.Reason).NotEmpty().MaximumLength(500).WithMessage("Reason for correction is required.");
+        RuleFor(x => x.AttendanceRecordId).GreaterThan(0).WithMessage(AttendanceMessages.ValidAttendanceRecordIDIsRequired);
+        RuleFor(x => x.Reason).NotEmpty().MaximumLength(500).WithMessage(AttendanceMessages.ReasonForCorrectionIsRequired);
         RuleFor(x => x)
             .Must(x => x.RequestedCheckInTime.HasValue || x.RequestedCheckOutTime.HasValue)
             .OverridePropertyName("RequestedCheckInTime")
-            .WithMessage("Enter the correct check-in or check-out time.");
+            .WithMessage(AttendanceMessages.EnterCorrectCheckInOrCheck);
         RuleFor(x => x.RequestedCheckOutTime)
             .Must((x, t) => t!.Value > x.RequestedCheckInTime!.Value)
             .When(x => x.RequestedCheckInTime.HasValue && x.RequestedCheckOutTime.HasValue)
-            .WithMessage("Check-out must be after check-in.");
+            .WithMessage(AttendanceMessages.CheckOutMustBeAfterCheck);
     }
 }

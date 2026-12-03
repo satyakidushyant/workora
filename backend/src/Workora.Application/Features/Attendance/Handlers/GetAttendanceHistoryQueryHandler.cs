@@ -2,9 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
@@ -34,12 +33,12 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
         // The employee lookup applies the company filter, so another company's records stay hidden.
         if (await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken) == null)
         {
-            return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(EmployeeMessages.NotFound);
         }
 
         if (request.EndDate < request.StartDate || request.EndDate.DayNumber - request.StartDate.DayNumber > 366)
         {
-            return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail("Choose a date range of up to one year.");
+            return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(AttendanceMessages.ChooseDateRangeOfUpTo);
         }
 
         var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);

@@ -1,4 +1,3 @@
-using Microsoft.Extensions.Logging;
 using MediatR;
 using Workora.Shared.Responses;
 

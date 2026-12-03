@@ -1,4 +1,3 @@
-using MediatR;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Domain.Entities;

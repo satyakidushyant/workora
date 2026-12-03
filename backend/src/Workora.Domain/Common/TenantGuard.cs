@@ -1,4 +1,5 @@
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Common;
 
@@ -11,12 +12,12 @@ internal static class TenantGuard
     {
         if (requested <= 0)
         {
-            throw new DomainException("Tenant identifier must be a positive value.");
+            throw new DomainException(TenancyMessages.TenantIdentifierMustBePositiveValue);
         }
 
         if (current != 0 && current != requested)
         {
-            throw new DomainException("An entity cannot be moved to another tenant.");
+            throw new DomainException(TenancyMessages.EntityCannotBeMovedToAnother);
         }
     }
 
@@ -24,12 +25,12 @@ internal static class TenantGuard
     {
         if (requested is <= 0)
         {
-            throw new DomainException("Tenant identifier must be a positive value.");
+            throw new DomainException(TenancyMessages.TenantIdentifierMustBePositiveValue);
         }
 
         if (current.HasValue && current != requested)
         {
-            throw new DomainException("An entity cannot be moved to another tenant.");
+            throw new DomainException(TenancyMessages.EntityCannotBeMovedToAnother);
         }
     }
 }

@@ -1,5 +1,3 @@
-using Workora.Domain.Entities;
-
 namespace Workora.Application.Features.SuperAdmin.DTOs;
 
 /// <summary>

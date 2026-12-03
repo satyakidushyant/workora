@@ -1,12 +1,10 @@
 using AutoMapper;
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.FinancialYears.Commands;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.FinancialYears.Handlers;
@@ -43,7 +41,7 @@ public class CreateFinancialYearCommandHandler : IRequestHandler<CreateFinancial
             var hasCurrent = await _financialYearRepository.HasCurrentYearAsync(0, cancellationToken);
             if (hasCurrent)
             {
-                return ApiResponse<FinancialYearDto>.Fail(ResponseMessage.FinancialYearActiveAlreadyExists.GetDescription());
+                return ApiResponse<FinancialYearDto>.Fail(FinancialYearMessages.ActiveAlreadyExists);
             }
             financialYear.SetAsCurrent();
         }
@@ -52,6 +50,6 @@ public class CreateFinancialYearCommandHandler : IRequestHandler<CreateFinancial
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FinancialYearDto>(financialYear);
-        return ApiResponse<FinancialYearDto>.Success(dto, ResponseMessage.Created.GetDescription());
+        return ApiResponse<FinancialYearDto>.Success(dto, CommonMessages.Created);
     }
 }

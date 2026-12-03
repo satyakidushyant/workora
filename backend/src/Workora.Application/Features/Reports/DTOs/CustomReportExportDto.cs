@@ -1,4 +1,6 @@
-﻿namespace Workora.Application.Features.Reports.DTOs;
+using Workora.Shared.Constants.Infrastructure;
+
+namespace Workora.Application.Features.Reports.DTOs;
 
 /// <summary>
 /// DTO representing custom dynamic report export response.
@@ -13,7 +15,7 @@ public class CustomReportExportDto
     /// <summary>
     /// Gets or sets export MIME content type.
     /// </summary>
-    public string ContentType { get; set; } = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public string ContentType { get; set; } = ContentTypes.Xlsx;
 
     /// <summary>
     /// Gets or sets secure download URL.

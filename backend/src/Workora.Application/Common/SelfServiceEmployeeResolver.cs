@@ -1,7 +1,7 @@
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Common;
 
@@ -27,21 +27,21 @@ public sealed class SelfServiceEmployeeResolver : ISelfServiceEmployeeResolver
     /// <summary>
     /// Returns the linked employee, or the reason there is none.
     /// </summary>
-    public async Task<(Employee? Employee, ResponseMessage? Error)> ResolveAsync(CancellationToken cancellationToken)
+    public async Task<(Employee? Employee, string? Error)> ResolveAsync(CancellationToken cancellationToken)
     {
         if (_currentUser.UserId == null)
         {
-            return (null, ResponseMessage.UserContextUnavailable);
+            return (null, UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUser.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return (null, ResponseMessage.UserNotFound);
+            return (null, UserMessages.NotFound);
         }
 
         var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
-        return employee == null ? (null, ResponseMessage.NoEmployeeLinkedToUser) : (employee, null);
+        return employee == null ? (null, EmployeeMessages.NoEmployeeLinkedToUser) : (employee, null);
     }
 
     /// <summary>

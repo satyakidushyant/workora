@@ -2,9 +2,8 @@ using MediatR;
 using Workora.Application.Features.Holidays.Commands;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Holidays.Handlers;
@@ -57,6 +56,6 @@ public class UpdateWeeklyOffPolicyCommandHandler : IRequestHandler<UpdateWeeklyO
             AlternateSaturdayOff = request.AlternateSaturdayOff
         };
 
-        return ApiResponse<WeeklyOffPolicyDto>.Success(dto, ResponseMessage.WeeklyOffPolicyUpdated.GetDescription());
+        return ApiResponse<WeeklyOffPolicyDto>.Success(dto, HolidayMessages.WeeklyOffPolicyUpdated);
     }
 }

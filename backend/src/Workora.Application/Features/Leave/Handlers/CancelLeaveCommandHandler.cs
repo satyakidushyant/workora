@@ -5,8 +5,9 @@ using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Handlers;
@@ -53,27 +54,27 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
         var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (leaveRequest == null)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestNotFound.GetDescription());
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.RequestNotFound);
         }
 
         if (leaveRequest.Status == LeaveRequestStatus.Cancelled || leaveRequest.Status == LeaveRequestStatus.Rejected)
         {
-            return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestAlreadyClosed.GetDescription());
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.RequestAlreadyClosed);
         }
 
         var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         var isOwner = self != null && self.Id == leaveRequest.EmployeeId;
-        var isApprover = _currentUserService.HasPermission("leave.approve") || _currentUserService.HasPermission("leave.manage");
+        var isApprover = _currentUserService.HasPermission(PolicyNames.Leave.Approve) || _currentUserService.HasPermission(PolicyNames.Leave.Manage);
         var wasApproved = leaveRequest.Status == LeaveRequestStatus.Approved;
 
         if (!isOwner && !isApprover)
         {
-            return ApiResponse<LeaveRequestDto>.Fail("You can only cancel your own leave requests.");
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YouCanOnlyCancelYourOwn);
         }
 
         if (!isApprover && wasApproved && leaveRequest.StartDate <= DateOnly.FromDateTime(DateTime.UtcNow))
         {
-            return ApiResponse<LeaveRequestDto>.Fail("This leave has already started. Ask an approver to cancel it.");
+            return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.ThisLeaveHasAlreadyStartedAsk);
         }
 
         leaveRequest.Cancel();
@@ -95,6 +96,6 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
-        return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveCancelled.GetDescription());
+        return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Cancelled);
     }
 }

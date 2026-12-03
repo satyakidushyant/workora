@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Workora.API.Policies;
-using Workora.Shared.Constants;
+using Workora.Shared.Constants.Authorization;
 
 namespace Workora.API.Extensions.Startup;
 

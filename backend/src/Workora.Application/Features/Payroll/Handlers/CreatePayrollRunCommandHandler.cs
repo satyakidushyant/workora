@@ -5,8 +5,8 @@ using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Handlers;
@@ -46,15 +46,15 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<PayrollRunDetailDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<PayrollRunDetailDto>.Fail(CompanyMessages.NotFound);
         }
 
         var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
         if (existing != null && !existing.CanRecalculate)
         {
             var message = existing.Status == PayrollStatus.Disbursed
-                ? "Payroll for this month has already been paid."
-                : "Payroll for this month is already approved. Cancel it first to run it again.";
+                ? PayrollMessages.PayrollForThisMonthHasAlready
+                : PayrollMessages.PayrollForThisMonthIsAlready;
             return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
         }
 
@@ -74,6 +74,6 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
 
         var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, cancellationToken);
         var dto = _mapper.Map<PayrollRunDetailDto>(loaded ?? run) with { EmployeesWithoutSalary = withoutSalary };
-        return ApiResponse<PayrollRunDetailDto>.Success(dto, ResponseMessage.PayrollRunCreated.GetDescription());
+        return ApiResponse<PayrollRunDetailDto>.Success(dto, PayrollMessages.RunCreated);
     }
 }

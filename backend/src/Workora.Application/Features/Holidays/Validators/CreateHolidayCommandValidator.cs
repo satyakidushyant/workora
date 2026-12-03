@@ -1,7 +1,6 @@
-using AutoMapper;
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Holidays.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Holidays.Validators;
 
@@ -15,7 +14,7 @@ public class CreateHolidayCommandValidator : AbstractValidator<CreateHolidayComm
     /// </summary>
     public CreateHolidayCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage("Holiday name is required.");
+        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(HolidayMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage(HolidayMessages.HolidayNameIsRequired);
     }
 }

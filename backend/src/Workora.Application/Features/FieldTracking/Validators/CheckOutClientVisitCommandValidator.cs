@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.FieldTracking.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.FieldTracking.Validators;
 
@@ -13,6 +14,6 @@ public class CheckOutClientVisitCommandValidator : AbstractValidator<CheckOutCli
     /// </summary>
     public CheckOutClientVisitCommandValidator()
     {
-        RuleFor(x => x.VisitId).GreaterThan(0).WithMessage("Valid VisitId is required.");
+        RuleFor(x => x.VisitId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidVisitIdIsRequired);
     }
 }

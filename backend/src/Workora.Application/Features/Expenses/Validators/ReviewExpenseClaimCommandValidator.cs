@@ -1,7 +1,7 @@
 using FluentValidation;
-using MediatR;
 using Workora.Application.Features.Expenses.Commands;
-using Workora.Application.Features.Expenses.Common;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Expenses.Validators;
 
@@ -13,7 +13,7 @@ public class ReviewExpenseClaimCommandValidator : AbstractValidator<ReviewExpens
     {
         RuleFor(x => x.Id).GreaterThan(0);
         RuleFor(x => x.Action).IsInEnum();
-        RuleFor(x => x.Reason).NotEmpty().When(x => x.Action == ExpenseReviewAction.Reject).WithMessage("Give a reason.");
+        RuleFor(x => x.Reason).NotEmpty().When(x => x.Action == ExpenseReviewAction.Reject).WithMessage(ExpenseMessages.GiveReason);
         RuleFor(x => x.Reason).MaximumLength(500);
     }
 }

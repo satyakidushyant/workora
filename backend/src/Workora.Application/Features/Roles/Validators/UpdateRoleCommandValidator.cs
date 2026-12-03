@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Roles.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Roles.Validators;
 
@@ -14,13 +15,13 @@ public class UpdateRoleCommandValidator : AbstractValidator<UpdateRoleCommand>
     public UpdateRoleCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage("Valid role ID is required.");
+            .GreaterThan(0).WithMessage(RoleMessages.ValidRoleIDIsRequired);
 
         RuleFor(x => x.Name)
-            .NotEmpty().WithMessage("Role name is required.")
-            .MaximumLength(100).WithMessage("Role name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(RoleMessages.RoleNameIsRequired)
+            .MaximumLength(100).WithMessage(RoleMessages.RoleNameMustNotExceed100);
 
         RuleFor(x => x.Description)
-            .MaximumLength(500).WithMessage("Description must not exceed 500 characters.");
+            .MaximumLength(500).WithMessage(RoleMessages.DescriptionMustNotExceed500Characters);
     }
 }

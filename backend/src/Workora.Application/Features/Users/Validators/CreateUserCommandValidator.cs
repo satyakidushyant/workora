@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Users.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Users.Validators;
 
@@ -14,19 +15,19 @@ public class CreateUserCommandValidator : AbstractValidator<CreateUserCommand>
     public CreateUserCommandValidator()
     {
         RuleFor(x => x.Email)
-            .NotEmpty().WithMessage("Email address is required.")
-            .EmailAddress().WithMessage("A valid email address is required.");
+            .NotEmpty().WithMessage(UserMessages.EmailAddressIsRequired)
+            .EmailAddress().WithMessage(UserMessages.ValidEmailAddressIsRequired);
 
         RuleFor(x => x.FirstName)
-            .NotEmpty().WithMessage("First name is required.")
-            .MaximumLength(100).WithMessage("First name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(UserMessages.FirstNameIsRequired)
+            .MaximumLength(100).WithMessage(UserMessages.FirstNameMustNotExceed100);
 
         RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage("Last name is required.")
-            .MaximumLength(100).WithMessage("Last name must not exceed 100 characters.");
+            .NotEmpty().WithMessage(UserMessages.LastNameIsRequired)
+            .MaximumLength(100).WithMessage(UserMessages.LastNameMustNotExceed100);
 
         RuleFor(x => x.Password)
-            .NotEmpty().WithMessage("Password is required.")
-            .MinimumLength(8).WithMessage("Password must be at least 8 characters long.");
+            .NotEmpty().WithMessage(UserMessages.PasswordIsRequired)
+            .MinimumLength(8).WithMessage(UserMessages.PasswordMustBeAtLeast8);
     }
 }

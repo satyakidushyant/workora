@@ -1,11 +1,9 @@
-using FluentValidation;
 using MediatR;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.SuperAdmin.Handlers;
@@ -40,7 +38,7 @@ public class UpdateOrganizationCommandHandler : IRequestHandler<UpdateOrganizati
         var company = await _companyRepository.GetByIdAsync(request.Id, cancellationToken);
         if (company == null)
         {
-            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationNotFound.GetDescription());
+            return ApiResponse<OrganizationDto>.Fail(PlatformMessages.OrganizationNotFound);
         }
 
         company.UpdateProfile(
@@ -81,7 +79,7 @@ public class UpdateOrganizationCommandHandler : IRequestHandler<UpdateOrganizati
             CreatedAt = company.CreatedAt
         };
 
-        return ApiResponse<OrganizationDto>.Success(dto, ResponseMessage.OrganizationUpdated.GetDescription());
+        return ApiResponse<OrganizationDto>.Success(dto, PlatformMessages.OrganizationUpdated);
 
     }
 }

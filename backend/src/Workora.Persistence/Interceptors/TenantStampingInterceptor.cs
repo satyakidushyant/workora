@@ -3,9 +3,10 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Domain.Common;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Interceptors;
 
@@ -73,7 +74,7 @@ public sealed class TenantStampingInterceptor : SaveChangesInterceptor
             if (_tenantContext.IsSupportMode && !_tenantContext.IsSupportWriteAllowed && !IsAuditRecord(entity))
             {
                 throw new TenantAccessException(403, TenancyErrorCodes.SupportModeReadOnly,
-                    "Support mode is read-only. Ask for write access to change this organization's data.");
+                    TenancyMessages.SupportModeIsReadOnlyAsk);
             }
 
             if (!isTenantOwned && !isTenantOptional)
@@ -142,7 +143,7 @@ public sealed class TenantStampingInterceptor : SaveChangesInterceptor
         if (isTenantOwned)
         {
             throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing,
-                $"No organization was selected for this {entry.Metadata.ClrType.Name} record.");
+                string.Format(TenancyMessages.NoOrganizationWasSelectedForThisFormat, entry.Metadata.ClrType.Name));
         }
 
         // Tenant-optional rows created by the platform stay platform-level (TenantId = null).
@@ -183,7 +184,7 @@ public sealed class TenantStampingInterceptor : SaveChangesInterceptor
         if (!_tenantContext.AllowedCompanyIds.Contains(companyId))
         {
             throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied,
-                "You do not have access to this company.");
+                TenancyMessages.YouDoNotHaveAccessTo);
         }
     }
 
@@ -197,5 +198,5 @@ public sealed class TenantStampingInterceptor : SaveChangesInterceptor
 
     private static TenantAccessException CrossTenantWrite(EntityEntry entry) =>
         new(403, TenancyErrorCodes.CrossTenantWrite,
-            $"This {entry.Metadata.ClrType.Name} record belongs to another organization.");
+            string.Format(TenancyMessages.ThisRecordBelongsToAnotherOrganizationFormat, entry.Metadata.ClrType.Name));
 }

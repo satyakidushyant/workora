@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
-using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Infrastructure.Caching;
 using Workora.Infrastructure.Services;

@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Shifts.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Shifts.Validators;
 
@@ -13,11 +14,11 @@ public class AssignRotationalRosterCommandValidator : AbstractValidator<AssignRo
     /// </summary>
     public AssignRotationalRosterCommandValidator()
     {
-        RuleFor(x => x.EmployeeIds).NotEmpty().WithMessage("At least one employee ID is required.");
-        RuleFor(x => x.ShiftId).GreaterThan(0).WithMessage("Valid shift ID is required.");
-        RuleFor(x => x.EmployeeIds).Must(ids => ids == null || ids.Count <= 500).WithMessage("Assign at most 500 employees at a time.");
+        RuleFor(x => x.EmployeeIds).NotEmpty().WithMessage(ShiftMessages.AtLeastOneEmployeeIDIs);
+        RuleFor(x => x.ShiftId).GreaterThan(0).WithMessage(ShiftMessages.ValidShiftIDIsRequired);
+        RuleFor(x => x.EmployeeIds).Must(ids => ids == null || ids.Count <= 500).WithMessage(ShiftMessages.AssignAtMost500EmployeesAt);
         RuleFor(x => x.EffectiveTo)
             .Must((x, to) => !to.HasValue || to.Value >= x.EffectiveFrom)
-            .WithMessage("The end date cannot be before the start date.");
+            .WithMessage(ShiftMessages.EndDateCannotBeBeforeStart);
     }
 }

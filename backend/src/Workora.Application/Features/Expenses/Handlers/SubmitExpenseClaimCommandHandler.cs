@@ -2,12 +2,11 @@ using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Expenses.Commands;
-using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Expenses.Handlers;
@@ -35,13 +34,13 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
-            return ApiResponse<ExpenseClaimDto>.Fail(error!.Value.GetDescription());
+            return ApiResponse<ExpenseClaimDto>.Fail(error!);
         }
 
         if (request.ExpenseDate < employee.HireDate)
         {
-            return ApiResponse<ExpenseClaimDto>.Fail("Check the date.",
-                new List<FieldError> { new("expenseDate", "The expense is from before you joined.") });
+            return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.CheckDate,
+                new List<FieldError> { new("expenseDate", ExpenseMessages.ExpenseIsFromBeforeYouJoined) });
         }
 
         var claim = ExpenseClaim.Create(employee.CompanyId, employee.Id, request.Category, request.ExpenseDate,
@@ -57,6 +56,6 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
         await _claims.AddAsync(claim, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _claims.GetWithEmployeeAsync(claim.Id, cancellationToken);
-        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(saved!, null), ResponseMessage.ExpenseClaimSubmitted.GetDescription());
+        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(saved!, null), ExpenseMessages.ClaimSubmitted);
     }
 }

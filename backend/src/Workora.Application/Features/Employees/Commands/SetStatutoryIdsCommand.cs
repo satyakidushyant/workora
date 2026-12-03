@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using FluentValidation;
 using MediatR;
 using Workora.Shared.Responses;
 

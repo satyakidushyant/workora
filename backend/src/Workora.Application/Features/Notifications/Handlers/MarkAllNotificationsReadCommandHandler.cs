@@ -1,9 +1,8 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.Commands;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Notifications.Handlers;
@@ -35,16 +34,16 @@ public class MarkAllNotificationsReadCommandHandler : IRequestHandler<MarkAllNot
     {
         if (!_currentUserService.UserId.HasValue)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+            return ApiResponse<bool>.Fail(UserMessages.ContextUnavailable);
         }
 
         var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<bool>.Fail(UserMessages.NotFound);
         }
 
         await _notificationRepository.MarkAllAsReadAsync(user.Id, cancellationToken);
-        return ApiResponse<bool>.Success(true, ResponseMessage.AllNotificationsMarkedRead.GetDescription());
+        return ApiResponse<bool>.Success(true, NotificationMessages.AllNotificationsMarkedRead);
     }
 }

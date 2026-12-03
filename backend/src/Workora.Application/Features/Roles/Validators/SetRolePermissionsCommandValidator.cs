@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Roles.Commands;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Roles.Validators;
 
@@ -14,9 +15,9 @@ public class SetRolePermissionsCommandValidator : AbstractValidator<SetRolePermi
     public SetRolePermissionsCommandValidator()
     {
         RuleFor(x => x.RoleId)
-            .GreaterThan(0).WithMessage("Valid role ID is required.");
+            .GreaterThan(0).WithMessage(RoleMessages.ValidRoleIDIsRequired);
 
         RuleFor(x => x.PermissionIds)
-            .NotNull().WithMessage("Permission IDs list must not be null.");
+            .NotNull().WithMessage(RoleMessages.PermissionIDsListMustNotBe);
     }
 }

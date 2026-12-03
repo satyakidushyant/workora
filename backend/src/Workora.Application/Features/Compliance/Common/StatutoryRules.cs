@@ -2,6 +2,7 @@ using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Application.Features.Compliance.Common;
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Services;
 
@@ -96,7 +97,7 @@ internal sealed class TenantTableCatalog
             {
                 if (s == 1)
                 {
-                    throw new InvalidOperationException($"Required foreign keys form a cycle through '{table.Name}'.");
+                    throw new InvalidOperationException(string.Format(TenancyMessages.RequiredForeignKeysFormCycleThroughFormat, table.Name));
                 }
 
                 return;

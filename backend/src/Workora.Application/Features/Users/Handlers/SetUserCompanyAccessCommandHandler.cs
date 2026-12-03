@@ -2,13 +2,12 @@ using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Errors;
+using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Users.Handlers;
@@ -51,12 +50,12 @@ public class SetUserCompanyAccessCommandHandler
         var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
-            return ApiResponse<List<UserCompanyAccessDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
+            return ApiResponse<List<UserCompanyAccessDto>>.Fail(UserMessages.NotFound);
         }
 
         if (user.TenantId is not { } tenantId)
         {
-            return ApiResponse<List<UserCompanyAccessDto>>.Fail("Platform users do not have company access.");
+            return ApiResponse<List<UserCompanyAccessDto>>.Fail(UserMessages.PlatformUsersDoNotHaveCompany);
         }
 
         var uuids = request.CompanyUuids.Distinct().ToList();
@@ -66,14 +65,14 @@ public class SetUserCompanyAccessCommandHandler
 
         if (companies.Count != uuids.Count)
         {
-            return ApiResponse<List<UserCompanyAccessDto>>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+            return ApiResponse<List<UserCompanyAccessDto>>.Fail(CompanyMessages.NotFound);
         }
 
         // A tenant user can only hand out companies they can use themselves.
         if (_tenantContext.HasTenant && !_tenantContext.BypassTenantFilter &&
             companies.Any(c => !_tenantContext.AllowedCompanyIds.Contains(c.Id)))
         {
-            throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied, "You do not have access to one of these companies.");
+            throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied, UserMessages.YouDoNotHaveAccessTo);
         }
 
         var defaultCompany = companies.Single(c => c.Uuid == request.DefaultCompanyUuid);
