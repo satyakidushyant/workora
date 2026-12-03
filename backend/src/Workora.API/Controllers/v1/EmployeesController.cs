@@ -29,6 +29,7 @@ public class EmployeesController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Employees
     /// <summary>
     /// Gets a paginated list of employees with optional filtering.
     /// </summary>
@@ -43,6 +44,7 @@ public class EmployeesController : ControllerBase
     /// <summary>
     /// Gets the authenticated employee's own profile.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The employee details.</returns>
     [HttpGet("me")]
     [Authorize]
@@ -232,4 +234,6 @@ public class EmployeesController : ControllerBase
     [Authorize(Policy = PolicyNames.Employees.Update)]
     public async Task<ApiResponse<EmployeeDto>> PromoteEmployee(int id, [FromBody] PromoteEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
+
+    #endregion
 }

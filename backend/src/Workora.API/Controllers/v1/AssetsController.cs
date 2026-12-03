@@ -19,63 +19,138 @@ public class AssetsController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    /// <summary>Initializes a new instance of the <see cref="AssetsController"/> class.</summary>
-    public AssetsController(IMediator mediator) => _mediator = mediator;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="AssetsController"/> class.
+    /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
+    public AssetsController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
 
-    /// <summary>The company's assets (status, category, holder and search filters) with counts by status.</summary>
+    #region Assets
+    /// <summary>
+    /// The company's assets (status, category, holder and search filters) with counts by status.
+    /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of assets.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<AssetPageDto>> GetList([FromQuery] GetAssetsQuery query, CancellationToken cancellationToken = default) => await _mediator.Send(query, cancellationToken);
+    public async Task<ApiResponse<AssetPageDto>> GetList([FromQuery] GetAssetsQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
-    /// <summary>Categories in use.</summary>
+    /// <summary>
+    /// Categories in use.
+    /// </summary>
+    /// <param name="companyId">The company (defaults to the active company).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the category names.</returns>
     [HttpGet("categories")]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<IReadOnlyList<string>>> GetCategories([FromQuery] int? companyId, CancellationToken cancellationToken = default) => await _mediator.Send(new GetAssetCategoriesQuery(companyId), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<string>>> GetCategories([FromQuery] int? companyId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAssetCategoriesQuery(companyId), cancellationToken);
 
-    /// <summary>The signed-in employee's assets, current and past.</summary>
+    /// <summary>
+    /// The signed-in employee's assets, current and past.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the assets the caller holds.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Assets.Self)]
-    public async Task<ApiResponse<IReadOnlyList<MyAssetDto>>> GetMine(CancellationToken cancellationToken = default) => await _mediator.Send(new GetMyAssetsQuery(), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<MyAssetDto>>> GetMine(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyAssetsQuery(), cancellationToken);
 
-    /// <summary>An asset with its hand-over history.</summary>
+    /// <summary>
+    /// An asset with its hand-over history.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<AssetDetailDto>> Get(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new GetAssetQuery(id), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Get(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAssetQuery(id), cancellationToken);
 
-    /// <summary>Registers an asset.</summary>
+    /// <summary>
+    /// Registers an asset.
+    /// </summary>
+    /// <param name="command">The asset details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Create([FromBody] CreateAssetCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command, cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Create([FromBody] CreateAssetCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
-    /// <summary>Changes an asset's details.</summary>
+    /// <summary>
+    /// Changes an asset's details.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="command">The asset details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Update(int id, [FromBody] UpdateAssetCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command with { Id = id }, cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Update(int id, [FromBody] UpdateAssetCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
-    /// <summary>Hands an available asset to an employee.</summary>
+    /// <summary>
+    /// Hands an available asset to an employee.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="body">The employee and hand-over details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/assign")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Assign(int id, [FromBody] AssignAssetRequest body, CancellationToken cancellationToken = default) =>
-        await _mediator.Send(new AssignAssetCommand(id, body.EmployeeId, body.AssignedDate, body.Notes), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Assign(int id, [FromBody] AssignAssetRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AssignAssetCommand(id, body.EmployeeId, body.AssignedDate, body.Notes), cancellationToken);
 
-    /// <summary>Takes an asset back, optionally straight to repair.</summary>
+    /// <summary>
+    /// Takes an asset back, optionally straight to repair.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="body">The employee and hand-over details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/return")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Return(int id, [FromBody] ReturnAssetRequest body, CancellationToken cancellationToken = default) =>
-        await _mediator.Send(new ReturnAssetCommand(id, body.ReturnedDate, body.Condition, body.NeedsRepair), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Return(int id, [FromBody] ReturnAssetRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReturnAssetCommand(id, body.ReturnedDate, body.Condition, body.NeedsRepair), cancellationToken);
 
-    /// <summary>Sends an available asset for repair.</summary>
+    /// <summary>
+    /// Sends an available asset for repair.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/repair")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repair(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repair), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Repair(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repair), cancellationToken);
 
-    /// <summary>The asset is back from repair.</summary>
+    /// <summary>
+    /// The asset is back from repair.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/repaired")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repaired(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repaired), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Repaired(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repaired), cancellationToken);
 
-    /// <summary>Takes an asset out of use for good.</summary>
+    /// <summary>
+    /// Takes an asset out of use for good.
+    /// </summary>
+    /// <param name="id">The asset ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/retire")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Retire(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Retire), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Retire(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Retire), cancellationToken);
+
+    #endregion
 }

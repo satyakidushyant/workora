@@ -29,14 +29,19 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="ExpensesController"/> class.
     /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
     public ExpensesController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
+    #region Expense claims
     /// <summary>
     /// Lists claims the caller reviews: a manager sees their direct reports' claims, finance sees all.
     /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of expense claims.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Expenses.View)]
     public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> GetClaims([FromQuery] GetExpenseClaimsListQuery query, CancellationToken cancellationToken = default)
@@ -45,6 +50,9 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Gets a claim the caller may see.
     /// </summary>
+    /// <param name="id">The expense claim ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the expense claim.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Expenses.View)]
     public async Task<ApiResponse<ExpenseClaimDto>> GetClaim(int id, CancellationToken cancellationToken = default)
@@ -53,6 +61,8 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Lists the signed-in employee's claims.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's expense claims.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Expenses.Submit)]
     public async Task<ApiResponse<IReadOnlyList<ExpenseClaimDto>>> GetMyClaims(CancellationToken cancellationToken = default)
@@ -61,6 +71,9 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// The signed-in employee submits a claim, with an optional receipt (PDF or image).
     /// </summary>
+    /// <param name="form">The claim details and the receipt file.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the expense claim.</returns>
     [HttpPost("me")]
     [Authorize(Policy = PolicyNames.Expenses.Submit)]
     [Consumes("multipart/form-data")]
@@ -73,7 +86,6 @@ public class ExpensesController : ControllerBase
         {
             receipt = new UploadedFile(file.OpenReadStream(), file.FileName, file.ContentType ?? string.Empty, file.Length);
         }
-
         try
         {
             return await _mediator.Send(new SubmitExpenseClaimCommand(
@@ -91,6 +103,9 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Downloads a claim's receipt. Open to the claimant and to anyone who can see the claim.
     /// </summary>
+    /// <param name="id">The expense claim ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
     [HttpGet("{id:int}/receipt")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
@@ -101,13 +116,15 @@ public class ExpensesController : ControllerBase
         {
             return Ok(result);
         }
-
         return File(result.Data.Content, result.Data.ContentType, result.Data.FileName);
     }
 
     /// <summary>
     /// The reporting manager approves a submitted claim.
     /// </summary>
+    /// <param name="id">The expense claim ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the expense claim.</returns>
     [HttpPost("{id:int}/approve")]
     [Authorize(Policy = PolicyNames.Expenses.Approve)]
     public async Task<ApiResponse<ExpenseClaimDto>> ManagerApprove(int id, CancellationToken cancellationToken = default)
@@ -116,6 +133,9 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Finance approves a claim for reimbursement in the next payroll.
     /// </summary>
+    /// <param name="id">The expense claim ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the expense claim.</returns>
     [HttpPost("{id:int}/finance-approve")]
     [Authorize(Policy = PolicyNames.Expenses.Finance)]
     public async Task<ApiResponse<ExpenseClaimDto>> FinanceApprove(int id, CancellationToken cancellationToken = default)
@@ -124,8 +144,14 @@ public class ExpensesController : ControllerBase
     /// <summary>
     /// Rejects a claim with a reason. Allowed for the claimant's manager (submitted claims) and finance (unpaid claims).
     /// </summary>
+    /// <param name="id">The expense claim ID.</param>
+    /// <param name="body">The reason for rejecting it.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the expense claim.</returns>
     [HttpPost("{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Expenses.View)]
     public async Task<ApiResponse<ExpenseClaimDto>> Reject(int id, [FromBody] RejectExpenseRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.Reject, body.Reason), cancellationToken);
+
+    #endregion
 }

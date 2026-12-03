@@ -29,6 +29,7 @@ public class PoliciesController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Policies
     /// <summary>
     /// Gets a paginated list of corporate policies for a company.
     /// </summary>
@@ -95,4 +96,6 @@ public class PoliciesController : ControllerBase
     [Authorize(Policy = PolicyNames.Policies.Manage)]
     public async Task<ApiResponse<PolicyComplianceAuditDto>> GetComplianceReport(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPolicyComplianceReportQuery(id), cancellationToken);
+
+    #endregion
 }

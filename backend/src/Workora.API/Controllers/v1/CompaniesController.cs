@@ -29,6 +29,7 @@ public class CompaniesController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Companies
     /// <summary>
     /// Gets the active company profile.
     /// </summary>
@@ -84,4 +85,6 @@ public class CompaniesController : ControllerBase
     [Authorize(Policy = PolicyNames.Company.View)]
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList(CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompaniesListQuery(), cancellationToken);
+
+    #endregion
 }

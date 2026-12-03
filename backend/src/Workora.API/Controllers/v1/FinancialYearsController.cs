@@ -29,9 +29,11 @@ public class FinancialYearsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Financial years
     /// <summary>
     /// Lists all financial years for the company.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of financial years.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Settings.View)]
@@ -59,4 +61,6 @@ public class FinancialYearsController : ControllerBase
     [Authorize(Policy = PolicyNames.Settings.Manage)]
     public async Task<ApiResponse<FinancialYearDto>> CloseFinancialYear(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CloseFinancialYearCommand(id), cancellationToken);
+
+    #endregion
 }

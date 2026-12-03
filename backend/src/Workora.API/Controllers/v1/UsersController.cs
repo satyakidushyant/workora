@@ -29,6 +29,7 @@ public class UsersController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Users
     /// <summary>
     /// Lists system users with pagination and optional filtering.
     /// </summary>
@@ -43,6 +44,7 @@ public class UsersController : ControllerBase
     /// <summary>
     /// Gets the current authenticated user's own account profile.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The user's account details.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Auth.Me)]
@@ -120,6 +122,9 @@ public class UsersController : ControllerBase
     /// <summary>
     /// Gets the companies a user may work in.
     /// </summary>
+    /// <param name="id">The user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the user's companies.</returns>
     [HttpGet("{id:int}/company-access")]
     [Authorize(Policy = PolicyNames.Users.View)]
     public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(int id, CancellationToken cancellationToken = default)
@@ -128,6 +133,10 @@ public class UsersController : ControllerBase
     /// <summary>
     /// Sets the companies a user may work in and their default company.
     /// </summary>
+    /// <param name="id">The user ID.</param>
+    /// <param name="request">The companies the user may use.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the user's companies.</returns>
     [HttpPut("{id:int}/company-access")]
     [Authorize(Policy = PolicyNames.Users.AssignRoles)]
     public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(int id, [FromBody] SetUserCompanyAccessRequest request, CancellationToken cancellationToken = default)
@@ -155,4 +164,6 @@ public class UsersController : ControllerBase
     [Authorize(Policy = PolicyNames.Users.Manage)]
     public async Task<ApiResponse<bool>> AdminResetPassword(int id, [FromBody] AdminResetPasswordRequestDto dto, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AdminResetPasswordCommand(id, dto.NewPassword), cancellationToken);
+
+    #endregion
 }

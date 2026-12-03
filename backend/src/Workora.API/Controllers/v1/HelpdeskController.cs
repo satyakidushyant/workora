@@ -20,55 +20,147 @@ public class HelpdeskController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    /// <summary>Initializes a new instance of the <see cref="HelpdeskController"/> class.</summary>
-    public HelpdeskController(IMediator mediator) => _mediator = mediator;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="HelpdeskController"/> class.
+    /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
+    public HelpdeskController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
 
-    /// <summary>The company's ticket queue with unassigned, open and with-me counts.</summary>
+    #region Tickets
+    /// <summary>
+    /// The company's ticket queue with unassigned, open and with-me counts.
+    /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of tickets and the counts.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Helpdesk.Manage)]
-    public async Task<ApiResponse<TicketPageDto>> GetQueue([FromQuery] GetTicketQueueQuery query, CancellationToken cancellationToken = default) => await _mediator.Send(query, cancellationToken);
+    public async Task<ApiResponse<TicketPageDto>> GetQueue([FromQuery] GetTicketQueueQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
-    /// <summary>The caller's tickets: raised by them (<c>view=1</c>) or given to them to handle (<c>view=2</c>).</summary>
+    /// <summary>
+    /// The caller's tickets: raised by them (<c>view=1</c>) or given to them to handle (<c>view=2</c>).
+    /// </summary>
+    /// <param name="view">Raised by the caller (1) or given to them to handle (2).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's tickets.</returns>
     [HttpGet("me")]
-    public async Task<ApiResponse<IReadOnlyList<TicketDto>>> GetMine([FromQuery] MyTicketsView view = MyTicketsView.Raised, CancellationToken cancellationToken = default) => await _mediator.Send(new GetMyTicketsQuery(view), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<TicketDto>>> GetMine([FromQuery] MyTicketsView view = MyTicketsView.Raised, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyTicketsQuery(view), cancellationToken);
 
-    /// <summary>A ticket with its thread (internal notes only for those handling it).</summary>
+    /// <summary>
+    /// A ticket with its thread (internal notes only for those handling it).
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpGet("{id:int}")]
-    public async Task<ApiResponse<TicketDetailDto>> Get(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new GetTicketQuery(id), cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Get(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTicketQuery(id), cancellationToken);
 
-    /// <summary>Raises a ticket for the caller.</summary>
+    /// <summary>
+    /// Raises a ticket for the caller.
+    /// </summary>
+    /// <param name="command">The category, priority, subject and description.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Helpdesk.Create)]
-    public async Task<ApiResponse<TicketDetailDto>> Create([FromBody] CreateTicketCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command, cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Create([FromBody] CreateTicketCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
-    /// <summary>Changes the category and priority.</summary>
+    /// <summary>
+    /// Changes the category and priority.
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The new category and priority.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPut("{id:int}")]
-    public async Task<ApiResponse<TicketDetailDto>> Triage(int id, [FromBody] TriageTicketRequest body, CancellationToken cancellationToken = default) => await _mediator.Send(new TriageTicketCommand(id, body.Category, body.Priority), cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Triage(int id, [FromBody] TriageTicketRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new TriageTicketCommand(id, body.Category, body.Priority), cancellationToken);
 
-    /// <summary>Gives the ticket to an agent; without an agent the caller takes it.</summary>
+    /// <summary>
+    /// Gives the ticket to an agent; without an agent the caller takes it.
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The agent, or empty to take the ticket.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/assign")]
-    public async Task<ApiResponse<TicketDetailDto>> Assign(int id, [FromBody] AssignTicketRequest? body, CancellationToken cancellationToken = default) => await _mediator.Send(new AssignTicketCommand(id, body?.AssigneeId), cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Assign(int id, [FromBody] AssignTicketRequest? body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AssignTicketCommand(id, body?.AssigneeId), cancellationToken);
 
-    /// <summary>Adds a reply, or an internal note for agents.</summary>
+    /// <summary>
+    /// Adds a reply, or an internal note for agents.
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The text, and whether it is an internal note.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/comments")]
-    public async Task<ApiResponse<TicketDetailDto>> Comment(int id, [FromBody] AddTicketCommentRequest body, CancellationToken cancellationToken = default) => await _mediator.Send(new AddTicketCommentCommand(id, body.Body, body.Internal), cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Comment(int id, [FromBody] AddTicketCommentRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddTicketCommentCommand(id, body.Body, body.Internal), cancellationToken);
 
-    /// <summary>The agent starts work.</summary>
+    /// <summary>
+    /// The agent starts work.
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/start")]
-    public async Task<ApiResponse<TicketDetailDto>> Start(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default) => await Move(id, TicketMove.Start, body, cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Start(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TicketMove.Start, body, cancellationToken);
 
-    /// <summary>Resolves the ticket (the resolution is required).</summary>
+    /// <summary>
+    /// Resolves the ticket (the resolution is required).
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/resolve")]
-    public async Task<ApiResponse<TicketDetailDto>> Resolve(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default) => await Move(id, TicketMove.Resolve, body, cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Resolve(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TicketMove.Resolve, body, cancellationToken);
 
-    /// <summary>The employee reopens a resolved ticket (a reason is required).</summary>
+    /// <summary>
+    /// The employee reopens a resolved ticket (a reason is required).
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/reopen")]
-    public async Task<ApiResponse<TicketDetailDto>> Reopen(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default) => await Move(id, TicketMove.Reopen, body, cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Reopen(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TicketMove.Reopen, body, cancellationToken);
 
-    /// <summary>Closes a resolved ticket, or withdraws an open one (the employee).</summary>
+    /// <summary>
+    /// Closes a resolved ticket, or withdraws an open one (the employee).
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the ticket and its thread.</returns>
     [HttpPost("{id:int}/close")]
-    public async Task<ApiResponse<TicketDetailDto>> Close(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default) => await Move(id, TicketMove.Close, body, cancellationToken);
+    public async Task<ApiResponse<TicketDetailDto>> Close(int id, [FromBody] TicketMoveRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TicketMove.Close, body, cancellationToken);
 
-    private async Task<ApiResponse<TicketDetailDto>> Move(int id, TicketMove move, TicketMoveRequest? body, CancellationToken cancellationToken) =>
-        await _mediator.Send(new MoveTicketCommand(id, move, body?.Comment), cancellationToken);
+    #endregion
+
+    #region Helpers
+    /// <summary>
+    /// Sends a move on a ticket.
+    /// </summary>
+    /// <param name="id">The ticket ID.</param>
+    /// <param name="move">The move to make.</param>
+    /// <param name="body">The request body.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    private async Task<ApiResponse<TicketDetailDto>> Move(int id, TicketMove move, TicketMoveRequest? body, CancellationToken cancellationToken)
+        => await _mediator.Send(new MoveTicketCommand(id, move, body?.Comment), cancellationToken);
+
+    #endregion
 }

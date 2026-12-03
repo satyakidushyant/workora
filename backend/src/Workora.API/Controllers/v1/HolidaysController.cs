@@ -29,6 +29,7 @@ public class HolidaysController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Holidays
     /// <summary>
     /// Gets the list of holidays for a specific year and optional branch.
     /// </summary>
@@ -119,4 +120,6 @@ public class HolidaysController : ControllerBase
     [Authorize(Policy = PolicyNames.Settings.Manage)]
     public async Task<ApiResponse<WeeklyOffPolicyDto>> UpdateWeeklyOffPolicy([FromBody] UpdateWeeklyOffPolicyCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

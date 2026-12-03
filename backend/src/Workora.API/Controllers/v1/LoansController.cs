@@ -23,14 +23,19 @@ public class LoansController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="LoansController"/> class.
     /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
     public LoansController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
+    #region Loans
     /// <summary>
     /// Lists the company's loans, optionally filtered by status.
     /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of loans.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Loans.View)]
     public async Task<ApiResponse<PagedResponse<LoanDto>>> GetLoans([FromQuery] GetLoansListQuery query, CancellationToken cancellationToken = default)
@@ -39,6 +44,9 @@ public class LoansController : ControllerBase
     /// <summary>
     /// Gets a loan with its repayment schedule.
     /// </summary>
+    /// <param name="id">The loan ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the loan.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Loans.View)]
     public async Task<ApiResponse<LoanDto>> GetLoan(int id, CancellationToken cancellationToken = default)
@@ -47,6 +55,8 @@ public class LoansController : ControllerBase
     /// <summary>
     /// Lists the signed-in employee's loans with their schedules.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's loans.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Loans.Apply)]
     public async Task<ApiResponse<IReadOnlyList<LoanDto>>> GetMyLoans(CancellationToken cancellationToken = default)
@@ -55,6 +65,9 @@ public class LoansController : ControllerBase
     /// <summary>
     /// The signed-in employee asks for a loan or salary advance.
     /// </summary>
+    /// <param name="command">The amount, instalments and reason.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the loan.</returns>
     [HttpPost("me")]
     [Authorize(Policy = PolicyNames.Loans.Apply)]
     public async Task<ApiResponse<LoanDto>> Apply([FromBody] ApplyForLoanCommand command, CancellationToken cancellationToken = default)
@@ -63,6 +76,10 @@ public class LoansController : ControllerBase
     /// <summary>
     /// Approves a pending request and builds its repayment schedule from the payout date.
     /// </summary>
+    /// <param name="id">The loan ID.</param>
+    /// <param name="body">The approved amount and instalments.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the loan.</returns>
     [HttpPost("{id:int}/approve")]
     [Authorize(Policy = PolicyNames.Loans.Approve)]
     public async Task<ApiResponse<LoanDto>> Approve(int id, [FromBody] ApproveLoanRequest body, CancellationToken cancellationToken = default)
@@ -71,8 +88,14 @@ public class LoansController : ControllerBase
     /// <summary>
     /// Rejects a pending request with a reason.
     /// </summary>
+    /// <param name="id">The loan ID.</param>
+    /// <param name="body">The approved amount and instalments.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the loan.</returns>
     [HttpPost("{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Loans.Approve)]
     public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectLoanCommand(id, body.Reason), cancellationToken);
+
+    #endregion
 }

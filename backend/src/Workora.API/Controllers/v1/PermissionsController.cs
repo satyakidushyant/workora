@@ -28,12 +28,16 @@ public class PermissionsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Permissions
     /// <summary>
     /// Lists all system permissions grouped by parent module.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A collection of permissions grouped by module.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Permissions.View)]
     public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> GetPermissions(CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPermissionsListQuery(), cancellationToken);
+
+    #endregion
 }

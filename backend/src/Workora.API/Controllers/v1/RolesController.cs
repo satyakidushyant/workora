@@ -29,6 +29,7 @@ public class RolesController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Roles
     /// <summary>
     /// Lists all roles with pagination and search filtering.
     /// </summary>
@@ -108,4 +109,6 @@ public class RolesController : ControllerBase
     [Authorize(Policy = PolicyNames.Roles.Create)]
     public async Task<ApiResponse<RoleDto>> CloneRole(int id, [FromBody] CloneRoleCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { SourceRoleId = id }, cancellationToken);
+
+    #endregion
 }

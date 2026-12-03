@@ -29,6 +29,7 @@ public class TrainingController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Programs
     /// <summary>
     /// Gets a paginated list of training programs.
     /// </summary>
@@ -62,6 +63,9 @@ public class TrainingController : ControllerBase
     public async Task<ApiResponse<TrainingProgramDto>> CreateProgram([FromBody] CreateTrainingProgramCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
+    #endregion
+
+    #region Enrollments
     /// <summary>
     /// Enrolls an employee in a training program.
     /// </summary>
@@ -83,4 +87,6 @@ public class TrainingController : ControllerBase
     [Authorize(Policy = PolicyNames.Training.Manage)]
     public async Task<ApiResponse<TrainingEnrollmentDto>> CompleteEnrollment(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CompleteTrainingEnrollmentCommand(id), cancellationToken);
+
+    #endregion
 }

@@ -29,6 +29,7 @@ public class PayheadsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Payheads
     /// <summary>
     /// Retrieves list of salary payheads.
     /// </summary>
@@ -62,4 +63,6 @@ public class PayheadsController : ControllerBase
     [Authorize(Policy = PolicyNames.Salary.Manage)]
     public async Task<ApiResponse<PayheadDto>> UpdatePayhead(int id, [FromBody] UpdatePayheadCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
+
+    #endregion
 }

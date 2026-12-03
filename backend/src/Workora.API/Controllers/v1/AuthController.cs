@@ -110,6 +110,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Gets the current authenticated user's profile details.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the user profile.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Auth.Me)]
@@ -119,6 +120,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Lists all active sessions/devices for the current authenticated user.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with active user sessions.</returns>
     [HttpGet("sessions")]
     [Authorize(Policy = PolicyNames.Auth.Sessions)]
@@ -128,6 +130,7 @@ public class AuthController : ControllerBase
     /// <summary>
     /// Revokes all sessions/refresh tokens for the current authenticated user.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("logout-all")]
     [Authorize(Policy = PolicyNames.Auth.LogoutAll)]

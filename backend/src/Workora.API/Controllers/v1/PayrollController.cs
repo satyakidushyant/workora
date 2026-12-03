@@ -29,6 +29,7 @@ public class PayrollController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Payroll
     /// <summary>
     /// Lists all salary structures for a company.
     /// </summary>
@@ -143,6 +144,9 @@ public class PayrollController : ControllerBase
     /// <summary>
     /// Cancels a payroll run that has not been paid, so the month can be run again.
     /// </summary>
+    /// <param name="id">The payroll run ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the payroll run.</returns>
     [HttpPost("runs/{id:int}/cancel")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
     public async Task<ApiResponse<PayrollRunDto>> CancelRun(int id, CancellationToken cancellationToken = default)
@@ -237,4 +241,6 @@ public class PayrollController : ControllerBase
     [Authorize(Policy = PolicyNames.Payroll.View)]
     public async Task<ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>> GetSalaryStructureHistory(int employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetSalaryStructureHistoryQuery(employeeId), cancellationToken);
+
+    #endregion
 }

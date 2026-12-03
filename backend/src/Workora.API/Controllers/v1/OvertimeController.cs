@@ -23,14 +23,19 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="OvertimeController"/> class.
     /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
     public OvertimeController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
+    #region Overtime requests
     /// <summary>
     /// Lists requests the caller reviews (HR: everyone's; manager: direct reports'), with the total hours.
     /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of overtime requests.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Overtime.View)]
     public async Task<ApiResponse<OvertimePageDto>> GetList([FromQuery] GetOvertimeListQuery query, CancellationToken cancellationToken = default)
@@ -39,6 +44,8 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// Lists the signed-in employee's requests.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's overtime requests.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Overtime.Self)]
     public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> GetMine(CancellationToken cancellationToken = default)
@@ -47,6 +54,9 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// The signed-in employee asks for overtime on a day (an end time before the start means the next day).
     /// </summary>
+    /// <param name="command">The day, hours and reason.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the overtime request.</returns>
     [HttpPost("me")]
     [Authorize(Policy = PolicyNames.Overtime.Self)]
     public async Task<ApiResponse<OvertimeRequestDto>> Create([FromBody] CreateOvertimeCommand command, CancellationToken cancellationToken = default)
@@ -55,6 +65,9 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// The signed-in employee withdraws a pending request.
     /// </summary>
+    /// <param name="id">The overtime request ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the overtime request.</returns>
     [HttpPost("me/{id:int}/cancel")]
     [Authorize(Policy = PolicyNames.Overtime.Self)]
     public async Task<ApiResponse<OvertimeRequestDto>> Cancel(int id, CancellationToken cancellationToken = default)
@@ -63,6 +76,10 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// Approves a pending request, with an optional comment.
     /// </summary>
+    /// <param name="id">The overtime request ID.</param>
+    /// <param name="body">The reviewer's remarks (optional).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the overtime request.</returns>
     [HttpPost("{id:int}/approve")]
     [Authorize(Policy = PolicyNames.Overtime.View)]
     public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
@@ -71,8 +88,14 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// Rejects a pending request with a reason.
     /// </summary>
+    /// <param name="id">The overtime request ID.</param>
+    /// <param name="body">The reviewer's remarks (optional).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the overtime request.</returns>
     [HttpPost("{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Overtime.View)]
     public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewOvertimeCommand(id, false, body?.Comments), cancellationToken);
+
+    #endregion
 }

@@ -30,6 +30,7 @@ public class NotificationsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Notifications
     /// <summary>
     /// Gets a paginated list of notifications for the authenticated user.
     /// </summary>
@@ -43,6 +44,7 @@ public class NotificationsController : ControllerBase
     /// <summary>
     /// Gets the count of unread notifications for the user's top-bar badge.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The unread count.</returns>
     [HttpGet("unread-count")]
     public async Task<ApiResponse<UnreadNotificationCountDto>> GetUnreadCount(CancellationToken cancellationToken = default)
@@ -61,8 +63,11 @@ public class NotificationsController : ControllerBase
     /// <summary>
     /// Marks all notifications as read for the authenticated user.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("read-all")]
     public async Task<ApiResponse<bool>> MarkAllRead(CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);
+
+    #endregion
 }

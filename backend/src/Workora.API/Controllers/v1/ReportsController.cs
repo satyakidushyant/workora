@@ -29,6 +29,7 @@ public class ReportsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Reports
     /// <summary>
     /// Generates headcount growth, retention, and turnover metrics.
     /// </summary>
@@ -54,9 +55,6 @@ public class ReportsController : ControllerBase
     /// <summary>
     /// Generates leave type utilization breakdown analytics.
     /// </summary>
-    /// <param name="companyId">The optional company ID.</param>
-    /// <param name="year">Optional calendar year.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Leave utilization statistics.</returns>
     [HttpGet("leave")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -98,4 +96,6 @@ public class ReportsController : ControllerBase
     [Authorize(Policy = PolicyNames.Reports.Export)]
     public async Task<ApiResponse<CustomReportExportDto>> ExportCustomReport([FromBody] ExportCustomReportCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

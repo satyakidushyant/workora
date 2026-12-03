@@ -20,62 +20,168 @@ public class TasksController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    /// <summary>Initializes a new instance of the <see cref="TasksController"/> class.</summary>
-    public TasksController(IMediator mediator) => _mediator = mediator;
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TasksController"/> class.
+    /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
+    public TasksController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
 
-    /// <summary>Team tasks with open, in-review and overdue counts.</summary>
+    #region Tasks
+    /// <summary>
+    /// Team tasks with open, in-review and overdue counts.
+    /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of tasks and the counts.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Tasks.Create)]
-    public async Task<ApiResponse<TaskPageDto>> GetTeam([FromQuery] GetTeamTasksQuery query, CancellationToken cancellationToken = default) => await _mediator.Send(query, cancellationToken);
+    public async Task<ApiResponse<TaskPageDto>> GetTeam([FromQuery] GetTeamTasksQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
-    /// <summary>The caller's tasks: given to them (<c>view=1</c>) or given by them to others (<c>view=2</c>).</summary>
+    /// <summary>
+    /// The caller's tasks: given to them (<c>view=1</c>) or given by them to others (<c>view=2</c>).
+    /// </summary>
+    /// <param name="view">Given to the caller (1) or given by the caller to others (2).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's tasks.</returns>
     [HttpGet("me")]
-    public async Task<ApiResponse<IReadOnlyList<TaskDto>>> GetMine([FromQuery] MyTasksView view = MyTasksView.Assigned, CancellationToken cancellationToken = default) => await _mediator.Send(new GetMyTasksQuery(view), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<TaskDto>>> GetMine([FromQuery] MyTasksView view = MyTasksView.Assigned, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyTasksQuery(view), cancellationToken);
 
-    /// <summary>A task with its comments and activity.</summary>
+    /// <summary>
+    /// A task with its comments and activity.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpGet("{id:int}")]
-    public async Task<ApiResponse<TaskDetailDto>> Get(int id, CancellationToken cancellationToken = default) => await _mediator.Send(new GetTaskQuery(id), cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Get(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTaskQuery(id), cancellationToken);
 
-    /// <summary>Creates a task for the caller or someone they may assign to.</summary>
+    /// <summary>
+    /// Creates a task for the caller or someone they may assign to.
+    /// </summary>
+    /// <param name="command">The task details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost]
-    public async Task<ApiResponse<TaskDetailDto>> Create([FromBody] CreateTaskCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Create([FromBody] CreateTaskCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
-    /// <summary>Changes an open task.</summary>
+    /// <summary>
+    /// Changes an open task.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="command">The task details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPut("{id:int}")]
-    public async Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken = default) => await _mediator.Send(command with { Id = id }, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
 
-    /// <summary>Adds a comment.</summary>
+    /// <summary>
+    /// Adds a comment.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/comments")]
-    public async Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body, CancellationToken cancellationToken = default) => await _mediator.Send(new AddTaskCommentCommand(id, body.Body), cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddTaskCommentCommand(id, body.Body), cancellationToken);
 
-    /// <summary>Starts work.</summary>
+    /// <summary>
+    /// Starts work.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/start")]
-    public async Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Start, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Start, body, cancellationToken);
 
-    /// <summary>Back to to do.</summary>
+    /// <summary>
+    /// Back to to do.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/pause")]
-    public async Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Pause, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Pause, body, cancellationToken);
 
-    /// <summary>Hands it in for review.</summary>
+    /// <summary>
+    /// Hands it in for review.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/submit")]
-    public async Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Submit, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Submit, body, cancellationToken);
 
-    /// <summary>Marks it done.</summary>
+    /// <summary>
+    /// Marks it done.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/complete")]
-    public async Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Complete, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Complete, body, cancellationToken);
 
-    /// <summary>Sends it back from review (comment required).</summary>
+    /// <summary>
+    /// Sends it back from review (comment required).
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/send-back")]
-    public async Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.SendBack, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.SendBack, body, cancellationToken);
 
-    /// <summary>Reopens a done task.</summary>
+    /// <summary>
+    /// Reopens a done task.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/reopen")]
-    public async Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Reopen, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Reopen, body, cancellationToken);
 
-    /// <summary>Cancels an open task.</summary>
+    /// <summary>
+    /// Cancels an open task.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the task and its comments.</returns>
     [HttpPost("{id:int}/cancel")]
-    public async Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default) => await Move(id, TaskMove.Cancel, body, cancellationToken);
+    public async Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+        => await Move(id, TaskMove.Cancel, body, cancellationToken);
 
-    private async Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body, CancellationToken cancellationToken) =>
-        await _mediator.Send(new MoveTaskCommand(id, move, body?.Comment), cancellationToken);
+    #endregion
+
+    #region Helpers
+    /// <summary>
+    /// Sends a move on a task.
+    /// </summary>
+    /// <param name="id">The task ID.</param>
+    /// <param name="move">The move to make.</param>
+    /// <param name="body">The comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    private async Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body, CancellationToken cancellationToken)
+        => await _mediator.Send(new MoveTaskCommand(id, move, body?.Comment), cancellationToken);
+
+    #endregion
 }

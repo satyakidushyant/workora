@@ -29,6 +29,7 @@ public class DesignationsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Designations
     /// <summary>
     /// Gets a paginated list of designations.
     /// </summary>
@@ -84,4 +85,6 @@ public class DesignationsController : ControllerBase
     [Authorize(Policy = PolicyNames.Designations.Delete)]
     public async Task<ApiResponse<bool>> DeleteDesignation(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDesignationCommand(id), cancellationToken);
+
+    #endregion
 }

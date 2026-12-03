@@ -29,6 +29,7 @@ public class AttendanceController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Attendance
     /// <summary>
     /// Registers the current employee's check-in timestamp for today.
     /// </summary>
@@ -54,6 +55,7 @@ public class AttendanceController : ControllerBase
     /// <summary>
     /// Gets today's check-in / check-out status for the current employee.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Today's attendance record or null if not yet checked in.</returns>
     [HttpGet("today")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -120,10 +122,6 @@ public class AttendanceController : ControllerBase
     /// <summary>
     /// Gets the attendance history for a specific employee across a date range.
     /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="startDate">The start date.</param>
-    /// <param name="endDate">The end date.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of attendance records.</returns>
     [HttpGet("{employeeId:int}")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -136,10 +134,6 @@ public class AttendanceController : ControllerBase
     /// <summary>
     /// Gets a monthly attendance aggregation summary for an employee.
     /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="month">The calendar month (1-12).</param>
-    /// <param name="year">The calendar year.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Monthly summary stats.</returns>
     [HttpGet("summary")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -228,4 +222,6 @@ public class AttendanceController : ControllerBase
     [Authorize(Policy = PolicyNames.Attendance.Manage)]
     public async Task<ApiResponse<int>> PushDevicePunches([FromBody] PushBiometricDevicePunchesCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

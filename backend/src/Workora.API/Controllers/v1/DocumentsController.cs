@@ -29,6 +29,7 @@ public class DocumentsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Documents
     /// <summary>
     /// Gets a paginated list of organizational and employee documents.
     /// </summary>
@@ -94,4 +95,6 @@ public class DocumentsController : ControllerBase
     [Authorize(Policy = PolicyNames.Documents.View)]
     public async Task<ApiResponse<IReadOnlyList<DocumentDto>>> GetExpiringDocuments([FromQuery] int companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetExpiringDocumentsQuery(companyId), cancellationToken);
+
+    #endregion
 }

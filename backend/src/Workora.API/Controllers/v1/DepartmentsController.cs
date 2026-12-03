@@ -29,6 +29,7 @@ public class DepartmentsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Departments
     /// <summary>
     /// Gets a paginated list of departments.
     /// </summary>
@@ -96,4 +97,6 @@ public class DepartmentsController : ControllerBase
     [Authorize(Policy = PolicyNames.Departments.Delete)]
     public async Task<ApiResponse<bool>> DeleteDepartment(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDepartmentCommand(id), cancellationToken);
+
+    #endregion
 }

@@ -29,6 +29,7 @@ public class BranchesController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Branches
     /// <summary>
     /// Gets a paginated list of branches.
     /// </summary>
@@ -84,4 +85,6 @@ public class BranchesController : ControllerBase
     [Authorize(Policy = PolicyNames.Branches.Manage)]
     public async Task<ApiResponse<bool>> DeleteBranch(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteBranchCommand(id), cancellationToken);
+
+    #endregion
 }

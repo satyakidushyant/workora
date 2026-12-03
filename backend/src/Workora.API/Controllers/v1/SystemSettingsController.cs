@@ -27,12 +27,10 @@ public class SystemSettingsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region System settings
     /// <summary>
     /// Lists all system configuration parameters for a company.
     /// </summary>
-    /// <param name="companyId">The company ID.</param>
-    /// <param name="group">Optional group category.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of system settings.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Settings.View)]
@@ -51,4 +49,6 @@ public class SystemSettingsController : ControllerBase
     [Authorize(Policy = PolicyNames.Settings.Manage)]
     public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> UpdateSettings([FromBody] UpdateCompanySettingsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

@@ -27,6 +27,7 @@ public class AuditLogsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Audit logs
     /// <summary>
     /// Queries the immutable system audit trail with filtering criteria.
     /// </summary>
@@ -57,4 +58,6 @@ public class AuditLogsController : ControllerBase
     [HttpGet("export")]
     public async Task<ApiResponse<string>> ExportAuditLogs([FromQuery] int companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ExportAuditLogsQuery(companyId), cancellationToken);
+
+    #endregion
 }

@@ -22,11 +22,13 @@ public class WorkoraAiController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="WorkoraAiController"/> class.
     /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
     public WorkoraAiController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
+    #region Workora AI
     /// <summary>
     /// Sends a natural language prompt or query to the Workora AI Assistant.
     /// </summary>
@@ -37,4 +39,6 @@ public class WorkoraAiController : ControllerBase
     [Authorize]
     public async Task<ApiResponse<AiAssistantResponseDto>> AskAssistant([FromBody] AskWorkoraAiAssistantCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

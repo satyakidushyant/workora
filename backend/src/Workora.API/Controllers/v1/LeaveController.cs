@@ -29,6 +29,7 @@ public class LeaveController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Leave requests
     /// <summary>
     /// Submits a new leave request application.
     /// </summary>
@@ -97,6 +98,9 @@ public class LeaveController : ControllerBase
     public async Task<ApiResponse<LeaveRequestDto>> CancelLeave(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelLeaveCommand(id), cancellationToken);
 
+    #endregion
+
+    #region Leave balances
     /// <summary>
     /// Gets an employee's annual leave balance quotas.
     /// </summary>
@@ -133,6 +137,9 @@ public class LeaveController : ControllerBase
     public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetMyLeaveBalances([FromQuery] int year = 0, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetMyLeaveBalancesQuery(year), cancellationToken);
 
+    #endregion
+
+    #region Leave types
     /// <summary>
     /// Gets all configured leave types.
     /// </summary>
@@ -167,14 +174,12 @@ public class LeaveController : ControllerBase
     public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(int id, [FromBody] UpdateLeaveTypeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
+    #endregion
+
+    #region Leave calendar
     /// <summary>
     /// Retrieves approved leave schedule across employees for calendar display.
     /// </summary>
-    /// <param name="startDate">The start date.</param>
-    /// <param name="endDate">The end date.</param>
-    /// <param name="departmentId">Optional department filter.</param>
-    /// <param name="includePending">Also return requests that are waiting for approval.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of calendar leave events.</returns>
     [HttpGet("calendar")]
     [Authorize(Policy = PolicyNames.Leave.View)]
@@ -184,4 +189,6 @@ public class LeaveController : ControllerBase
         [FromQuery] int? departmentId = null,
         [FromQuery] bool includePending = false, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId, includePending), cancellationToken);
+
+    #endregion
 }

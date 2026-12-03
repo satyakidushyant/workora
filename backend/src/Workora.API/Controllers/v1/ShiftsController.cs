@@ -29,6 +29,7 @@ public class ShiftsController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Shifts
     /// <summary>
     /// Gets a paginated list of configured shifts.
     /// </summary>
@@ -110,9 +111,9 @@ public class ShiftsController : ControllerBase
     /// <summary>
     /// Retrieves monthly shift roster for company workforce.
     /// </summary>
-    /// <param name="companyId">Company identifier.</param>
     /// <param name="month">Target month.</param>
     /// <param name="year">Target year.</param>
+    /// <param name="companyId">Company identifier.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>List of employee shift roster entries.</returns>
     [HttpGet("roster")]
@@ -141,4 +142,6 @@ public class ShiftsController : ControllerBase
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
     public async Task<ApiResponse<bool>> SwapRoster([FromBody] SwapEmployeeShiftsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

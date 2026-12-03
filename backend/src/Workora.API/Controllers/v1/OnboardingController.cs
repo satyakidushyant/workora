@@ -29,9 +29,11 @@ public class OnboardingController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Checklists
     /// <summary>
     /// Lists all onboarding checklists for the company.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of onboarding checklists.</returns>
     [HttpGet("checklists")]
     [Authorize(Policy = PolicyNames.Onboarding.View)]
@@ -49,6 +51,9 @@ public class OnboardingController : ControllerBase
     public async Task<ApiResponse<OnboardingChecklistDto>> CreateChecklist([FromBody] CreateOnboardingChecklistCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
+    #endregion
+
+    #region Employee onboarding
     /// <summary>
     /// Gets the onboarding status for a specific employee.
     /// </summary>
@@ -70,4 +75,6 @@ public class OnboardingController : ControllerBase
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
     public async Task<ApiResponse<bool>> VerifyItem([FromBody] VerifyOnboardingItemCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

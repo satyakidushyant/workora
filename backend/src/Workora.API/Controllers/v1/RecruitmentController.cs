@@ -29,6 +29,7 @@ public class RecruitmentController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Job postings
     /// <summary>
     /// Gets a paginated list of job vacancies.
     /// </summary>
@@ -96,6 +97,9 @@ public class RecruitmentController : ControllerBase
     public async Task<ApiResponse<JobPostingDto>> CloseJob(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CloseJobPostingCommand(id), cancellationToken);
 
+    #endregion
+
+    #region Candidates
     /// <summary>
     /// Submits a candidate application for a job vacancy.
     /// </summary>
@@ -153,6 +157,9 @@ public class RecruitmentController : ControllerBase
     public async Task<ApiResponse<CandidateDto>> RejectCandidate(int id, [FromBody] RejectCandidateCommand? command, CancellationToken cancellationToken = default)
         => await _mediator.Send((command ?? new RejectCandidateCommand(id, null)) with { Id = id }, cancellationToken);
 
+    #endregion
+
+    #region Interviews
     /// <summary>
     /// Schedules an interview with a candidate.
     /// </summary>
@@ -175,7 +182,6 @@ public class RecruitmentController : ControllerBase
     public async Task<ApiResponse<PagedResponse<InterviewDto>>> GetInterviews([FromQuery] GetInterviewsListQuery query, CancellationToken cancellationToken = default)
         => await _mediator.Send(query, cancellationToken);
 
-
     /// <summary>
     /// Submits qualitative feedback and rating score for an interview.
     /// </summary>
@@ -188,6 +194,9 @@ public class RecruitmentController : ControllerBase
     public async Task<ApiResponse<InterviewDto>> SubmitInterviewFeedback(int id, [FromBody] SubmitInterviewFeedbackCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
+    #endregion
+
+    #region Offers
     /// <summary>
     /// Generates a formal job offer for a candidate.
     /// </summary>
@@ -265,12 +274,12 @@ public class RecruitmentController : ControllerBase
     public async Task<ApiResponse<bool>> ResendOffer(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ResendOfferLetterCommand(id), cancellationToken);
 
+    #endregion
+
+    #region Pipeline
     /// <summary>
     /// Gets recruitment pipeline funnel metrics by candidate stage.
     /// </summary>
-    /// <param name="jobPostingId">Optional job filter.</param>
-    /// <param name="companyId">Optional company filter.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Pipeline statistics.</returns>
     [HttpGet("pipeline")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -278,4 +287,6 @@ public class RecruitmentController : ControllerBase
         [FromQuery] int? jobPostingId = null,
         [FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetRecruitmentPipelineQuery(jobPostingId, companyId), cancellationToken);
+
+    #endregion
 }

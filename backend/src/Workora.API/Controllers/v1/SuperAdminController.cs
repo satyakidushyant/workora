@@ -36,9 +36,12 @@ public class SuperAdminController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Plans
     /// <summary>
     /// Retrieves all subscription plans.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the plans.</returns>
     [HttpGet("plans")]
     public async Task<ApiResponse<IReadOnlyList<SubscriptionPlanDto>>> GetPlans(CancellationToken cancellationToken = default)
     {
@@ -48,6 +51,9 @@ public class SuperAdminController : ControllerBase
     /// <summary>
     /// Creates a new subscription plan.
     /// </summary>
+    /// <param name="command">The plan details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the plan.</returns>
     [HttpPost("plans")]
     public async Task<ApiResponse<SubscriptionPlanDto>> CreatePlan([FromBody] CreateSubscriptionPlanCommand command, CancellationToken cancellationToken = default)
     {
@@ -79,9 +85,15 @@ public class SuperAdminController : ControllerBase
         return await _mediator.Send(new DeleteSubscriptionPlanCommand(id), cancellationToken);
     }
 
+    #endregion
+
+    #region Organizations
     /// <summary>
     /// Retrieves a paginated list of tenant organizations.
     /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of organizations.</returns>
     [HttpGet("organizations")]
     public async Task<ApiResponse<PagedResponse<OrganizationDto>>> GetOrganizations([FromQuery] GetOrganizationsQuery query, CancellationToken cancellationToken = default)
     {
@@ -149,68 +161,135 @@ public class SuperAdminController : ControllerBase
         return await _mediator.Send(new ReactivateOrganizationCommand(id), cancellationToken);
     }
 
-    /// <summary>Gets an organization's profile, subscription, usage and modules by tenant uuid.</summary>
+    /// <summary>
+    /// Gets an organization's profile, subscription, usage and modules by tenant uuid.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpGet("organizations/{uuid:guid}")]
     public async Task<ApiResponse<TenantProfileDto>> GetOrganizationDetails(Guid uuid, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTenantDetailsQuery(uuid), cancellationToken);
 
-    /// <summary>Gets an organization's subscription.</summary>
+    /// <summary>
+    /// Gets an organization's subscription.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpGet("organizations/{uuid:guid}/subscription")]
     public async Task<ApiResponse<TenantProfileDto>> GetOrganizationSubscription(Guid uuid, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTenantDetailsQuery(uuid), cancellationToken);
 
-    /// <summary>Changes an organization's plan, period and limits.</summary>
+    /// <summary>
+    /// Changes an organization's plan, period and limits.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="command">The plan details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpPut("organizations/{uuid:guid}/subscription")]
     public async Task<ApiResponse<TenantProfileDto>> ChangeOrganizationSubscription(Guid uuid, [FromBody] ChangeTenantSubscriptionCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { TenantUuid = uuid }, cancellationToken);
 
-    /// <summary>Gets an organization's effective modules and overrides.</summary>
+    /// <summary>
+    /// Gets an organization's effective modules and overrides.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpGet("organizations/{uuid:guid}/modules")]
     public async Task<ApiResponse<TenantProfileDto>> GetOrganizationModules(Guid uuid, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTenantDetailsQuery(uuid), cancellationToken);
 
-    /// <summary>Replaces an organization's module overrides.</summary>
+    /// <summary>
+    /// Replaces an organization's module overrides.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="overrides">The modules to switch on or off for this organization.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpPut("organizations/{uuid:guid}/modules")]
     public async Task<ApiResponse<TenantProfileDto>> SetOrganizationModules(Guid uuid, [FromBody] List<ModuleOverrideDto> overrides, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetTenantModuleOverridesCommand(uuid, overrides), cancellationToken);
 
-    /// <summary>Suspends an organization.</summary>
+    /// <summary>
+    /// Suspends an organization.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="request">The reason (optional).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpPatch("organizations/{uuid:guid}/suspend")]
     public async Task<ApiResponse<TenantProfileDto>> SuspendOrganizationByUuid(Guid uuid, [FromBody] TenantStatusRequest? request = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Suspend, request?.Reason), cancellationToken);
 
-    /// <summary>Reactivates an organization.</summary>
+    /// <summary>
+    /// Reactivates an organization.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpPatch("organizations/{uuid:guid}/reactivate")]
     public async Task<ApiResponse<TenantProfileDto>> ReactivateOrganizationByUuid(Guid uuid, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Reactivate), cancellationToken);
 
-    /// <summary>Cancels an organization: nobody can sign in and every session ends.</summary>
+    /// <summary>
+    /// Cancels an organization: nobody can sign in and every session ends.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="request">The reason (optional).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
     [HttpPatch("organizations/{uuid:guid}/cancel")]
     public async Task<ApiResponse<TenantProfileDto>> CancelOrganization(Guid uuid, [FromBody] TenantStatusRequest? request = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Cancel, request?.Reason), cancellationToken);
 
-    /// <summary>Downloads every record of an organization as a ZIP of CSV files.</summary>
+    /// <summary>
+    /// Downloads every record of an organization as a ZIP of CSV files.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
     [HttpGet("organizations/{uuid:guid}/export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Zip)]
     public async Task<IActionResult> ExportOrganization(Guid uuid, CancellationToken cancellationToken = default)
         => TenantExportResult.From(await _mediator.Send(new ExportTenantDataQuery(uuid), cancellationToken));
 
-    /// <summary>Permanently deletes a cancelled organization's data now. <paramref name="request"/> must repeat the organization code.</summary>
+    /// <summary>
+    /// Permanently deletes a cancelled organization's data now. <paramref name="request"/> must repeat the organization code.
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="request">The reason (optional).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the number of rows removed per table.</returns>
     [HttpPost("organizations/{uuid:guid}/purge")]
     public async Task<ApiResponse<IReadOnlyDictionary<string, int>>> PurgeOrganization(Guid uuid, [FromBody] TenantPurgeRequest request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new PurgeTenantDataCommand(uuid, request.ConfirmCode), cancellationToken);
 
-    /// <summary>Runs the subscription lifecycle rules now (normally hourly).</summary>
+    /// <summary>
+    /// Runs the subscription lifecycle rules now (normally hourly).
+    /// </summary>
+    /// <param name="today">The day to run it for (defaults to today).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with what the run changed.</returns>
     [HttpPost("lifecycle/run")]
     public async Task<ApiResponse<TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RunTenantLifecycleCommand(today), cancellationToken);
 
+    #endregion
+
+    #region Metrics
     /// <summary>
     /// Retrieves platform global metrics.
     /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the platform metrics.</returns>
     [HttpGet("metrics")]
     public async Task<ApiResponse<SuperAdminMetricsDto>> GetMetrics(CancellationToken cancellationToken = default)
     {
         return await _mediator.Send(new GetSuperAdminMetricsQuery(), cancellationToken);
     }
+
+    #endregion
 }

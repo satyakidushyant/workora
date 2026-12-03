@@ -24,14 +24,21 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="ComplianceController"/> class.
     /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
     public ComplianceController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
+    #region Statutory returns
     /// <summary>
     /// Gets the month's statutory dues (PF, ESI, PT, TDS) from the approved payroll, per employee and in total.
     /// </summary>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="year">The year.</param>
+    /// <param name="companyId">The company (defaults to the active company).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the statutory report.</returns>
     [HttpGet("summary")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
     public async Task<ApiResponse<StatutoryReportDto>> GetStatutoryReport([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
@@ -40,6 +47,11 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Generates the EPF ECR text file for the month.
     /// </summary>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="year">The year.</param>
+    /// <param name="companyId">The company (defaults to the active company).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the return file.</returns>
     [HttpGet("epf/ecr")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportEpfEcr([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
@@ -48,6 +60,11 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Generates the ESIC monthly contribution file for the month.
     /// </summary>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="year">The year.</param>
+    /// <param name="companyId">The company (defaults to the active company).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the return file.</returns>
     [HttpGet("esic/monthly-return")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportEsicReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
@@ -56,14 +73,25 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Generates the professional tax register for the month.
     /// </summary>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="year">The year.</param>
+    /// <param name="companyId">The company (defaults to the active company).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the return file.</returns>
     [HttpGet("pt/return")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportPtReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.ProfessionalTax, month, year, companyId), cancellationToken);
 
+    #endregion
+
+    #region Tax declarations
     /// <summary>
     /// Lists the company's investment declarations for a tax year.
     /// </summary>
+    /// <param name="query">The filters and page.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with a page of declarations.</returns>
     [HttpGet("declarations")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
     public async Task<ApiResponse<PagedResponse<TaxDeclarationDto>>> GetDeclarations([FromQuery] GetTaxDeclarationsListQuery query, CancellationToken cancellationToken = default)
@@ -72,6 +100,10 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Verifies a submitted declaration.
     /// </summary>
+    /// <param name="id">The declaration ID.</param>
+    /// <param name="body">The verified amounts and remarks.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the declaration.</returns>
     [HttpPost("declarations/{id:int}/verify")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
     public async Task<ApiResponse<TaxDeclarationDto>> VerifyDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
@@ -80,6 +112,10 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Sends a submitted declaration back to the employee with a comment.
     /// </summary>
+    /// <param name="id">The declaration ID.</param>
+    /// <param name="body">The verified amounts and remarks.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the declaration.</returns>
     [HttpPost("declarations/{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
     public async Task<ApiResponse<TaxDeclarationDto>> RejectDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
@@ -88,6 +124,9 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Gets the signed-in employee's declaration for a tax year.
     /// </summary>
+    /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the caller's declaration.</returns>
     [HttpGet("declarations/mine")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
     public async Task<ApiResponse<MyTaxDeclarationDto>> GetMyDeclaration([FromQuery] int? financialYear, CancellationToken cancellationToken = default)
@@ -96,14 +135,23 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Submits or updates the signed-in employee's declaration.
     /// </summary>
+    /// <param name="command">The declared amounts.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the declaration.</returns>
     [HttpPut("declarations/mine")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
     public async Task<ApiResponse<TaxDeclarationDto>> SubmitMyDeclaration([FromBody] SubmitMyTaxDeclarationCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
+    #endregion
+
+    #region TDS statement
     /// <summary>
     /// Gets the signed-in employee's yearly salary and TDS statement.
     /// </summary>
+    /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the TDS statement.</returns>
     [HttpGet("tds-statement/mine")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
     public async Task<ApiResponse<TdsStatementDto>> GetMyTdsStatement([FromQuery] int? financialYear, CancellationToken cancellationToken = default)
@@ -112,8 +160,14 @@ public class ComplianceController : ControllerBase
     /// <summary>
     /// Gets an employee's yearly salary and TDS statement.
     /// </summary>
+    /// <param name="employeeId">The employee ID.</param>
+    /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the TDS statement.</returns>
     [HttpGet("tds-statement/{employeeId:int}")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
     public async Task<ApiResponse<TdsStatementDto>> GetTdsStatement(int employeeId, [FromQuery] int? financialYear, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTdsStatementQuery(employeeId, financialYear), cancellationToken);
+
+    #endregion
 }
