@@ -14,7 +14,7 @@ namespace Workora.API.Controllers.v1;
 /// Controller for managing company profiles and corporate details.
 /// </summary>
 [ApiController]
-[Route("api/v1")]
+[Route("api/v1/companies")]
 [RequiresModule(ModuleCodes.Company)]
 public class CompaniesController : ControllerBase
 {
@@ -30,10 +30,12 @@ public class CompaniesController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the primary or default company profile.
+    /// Gets the active company profile.
     /// </summary>
+    /// <param name="id">Optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The company profile details.</returns>
-    [HttpGet("company")]
+    [HttpGet("current")]
     [Authorize(Policy = PolicyNames.Company.View)]
     public async Task<ApiResponse<CompanyDto>> GetCompanyProfile([FromQuery] int? id = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompanyProfileQuery(id), cancellationToken);
@@ -45,7 +47,7 @@ public class CompaniesController : ControllerBase
     /// <param name="id">Optional company ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated company profile.</returns>
-    [HttpPut("company")]
+    [HttpPut("current")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
     public async Task<ApiResponse<CompanyDto>> UpdateCompanyProfile([FromBody] UpdateCompanyProfileCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
@@ -57,22 +59,28 @@ public class CompaniesController : ControllerBase
     /// <param name="id">Optional company ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("company/logo")]
+    [HttpPost("current/logo")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
     public async Task<ApiResponse<bool>> UploadCompanyLogo([FromBody] UploadCompanyLogoCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
 
     /// <summary>
-    /// Lists all companies visible to the user (multi-tenant SuperAdmin accounts).
+    /// Creates a company in the caller's organization.
     /// </summary>
-    /// <returns>A list of company summaries.</returns>
-    [HttpPost("companies")]
+    /// <param name="command">The new company's details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The created company.</returns>
+    [HttpPost]
     [Authorize(Policy = PolicyNames.Company.Create)]
     public async Task<ApiResponse<CompanyDto>> CreateCompany([FromBody] CreateCompanyCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
-    /// <summary>Companies of the organization the caller may see.</summary>
-    [HttpGet("companies")]
+    /// <summary>
+    /// Lists the companies of the organization the caller may see.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A list of companies.</returns>
+    [HttpGet]
     [Authorize(Policy = PolicyNames.Company.View)]
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList(CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompaniesListQuery(), cancellationToken);

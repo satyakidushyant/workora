@@ -45,9 +45,9 @@ Total Discovered Endpoints: **271** across **37 Functional Modules** and Platfor
 | 39 | `POST` | `/api/v1/roles/{{roleId}}/clone` | Roles | Bearer JWT | `roles.create` | `200` | **Clone existing role** <br>*(DTO: `CloneRoleCommand -> RoleDto`)* |
 | 40 | `DELETE` | `/api/v1/roles/{{roleId}}` | Roles | Bearer JWT | `roles.delete` | `200` | **Delete custom role** <br>*(DTO: `DeleteRoleCommand -> bool`)* |
 | 41 | `GET` | `/api/v1/permissions` | Permissions | Bearer JWT | `permissions.view` | `200` | **List all system permissions grouped by module** <br>*(DTO: `GetPermissionsListQuery -> IReadOnlyList<ModulePermissionsDto>`)* |
-| 42 | `GET` | `/api/v1/company` | Companies | Bearer JWT | `company.view` | `200` | **Get active company profile** <br>*(DTO: `GetCompanyProfileQuery -> CompanyDto`)* |
-| 43 | `PUT` | `/api/v1/company` | Companies | Bearer JWT | `company.manage` | `200` | **Update company profile** <br>*(DTO: `UpdateCompanyProfileCommand -> CompanyDto`)* |
-| 44 | `POST` | `/api/v1/company/logo` | Companies | Bearer JWT | `company.manage` | `200` | **Upload company brand logo** <br>*(DTO: `UploadCompanyLogoCommand -> bool`)* |
+| 42 | `GET` | `/api/v1/companies/current` | Companies | Bearer JWT | `company.view` | `200` | **Get active company profile** <br>*(DTO: `GetCompanyProfileQuery -> CompanyDto`)* |
+| 43 | `PUT` | `/api/v1/companies/current` | Companies | Bearer JWT | `company.manage` | `200` | **Update company profile** <br>*(DTO: `UpdateCompanyProfileCommand -> CompanyDto`)* |
+| 44 | `POST` | `/api/v1/companies/current/logo` | Companies | Bearer JWT | `company.manage` | `200` | **Upload company brand logo** <br>*(DTO: `UploadCompanyLogoCommand -> bool`)* |
 | 45 | `GET` | `/api/v1/companies` | Companies | Bearer JWT | `company.view` | `200` | **List all visible companies (Multi-Tenant SuperAdmin)** <br>*(DTO: `GetCompaniesListQuery -> IReadOnlyList<CompanyDto>`)* |
 | 46 | `GET` | `/api/v1/branches` | Branches | Bearer JWT | `branches.view` | `200` | **List company branch offices** <br>*(DTO: `GetBranchesListQuery -> PagedResponse<BranchDto>`)* |
 | 47 | `GET` | `/api/v1/branches/{{branchId}}` | Branches | Bearer JWT | `branches.view` | `200` | **Get branch details by ID** <br>*(DTO: `GetBranchByIdQuery -> BranchDto`)* |

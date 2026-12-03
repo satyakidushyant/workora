@@ -2516,14 +2516,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company?id=%7B%7BcompanyId%7D%7D",
+              "raw": "{{baseUrl}}/api/v1/companies/current?id=%7B%7BcompanyId%7D%7D",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "company"
+                "companies",
+                "current"
               ],
               "query": [
                 {
@@ -2578,14 +2579,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company?id=%7B%7BcompanyId%7D%7D",
+              "raw": "{{baseUrl}}/api/v1/companies/current?id=%7B%7BcompanyId%7D%7D",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "company"
+                "companies",
+                "current"
               ],
               "query": [
                 {
@@ -2649,14 +2651,15 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/company/logo?id=%7B%7BcompanyId%7D%7D",
+              "raw": "{{baseUrl}}/api/v1/companies/current/logo?id=%7B%7BcompanyId%7D%7D",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "v1",
-                "company",
+                "companies",
+                "current",
                 "logo"
               ],
               "query": [
