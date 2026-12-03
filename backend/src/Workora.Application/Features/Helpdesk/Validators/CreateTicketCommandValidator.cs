@@ -4,18 +4,17 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Helpdesk.Validators;
 
-/// <summary>
-/// Validator for <see cref="CreateTicketCommand"/>.
-/// </summary>
+/// <summary>Validates <see cref="CreateTicketCommand"/>.</summary>
 public class CreateTicketCommandValidator : AbstractValidator<CreateTicketCommand>
 {
-    /// <summary>
-    /// Initializes validation rules.
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="CreateTicketCommandValidator"/> class.</summary>
     public CreateTicketCommandValidator()
     {
-        RuleFor(x => x.RaisedByEmployeeId).GreaterThan(0).WithMessage(HelpdeskMessages.ValidEmployeeIDIsRequired);
-        RuleFor(x => x.Subject).NotEmpty().MaximumLength(200).WithMessage(HelpdeskMessages.SubjectIsRequired);
-        RuleFor(x => x.Description).NotEmpty().MaximumLength(2000).WithMessage(HelpdeskMessages.DescriptionIsRequired);
+        RuleFor(x => x.Subject).NotEmpty().WithMessage(HelpdeskMessages.SubjectIsRequired)
+            .MaximumLength(200).WithMessage(HelpdeskMessages.SubjectTooLong);
+        RuleFor(x => x.Description).NotEmpty().WithMessage(HelpdeskMessages.DescriptionIsRequired)
+            .MaximumLength(2000).WithMessage(HelpdeskMessages.DescriptionTooLong);
+        RuleFor(x => x.Category).IsInEnum().WithMessage(HelpdeskMessages.ChooseCategory);
+        RuleFor(x => x.Priority).IsInEnum().WithMessage(HelpdeskMessages.ChoosePriority);
     }
 }

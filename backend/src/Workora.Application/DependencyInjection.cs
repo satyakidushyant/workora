@@ -6,6 +6,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Behaviors;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Expenses.Common;
+using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Performance.Common;
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IOvertimeReviewerResolver, OvertimeReviewerResolver>();
         services.AddScoped<ITaskActorResolver, TaskActorResolver>();
         services.AddScoped<IPerformanceActorResolver, PerformanceActorResolver>();
+        services.AddScoped<IHelpdeskActorResolver, HelpdeskActorResolver>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
         services.AddMediatR(cfg =>

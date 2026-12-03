@@ -1,0 +1,35 @@
+using Workora.Application.Features.Helpdesk.Common;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+
+namespace Workora.Application.Features.Helpdesk.DTOs;
+
+/// <summary>A ticket in a list.</summary>
+public record TicketDto(
+    int Id,
+    string TicketNumber,
+    string Subject,
+    string Description,
+    TicketCategory Category,
+    TicketPriority Priority,
+    TicketStatus Status,
+    int RaisedById,
+    string RaisedByCode,
+    string RaisedByName,
+    int? AssigneeId,
+    string? AssigneeName,
+    string? ResolutionNotes,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? ResolvedAt,
+    DateTimeOffset? ClosedAt,
+    TicketActionsDto Actions)
+{
+    private static string NameOf(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
+
+    /// <summary>Maps a ticket loaded with its people.</summary>
+    public static TicketDto From(HelpdeskTicket t, HelpdeskActor actor) => new(
+        t.Id, t.TicketNumber, t.Subject, t.Description, t.Category, t.Priority, t.Status,
+        t.RaisedByEmployeeId, t.RaisedByEmployee?.EmployeeCode ?? string.Empty, t.RaisedByEmployee != null ? NameOf(t.RaisedByEmployee) : string.Empty,
+        t.AssignedToEmployeeId, t.AssignedToEmployee != null ? NameOf(t.AssignedToEmployee) : null,
+        t.ResolutionNotes, t.CreatedAt, t.ResolvedAt, t.ClosedAt, actor.Actions(t));
+}

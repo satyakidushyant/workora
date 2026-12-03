@@ -2408,6 +2408,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("category");
 
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer")
                         .HasColumnName("company_id");
@@ -2494,14 +2498,17 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_helpdesk_tickets");
 
-                    b.HasIndex("AssignedToEmployeeId")
-                        .HasDatabaseName("ix_helpdesk_tickets_assigned_to_employee_id");
-
                     b.HasIndex("RaisedByEmployeeId")
                         .HasDatabaseName("ix_helpdesk_tickets_raised_by_employee_id");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_helpdesk_tickets_tenant_id");
+
+                    b.HasIndex("AssignedToEmployeeId", "Status")
+                        .HasDatabaseName("ix_helpdesk_tickets_assigned_to_employee_id_status");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_helpdesk_tickets_company_id_status");
 
                     b.HasIndex("CompanyId", "TicketNumber")
                         .IsUnique()
@@ -2519,16 +2526,23 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("AttachmentUrl")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("attachment_url");
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("")
+                        .HasColumnName("author_name");
 
-                    b.Property<string>("CommentText")
+                    b.Property<int?>("AuthorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<string>("Body")
                         .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
-                        .HasColumnName("comment_text");
+                        .HasColumnName("body");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -2554,9 +2568,9 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
-                    b.Property<bool>("IsInternalOnly")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_internal_only");
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
@@ -2574,10 +2588,6 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("updated_by");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer")
-                        .HasColumnName("user_id");
-
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -2588,11 +2598,8 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_helpdesk_ticket_comments_tenant_id");
 
-                    b.HasIndex("TicketId")
-                        .HasDatabaseName("ix_helpdesk_ticket_comments_ticket_id");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_helpdesk_ticket_comments_user_id");
+                    b.HasIndex("TicketId", "CreatedAt")
+                        .HasDatabaseName("ix_helpdesk_ticket_comments_ticket_id_created_at");
 
                     b.ToTable("helpdesk_ticket_comments", (string)null);
                 });
@@ -6439,7 +6446,7 @@ namespace Workora.Persistence.Migrations
                     b.HasOne("Workora.Domain.Entities.Employee", "AssignedToEmployee")
                         .WithMany()
                         .HasForeignKey("AssignedToEmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_helpdesk_tickets_employees_assigned_to_employee_id");
 
                     b.HasOne("Workora.Domain.Entities.Employee", "RaisedByEmployee")
@@ -6456,23 +6463,12 @@ namespace Workora.Persistence.Migrations
 
             modelBuilder.Entity("Workora.Domain.Entities.HelpdeskTicketComment", b =>
                 {
-                    b.HasOne("Workora.Domain.Entities.HelpdeskTicket", "Ticket")
+                    b.HasOne("Workora.Domain.Entities.HelpdeskTicket", null)
                         .WithMany("Comments")
                         .HasForeignKey("TicketId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_helpdesk_ticket_comments_helpdesk_tickets_ticket_id");
-
-                    b.HasOne("Workora.Domain.Entities.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
-                        .HasConstraintName("fk_helpdesk_ticket_comments_users_user_id");
-
-                    b.Navigation("Ticket");
-
-                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Holiday", b =>

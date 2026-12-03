@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, LifeBuoy, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -25,6 +25,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My assets', href: '/app/my/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsSelf },
       { label: 'My tasks', href: '/app/my/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksView },
       { label: 'My performance', href: '/app/my/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceSelf },
+      { label: 'My tickets', href: '/app/my/helpdesk', icon: LifeBuoy, module: ModuleCodes.Helpdesk, permission: Permissions.HelpdeskView },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -39,6 +40,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Assets', href: '/app/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsView },
       { label: 'Tasks', href: '/app/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksCreate },
       { label: 'Performance', href: '/app/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceView },
+      { label: 'Helpdesk', href: '/app/helpdesk', icon: LifeBuoy, module: ModuleCodes.Helpdesk, permission: Permissions.HelpdeskManage },
     ],
   },
   {

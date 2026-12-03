@@ -1,71 +1,40 @@
 using Workora.Domain.Common;
+using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
-/// <summary>
-/// Represents a message or status update in a ticket discussion thread.
-/// </summary>
+/// <summary>A reply, an internal note or an activity line on a ticket.</summary>
 public class HelpdeskTicketComment : TenantAuditableEntity
 {
-    /// <summary>
-    /// Foreign key to the parent helpdesk ticket.
-    /// </summary>
+    /// <summary>The ticket.</summary>
     public int TicketId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the parent ticket.
-    /// </summary>
-    public HelpdeskTicket Ticket { get; private set; } = null!;
+    /// <summary>Reply, internal note or activity.</summary>
+    public TicketCommentKind Kind { get; private set; }
 
-    /// <summary>
-    /// User ID of the comment author.
-    /// </summary>
-    public int UserId { get; private set; }
+    /// <summary>Author's user id.</summary>
+    public int? AuthorUserId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the user.
-    /// </summary>
-    public User User { get; private set; } = null!;
+    /// <summary>Author's name at the time.</summary>
+    public string AuthorName { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The message body.
-    /// </summary>
-    public string CommentText { get; private set; } = string.Empty;
+    /// <summary>Text.</summary>
+    public string Body { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Optional attached document/screenshot URL.
-    /// </summary>
-    public string? AttachmentUrl { get; private set; }
+    private HelpdeskTicketComment() { }
 
-    /// <summary>
-    /// Indicates whether this comment is an internal private note between support agents.
-    /// </summary>
-    public bool IsInternalOnly { get; private set; }
-
-    private HelpdeskTicketComment() { } // EF Core
-
-    /// <summary>
-    /// Factory method to create a new ticket comment.
-    /// </summary>
-    public static HelpdeskTicketComment Create(
-        int ticketId,
-        int userId,
-        string commentText,
-        string? attachmentUrl,
-        bool isInternalOnly)
+    internal static HelpdeskTicketComment Create(int ticketId, TicketCommentKind kind, int? authorUserId, string authorName, string body)
     {
-        if (string.IsNullOrWhiteSpace(commentText))
-            throw new DomainException(HelpdeskMessages.CommentTextCannotBeEmpty);
-
+        if (string.IsNullOrWhiteSpace(body)) throw new DomainException(HelpdeskMessages.TextIsRequired);
         return new HelpdeskTicketComment
         {
             TicketId = ticketId,
-            UserId = userId,
-            CommentText = commentText,
-            AttachmentUrl = attachmentUrl,
-            IsInternalOnly = isInternalOnly
+            Kind = kind,
+            AuthorUserId = authorUserId,
+            AuthorName = authorName.Trim(),
+            Body = body.Trim()
         };
     }
 }

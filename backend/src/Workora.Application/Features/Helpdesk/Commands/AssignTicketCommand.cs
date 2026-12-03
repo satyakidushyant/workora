@@ -4,7 +4,5 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Commands;
 
-/// <summary>
-/// Command to assign a helpdesk ticket to a support staff member.
-/// </summary>
-public record AssignTicketCommand(int TicketId, int AssignedToEmployeeId) : IRequest<ApiResponse<HelpdeskTicketDto>>;
+/// <summary>Gives a ticket to an agent (empty: the caller takes it).</summary>
+public record AssignTicketCommand(int Id, int? AssigneeId) : IRequest<ApiResponse<TicketDetailDto>>;

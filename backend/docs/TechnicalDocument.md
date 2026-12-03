@@ -1874,12 +1874,14 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 - `priority` (varchar(20), NOT NULL DEFAULT 'Medium')
 - `status` (varchar(30), NOT NULL DEFAULT 'Open') -- Open, Assigned, InProgress, Resolved, Closed
 - `resolution_notes` (varchar(2000), NULL)
+- `resolved_at`, `closed_at` (timestamptz, NULL)
 
 #### `helpdesk_ticket_comments`
-- `helpdesk_ticket_id` (int, FK to `helpdesk_tickets`, NOT NULL)
-- `author_user_id` (int, FK to `users`, NOT NULL)
-- `comment_text` (varchar(2000), NOT NULL)
-- `attachment_url` (varchar(500), NULL)
+- `ticket_id` (int, FK to `helpdesk_tickets`, NOT NULL, same tenant)
+- `kind` (int, NOT NULL) -- 1 reply, 2 internal note, 3 activity
+- `author_user_id` (int, NULL)
+- `author_name` (varchar(150), NOT NULL)
+- `body` (varchar(2000), NOT NULL)
 
 #### `documents`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2185,6 +2187,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-33.1` to `FR-33.4`
 - **Commands**: `CreateTicketCommand`, `AssignTicketCommand`, `ResolveTicketCommand`, `CloseTicketCommand`, `AddTicketCommentCommand`
 - **Queries**: `ListMyTicketsQuery`, `ListHelpdeskTicketsQuery`, `GetTicketByIdQuery`
+- **As built (2026-12-03)**: `CreateTicketCommand`, `TriageTicketCommand` (category and priority), `AssignTicketCommand` (assign, or take with no agent), `MoveTicketCommand` (start, resolve with the resolution, reopen with a reason, close or withdraw), `AddTicketCommentCommand` (reply or internal note); `GetTicketQueueQuery` (with unassigned, open and with-me counts), `GetMyTicketsQuery` (raised by me / assigned to me), `GetTicketQuery` (with the thread). Flow: Open → Assigned → In progress → Resolved → Closed; a resolved ticket goes back to its agent when reopened. `helpdesk.manage` works the whole queue; an employee given a ticket handles that ticket only; nobody handles their own ticket. Every ticket carries the actions the caller may take (`HelpdeskActor`). The thread holds replies, internal notes and activity lines. See `helpdesk_tickets` and `helpdesk_ticket_comments` in §11.12.
 
 ### 12.34 Documents Hub & Compliance Expiry Engine [FR-34]
 - **Primary Actor**: HR Admin / Employee
@@ -2546,12 +2549,14 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/performance/goals/me` · `/goals` | GET | `performance.self` · `performance.view` | Own goals; team goals (reports', all for HR) with `status`, `searchTerm` |
 | | `/api/v1/performance/goals` · `/{id}` | POST · PUT | `performance.self` | Set a goal (`employeeId` empty for self) or edit it |
 | | `/api/v1/performance/goals/{id}/progress` · `/cancel` | POST | `performance.self` | Update progress (`progress`, `note`); cancel |
-| **Helpdesk & Tickets** | `/api/v1/helpdesk/tickets` | GET | `helpdesk.view` | List company support tickets |
-| | `/api/v1/helpdesk/tickets/me` | GET | Authenticated | List caller's tickets |
-| | `/api/v1/helpdesk/tickets` | POST | Authenticated | Raise helpdesk ticket |
-| | `/api/v1/helpdesk/tickets/{id}/assign` | PATCH | `helpdesk.manage` | Assign agent to ticket |
-| | `/api/v1/helpdesk/tickets/{id}/resolve`| PATCH | `helpdesk.manage` | Mark ticket resolved |
-| | `/api/v1/helpdesk/tickets/{id}/comments`| POST | Authenticated | Add comment to ticket |
+| **Helpdesk** (module `HELPDESK`) | `/api/v1/helpdesk/tickets` | GET | `helpdesk.manage` | Company queue: `status`, `openOnly`, `unassignedOnly`, `mineOnly`, `category`, `priority`, `assigneeId`, `searchTerm` on number, subject or employee; counts unassigned, open, with me |
+| | `/api/v1/helpdesk/tickets/me?view=1\|2` | GET | `helpdesk.view` | Tickets the caller raised (1) or was given to handle (2) |
+| | `/api/v1/helpdesk/tickets/{id}` | GET | `helpdesk.view` | Ticket with its thread, if the caller raised, handles or works the queue; internal notes only for those handling it |
+| | `/api/v1/helpdesk/tickets` | POST | `helpdesk.create` | Raise a ticket for the caller's employee record (`category`, `priority`, `subject`, `description`); number `TKT-yyyy-nnnn` per company |
+| | `/api/v1/helpdesk/tickets/{id}` | PUT | `helpdesk.view` | Change `category` and `priority` (those handling it) |
+| | `/api/v1/helpdesk/tickets/{id}/assign` | POST | `helpdesk.view` | Give to an employee of the company (`assigneeId`, agents only) or take it (empty body); never to the raiser |
+| | `/api/v1/helpdesk/tickets/{id}/start` · `/resolve` · `/reopen` · `/close` | POST | `helpdesk.view` | Move the ticket (`comment`: required to resolve and reopen); close confirms a resolution or withdraws an open ticket |
+| | `/api/v1/helpdesk/tickets/{id}/comments` | POST | `helpdesk.view` | Reply (`body`), or internal note (`internal: true`, those handling it) |
 | **Documents Hub** | `/api/v1/documents` | POST | `documents.upload` | Upload employee/company doc |
 | | `/api/v1/documents/{empId}` | GET | `documents.view` | List employee documents |
 | | `/api/v1/documents/{id}/download` | GET | `documents.view` | Download secure file |

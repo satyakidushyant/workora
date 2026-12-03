@@ -5,87 +5,92 @@ using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence.Repositories;
 
-/// <summary>
-/// Repository implementation for <see cref="HelpdeskTicket"/>.
-/// </summary>
+/// <summary>EF Core implementation of <see cref="IHelpdeskTicketRepository"/>.</summary>
 public class HelpdeskTicketRepository : GenericRepository<HelpdeskTicket>, IHelpdeskTicketRepository
 {
-    /// <inheritdoc />
+    /// <summary>Initializes a new instance of the <see cref="HelpdeskTicketRepository"/> class.</summary>
     public HelpdeskTicketRepository(AppDbContext dbContext) : base(dbContext) { }
 
-    /// <inheritdoc />
-    public async Task<HelpdeskTicket?> GetWithCommentsAsync(int id, CancellationToken cancellationToken = default)
-    {
-        return await _dbContext.Set<HelpdeskTicket>()
-            .Include(x => x.RaisedByEmployee)
-            .Include(x => x.AssignedToEmployee)
-            .Include(x => x.Comments.OrderBy(c => c.CreatedAt))
-                .ThenInclude(c => c.User)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-    }
+    /// <summary>Open first (most urgent, oldest), then the rest newest first.</summary>
+    private static IQueryable<HelpdeskTicket> OpenFirst(IQueryable<HelpdeskTicket> q) =>
+        q.OrderBy(t => t.Status == TicketStatus.Resolved || t.Status == TicketStatus.Closed)
+         .ThenByDescending(t => t.Status == TicketStatus.Resolved || t.Status == TicketStatus.Closed ? t.Id : 0)
+         .ThenByDescending(t => t.Priority).ThenBy(t => t.Id);
+
+    private IQueryable<HelpdeskTicket> WithPeople() => _dbContext.Set<HelpdeskTicket>().AsNoTracking()
+        .Include(t => t.RaisedByEmployee)
+        .Include(t => t.AssignedToEmployee);
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetTicketsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default)
-    {
-        return await _dbContext.Set<HelpdeskTicket>()
-            .Include(x => x.AssignedToEmployee)
-            .Where(x => x.RaisedByEmployeeId == employeeId)
-            .OrderByDescending(x => x.CreatedAt)
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-    }
+    public async Task<HelpdeskTicket?> GetDetailAsync(int id, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<HelpdeskTicket>()
+            .Include(t => t.RaisedByEmployee)
+            .Include(t => t.AssignedToEmployee)
+            .Include(t => t.Comments)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetTicketsByAssigneeAsync(int agentEmployeeId, CancellationToken cancellationToken = default)
-    {
-        return await _dbContext.Set<HelpdeskTicket>()
-            .Include(x => x.RaisedByEmployee)
-            .Where(x => x.AssignedToEmployeeId == agentEmployeeId)
-            .OrderByDescending(x => x.CreatedAt)
-            .ToListAsync(cancellationToken);
-    }
+    public async Task<IReadOnlyList<HelpdeskTicket>> GetRaisedByAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        await OpenFirst(WithPeople().Where(t => t.RaisedByEmployeeId == employeeId)).Take(500).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetCompanyTicketsAsync(int? companyId, TicketStatus? status, TicketCategory? category, TicketPriority? priority, CancellationToken cancellationToken = default)
-    {
-        var query = _dbContext.Set<HelpdeskTicket>()
-            .Include(x => x.RaisedByEmployee)
-            .Include(x => x.AssignedToEmployee)
-            .AsQueryable();
+    public async Task<IReadOnlyList<HelpdeskTicket>> GetAssignedToAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        await OpenFirst(WithPeople().Where(t => t.AssignedToEmployeeId == employeeId)).Take(500).ToListAsync(cancellationToken);
 
-        if (companyId.HasValue)
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<HelpdeskTicket> Items, int TotalCount)> GetPagedAsync(int companyId, TicketFilter filter, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var q = _dbContext.Set<HelpdeskTicket>().AsNoTracking().Where(t => t.CompanyId == companyId);
+        if (filter.Status.HasValue)
+            q = q.Where(t => t.Status == filter.Status.Value);
+        else if (filter.OpenOnly)
+            q = q.Where(t => t.Status == TicketStatus.Open || t.Status == TicketStatus.Assigned || t.Status == TicketStatus.InProgress);
+        if (filter.UnassignedOnly)
+            q = q.Where(t => t.AssignedToEmployeeId == null && t.Status != TicketStatus.Closed);
+        if (filter.Category.HasValue)
+            q = q.Where(t => t.Category == filter.Category.Value);
+        if (filter.Priority.HasValue)
+            q = q.Where(t => t.Priority == filter.Priority.Value);
+        if (filter.AssigneeEmployeeId.HasValue)
+            q = q.Where(t => t.AssignedToEmployeeId == filter.AssigneeEmployeeId.Value);
+        if (!string.IsNullOrWhiteSpace(filter.SearchTerm))
         {
-            query = query.Where(x => x.CompanyId == companyId.Value);
+            var term = filter.SearchTerm.Trim().ToLower();
+            q = q.Where(t => t.TicketNumber.ToLower().Contains(term)
+                || t.Subject.ToLower().Contains(term)
+                || (t.RaisedByEmployee.FirstName + " " + t.RaisedByEmployee.LastName).ToLower().Contains(term)
+                || t.RaisedByEmployee.EmployeeCode.ToLower().Contains(term));
         }
 
-        if (status.HasValue)
-        {
-            query = query.Where(x => x.Status == status.Value);
-        }
-
-        if (category.HasValue)
-        {
-            query = query.Where(x => x.Category == category.Value);
-        }
-
-        if (priority.HasValue)
-        {
-            query = query.Where(x => x.Priority == priority.Value);
-        }
-
-        return await query.OrderByDescending(x => x.CreatedAt).AsNoTracking().ToListAsync(cancellationToken);
+        var total = await q.CountAsync(cancellationToken);
+        var items = await OpenFirst(q.Include(t => t.RaisedByEmployee).Include(t => t.AssignedToEmployee))
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
+        return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountForYearAsync(int year, CancellationToken cancellationToken = default)
+    public async Task<(int Unassigned, int Open, int AssignedToMe)> CountAsync(int companyId, int? agentEmployeeId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<HelpdeskTicket>()
-            .CountAsync(x => x.CreatedAt.Year == year, cancellationToken);
+        var open = _dbContext.Set<HelpdeskTicket>().AsNoTracking()
+            .Where(t => t.CompanyId == companyId && (t.Status == TicketStatus.Open || t.Status == TicketStatus.Assigned || t.Status == TicketStatus.InProgress));
+        var me = agentEmployeeId ?? -1;
+        return (await open.CountAsync(t => t.AssignedToEmployeeId == null, cancellationToken),
+            await open.CountAsync(cancellationToken),
+            await open.CountAsync(t => t.AssignedToEmployeeId == me, cancellationToken));
     }
 
     /// <inheritdoc />
-    public async Task AddCommentAsync(HelpdeskTicketComment comment, CancellationToken cancellationToken = default)
+    public async Task<string> NextNumberAsync(int companyId, int year, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<HelpdeskTicketComment>().AddAsync(comment, cancellationToken);
+        var prefix = $"TKT-{year}-";
+        // Deleted tickets keep their numbers, so look past the soft-delete filter (the company id keeps it to this tenant).
+        var last = await _dbContext.Set<HelpdeskTicket>().IgnoreQueryFilters().AsNoTracking()
+            .Where(t => t.CompanyId == companyId && t.TicketNumber.StartsWith(prefix))
+            .OrderByDescending(t => t.TicketNumber.Length).ThenByDescending(t => t.TicketNumber)
+            .Select(t => t.TicketNumber)
+            .FirstOrDefaultAsync(cancellationToken);
+        var next = last != null && int.TryParse(last[prefix.Length..], out var n) ? n + 1 : 1;
+        return $"{prefix}{next:D4}";
     }
 }

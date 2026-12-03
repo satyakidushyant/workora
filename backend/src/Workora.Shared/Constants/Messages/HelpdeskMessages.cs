@@ -3,21 +3,43 @@ namespace Workora.Shared.Constants.Messages;
 /// <summary>User-facing messages for helpdesk.</summary>
 public static class HelpdeskMessages
 {
-    public const string TicketCreated = "Ticket created successfully.";
-    public const string TicketAssigned = "Ticket assigned successfully.";
-    public const string TicketClosed = "Ticket closed.";
-    public const string TicketResolved = "Ticket resolved successfully.";
+    public const string TicketRaised = "Ticket raised.";
+    public const string TicketUpdated = "Ticket updated.";
+    public const string TicketAssigned = "Ticket assigned.";
+    public const string StatusUpdated = "Ticket updated.";
+    public const string ReplyAdded = "Reply added.";
+    public const string NoteAdded = "Internal note added.";
     public const string TicketNotFound = "Ticket not found.";
-    public const string TicketCommentPosted = "Ticket comment posted successfully.";
-    public const string ValidTicketIDIsRequired = "Valid ticket ID is required.";
-    public const string CommentTextIsRequired = "Comment text is required.";
-    public const string ValidTicketIdIsRequired = "Valid TicketId is required.";
-    public const string ValidAssignedToEmployeeIdIsRequired = "Valid AssignedToEmployeeId is required.";
-    public const string ValidEmployeeIDIsRequired = "Valid employee ID is required.";
-    public const string SubjectIsRequired = "Subject is required.";
-    public const string DescriptionIsRequired = "Description is required.";
-    public const string ResolutionNotesAreRequired = "Resolution notes are required.";
-    public const string TicketSubjectIsRequired = "Ticket subject is required.";
-    public const string TicketDescriptionIsRequired = "Ticket description is required.";
-    public const string CommentTextCannotBeEmpty = "Comment text cannot be empty.";
+    public const string ActionNotAllowed = "You cannot do that with this ticket.";
+    public const string OnlyEmployeesCanRaise = "Only employees can raise tickets. Link your user to an employee first.";
+    public const string SubjectIsRequired = "Enter a subject.";
+    public const string SubjectTooLong = "The subject can be at most 200 characters.";
+    public const string DescriptionIsRequired = "Describe the problem.";
+    public const string DescriptionTooLong = "The description can be at most 2000 characters.";
+    public const string ChooseCategory = "Choose a category.";
+    public const string ChoosePriority = "Choose a priority.";
+    public const string TextIsRequired = "Write something.";
+    public const string TextTooLong = "The text can be at most 2000 characters.";
+    public const string ResolutionIsRequired = "Say how the problem was solved.";
+    public const string ReopenReasonIsRequired = "Say what is still wrong.";
+    public const string ChooseAgentOfThisCompany = "Choose an employee of this company.";
+    public const string AgentHasLeft = "That employee has left.";
+    public const string CannotAssignToRaiser = "The person who raised the ticket cannot handle it.";
+    public const string AlreadyAssignedToThem = "The ticket is already with them.";
+    public const string TicketIsClosed = "The ticket is closed.";
+    public const string TicketIsNotFormat = "The ticket is not {0}.";
+    public const string OnlyResolvedCanBeReopened = "Only a resolved ticket can be reopened.";
+    public const string OnlyAssignedTicketCanBeResolved = "Assign the ticket before resolving it.";
+
+    // Activity lines on a ticket's thread.
+    public const string RaisedTicket = "Raised the ticket.";
+    public const string TookTicket = "Took the ticket.";
+    public const string AssignedToFormat = "Assigned it to {0}.";
+    public const string StartedWork = "Started work on it.";
+    public const string ResolvedIt = "Resolved it.";
+    public const string ReopenedIt = "Reopened it.";
+    public const string ClosedIt = "Closed it.";
+    public const string WithdrewIt = "Withdrew it.";
+    public const string ChangedCategoryFormat = "Set the category to {0}.";
+    public const string ChangedPriorityFormat = "Set the priority to {0}.";
 }

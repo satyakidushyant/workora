@@ -170,9 +170,9 @@ public static class PermissionCatalog
         new("training.manage", "Manage Training", "Training", "Allows creating programs and enrolling employees"),
 
         // Helpdesk Module
-        new("helpdesk.view", "View Support Tickets", "Helpdesk", "Allows viewing company helpdesk tickets and queues"),
-        new("helpdesk.create", "Create Support Ticket", "Helpdesk", "Allows raising support tickets and adding comments"),
-        new("helpdesk.manage", "Manage Helpdesk", "Helpdesk", "Allows assigning, prioritizing, and resolving tickets"),
+        new("helpdesk.view", "Use Helpdesk", "Helpdesk", "Allows following own tickets, and handling tickets assigned to oneself"),
+        new("helpdesk.create", "Raise Tickets", "Helpdesk", "Allows raising helpdesk tickets"),
+        new("helpdesk.manage", "Work the Helpdesk Queue", "Helpdesk", "Allows seeing every ticket of the company, assigning, prioritising and resolving them"),
 
         // Documents Module
         new("documents.view", "View Documents", "Documents", "Allows viewing and downloading organizational documents"),

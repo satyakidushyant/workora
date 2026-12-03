@@ -5,140 +5,151 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
-/// <summary>
-/// Represents an internal HR, payroll, or IT support ticket.
-/// </summary>
+/// <summary>An employee's HR, payroll or IT request, handled by a helpdesk agent, with its thread.</summary>
 public class HelpdeskTicket : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// Foreign key to the company.
-    /// </summary>
+    /// <summary>Company.</summary>
     public int CompanyId { get; private set; }
 
-    /// <summary>
-    /// Unique formatted ticket code (e.g. TKT-2026-0001).
-    /// </summary>
+    /// <summary>Number shown to people, unique per company (TKT-2026-0001).</summary>
     public string TicketNumber { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// The employee who raised the issue.
-    /// </summary>
+    /// <summary>Employee who raised it.</summary>
     public int RaisedByEmployeeId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the employee who raised the ticket.
-    /// </summary>
+    /// <summary>Employee who raised it.</summary>
     public Employee RaisedByEmployee { get; private set; } = null!;
 
-    /// <summary>
-    /// The support agent/HR officer assigned to solve the ticket.
-    /// </summary>
+    /// <summary>Agent handling it.</summary>
     public int? AssignedToEmployeeId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the assigned employee.
-    /// </summary>
+    /// <summary>Agent handling it.</summary>
     public Employee? AssignedToEmployee { get; private set; }
 
-    /// <summary>
-    /// Category of the issue (Payroll, Attendance, ITSupport, etc.).
-    /// </summary>
+    /// <summary>What it is about.</summary>
     public TicketCategory Category { get; private set; }
 
-    /// <summary>
-    /// Short subject line.
-    /// </summary>
+    /// <summary>Short subject.</summary>
     public string Subject { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Detailed description of the issue.
-    /// </summary>
+    /// <summary>The problem in the employee's words.</summary>
     public string Description { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Priority level (Low, Medium, High, Urgent).
-    /// </summary>
+    /// <summary>How urgent it is.</summary>
     public TicketPriority Priority { get; private set; }
 
-    /// <summary>
-    /// Current resolution status.
-    /// </summary>
+    /// <summary>Where it is.</summary>
     public TicketStatus Status { get; private set; }
 
-    /// <summary>
-    /// Timestamp when resolution was provided.
-    /// </summary>
+    /// <summary>When it was last resolved.</summary>
     public DateTimeOffset? ResolvedAt { get; private set; }
 
-    /// <summary>
-    /// Summary notes on how the ticket was resolved.
-    /// </summary>
+    /// <summary>How it was solved (the latest resolution).</summary>
     public string? ResolutionNotes { get; private set; }
+
+    /// <summary>When it was closed.</summary>
+    public DateTimeOffset? ClosedAt { get; private set; }
 
     private readonly List<HelpdeskTicketComment> _comments = new();
 
-    /// <summary>
-    /// Gets the conversation comments on this ticket.
-    /// </summary>
+    /// <summary>Replies, internal notes and activity, oldest first.</summary>
     public IReadOnlyCollection<HelpdeskTicketComment> Comments => _comments.AsReadOnly();
 
-    private HelpdeskTicket() { } // EF Core
+    private HelpdeskTicket() { }
 
-    /// <summary>
-    /// Factory method to create a new ticket.
-    /// </summary>
-    public static HelpdeskTicket Create(
-        int companyId,
-        string ticketNumber,
-        int raisedByEmployeeId,
-        TicketCategory category,
-        string subject,
-        string description,
-        TicketPriority priority)
+    /// <summary>Raises a ticket; it waits in the queue until an agent takes it.</summary>
+    public static HelpdeskTicket Create(int companyId, string ticketNumber, int raisedByEmployeeId, TicketCategory category,
+        string subject, string description, TicketPriority priority)
     {
-        if (string.IsNullOrWhiteSpace(subject))
-            throw new DomainException(HelpdeskMessages.TicketSubjectIsRequired);
-
-        if (string.IsNullOrWhiteSpace(description))
-            throw new DomainException(HelpdeskMessages.TicketDescriptionIsRequired);
-
+        if (string.IsNullOrWhiteSpace(subject)) throw new DomainException(HelpdeskMessages.SubjectIsRequired);
+        if (string.IsNullOrWhiteSpace(description)) throw new DomainException(HelpdeskMessages.DescriptionIsRequired);
         return new HelpdeskTicket
         {
             CompanyId = companyId,
             TicketNumber = ticketNumber,
             RaisedByEmployeeId = raisedByEmployeeId,
             Category = category,
-            Subject = subject,
-            Description = description,
+            Subject = subject.Trim(),
+            Description = description.Trim(),
             Priority = priority,
             Status = TicketStatus.Open
         };
     }
 
-    /// <summary>
-    /// Assigns the ticket to a support agent.
-    /// </summary>
-    public void Assign(int assignedToEmployeeId)
+    /// <summary>Not resolved or closed: someone still has to act.</summary>
+    public bool IsOpen => Status is TicketStatus.Open or TicketStatus.Assigned or TicketStatus.InProgress;
+
+    /// <summary>Readable status.</summary>
+    public static string Label(TicketStatus s) => s switch
     {
-        AssignedToEmployeeId = assignedToEmployeeId;
+        TicketStatus.Open => "waiting for an agent",
+        TicketStatus.Assigned => "assigned",
+        TicketStatus.InProgress => "in progress",
+        TicketStatus.Resolved => "resolved",
+        _ => "closed"
+    };
+
+    private void RequireOpen()
+    {
+        if (!IsOpen) throw new DomainException(Status == TicketStatus.Closed ? HelpdeskMessages.TicketIsClosed : string.Format(HelpdeskMessages.TicketIsNotFormat, "open"));
+    }
+
+    /// <summary>Changes the category and priority while someone still has to act.</summary>
+    public void Triage(TicketCategory category, TicketPriority priority)
+    {
+        RequireOpen();
+        Category = category;
+        Priority = priority;
+    }
+
+    /// <summary>Gives the ticket to an agent; it waits for them to start.</summary>
+    public void Assign(int employeeId)
+    {
+        RequireOpen();
+        if (employeeId == RaisedByEmployeeId) throw new DomainException(HelpdeskMessages.CannotAssignToRaiser);
+        AssignedToEmployeeId = employeeId;
         Status = TicketStatus.Assigned;
     }
 
-    /// <summary>
-    /// Marks the ticket as resolved.
-    /// </summary>
-    public void Resolve(string resolutionNotes)
+    /// <summary>The agent starts work.</summary>
+    public void Start()
     {
-        Status = TicketStatus.Resolved;
-        ResolvedAt = DateTimeOffset.UtcNow;
-        ResolutionNotes = resolutionNotes;
+        if (Status != TicketStatus.Assigned) throw new DomainException(string.Format(HelpdeskMessages.TicketIsNotFormat, Label(TicketStatus.Assigned)));
+        Status = TicketStatus.InProgress;
     }
 
-    /// <summary>
-    /// Closes the ticket.
-    /// </summary>
-    public void Close()
+    /// <summary>The agent says how it was solved; the employee confirms by closing it, or reopens it.</summary>
+    public void Resolve(string notes, DateTimeOffset at)
     {
+        RequireOpen();
+        if (!AssignedToEmployeeId.HasValue) throw new DomainException(HelpdeskMessages.OnlyAssignedTicketCanBeResolved);
+        if (string.IsNullOrWhiteSpace(notes)) throw new DomainException(HelpdeskMessages.ResolutionIsRequired);
+        Status = TicketStatus.Resolved;
+        ResolvedAt = at;
+        ResolutionNotes = notes.Trim();
+    }
+
+    /// <summary>The problem is still there: back to the agent (or the queue when nobody has it).</summary>
+    public void Reopen()
+    {
+        if (Status != TicketStatus.Resolved) throw new DomainException(HelpdeskMessages.OnlyResolvedCanBeReopened);
+        Status = AssignedToEmployeeId.HasValue ? TicketStatus.InProgress : TicketStatus.Open;
+        ResolvedAt = null;
+    }
+
+    /// <summary>Closes the ticket: confirmed after resolution, or withdrawn while open.</summary>
+    public void Close(DateTimeOffset at)
+    {
+        if (Status == TicketStatus.Closed) throw new DomainException(HelpdeskMessages.TicketIsClosed);
         Status = TicketStatus.Closed;
+        ClosedAt = at;
+    }
+
+    /// <summary>Adds a reply, an internal note or an activity line.</summary>
+    public HelpdeskTicketComment AddComment(TicketCommentKind kind, int? authorUserId, string authorName, string body)
+    {
+        var comment = HelpdeskTicketComment.Create(Id, kind, authorUserId, authorName, body);
+        _comments.Add(comment);
+        return comment;
     }
 }

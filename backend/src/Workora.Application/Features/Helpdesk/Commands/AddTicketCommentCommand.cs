@@ -4,12 +4,5 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Helpdesk.Commands;
 
-/// <summary>
-/// Command to post a comment/reply to a ticket thread.
-/// </summary>
-public record AddTicketCommentCommand(
-    int TicketId,
-    int UserId,
-    string CommentText,
-    string? AttachmentUrl,
-    bool IsInternalOnly) : IRequest<ApiResponse<TicketCommentDto>>;
+/// <summary>Adds a reply, or an internal note for agents.</summary>
+public record AddTicketCommentCommand(int Id, string Body, bool Internal) : IRequest<ApiResponse<TicketDetailDto>>;
