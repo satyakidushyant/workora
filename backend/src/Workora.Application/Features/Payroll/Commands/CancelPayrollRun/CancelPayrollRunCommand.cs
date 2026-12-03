@@ -20,15 +20,24 @@ public record CancelPayrollRunCommand(int Id) : IRequest<ApiResponse<PayrollRunD
 public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCommand, ApiResponse<PayrollRunDto>>
 {
     private readonly IPayrollRepository _payrollRepository;
+    private readonly ILoanRepository _loanRepository;
+    private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CancelPayrollRunCommandHandler"/> class.
     /// </summary>
-    public CancelPayrollRunCommandHandler(IPayrollRepository payrollRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public CancelPayrollRunCommandHandler(
+        IPayrollRepository payrollRepository,
+        ILoanRepository loanRepository,
+        IExpenseClaimRepository expenseClaimRepository,
+        IUnitOfWork unitOfWork,
+        IMapper mapper)
     {
         _payrollRepository = payrollRepository;
+        _loanRepository = loanRepository;
+        _expenseClaimRepository = expenseClaimRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -50,6 +59,21 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         if (run.Status == PayrollStatus.Cancelled)
         {
             return ApiResponse<PayrollRunDto>.Fail("This payroll is already cancelled.");
+        }
+
+        if (run.Status == PayrollStatus.Approved)
+        {
+            // Give back what the approval settled: the instalments become due again and the claims payable again.
+            foreach (var instalment in await _loanRepository.GetEmisPaidByRunAsync(run.Id, ct))
+            {
+                instalment.MarkAsUnpaid();
+                instalment.LoanRecord.ReverseRepayment(instalment.EmiAmount);
+            }
+
+            foreach (var claim in await _expenseClaimRepository.GetPaidByRunAsync(run.Id, ct))
+            {
+                claim.UndoReimbursement();
+            }
         }
 
         run.Cancel();

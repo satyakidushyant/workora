@@ -936,6 +936,8 @@ flowchart TD
    - Active loans query the `loan_emi_schedules` table for the active month. The monthly EMI amount is injected into the deduction line item `LOAN_RECOVERY`.
 3. **Expense Claims $\rightarrow$ Non-Taxable Reimbursements (`FR-26.3`)**:
    - Claims marked `FinanceApproved` in the current cycle aggregate into the non-taxable earnings line `EXPENSE_REIMBURSEMENT`.
+
+**Loans and expenses in payroll (implemented 2026-12-03).** When a run is calculated, each payslip gets an earning line `REIMB` ("Expense reimbursement") with the employee's finance-approved, unpaid claims, and a deduction line `LOAN` ("Loan repayment") with their unpaid instalments due on or before the month's last day, oldest first, for as long as take-home pay (including the reimbursement) covers them; an instalment that does not fit stays due. Approving the run checks the claims and instalments are unchanged since calculation (otherwise: "Loans or expense claims changed since this payroll was calculated. Calculate it again."), then marks the claims `Reimbursed` and the instalments paid with the run's id, adding to the loan's repaid total and closing it when nothing is left. Cancelling an approved run reverses this. Statutory wages (ESI gross, returns) and the TDS statement's gross leave out `REIMB`.
 4. **Indian Statutory Computations (`FR-29.1` – `FR-29.7`)**:
    - **EPF**: $12\%$ of $(\text{Basic} + \text{DA})$ subject to statutory ceiling ($\text{INR } 15,000$). Employer $12\%$ split into EPS ($8.33\%$) and EPF ($3.67\%$) plus EDLI and admin charges.
    - **ESIC**: $0.75\%$ (Employee) and $3.25\%$ (Employer) of Gross Wages for employees earning $\le \text{INR } 21,000/\text{month}$.
@@ -1715,36 +1717,46 @@ Domain-specific columns are detailed below:
 **Statutory lines (implemented 2026-12-03).** Salary structure lines with the codes `PF`, `ESI`, `PT` and `TDS` are the employee's statutory deductions; returns read them from payslips of approved or paid runs only. EPF wages are the `BASIC` line. Employer PF = 12% of EPF wages, split into EPS = 8.33% of min(EPF wages, 15,000) and the rest to EPF; employer ESI = 3.25% of gross when the employee has an ESI line. Amounts in files are whole rupees, halves away from zero.
 
 ### 11.9 Loans, Advances & Expense Tables
+Both `loan_records` and `expense_claims` are company-scoped (`company_id` NOT NULL, same-tenant FK to `companies`, index `(company_id, status)`).
+
 #### `loan_records`
+- `company_id` (int, FK to `companies`, NOT NULL)
 - `employee_id` (int, FK to `employees`, NOT NULL)
-- `loan_type` (varchar(50), NOT NULL) -- SalaryAdvance, PersonalLoan, EmergencyLoan
+- `loan_type` (int, NOT NULL) -- 1 SalaryAdvance, 2 PersonalLoan, 3 EmergencyLoan
 - `principal_amount` (numeric(12,2), NOT NULL)
 - `tenure_months` (int, NOT NULL)
 - `monthly_emi` (numeric(10,2), NOT NULL)
 - `total_repaid` (numeric(12,2), NOT NULL DEFAULT 0.0)
 - `remaining_balance` (numeric(12,2), NOT NULL)
-- `disbursement_date` (date, NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'PendingApproval') -- PendingApproval, Active, Closed, Rejected
+- `disbursement_date` (date, NOT NULL) -- the request date until approved, then the payout date
+- `status` (int, NOT NULL) -- 1 PendingApproval, 2 Active, 3 Closed, 4 Rejected
+- `reason`, `rejection_reason` (varchar(500))
+- `approved_by_user_id` (int, NULL), `approved_at` (timestamptz, NULL)
 
 #### `loan_emi_schedules`
+Built on approval: one row per month, due on the last day of each month from the month after the payout; the last instalment takes the rounding.
 - `loan_record_id` (int, FK to `loan_records`, NOT NULL)
 - `installment_number` (int, NOT NULL)
-- `due_month` (int, NOT NULL)
-- `due_year` (int, NOT NULL)
-- `emi_amount` (numeric(10,2), NOT NULL)
-- `is_recovered` (bool, NOT NULL DEFAULT false)
-- `recovered_in_payroll_run_id` (int, FK to `payroll_runs`, NULL)
+- `due_date` (date, NOT NULL)
+- `emi_amount`, `principal_component`, `interest_component` (numeric(10,2), NOT NULL)
+- `is_paid` (bool, NOT NULL DEFAULT false), `paid_at` (timestamptz, NULL)
+- `payroll_run_id` (int, NULL) -- the run that recovered it
 
 #### `expense_claims`
+- `company_id` (int, FK to `companies`, NOT NULL)
 - `employee_id` (int, FK to `employees`, NOT NULL)
 - `category` (varchar(50), NOT NULL) -- Travel, Lodging, Meals, ClientMeeting, Fuel, Stationery
 - `expense_date` (date, NOT NULL)
 - `amount` (numeric(10,2), NOT NULL)
 - `merchant_name` (varchar(150), NULL)
 - `description` (varchar(500), NOT NULL)
-- `receipt_url` (varchar(500), NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Submitted') -- Submitted, ManagerApproved, FinanceApproved, Reimbursed, Rejected
-- `payroll_run_detail_id` (int, FK to `payroll_run_details`, NULL)
+- `receipt_url` (varchar(500), NULL) -- storage id of the receipt (Cloudinary, or `local/...` with `Storage:Provider=Local`)
+- `receipt_file_name` (varchar(255), NULL), `receipt_content_type` (varchar(100), NULL) -- PDF, JPG, PNG or WEBP up to 5 MB
+- `status` (int, NOT NULL) -- 1 Submitted, 2 ManagerApproved, 3 FinanceApproved, 4 Reimbursed, 5 Rejected
+- `rejection_reason` (varchar(500), NULL)
+- `payroll_run_id` (int, NULL, indexed) -- the run that paid it
+
+Review rules: nobody acts on their own claim; the claimant's reporting manager (`expenses.approve`) approves or rejects `Submitted` claims of direct reports; finance (`expenses.finance`) approves `Submitted` or `ManagerApproved` claims and can reject until paid. The claims list shows finance every claim and a manager only their direct reports' claims. Loan requests are reviewed with `loans.approve`; an employee can have one pending request at a time.
 
 ### 11.10 Field GPS & Live Tracking Tables
 #### `field_visits`
@@ -2418,18 +2430,20 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/payroll/structures/{id}` | PUT | `payroll.manage` | Replace a structure's name and lines (payslips already worked out keep their amounts) |
 | | `/api/v1/payroll/assign-structure` | POST | `payroll.manage` | Set an employee's salary (structure + monthly basic) from a date. The previous salary ends the day before. Refused before joining, after leaving, for another company's structure, or when a salary already starts on/after the date |
 | | `/api/v1/payroll/structures/history/{employeeId}` | GET | `payroll.view` | Every salary of an employee, newest first |
-| **Loans & Advances** | `/api/v1/loans` | GET | `loans.view` | List employee loan accounts |
-| | `/api/v1/loans/me` | GET | Authenticated | List caller's active loans |
-| | `/api/v1/loans/apply` | POST | `loans.apply` | Apply for loan / advance |
-| | `/api/v1/loans/{id}/approve` | PATCH | `loans.approve` | Approve loan application |
-| | `/api/v1/loans/{id}/reject` | PATCH | `loans.approve` | Reject loan application |
-| | `/api/v1/loans/{id}/schedule`| GET | `loans.view` | Get EMI repayment schedule |
-| **Expenses** | `/api/v1/expenses` | GET | `expenses.view` | List submitted claims |
-| | `/api/v1/expenses/me` | GET | Authenticated | List caller's expense claims |
-| | `/api/v1/expenses` | POST | `expenses.submit` | Submit expense with receipt |
-| | `/api/v1/expenses/{id}/approve-manager`| PATCH | `expenses.approve` | Manager approval |
-| | `/api/v1/expenses/{id}/approve-finance`| PATCH | `expenses.finance` | Finance reimbursement approval |
-| | `/api/v1/expenses/{id}/reject` | PATCH | `expenses.approve` | Reject claim |
+| **Loans & Advances** | `/api/v1/loans` | GET | `loans.view` | List the company's loans (status filter, search) |
+| | `/api/v1/loans/{id}` | GET | `loans.view` | Loan with its repayment schedule |
+| | `/api/v1/loans/me` | GET | `loans.apply` | Caller's loans with schedules |
+| | `/api/v1/loans/me` | POST | `loans.apply` | Ask for a loan or advance (`loanType`, `principalAmount` ≤ 10,00,000, `tenureMonths` 1–60, `reason`) |
+| | `/api/v1/loans/{id}/approve` | POST | `loans.approve` | Approve with `disbursementDate` (1 month before to 6 months after the request); builds the schedule |
+| | `/api/v1/loans/{id}/reject` | POST | `loans.approve` | Reject with `reason` |
+| **Expenses** | `/api/v1/expenses` | GET | `expenses.view` | Claims the caller reviews (finance: all; manager: direct reports), with `canManagerApprove` / `canFinanceApprove` / `canReject` |
+| | `/api/v1/expenses/{id}` | GET | `expenses.view` | One claim the caller may see |
+| | `/api/v1/expenses/me` | GET | `expenses.submit` | Caller's claims |
+| | `/api/v1/expenses/me` | POST | `expenses.submit` | Submit a claim (multipart: `category`, `expenseDate`, `amount` ≤ 5,00,000, `merchantName`, `description`, optional `receipt` file) |
+| | `/api/v1/expenses/{id}/receipt` | GET | Authenticated (claimant, their manager, finance) | Receipt file |
+| | `/api/v1/expenses/{id}/approve` | POST | `expenses.approve` | Reporting manager approves |
+| | `/api/v1/expenses/{id}/finance-approve` | POST | `expenses.finance` | Finance approves for payment in the next payroll |
+| | `/api/v1/expenses/{id}/reject` | POST | `expenses.view` (+ manager or finance rule) | Reject with `reason` |
 | **Field GPS & Visits** | `/api/v1/field/locations` | GET | `field.view` | Real-time map locations |
 | | `/api/v1/field/ping-location` | POST | `field.track` | Send GPS coordinates ping |
 | | `/api/v1/field/visits/check-in` | POST | `field.track` | Check-in at client site |

@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, Receipt, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, HandCoins, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -19,6 +19,8 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My leave', href: '/app/leave/my', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveApply },
       { label: 'My payslips', href: '/app/my/payslips', icon: Receipt, module: ModuleCodes.Payroll, permission: Permissions.PayrollSelf },
       { label: 'My tax', href: '/app/my/tax', icon: Landmark, module: ModuleCodes.Compliance, permission: Permissions.PayrollSelf },
+      { label: 'My expenses', href: '/app/my/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesSubmit },
+      { label: 'My loans', href: '/app/my/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansApply },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -43,6 +45,8 @@ export const tenantNavigation: NavGroup[] = [
     title: 'Finance',
     items: [
       { label: 'Payroll', href: '/app/payroll', icon: Wallet, module: ModuleCodes.Payroll, permission: Permissions.PayrollView },
+      { label: 'Expenses', href: '/app/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesView },
+      { label: 'Loans', href: '/app/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansView },
       { label: 'Compliance', href: '/app/compliance', icon: ShieldCheck, module: ModuleCodes.Compliance, permission: Permissions.ComplianceView },
       { label: 'Reports', href: '/app/reports', icon: FileBarChart, module: ModuleCodes.Reports, permission: Permissions.ReportsView, comingSoon: true },
     ],

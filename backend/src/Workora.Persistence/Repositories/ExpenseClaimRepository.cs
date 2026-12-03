@@ -6,53 +6,85 @@ using Workora.Domain.Interfaces;
 namespace Workora.Persistence.Repositories;
 
 /// <summary>
-/// Repository implementation for <see cref="ExpenseClaim"/>.
+/// Repository implementation for expense claims.
 /// </summary>
 public class ExpenseClaimRepository : GenericRepository<ExpenseClaim>, IExpenseClaimRepository
 {
-    /// <inheritdoc />
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ExpenseClaimRepository"/> class.
+    /// </summary>
     public ExpenseClaimRepository(AppDbContext dbContext) : base(dbContext) { }
+
+    /// <inheritdoc />
+    public async Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken ct = default)
+    {
+        return await _dbContext.ExpenseClaims.Include(c => c.Employee).FirstOrDefaultAsync(c => c.Id == id, ct);
+    }
 
     /// <inheritdoc />
     public async Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default)
     {
-        return await _dbContext.Set<ExpenseClaim>()
-            .Where(x => x.EmployeeId == employeeId)
-            .OrderByDescending(x => x.ExpenseDate)
+        return await _dbContext.ExpenseClaims
+            .AsNoTracking()
+            .Include(c => c.Employee)
+            .Where(c => c.EmployeeId == employeeId)
+            .OrderByDescending(c => c.ExpenseDate)
+            .ThenByDescending(c => c.CreatedAt)
             .ToListAsync(ct);
     }
 
     /// <inheritdoc />
-    public async Task<List<ExpenseClaim>> GetClaimsAsync(ExpenseStatus? status, ExpenseCategory? category, int? companyId = null, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<ExpenseClaim> Items, int TotalCount)> GetPagedAsync(
+        int companyId, ExpenseStatus? status, ExpenseCategory? category, int? managerEmployeeId, string? searchTerm,
+        int pageNumber, int pageSize, CancellationToken ct = default)
     {
-        var query = _dbContext.Set<ExpenseClaim>()
-            .Include(x => x.Employee)
-            .AsQueryable();
-
-        if (companyId.HasValue)
-        {
-            var cid = companyId.Value;
-            query = query.Where(x => x.Employee != null && ((x.Employee.Department != null && x.Employee.Department.CompanyId == cid) || (x.Employee.Branch != null && x.Employee.Branch.CompanyId == cid)));
-        }
-
+        var query = _dbContext.ExpenseClaims.AsNoTracking().Include(c => c.Employee).Where(c => c.CompanyId == companyId);
         if (status.HasValue)
         {
-            query = query.Where(x => x.Status == status.Value);
+            query = query.Where(c => c.Status == status.Value);
         }
 
         if (category.HasValue)
         {
-            query = query.Where(x => x.Category == category.Value);
+            query = query.Where(c => c.Category == category.Value);
         }
 
-        return await query.OrderByDescending(x => x.ExpenseDate).ToListAsync(ct);
+        if (managerEmployeeId.HasValue)
+        {
+            query = query.Where(c => c.Employee.ManagerId == managerEmployeeId.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = $"%{searchTerm.Trim()}%";
+            query = query.Where(c => EF.Functions.ILike(c.Employee.FirstName, term) || EF.Functions.ILike(c.Employee.LastName, term)
+                || EF.Functions.ILike(c.Employee.EmployeeCode, term) || EF.Functions.ILike(c.Description, term));
+        }
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderBy(c => c.Status)
+            .ThenByDescending(c => c.ExpenseDate)
+            .ThenByDescending(c => c.CreatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+        return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<List<ExpenseClaim>> GetApprovedForReimbursementAsync(int employeeId, CancellationToken ct = default)
+    public async Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken ct = default)
     {
-        return await _dbContext.Set<ExpenseClaim>()
-            .Where(x => x.EmployeeId == employeeId && x.Status == ExpenseStatus.FinanceApproved)
+        return await _dbContext.ExpenseClaims
+            .Where(c => c.CompanyId == companyId && c.Status == ExpenseStatus.FinanceApproved && c.PayrollRunId == null)
+            .OrderBy(c => c.ExpenseDate)
+            .ThenBy(c => c.Id)
             .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default)
+    {
+        return await _dbContext.ExpenseClaims.Where(c => c.PayrollRunId == payrollRunId).ToListAsync(ct);
     }
 }

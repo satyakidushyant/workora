@@ -4,22 +4,27 @@ using Workora.Domain.Enums;
 namespace Workora.Domain.Interfaces;
 
 /// <summary>
-/// Repository interface for employee expense reimbursement claims.
+/// Repository for expense claims.
 /// </summary>
 public interface IExpenseClaimRepository : IRepository<ExpenseClaim>
 {
-    /// <summary>
-    /// Gets all claims submitted by a specific employee.
-    /// </summary>
+    /// <summary>Gets a claim with its employee (tracked).</summary>
+    Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken ct = default);
+
+    /// <summary>Gets an employee's claims, newest first.</summary>
     Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default);
 
     /// <summary>
-    /// Gets company claims filtered by status, category, and company.
+    /// Pages through a company's claims. With <paramref name="managerEmployeeId"/> only claims of that manager's
+    /// direct reports are returned.
     /// </summary>
-    Task<List<ExpenseClaim>> GetClaimsAsync(ExpenseStatus? status, ExpenseCategory? category, int? companyId = null, CancellationToken ct = default);
+    Task<(IReadOnlyList<ExpenseClaim> Items, int TotalCount)> GetPagedAsync(
+        int companyId, ExpenseStatus? status, ExpenseCategory? category, int? managerEmployeeId, string? searchTerm,
+        int pageNumber, int pageSize, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets claims approved for reimbursement in upcoming payroll.
-    /// </summary>
-    Task<List<ExpenseClaim>> GetApprovedForReimbursementAsync(int employeeId, CancellationToken ct = default);
+    /// <summary>Claims of a company approved by finance and not yet paid (tracked).</summary>
+    Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken ct = default);
+
+    /// <summary>Claims paid by a payroll run (tracked).</summary>
+    Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default);
 }

@@ -91,4 +91,14 @@ public class LoanEmiSchedule : TenantEntity
         PaidAt = DateTimeOffset.UtcNow;
         PayrollRunId = payrollRunId;
     }
+
+    /// <summary>
+    /// Marks the instalment as due again (its payroll was cancelled).
+    /// </summary>
+    public void MarkAsUnpaid()
+    {
+        IsPaid = false;
+        PaidAt = null;
+        PayrollRunId = null;
+    }
 }

@@ -26,4 +26,11 @@ public interface IFileStorageService
     /// <param name="ct">The cancellation token.</param>
     /// <returns>A task that represents the asynchronous operation.</returns>
     Task DeleteAsync(string fileId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Opens a stored file for reading, or returns null when it does not exist.
+    /// </summary>
+    /// <param name="fileId">The URI or identifier returned by <see cref="UploadAsync"/>.</param>
+    /// <param name="ct">The cancellation token.</param>
+    Task<Stream?> OpenReadAsync(string fileId, CancellationToken ct = default);
 }

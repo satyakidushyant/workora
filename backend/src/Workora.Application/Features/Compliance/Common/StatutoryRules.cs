@@ -133,17 +133,21 @@ public static class StatutoryRules
             paidDays,
             daysInMonth,
             lastWorkingDay,
-            payslip.GrossSalary,
+            Wages(payslip),
             epfWages,
             epsWages,
             pfEmployee,
             eps,
             difference,
             esiEmployee,
-            esiEmployee > 0 ? EmployerEsi(payslip.GrossSalary) : 0m,
+            esiEmployee > 0 ? EmployerEsi(Wages(payslip)) : 0m,
             Amount(payslip, StatutoryCodes.Pt),
             Amount(payslip, StatutoryCodes.Tds));
     }
+
+    /// <summary>A payslip's salary for statutory and tax purposes: its gross without expense reimbursements.</summary>
+    public static decimal Wages(Payslip payslip) =>
+        payslip.GrossSalary - Amount(payslip, PayrollAdjustments.ReimbursementCode);
 
     /// <summary>Sums a payslip's lines with the given code.</summary>
     public static decimal Amount(Payslip payslip, string code) =>

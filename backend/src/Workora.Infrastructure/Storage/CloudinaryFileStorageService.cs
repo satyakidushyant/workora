@@ -109,6 +109,29 @@ public class CloudinaryFileStorageService : IFileStorageService
         await _cloudinary.DestroyAsync(deleteParams);
     }
 
+    /// <inheritdoc />
+    public async Task<Stream?> OpenReadAsync(string fileId, CancellationToken ct = default)
+    {
+        if (!Uri.TryCreate(fileId, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps
+            || !uri.Host.EndsWith("cloudinary.com", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        using var response = await Http.GetAsync(uri, ct);
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        var buffer = new MemoryStream();
+        await response.Content.CopyToAsync(buffer, ct);
+        buffer.Position = 0;
+        return buffer;
+    }
+
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
+
     /// <summary>
     /// Extracts the Cloudinary public identifier from a full secure Cloudinary resource URL.
     /// </summary>

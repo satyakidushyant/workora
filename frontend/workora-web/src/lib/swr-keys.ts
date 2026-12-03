@@ -42,6 +42,11 @@ export const keys = {
   myTaxDeclaration: (companyUuid: string, financialYear: number) => ['c', companyUuid, 'compliance-my-declaration', financialYear] as const,
   tdsStatement: (companyUuid: string, employeeId: number | 'mine', financialYear: number) =>
     ['c', companyUuid, 'compliance-tds', employeeId, financialYear] as const,
+  loans: (companyUuid: string, q: object) => ['c', companyUuid, 'loans-list', q] as const,
+  loan: (companyUuid: string, id: number) => ['c', companyUuid, 'loans-one', id] as const,
+  myLoans: (companyUuid: string) => ['c', companyUuid, 'loans-mine'] as const,
+  expenses: (companyUuid: string, q: object) => ['c', companyUuid, 'expenses-list', q] as const,
+  myExpenses: (companyUuid: string) => ['c', companyUuid, 'expenses-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.

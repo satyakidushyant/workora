@@ -678,6 +678,15 @@ public enum ResponseMessage
     [Description("Loan record not found.")]
     LoanNotFound,
 
+    [Description("You already have a loan request waiting for approval.")]
+    LoanRequestAlreadyPending,
+
+    [Description("Only pending loan requests can be approved or rejected.")]
+    LoanNotPending,
+
+    [Description("You cannot approve or reject your own request.")]
+    CannotReviewOwnRequest,
+
     // Expenses
     [Description("Expense claim submitted successfully.")]
     ExpenseClaimSubmitted,
@@ -690,6 +699,12 @@ public enum ResponseMessage
 
     [Description("Expense claim not found.")]
     ExpenseClaimNotFound,
+
+    [Description("Receipt not found.")]
+    ExpenseReceiptNotFound,
+
+    [Description("You cannot do that with this claim now.")]
+    ExpenseClaimActionNotAllowed,
 
     // Field Tracking
     [Description("Field visit record not found.")]

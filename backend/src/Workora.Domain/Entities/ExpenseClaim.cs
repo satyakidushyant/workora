@@ -5,98 +5,80 @@ using Workora.Domain.Exceptions;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents an employee reimbursement claim for official business expenses.
+/// An employee's claim for a work expense, reimbursed through payroll once approved.
 /// </summary>
-public class ExpenseClaim : TenantAuditableEntity
+public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// The employee submitting the claim.
-    /// </summary>
+    /// <summary>Company of the employee.</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Claiming employee.</summary>
     public int EmployeeId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the employee.
-    /// </summary>
+    /// <summary>Claiming employee.</summary>
     public Employee Employee { get; private set; } = null!;
 
-    /// <summary>
-    /// The category of expense (Travel, Lodging, Meals, etc.).
-    /// </summary>
+    /// <summary>Kind of expense.</summary>
     public ExpenseCategory Category { get; private set; }
 
-    /// <summary>
-    /// Date when the expense was incurred.
-    /// </summary>
+    /// <summary>When the money was spent.</summary>
     public DateOnly ExpenseDate { get; private set; }
 
-    /// <summary>
-    /// Claimed currency amount.
-    /// </summary>
+    /// <summary>Amount claimed.</summary>
     public decimal Amount { get; private set; }
 
-    /// <summary>
-    /// Name of merchant, vendor, or establishment.
-    /// </summary>
+    /// <summary>Where it was spent.</summary>
     public string? MerchantName { get; private set; }
 
-    /// <summary>
-    /// Business description/justification.
-    /// </summary>
+    /// <summary>What it was for.</summary>
     public string Description { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// URL or storage path to the uploaded receipt/bill document.
-    /// </summary>
+    /// <summary>Storage id of the receipt file (empty when none).</summary>
     public string ReceiptUrl { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// Current approval status.
-    /// </summary>
+    /// <summary>Original name of the receipt file.</summary>
+    public string? ReceiptFileName { get; private set; }
+
+    /// <summary>Content type of the receipt file.</summary>
+    public string? ReceiptContentType { get; private set; }
+
+    /// <summary>Current status.</summary>
     public ExpenseStatus Status { get; private set; }
 
-    /// <summary>
-    /// User ID of reporting manager who approved.
-    /// </summary>
+    /// <summary>Manager who approved it.</summary>
     public int? ManagerApprovedByUserId { get; private set; }
 
-    /// <summary>
-    /// Timestamp of manager approval.
-    /// </summary>
+    /// <summary>When the manager approved it.</summary>
     public DateTimeOffset? ManagerApprovedAt { get; private set; }
 
-    /// <summary>
-    /// User ID of finance officer who approved for reimbursement.
-    /// </summary>
+    /// <summary>Finance user who approved it for payment.</summary>
     public int? FinanceApprovedByUserId { get; private set; }
 
-    /// <summary>
-    /// Timestamp of finance approval.
-    /// </summary>
+    /// <summary>When finance approved it.</summary>
     public DateTimeOffset? FinanceApprovedAt { get; private set; }
 
-    /// <summary>
-    /// Reason provided if claim was rejected.
-    /// </summary>
+    /// <summary>Why it was rejected.</summary>
     public string? RejectionReason { get; private set; }
 
-    /// <summary>
-    /// Foreign key to the payroll run in which reimbursement was disbursed.
-    /// </summary>
+    /// <summary>Payroll run that paid it.</summary>
     public int? PayrollRunId { get; private set; }
+
+    /// <summary>True when a receipt is attached.</summary>
+    public bool HasReceipt => !string.IsNullOrEmpty(ReceiptUrl);
 
     private ExpenseClaim() { } // EF Core
 
     /// <summary>
-    /// Factory method to submit a new expense claim.
+    /// Creates a submitted claim.
     /// </summary>
     public static ExpenseClaim Create(
+        int companyId,
         int employeeId,
         ExpenseCategory category,
         DateOnly expenseDate,
         decimal amount,
         string? merchantName,
-        string description,
-        string receiptUrl)
+        string description)
     {
         if (amount <= 0)
             throw new DomainException("Expense amount must be greater than zero.");
@@ -106,19 +88,30 @@ public class ExpenseClaim : TenantAuditableEntity
 
         return new ExpenseClaim
         {
+            CompanyId = companyId,
             EmployeeId = employeeId,
             Category = category,
             ExpenseDate = expenseDate,
             Amount = amount,
-            MerchantName = merchantName,
-            Description = description,
-            ReceiptUrl = receiptUrl,
-            Status = ExpenseStatus.Submitted
+            MerchantName = string.IsNullOrWhiteSpace(merchantName) ? null : merchantName.Trim(),
+            Description = description.Trim(),
+            Status = ExpenseStatus.Submitted,
+            IsActive = true
         };
     }
 
     /// <summary>
-    /// Manager approves the expense claim.
+    /// Attaches (or replaces) the receipt file.
+    /// </summary>
+    public void AttachReceipt(string storageId, string fileName, string contentType)
+    {
+        ReceiptUrl = storageId;
+        ReceiptFileName = fileName;
+        ReceiptContentType = contentType;
+    }
+
+    /// <summary>
+    /// The reporting manager approves the claim.
     /// </summary>
     public void ApproveByManager(int managerUserId)
     {
@@ -131,7 +124,7 @@ public class ExpenseClaim : TenantAuditableEntity
     }
 
     /// <summary>
-    /// Finance approves the expense claim for reimbursement.
+    /// Finance approves the claim for payment (with or without a manager's approval first).
     /// </summary>
     public void ApproveByFinance(int financeUserId)
     {
@@ -144,23 +137,32 @@ public class ExpenseClaim : TenantAuditableEntity
     }
 
     /// <summary>
-    /// Rejects the expense claim.
+    /// Rejects the claim before it is paid.
     /// </summary>
-    public void Reject(int reviewerUserId, string reason)
+    public void Reject(string reason)
     {
-        if (Status == ExpenseStatus.Reimbursed)
-            throw new DomainException("Cannot reject an already reimbursed expense.");
+        if (Status is ExpenseStatus.Reimbursed or ExpenseStatus.Rejected)
+            throw new DomainException($"Cannot reject an expense in {Status} status.");
 
         Status = ExpenseStatus.Rejected;
         RejectionReason = reason;
     }
 
     /// <summary>
-    /// Marks the claim as reimbursed via payroll.
+    /// Marks the claim as paid by a payroll run.
     /// </summary>
     public void MarkAsReimbursed(int payrollRunId)
     {
         Status = ExpenseStatus.Reimbursed;
         PayrollRunId = payrollRunId;
+    }
+
+    /// <summary>
+    /// Makes the claim payable again (its payroll was cancelled).
+    /// </summary>
+    public void UndoReimbursement()
+    {
+        Status = ExpenseStatus.FinanceApproved;
+        PayrollRunId = null;
     }
 }

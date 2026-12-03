@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
@@ -79,7 +80,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
         {
             var slips = payslips.Where(p => p.PayrollRun.PeriodYear == m.Year && p.PayrollRun.PeriodMonth == m.Month).ToList();
             return new TdsMonthDto(m.Month, m.Year, slips.Count > 0,
-                slips.Sum(p => p.GrossSalary),
+                slips.Sum(StatutoryRules.Wages),
                 slips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)));
         }).ToList();
 

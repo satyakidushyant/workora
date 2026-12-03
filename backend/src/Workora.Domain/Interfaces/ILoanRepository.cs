@@ -4,27 +4,23 @@ using Workora.Domain.Enums;
 namespace Workora.Domain.Interfaces;
 
 /// <summary>
-/// Repository interface for employee loans and EMI amortization schedules.
+/// Repository for employee loans and their repayment schedules.
 /// </summary>
 public interface ILoanRepository : IRepository<LoanRecord>
 {
-    /// <summary>
-    /// Gets loan with all EMI schedule lines.
-    /// </summary>
+    /// <summary>Gets a loan with its employee and schedule (tracked).</summary>
     Task<LoanRecord?> GetWithSchedulesAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets all active and historical loans for an employee.
-    /// </summary>
+    /// <summary>Gets an employee's loans with their schedules, newest first.</summary>
     Task<List<LoanRecord>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets all company loans filtered by optional status.
-    /// </summary>
-    Task<List<LoanRecord>> GetCompanyLoansAsync(int? companyId, LoanStatus? status, CancellationToken ct = default);
+    /// <summary>Pages through a company's loans.</summary>
+    Task<(IReadOnlyList<LoanRecord> Items, int TotalCount)> GetPagedAsync(
+        int companyId, LoanStatus? status, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets active loans for payroll EMI deduction for a given month and year.
-    /// </summary>
-    Task<List<LoanEmiSchedule>> GetPendingEmisForMonthAsync(int month, int year, CancellationToken ct = default);
+    /// <summary>Unpaid instalments of a company's active loans due on or before <paramref name="upTo"/>, with their loans (tracked).</summary>
+    Task<List<LoanEmiSchedule>> GetDueEmisAsync(int companyId, DateOnly upTo, CancellationToken ct = default);
+
+    /// <summary>Instalments recovered by a payroll run, with their loans (tracked).</summary>
+    Task<List<LoanEmiSchedule>> GetEmisPaidByRunAsync(int payrollRunId, CancellationToken ct = default);
 }

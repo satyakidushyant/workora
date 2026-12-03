@@ -33,7 +33,15 @@ public static class DependencyInjection
         services.AddSingleton<IAppLinkBuilder, AppLinkBuilder>();
 
         services.Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
-        services.AddScoped<IFileStorageService, CloudinaryFileStorageService>();
+        // Local disk storage is for development and automated tests; everything else uses Cloudinary.
+        if (string.Equals(configuration["Storage:Provider"], "Local", StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddScoped<IFileStorageService, LocalFileStorageService>();
+        }
+        else
+        {
+            services.AddScoped<IFileStorageService, CloudinaryFileStorageService>();
+        }
 
         var useRedis = configuration.GetValue<bool>("CacheSettings:UseRedis");
         if (useRedis)

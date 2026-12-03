@@ -411,8 +411,7 @@ public sealed class DatabaseSeeder
                     // Payroll Self
                     code == "payroll.self" ||
 
-                    // Loans
-                    code == "loans.view" ||
+                    // Loans (own requests only; the company list is for finance)
                     code == "loans.apply")
                 .ToList();
 
@@ -463,13 +462,11 @@ public sealed class DatabaseSeeder
                     // Performance
                     code == "performance.self" ||
 
-                    // Expenses
+                    // Expenses (own claims only)
                     code == "expenses.submit" ||
-                    code == "expenses.view" ||
 
-                    // Loans
+                    // Loans (own requests only)
                     code == "loans.apply" ||
-                    code == "loans.view" ||
 
                     // Tasks
                     code == "tasks.view" ||

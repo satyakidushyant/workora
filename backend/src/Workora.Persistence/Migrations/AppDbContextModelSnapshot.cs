@@ -1827,6 +1827,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("category");
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -1890,6 +1894,16 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("payroll_run_id");
 
+                    b.Property<string>("ReceiptContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("receipt_content_type");
+
+                    b.Property<string>("ReceiptFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("receipt_file_name");
+
                     b.Property<string>("ReceiptUrl")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -1927,8 +1941,14 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_expense_claims_employee_id");
 
+                    b.HasIndex("PayrollRunId")
+                        .HasDatabaseName("ix_expense_claims_payroll_run_id");
+
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_expense_claims_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_expense_claims_company_id_status");
 
                     b.ToTable("expense_claims", (string)null);
                 });
@@ -3331,6 +3351,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("approved_by_user_id");
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -3430,6 +3454,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_loan_records_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_loan_records_company_id_status");
 
                     b.ToTable("loan_records", (string)null);
                 });

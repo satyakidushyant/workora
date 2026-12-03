@@ -5,99 +5,73 @@ using Workora.Domain.Exceptions;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents an employee loan or salary advance record.
+/// A salary advance or loan to an employee, repaid in equal monthly instalments through payroll.
 /// </summary>
-public class LoanRecord : TenantAuditableEntity
+public class LoanRecord : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// The employee receiving the loan.
-    /// </summary>
+    /// <summary>Company of the employee.</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Borrowing employee.</summary>
     public int EmployeeId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the employee.
-    /// </summary>
+    /// <summary>Borrowing employee.</summary>
     public Employee Employee { get; private set; } = null!;
 
-    /// <summary>
-    /// The type of loan (SalaryAdvance, PersonalLoan, EmergencyLoan).
-    /// </summary>
+    /// <summary>Kind of loan.</summary>
     public LoanType LoanType { get; private set; }
 
-    /// <summary>
-    /// The principal amount borrowed.
-    /// </summary>
+    /// <summary>Amount lent.</summary>
     public decimal PrincipalAmount { get; private set; }
 
-    /// <summary>
-    /// The repayment tenure in months.
-    /// </summary>
+    /// <summary>Number of monthly instalments.</summary>
     public int TenureMonths { get; private set; }
 
-    /// <summary>
-    /// The calculated monthly EMI deduction amount.
-    /// </summary>
+    /// <summary>Instalment amount (the last one absorbs rounding).</summary>
     public decimal MonthlyEmi { get; private set; }
 
-    /// <summary>
-    /// Total amount repaid to date.
-    /// </summary>
+    /// <summary>Repaid so far.</summary>
     public decimal TotalRepaid { get; private set; }
 
-    /// <summary>
-    /// Outstanding remaining balance to be recovered.
-    /// </summary>
+    /// <summary>Still to repay.</summary>
     public decimal RemainingBalance { get; private set; }
 
-    /// <summary>
-    /// Date when the loan was disbursed.
-    /// </summary>
+    /// <summary>Requested date while pending; the date the money was paid out once approved.</summary>
     public DateOnly DisbursementDate { get; private set; }
 
-    /// <summary>
-    /// Current lifecycle status of the loan.
-    /// </summary>
+    /// <summary>Current status.</summary>
     public LoanStatus Status { get; private set; }
 
-    /// <summary>
-    /// The stated reason for the loan request.
-    /// </summary>
+    /// <summary>Why the employee needs it.</summary>
     public string Reason { get; private set; } = string.Empty;
 
-    /// <summary>
-    /// User ID of the manager/finance officer who approved the loan.
-    /// </summary>
+    /// <summary>User who approved or rejected it.</summary>
     public int? ApprovedByUserId { get; private set; }
 
-    /// <summary>
-    /// Timestamp when the loan was approved.
-    /// </summary>
+    /// <summary>When it was approved or rejected.</summary>
     public DateTimeOffset? ApprovedAt { get; private set; }
 
-    /// <summary>
-    /// Optional rejection reason if the loan was not approved.
-    /// </summary>
+    /// <summary>Why it was rejected.</summary>
     public string? RejectionReason { get; private set; }
 
     private readonly List<LoanEmiSchedule> _emiSchedules = new();
 
-    /// <summary>
-    /// Gets the scheduled EMI installments for this loan.
-    /// </summary>
+    /// <summary>Repayment schedule, created on approval.</summary>
     public IReadOnlyCollection<LoanEmiSchedule> EmiSchedules => _emiSchedules.AsReadOnly();
 
     private LoanRecord() { } // EF Core
 
     /// <summary>
-    /// Factory method to create a new loan application.
+    /// Creates a loan request.
     /// </summary>
     public static LoanRecord Create(
+        int companyId,
         int employeeId,
         LoanType loanType,
         decimal principalAmount,
         int tenureMonths,
         string reason,
-        DateOnly disbursementDate)
+        DateOnly requestedDate)
     {
         if (principalAmount <= 0)
             throw new DomainException("Loan principal amount must be greater than zero.");
@@ -105,29 +79,28 @@ public class LoanRecord : TenantAuditableEntity
         if (tenureMonths <= 0)
             throw new DomainException("Tenure months must be at least 1.");
 
-        var monthlyEmi = Math.Round(principalAmount / tenureMonths, 2, MidpointRounding.AwayFromZero);
-
-        var loan = new LoanRecord
+        return new LoanRecord
         {
+            CompanyId = companyId,
             EmployeeId = employeeId,
             LoanType = loanType,
             PrincipalAmount = principalAmount,
             TenureMonths = tenureMonths,
-            MonthlyEmi = monthlyEmi,
+            MonthlyEmi = Math.Round(principalAmount / tenureMonths, 2, MidpointRounding.AwayFromZero),
             TotalRepaid = 0,
             RemainingBalance = principalAmount,
-            DisbursementDate = disbursementDate,
+            DisbursementDate = requestedDate,
             Status = LoanStatus.PendingApproval,
-            Reason = reason
+            Reason = reason,
+            IsActive = true
         };
-
-        return loan;
     }
 
     /// <summary>
-    /// Approves the loan and generates the monthly EMI amortization schedule.
+    /// Approves the loan, records when it is paid out and builds the schedule: the first instalment falls due in the
+    /// month after <paramref name="disbursementDate"/>, and the last one absorbs rounding.
     /// </summary>
-    public void Approve(int approvedByUserId)
+    public void Approve(int approvedByUserId, DateOnly disbursementDate)
     {
         if (Status != LoanStatus.PendingApproval)
             throw new DomainException($"Cannot approve a loan in {Status} status.");
@@ -135,31 +108,23 @@ public class LoanRecord : TenantAuditableEntity
         Status = LoanStatus.Active;
         ApprovedByUserId = approvedByUserId;
         ApprovedAt = DateTimeOffset.UtcNow;
+        DisbursementDate = disbursementDate;
 
         _emiSchedules.Clear();
-        var currentDate = DisbursementDate;
+        var firstOfMonth = new DateOnly(disbursementDate.Year, disbursementDate.Month, 1);
         var remaining = PrincipalAmount;
-
-        for (int i = 1; i <= TenureMonths; i++)
+        for (var i = 1; i <= TenureMonths; i++)
         {
-            var isLast = i == TenureMonths;
-            var emi = isLast ? remaining : MonthlyEmi;
+            var emi = i == TenureMonths ? remaining : Math.Min(MonthlyEmi, remaining);
             remaining -= emi;
-
-            var schedule = LoanEmiSchedule.Create(
-                Id,
-                i,
-                currentDate.AddMonths(i),
-                emi,
-                emi,
-                0);
-
-            _emiSchedules.Add(schedule);
+            var month = firstOfMonth.AddMonths(i);
+            var due = new DateOnly(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
+            _emiSchedules.Add(LoanEmiSchedule.Create(Id, i, due, emi, emi, 0));
         }
     }
 
     /// <summary>
-    /// Rejects the loan application.
+    /// Rejects a pending loan.
     /// </summary>
     public void Reject(int rejectedByUserId, string rejectionReason)
     {
@@ -173,16 +138,28 @@ public class LoanRecord : TenantAuditableEntity
     }
 
     /// <summary>
-    /// Records an EMI installment payment and updates remaining balance.
+    /// Records an instalment repaid through payroll. The loan closes when nothing is left.
     /// </summary>
     public void RecordRepayment(decimal amount)
     {
         TotalRepaid += amount;
         RemainingBalance = Math.Max(0, PrincipalAmount - TotalRepaid);
-
         if (RemainingBalance == 0)
         {
             Status = LoanStatus.Closed;
+        }
+    }
+
+    /// <summary>
+    /// Undoes an instalment when the payroll that recovered it is cancelled.
+    /// </summary>
+    public void ReverseRepayment(decimal amount)
+    {
+        TotalRepaid = Math.Max(0, TotalRepaid - amount);
+        RemainingBalance = PrincipalAmount - TotalRepaid;
+        if (Status == LoanStatus.Closed && RemainingBalance > 0)
+        {
+            Status = LoanStatus.Active;
         }
     }
 }

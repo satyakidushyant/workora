@@ -1,24 +1,15 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Loans.Commands.ApplyForLoan;
-using Workora.Application.Features.Loans.Commands.ApproveLoan;
-using Workora.Application.Features.Loans.Commands.RejectLoan;
-using Workora.Application.Features.Loans.DTOs;
-using Workora.Application.Features.Loans.Queries.GetLoanById;
-using Workora.Application.Features.Loans.Queries.GetLoanEmiSchedule;
-using Workora.Application.Features.Loans.Queries.ListCompanyLoans;
-using Workora.Application.Features.Loans.Queries.ListMyLoans;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-
 using Workora.API.Filters;
+using Workora.Application.Features.Loans;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for managing employee loans, salary advances, and EMI deductions.
+/// Employee loans and salary advances: requests, review and repayment schedules.
 /// </summary>
 [ApiController]
 [Route("api/v1/loans")]
@@ -36,64 +27,50 @@ public class LoansController : ControllerBase
     }
 
     /// <summary>
-    /// Lists all company loans with dynamic pagination and optional status filters.
+    /// Lists the company's loans, optionally filtered by status.
     /// </summary>
     [HttpGet]
     [Authorize(Policy = "loans.view")]
-    public async Task<ApiResponse<PagedResponse<LoanDto>>> GetCompanyLoans([FromQuery] ListCompanyLoansQuery query)
+    public async Task<ApiResponse<PagedResponse<LoanDto>>> GetLoans([FromQuery] GetLoansListQuery query)
         => await _mediator.Send(query);
 
-
     /// <summary>
-    /// Gets all active and past loans for the currently authenticated employee.
-    /// </summary>
-    [HttpGet("me")]
-    [Authorize]
-    public async Task<ApiResponse<List<LoanDto>>> GetMyLoans()
-        => await _mediator.Send(new ListMyLoansQuery());
-
-    /// <summary>
-    /// Gets a specific loan by ID.
+    /// Gets a loan with its repayment schedule.
     /// </summary>
     [HttpGet("{id:int}")]
     [Authorize(Policy = "loans.view")]
-    public async Task<ApiResponse<LoanDto>> GetLoanById(int id)
+    public async Task<ApiResponse<LoanDto>> GetLoan(int id)
         => await _mediator.Send(new GetLoanByIdQuery(id));
 
     /// <summary>
-    /// Gets the scheduled monthly EMI amortization list for a loan.
+    /// Lists the signed-in employee's loans with their schedules.
     /// </summary>
-    [HttpGet("{id:int}/schedule")]
-    [Authorize(Policy = "loans.view")]
-    public async Task<ApiResponse<List<LoanEmiScheduleDto>>> GetLoanSchedule(int id)
-        => await _mediator.Send(new GetLoanEmiScheduleQuery(id));
+    [HttpGet("me")]
+    [Authorize(Policy = "loans.apply")]
+    public async Task<ApiResponse<IReadOnlyList<LoanDto>>> GetMyLoans()
+        => await _mediator.Send(new GetMyLoansQuery());
 
     /// <summary>
-    /// Submits a new loan or advance application.
+    /// The signed-in employee asks for a loan or salary advance.
     /// </summary>
-    [HttpPost("apply")]
+    [HttpPost("me")]
     [Authorize(Policy = "loans.apply")]
-    public async Task<ApiResponse<LoanDto>> ApplyForLoan([FromBody] ApplyForLoanCommand command)
+    public async Task<ApiResponse<LoanDto>> Apply([FromBody] ApplyForLoanCommand command)
         => await _mediator.Send(command);
 
     /// <summary>
-    /// Approves a loan application and activates its EMI schedule.
+    /// Approves a pending request and builds its repayment schedule from the payout date.
     /// </summary>
-    [HttpPatch("{id:int}/approve")]
+    [HttpPost("{id:int}/approve")]
     [Authorize(Policy = "loans.approve")]
-    public async Task<ApiResponse<LoanDto>> ApproveLoan(int id, [FromBody] int approvedByUserId)
-        => await _mediator.Send(new ApproveLoanCommand(id, approvedByUserId));
+    public async Task<ApiResponse<LoanDto>> Approve(int id, [FromBody] ApproveLoanRequest body)
+        => await _mediator.Send(new ApproveLoanCommand(id, body.DisbursementDate));
 
     /// <summary>
-    /// Rejects a loan application.
+    /// Rejects a pending request with a reason.
     /// </summary>
-    [HttpPatch("{id:int}/reject")]
+    [HttpPost("{id:int}/reject")]
     [Authorize(Policy = "loans.approve")]
-    public async Task<ApiResponse<LoanDto>> RejectLoan(int id, [FromBody] RejectLoanPayload payload)
-        => await _mediator.Send(new RejectLoanCommand(id, payload.RejectedByUserId, payload.RejectionReason));
+    public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body)
+        => await _mediator.Send(new RejectLoanCommand(id, body.Reason));
 }
-
-/// <summary>
-/// Payload for rejecting a loan.
-/// </summary>
-public record RejectLoanPayload(int RejectedByUserId, string RejectionReason);

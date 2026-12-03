@@ -5,7 +5,7 @@ using Workora.Domain.Entities;
 namespace Workora.Persistence.Configurations;
 
 /// <summary>
-/// Entity Framework configuration for <see cref="LoanRecord"/>.
+/// EF Core configuration for <see cref="LoanRecord"/>.
 /// </summary>
 public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
 {
@@ -22,6 +22,8 @@ public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
         builder.Property(x => x.Reason).HasMaxLength(500);
         builder.Property(x => x.RejectionReason).HasMaxLength(500);
 
+        builder.HasIndex(x => new { x.CompanyId, x.Status });
+
         builder.HasOne(x => x.Employee)
             .WithMany()
             .HasForeignKey(x => x.EmployeeId)
@@ -31,6 +33,5 @@ public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
             .WithOne(x => x.LoanRecord)
             .HasForeignKey(x => x.LoanRecordId)
             .OnDelete(DeleteBehavior.Cascade);
-
     }
 }
