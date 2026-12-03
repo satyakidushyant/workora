@@ -161,9 +161,9 @@ public static class PermissionCatalog
         new("tasks.manage", "Manage Tasks", "Tasks", "Allows seeing and managing every task of the company"),
 
         // Performance Module
-        new("performance.view", "View Performance", "Performance", "Allows viewing appraisal cycles and team goals"),
-        new("performance.manage", "Manage Performance", "Performance", "Allows initiating cycles, manager reviews, and finalizing ratings"),
-        new("performance.self", "Self-Service Performance", "Performance", "Allows setting goals, self-reviews, and tracking progress"),
+        new("performance.view", "View Performance", "Performance", "Allows reviewing direct reports and seeing their goals"),
+        new("performance.manage", "Manage Performance", "Performance", "Allows running review cycles, any review and goal, and signing off final ratings"),
+        new("performance.self", "Self-Service Performance", "Performance", "Allows own goals and self reviews"),
 
         // Training Module
         new("training.view", "View Training", "Training", "Allows viewing corporate training programs"),

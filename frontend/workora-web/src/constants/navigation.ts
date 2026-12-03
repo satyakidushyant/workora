@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, ListTodo, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -24,6 +24,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My loans', href: '/app/my/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansApply },
       { label: 'My assets', href: '/app/my/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsSelf },
       { label: 'My tasks', href: '/app/my/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksView },
+      { label: 'My performance', href: '/app/my/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceSelf },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -37,6 +38,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView },
       { label: 'Assets', href: '/app/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsView },
       { label: 'Tasks', href: '/app/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksCreate },
+      { label: 'Performance', href: '/app/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceView },
     ],
   },
   {

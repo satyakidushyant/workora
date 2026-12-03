@@ -1835,23 +1835,32 @@ Comments and the activity log of a task, oldest first. Same-tenant FK to `task_i
 
 Rules: anyone may add a task for themselves; a manager (`tasks.create`) may give tasks to their direct reports; HR (`tasks.manage`) to any current employee of the active company. The assignee starts work, can move it back to To do, and hands it in for review; the person who gave it (or HR) marks it done or sends it back with a comment, and can edit, reassign (back to To do) or cancel it while open and reopen it when done. A task someone set for themselves has no review step: they mark it done directly. Nobody approves their own work. Due dates cannot be in the past; an open task past its due date (IST) is overdue. Managers see their reports' tasks and the tasks they gave; HR sees all; the assignee sees their own.
 
-#### `appraisals` / `performance_cycles`
+#### `performance_cycles`
+As built (2026-12-03). Company-scoped; same-tenant FK to `companies`; `(company_id, name)` UNIQUE; row-level security.
 - `company_id` (int, FK to `companies`, NOT NULL)
-- `title` (varchar(150), NOT NULL)
-- `start_date` (date, NOT NULL)
-- `end_date` (date, NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Draft') -- Draft, Active, Evaluation, Finalized
+- `name` (varchar(100), NOT NULL, UNIQUE per company) -- e.g. "H1 2026"
+- `period_start`, `period_end` (date, NOT NULL) -- the period being reviewed; the end is not before the start
+- `due_date` (date, NOT NULL) -- reviews due; not before the period starts
+- `status` (int, NOT NULL) -- 1 Open, 2 Closed; `closed_at` (timestamptz, NULL)
 
-#### `employee_goals`
-- `appraisal_id` (int, FK to `appraisals`, NOT NULL)
-- `employee_id` (int, FK to `employees`, NOT NULL)
-- `goal_title` (varchar(200), NOT NULL)
-- `goal_type` (varchar(20), NOT NULL) -- OKR, KPI
-- `weightage_percent` (numeric(5,2), NOT NULL)
-- `target_value` (varchar(100), NOT NULL)
-- `achieved_value` (varchar(100), NULL)
-- `self_rating` (numeric(3,2), NULL)
-- `manager_rating` (numeric(3,2), NULL)
+#### `appraisals`
+One review per employee per cycle. Same-tenant FKs to `companies`, `performance_cycles` and `employees` (employee and reviewer); indexes `(cycle_id, employee_id)` UNIQUE, `(reviewer_employee_id, status)` and `(company_id, status)`.
+- `company_id` (int, NOT NULL), `cycle_id` (int, FK to `performance_cycles`, NOT NULL), `employee_id` (int, FK to `employees`, NOT NULL)
+- `reviewer_employee_id` (int, FK to `employees`, NULL) -- the manager who writes the manager review; NULL means HR writes it
+- `status` (int, NOT NULL) -- 2 PendingSelfReview, 3 PendingManagerReview, 5 ReadyToFinalize, 4 Finalized
+- `self_review_rating` (int 1–5, NULL), `self_review_comments` (varchar(4000), NULL), `self_reviewed_at` (timestamptz, NULL), `self_review_skipped` (bool)
+- `manager_review_rating` (int 1–5, NULL), `manager_review_comments` (varchar(4000), NULL), `manager_reviewed_at` (timestamptz, NULL), `manager_reviewed_by_name` (varchar(150), NULL)
+- `final_rating` (int 1–5, NULL), `final_comments` (varchar(4000), NULL), `finalized_at` (timestamptz, NULL), `finalized_by_name` (varchar(150), NULL)
+
+#### `goals`
+Company-scoped; same-tenant FKs to `companies` and `employees`; indexes `(employee_id, status)` and `(company_id, status)`.
+- `company_id` (int, NOT NULL), `employee_id` (int, FK to `employees`, NOT NULL)
+- `title` (varchar(200), NOT NULL), `description` (varchar(2000), NULL), `target_date` (date, NOT NULL, not in the past when set)
+- `progress_percentage` (int 0–100, NOT NULL), `progress_note` (varchar(500), NULL), `progress_updated_at` (timestamptz, NULL)
+- `status` (int, NOT NULL) -- 1 InProgress, 2 Completed (progress 100), 3 Cancelled; `completed_at` (timestamptz, NULL)
+- `set_by_name` (varchar(150), NOT NULL) -- who set the goal, as shown at the time
+
+Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employees who joined by the end of the period) or chosen employees; the reviewer is the employee's manager at that moment, or HR when they have none. The employee writes a self review (rating 1–5 with comments), then the reviewer writes the manager review, then HR signs off the final rating (starts at the manager's rating). The employee sees the manager review and final rating only once final. HR can skip a self review, return a review to the manager, change the reviewer before the manager review, and remove an unfinished review. Nobody reviews or signs off their own review. A cycle closes only when every review in it is final; a closed cycle is read-only. Goals: anyone sets their own; a manager (`performance.view`) sets and updates goals for direct reports; HR for any current employee. Progress 100 completes a goal, a lower value reopens it; cancelled goals do not move. The migration `AddPerformanceCycles` turned old period/year rows into cycles and carried old scores over as final ratings.
 
 ### 11.12 Helpdesk, Documents, Policies & Governance Tables
 #### `helpdesk_tickets`
@@ -2169,6 +2178,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-32.1` to `FR-32.3`
 - **Commands**: `CreateReviewCycleCommand`, `SetEmployeeGoalsCommand`, `SubmitSelfReviewCommand`, `SubmitManagerReviewCommand`, `FinalizeAppraisalCommand`
 - **Queries**: `ListReviewCyclesQuery`, `GetMyPerformanceReviewsQuery`, `GetTeamReviewListQuery`
+- **As built (2026-12-03)**: `CreateCycleCommand`, `UpdateCycleCommand`, `AddParticipantsCommand` (everyone or chosen employees), `CloseCycleCommand`; `RateAppraisalCommand` (self review, manager review, sign-off), `MoveAppraisalCommand` (skip self review, return to manager), `ChangeReviewerCommand`, `RemoveAppraisalCommand`; `CreateGoalCommand`, `UpdateGoalCommand`, `UpdateGoalProgressCommand`, `CancelGoalCommand`; `GetCyclesQuery` and `GetCycleQuery` (with counts by step), `GetAppraisalsQuery`, `GetMyAppraisalsQuery`, `GetAppraisalQuery`, `GetGoalsQuery`, `GetMyGoalsQuery`. Every review and goal carries the actions the caller may take (`PerformanceActor`); review outcomes are hidden from the employee until final. See `performance_cycles`, `appraisals` and `goals` in §11.11.
 
 ### 12.33 Helpdesk & Employee Ticketing [FR-33]
 - **Primary Actor**: Employee / Support Agent
@@ -2523,12 +2533,19 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/tasks/{id}` | PUT | `tasks.view` | Edit or reassign (giver or HR; own tasks by their owner) |
 | | `/api/v1/tasks/{id}/start` · `/pause` · `/submit` · `/complete` · `/send-back` · `/reopen` · `/cancel` | POST | `tasks.view` | Move the task (`comment` optional; required to send back); refused when not allowed for the caller |
 | | `/api/v1/tasks/{id}/comments` | POST | `tasks.view` | Add a comment (`body`) |
-| **Performance (OKR/KPI)**| `/api/v1/performance/cycles` | GET | `performance.view` | List review cycles |
-| | `/api/v1/performance/cycles` | POST | `performance.manage` | Create appraisal cycle |
-| | `/api/v1/performance/goals` | POST | Authenticated | Set OKR/KPI goals |
-| | `/api/v1/performance/reviews/self` | POST | Authenticated | Submit self assessment |
-| | `/api/v1/performance/reviews/manager`| POST | `performance.review` | Submit manager rating |
-| | `/api/v1/performance/reviews/{id}/finalize`| PATCH | `performance.finalize`| Finalize appraisal score |
+| **Performance** (module `PERFORMANCE`) | `/api/v1/performance/cycles` | GET | `performance.manage` | Review cycles with counts by step |
+| | `/api/v1/performance/cycles/{id}` | GET | `performance.manage` | Cycle with its reviews |
+| | `/api/v1/performance/cycles` · `/{id}` | POST · PUT | `performance.manage` | Open or edit a cycle (`name`, `periodStart`, `periodEnd`, `dueDate`) |
+| | `/api/v1/performance/cycles/{id}/participants` | POST | `performance.manage` | Add `everyone` or `employeeIds` |
+| | `/api/v1/performance/cycles/{id}/close` | POST | `performance.manage` | Close (every review must be final) |
+| | `/api/v1/performance/appraisals` | GET | `performance.view` | Reviews the caller writes (all for HR): `cycleId`, `status`, `searchTerm` |
+| | `/api/v1/performance/appraisals/me` · `/{id}` | GET | `performance.self` | Own reviews; one review if the caller may see it |
+| | `/api/v1/performance/appraisals/{id}/self-review` · `/manager-review` | POST | `performance.self` | Rate (`rating` 1–5, `comments`); refused when not the caller's step |
+| | `/api/v1/performance/appraisals/{id}/finalize` · `/skip-self-review` · `/return-to-manager` | POST | `performance.manage` | Sign off, skip the self review, return to the manager |
+| | `/api/v1/performance/appraisals/{id}/reviewer` · `/{id}` | PUT · DELETE | `performance.manage` | Change the reviewer; remove an unfinished review |
+| | `/api/v1/performance/goals/me` · `/goals` | GET | `performance.self` · `performance.view` | Own goals; team goals (reports', all for HR) with `status`, `searchTerm` |
+| | `/api/v1/performance/goals` · `/{id}` | POST · PUT | `performance.self` | Set a goal (`employeeId` empty for self) or edit it |
+| | `/api/v1/performance/goals/{id}/progress` · `/cancel` | POST | `performance.self` | Update progress (`progress`, `note`); cancel |
 | **Helpdesk & Tickets** | `/api/v1/helpdesk/tickets` | GET | `helpdesk.view` | List company support tickets |
 | | `/api/v1/helpdesk/tickets/me` | GET | Authenticated | List caller's tickets |
 | | `/api/v1/helpdesk/tickets` | POST | Authenticated | Raise helpdesk ticket |

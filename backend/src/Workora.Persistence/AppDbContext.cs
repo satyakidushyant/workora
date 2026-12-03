@@ -256,6 +256,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<Goal> Goals { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the PerformanceCycles table.
+    /// </summary>
+    public DbSet<PerformanceCycle> PerformanceCycles { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the TrainingPrograms table.
     /// </summary>
     public DbSet<TrainingProgram> TrainingPrograms { get; set; } = null!;

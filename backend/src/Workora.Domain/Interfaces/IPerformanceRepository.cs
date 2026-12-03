@@ -3,43 +3,62 @@ using Workora.Domain.Enums;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>
-/// Repository interface for performance appraisals and employee goals.
-/// </summary>
+/// <summary>Reviews by status in one cycle.</summary>
+public record CycleCounts(int Total, int SelfReview, int ManagerReview, int ReadyToFinalize, int Finalized);
+
+/// <summary>Whose reviews or goals a user sees: everything in the company, or those of the people they manage.</summary>
+public record PerformanceScope(int CompanyId, bool All, int? ManagerEmployeeId);
+
+/// <summary>Review cycles, appraisals and goals.</summary>
 public interface IPerformanceRepository : IRepository<Appraisal>
 {
-    /// <summary>
-    /// Gets appraisals for an employee or company with filters.
-    /// </summary>
-    Task<IReadOnlyList<Appraisal>> GetAppraisalsPagedAsync(int pageNumber, int pageSize, int? employeeId = null, int? reviewerId = null, int? year = null, AppraisalStatus? status = null, CancellationToken ct = default);
+    /// <summary>Adds a cycle.</summary>
+    Task AddCycleAsync(PerformanceCycle cycle, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets total count of appraisals.
-    /// </summary>
-    Task<int> GetAppraisalsCountAsync(int? employeeId = null, int? reviewerId = null, int? year = null, AppraisalStatus? status = null, CancellationToken ct = default);
+    /// <summary>A cycle, tracked.</summary>
+    Task<PerformanceCycle?> GetCycleAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets an appraisal by ID with employee and reviewer details.
-    /// </summary>
-    Task<Appraisal?> GetAppraisalWithDetailsAsync(int id, CancellationToken ct = default);
+    /// <summary>Cycles of a company, newest first, with counts.</summary>
+    Task<IReadOnlyList<(PerformanceCycle Cycle, CycleCounts Counts)>> GetCyclesAsync(int companyId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Adds a goal.
-    /// </summary>
+    /// <summary>Counts of one cycle.</summary>
+    Task<CycleCounts> CountCycleAsync(int cycleId, CancellationToken ct = default);
+
+    /// <summary>Another cycle of the company already has this name.</summary>
+    Task<bool> CycleNameExistsAsync(int companyId, string name, int? exceptId, CancellationToken ct = default);
+
+    /// <summary>An appraisal with cycle, employee and reviewer, tracked.</summary>
+    Task<Appraisal?> GetAppraisalAsync(int id, CancellationToken ct = default);
+
+    /// <summary>Every appraisal of a cycle, by employee name.</summary>
+    Task<IReadOnlyList<Appraisal>> GetCycleAppraisalsAsync(int cycleId, CancellationToken ct = default);
+
+    /// <summary>Appraisals a user may see, filtered and paged.</summary>
+    Task<(IReadOnlyList<Appraisal> Items, int TotalCount)> GetAppraisalsPagedAsync(PerformanceScope scope, int? cycleId, AppraisalStatus? status,
+        string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default);
+
+    /// <summary>An employee's own appraisals, newest cycle first.</summary>
+    Task<IReadOnlyList<Appraisal>> GetEmployeeAppraisalsAsync(int employeeId, CancellationToken ct = default);
+
+    /// <summary>Employees already in a cycle.</summary>
+    Task<HashSet<int>> GetCycleEmployeeIdsAsync(int cycleId, CancellationToken ct = default);
+
+    /// <summary>Current employees of a company who had joined by a date.</summary>
+    Task<IReadOnlyList<Employee>> GetEligibleEmployeesAsync(int companyId, DateOnly joinedBy, CancellationToken ct = default);
+
+    /// <summary>Adds appraisals.</summary>
+    Task AddAppraisalsAsync(IEnumerable<Appraisal> appraisals, CancellationToken ct = default);
+
+    /// <summary>Adds a goal.</summary>
     Task AddGoalAsync(Goal goal, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets a goal by ID.
-    /// </summary>
-    Task<Goal?> GetGoalByIdAsync(int id, CancellationToken ct = default);
+    /// <summary>A goal with its employee, tracked.</summary>
+    Task<Goal?> GetGoalAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets goals for an employee.
-    /// </summary>
-    Task<IReadOnlyList<Goal>> GetEmployeeGoalsAsync(int employeeId, GoalStatus? status = null, CancellationToken ct = default);
+    /// <summary>An employee's goals, open first.</summary>
+    Task<IReadOnlyList<Goal>> GetEmployeeGoalsAsync(int employeeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Updates a goal.
-    /// </summary>
-    void UpdateGoal(Goal goal);
+    /// <summary>Goals a user may see, filtered and paged.</summary>
+    Task<(IReadOnlyList<Goal> Items, int TotalCount)> GetGoalsPagedAsync(PerformanceScope scope, int? employeeId, GoalStatus? status,
+        string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default);
 }

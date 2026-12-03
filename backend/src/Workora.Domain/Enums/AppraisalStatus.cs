@@ -23,5 +23,10 @@ public enum AppraisalStatus
     /// <summary>
     /// Review completed and finalized with score.
     /// </summary>
-    Finalized = 4
+    Finalized = 4,
+
+    /// <summary>
+    /// The manager has reviewed; waiting for HR to sign off the final rating.
+    /// </summary>
+    ReadyToFinalize = 5
 }

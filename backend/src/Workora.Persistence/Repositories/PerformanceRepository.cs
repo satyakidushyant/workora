@@ -5,109 +5,169 @@ using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence.Repositories;
 
-/// <summary>
-/// Repository implementation for appraisals and goals.
-/// </summary>
+/// <summary>Review cycles, appraisals and goals.</summary>
 public class PerformanceRepository : GenericRepository<Appraisal>, IPerformanceRepository
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="PerformanceRepository"/> class.
-    /// </summary>
-    /// <param name="dbContext">The database context.</param>
+    /// <summary>Initializes a new instance of the <see cref="PerformanceRepository"/> class.</summary>
     public PerformanceRepository(AppDbContext dbContext) : base(dbContext) { }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Appraisal>> GetAppraisalsPagedAsync(int pageNumber, int pageSize, int? employeeId = null, int? reviewerId = null, int? year = null, AppraisalStatus? status = null, CancellationToken ct = default)
+    private static CycleCounts Counts(IEnumerable<(AppraisalStatus Status, int Count)> rows)
     {
-        var query = BuildAppraisalQuery(employeeId, reviewerId, year, status);
+        int Of(AppraisalStatus s) => rows.Where(r => r.Status == s).Sum(r => r.Count);
+        return new CycleCounts(rows.Sum(r => r.Count), Of(AppraisalStatus.PendingSelfReview), Of(AppraisalStatus.PendingManagerReview),
+            Of(AppraisalStatus.ReadyToFinalize), Of(AppraisalStatus.Finalized));
+    }
 
-        return await query
-            .OrderByDescending(a => a.Year)
-            .ThenByDescending(a => a.CreatedAt)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
+    /// <inheritdoc />
+    public async Task AddCycleAsync(PerformanceCycle cycle, CancellationToken ct = default) =>
+        await _dbContext.Set<PerformanceCycle>().AddAsync(cycle, ct);
+
+    /// <inheritdoc />
+    public async Task<PerformanceCycle?> GetCycleAsync(int id, CancellationToken ct = default) =>
+        await _dbContext.Set<PerformanceCycle>().FirstOrDefaultAsync(c => c.Id == id, ct);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<(PerformanceCycle Cycle, CycleCounts Counts)>> GetCyclesAsync(int companyId, CancellationToken ct = default)
+    {
+        var cycles = await _dbContext.Set<PerformanceCycle>().AsNoTracking()
+            .Where(c => c.CompanyId == companyId)
+            .OrderBy(c => c.Status).ThenByDescending(c => c.PeriodEnd).ThenByDescending(c => c.Id)
+            .Take(200).ToListAsync(ct);
+        var ids = cycles.Select(c => c.Id).ToList();
+        var rows = await _dbContext.Set<Appraisal>().AsNoTracking()
+            .Where(a => ids.Contains(a.CycleId))
+            .GroupBy(a => new { a.CycleId, a.Status })
+            .Select(g => new { g.Key.CycleId, g.Key.Status, Count = g.Count() })
             .ToListAsync(ct);
+        return cycles.Select(c => (c, Counts(rows.Where(r => r.CycleId == c.Id).Select(r => (r.Status, r.Count)).ToList()))).ToList();
     }
 
     /// <inheritdoc />
-    public async Task<int> GetAppraisalsCountAsync(int? employeeId = null, int? reviewerId = null, int? year = null, AppraisalStatus? status = null, CancellationToken ct = default)
+    public async Task<CycleCounts> CountCycleAsync(int cycleId, CancellationToken ct = default)
     {
-        var query = BuildAppraisalQuery(employeeId, reviewerId, year, status);
-        return await query.CountAsync(ct);
+        var rows = await _dbContext.Set<Appraisal>().AsNoTracking()
+            .Where(a => a.CycleId == cycleId)
+            .GroupBy(a => a.Status)
+            .Select(g => new { Status = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+        return Counts(rows.Select(r => (r.Status, r.Count)).ToList());
     }
 
     /// <inheritdoc />
-    public async Task<Appraisal?> GetAppraisalWithDetailsAsync(int id, CancellationToken ct = default)
+    public async Task<bool> CycleNameExistsAsync(int companyId, string name, int? exceptId, CancellationToken ct = default)
     {
-        return await _dbContext.Set<Appraisal>()
+        var n = name.Trim().ToLower();
+        return await _dbContext.Set<PerformanceCycle>().AnyAsync(c => c.CompanyId == companyId && c.Name.ToLower() == n && c.Id != (exceptId ?? 0), ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<Appraisal?> GetAppraisalAsync(int id, CancellationToken ct = default) =>
+        await _dbContext.Set<Appraisal>()
+            .Include(a => a.Cycle)
             .Include(a => a.Employee)
             .Include(a => a.Reviewer)
             .FirstOrDefaultAsync(a => a.Id == id, ct);
-    }
 
     /// <inheritdoc />
-    public async Task AddGoalAsync(Goal goal, CancellationToken ct = default)
-    {
-        await _dbContext.Set<Goal>().AddAsync(goal, ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<Goal?> GetGoalByIdAsync(int id, CancellationToken ct = default)
-    {
-        return await _dbContext.Set<Goal>()
-            .Include(g => g.Employee)
-            .FirstOrDefaultAsync(g => g.Id == id, ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Goal>> GetEmployeeGoalsAsync(int employeeId, GoalStatus? status = null, CancellationToken ct = default)
-    {
-        var query = _dbContext.Set<Goal>()
-            .AsNoTracking()
-            .Where(g => g.EmployeeId == employeeId);
-
-        if (status.HasValue)
-        {
-            query = query.Where(g => g.Status == status.Value);
-        }
-
-        return await query.OrderByDescending(g => g.CreatedAt).ToListAsync(ct);
-    }
-
-    /// <inheritdoc />
-    public void UpdateGoal(Goal goal)
-    {
-        _dbContext.Set<Goal>().Update(goal);
-    }
-
-    private IQueryable<Appraisal> BuildAppraisalQuery(int? employeeId, int? reviewerId, int? year, AppraisalStatus? status)
-    {
-        var query = _dbContext.Set<Appraisal>()
-            .AsNoTracking()
+    public async Task<IReadOnlyList<Appraisal>> GetCycleAppraisalsAsync(int cycleId, CancellationToken ct = default) =>
+        await _dbContext.Set<Appraisal>().AsNoTracking()
+            .Include(a => a.Cycle)
             .Include(a => a.Employee)
             .Include(a => a.Reviewer)
-            .AsQueryable();
+            .Where(a => a.CycleId == cycleId)
+            .OrderBy(a => a.Employee.FirstName).ThenBy(a => a.Employee.LastName).ThenBy(a => a.Id)
+            .ToListAsync(ct);
 
-        if (employeeId.HasValue)
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<Appraisal> Items, int TotalCount)> GetAppraisalsPagedAsync(PerformanceScope scope, int? cycleId,
+        AppraisalStatus? status, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        var q = _dbContext.Set<Appraisal>().AsNoTracking().Where(a => a.CompanyId == scope.CompanyId);
+        if (!scope.All)
         {
-            query = query.Where(a => a.EmployeeId == employeeId.Value);
+            var mgr = scope.ManagerEmployeeId ?? -1;
+            q = q.Where(a => a.ReviewerEmployeeId == mgr);
+        }
+        if (cycleId.HasValue) q = q.Where(a => a.CycleId == cycleId.Value);
+        if (status.HasValue) q = q.Where(a => a.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            q = q.Where(a => (a.Employee.FirstName + " " + a.Employee.LastName).ToLower().Contains(term)
+                || a.Employee.EmployeeCode.ToLower().Contains(term));
         }
 
-        if (reviewerId.HasValue)
+        var total = await q.CountAsync(ct);
+        var items = await q.Include(a => a.Cycle).Include(a => a.Employee).Include(a => a.Reviewer)
+            .OrderBy(a => a.Status == AppraisalStatus.Finalized).ThenBy(a => a.Cycle.DueDate)
+            .ThenBy(a => a.Employee.FirstName).ThenBy(a => a.Id)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return (items, total);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Appraisal>> GetEmployeeAppraisalsAsync(int employeeId, CancellationToken ct = default) =>
+        await _dbContext.Set<Appraisal>().AsNoTracking()
+            .Include(a => a.Cycle)
+            .Include(a => a.Employee)
+            .Include(a => a.Reviewer)
+            .Where(a => a.EmployeeId == employeeId)
+            .OrderByDescending(a => a.Cycle.PeriodEnd).ThenByDescending(a => a.Id)
+            .Take(100).ToListAsync(ct);
+
+    /// <inheritdoc />
+    public async Task<HashSet<int>> GetCycleEmployeeIdsAsync(int cycleId, CancellationToken ct = default) =>
+        (await _dbContext.Set<Appraisal>().Where(a => a.CycleId == cycleId).Select(a => a.EmployeeId).ToListAsync(ct)).ToHashSet();
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Employee>> GetEligibleEmployeesAsync(int companyId, DateOnly joinedBy, CancellationToken ct = default) =>
+        await _dbContext.Set<Employee>().AsNoTracking()
+            .Where(e => e.CompanyId == companyId && e.HireDate <= joinedBy
+                && e.EmploymentStatus != EmploymentStatus.Resigned && e.EmploymentStatus != EmploymentStatus.Terminated)
+            .ToListAsync(ct);
+
+    /// <inheritdoc />
+    public async Task AddAppraisalsAsync(IEnumerable<Appraisal> appraisals, CancellationToken ct = default) =>
+        await _dbContext.Set<Appraisal>().AddRangeAsync(appraisals, ct);
+
+    /// <inheritdoc />
+    public async Task AddGoalAsync(Goal goal, CancellationToken ct = default) =>
+        await _dbContext.Set<Goal>().AddAsync(goal, ct);
+
+    /// <inheritdoc />
+    public async Task<Goal?> GetGoalAsync(int id, CancellationToken ct = default) =>
+        await _dbContext.Set<Goal>().Include(g => g.Employee).FirstOrDefaultAsync(g => g.Id == id, ct);
+
+    private static IQueryable<Goal> OpenFirst(IQueryable<Goal> q) =>
+        q.OrderBy(g => g.Status).ThenBy(g => g.TargetDate).ThenBy(g => g.Id);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Goal>> GetEmployeeGoalsAsync(int employeeId, CancellationToken ct = default) =>
+        await OpenFirst(_dbContext.Set<Goal>().AsNoTracking().Include(g => g.Employee).Where(g => g.EmployeeId == employeeId))
+            .Take(200).ToListAsync(ct);
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<Goal> Items, int TotalCount)> GetGoalsPagedAsync(PerformanceScope scope, int? employeeId, GoalStatus? status,
+        string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default)
+    {
+        var q = _dbContext.Set<Goal>().AsNoTracking().Where(g => g.CompanyId == scope.CompanyId);
+        if (!scope.All)
         {
-            query = query.Where(a => a.ReviewerEmployeeId == reviewerId.Value);
+            var mgr = scope.ManagerEmployeeId ?? -1;
+            q = q.Where(g => g.Employee.ManagerId == mgr);
+        }
+        if (employeeId.HasValue) q = q.Where(g => g.EmployeeId == employeeId.Value);
+        if (status.HasValue) q = q.Where(g => g.Status == status.Value);
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            var term = searchTerm.Trim().ToLower();
+            q = q.Where(g => g.Title.ToLower().Contains(term)
+                || (g.Employee.FirstName + " " + g.Employee.LastName).ToLower().Contains(term)
+                || g.Employee.EmployeeCode.ToLower().Contains(term));
         }
 
-        if (year.HasValue)
-        {
-            query = query.Where(a => a.Year == year.Value);
-        }
-
-        if (status.HasValue)
-        {
-            query = query.Where(a => a.Status == status.Value);
-        }
-
-        return query;
+        var total = await q.CountAsync(ct);
+        var items = await OpenFirst(q.Include(g => g.Employee)).Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+        return (items, total);
     }
 }

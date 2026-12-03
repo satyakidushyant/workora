@@ -31,6 +31,10 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -38,6 +42,10 @@ namespace Workora.Persistence.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<int>("CycleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("cycle_id");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -51,10 +59,23 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("employee_id");
 
-                    b.Property<decimal?>("FinalScore")
-                        .HasPrecision(3, 2)
-                        .HasColumnType("numeric(3,2)")
-                        .HasColumnName("final_score");
+                    b.Property<string>("FinalComments")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("final_comments");
+
+                    b.Property<int?>("FinalRating")
+                        .HasColumnType("integer")
+                        .HasColumnName("final_rating");
+
+                    b.Property<DateTimeOffset?>("FinalizedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finalized_at");
+
+                    b.Property<string>("FinalizedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("finalized_by_name");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -65,32 +86,43 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("is_deleted");
 
                     b.Property<string>("ManagerReviewComments")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
                         .HasColumnName("manager_review_comments");
 
                     b.Property<int?>("ManagerReviewRating")
                         .HasColumnType("integer")
                         .HasColumnName("manager_review_rating");
 
-                    b.Property<string>("Period")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("period");
+                    b.Property<DateTimeOffset?>("ManagerReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("manager_reviewed_at");
 
-                    b.Property<int>("ReviewerEmployeeId")
+                    b.Property<string>("ManagerReviewedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("manager_reviewed_by_name");
+
+                    b.Property<int?>("ReviewerEmployeeId")
                         .HasColumnType("integer")
                         .HasColumnName("reviewer_employee_id");
 
                     b.Property<string>("SelfReviewComments")
-                        .HasMaxLength(2000)
-                        .HasColumnType("character varying(2000)")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
                         .HasColumnName("self_review_comments");
 
                     b.Property<int?>("SelfReviewRating")
                         .HasColumnType("integer")
                         .HasColumnName("self_review_rating");
+
+                    b.Property<bool>("SelfReviewSkipped")
+                        .HasColumnType("boolean")
+                        .HasColumnName("self_review_skipped");
+
+                    b.Property<DateTimeOffset?>("SelfReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("self_reviewed_at");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -112,21 +144,24 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
 
-                    b.Property<int>("Year")
-                        .HasColumnType("integer")
-                        .HasColumnName("year");
-
                     b.HasKey("Id")
                         .HasName("pk_appraisals");
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_appraisals_employee_id");
 
-                    b.HasIndex("ReviewerEmployeeId")
-                        .HasDatabaseName("ix_appraisals_reviewer_employee_id");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_appraisals_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_appraisals_company_id_status");
+
+                    b.HasIndex("CycleId", "EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_appraisals_cycle_id_employee_id");
+
+                    b.HasIndex("ReviewerEmployeeId", "Status")
+                        .HasDatabaseName("ix_appraisals_reviewer_employee_id_status");
 
                     b.ToTable("appraisals", (string)null);
                 });
@@ -2249,6 +2284,14 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -2266,7 +2309,6 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("deleted_by");
 
                     b.Property<string>("Description")
-                        .IsRequired()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("description");
@@ -2283,9 +2325,26 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<string>("ProgressNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("progress_note");
+
                     b.Property<int>("ProgressPercentage")
                         .HasColumnType("integer")
                         .HasColumnName("progress_percentage");
+
+                    b.Property<DateTimeOffset?>("ProgressUpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("progress_updated_at");
+
+                    b.Property<string>("SetByName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("")
+                        .HasColumnName("set_by_name");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")
@@ -2320,11 +2379,14 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_goals");
 
-                    b.HasIndex("EmployeeId")
-                        .HasDatabaseName("ix_goals_employee_id");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_goals_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_goals_company_id_status");
+
+                    b.HasIndex("EmployeeId", "Status")
+                        .HasDatabaseName("ix_goals_employee_id_status");
 
                     b.ToTable("goals", (string)null);
                 });
@@ -4168,6 +4230,98 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("payslip_items", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.PerformanceCycle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<DateOnly>("PeriodEnd")
+                        .HasColumnType("date")
+                        .HasColumnName("period_end");
+
+                    b.Property<DateOnly>("PeriodStart")
+                        .HasColumnType("date")
+                        .HasColumnName("period_start");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_performance_cycles");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_performance_cycles_tenant_id");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_performance_cycles_company_id_name");
+
+                    b.ToTable("performance_cycles", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Permission", b =>
                 {
                     b.Property<int>("Id")
@@ -5911,10 +6065,17 @@ namespace Workora.Persistence.Migrations
 
             modelBuilder.Entity("Workora.Domain.Entities.Appraisal", b =>
                 {
+                    b.HasOne("Workora.Domain.Entities.PerformanceCycle", "Cycle")
+                        .WithMany()
+                        .HasForeignKey("CycleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_appraisals_performance_cycles_cycle_id");
+
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_appraisals_employees_employee_id");
 
@@ -5922,8 +6083,9 @@ namespace Workora.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReviewerEmployeeId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_appraisals_employees_reviewer_employee_id");
+
+                    b.Navigation("Cycle");
 
                     b.Navigation("Employee");
 
@@ -6265,7 +6427,7 @@ namespace Workora.Persistence.Migrations
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_goals_employees_employee_id");
 

@@ -1,203 +1,325 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
 
 namespace Workora.Domain.Entities;
 
-/// <summary>
-/// Represents a performance appraisal review period for an employee.
-/// </summary>
-public class Appraisal : TenantAuditableEntity
+/// <summary>A review round (for example "H2 2026") in which chosen employees are appraised.</summary>
+public class PerformanceCycle : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// Foreign key identifier for the employee being reviewed.
-    /// </summary>
-    public int EmployeeId { get; private set; }
+    /// <summary>Company the cycle belongs to.</summary>
+    public int CompanyId { get; private set; }
 
-    /// <summary>
-    /// Navigation property to the employee.
-    /// </summary>
-    public Employee Employee { get; private set; } = null!;
+    /// <summary>Name, unique in the company.</summary>
+    public string Name { get; private set; } = null!;
 
-    /// <summary>
-    /// Foreign key identifier for the reviewing manager.
-    /// </summary>
-    public int ReviewerEmployeeId { get; private set; }
+    /// <summary>First day of the period being reviewed.</summary>
+    public DateOnly PeriodStart { get; private set; }
 
-    /// <summary>
-    /// Navigation property to the reviewing manager.
-    /// </summary>
-    public Employee Reviewer { get; private set; } = null!;
+    /// <summary>Last day of the period being reviewed.</summary>
+    public DateOnly PeriodEnd { get; private set; }
 
-    /// <summary>
-    /// Review period title (e.g. "Q1 2026", "Annual 2026").
-    /// </summary>
-    public string Period { get; private set; } = null!;
+    /// <summary>When the reviews should be done.</summary>
+    public DateOnly DueDate { get; private set; }
 
-    /// <summary>
-    /// Cycle year.
-    /// </summary>
-    public int Year { get; private set; }
+    /// <summary>Open or closed.</summary>
+    public PerformanceCycleStatus Status { get; private set; } = PerformanceCycleStatus.Open;
 
-    /// <summary>
-    /// Current workflow review status.
-    /// </summary>
-    public AppraisalStatus Status { get; private set; } = AppraisalStatus.PendingSelfReview;
+    /// <summary>When it was closed.</summary>
+    public DateTimeOffset? ClosedAt { get; private set; }
 
-    /// <summary>
-    /// Qualitative self-assessment feedback provided by the employee.
-    /// </summary>
-    public string? SelfReviewComments { get; private set; }
+    private PerformanceCycle() { }
 
-    /// <summary>
-    /// Self-assessment rating score (1 to 5).
-    /// </summary>
-    public int? SelfReviewRating { get; private set; }
+    /// <summary>Reviews can still change.</summary>
+    public bool IsOpen => Status == PerformanceCycleStatus.Open;
 
-    /// <summary>
-    /// Reviewer / manager evaluation notes.
-    /// </summary>
-    public string? ManagerReviewComments { get; private set; }
-
-    /// <summary>
-    /// Reviewer / manager rating score (1 to 5).
-    /// </summary>
-    public int? ManagerReviewRating { get; private set; }
-
-    /// <summary>
-    /// Final negotiated performance score (1 to 5).
-    /// </summary>
-    public decimal? FinalScore { get; private set; }
-
-    /// <summary>
-    /// Parameterless constructor for EF Core.
-    /// </summary>
-    private Appraisal() { }
-
-    /// <summary>
-    /// Creates a new Appraisal review cycle.
-    /// </summary>
-    public static Appraisal Create(
-        int employeeId,
-        int reviewerEmployeeId,
-        string period,
-        int year)
+    /// <summary>Opens a cycle.</summary>
+    public static PerformanceCycle Create(int companyId, string name, DateOnly periodStart, DateOnly periodEnd, DateOnly dueDate)
     {
-        return new Appraisal
-        {
-            EmployeeId = employeeId,
-            ReviewerEmployeeId = reviewerEmployeeId,
-            Period = period,
-            Year = year,
-            Status = AppraisalStatus.PendingSelfReview,
-            IsActive = true
-        };
+        var cycle = new PerformanceCycle { CompanyId = companyId, IsActive = true };
+        cycle.Set(name, periodStart, periodEnd, dueDate);
+        return cycle;
     }
 
-    /// <summary>
-    /// Submits employee self-assessment.
-    /// </summary>
-    public void SubmitSelfReview(string comments, int rating)
+    /// <summary>Changes the name or dates of an open cycle.</summary>
+    public void Edit(string name, DateOnly periodStart, DateOnly periodEnd, DateOnly dueDate)
     {
-        SelfReviewComments = comments;
-        SelfReviewRating = Math.Clamp(rating, 1, 5);
-        Status = AppraisalStatus.PendingManagerReview;
+        EnsureOpen();
+        Set(name, periodStart, periodEnd, dueDate);
     }
 
-    /// <summary>
-    /// Submits manager evaluation.
-    /// </summary>
-    public void SubmitManagerReview(string comments, int rating)
+    /// <summary>Closes the cycle (the caller checks every review is final).</summary>
+    public void Close(DateTimeOffset at)
     {
-        ManagerReviewComments = comments;
-        ManagerReviewRating = Math.Clamp(rating, 1, 5);
+        EnsureOpen();
+        Status = PerformanceCycleStatus.Closed;
+        ClosedAt = at;
     }
 
-    /// <summary>
-    /// Finalizes the appraisal cycle with a composite score.
-    /// </summary>
-    public void FinalizeAppraisal(decimal finalScore)
+    /// <summary>Throws when the cycle is closed.</summary>
+    public void EnsureOpen()
     {
-        FinalScore = Math.Clamp(finalScore, 1, 5);
-        Status = AppraisalStatus.Finalized;
+        if (!IsOpen) throw new DomainException("The cycle is closed.");
+    }
+
+    private void Set(string name, DateOnly periodStart, DateOnly periodEnd, DateOnly dueDate)
+    {
+        if (string.IsNullOrWhiteSpace(name)) throw new DomainException("Enter a name for the cycle.");
+        if (periodEnd < periodStart) throw new DomainException("The period cannot end before it starts.");
+        if (dueDate < periodStart) throw new DomainException("Reviews cannot be due before the period starts.");
+        Name = name.Trim();
+        PeriodStart = periodStart;
+        PeriodEnd = periodEnd;
+        DueDate = dueDate;
     }
 }
 
-/// <summary>
-/// Represents an employee's Key Performance Indicator (KPI) or professional goal.
-/// </summary>
-public class Goal : TenantAuditableEntity
+/// <summary>One employee's review in a cycle: self review, then manager review, then HR signs off the final rating.</summary>
+public class Appraisal : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// Foreign key identifier for the employee.
-    /// </summary>
+    /// <summary>Company (the cycle's).</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Cycle.</summary>
+    public int CycleId { get; private set; }
+
+    /// <summary>Cycle.</summary>
+    public PerformanceCycle Cycle { get; private set; } = null!;
+
+    /// <summary>Who is reviewed.</summary>
     public int EmployeeId { get; private set; }
 
-    /// <summary>
-    /// Navigation property to the employee.
-    /// </summary>
+    /// <summary>Who is reviewed.</summary>
     public Employee Employee { get; private set; } = null!;
 
-    /// <summary>
-    /// Title of the goal / KPI.
-    /// </summary>
-    public string Title { get; private set; } = null!;
+    /// <summary>Who writes the manager review; none means HR does.</summary>
+    public int? ReviewerEmployeeId { get; private set; }
 
-    /// <summary>
-    /// Detailed description of milestones and success metrics.
-    /// </summary>
-    public string Description { get; private set; } = null!;
+    /// <summary>Who writes the manager review.</summary>
+    public Employee? Reviewer { get; private set; }
 
-    /// <summary>
-    /// Target completion deadline date.
-    /// </summary>
-    public DateOnly TargetDate { get; private set; }
+    /// <summary>Where the review is.</summary>
+    public AppraisalStatus Status { get; private set; } = AppraisalStatus.PendingSelfReview;
 
-    /// <summary>
-    /// Completion progress percentage (0 to 100).
-    /// </summary>
-    public int ProgressPercentage { get; private set; }
+    /// <summary>Employee's own rating, 1 to 5.</summary>
+    public int? SelfReviewRating { get; private set; }
 
-    /// <summary>
-    /// Current goal state.
-    /// </summary>
-    public GoalStatus Status { get; private set; } = GoalStatus.InProgress;
+    /// <summary>Employee's own comments.</summary>
+    public string? SelfReviewComments { get; private set; }
 
-    /// <summary>
-    /// Parameterless constructor for EF Core.
-    /// </summary>
-    private Goal() { }
+    /// <summary>When the employee handed in the self review.</summary>
+    public DateTimeOffset? SelfReviewedAt { get; private set; }
 
-    /// <summary>
-    /// Creates a new Goal instance.
-    /// </summary>
-    public static Goal Create(
-        int employeeId,
-        string title,
-        string description,
-        DateOnly targetDate)
+    /// <summary>HR moved on without a self review.</summary>
+    public bool SelfReviewSkipped { get; private set; }
+
+    /// <summary>Manager's rating, 1 to 5.</summary>
+    public int? ManagerReviewRating { get; private set; }
+
+    /// <summary>Manager's comments.</summary>
+    public string? ManagerReviewComments { get; private set; }
+
+    /// <summary>When the manager review was written.</summary>
+    public DateTimeOffset? ManagerReviewedAt { get; private set; }
+
+    /// <summary>Who wrote the manager review, as shown then.</summary>
+    public string? ManagerReviewedByName { get; private set; }
+
+    /// <summary>Final rating, 1 to 5.</summary>
+    public int? FinalRating { get; private set; }
+
+    /// <summary>HR's note on the final rating.</summary>
+    public string? FinalComments { get; private set; }
+
+    /// <summary>When HR signed off.</summary>
+    public DateTimeOffset? FinalizedAt { get; private set; }
+
+    /// <summary>Who signed off, as shown then.</summary>
+    public string? FinalizedByName { get; private set; }
+
+    private Appraisal() { }
+
+    /// <summary>Adds an employee to a cycle.</summary>
+    public static Appraisal Create(int companyId, int cycleId, int employeeId, int? reviewerEmployeeId) => new()
     {
-        return new Goal
-        {
-            EmployeeId = employeeId,
-            Title = title,
-            Description = description,
-            TargetDate = targetDate,
-            ProgressPercentage = 0,
-            Status = GoalStatus.InProgress,
-            IsActive = true
-        };
+        CompanyId = companyId,
+        CycleId = cycleId,
+        EmployeeId = employeeId,
+        ReviewerEmployeeId = reviewerEmployeeId == employeeId ? null : reviewerEmployeeId,
+        Status = AppraisalStatus.PendingSelfReview,
+        IsActive = true
+    };
+
+    /// <summary>The employee hands in their self review.</summary>
+    public void SubmitSelfReview(int rating, string comments, DateTimeOffset at)
+    {
+        Expect(AppraisalStatus.PendingSelfReview);
+        SelfReviewRating = Rating(rating);
+        SelfReviewComments = Text(comments);
+        SelfReviewedAt = at;
+        Status = AppraisalStatus.PendingManagerReview;
     }
 
-    /// <summary>
-    /// Updates the goal's progress percentage and status.
-    /// </summary>
-    public void UpdateProgress(int progressPercentage, GoalStatus status)
+    /// <summary>HR moves on without the employee's self review.</summary>
+    public void SkipSelfReview()
     {
-        ProgressPercentage = Math.Clamp(progressPercentage, 0, 100);
-        Status = status;
-        if (ProgressPercentage >= 100)
+        Expect(AppraisalStatus.PendingSelfReview);
+        SelfReviewSkipped = true;
+        Status = AppraisalStatus.PendingManagerReview;
+    }
+
+    /// <summary>The manager (or HR) writes their review.</summary>
+    public void SubmitManagerReview(int rating, string comments, string byName, DateTimeOffset at)
+    {
+        Expect(AppraisalStatus.PendingManagerReview);
+        ManagerReviewRating = Rating(rating);
+        ManagerReviewComments = Text(comments);
+        ManagerReviewedByName = byName;
+        ManagerReviewedAt = at;
+        Status = AppraisalStatus.ReadyToFinalize;
+    }
+
+    /// <summary>HR returns the manager review for another look.</summary>
+    public void ReturnToManager()
+    {
+        Expect(AppraisalStatus.ReadyToFinalize);
+        Status = AppraisalStatus.PendingManagerReview;
+    }
+
+    /// <summary>HR signs off the final rating.</summary>
+    public void Finalize(int rating, string? comments, string byName, DateTimeOffset at)
+    {
+        Expect(AppraisalStatus.ReadyToFinalize);
+        FinalRating = Rating(rating);
+        FinalComments = string.IsNullOrWhiteSpace(comments) ? null : comments.Trim();
+        FinalizedByName = byName;
+        FinalizedAt = at;
+        Status = AppraisalStatus.Finalized;
+    }
+
+    /// <summary>Changes who writes the manager review, before it is written.</summary>
+    public void ChangeReviewer(int? reviewerEmployeeId)
+    {
+        if (Status is not (AppraisalStatus.PendingSelfReview or AppraisalStatus.PendingManagerReview))
+            throw new DomainException("The manager review is already written.");
+        ReviewerEmployeeId = reviewerEmployeeId == EmployeeId ? null : reviewerEmployeeId;
+    }
+
+    /// <summary>Plain label of a status.</summary>
+    public static string Label(AppraisalStatus status) => status switch
+    {
+        AppraisalStatus.PendingSelfReview => "waiting for the self review",
+        AppraisalStatus.PendingManagerReview => "waiting for the manager review",
+        AppraisalStatus.ReadyToFinalize => "waiting for HR sign-off",
+        AppraisalStatus.Finalized => "final",
+        _ => "a draft"
+    };
+
+    private void Expect(AppraisalStatus status)
+    {
+        if (Status != status) throw new DomainException($"The review is {Label(Status)}.");
+    }
+
+    private static int Rating(int rating) =>
+        rating is < 1 or > 5 ? throw new DomainException("Ratings go from 1 to 5.") : rating;
+
+    private static string Text(string comments) =>
+        string.IsNullOrWhiteSpace(comments) ? throw new DomainException("Write a few words with the rating.") : comments.Trim();
+}
+
+/// <summary>Something an employee aims to achieve, with progress.</summary>
+public class Goal : TenantAuditableEntity, ICompanyScoped
+{
+    /// <summary>Company (the employee's).</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Whose goal.</summary>
+    public int EmployeeId { get; private set; }
+
+    /// <summary>Whose goal.</summary>
+    public Employee Employee { get; private set; } = null!;
+
+    /// <summary>Title.</summary>
+    public string Title { get; private set; } = null!;
+
+    /// <summary>Details.</summary>
+    public string? Description { get; private set; }
+
+    /// <summary>By when.</summary>
+    public DateOnly TargetDate { get; private set; }
+
+    /// <summary>0 to 100.</summary>
+    public int ProgressPercentage { get; private set; }
+
+    /// <summary>In progress, completed or cancelled.</summary>
+    public GoalStatus Status { get; private set; } = GoalStatus.InProgress;
+
+    /// <summary>Note with the last progress update.</summary>
+    public string? ProgressNote { get; private set; }
+
+    /// <summary>When progress was last updated.</summary>
+    public DateTimeOffset? ProgressUpdatedAt { get; private set; }
+
+    /// <summary>When it reached 100%.</summary>
+    public DateTimeOffset? CompletedAt { get; private set; }
+
+    /// <summary>Who set the goal, as shown then.</summary>
+    public string SetByName { get; private set; } = string.Empty;
+
+    private Goal() { }
+
+    /// <summary>Sets a goal.</summary>
+    public static Goal Create(int companyId, int employeeId, string title, string? description, DateOnly targetDate, string setByName)
+    {
+        var goal = new Goal { CompanyId = companyId, EmployeeId = employeeId, SetByName = setByName, IsActive = true };
+        goal.Set(title, description, targetDate);
+        return goal;
+    }
+
+    /// <summary>Changes the title, details or date.</summary>
+    public void Edit(string title, string? description, DateOnly targetDate)
+    {
+        EnsureNotCancelled();
+        Set(title, description, targetDate);
+    }
+
+    /// <summary>Records progress; 100% completes the goal, less reopens it.</summary>
+    public void UpdateProgress(int percentage, string? note, DateTimeOffset at)
+    {
+        EnsureNotCancelled();
+        if (percentage is < 0 or > 100) throw new DomainException("Progress goes from 0 to 100.");
+        ProgressPercentage = percentage;
+        ProgressNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        ProgressUpdatedAt = at;
+        if (percentage == 100)
         {
+            if (Status != GoalStatus.Completed) CompletedAt = at;
             Status = GoalStatus.Completed;
         }
+        else
+        {
+            Status = GoalStatus.InProgress;
+            CompletedAt = null;
+        }
+    }
+
+    /// <summary>Drops the goal.</summary>
+    public void Cancel()
+    {
+        EnsureNotCancelled();
+        Status = GoalStatus.Cancelled;
+    }
+
+    private void EnsureNotCancelled()
+    {
+        if (Status == GoalStatus.Cancelled) throw new DomainException("The goal is cancelled.");
+    }
+
+    private void Set(string title, string? description, DateOnly targetDate)
+    {
+        if (string.IsNullOrWhiteSpace(title)) throw new DomainException("Enter a title.");
+        Title = title.Trim();
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        TargetDate = targetDate;
     }
 }

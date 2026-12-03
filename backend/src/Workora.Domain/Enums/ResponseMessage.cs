@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace Workora.Domain.Enums;
 
@@ -519,6 +519,39 @@ public enum ResponseMessage
 
     [Description("Performance review cycles retrieved successfully.")]
     PerformanceCyclesRetrieved,
+
+    [Description("Review cycle saved.")]
+    PerformanceCycleUpdated,
+
+    [Description("Review cycle closed.")]
+    PerformanceCycleClosed,
+
+    [Description("Review cycle not found.")]
+    PerformanceCycleNotFound,
+
+    [Description("Employees added to the cycle.")]
+    AppraisalParticipantsAdded,
+
+    [Description("Employee removed from the cycle.")]
+    AppraisalRemoved,
+
+    [Description("Reviewer changed.")]
+    AppraisalReviewerChanged,
+
+    [Description("Self review skipped.")]
+    SelfReviewSkipped,
+
+    [Description("Review returned to the manager.")]
+    AppraisalReturnedToManager,
+
+    [Description("Goal saved.")]
+    GoalUpdated,
+
+    [Description("Goal cancelled.")]
+    GoalCancelled,
+
+    [Description("You cannot do that here.")]
+    PerformanceActionNotAllowed,
 
     // Training
     [Description("Training program created successfully.")]

@@ -404,8 +404,9 @@ public sealed class DatabaseSeeder
                     code == "tasks.view" ||
                     code == "tasks.create" ||
 
-                    // Performance
-                    code.StartsWith("performance.") ||
+                    // Performance (own, and reviews and goals of direct reports)
+                    code == "performance.self" ||
+                    code == "performance.view" ||
 
                     // Helpdesk
                     code == "helpdesk.view" ||
