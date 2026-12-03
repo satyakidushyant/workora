@@ -391,6 +391,9 @@ public sealed class DatabaseSeeder
 
                     // Overtime (direct reports only)
                     code == "overtime.self" ||
+
+                    // Assets (own only)
+                    code == "assets.self" ||
                     code == "overtime.view" ||
                     code == "overtime.approve" ||
 
@@ -475,6 +478,9 @@ public sealed class DatabaseSeeder
 
                     // Overtime (own requests only)
                     code == "overtime.self" ||
+
+                    // Assets (own only)
+                    code == "assets.self" ||
 
                     // Loans (own requests only)
                     code == "loans.apply" ||

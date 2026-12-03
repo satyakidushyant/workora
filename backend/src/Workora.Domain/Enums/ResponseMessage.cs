@@ -573,6 +573,18 @@ public enum ResponseMessage
     [Description("Assigned assets list retrieved successfully.")]
     CallerAssignedAssetsRetrieved,
 
+    [Description("Asset sent for repair.")]
+    AssetSentToRepair,
+
+    [Description("Asset is back from repair.")]
+    AssetBackFromRepair,
+
+    [Description("Asset retired.")]
+    AssetRetired,
+
+    [Description("Another asset already has this tag.")]
+    AssetTagTaken,
+
     // Documents
     [Description("Document recorded successfully.")]
     DocumentCreated,

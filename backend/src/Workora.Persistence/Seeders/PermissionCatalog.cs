@@ -151,6 +151,7 @@ public static class PermissionCatalog
         new("compliance.export", "Export Statutory Returns", "Compliance", "Allows exporting EPF ECR, ESIC returns, PT returns, and Form 16"),
 
         // Assets Module
+        new("assets.self", "My Assets", "Assets", "Allows employees to see the assets handed to them"),
         new("assets.view", "View Assets", "Assets", "Allows viewing company hardware and equipment inventory"),
         new("assets.manage", "Manage Assets", "Assets", "Allows registering, allocating, returning, and servicing assets"),
 

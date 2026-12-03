@@ -3,38 +3,25 @@ using Workora.Domain.Enums;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>
-/// Repository interface for corporate asset tracking and checkouts.
-/// </summary>
+/// <summary>Assets and their hand-overs.</summary>
 public interface IAssetRepository : IRepository<Asset>
 {
-    /// <summary>
-    /// Gets a paginated list of assets with category and status filters.
-    /// </summary>
-    Task<IReadOnlyList<Asset>> GetAssetsPagedAsync(int pageNumber, int pageSize, int? companyId = null, string? category = null, AssetStatus? status = null, string? searchTerm = null, CancellationToken ct = default);
+    /// <summary>A page of the company's assets with their open hand-over; <paramref name="holderEmployeeId"/> keeps those an employee has now.</summary>
+    Task<(IReadOnlyList<Asset> Items, int TotalCount)> GetPagedAsync(int companyId, AssetStatus? status, string? category,
+        int? holderEmployeeId, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets total count of assets.
-    /// </summary>
-    Task<int> GetAssetsCountAsync(int? companyId = null, string? category = null, AssetStatus? status = null, string? searchTerm = null, CancellationToken ct = default);
+    /// <summary>How many of the company's assets are in each status.</summary>
+    Task<IReadOnlyDictionary<AssetStatus, int>> CountByStatusAsync(int companyId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets an asset by ID with assignment history.
-    /// </summary>
+    /// <summary>The asset with every hand-over and its employee (tracked).</summary>
     Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets the current active assignment for an asset.
-    /// </summary>
-    Task<AssetAssignment?> GetActiveAssignmentAsync(int assetId, CancellationToken ct = default);
+    /// <summary>Whether another asset of the company already has the tag.</summary>
+    Task<bool> TagExistsAsync(int companyId, string assetTag, int? exceptId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Adds an asset assignment record.
-    /// </summary>
-    Task AddAssignmentAsync(AssetAssignment assignment, CancellationToken ct = default);
+    /// <summary>Categories in use in the company, sorted.</summary>
+    Task<IReadOnlyList<string>> GetCategoriesAsync(int companyId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Updates an assignment record.
-    /// </summary>
-    void UpdateAssignment(AssetAssignment assignment);
+    /// <summary>An employee's hand-overs with their asset, open ones first, newest first.</summary>
+    Task<IReadOnlyList<AssetAssignment>> GetAssignmentsByEmployeeAsync(int employeeId, CancellationToken ct = default);
 }

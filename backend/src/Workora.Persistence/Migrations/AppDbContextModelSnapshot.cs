@@ -186,6 +186,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("name");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
                     b.Property<decimal?>("PurchaseCost")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -230,6 +235,9 @@ namespace Workora.Persistence.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_assets_company_id_asset_tag");
 
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_assets_company_id_status");
+
                     b.ToTable("assets", (string)null);
                 });
 
@@ -246,6 +254,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("asset_id");
 
+                    b.Property<int?>("AssignedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("assigned_by_user_id");
+
                     b.Property<DateOnly>("AssignedDate")
                         .HasColumnType("date")
                         .HasColumnName("assigned_date");
@@ -258,10 +270,19 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
                     b.Property<string>("ReturnCondition")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("return_condition");
+
+                    b.Property<int?>("ReturnedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("returned_by_user_id");
 
                     b.Property<DateOnly?>("ReturnedDate")
                         .HasColumnType("date")
@@ -281,11 +302,11 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("AssetId")
                         .HasDatabaseName("ix_asset_assignments_asset_id");
 
-                    b.HasIndex("EmployeeId")
-                        .HasDatabaseName("ix_asset_assignments_employee_id");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_asset_assignments_tenant_id");
+
+                    b.HasIndex("EmployeeId", "ReturnedDate")
+                        .HasDatabaseName("ix_asset_assignments_employee_id_returned_date");
 
                     b.ToTable("asset_assignments", (string)null);
                 });
@@ -5846,7 +5867,7 @@ namespace Workora.Persistence.Migrations
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_asset_assignments_employees_employee_id");
 

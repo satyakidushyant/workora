@@ -5,96 +5,72 @@ using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence.Repositories;
 
-/// <summary>
-/// Repository implementation for assets and equipment checkouts.
-/// </summary>
+/// <summary>EF Core implementation of <see cref="IAssetRepository"/>.</summary>
 public class AssetRepository : GenericRepository<Asset>, IAssetRepository
 {
-    /// <summary>
-    /// Initializes a new instance of the <see cref="AssetRepository"/> class.
-    /// </summary>
-    /// <param name="dbContext">The database context.</param>
+    /// <summary>Initializes a new instance of the <see cref="AssetRepository"/> class.</summary>
     public AssetRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Asset>> GetAssetsPagedAsync(int pageNumber, int pageSize, int? companyId = null, string? category = null, AssetStatus? status = null, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<Asset> Items, int TotalCount)> GetPagedAsync(int companyId, AssetStatus? status, string? category,
+        int? holderEmployeeId, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default)
     {
-        var query = BuildAssetQuery(companyId, category, status, searchTerm);
-
-        return await query
-            .OrderBy(a => a.Name)
-            .Skip((pageNumber - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<int> GetAssetsCountAsync(int? companyId = null, string? category = null, AssetStatus? status = null, string? searchTerm = null, CancellationToken ct = default)
-    {
-        var query = BuildAssetQuery(companyId, category, status, searchTerm);
-        return await query.CountAsync(ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken ct = default)
-    {
-        return await _dbContext.Set<Asset>()
-            .Include(a => a.Assignments)
-            .ThenInclude(ass => ass.Employee)
-            .FirstOrDefaultAsync(a => a.Id == id, ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<AssetAssignment?> GetActiveAssignmentAsync(int assetId, CancellationToken ct = default)
-    {
-        return await _dbContext.Set<AssetAssignment>()
-            .Include(a => a.Employee)
-            .Include(a => a.Asset)
-            .Where(a => a.AssetId == assetId && a.IsActive && !a.ReturnedDate.HasValue)
-            .OrderByDescending(a => a.AssignedDate)
-            .FirstOrDefaultAsync(ct);
-    }
-
-    /// <inheritdoc />
-    public async Task AddAssignmentAsync(AssetAssignment assignment, CancellationToken ct = default)
-    {
-        await _dbContext.Set<AssetAssignment>().AddAsync(assignment, ct);
-    }
-
-    /// <inheritdoc />
-    public void UpdateAssignment(AssetAssignment assignment)
-    {
-        _dbContext.Set<AssetAssignment>().Update(assignment);
-    }
-
-    private IQueryable<Asset> BuildAssetQuery(int? companyId, string? category, AssetStatus? status, string? searchTerm)
-    {
-        var query = _dbContext.Set<Asset>()
-            .AsNoTracking()
-            .Include(a => a.Assignments)
-            .AsQueryable();
-
-        if (companyId.HasValue)
-        {
-            query = query.Where(a => a.CompanyId == companyId.Value);
-        }
-
-        if (!string.IsNullOrWhiteSpace(category))
-        {
-            query = query.Where(a => a.Category == category);
-        }
-
+        var query = _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId);
         if (status.HasValue)
-        {
             query = query.Where(a => a.Status == status.Value);
-        }
-
+        if (!string.IsNullOrWhiteSpace(category))
+            query = query.Where(a => a.Category == category.Trim());
+        if (holderEmployeeId.HasValue)
+            query = query.Where(a => a.Assignments.Any(x => x.ReturnedDate == null && x.EmployeeId == holderEmployeeId.Value));
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLower();
-            query = query.Where(a => a.Name.ToLower().Contains(term) || a.AssetTag.ToLower().Contains(term));
+            query = query.Where(a => a.Name.ToLower().Contains(term) || a.AssetTag.ToLower().Contains(term)
+                || (a.SerialNumber != null && a.SerialNumber.ToLower().Contains(term))
+                || a.Assignments.Any(x => x.ReturnedDate == null && ((x.Employee.FirstName + " " + x.Employee.LastName).ToLower().Contains(term)
+                    || x.Employee.EmployeeCode.ToLower().Contains(term))));
         }
 
-        return query;
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .Include(a => a.Assignments.Where(x => x.ReturnedDate == null)).ThenInclude(x => x.Employee)
+            .OrderBy(a => a.AssetTag)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize)
+            .AsSplitQuery()
+            .ToListAsync(ct);
+        return (items, total);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<AssetStatus, int>> CountByStatusAsync(int companyId, CancellationToken ct = default) =>
+        await _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId)
+            .GroupBy(a => a.Status).Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+
+    /// <inheritdoc />
+    public async Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken ct = default) =>
+        await _dbContext.Set<Asset>()
+            .Include(a => a.Assignments).ThenInclude(x => x.Employee)
+            .FirstOrDefaultAsync(a => a.Id == id, ct);
+
+    /// <inheritdoc />
+    public async Task<bool> TagExistsAsync(int companyId, string assetTag, int? exceptId, CancellationToken ct = default)
+    {
+        var tag = Asset.NormalizeTag(assetTag);
+        return await _dbContext.Set<Asset>().AnyAsync(a => a.CompanyId == companyId && a.AssetTag == tag && a.Id != (exceptId ?? 0), ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> GetCategoriesAsync(int companyId, CancellationToken ct = default) =>
+        await _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId)
+            .Select(a => a.Category).Distinct().OrderBy(c => c).ToListAsync(ct);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<AssetAssignment>> GetAssignmentsByEmployeeAsync(int employeeId, CancellationToken ct = default) =>
+        await _dbContext.Set<AssetAssignment>().AsNoTracking()
+            .Include(x => x.Asset)
+            .Where(x => x.EmployeeId == employeeId)
+            .OrderBy(x => x.ReturnedDate != null).ThenByDescending(x => x.AssignedDate).ThenByDescending(x => x.Id)
+            .Take(500)
+            .ToListAsync(ct);
 }

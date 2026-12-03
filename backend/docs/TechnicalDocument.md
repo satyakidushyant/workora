@@ -1241,7 +1241,7 @@ Where a column below is marked "UNIQUE", the uniqueness is **within the scope sh
 | `leave_types` | `(company_id, code)` |
 | `payroll_runs` | `(company_id, year, month)` |
 | `financial_years` | `(company_id, name)` |
-| `assets` | `(company_id, asset_code)`; `(tenant_id, serial_number)` |
+| `assets` | `(company_id, asset_tag)` |
 | `helpdesk_tickets` | `(company_id, ticket_number)` |
 | `job_offers` | `offer_token` (global — random token) |
 | `system_settings` | `(coalesce(tenant_id, 0), key)` |
@@ -1798,15 +1798,23 @@ Rules: a request is for a date within the last 60 days or the next 30, on or aft
 
 ### 11.11 Assets, Tasks & Performance Tables
 #### `assets`
+As built (2026-12-03). Company-scoped, same-tenant FK to `companies`; indexes `(company_id, asset_tag)` UNIQUE and `(company_id, status)`.
 - `company_id` (int, FK to `companies`, NOT NULL)
-- `asset_code` (varchar(50), UNIQUE per company, NOT NULL)
-- `category` (varchar(50), NOT NULL) -- Laptop, Monitor, MobilePhone, Vehicle, IDCard
 - `name` (varchar(150), NOT NULL)
-- `serial_number` (varchar(100), UNIQUE per tenant, NOT NULL)
-- `purchase_date` (date, NOT NULL)
-- `purchase_cost` (numeric(12,2), NOT NULL)
-- `current_employee_id` (int, FK to `employees`, NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Available') -- Available, Assigned, Maintenance, Retired
+- `asset_tag` (varchar(50), NOT NULL, UNIQUE per company) -- stored upper case; letters, digits, `.`, `_`, `/`, `-`
+- `category` (varchar(100), NOT NULL) -- free text (Laptop, Phone, Vehicle...); the form suggests the ones in use
+- `serial_number` (varchar(100), NULL)
+- `purchase_cost` (numeric(18,2), NULL), `purchase_date` (date, NULL, not in the future)
+- `notes` (varchar(500), NULL)
+- `status` (int, NOT NULL) -- 1 Available, 2 Assigned, 3 InRepair, 4 Retired
+
+#### `asset_assignments`
+One row per hand-over; the open one (`returned_date` NULL) is who has the asset now. Same-tenant FKs to `assets` and `employees`; index `(employee_id, returned_date)`.
+- `asset_id` (int, FK to `assets`, NOT NULL), `employee_id` (int, FK to `employees`, NOT NULL, restrict on delete)
+- `assigned_date` (date, NOT NULL), `notes` (varchar(500), NULL), `assigned_by_user_id` (int, NULL)
+- `returned_date` (date, NULL), `return_condition` (varchar(500), NULL), `returned_by_user_id` (int, NULL)
+
+Rules: only an Available asset is assigned, to an employee of the asset's company who has not left, on a day that is not in the future, not before they joined and not before the asset last came back. Taking it back (on or after the hand-over day, not in the future) makes it Available, or InRepair when it needs repair (a note is then required). Available assets can go to repair; InRepair comes back to Available; Available or InRepair assets can be retired, which is final.
 
 #### `task_items`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2138,6 +2146,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-30.1` to `FR-30.4`
 - **Commands**: `RegisterAssetCommand`, `UpdateAssetCommand`, `AssignAssetCommand`, `ReturnAssetCommand`, `LogAssetMaintenanceCommand`, `RetireAssetCommand`
 - **Queries**: `ListAssetsQuery`, `GetAssetByIdQuery`, `GetMyAssignedAssetsQuery`
+- **As built (2026-12-03)**: `CreateAssetCommand`, `UpdateAssetCommand`, `AssignAssetCommand`, `ReturnAssetCommand` (optionally straight to repair), `ChangeAssetStatusCommand` (repair, repaired, retire); `GetAssetsQuery` (with counts by status), `GetAssetQuery` (with hand-over history), `GetAssetCategoriesQuery`, `GetMyAssetsQuery`. Maintenance is a status, not a log; there is no employee acknowledgement and no exit check yet. See `assets` and `asset_assignments` in §11.11.
 
 ### 12.31 Task Management & Operational SLAs [FR-31]
 - **Primary Actor**: Manager / Employee
@@ -2488,13 +2497,15 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/compliance/tds-statement/{employeeId}` | GET | `compliance.view` | Yearly salary and TDS statement |
 | | `/api/v1/compliance/tds-statement/mine` | GET | `payroll.self` | Own TDS statement |
 | | `/api/v1/employees/{id}/statutory-ids` | PUT | `employees.update` | Set PAN, UAN, ESIC number |
-| **Assets Management** | `/api/v1/assets` | GET | `assets.view` | List hardware/office assets |
-| | `/api/v1/assets/{id}` | GET | `assets.view` | Get asset & assignment log |
-| | `/api/v1/assets` | POST | `assets.manage` | Register asset |
-| | `/api/v1/assets/{id}` | PUT | `assets.manage` | Update asset metadata |
-| | `/api/v1/assets/{id}/assign` | POST | `assets.manage` | Assign asset to employee |
-| | `/api/v1/assets/assignments/{id}/return` | PATCH | `assets.manage` | Process asset return |
-| | `/api/v1/assets/me` | GET | Authenticated | List caller's assigned assets|
+| **Assets** (module `ASSETS`) | `/api/v1/assets` | GET | `assets.view` | Company assets (`status`, `category`, `employeeId` = current holder, `searchTerm` on tag, name, serial or holder) with counts by status |
+| | `/api/v1/assets/categories` | GET | `assets.view` | Categories in use |
+| | `/api/v1/assets/{id}` | GET | `assets.view` | Asset with its hand-over history |
+| | `/api/v1/assets` | POST | `assets.manage` | Register (`name`, `assetTag`, `category`, optional `serialNumber`, `purchaseCost`, `purchaseDate`, `notes`) |
+| | `/api/v1/assets/{id}` | PUT | `assets.manage` | Change details |
+| | `/api/v1/assets/{id}/assign` | POST | `assets.manage` | Hand over (`employeeId`, `assignedDate`, `notes`) |
+| | `/api/v1/assets/{id}/return` | POST | `assets.manage` | Take back (`returnedDate`, `condition`, `needsRepair`) |
+| | `/api/v1/assets/{id}/repair` · `/repaired` · `/retire` | POST | `assets.manage` | Send for repair, back from repair, retire |
+| | `/api/v1/assets/me` | GET | `assets.self` | Caller's assets, current and returned |
 | **Task Management** | `/api/v1/tasks` | GET | `tasks.view` | List team tasks |
 | | `/api/v1/tasks/me` | GET | Authenticated | List caller's assigned tasks |
 | | `/api/v1/tasks` | POST | `tasks.create` | Create task assignment |
