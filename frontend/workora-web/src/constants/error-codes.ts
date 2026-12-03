@@ -14,4 +14,6 @@ export const ErrorCodes = {
   PlanCompanyCapExceeded: 'PLAN_COMPANY_CAP_EXCEEDED',
   SensitiveDataRestricted: 'SENSITIVE_DATA_RESTRICTED',
   LastTenantAdmin: 'LAST_TENANT_ADMIN',
+  RoleNotEditable: 'ROLE_NOT_EDITABLE',
+  PermissionNotAssignable: 'PERMISSION_NOT_ASSIGNABLE',
 } as const;

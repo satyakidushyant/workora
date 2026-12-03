@@ -1,5 +1,5 @@
 import {
-  Building2, CalendarCheck, CalendarDays, CreditCard, FileBarChart, LayoutDashboard, Layers, Users, Wallet,
+  Building2, CalendarCheck, KeyRound, UserCog, CalendarDays, CreditCard, FileBarChart, LayoutDashboard, Layers, Users, Wallet,
   type LucideIcon,
 } from 'lucide-react';
 import { ModuleCodes, type ModuleCode } from '@/constants/modules';
@@ -47,6 +47,8 @@ export const tenantNavigation: NavGroup[] = [
     title: 'Administration',
     items: [
       { label: 'Organization', href: '/app/organization', icon: Building2, permission: Permissions.BillingView },
+      { label: 'Users', href: '/app/users', icon: UserCog, module: ModuleCodes.Users, permission: Permissions.UsersView },
+      { label: 'Roles', href: '/app/roles', icon: KeyRound, module: ModuleCodes.Roles, permission: Permissions.RolesView },
     ],
   },
 ];

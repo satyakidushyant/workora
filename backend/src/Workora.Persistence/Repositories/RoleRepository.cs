@@ -33,6 +33,7 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
         return await _dbContext.Roles
             .Include(r => r.RolePermissions)
             .ThenInclude(rp => rp.Permission)
+            .Include(r => r.UserRoles) // RoleDetailDto.UserCount, same as the list query
             .FirstOrDefaultAsync(r => r.Id == id, ct);
     }
 

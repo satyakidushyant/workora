@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { passwordRule } from '@/validations/password';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/feedback';
 import { Field, Input } from '@/components/ui/input';
@@ -14,7 +15,7 @@ import { authService } from '@/services/auth.service';
 
 const schema = z
   .object({
-    newPassword: z.string().min(8, 'At least 8 characters').regex(/[A-Z]/, 'Add an upper-case letter').regex(/[a-z]/, 'Add a lower-case letter').regex(/\d/, 'Add a digit'),
+    newPassword: passwordRule,
     confirmPassword: z.string(),
   })
   .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });

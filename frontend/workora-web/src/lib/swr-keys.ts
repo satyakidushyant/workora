@@ -10,6 +10,13 @@ export const keys = {
   dashboard: (companyUuid: string) => ['c', companyUuid, 'dashboard'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
+  // Users and roles belong to the organization, not to one company.
+  users: (tenantUuid: string, q: object) => ['t', tenantUuid, 'users', q] as const,
+  user: (tenantUuid: string, id: number) => ['t', tenantUuid, 'user', id] as const,
+  userCompanies: (tenantUuid: string, id: number) => ['t', tenantUuid, 'user-companies', id] as const,
+  roles: (tenantUuid: string) => ['t', tenantUuid, 'roles'] as const,
+  role: (tenantUuid: string, id: number) => ['t', tenantUuid, 'role', id] as const,
+  permissions: (tenantUuid: string) => ['t', tenantUuid, 'permissions'] as const,
   platform: {
     metrics: () => ['p', 'metrics'] as const,
     organizations: (q: object) => ['p', 'organizations', q] as const,

@@ -618,7 +618,7 @@ Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalon
 | F0 | This document. | Merged. |
 | F1 | Create `frontend/workora-web` (Next.js 15, Tailwind, lint, Docker), app shell, `/api/session/*`, `middleware.ts`, session store, axios instance, access components. | **Done 2026-12-03** (Docker file still to add). The switched company is kept in the httpOnly `wk_company` cookie and sent on every refresh. |
 | F2 | Platform console (organizations, plans, metrics, support mode). | **Done 2026-12-03**: metrics, organizations (list, create, detail, subscription, module overrides, suspend/reactivate/cancel), plans (read-only), support-mode entry. Plan editing still to do. |
-| F3 | Organization & company setup, users, roles, company switcher. | **Partly done**: organization page (profile, subscription, companies, support access log, export), add company, company switcher. Users, roles and company-access screens still to do. |
+| F3 | Organization & company setup, users, roles, company switcher. | **Done 2026-12-03**: organization page, add company, company switcher, users (list, create, profile, activate/deactivate, set password), user roles and company access, roles (list, create, rename, clone, delete, permission matrix). |
 | F4 | Employees, attendance, shifts, leave, ESS. | **Started**: employee list, create and detail. |
 | F5 | Payroll, compliance, loans, expenses, overtime. | Payroll cycle ported. |
 | F6 | Remaining modules (assets, tasks, performance, helpdesk, recruitment, onboarding, training, documents, policies, reports, AI assistant). | Feature parity. |
