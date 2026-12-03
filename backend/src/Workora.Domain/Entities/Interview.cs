@@ -1,10 +1,13 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents an interview evaluation round scheduled with a candidate.
+/// One interview round of a candidate with one interviewer.
+/// Scheduled → Completed (the interviewer's feedback) or Cancelled.
 /// </summary>
 public class Interview : TenantAuditableEntity
 {
@@ -19,42 +22,52 @@ public class Interview : TenantAuditableEntity
     public Candidate Candidate { get; private set; } = null!;
 
     /// <summary>
+    /// Round number, starting at 1 (cancelled rounds do not count).
+    /// </summary>
+    public int Round { get; private set; } = 1;
+
+    /// <summary>
     /// Foreign key identifier for the employee conducting the interview.
     /// </summary>
     public int InterviewerEmployeeId { get; private set; }
 
     /// <summary>
-    /// Navigation property to the interviewer employee.
+    /// Navigation property to the interviewer.
     /// </summary>
     public Employee Interviewer { get; private set; } = null!;
 
     /// <summary>
-    /// Scheduled date and time for the interview.
+    /// When the interview is.
     /// </summary>
     public DateTimeOffset ScheduledAt { get; private set; }
 
     /// <summary>
-    /// Meeting location, room name, or video call link.
+    /// Room, address or video call link.
     /// </summary>
     public string LocationOrLink { get; private set; } = null!;
 
     /// <summary>
-    /// Status of the interview.
+    /// Status of the round.
     /// </summary>
     public InterviewStatus Status { get; private set; } = InterviewStatus.Scheduled;
 
     /// <summary>
-    /// Post-interview qualitative assessment feedback.
+    /// The interviewer's verdict.
+    /// </summary>
+    public InterviewResult? Result { get; private set; }
+
+    /// <summary>
+    /// The interviewer's written feedback.
     /// </summary>
     public string? Feedback { get; private set; }
 
     /// <summary>
-    /// Candidate rating score (1 to 5 stars).
+    /// Rating from 1 to 5.
     /// </summary>
     public int? Rating { get; private set; }
 
     /// <summary>
-    /// Timestamp when feedback was submitted.
+    /// When the feedback was submitted.
     /// </summary>
     public DateTimeOffset? ConductedAt { get; private set; }
 
@@ -64,41 +77,61 @@ public class Interview : TenantAuditableEntity
     private Interview() { }
 
     /// <summary>
-    /// Schedules a new interview round.
+    /// Creates a scheduled round; use <see cref="Entities.Candidate.ScheduleInterview"/>.
     /// </summary>
-    public static Interview Create(
-        int candidateId,
-        int interviewerEmployeeId,
-        DateTimeOffset scheduledAt,
-        string locationOrLink)
+    internal static Interview Create(int candidateId, int round, int interviewerEmployeeId, DateTimeOffset scheduledAt, string locationOrLink)
     {
+        if (string.IsNullOrWhiteSpace(locationOrLink)) throw new DomainException(RecruitmentMessages.LocationOrMeetingLinkIsRequired);
         return new Interview
         {
             CandidateId = candidateId,
+            Round = round,
             InterviewerEmployeeId = interviewerEmployeeId,
-            ScheduledAt = scheduledAt,
-            LocationOrLink = locationOrLink,
+            ScheduledAt = scheduledAt.ToUniversalTime(),
+            LocationOrLink = locationOrLink.Trim(),
             Status = InterviewStatus.Scheduled,
             IsActive = true
         };
     }
 
     /// <summary>
-    /// Submits interview feedback and numerical rating.
+    /// Moves a scheduled round to another time, place or interviewer.
     /// </summary>
-    public void SubmitFeedback(string feedback, int rating)
+    public void Reschedule(int interviewerEmployeeId, DateTimeOffset scheduledAt, string locationOrLink)
     {
-        Feedback = feedback;
-        Rating = Math.Clamp(rating, 1, 5);
-        Status = InterviewStatus.Completed;
-        ConductedAt = DateTimeOffset.UtcNow;
+        EnsureScheduled();
+        if (string.IsNullOrWhiteSpace(locationOrLink)) throw new DomainException(RecruitmentMessages.LocationOrMeetingLinkIsRequired);
+        InterviewerEmployeeId = interviewerEmployeeId;
+        ScheduledAt = scheduledAt.ToUniversalTime();
+        LocationOrLink = locationOrLink.Trim();
     }
 
     /// <summary>
-    /// Cancels the scheduled interview.
+    /// Cancels a scheduled round.
     /// </summary>
     public void Cancel()
     {
+        EnsureScheduled();
         Status = InterviewStatus.Cancelled;
+    }
+
+    /// <summary>
+    /// Records the interviewer's verdict, rating (1-5) and feedback.
+    /// </summary>
+    public void SubmitFeedback(InterviewResult result, int rating, string feedback, DateTimeOffset at)
+    {
+        EnsureScheduled();
+        if (rating is < 1 or > 5) throw new DomainException(RecruitmentMessages.RatingMustBeBetween1And);
+        if (string.IsNullOrWhiteSpace(feedback)) throw new DomainException(RecruitmentMessages.FeedbackCommentsAreRequired);
+        Result = result;
+        Rating = rating;
+        Feedback = feedback.Trim();
+        Status = InterviewStatus.Completed;
+        ConductedAt = at.ToUniversalTime();
+    }
+
+    private void EnsureScheduled()
+    {
+        if (Status != InterviewStatus.Scheduled) throw new DomainException(RecruitmentMessages.InterviewIsNotScheduled);
     }
 }

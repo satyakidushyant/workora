@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const AUTH_PAGES = ['/login', '/forgot-password', '/reset-password', '/set-password'];
+/** Pages anyone may open, signed in or not (a candidate's offer link). */
+const PUBLIC_PAGES = ['/offer'];
 
 /**
  * Edge routing for both apps (Comprehensive Docs §4.1): no session → login page; signed in → away from login.
@@ -10,6 +12,7 @@ export function routeBySession(request: NextRequest, sessionCookie: string, home
   const session = request.cookies.get(sessionCookie)?.value;
   const { pathname, search } = request.nextUrl;
   const isAuthPage = AUTH_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  if (PUBLIC_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return NextResponse.next();
 
   if (!session) {
     if (isAuthPage) return NextResponse.next();

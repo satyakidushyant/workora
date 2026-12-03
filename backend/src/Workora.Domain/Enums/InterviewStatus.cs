@@ -1,22 +1,22 @@
 namespace Workora.Domain.Enums;
 
 /// <summary>
-/// Status of a candidate interview event.
+/// Status of an interview round.
 /// </summary>
 public enum InterviewStatus
 {
     /// <summary>
-    /// Scheduled and pending execution.
+    /// Scheduled; feedback not in yet.
     /// </summary>
     Scheduled = 1,
 
     /// <summary>
-    /// Completed and feedback provided.
+    /// Feedback submitted.
     /// </summary>
     Completed = 2,
 
     /// <summary>
-    /// Cancelled or rescheduled.
+    /// Cancelled.
     /// </summary>
     Cancelled = 3
 }

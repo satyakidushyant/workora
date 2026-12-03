@@ -183,11 +183,11 @@ public static class PermissionCatalog
         new("policies.manage", "Manage Policies", "Policies", "Allows drafting, publishing versions, and compliance audits"),
 
         // Recruitment & Pre-Boarding Module
-        new("recruitment.view", "View Recruitment", "Recruitment", "Allows viewing job postings, applicants, and pipeline"),
-        new("recruitment.create", "Create Job Postings", "Recruitment", "Allows creating job postings"),
-        new("recruitment.manage", "Manage Recruitment", "Recruitment", "Allows managing applicants and extending offers"),
-        new("recruitment.offer", "Issue Offer Letters", "Recruitment", "Allows creating and sending digital offer letters"),
-        new("recruitment.interview", "Conduct Interview", "Recruitment", "Allows submitting interview feedback and ratings"),
+        new("recruitment.view", "View Recruitment", "Recruitment", "Allows seeing job postings, candidates, interview rounds and the timeline"),
+        new("recruitment.create", "Manage Job Postings", "Recruitment", "Allows writing job postings and opening, pausing, closing and reopening them"),
+        new("recruitment.manage", "Manage Candidates", "Recruitment", "Allows adding and moving candidates, scheduling interview rounds and writing notes"),
+        new("recruitment.offer", "Make Offers and Hire", "Recruitment", "Allows drafting, sending and withdrawing offers, seeing pay, and creating the employee record on acceptance"),
+        new("recruitment.interview", "Interview Candidates", "Recruitment", "Allows seeing the interview rounds given to oneself and submitting feedback on them"),
 
         // Onboarding Module
         new("onboarding.view", "View Onboarding", "Onboarding", "Allows viewing onboarding progress and checklists"),

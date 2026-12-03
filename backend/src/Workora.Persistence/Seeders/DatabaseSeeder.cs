@@ -415,6 +415,9 @@ public sealed class DatabaseSeeder
                     code == PolicyNames.Helpdesk.View ||
                     code == PolicyNames.Helpdesk.Create ||
 
+                    // Recruitment (interview rounds given to them)
+                    code == PolicyNames.Recruitment.Interview ||
+
                     // Documents
                     code == PolicyNames.Documents.View ||
 

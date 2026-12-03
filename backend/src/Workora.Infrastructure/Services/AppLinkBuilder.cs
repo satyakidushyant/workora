@@ -29,6 +29,9 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
     /// <inheritdoc />
     public string ResetPassword(string rawToken, string email) => Build("auth/reset-password", rawToken, email);
 
+    /// <inheritdoc />
+    public string OfferLetter(string rawToken) => $"{_baseUrl}/offer?token={Uri.EscapeDataString(rawToken)}";
+
     private string Build(string path, string rawToken, string email) =>
         $"{_baseUrl}/{path}?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(email)}";
 }

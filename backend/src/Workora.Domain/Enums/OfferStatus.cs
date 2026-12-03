@@ -1,17 +1,17 @@
 namespace Workora.Domain.Enums;
 
 /// <summary>
-/// Status of an employment job offer.
+/// Status of a job offer.
 /// </summary>
 public enum OfferStatus
 {
     /// <summary>
-    /// Prepared in draft by HR.
+    /// Being prepared; the candidate has not seen it.
     /// </summary>
     Draft = 1,
 
     /// <summary>
-    /// Formally dispatched to the candidate.
+    /// Sent; waiting for the candidate's answer.
     /// </summary>
     Sent = 2,
 
@@ -23,5 +23,15 @@ public enum OfferStatus
     /// <summary>
     /// Declined by the candidate.
     /// </summary>
-    Declined = 4
+    Declined = 4,
+
+    /// <summary>
+    /// Withdrawn by the company.
+    /// </summary>
+    Withdrawn = 5,
+
+    /// <summary>
+    /// Sent, but the link lapsed before an answer (shown, never stored).
+    /// </summary>
+    Expired = 6
 }

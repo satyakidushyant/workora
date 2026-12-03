@@ -5,11 +5,8 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Commands;
 
-/// <summary>
-/// Command to create a new job vacancy opening.
-/// </summary>
+/// <summary>Creates a draft job posting in the active company.</summary>
 public record CreateJobPostingCommand(
-    int CompanyId,
     int DepartmentId,
     string Title,
     string Description,
@@ -18,6 +15,7 @@ public record CreateJobPostingCommand(
     string Location,
     int ExperienceYearsMin,
     int ExperienceYearsMax,
-    decimal? SalaryMin = null,
-    decimal? SalaryMax = null,
-    DateOnly? ClosingDate = null) : IRequest<ApiResponse<JobPostingDto>>;
+    decimal? SalaryMin,
+    decimal? SalaryMax,
+    int Openings,
+    DateOnly? ClosingDate) : IRequest<ApiResponse<JobDetailDto>>;

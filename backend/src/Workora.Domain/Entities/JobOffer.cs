@@ -1,10 +1,15 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a formal offer of employment extended to a candidate.
+/// An offer of employment to a candidate.
+/// Draft → Sent (a link the candidate opens without signing in, valid for a set time) → Accepted or Declined;
+/// the company can withdraw a draft or sent offer, and send a sent one again with a new link.
+/// Only a hash of the link's token is stored.
 /// </summary>
 public class JobOffer : TenantAuditableEntity
 {
@@ -19,37 +24,57 @@ public class JobOffer : TenantAuditableEntity
     public Candidate Candidate { get; private set; } = null!;
 
     /// <summary>
-    /// Annual or monthly compensation offered.
+    /// The designation offered.
+    /// </summary>
+    public int? DesignationId { get; private set; }
+
+    /// <summary>
+    /// Navigation property to the designation.
+    /// </summary>
+    public Designation? Designation { get; private set; }
+
+    /// <summary>
+    /// Yearly compensation (CTC) offered.
     /// </summary>
     public decimal OfferedSalary { get; private set; }
 
     /// <summary>
-    /// Anticipated start date of employment.
+    /// Expected first working day.
     /// </summary>
     public DateOnly JoiningDate { get; private set; }
 
     /// <summary>
-    /// Expiration deadline date of the job offer.
-    /// </summary>
-    public DateOnly ExpiryDate { get; private set; }
-
-    /// <summary>
-    /// Status of the offer.
+    /// Status as stored (never <see cref="OfferStatus.Expired"/>; see <see cref="StatusAt"/>).
     /// </summary>
     public OfferStatus Status { get; private set; } = OfferStatus.Draft;
 
     /// <summary>
-    /// Timestamp when offer was formally dispatched.
+    /// SHA-256 hash of the current link's token.
+    /// </summary>
+    public string? TokenHash { get; private set; }
+
+    /// <summary>
+    /// When the current link stops working.
+    /// </summary>
+    public DateTimeOffset? LinkExpiresAt { get; private set; }
+
+    /// <summary>
+    /// When the offer was last sent.
     /// </summary>
     public DateTimeOffset? SentAt { get; private set; }
 
     /// <summary>
-    /// Timestamp when candidate replied with acceptance/refusal.
+    /// When the candidate answered, or the company withdrew it.
     /// </summary>
     public DateTimeOffset? RespondedAt { get; private set; }
 
     /// <summary>
-    /// Optional administrative remarks or offer clauses.
+    /// Why the candidate declined.
+    /// </summary>
+    public string? DeclineReason { get; private set; }
+
+    /// <summary>
+    /// Terms or remarks shown on the letter.
     /// </summary>
     public string? Notes { get; private set; }
 
@@ -59,51 +84,111 @@ public class JobOffer : TenantAuditableEntity
     private JobOffer() { }
 
     /// <summary>
-    /// Creates a new JobOffer instance.
+    /// Still in play: blocks a second offer to the same candidate.
     /// </summary>
-    public static JobOffer Create(
-        int candidateId,
-        decimal offeredSalary,
-        DateOnly joiningDate,
-        DateOnly expiryDate,
-        string? notes = null)
+    public bool IsLive => Status is OfferStatus.Draft or OfferStatus.Sent or OfferStatus.Accepted;
+
+    /// <summary>
+    /// The candidate can still answer through the link.
+    /// </summary>
+    public bool CanRespondAt(DateTimeOffset now) => Status == OfferStatus.Sent && LinkExpiresAt > now;
+
+    /// <summary>
+    /// Status to show: a sent offer whose link has lapsed shows as expired.
+    /// </summary>
+    public OfferStatus StatusAt(DateTimeOffset now) =>
+        Status == OfferStatus.Sent && LinkExpiresAt <= now ? OfferStatus.Expired : Status;
+
+    /// <summary>
+    /// Creates a draft; use <see cref="Entities.Candidate.DraftOffer"/>.
+    /// </summary>
+    internal static JobOffer Create(int candidateId, int designationId, decimal offeredSalary, DateOnly joiningDate, string? notes)
     {
-        return new JobOffer
-        {
-            CandidateId = candidateId,
-            OfferedSalary = offeredSalary,
-            JoiningDate = joiningDate,
-            ExpiryDate = expiryDate,
-            Notes = notes,
-            Status = OfferStatus.Draft,
-            IsActive = true
-        };
+        var offer = new JobOffer { CandidateId = candidateId, Status = OfferStatus.Draft, IsActive = true };
+        offer.Set(designationId, offeredSalary, joiningDate, notes);
+        return offer;
     }
 
     /// <summary>
-    /// Marks the offer as formally sent.
+    /// Changes the terms of a draft.
     /// </summary>
-    public void MarkSent()
+    public void Update(int designationId, decimal offeredSalary, DateOnly joiningDate, string? notes)
     {
+        if (Status != OfferStatus.Draft) throw new DomainException(string.Format(RecruitmentMessages.OfferIsNotFormat, "a draft"));
+        Set(designationId, offeredSalary, joiningDate, notes);
+    }
+
+    /// <summary>
+    /// Sends a draft with a new link; use <see cref="Entities.Candidate.SendOffer"/>.
+    /// </summary>
+    internal void Send(string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at)
+    {
+        if (Status != OfferStatus.Draft) throw new DomainException(string.Format(RecruitmentMessages.OfferIsNotFormat, "a draft"));
+        SetLink(tokenHash, linkExpiresAt, at);
         Status = OfferStatus.Sent;
-        SentAt = DateTimeOffset.UtcNow;
     }
 
     /// <summary>
-    /// Registers candidate acceptance.
+    /// Sends a sent offer again with a new link; the old link stops working.
     /// </summary>
-    public void Accept()
+    public void Resend(string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at)
     {
+        if (Status != OfferStatus.Sent) throw new DomainException(string.Format(RecruitmentMessages.OfferIsNotFormat, "sent"));
+        SetLink(tokenHash, linkExpiresAt, at);
+    }
+
+    /// <summary>
+    /// Withdraws a draft or sent offer; its link stops working.
+    /// </summary>
+    internal void Withdraw(DateTimeOffset at)
+    {
+        if (Status != OfferStatus.Draft && Status != OfferStatus.Sent)
+            throw new DomainException(string.Format(RecruitmentMessages.OfferIsNotFormat, "a draft or sent"));
+        Status = OfferStatus.Withdrawn;
+        TokenHash = null;
+        RespondedAt = at;
+    }
+
+    /// <summary>
+    /// The candidate accepts through a live link.
+    /// </summary>
+    public void Accept(DateTimeOffset at)
+    {
+        EnsureCanRespond(at);
         Status = OfferStatus.Accepted;
-        RespondedAt = DateTimeOffset.UtcNow;
+        RespondedAt = at;
     }
 
     /// <summary>
-    /// Registers candidate refusal.
+    /// The candidate declines through a live link; use <see cref="Entities.Candidate.DeclineOffer"/>.
     /// </summary>
-    public void Decline()
+    internal void Decline(string? reason, DateTimeOffset at)
     {
+        EnsureCanRespond(at);
         Status = OfferStatus.Declined;
-        RespondedAt = DateTimeOffset.UtcNow;
+        DeclineReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        RespondedAt = at;
+    }
+
+    private void EnsureCanRespond(DateTimeOffset at)
+    {
+        if (Status != OfferStatus.Sent) throw new DomainException(RecruitmentMessages.OfferAlreadyAnswered);
+        if (LinkExpiresAt <= at) throw new DomainException(RecruitmentMessages.OfferLinkExpired);
+    }
+
+    private void SetLink(string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at)
+    {
+        TokenHash = tokenHash;
+        LinkExpiresAt = linkExpiresAt;
+        SentAt = at;
+    }
+
+    private void Set(int designationId, decimal offeredSalary, DateOnly joiningDate, string? notes)
+    {
+        if (offeredSalary <= 0) throw new DomainException(RecruitmentMessages.OfferedSalaryMustBeGreaterThan);
+        DesignationId = designationId;
+        OfferedSalary = offeredSalary;
+        JoiningDate = joiningDate;
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
     }
 }

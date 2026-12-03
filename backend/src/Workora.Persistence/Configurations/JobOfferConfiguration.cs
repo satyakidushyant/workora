@@ -17,14 +17,16 @@ public class JobOfferConfiguration : IEntityTypeConfiguration<JobOffer>
     {
         builder.ToTable("job_offers");
         builder.HasKey(x => x.Id);
-
         builder.Property(x => x.OfferedSalary).HasPrecision(18, 2);
-        builder.Property(x => x.Notes).HasMaxLength(1000);
+        builder.Property(x => x.TokenHash).HasMaxLength(128);
+        builder.Property(x => x.DeclineReason).HasMaxLength(500);
+        builder.Property(x => x.Notes).HasMaxLength(2000);
+        builder.Ignore(x => x.IsLive);
+        builder.HasIndex(x => x.TokenHash).IsUnique().HasFilter("token_hash IS NOT NULL");
 
-        builder.HasOne(x => x.Candidate)
-            .WithMany(x => x.Offers)
-            .HasForeignKey(x => x.CandidateId)
-            .OnDelete(DeleteBehavior.Cascade);
-
+        builder.HasOne(x => x.Designation)
+            .WithMany()
+            .HasForeignKey(x => x.DesignationId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

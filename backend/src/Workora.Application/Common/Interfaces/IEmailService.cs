@@ -20,4 +20,15 @@ public interface IEmailService
     /// <param name="name">The recipient's name.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Sends a candidate the link to their offer letter.
+    /// </summary>
+    /// <param name="toEmail">The candidate's email address.</param>
+    /// <param name="candidateName">The candidate's name.</param>
+    /// <param name="companyName">The company making the offer.</param>
+    /// <param name="link">The offer link.</param>
+    /// <param name="expiresAt">When the link stops working.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task SendOfferLetterEmailAsync(string toEmail, string candidateName, string companyName, string link, DateTimeOffset expiresAt, CancellationToken cancellationToken = default);
 }

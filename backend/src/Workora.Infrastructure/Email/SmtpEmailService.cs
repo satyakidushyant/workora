@@ -34,4 +34,12 @@ public class SmtpEmailService : IEmailService
         _logger.LogInformation(InfrastructureLogMessages.SendingWelcomeEmailTo, toEmail);
         return Task.CompletedTask;
     }
+
+    /// <inheritdoc />
+    public Task SendOfferLetterEmailAsync(string toEmail, string candidateName, string companyName, string link, DateTimeOffset expiresAt, CancellationToken cancellationToken = default)
+    {
+        // The link is a bearer credential for the offer, so it is not logged.
+        _logger.LogInformation(InfrastructureLogMessages.SendingOfferLetterEmailTo, toEmail, expiresAt);
+        return Task.CompletedTask;
+    }
 }

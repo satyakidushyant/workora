@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, LifeBuoy, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -26,6 +26,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My tasks', href: '/app/my/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksView },
       { label: 'My performance', href: '/app/my/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceSelf },
       { label: 'My tickets', href: '/app/my/helpdesk', icon: LifeBuoy, module: ModuleCodes.Helpdesk, permission: Permissions.HelpdeskView },
+      { label: 'My interviews', href: '/app/my/interviews', icon: MessagesSquare, module: ModuleCodes.Recruitment, permission: Permissions.RecruitmentInterview },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -33,6 +34,7 @@ export const tenantNavigation: NavGroup[] = [
     title: 'People',
     items: [
       { label: 'Employees', href: '/app/employees', icon: Users, module: ModuleCodes.Employee, permission: Permissions.EmployeesView },
+      { label: 'Recruitment', href: '/app/recruitment', icon: UserSearch, module: ModuleCodes.Recruitment, permission: Permissions.RecruitmentView },
       { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView },
       { label: 'Overtime', href: '/app/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeView },
       { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },

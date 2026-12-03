@@ -1,22 +1,27 @@
 namespace Workora.Domain.Enums;
 
 /// <summary>
-/// Status of a job vacancy posting.
+/// Publishing state of a job posting.
 /// </summary>
 public enum JobStatus
 {
     /// <summary>
-    /// Draft vacancy not yet advertised.
+    /// Being written; not open to candidates.
     /// </summary>
     Draft = 1,
 
     /// <summary>
-    /// Actively open and receiving applications.
+    /// Open: candidates can be added.
     /// </summary>
     Published = 2,
 
     /// <summary>
-    /// Closed to new applicants.
+    /// Closed: no new candidates.
     /// </summary>
-    Closed = 3
+    Closed = 3,
+
+    /// <summary>
+    /// Paused: no new candidates, the pipeline carries on.
+    /// </summary>
+    OnHold = 4
 }

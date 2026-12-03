@@ -4,18 +4,15 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
-/// <summary>
-/// Validator for <see cref="ScheduleInterviewCommand"/>.
-/// </summary>
+/// <summary>Validates <see cref="ScheduleInterviewCommand"/>.</summary>
 public class ScheduleInterviewCommandValidator : AbstractValidator<ScheduleInterviewCommand>
 {
-    /// <summary>
-    /// Initializes validation rules for scheduling interviews.
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="ScheduleInterviewCommandValidator"/> class.</summary>
     public ScheduleInterviewCommandValidator()
     {
-        RuleFor(x => x.CandidateId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidCandidateIDIsRequired);
+        RuleFor(x => x.CandidateId).GreaterThan(0);
         RuleFor(x => x.InterviewerEmployeeId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidInterviewerIDIsRequired);
-        RuleFor(x => x.LocationOrLink).NotEmpty().MaximumLength(500).WithMessage(RecruitmentMessages.LocationOrMeetingLinkIsRequired);
+        RuleFor(x => x.ScheduledAt).NotEqual(default(DateTimeOffset)).WithMessage(RecruitmentMessages.ScheduledTimeIsRequired);
+        RuleFor(x => x.LocationOrLink).NotEmpty().WithMessage(RecruitmentMessages.LocationOrMeetingLinkIsRequired).MaximumLength(500).WithMessage(RecruitmentMessages.TextTooLong);
     }
 }

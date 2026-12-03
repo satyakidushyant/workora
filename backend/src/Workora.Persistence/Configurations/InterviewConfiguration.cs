@@ -17,19 +17,14 @@ public class InterviewConfiguration : IEntityTypeConfiguration<Interview>
     {
         builder.ToTable("interviews");
         builder.HasKey(x => x.Id);
-
+        builder.Property(x => x.Round).HasDefaultValue(1);
         builder.Property(x => x.LocationOrLink).IsRequired().HasMaxLength(500);
         builder.Property(x => x.Feedback).HasMaxLength(2000);
-
-        builder.HasOne(x => x.Candidate)
-            .WithMany(x => x.Interviews)
-            .HasForeignKey(x => x.CandidateId)
-            .OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(x => new { x.InterviewerEmployeeId, x.Status });
 
         builder.HasOne(x => x.Interviewer)
             .WithMany()
             .HasForeignKey(x => x.InterviewerEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
-
     }
 }

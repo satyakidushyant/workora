@@ -588,7 +588,7 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 ### 3.14 Pre-Boarding, Offer Management & E-Sign
 
 **Primary Actor(s):** Recruiter/HR Admin
-**Tenancy scope:** Company-scoped (`candidates`, `interviews`, `job_offers` copy the company of the job posting).
+**Tenancy scope:** Company-scoped. `job_postings` and `candidates` carry `company_id` (a candidate copies the posting's); `interviews`, `job_offers` and `candidate_notes` take the company of their candidate through same-tenant foreign keys.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
@@ -597,6 +597,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-14.3 | The system shall allow HR to resend an offer letter and list all issued offers with status. | Should |
 | FR-14.4 | The system shall track document collection status (Aadhaar, PAN, Photo, Education, Bank) during pre-boarding. | Must |
 | FR-14.5 | **New (3.0)** Converting an accepted candidate to an employee shall create the employee in the offer's company and is subject to the seat cap. | Must |
+
+**As built (2026-12-03):** FR-14.2, FR-14.3 and FR-14.5 are in place, with job postings, the candidate pipeline and interview rounds with interviewer feedback in front of them. FR-14.1 delivers the 7-day link; the letter is a print-friendly web page (the candidate can print or save it as PDF) until a PDF generator exists. FR-14.4 moves to Onboarding.
 
 ---
 

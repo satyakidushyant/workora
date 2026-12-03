@@ -4,18 +4,14 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
-/// <summary>
-/// Validator for <see cref="SubmitInterviewFeedbackCommand"/>.
-/// </summary>
+/// <summary>Validates <see cref="SubmitInterviewFeedbackCommand"/>.</summary>
 public class SubmitInterviewFeedbackCommandValidator : AbstractValidator<SubmitInterviewFeedbackCommand>
 {
-    /// <summary>
-    /// Initializes validation rules for interview feedback.
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="SubmitInterviewFeedbackCommandValidator"/> class.</summary>
     public SubmitInterviewFeedbackCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(RecruitmentMessages.ValidInterviewIDIsRequired);
-        RuleFor(x => x.Feedback).NotEmpty().WithMessage(RecruitmentMessages.FeedbackCommentsAreRequired);
+        RuleFor(x => x.Result).IsInEnum().WithMessage(RecruitmentMessages.ResultIsRequired);
         RuleFor(x => x.Rating).InclusiveBetween(1, 5).WithMessage(RecruitmentMessages.RatingMustBeBetween1And);
+        RuleFor(x => x.Feedback).NotEmpty().WithMessage(RecruitmentMessages.FeedbackCommentsAreRequired).MaximumLength(2000).WithMessage(RecruitmentMessages.TextTooLong);
     }
 }

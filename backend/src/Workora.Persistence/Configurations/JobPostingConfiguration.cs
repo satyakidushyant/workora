@@ -17,11 +17,13 @@ public class JobPostingConfiguration : IEntityTypeConfiguration<JobPosting>
     {
         builder.ToTable("job_postings");
         builder.HasKey(x => x.Id);
-
         builder.Property(x => x.Title).IsRequired().HasMaxLength(200);
         builder.Property(x => x.Location).IsRequired().HasMaxLength(150);
         builder.Property(x => x.SalaryMin).HasPrecision(18, 2);
         builder.Property(x => x.SalaryMax).HasPrecision(18, 2);
+        builder.Property(x => x.Openings).HasDefaultValue(1);
+        builder.Ignore(x => x.IsOpen);
+        builder.HasIndex(x => new { x.CompanyId, x.Status });
 
         builder.HasOne(x => x.Department)
             .WithMany()
@@ -32,6 +34,5 @@ public class JobPostingConfiguration : IEntityTypeConfiguration<JobPosting>
             .WithOne(x => x.JobPosting)
             .HasForeignKey(x => x.JobPostingId)
             .OnDelete(DeleteBehavior.Cascade);
-
     }
 }

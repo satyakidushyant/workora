@@ -1,37 +1,42 @@
 namespace Workora.Domain.Enums;
 
 /// <summary>
-/// Recruitment workflow stage of an applicant candidate.
+/// Recruitment stage of a candidate.
 /// </summary>
 public enum CandidateStage
 {
     /// <summary>
-    /// Initial application submitted.
+    /// Added; not looked at yet.
     /// </summary>
     Applied = 1,
 
     /// <summary>
-    /// Resume / phone screening in progress.
+    /// Being screened.
     /// </summary>
     Screening = 2,
 
     /// <summary>
-    /// One or more interviews scheduled/conducted.
+    /// Shortlisted; in interviews.
     /// </summary>
     Interview = 3,
 
     /// <summary>
-    /// Formal job offer extended.
+    /// An offer has been sent.
     /// </summary>
     Offered = 4,
 
     /// <summary>
-    /// Offer accepted and candidate hired.
+    /// Hired: an employee record was created.
     /// </summary>
     Hired = 5,
 
     /// <summary>
-    /// Disqualified or rejected.
+    /// Rejected by the company.
     /// </summary>
-    Rejected = 6
+    Rejected = 6,
+
+    /// <summary>
+    /// Withdrew, or declined the offer.
+    /// </summary>
+    Withdrawn = 7
 }

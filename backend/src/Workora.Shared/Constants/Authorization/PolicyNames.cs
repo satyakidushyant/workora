@@ -327,11 +327,17 @@ public static class PolicyNames
     /// <summary>Policies of the <c>recruitment</c> permissions.</summary>
     public static class Recruitment
     {
+        /// <summary><c>recruitment.create</c></summary>
+        public const string Create = "recruitment.create";
+
         /// <summary><c>recruitment.interview</c></summary>
         public const string Interview = "recruitment.interview";
 
         /// <summary><c>recruitment.manage</c></summary>
         public const string Manage = "recruitment.manage";
+
+        /// <summary><c>recruitment.offer</c></summary>
+        public const string Offer = "recruitment.offer";
 
         /// <summary><c>recruitment.view</c></summary>
         public const string View = "recruitment.view";

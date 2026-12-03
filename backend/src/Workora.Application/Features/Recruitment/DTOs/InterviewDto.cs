@@ -1,20 +1,26 @@
+using Workora.Application.Features.Recruitment.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Recruitment.DTOs;
 
-/// <summary>
-/// DTO representing an interview round.
-/// </summary>
+/// <summary>An interview round.</summary>
 public record InterviewDto(
     int Id,
-    Guid Uuid,
-    int CandidateId,
-    string? CandidateName,
-    int InterviewerEmployeeId,
-    string? InterviewerName,
+    int Round,
+    int InterviewerId,
+    string InterviewerName,
     DateTimeOffset ScheduledAt,
     string LocationOrLink,
     InterviewStatus Status,
-    string? Feedback,
+    InterviewResult? Result,
     int? Rating,
-    DateTimeOffset? ConductedAt);
+    string? Feedback,
+    DateTimeOffset? ConductedAt,
+    InterviewActionsDto Actions)
+{
+    /// <summary>Maps a round loaded with its interviewer.</summary>
+    public static InterviewDto From(Interview i, RecruitmentActor actor) => new(
+        i.Id, i.Round, i.InterviewerEmployeeId, i.Interviewer != null ? $"{i.Interviewer.FirstName} {i.Interviewer.LastName}".Trim() : string.Empty,
+        i.ScheduledAt, i.LocationOrLink, i.Status, i.Result, i.Rating, i.Feedback, i.ConductedAt, actor.Actions(i));
+}

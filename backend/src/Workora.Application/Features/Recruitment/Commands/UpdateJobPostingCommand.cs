@@ -5,9 +5,7 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Commands;
 
-/// <summary>
-/// Command to update an existing job posting.
-/// </summary>
+/// <summary>Changes a job posting that is not closed.</summary>
 public record UpdateJobPostingCommand(
     int Id,
     int DepartmentId,
@@ -20,4 +18,5 @@ public record UpdateJobPostingCommand(
     int ExperienceYearsMax,
     decimal? SalaryMin,
     decimal? SalaryMax,
-    DateOnly? ClosingDate) : IRequest<ApiResponse<JobPostingDto>>;
+    int Openings,
+    DateOnly? ClosingDate) : IRequest<ApiResponse<JobDetailDto>>;

@@ -4,11 +4,6 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Recruitment.Commands;
 
-/// <summary>
-/// Command to schedule an interview with a candidate.
-/// </summary>
-public record ScheduleInterviewCommand(
-    int CandidateId,
-    int InterviewerEmployeeId,
-    DateTimeOffset ScheduledAt,
-    string LocationOrLink) : IRequest<ApiResponse<InterviewDto>>;
+/// <summary>Schedules the next interview round of a candidate.</summary>
+public record ScheduleInterviewCommand(int CandidateId, int InterviewerEmployeeId, DateTimeOffset ScheduledAt, string LocationOrLink)
+    : IRequest<ApiResponse<CandidateDetailDto>>;

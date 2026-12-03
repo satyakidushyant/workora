@@ -743,6 +743,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("applied_date");
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -765,11 +769,19 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("email");
 
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("employee_id");
+
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("first_name");
+
+                    b.Property<DateTimeOffset?>("HiredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hired_at");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -804,6 +816,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("resume_url");
 
+                    b.Property<string>("Source")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("source");
+
                     b.Property<int>("Stage")
                         .HasColumnType("integer")
                         .HasColumnName("stage");
@@ -827,13 +844,104 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_candidates");
 
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_candidates_employee_id");
+
                     b.HasIndex("JobPostingId")
                         .HasDatabaseName("ix_candidates_job_posting_id");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_candidates_tenant_id");
 
+                    b.HasIndex("CompanyId", "Stage")
+                        .HasDatabaseName("ix_candidates_company_id_stage");
+
                     b.ToTable("candidates", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.CandidateNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("author_name");
+
+                    b.Property<int?>("AuthorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<int>("CandidateId")
+                        .HasColumnType("integer")
+                        .HasColumnName("candidate_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_candidate_notes");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_candidate_notes_tenant_id");
+
+                    b.HasIndex("CandidateId", "CreatedAt")
+                        .HasDatabaseName("ix_candidate_notes_candidate_id_created_at");
+
+                    b.ToTable("candidate_notes", (string)null);
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Company", b =>
@@ -2752,6 +2860,16 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("rating");
 
+                    b.Property<int?>("Result")
+                        .HasColumnType("integer")
+                        .HasColumnName("result");
+
+                    b.Property<int>("Round")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("round");
+
                     b.Property<DateTimeOffset>("ScheduledAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("scheduled_at");
@@ -2782,11 +2900,11 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("CandidateId")
                         .HasDatabaseName("ix_interviews_candidate_id");
 
-                    b.HasIndex("InterviewerEmployeeId")
-                        .HasDatabaseName("ix_interviews_interviewer_employee_id");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_interviews_tenant_id");
+
+                    b.HasIndex("InterviewerEmployeeId", "Status")
+                        .HasDatabaseName("ix_interviews_interviewer_employee_id_status");
 
                     b.ToTable("interviews", (string)null);
                 });
@@ -2812,6 +2930,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<string>("DeclineReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("decline_reason");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -2820,9 +2943,9 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by");
 
-                    b.Property<DateOnly>("ExpiryDate")
-                        .HasColumnType("date")
-                        .HasColumnName("expiry_date");
+                    b.Property<int?>("DesignationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("designation_id");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -2836,9 +2959,13 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("joining_date");
 
+                    b.Property<DateTimeOffset?>("LinkExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("link_expires_at");
+
                     b.Property<string>("Notes")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
                         .HasColumnName("notes");
 
                     b.Property<decimal>("OfferedSalary")
@@ -2862,6 +2989,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("TokenHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_hash");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2880,8 +3012,16 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("CandidateId")
                         .HasDatabaseName("ix_job_offers_candidate_id");
 
+                    b.HasIndex("DesignationId")
+                        .HasDatabaseName("ix_job_offers_designation_id");
+
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_job_offers_tenant_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_job_offers_token_hash")
+                        .HasFilter("token_hash IS NOT NULL");
 
                     b.ToTable("job_offers", (string)null);
                 });
@@ -2954,6 +3094,12 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("location");
 
+                    b.Property<int>("Openings")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("openings");
+
                     b.Property<string>("Requirements")
                         .IsRequired()
                         .HasColumnType("text")
@@ -3003,6 +3149,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_job_postings_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_job_postings_company_id_status");
 
                     b.ToTable("job_postings", (string)null);
                 });
@@ -6166,6 +6315,12 @@ namespace Workora.Persistence.Migrations
 
             modelBuilder.Entity("Workora.Domain.Entities.Candidate", b =>
                 {
+                    b.HasOne("Workora.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_candidates_employees_employee_id");
+
                     b.HasOne("Workora.Domain.Entities.JobPosting", "JobPosting")
                         .WithMany("Candidates")
                         .HasForeignKey("JobPostingId")
@@ -6174,6 +6329,16 @@ namespace Workora.Persistence.Migrations
                         .HasConstraintName("fk_candidates_job_postings_job_posting_id");
 
                     b.Navigation("JobPosting");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.CandidateNote", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Candidate", null)
+                        .WithMany("Notes")
+                        .HasForeignKey("CandidateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_candidate_notes_candidates_candidate_id");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Company", b =>
@@ -6512,7 +6677,15 @@ namespace Workora.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_job_offers_candidates_candidate_id");
 
+                    b.HasOne("Workora.Domain.Entities.Designation", "Designation")
+                        .WithMany()
+                        .HasForeignKey("DesignationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_job_offers_designations_designation_id");
+
                     b.Navigation("Candidate");
+
+                    b.Navigation("Designation");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.JobPosting", b =>
@@ -6893,6 +7066,8 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.Candidate", b =>
                 {
                     b.Navigation("Interviews");
+
+                    b.Navigation("Notes");
 
                     b.Navigation("Offers");
                 });

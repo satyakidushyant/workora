@@ -1,10 +1,14 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a job vacancy listing for talent acquisition.
+/// A job opening the company is hiring for.
+/// Draft → Published (open) ⇄ OnHold → Closed; a closed posting can be reopened.
+/// Candidates are added only while it is open; the pipeline carries on while it is on hold or closed.
 /// </summary>
 public class JobPosting : TenantAuditableEntity, ICompanyScoped
 {
@@ -24,12 +28,12 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
     public Department Department { get; private set; } = null!;
 
     /// <summary>
-    /// Title of the job vacancy.
+    /// Title of the job.
     /// </summary>
     public string Title { get; private set; } = null!;
 
     /// <summary>
-    /// Detailed job description and responsibilities.
+    /// What the job is about.
     /// </summary>
     public string Description { get; private set; } = null!;
 
@@ -44,7 +48,7 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
     public EmploymentType EmploymentType { get; private set; } = EmploymentType.FullTime;
 
     /// <summary>
-    /// Physical location or Remote indication.
+    /// Office, city or "Remote".
     /// </summary>
     public string Location { get; private set; } = null!;
 
@@ -59,28 +63,34 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
     public int ExperienceYearsMax { get; private set; }
 
     /// <summary>
-    /// Minimum advertised salary range.
+    /// Lower end of the yearly salary range.
     /// </summary>
     public decimal? SalaryMin { get; private set; }
 
     /// <summary>
-    /// Maximum advertised salary range.
+    /// Upper end of the yearly salary range.
     /// </summary>
     public decimal? SalaryMax { get; private set; }
 
     /// <summary>
-    /// Publishing state of the vacancy.
+    /// How many people the company wants to hire.
+    /// </summary>
+    public int Openings { get; private set; } = 1;
+
+    /// <summary>
+    /// Publishing state.
     /// </summary>
     public JobStatus Status { get; private set; } = JobStatus.Draft;
 
     /// <summary>
-    /// Application deadline date.
+    /// Last day to apply (informational).
     /// </summary>
     public DateOnly? ClosingDate { get; private set; }
 
     private readonly List<Candidate> _candidates = new();
+
     /// <summary>
-    /// Collection of applicants for this posting.
+    /// Candidates for this posting.
     /// </summary>
     public IReadOnlyCollection<Candidate> Candidates => _candidates.AsReadOnly();
 
@@ -90,7 +100,12 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
     private JobPosting() { }
 
     /// <summary>
-    /// Creates a new JobPosting instance.
+    /// Takes new candidates.
+    /// </summary>
+    public bool IsOpen => Status == JobStatus.Published;
+
+    /// <summary>
+    /// Creates a draft posting.
     /// </summary>
     public static JobPosting Create(
         int companyId,
@@ -102,31 +117,18 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
         string location,
         int experienceYearsMin,
         int experienceYearsMax,
-        decimal? salaryMin = null,
-        decimal? salaryMax = null,
-        DateOnly? closingDate = null)
+        decimal? salaryMin,
+        decimal? salaryMax,
+        int openings,
+        DateOnly? closingDate)
     {
-        return new JobPosting
-        {
-            CompanyId = companyId,
-            DepartmentId = departmentId,
-            Title = title,
-            Description = description,
-            Requirements = requirements,
-            EmploymentType = employmentType,
-            Location = location,
-            ExperienceYearsMin = experienceYearsMin,
-            ExperienceYearsMax = experienceYearsMax,
-            SalaryMin = salaryMin,
-            SalaryMax = salaryMax,
-            ClosingDate = closingDate,
-            Status = JobStatus.Draft,
-            IsActive = true
-        };
+        var job = new JobPosting { CompanyId = companyId, Status = JobStatus.Draft, IsActive = true };
+        job.Set(departmentId, title, description, requirements, employmentType, location, experienceYearsMin, experienceYearsMax, salaryMin, salaryMax, openings, closingDate);
+        return job;
     }
 
     /// <summary>
-    /// Updates the vacancy details.
+    /// Changes the details; not once the posting is closed.
     /// </summary>
     public void Update(
         int departmentId,
@@ -139,34 +141,85 @@ public class JobPosting : TenantAuditableEntity, ICompanyScoped
         int experienceYearsMax,
         decimal? salaryMin,
         decimal? salaryMax,
+        int openings,
         DateOnly? closingDate)
     {
-        DepartmentId = departmentId;
-        Title = title;
-        Description = description;
-        Requirements = requirements;
-        EmploymentType = employmentType;
-        Location = location;
-        ExperienceYearsMin = experienceYearsMin;
-        ExperienceYearsMax = experienceYearsMax;
-        SalaryMin = salaryMin;
-        SalaryMax = salaryMax;
-        ClosingDate = closingDate;
+        if (Status == JobStatus.Closed) throw new DomainException(RecruitmentMessages.JobIsClosed);
+        Set(departmentId, title, description, requirements, employmentType, location, experienceYearsMin, experienceYearsMax, salaryMin, salaryMax, openings, closingDate);
     }
 
     /// <summary>
-    /// Publishes the job opening.
+    /// Opens a draft or a posting on hold.
     /// </summary>
     public void Publish()
     {
+        if (Status != JobStatus.Draft && Status != JobStatus.OnHold)
+            throw new DomainException(string.Format(RecruitmentMessages.JobIsNotFormat, "a draft or on hold"));
         Status = JobStatus.Published;
     }
 
     /// <summary>
-    /// Closes the job vacancy.
+    /// Pauses an open posting.
+    /// </summary>
+    public void Hold()
+    {
+        if (Status != JobStatus.Published) throw new DomainException(string.Format(RecruitmentMessages.JobIsNotFormat, "open"));
+        Status = JobStatus.OnHold;
+    }
+
+    /// <summary>
+    /// Closes the posting.
     /// </summary>
     public void Close()
     {
+        if (Status == JobStatus.Closed) throw new DomainException(RecruitmentMessages.JobIsClosed);
         Status = JobStatus.Closed;
+    }
+
+    /// <summary>
+    /// Reopens a closed posting.
+    /// </summary>
+    public void Reopen()
+    {
+        if (Status != JobStatus.Closed) throw new DomainException(string.Format(RecruitmentMessages.JobIsNotFormat, "closed"));
+        Status = JobStatus.Published;
+    }
+
+    private void Set(
+        int departmentId,
+        string title,
+        string description,
+        string requirements,
+        EmploymentType employmentType,
+        string location,
+        int experienceYearsMin,
+        int experienceYearsMax,
+        decimal? salaryMin,
+        decimal? salaryMax,
+        int openings,
+        DateOnly? closingDate)
+    {
+        if (string.IsNullOrWhiteSpace(title)) throw new DomainException(RecruitmentMessages.JobTitleIsRequired);
+        if (string.IsNullOrWhiteSpace(description)) throw new DomainException(RecruitmentMessages.JobDescriptionIsRequired);
+        if (string.IsNullOrWhiteSpace(requirements)) throw new DomainException(RecruitmentMessages.RequirementsAreRequired);
+        if (string.IsNullOrWhiteSpace(location)) throw new DomainException(RecruitmentMessages.LocationIsRequired);
+        if (experienceYearsMin < 0) throw new DomainException(RecruitmentMessages.ExperienceCannotBeNegative);
+        if (experienceYearsMax < experienceYearsMin) throw new DomainException(RecruitmentMessages.MaxExperienceCannotBeLessThan);
+        if (salaryMin < 0 || salaryMax < 0) throw new DomainException(RecruitmentMessages.SalaryCannotBeNegative);
+        if (salaryMin.HasValue && salaryMax.HasValue && salaryMax < salaryMin) throw new DomainException(RecruitmentMessages.MaxSalaryCannotBeLessThan);
+        if (openings < 1) throw new DomainException(RecruitmentMessages.OpeningsMustBeAtLeastOne);
+
+        DepartmentId = departmentId;
+        Title = title.Trim();
+        Description = description.Trim();
+        Requirements = requirements.Trim();
+        EmploymentType = employmentType;
+        Location = location.Trim();
+        ExperienceYearsMin = experienceYearsMin;
+        ExperienceYearsMax = experienceYearsMax;
+        SalaryMin = salaryMin;
+        SalaryMax = salaryMax;
+        Openings = openings;
+        ClosingDate = closingDate;
     }
 }

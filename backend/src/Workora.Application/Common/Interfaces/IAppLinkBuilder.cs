@@ -16,4 +16,9 @@ public interface IAppLinkBuilder
     /// <param name="email">The user's email address.</param>
     /// <returns>An absolute URL.</returns>
     string ResetPassword(string rawToken, string email);
+
+    /// <summary>Returns the link to a candidate's offer letter.</summary>
+    /// <param name="rawToken">The raw (unhashed) token.</param>
+    /// <returns>An absolute URL.</returns>
+    string OfferLetter(string rawToken);
 }

@@ -651,7 +651,7 @@ Every entity has exactly one scope (full per-entity table in spec §3.1; new ent
 | **Platform** | — | soft delete | no `tenant_id` | `Tenant`, `SubscriptionPlan`, `PlanModule`, `Permission` |
 | **Platform-or-Tenant** | `ITenantOptional` | `tenant_id IS NULL OR tenant_id = @tid` | `tenant_id NULL` | `SystemSetting`, `User`, `Role`, `RolePermission`, `UserRole` (platform roles), `RefreshToken`, `PasswordResetToken`, `AuditLog`, `LoginAuditLog` |
 | **Tenant** | `ITenantEntity` | `tenant_id = @tid` | `tenant_id NOT NULL` | `TenantSubscription`, `TenantModuleOverride`, `Company`, `UserCompanyAccess`, `Notification`, `Designation` |
-| **Company** | `ITenantEntity` + `ICompanyScoped` | `tenant_id = @tid AND company_id IN @allowedCompanies` | `tenant_id`, `company_id` NOT NULL | `Branch`, `Department`, `Employee`, `FinancialYear`, `Holiday`, `LeaveType`, `Shift`, `SalaryStructure`, `PayrollRun`, `Asset`, `Document`, `Policy`, `HelpdeskTicket`, `TaskItem`, `TrainingProgram`, `JobPosting`, `OnboardingChecklist`, `Appraisal`, `Candidate`, `Interview`, `JobOffer`, planned tables (`Payhead`, `WeeklyOffPolicy`, `SalaryRevision` and others listed in spec §3.1), and all employee-child tables (`AttendanceRecord`, `AttendanceCorrection`, `EmployeeBankDetail`, `EmployeeEmergencyContact`, `EmployeeEmploymentHistory`, `EmployeeOnboarding`, `EmployeeSalaryAssignment`, `EmployeeShiftAssignment`, `ExpenseClaim`, `FieldVisit`, `FieldGpsPing`, `LeaveBalance`, `LeaveRequest`, `LeaveApproval`, `LoanRecord`, `LoanEmiSchedule`, `OvertimeRequest`, `HelpdeskTicketComment`) |
+| **Company** | `ITenantEntity` + `ICompanyScoped` | `tenant_id = @tid AND company_id IN @allowedCompanies` | `tenant_id`, `company_id` NOT NULL | `Branch`, `Department`, `Employee`, `FinancialYear`, `Holiday`, `LeaveType`, `Shift`, `SalaryStructure`, `PayrollRun`, `Asset`, `Document`, `Policy`, `HelpdeskTicket`, `TaskItem`, `TrainingProgram`, `JobPosting`, `OnboardingChecklist`, `Appraisal`, `Candidate` (copies the posting's company), planned tables (`Payhead`, `WeeklyOffPolicy`, `SalaryRevision` and others listed in spec §3.1), and all employee-child tables (`AttendanceRecord`, `AttendanceCorrection`, `EmployeeBankDetail`, `EmployeeEmergencyContact`, `EmployeeEmploymentHistory`, `EmployeeOnboarding`, `EmployeeSalaryAssignment`, `EmployeeShiftAssignment`, `ExpenseClaim`, `FieldVisit`, `FieldGpsPing`, `LeaveBalance`, `LeaveRequest`, `LeaveApproval`, `LoanRecord`, `LoanEmiSchedule`, `OvertimeRequest`, `HelpdeskTicketComment`), and the candidate-child tables `Interview`, `JobOffer`, `CandidateNote` (company through the candidate, same-tenant FKs) |
 
 **MT-S-01 — denormalise `tenant_id` (and `company_id`) onto child tables**, copied from the parent on insert. A filter must never need a join.
 
@@ -837,7 +837,7 @@ flowchart LR
 
 ### 6.6 Seat Cap & Company Cap Enforcement
 - **Seat** = an `Employee` with `employment_status` in `Active`, `Probation`, `NoticePeriod`, counted across **all companies of the tenant** (`FR-02.3`).
-- Checked in `CreateEmployeeCommandHandler`, `ReactivateEmployeeCommandHandler`, `ConvertCandidateToEmployeeCommandHandler` and bulk import (whole batch checked before any insert):
+- Checked in `CreateEmployeeCommandHandler`, `ReactivateEmployeeCommandHandler`, `HireCandidateCommand` (sends `CreateEmployeeCommand`) and bulk import (whole batch checked before any insert):
 $$\text{ActiveSeats}(T) + \text{Requested} > \text{tenant\_subscriptions.seat\_limit} \Rightarrow 422\ \texttt{PLAN\_SEAT\_CAP\_EXCEEDED}$$
 - Race-safe: the handler locks the current `tenant_subscriptions` row (`SELECT … FOR UPDATE`) inside the `TransactionBehavior` transaction before counting.
 - Error payload: `{ seatLimit, activeSeats, requested }`.
@@ -1243,7 +1243,7 @@ Where a column below is marked "UNIQUE", the uniqueness is **within the scope sh
 | `financial_years` | `(company_id, name)` |
 | `assets` | `(company_id, asset_tag)` |
 | `helpdesk_tickets` | `(company_id, ticket_number)` |
-| `job_offers` | `offer_token` (global — random token) |
+| `job_offers` | `token_hash` (global, where not null — HMAC of the random link token) |
 | `system_settings` | `(coalesce(tenant_id, 0), key)` |
 | `tenant_subscriptions` | `(tenant_id) WHERE is_current` |
 | `user_company_access` | PK `(user_id, company_id)`; `(user_id) WHERE is_default` |
@@ -1496,37 +1496,58 @@ Domain-specific columns are detailed below:
 
 ### 11.5 Recruitment, Pre-Boarding & Onboarding Tables
 #### `job_postings`
-- `company_id` (int, FK to `companies`, NOT NULL)
-- `department_id` (int, FK to `departments`, NOT NULL)
-- `title` (varchar(150), NOT NULL)
-- `positions_count` (int, NOT NULL DEFAULT 1)
-- `status` (varchar(30), NOT NULL DEFAULT 'Open') -- Draft, Open, Closed, OnHold
+- `company_id` (int, FK to `companies`, NOT NULL, same tenant)
+- `department_id` (int, FK to `departments`, NOT NULL, same tenant)
+- `title` (varchar(200), NOT NULL)
+- `description`, `requirements` (text, NOT NULL; up to 4000 characters)
+- `employment_type` (int, NOT NULL)
+- `location` (varchar(150), NOT NULL)
+- `experience_years_min`, `experience_years_max` (int, NOT NULL)
+- `salary_min`, `salary_max` (numeric(18,2), NULL)
+- `openings` (int, NOT NULL DEFAULT 1) -- 1 to 500
+- `closing_date` (date, NULL)
+- `status` (int, NOT NULL) -- 1 Draft, 2 Published (open), 3 Closed, 4 OnHold
 
 #### `candidates`
-- `job_posting_id` (int, FK to `job_postings`, NOT NULL)
-- `first_name` (varchar(100), NOT NULL)
-- `last_name` (varchar(100), NOT NULL)
-- `email` (varchar(150), NOT NULL)
-- `phone` (varchar(20), NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Applied') -- Applied, Screened, Interviewing, Offered, Rejected, Hired
+- `company_id` (int, FK to `companies`, NOT NULL, same tenant) -- the posting's company
+- `job_posting_id` (int, FK to `job_postings`, NOT NULL, same tenant)
+- `first_name`, `last_name` (varchar(100), NOT NULL)
+- `email` (varchar(255), NOT NULL) -- one application per email per posting (case-insensitive)
+- `phone` (varchar(50), NULL)
+- `source` (varchar(100), NULL)
+- `resume_url` (varchar(500), NULL) -- http(s) only
+- `stage` (int, NOT NULL) -- 1 Applied, 2 Screening, 3 Interview, 4 Offered, 5 Hired, 6 Rejected, 7 Withdrawn
+- `rejection_reason` (varchar(500), NULL) -- also the reason for a withdrawal
+- `applied_date` (timestamptz, NOT NULL)
+- `employee_id` (int, FK to `employees`, NULL, same tenant), `hired_at` (timestamptz, NULL) -- set on hire
 
 #### `interviews`
-- `candidate_id` (int, FK to `candidates`, NOT NULL)
-- `round_number` (int, NOT NULL DEFAULT 1)
-- `scheduled_at` (timestamptz, NOT NULL)
-- `interviewer_employee_id` (int, FK to `employees`, NOT NULL)
-- `feedback` (varchar(1000), NULL)
-- `result` (varchar(30), NULL) -- Passed, Failed, Rescheduled
+- `candidate_id` (int, FK to `candidates`, NOT NULL, same tenant) -- company through the candidate
+- `round` (int, NOT NULL) -- 1, 2, … per candidate; cancelled rounds do not count
+- `interviewer_employee_id` (int, FK to `employees`, NOT NULL, same tenant)
+- `scheduled_at` (timestamptz, NOT NULL, stored in UTC)
+- `location_or_link` (varchar(500), NOT NULL)
+- `status` (int, NOT NULL) -- 1 Scheduled, 2 Completed, 3 Cancelled
+- `result` (int, NULL) -- 1 Passed, 2 Failed, 3 OnHold
+- `rating` (int, NULL) -- 1 to 5
+- `feedback` (varchar(2000), NULL), `conducted_at` (timestamptz, NULL)
 
 #### `job_offers`
-- `candidate_id` (int, FK to `candidates`, NOT NULL)
-- `designation_id` (int, FK to `designations`, NOT NULL)
-- `offered_ctc` (numeric(14,2), NOT NULL)
+- `candidate_id` (int, FK to `candidates`, NOT NULL, same tenant) -- company through the candidate
+- `designation_id` (int, FK to `designations`, NULL, same tenant)
+- `offered_salary` (numeric(18,2), NOT NULL) -- yearly
 - `joining_date` (date, NOT NULL)
-- `offer_token` (varchar(100), UNIQUE, NOT NULL)
-- `token_expiry` (timestamptz, NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Issued') -- Issued, Accepted, Declined, Expired
-- `signed_offer_url` (varchar(500), NULL)
+- `notes` (varchar(2000), NULL) -- shown in the letter
+- `status` (int, NOT NULL) -- 1 Draft, 2 Sent, 3 Accepted, 4 Declined, 5 Withdrawn (6 Expired is shown, not stored: Sent past `link_expires_at`)
+- `token_hash` (varchar(128), NULL, UNIQUE where not null) -- HMAC of the random link token; the raw token is only in the email; cleared on withdraw
+- `sent_at`, `link_expires_at` (timestamptz, NULL) -- link valid 7 days from each send or resend
+- `responded_at` (timestamptz, NULL), `decline_reason` (varchar(500), NULL)
+
+#### `candidate_notes`
+- `candidate_id` (int, FK to `candidates`, NOT NULL, same tenant), RLS `tenant_isolation`
+- `kind` (int, NOT NULL) -- 1 note, 2 activity line
+- `author_user_id` (int, NULL), `author_name` (varchar(150), NOT NULL)
+- `body` (varchar(2000), NOT NULL)
 
 #### `onboarding_checklists`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2068,6 +2089,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-14.1` to `FR-14.4`
 - **Commands**: `GenerateOfferLetterCommand`, `AcceptOfferLetterCommand` (Token), `DeclineOfferLetterCommand` (Token), `ResendOfferLetterCommand`
 - **Queries**: `GetOfferLetterByIdQuery`, `ListOfferLettersQuery`, `DownloadOfferLetterPdfQuery`
+- **As built (2026-12-03)**: postings — `CreateJobPostingCommand`, `UpdateJobPostingCommand`, `MoveJobPostingCommand` (publish, hold, close, reopen); candidates — `AddCandidateCommand`, `UpdateCandidateCommand`, `MoveCandidateCommand` (screen, shortlist, reject with a reason, withdraw, reconsider), `AddCandidateNoteCommand`; interview rounds — `ScheduleInterviewCommand`, `RescheduleInterviewCommand`, `CancelInterviewCommand`, `SubmitInterviewFeedbackCommand` (verdict, 1–5 rating, feedback; the interviewer only, once); offers — `CreateOfferCommand`, `UpdateOfferCommand` (draft only), `MoveOfferCommand` (send, resend, withdraw), `RespondToOfferCommand` (anonymous accept or decline), `HireCandidateCommand`; queries `GetJobPostingsQuery` (with open postings, candidates in the running, upcoming interviews and offers out), `GetJobPostingQuery` (with its candidates), `GetCandidatesQuery`, `GetCandidateQuery`, `GetOffersQuery`, `GetMyInterviewsQuery`, `GetOfferLetterQuery`. Flow: Applied → Screening → Interview (scheduling a round shortlists) → Offered (offer sent) → Hired; Rejected and Withdrawn can be reconsidered. One live offer at a time; sending creates a random token, stores only its HMAC, emails the link `{app}/offer?token=` valid 7 days, and shows it once to the sender; resend makes a new token; withdrawing kills the link and puts the candidate back to Interview, and rejecting the candidate kills it too. A declined offer withdraws the candidate. The offer link finds the tenant and company from the offer (`ITenantContextSetter.SetSystem()`, then the offer's tenant), never from the request. Hire turns an accepted offer into an employee through `CreateEmployeeCommand` (seat cap applies), in the posting's department and the offer's designation, joining on the offer's date. Permissions: `recruitment.view` (postings, candidates, rounds and notes), `recruitment.create` (postings), `recruitment.manage` (candidates, rounds, notes), `recruitment.offer` (offers and hiring), `recruitment.interview` (own rounds and feedback; interviewers see only their rounds of a candidate, no offers or notes). Every posting, candidate, round and offer carries the actions the caller may take (`RecruitmentActor`). The letter is a print-friendly web page; PDF generation and document collection (`FR-14.4`) move to Onboarding. See §11.5.
 
 ### 12.15 Onboarding Checklists & Document Verification [FR-15]
 - **Primary Actor**: HR Admin (Level 2)
@@ -2417,16 +2439,24 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/employees/{id}/emergency` | POST | `employees.update` | Upsert emergency contact |
 | | `/api/v1/employees/export` | GET | `employees.view` | Export employee master (Excel) |
 | | `/api/v1/employees/bulk-import` | POST | `employees.create` | Bulk upload employee records |
-| **Recruitment & Offers** | `/api/v1/job-postings` | GET | `recruitment.view` | List open job requisitions |
-| | `/api/v1/job-postings` | POST | `recruitment.create`| Create job posting |
-| | `/api/v1/candidates` | GET | `recruitment.view` | List candidate applicants |
-| | `/api/v1/offer-letters` | GET | `recruitment.view` | List issued offer letters |
-| | `/api/v1/offer-letters/{id}` | GET | `recruitment.view` | Get offer letter details |
-| | `/api/v1/offer-letters` | POST | `recruitment.offer` | Generate candidate offer |
-| | `/api/v1/offer-letters/{id}/pdf` | GET | `recruitment.view` | Download offer PDF |
-| | `/api/v1/offer-letters/{token}/accept` | PATCH | Anonymous (Token) | Digital offer acceptance |
-| | `/api/v1/offer-letters/{token}/decline`| PATCH | Anonymous (Token) | Candidate declines offer |
-| | `/api/v1/offer-letters/{id}/resend` | POST | `recruitment.offer` | Resend offer letter email |
+| **Recruitment & Offers** (module `RECRUITMENT`) | `/api/v1/recruitment/jobs` | GET | `recruitment.view` | Postings: `status`, `departmentId`, `searchTerm`; counts by stage per posting, and open postings, candidates in the running, upcoming interviews, offers out |
+| | `/api/v1/recruitment/jobs/{id}` | GET | `recruitment.view` | Posting with its candidates |
+| | `/api/v1/recruitment/jobs` · `/{id}` | POST · PUT | `recruitment.create` | Write a posting (saved as a draft) or change it (not once closed) |
+| | `/api/v1/recruitment/jobs/{id}/publish` · `/hold` · `/close` · `/reopen` | POST | `recruitment.create` | Open (from draft or on hold), pause, close, reopen |
+| | `/api/v1/recruitment/candidates` | GET | `recruitment.view` | Candidates: `jobPostingId`, `stage`, `activeOnly`, `searchTerm` |
+| | `/api/v1/recruitment/candidates/{id}` | GET | Authenticated | Candidate with rounds, offers and notes for the hiring team; an interviewer gets only their own rounds |
+| | `/api/v1/recruitment/candidates` · `/{id}` | POST · PUT | `recruitment.manage` | Add a candidate to an open posting (`jobPostingId`, names, `email` unique per posting, `phone`, `source`, `resumeUrl` http(s)); correct details |
+| | `/api/v1/recruitment/candidates/{id}/screen` · `/shortlist` · `/reject` · `/withdraw` · `/reconsider` | POST | `recruitment.manage` | Move the candidate (`reason`: required to reject); rejecting withdraws a sent offer |
+| | `/api/v1/recruitment/candidates/{id}/notes` | POST | `recruitment.manage` | Note for the hiring team (`body`) |
+| | `/api/v1/recruitment/candidates/{id}/interviews` | POST | `recruitment.manage` | Schedule a round (`interviewerEmployeeId`, `scheduledAt`, `locationOrLink`); numbered per candidate |
+| | `/api/v1/recruitment/interviews/{id}` · `/{id}/cancel` | PUT · POST | `recruitment.manage` | Move or cancel a scheduled round |
+| | `/api/v1/recruitment/interviews/me` | GET | `recruitment.interview` | Rounds given to the caller |
+| | `/api/v1/recruitment/interviews/{id}/feedback` | POST | `recruitment.interview` | The interviewer's `result`, `rating` 1–5 and `feedback`, once |
+| | `/api/v1/recruitment/offers` | GET | `recruitment.offer` | Offers: `status` (`Expired` = sent and past the link's expiry) |
+| | `/api/v1/recruitment/candidates/{id}/offers` · `/offers/{id}` | POST · PUT | `recruitment.offer` | Draft an offer (`designationId`, `offeredSalary` yearly, `joiningDate`, `notes`) for a candidate at Interview; change the draft |
+| | `/api/v1/recruitment/offers/{id}/send` · `/resend` · `/withdraw` | POST | `recruitment.offer` | Send (or send a new link): emails the 7-day link and returns it once; withdraw kills the link |
+| | `/api/v1/recruitment/candidates/{id}/hire` | POST | `recruitment.offer` | Accepted offer → employee (`branchId`, `managerId`, `employmentType`, `nationalId`, `dateOfBirth`, `gender`, `maritalStatus`, `address`); seat cap applies |
+| | `/api/v1/offer-letters/view` · `/accept` · `/decline` | POST | Anonymous (token in the body) | The candidate reads the letter, accepts, or declines (`reason`); the offer decides the tenant |
 | **Onboarding** | `/api/v1/onboarding/checklists` | GET | `onboarding.view` | List onboarding checklists |
 | | `/api/v1/onboarding/checklists` | POST | `onboarding.manage`| Create onboarding checklist |
 | | `/api/v1/onboarding/employee/{id}` | GET | `onboarding.view` | Get employee onboarding state |

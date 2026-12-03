@@ -4,22 +4,23 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
 
-/// <summary>
-/// Validator for <see cref="CreateJobPostingCommand"/>.
-/// </summary>
+/// <summary>Validates <see cref="CreateJobPostingCommand"/>.</summary>
 public class CreateJobPostingCommandValidator : AbstractValidator<CreateJobPostingCommand>
 {
-    /// <summary>
-    /// Initializes validation rules for job posting creation.
-    /// </summary>
+    /// <summary>Initializes a new instance of the <see cref="CreateJobPostingCommandValidator"/> class.</summary>
     public CreateJobPostingCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidCompanyIDIsRequired);
         RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidDepartmentIDIsRequired);
-        RuleFor(x => x.Title).NotEmpty().MaximumLength(200).WithMessage(RecruitmentMessages.JobTitleIsRequired);
-        RuleFor(x => x.Description).NotEmpty().WithMessage(RecruitmentMessages.JobDescriptionIsRequired);
-        RuleFor(x => x.Requirements).NotEmpty().WithMessage(RecruitmentMessages.RequirementsAreRequired);
-        RuleFor(x => x.Location).NotEmpty().MaximumLength(150).WithMessage(RecruitmentMessages.LocationIsRequired);
+        RuleFor(x => x.Title).NotEmpty().WithMessage(RecruitmentMessages.JobTitleIsRequired).MaximumLength(200).WithMessage(RecruitmentMessages.TextTooLong);
+        RuleFor(x => x.Description).NotEmpty().WithMessage(RecruitmentMessages.JobDescriptionIsRequired).MaximumLength(4000).WithMessage(RecruitmentMessages.TextTooLong);
+        RuleFor(x => x.Requirements).NotEmpty().WithMessage(RecruitmentMessages.RequirementsAreRequired).MaximumLength(4000).WithMessage(RecruitmentMessages.TextTooLong);
+        RuleFor(x => x.EmploymentType).IsInEnum();
+        RuleFor(x => x.Location).NotEmpty().WithMessage(RecruitmentMessages.LocationIsRequired).MaximumLength(150).WithMessage(RecruitmentMessages.TextTooLong);
+        RuleFor(x => x.ExperienceYearsMin).GreaterThanOrEqualTo(0).WithMessage(RecruitmentMessages.ExperienceCannotBeNegative);
         RuleFor(x => x.ExperienceYearsMax).GreaterThanOrEqualTo(x => x.ExperienceYearsMin).WithMessage(RecruitmentMessages.MaxExperienceCannotBeLessThan);
+        RuleFor(x => x.SalaryMin).GreaterThanOrEqualTo(0).When(x => x.SalaryMin.HasValue).WithMessage(RecruitmentMessages.SalaryCannotBeNegative);
+        RuleFor(x => x.SalaryMax).GreaterThanOrEqualTo(x => x.SalaryMin ?? 0).When(x => x.SalaryMax.HasValue).WithMessage(RecruitmentMessages.MaxSalaryCannotBeLessThan);
+        RuleFor(x => x.Openings).GreaterThanOrEqualTo(1).WithMessage(RecruitmentMessages.OpeningsMustBeAtLeastOne)
+            .LessThanOrEqualTo(500).WithMessage(RecruitmentMessages.OpeningsTooMany);
     }
 }
