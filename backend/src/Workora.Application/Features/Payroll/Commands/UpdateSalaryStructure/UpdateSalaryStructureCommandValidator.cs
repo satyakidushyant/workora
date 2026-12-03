@@ -1,12 +1,5 @@
-﻿using AutoMapper;
 using FluentValidation;
-using MediatR;
-using Workora.Application.Features.Payroll.DTOs;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
-using Workora.Domain.Interfaces;
-using Workora.Shared.Responses;
+using Workora.Application.Features.Payroll.Common;
 
 namespace Workora.Application.Features.Payroll.Commands.UpdateSalaryStructure;
 
@@ -16,11 +9,15 @@ namespace Workora.Application.Features.Payroll.Commands.UpdateSalaryStructure;
 public class UpdateSalaryStructureCommandValidator : AbstractValidator<UpdateSalaryStructureCommand>
 {
     /// <summary>
-    /// Initializes validation rules for updating a salary structure.
+    /// Initializes a new instance of the <see cref="UpdateSalaryStructureCommandValidator"/> class.
     /// </summary>
     public UpdateSalaryStructureCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid structure ID is required.");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage("Structure name is required.");
+        RuleFor(x => x.Name).NotEmpty().WithMessage("Enter a name.").MaximumLength(150);
+        RuleFor(x => x.Description).MaximumLength(500);
+        RuleFor(x => x.Components).NotNull().WithMessage("Components are required.");
+        RuleFor(x => x.Components).Must(SalaryComponentRules.HaveUniqueCodes).WithMessage("Two components use the same code.");
+        RuleForEach(x => x.Components).SetValidator(new SalaryComponentRules());
     }
 }

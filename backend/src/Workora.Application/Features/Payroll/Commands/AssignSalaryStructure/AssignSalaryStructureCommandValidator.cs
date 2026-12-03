@@ -1,12 +1,5 @@
-﻿using FluentValidation;
-using MediatR;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
-using Workora.Domain.Interfaces;
-using Workora.Shared.Responses;
+using FluentValidation;
 
-using Workora.Application.Features.Payroll.DTOs;
 namespace Workora.Application.Features.Payroll.Commands.AssignSalaryStructure;
 
 /// <summary>
@@ -15,12 +8,16 @@ namespace Workora.Application.Features.Payroll.Commands.AssignSalaryStructure;
 public class AssignSalaryStructureCommandValidator : AbstractValidator<AssignSalaryStructureCommand>
 {
     /// <summary>
-    /// Initializes validation rules for assigning a salary structure.
+    /// Initializes a new instance of the <see cref="AssignSalaryStructureCommandValidator"/> class.
     /// </summary>
     public AssignSalaryStructureCommandValidator()
     {
         RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage("Valid employee ID is required.");
-        RuleFor(x => x.SalaryStructureId).GreaterThan(0).WithMessage("Valid salary structure ID is required.");
-        RuleFor(x => x.BaseSalary).GreaterThan(0).WithMessage("Base salary must be greater than zero.");
+        RuleFor(x => x.SalaryStructureId).GreaterThan(0).WithMessage("Choose a salary structure.");
+        RuleFor(x => x.BaseSalary).GreaterThan(0).WithMessage("Enter a monthly basic salary above zero.")
+            .LessThan(100_000_000m).WithMessage("Enter a smaller amount.");
+        RuleFor(x => x.EffectiveTo)
+            .Must((x, to) => !to.HasValue || to.Value >= x.EffectiveFrom)
+            .WithMessage("The end date must be on or after the start date.");
     }
 }

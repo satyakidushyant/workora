@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
         services.AddScoped<Workora.Application.Common.Tenancy.RoleGuard>();
         services.AddScoped<Workora.Application.Common.Tenancy.CompanyProvisioner>();
+        services.AddScoped<Workora.Application.Features.Payroll.Common.PayrollRunBuilder>();
         services.AddScoped<Workora.Application.Common.Tenancy.TenantSubscriptionReader>();
 
         services.AddMediatR(cfg => {

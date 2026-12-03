@@ -58,7 +58,11 @@ public class GetMyPayslipsQueryHandler : IRequestHandler<GetMyPayslipsQuery, Api
         }
 
         var payslips = await _payrollRepository.GetEmployeePayslipsAsync(employee.Id, request.Year, ct);
-        var dtos = _mapper.Map<IReadOnlyList<PayslipDto>>(payslips);
+        // Employees see a payslip once its payroll is approved.
+        var released = payslips
+            .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
+            .ToList();
+        var dtos = _mapper.Map<IReadOnlyList<PayslipDto>>(released);
         return ApiResponse<IReadOnlyList<PayslipDto>>.Success(dtos);
     }
 }

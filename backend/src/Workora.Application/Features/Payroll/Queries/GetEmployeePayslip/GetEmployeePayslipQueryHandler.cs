@@ -1,4 +1,5 @@
-﻿using MediatR;
+using AutoMapper;
+using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -9,48 +10,35 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Payroll.Queries.GetEmployeePayslip;
 
 /// <summary>
-/// Handler for <see cref="GetEmployeePayslipQuery"/>.
+/// Handler for <see cref="GetEmployeePayslipQuery"/>: one employee's payslip in a run, with its lines.
 /// </summary>
 public class GetEmployeePayslipQueryHandler : IRequestHandler<GetEmployeePayslipQuery, ApiResponse<PayslipDto>>
 {
     private readonly IGenericRepository<Payslip> _payslipRepository;
+    private readonly IPayrollRepository _payrollRepository;
+    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetEmployeePayslipQueryHandler"/> class.
     /// </summary>
-    public GetEmployeePayslipQueryHandler(IGenericRepository<Payslip> payslipRepository)
+    public GetEmployeePayslipQueryHandler(IGenericRepository<Payslip> payslipRepository, IPayrollRepository payrollRepository, IMapper mapper)
     {
         _payslipRepository = payslipRepository;
+        _payrollRepository = payrollRepository;
+        _mapper = mapper;
     }
 
-    /// <summary>
-    /// Handles retrieval of single employee payslip.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<ApiResponse<PayslipDto>> Handle(GetEmployeePayslipQuery request, CancellationToken cancellationToken)
     {
-        var payslip = await _payslipRepository.GetFirstOrDefaultAsync(
+        var match = await _payslipRepository.GetFirstOrDefaultAsync(
             p => p.PayrollRunId == request.PayrollRunId && p.EmployeeId == request.EmployeeId, cancellationToken);
-
+        var payslip = match == null ? null : await _payrollRepository.GetPayslipByIdAsync(match.Id, cancellationToken);
         if (payslip == null)
         {
             return ApiResponse<PayslipDto>.Fail(ResponseMessage.PayslipNotFound.GetDescription());
         }
 
-        var dto = new PayslipDto(
-            payslip.Id,
-            payslip.Uuid,
-            payslip.PayrollRunId,
-            payslip.EmployeeId,
-            string.Empty,
-            string.Empty,
-            payslip.GrossSalary,
-            payslip.TotalDeductions,
-            payslip.NetSalary,
-            PaymentStatus.Pending,
-            null,
-            new List<PayslipItemDto>(),
-            payslip.CreatedAt);
-
-        return ApiResponse<PayslipDto>.Success(dto, ResponseMessage.PayslipRetrieved.GetDescription());
+        return ApiResponse<PayslipDto>.Success(_mapper.Map<PayslipDto>(payslip), ResponseMessage.PayslipRetrieved.GetDescription());
     }
 }

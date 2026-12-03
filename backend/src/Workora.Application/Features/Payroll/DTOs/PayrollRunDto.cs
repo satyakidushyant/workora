@@ -1,10 +1,9 @@
-﻿using Workora.Domain.Enums;
-using Workora.Shared.Responses;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Payroll.DTOs;
 
 /// <summary>
-/// DTO representing a monthly payroll computation cycle.
+/// A payroll run without its payslips.
 /// </summary>
 public record PayrollRunDto(
     int Id,
@@ -21,4 +20,10 @@ public record PayrollRunDto(
     int? ApprovedBy,
     DateTimeOffset? ApprovedAt,
     DateTimeOffset? DisbursedAt,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt)
+{
+    /// <summary>
+    /// Employees employed in the month who got no payslip because no salary is assigned (only set right after a calculation).
+    /// </summary>
+    public int? EmployeesWithoutSalary { get; init; }
+}

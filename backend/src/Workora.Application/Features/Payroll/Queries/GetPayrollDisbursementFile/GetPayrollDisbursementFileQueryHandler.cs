@@ -1,46 +1,71 @@
-﻿using MediatR;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
+using MediatR;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Queries.GetPayrollDisbursementFile;
 
 /// <summary>
-/// Handler for <see cref="GetPayrollDisbursementFileQuery"/>.
+/// Handler for <see cref="GetPayrollDisbursementFileQuery"/>: lists the bank transfers of an approved or paid run.
 /// </summary>
 public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayrollDisbursementFileQuery, ApiResponse<PayrollDisbursementFileDto>>
 {
-    private readonly IGenericRepository<PayrollRun> _runRepository;
+    private readonly IPayrollRepository _payrollRepository;
+    private readonly IGenericRepository<EmployeeBankDetail> _bankDetails;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPayrollDisbursementFileQueryHandler"/> class.
     /// </summary>
-    public GetPayrollDisbursementFileQueryHandler(IGenericRepository<PayrollRun> runRepository)
+    public GetPayrollDisbursementFileQueryHandler(IPayrollRepository payrollRepository, IGenericRepository<EmployeeBankDetail> bankDetails)
     {
-        _runRepository = runRepository;
+        _payrollRepository = payrollRepository;
+        _bankDetails = bankDetails;
     }
 
-    /// <summary>
-    /// Handles generation of bank disbursement export file.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<ApiResponse<PayrollDisbursementFileDto>> Handle(GetPayrollDisbursementFileQuery request, CancellationToken cancellationToken)
     {
-        var run = await _runRepository.GetByIdAsync(request.PayrollRunId, cancellationToken);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.PayrollRunId, cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollDisbursementFileDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
         }
 
+        if (run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
+        {
+            return ApiResponse<PayrollDisbursementFileDto>.Fail("Approve the payroll before downloading the bank file.");
+        }
+
+        var employeeIds = run.Payslips.Select(p => p.EmployeeId).Distinct().ToList();
+        var accounts = _bankDetails.GetQueryable()
+            .Where(b => employeeIds.Contains(b.EmployeeId))
+            .ToList()
+            .GroupBy(b => b.EmployeeId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(b => b.IsPrimary).ThenBy(b => b.Id).First());
+
+        var rows = run.Payslips
+            .OrderBy(p => p.EmployeeCode)
+            .Select(p =>
+            {
+                accounts.TryGetValue(p.EmployeeId, out var bank);
+                return new PayrollDisbursementRowDto(
+                    p.EmployeeCode, p.EmployeeName, p.NetSalary,
+                    bank?.AccountHolderName, bank?.BankName, bank?.AccountNumber, bank?.BranchCode);
+            })
+            .ToList();
+
         var dto = new PayrollDisbursementFileDto
         {
             PayrollRunId = run.Id,
+            PeriodMonth = run.PeriodMonth,
+            PeriodYear = run.PeriodYear,
             TotalAmount = run.TotalNetPay,
-            DownloadUrl = $"/api/v1/payroll/runs/{run.Id}/download-disbursement-csv"
+            MissingBankDetails = rows.Count(r => r.AccountNumber == null),
+            Rows = rows
         };
-
         return ApiResponse<PayrollDisbursementFileDto>.Success(dto, ResponseMessage.PayrollDisbursementFileGenerated.GetDescription());
     }
 }

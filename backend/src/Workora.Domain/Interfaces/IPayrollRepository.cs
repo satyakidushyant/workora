@@ -37,4 +37,9 @@ public interface IPayrollRepository : IRepository<PayrollRun>
     /// Gets all payslips for an employee.
     /// </summary>
     Task<IReadOnlyList<Payslip>> GetEmployeePayslipsAsync(int employeeId, int? year = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Counts the payslips of each run in <paramref name="runIds"/>.
+    /// </summary>
+    Task<IReadOnlyDictionary<int, int>> GetPayslipCountsAsync(IReadOnlyCollection<int> runIds, CancellationToken ct = default);
 }

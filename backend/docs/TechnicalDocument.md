@@ -2398,12 +2398,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/leave/requests/{id}/reject` | PATCH | `leave.approve` | Reject leave application |
 | | `/api/v1/leave/requests/{id}/cancel` | PATCH | `leave.apply` | Cancel leave application: the employee for their own pending leave or approved leave not yet started; approvers for any. Days go back to the balance |
 | | `/api/v1/leave/calendar` | GET | `leave.view` | Leave calendar of the active company (`includePending` adds requests waiting for approval) |
-| **Salary Structure** | `/api/v1/payheads` | GET | `salary.view` | List salary payheads |
-| | `/api/v1/payheads` | POST | `salary.manage` | Create salary payhead |
-| | `/api/v1/payheads/{id}` | PUT | `salary.manage` | Update salary payhead |
-| | `/api/v1/salary-structures/{id}` | GET | `salary.view` | Get employee structure |
-| | `/api/v1/salary-structures` | POST | `salary.manage` | Create/revise salary structure|
-| | `/api/v1/salary-structures/history/{id}`| GET | `salary.view` | View salary revision history |
+| **Salary Structure** | `/api/v1/payroll/structures` | GET | `payroll.manage` | Salary structures of the active company, with their lines |
+| | `/api/v1/payroll/structures/{id}` | GET | `payroll.manage` | One structure |
+| | `/api/v1/payroll/structures` | POST | `payroll.manage` | Add a structure. Names are unique per company; line codes are unique and `BASIC` is reserved; percentages are at most 100 |
+| | `/api/v1/payroll/structures/{id}` | PUT | `payroll.manage` | Replace a structure's name and lines (payslips already worked out keep their amounts) |
+| | `/api/v1/payroll/assign-structure` | POST | `payroll.manage` | Set an employee's salary (structure + monthly basic) from a date. The previous salary ends the day before. Refused before joining, after leaving, for another company's structure, or when a salary already starts on/after the date |
+| | `/api/v1/payroll/structures/history/{employeeId}` | GET | `payroll.view` | Every salary of an employee, newest first |
 | **Loans & Advances** | `/api/v1/loans` | GET | `loans.view` | List employee loan accounts |
 | | `/api/v1/loans/me` | GET | Authenticated | List caller's active loans |
 | | `/api/v1/loans/apply` | POST | `loans.apply` | Apply for loan / advance |
@@ -2422,15 +2422,17 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/field/visits/check-out`| POST | `field.track` | Check-out at client site |
 | | `/api/v1/field/visits/history/{id}`| GET | `field.view` | List employee visit logs |
 | | `/api/v1/field/reports/travel-km` | GET | `field.view` | Distance traveled report |
-| **Payroll Processing**| `/api/v1/payroll/runs` | GET | `payroll.view` | List monthly payroll runs |
-| | `/api/v1/payroll/runs` | POST | `payroll.create` | Initialize draft payroll run |
-| | `/api/v1/payroll/runs/{id}/process` | POST | `payroll.process` | Compute earnings/deductions |
-| | `/api/v1/payroll/runs/{id}` | GET | `payroll.view` | Get payroll run breakdown |
-| | `/api/v1/payroll/runs/{id}/approve` | PATCH | `payroll.approve` | Lock & finalize payroll |
-| | `/api/v1/payroll/runs/{id}/payslips/{empId}`| GET | `payroll.view` | Download employee payslip |
-| | `/api/v1/payroll/runs/{id}/payslips/bulk`| GET | `payroll.view` | Download all payslips ZIP |
-| | `/api/v1/payroll/runs/{id}/disbursement`| GET | `payroll.export` | Export bank payment file |
-| | `/api/v1/payroll/payslips/me` | GET | Authenticated | ESS list/download my payslips|
+| **Payroll Processing**| `/api/v1/payroll/runs` | GET | `payroll.view` | Runs of the active company, newest month first, with payslip counts |
+| | `/api/v1/payroll/runs` | POST | `payroll.manage` | Calculate a month (not a future one). Everyone employed in the month with a salary gets a payslip; basic and fixed earnings are prorated for joining/leaving mid-month. A calculated or cancelled month is recalculated; an approved or paid month is refused. Returns `employeesWithoutSalary` |
+| | `/api/v1/payroll/runs/{id}/process` | POST | `payroll.process` | Calculate a run again (not once approved) |
+| | `/api/v1/payroll/runs/{id}` | GET | `payroll.view` | Run with its payslips and lines |
+| | `/api/v1/payroll/runs/{id}/approve` | POST | `payroll.approve` | Approve a calculated run with payslips. Employees see their payslips from now |
+| | `/api/v1/payroll/runs/{id}/disburse` | POST | `payroll.disburse` | Mark an approved run and its payslips as paid |
+| | `/api/v1/payroll/runs/{id}/cancel` | POST | `payroll.manage` | Cancel a run that is not paid; the month can then be run again *(new)* |
+| | `/api/v1/payroll/runs/{id}/payslips/{empId}`| GET | `payroll.view` | One employee's payslip in a run |
+| | `/api/v1/payroll/payslips/{id}` | GET | `payroll.view` | One payslip |
+| | `/api/v1/payroll/runs/{id}/disbursement`| GET | `payroll.export` | Bank transfer rows of an approved or paid run (primary bank account per employee; `missingBankDetails` counts the gaps). The portal turns it into a CSV |
+| | `/api/v1/payroll/my-payslips?year=` | GET | `payroll.self` | The caller's payslips of approved and paid runs |
 | **Statutory Compliance**| `/api/v1/compliance/summary` | GET | `compliance.view` | Monthly statutory summary |
 | | `/api/v1/compliance/epf/ecr` | GET | `compliance.export` | Export EPF ECR text file |
 | | `/api/v1/compliance/esic/monthly` | GET | `compliance.export` | Export ESIC monthly return |

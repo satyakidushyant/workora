@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { currentSalary, disbursementCsv, estimatePay, formatMoney, periodLabel } from './format';
+import type { SalaryAssignment } from './types';
+
+describe('payroll format', () => {
+  it('formats money and periods', () => {
+    expect(formatMoney(123456.5)).toBe('1,23,456.50');
+    expect(formatMoney(null)).toBe('—');
+    expect(periodLabel(11, 2026)).toBe('November 2026');
+  });
+
+  it('estimates pay the same way as the server', () => {
+    const pay = estimatePay(30000, [
+      { type: 1, calculationType: 2, defaultValue: 40 },
+      { type: 1, calculationType: 3, defaultValue: 10 },
+      { type: 1, calculationType: 1, defaultValue: 1600 },
+      { type: 2, calculationType: 2, defaultValue: 12 },
+      { type: 2, calculationType: 1, defaultValue: 200 },
+      { type: 2, calculationType: 3, defaultValue: 5 },
+    ]);
+    expect(pay).toEqual({ gross: 47960, deductions: 6198, net: 41762 });
+    expect(estimatePay(1000, [{ type: 2, calculationType: 1, defaultValue: 5000 }]).net).toBe(0);
+  });
+
+  it('picks the salary in force, else the next one', () => {
+    const a = (id: number, from: string, to: string | null) => ({ id, effectiveFrom: from, effectiveTo: to }) as SalaryAssignment;
+    const history = [a(3, '2027-01-01', null), a(2, '2026-04-01', '2026-12-31'), a(1, '2025-01-01', '2026-03-31')];
+    expect(currentSalary(history, '2026-12-03')?.id).toBe(2);
+    expect(currentSalary(history, '2027-02-01')?.id).toBe(3);
+    expect(currentSalary([a(9, '2027-01-01', null)], '2026-12-03')?.id).toBe(9);
+    expect(currentSalary([], '2026-12-03')).toBeNull();
+  });
+
+  it('builds a CSV and quotes awkward values', () => {
+    const csv = disbursementCsv({
+      payrollRunId: 1, periodMonth: 11, periodYear: 2026, totalAmount: 10, missingBankDetails: 1,
+      rows: [
+        { employeeCode: 'E1', employeeName: 'Rao, Asha', amount: 10, accountHolderName: 'A "R"', bankName: 'HDFC', accountNumber: '0012', branchCode: null },
+      ],
+    });
+    expect(csv.split('\r\n')[1]).toBe('E1,"Rao, Asha",10.00,"A ""R""",HDFC,0012,');
+  });
+});

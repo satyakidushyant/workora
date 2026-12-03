@@ -1,15 +1,16 @@
-﻿using Workora.Domain.Enums;
-using Workora.Shared.Responses;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Payroll.DTOs;
 
 /// <summary>
-/// DTO representing an individual employee payslip.
+/// One employee's payslip for a payroll run.
 /// </summary>
 public record PayslipDto(
     int Id,
     Guid Uuid,
     int PayrollRunId,
+    int PeriodMonth,
+    int PeriodYear,
     int EmployeeId,
     string EmployeeCode,
     string EmployeeName,

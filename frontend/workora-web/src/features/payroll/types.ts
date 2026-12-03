@@ -1,0 +1,147 @@
+/** Payroll run statuses (backend PayrollStatus). */
+export const PayrollStatus = { 1: 'Draft', 2: 'Calculated', 3: 'Approved', 4: 'Paid', 5: 'Cancelled' } as const;
+export type PayrollStatusCode = keyof typeof PayrollStatus;
+
+/** Salary component kinds (backend ComponentType). */
+export const ComponentType = { 1: 'Earning', 2: 'Deduction' } as const;
+export type ComponentTypeCode = keyof typeof ComponentType;
+
+/** How a component is worked out (backend CalculationType). */
+export const CalculationType = { 1: 'Fixed amount', 2: '% of basic', 3: '% of gross' } as const;
+export type CalculationTypeCode = keyof typeof CalculationType;
+
+/** Payslip payment status (backend PaymentStatus). */
+export const PaymentStatus = { 1: 'Pending', 2: 'Paid', 3: 'Failed' } as const;
+export type PaymentStatusCode = keyof typeof PaymentStatus;
+
+export interface PayrollRun {
+  id: number;
+  uuid: string;
+  companyId: number;
+  periodMonth: number;
+  periodYear: number;
+  status: PayrollStatusCode;
+  totalGrossPay: number;
+  totalDeductions: number;
+  totalNetPay: number;
+  totalEmployees: number;
+  processedAt: string | null;
+  approvedBy: number | null;
+  approvedAt: string | null;
+  disbursedAt: string | null;
+  createdAt: string;
+  /** Only set right after a calculation. */
+  employeesWithoutSalary?: number | null;
+}
+
+export interface PayslipItem {
+  id: number;
+  componentName: string;
+  componentCode: string;
+  type: ComponentTypeCode;
+  amount: number;
+}
+
+export interface Payslip {
+  id: number;
+  uuid: string;
+  payrollRunId: number;
+  periodMonth: number;
+  periodYear: number;
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  grossSalary: number;
+  totalDeductions: number;
+  netSalary: number;
+  paymentStatus: PaymentStatusCode;
+  paymentDate: string | null;
+  items: PayslipItem[];
+  createdAt: string;
+}
+
+export interface PayrollRunDetail extends Omit<PayrollRun, 'totalEmployees'> {
+  payslips: Payslip[];
+}
+
+export interface SalaryComponent {
+  id: number;
+  salaryStructureId: number;
+  name: string;
+  code: string;
+  type: ComponentTypeCode;
+  calculationType: CalculationTypeCode;
+  defaultValue: number;
+  isTaxable: boolean;
+}
+
+export interface SalaryStructure {
+  id: number;
+  uuid: string;
+  companyId: number;
+  name: string;
+  description: string | null;
+  components: SalaryComponent[];
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface SalaryComponentInput {
+  name: string;
+  code: string;
+  type: ComponentTypeCode;
+  calculationType: CalculationTypeCode;
+  defaultValue: number;
+  isTaxable: boolean;
+}
+
+export interface SalaryStructureInput {
+  name: string;
+  description: string | null;
+  components: SalaryComponentInput[];
+}
+
+export interface SalaryAssignment {
+  id: number;
+  employeeId: number;
+  salaryStructureId: number;
+  salaryStructureName: string;
+  baseSalary: number;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+  isActive: boolean;
+  components: SalaryComponent[];
+}
+
+export interface AssignSalaryInput {
+  employeeId: number;
+  salaryStructureId: number;
+  baseSalary: number;
+  effectiveFrom: string;
+  effectiveTo: string | null;
+}
+
+export interface DisbursementRow {
+  employeeCode: string;
+  employeeName: string;
+  amount: number;
+  accountHolderName: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+  branchCode: string | null;
+}
+
+export interface DisbursementFile {
+  payrollRunId: number;
+  periodMonth: number;
+  periodYear: number;
+  totalAmount: number;
+  missingBankDetails: number;
+  rows: DisbursementRow[];
+}
+
+export interface PayrollRunQuery {
+  pageNumber: number;
+  pageSize: number;
+  status?: PayrollStatusCode;
+}

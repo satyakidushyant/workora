@@ -40,7 +40,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     /// <inheritdoc />
     public async Task<ApiResponse<PayrollRunDto>> Handle(ApprovePayrollRunCommand request, CancellationToken ct)
     {
-        var run = await _payrollRepository.GetByIdAsync(request.Id, ct);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
         if (run == null)
         {
             return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
@@ -49,6 +49,11 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         if (run.Status != PayrollStatus.Calculated)
         {
             return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunMustBeCalculatedToApprove.GetDescription());
+        }
+
+        if (run.Payslips.Count == 0)
+        {
+            return ApiResponse<PayrollRunDto>.Fail("This payroll has no payslips. Assign salaries and calculate it again.");
         }
 
         var approverUserId = 0;

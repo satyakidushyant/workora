@@ -19,17 +19,20 @@ public class PayrollMappingProfile : Profile
             .ForMember(d => d.Components, opt => opt.MapFrom(s => s.Components));
 
         CreateMap<EmployeeSalaryAssignment, EmployeeSalaryAssignmentDto>()
-            .ForMember(d => d.SalaryStructureName, opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Name : string.Empty))
-            .ForMember(d => d.Components, opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Components : null));
+            .ForCtorParam(nameof(EmployeeSalaryAssignmentDto.SalaryStructureName), opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Name : string.Empty))
+            .ForCtorParam(nameof(EmployeeSalaryAssignmentDto.Components), opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Components : new List<SalaryComponent>()));
 
         CreateMap<PayslipItem, PayslipItemDto>();
         CreateMap<Payslip, PayslipDto>()
+            .ForCtorParam(nameof(PayslipDto.PeriodMonth), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodMonth : 0))
+            .ForCtorParam(nameof(PayslipDto.PeriodYear), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodYear : 0))
             .ForMember(d => d.Items, opt => opt.MapFrom(s => s.Items));
 
         CreateMap<PayrollRun, PayrollRunDto>()
-            .ForMember(d => d.TotalEmployees, opt => opt.MapFrom(s => s.Payslips.Count));
-
+            .ForCtorParam(nameof(PayrollRunDto.TotalEmployees), opt => opt.MapFrom(s => s.Payslips.Count))
+            .ForMember(d => d.EmployeesWithoutSalary, opt => opt.Ignore());
         CreateMap<PayrollRun, PayrollRunDetailDto>()
-            .ForMember(d => d.Payslips, opt => opt.MapFrom(s => s.Payslips));
+            .ForMember(d => d.Payslips, opt => opt.MapFrom(s => s.Payslips))
+            .ForMember(d => d.EmployeesWithoutSalary, opt => opt.Ignore());
     }
 }

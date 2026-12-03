@@ -1,27 +1,24 @@
-﻿using AutoMapper;
 using FluentValidation;
-using MediatR;
-using Workora.Application.Features.Payroll.DTOs;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
-using Workora.Domain.Interfaces;
-using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Payroll.Commands.CreatePayrollRun;
 
 /// <summary>
-/// Validator for <see cref="CreatePayrollRunCommand"/>.
+/// Validator for <see cref="CreatePayrollRunCommand"/>. The month cannot be in the future.
 /// </summary>
 public class CreatePayrollRunCommandValidator : AbstractValidator<CreatePayrollRunCommand>
 {
     /// <summary>
-    /// Initializes validation rules for initiating payroll run.
+    /// Initializes a new instance of the <see cref="CreatePayrollRunCommandValidator"/> class.
     /// </summary>
     public CreatePayrollRunCommandValidator()
     {
         RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
         RuleFor(x => x.PeriodMonth).InclusiveBetween(1, 12).WithMessage("Month must be between 1 and 12.");
-        RuleFor(x => x.PeriodYear).GreaterThanOrEqualTo(2020).WithMessage("Valid year is required.");
+        RuleFor(x => x.PeriodYear).InclusiveBetween(2000, 2100).WithMessage("Valid year is required.");
+        RuleFor(x => x)
+            .Must(x => x.PeriodYear * 12 + x.PeriodMonth <= DateTime.UtcNow.Year * 12 + DateTime.UtcNow.Month)
+            .When(x => x.PeriodMonth is >= 1 and <= 12)
+            .WithName("PeriodMonth")
+            .WithMessage("You cannot run payroll for a future month.");
     }
 }

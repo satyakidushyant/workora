@@ -26,4 +26,19 @@ public interface ISalaryStructureRepository : IRepository<SalaryStructure>
     /// Assigns a salary structure to an employee.
     /// </summary>
     Task AssignStructureAsync(EmployeeSalaryAssignment assignment, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets every salary assignment of an employee, newest first, with the structure and its components.
+    /// </summary>
+    Task<IReadOnlyList<EmployeeSalaryAssignment>> GetAssignmentHistoryAsync(int employeeId, CancellationToken ct = default);
+
+    /// <summary>
+    /// True when the employee has an assignment that starts on or after <paramref name="date"/>.
+    /// </summary>
+    Task<bool> HasAssignmentStartingFromAsync(int employeeId, DateOnly date, CancellationToken ct = default);
+
+    /// <summary>
+    /// True when another structure of the company already uses <paramref name="name"/> (case-insensitive).
+    /// </summary>
+    Task<bool> IsNameTakenAsync(int companyId, string name, int? excludeId, CancellationToken ct = default);
 }

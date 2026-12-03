@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
@@ -13,12 +14,14 @@ public class GetSalaryStructuresListQueryHandler : IRequestHandler<GetSalaryStru
 {
     private readonly ISalaryStructureRepository _salaryStructureRepository;
     private readonly IMapper _mapper;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetSalaryStructuresListQueryHandler"/> class.
     /// </summary>
-    public GetSalaryStructuresListQueryHandler(ISalaryStructureRepository salaryStructureRepository, IMapper mapper)
+    public GetSalaryStructuresListQueryHandler(ISalaryStructureRepository salaryStructureRepository, IMapper mapper, ITenantContext tenantContext)
     {
+        _tenantContext = tenantContext;
         _salaryStructureRepository = salaryStructureRepository;
         _mapper = mapper;
     }
@@ -26,7 +29,7 @@ public class GetSalaryStructuresListQueryHandler : IRequestHandler<GetSalaryStru
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> Handle(GetSalaryStructuresListQuery request, CancellationToken ct)
     {
-        var structures = await _salaryStructureRepository.GetByCompanyIdAsync(request.CompanyId, ct);
+        var structures = await _salaryStructureRepository.GetByCompanyIdAsync(_tenantContext.ResolveCompanyId(request.CompanyId) ?? -1, ct);
         var dtos = _mapper.Map<IReadOnlyList<SalaryStructureDto>>(structures);
         return ApiResponse<IReadOnlyList<SalaryStructureDto>>.Success(dtos);
     }

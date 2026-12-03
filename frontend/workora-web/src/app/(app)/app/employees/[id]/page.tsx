@@ -8,13 +8,16 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { useHasModule } from '@workora/shared/hooks/useModule';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { formatDate } from '@workora/shared/lib/utils';
 import {
   BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
 } from '@/features/employees/components/employee-dialogs';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
+import { SalaryCard } from '@/features/payroll/components/salary-card';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
 import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
@@ -38,6 +41,9 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const canUpdate = useHasPermission(Permissions.EmployeesUpdate);
   const canTransfer = useHasPermission(Permissions.EmployeesTransfer);
   const canTerminate = useHasPermission(Permissions.EmployeesTerminate);
+  const hasPayroll = useHasModule(ModuleCodes.Payroll);
+  const canViewPay = useHasPermission(Permissions.PayrollView);
+  const showSalary = hasPayroll && canViewPay;
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
@@ -158,6 +164,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             )}
           </CardBody>
         </Card>
+        {showSalary && <SalaryCard employeeId={e.id} hireDate={e.hireDate} canChange={!left} />}
         <Card>
           <CardHeader title="Employment history" />
           <CardBody>

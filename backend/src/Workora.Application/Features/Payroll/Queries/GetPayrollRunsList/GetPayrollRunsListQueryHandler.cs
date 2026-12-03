@@ -8,7 +8,7 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Payroll.Queries.GetPayrollRunsList;
 
 /// <summary>
-/// Handler for <see cref="GetPayrollRunsListQuery"/>.
+/// Handler for <see cref="GetPayrollRunsListQuery"/>: the company's runs, newest month first, with payslip counts.
 /// </summary>
 public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsListQuery, ApiResponse<PagedResponse<PayrollRunDto>>>
 {
@@ -19,10 +19,7 @@ public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsList
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPayrollRunsListQueryHandler"/> class.
     /// </summary>
-    public GetPayrollRunsListQueryHandler(
-        IPayrollRepository payrollRepository,
-        ITenantContext tenantContext,
-        IMapper mapper)
+    public GetPayrollRunsListQueryHandler(IPayrollRepository payrollRepository, ITenantContext tenantContext, IMapper mapper)
     {
         _payrollRepository = payrollRepository;
         _tenantContext = tenantContext;
@@ -32,14 +29,15 @@ public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsList
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> Handle(GetPayrollRunsListQuery request, CancellationToken ct)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var runs = await _payrollRepository.GetPagedRunsAsync(request.PageNumber, request.PageSize, companyId, request.Status, ct);
+        var totalCount = await _payrollRepository.GetRunsCountAsync(companyId, request.Status, ct);
+        var counts = await _payrollRepository.GetPayslipCountsAsync(runs.Select(r => r.Id).ToList(), ct);
 
-        var runs = await _payrollRepository.GetPagedRunsAsync(request.PageNumber, request.PageSize, targetCompanyId, request.Status, ct);
-        var totalCount = await _payrollRepository.GetRunsCountAsync(targetCompanyId, request.Status, ct);
-
-        var dtos = _mapper.Map<IReadOnlyList<PayrollRunDto>>(runs);
-        var paged = new PagedResponse<PayrollRunDto>(dtos, totalCount, request.PageNumber, request.PageSize);
-
-        return ApiResponse<PagedResponse<PayrollRunDto>>.Success(paged);
+        var dtos = runs
+            .Select(r => _mapper.Map<PayrollRunDto>(r) with { TotalEmployees = counts.GetValueOrDefault(r.Id) })
+            .ToList();
+        return ApiResponse<PagedResponse<PayrollRunDto>>.Success(
+            new PagedResponse<PayrollRunDto>(dtos, totalCount, request.PageNumber, request.PageSize));
     }
 }

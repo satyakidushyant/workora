@@ -104,4 +104,20 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
             .ThenByDescending(p => p.PayrollRun.PeriodMonth)
             .ToListAsync(ct);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<int, int>> GetPayslipCountsAsync(IReadOnlyCollection<int> runIds, CancellationToken ct = default)
+    {
+        if (runIds.Count == 0)
+        {
+            return new Dictionary<int, int>();
+        }
+
+        return await _dbContext.Set<Payslip>()
+            .AsNoTracking()
+            .Where(p => runIds.Contains(p.PayrollRunId))
+            .GroupBy(p => p.PayrollRunId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+    }
 }

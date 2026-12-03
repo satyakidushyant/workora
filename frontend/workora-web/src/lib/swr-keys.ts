@@ -32,6 +32,11 @@ export const keys = {
   myAttendanceSummary: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'my-attendance-summary', year, month] as const,
   myCorrections: (companyUuid: string, q: object) => ['c', companyUuid, 'my-corrections', q] as const,
   myProfile: (companyUuid: string) => ['c', companyUuid, 'my-profile'] as const,
+  myPayslips: (companyUuid: string, year: number) => ['c', companyUuid, 'my-payslips', year] as const,
+  payrollRuns: (companyUuid: string, q: object) => ['c', companyUuid, 'payroll-runs', q] as const,
+  payrollRun: (companyUuid: string, id: number) => ['c', companyUuid, 'payroll-run', id] as const,
+  salaryStructures: (companyUuid: string) => ['c', companyUuid, 'payroll-structures'] as const,
+  salaryHistory: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'payroll-salary-history', employeeId] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.

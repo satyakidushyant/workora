@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Workora.Application.Features.Payroll.Commands.ApprovePayrollRun;
 using Workora.Application.Features.Payroll.Commands.AssignSalaryStructure;
+using Workora.Application.Features.Payroll.Commands.CancelPayrollRun;
 using Workora.Application.Features.Payroll.Commands.CreatePayrollRun;
 using Workora.Application.Features.Payroll.Commands.CreateSalaryStructure;
 using Workora.Application.Features.Payroll.Commands.DisbursePayrollRun;
@@ -53,7 +54,7 @@ public class PayrollController : ControllerBase
     /// <returns>A list of salary structures.</returns>
     [HttpGet("structures")]
     [Authorize(Policy = "payroll.manage")]
-    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] int companyId)
+    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] int? companyId = null)
         => await _mediator.Send(new GetSalaryStructuresListQuery(companyId));
 
     /// <summary>
@@ -152,6 +153,14 @@ public class PayrollController : ControllerBase
     /// </summary>
     /// <param name="id">The payroll run ID.</param>
     /// <returns>The disbursed payroll run.</returns>
+    /// <summary>
+    /// Cancels a payroll run that has not been paid, so the month can be run again.
+    /// </summary>
+    [HttpPost("runs/{id:int}/cancel")]
+    [Authorize(Policy = "payroll.manage")]
+    public async Task<ApiResponse<PayrollRunDto>> CancelRun(int id)
+        => await _mediator.Send(new CancelPayrollRunCommand(id));
+
     [HttpPost("runs/{id:int}/disburse")]
     [Authorize(Policy = "payroll.disburse")]
     public async Task<ApiResponse<PayrollRunDto>> DisburseRun(int id)

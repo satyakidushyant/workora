@@ -102,6 +102,23 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
         TotalNetPay = _payslips.Sum(p => p.NetSalary);
         Status = PayrollStatus.Calculated;
         ProcessedAt = DateTimeOffset.UtcNow;
+        ApprovedBy = null;
+        ApprovedAt = null;
+    }
+
+    /// <summary>
+    /// True while the run can be (re)calculated: it is not approved or paid yet.
+    /// </summary>
+    public bool CanRecalculate => Status is PayrollStatus.Draft or PayrollStatus.Calculated or PayrollStatus.Cancelled;
+
+    /// <summary>
+    /// Cancels a run that has not been paid. A cancelled run can be calculated again for the same month.
+    /// </summary>
+    public void Cancel()
+    {
+        Status = PayrollStatus.Cancelled;
+        ApprovedBy = null;
+        ApprovedAt = null;
     }
 
     /// <summary>

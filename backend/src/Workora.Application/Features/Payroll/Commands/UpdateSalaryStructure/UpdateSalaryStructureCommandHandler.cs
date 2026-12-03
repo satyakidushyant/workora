@@ -41,12 +41,18 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
             return ApiResponse<SalaryStructureDto>.Fail(ResponseMessage.SalaryStructureNotFound.GetDescription());
         }
 
-        structure.Update(request.Name, request.Description);
+        if (await _salaryStructureRepository.IsNameTakenAsync(structure.CompanyId, request.Name, structure.Id, ct))
+        {
+            const string taken = "Another salary structure already uses this name.";
+            return ApiResponse<SalaryStructureDto>.Fail(taken, [new FieldError("Name", taken)]);
+        }
+
+        structure.Update(request.Name.Trim(), string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim());
 
         var newComponents = request.Components.Select(comp => SalaryComponent.Create(
             structure.Id,
-            comp.Name,
-            comp.Code,
+            comp.Name.Trim(),
+            comp.Code.Trim(),
             comp.Type,
             comp.CalculationType,
             comp.DefaultValue,

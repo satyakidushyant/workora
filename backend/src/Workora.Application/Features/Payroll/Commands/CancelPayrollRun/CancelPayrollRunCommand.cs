@@ -1,0 +1,60 @@
+using AutoMapper;
+using MediatR;
+using Workora.Application.Features.Payroll.DTOs;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Payroll.Commands.CancelPayrollRun;
+
+/// <summary>
+/// Cancels a payroll run that has not been paid. The month can then be run again.
+/// </summary>
+/// <param name="Id">The payroll run id.</param>
+public record CancelPayrollRunCommand(int Id) : IRequest<ApiResponse<PayrollRunDto>>;
+
+/// <summary>
+/// Handler for <see cref="CancelPayrollRunCommand"/>.
+/// </summary>
+public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCommand, ApiResponse<PayrollRunDto>>
+{
+    private readonly IPayrollRepository _payrollRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IMapper _mapper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CancelPayrollRunCommandHandler"/> class.
+    /// </summary>
+    public CancelPayrollRunCommandHandler(IPayrollRepository payrollRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    {
+        _payrollRepository = payrollRepository;
+        _unitOfWork = unitOfWork;
+        _mapper = mapper;
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<PayrollRunDto>> Handle(CancelPayrollRunCommand request, CancellationToken ct)
+    {
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
+        if (run == null)
+        {
+            return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
+        }
+
+        if (run.Status == PayrollStatus.Disbursed)
+        {
+            return ApiResponse<PayrollRunDto>.Fail("A paid payroll cannot be cancelled.");
+        }
+
+        if (run.Status == PayrollStatus.Cancelled)
+        {
+            return ApiResponse<PayrollRunDto>.Fail("This payroll is already cancelled.");
+        }
+
+        run.Cancel();
+        _payrollRepository.Update(run);
+        await _unitOfWork.SaveChangesAsync(ct);
+        return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), "Payroll run cancelled.");
+    }
+}

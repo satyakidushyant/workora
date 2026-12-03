@@ -73,7 +73,7 @@ public class EmployeeSalaryAssignment : TenantAuditableEntity
     /// </summary>
     public void EndAssignment(DateOnly effectiveTo)
     {
+        // The row stays active: it is still the salary for the dates it covers (past payroll months).
         EffectiveTo = effectiveTo;
-        IsActive = false;
     }
 }

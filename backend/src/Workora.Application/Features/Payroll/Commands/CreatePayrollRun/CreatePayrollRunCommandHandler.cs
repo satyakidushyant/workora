@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using FluentValidation;
+using AutoMapper;
 using MediatR;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -11,14 +11,14 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Payroll.Commands.CreatePayrollRun;
 
 /// <summary>
-/// Handler for <see cref="CreatePayrollRunCommand"/>.
+/// Handler for <see cref="CreatePayrollRunCommand"/>: creates the month's run for a company and works out every
+/// payslip. A month that already has a calculated or cancelled run is recalculated; an approved or paid month is refused.
 /// </summary>
 public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCommand, ApiResponse<PayrollRunDetailDto>>
 {
     private readonly IPayrollRepository _payrollRepository;
-    private readonly ISalaryStructureRepository _salaryStructureRepository;
-    private readonly IEmployeeRepository _employeeRepository;
     private readonly ICompanyRepository _companyRepository;
+    private readonly PayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -27,16 +27,14 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     /// </summary>
     public CreatePayrollRunCommandHandler(
         IPayrollRepository payrollRepository,
-        ISalaryStructureRepository salaryStructureRepository,
-        IEmployeeRepository employeeRepository,
         ICompanyRepository companyRepository,
+        PayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _payrollRepository = payrollRepository;
-        _salaryStructureRepository = salaryStructureRepository;
-        _employeeRepository = employeeRepository;
         _companyRepository = companyRepository;
+        _builder = builder;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -51,90 +49,30 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         }
 
         var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, ct);
-        if (existing != null && existing.Status != PayrollStatus.Draft)
+        if (existing != null && !existing.CanRecalculate)
         {
-            return ApiResponse<PayrollRunDetailDto>.Fail(ResponseMessage.PayrollRunAlreadyExists.GetDescription());
+            var message = existing.Status == PayrollStatus.Disbursed
+                ? "Payroll for this month has already been paid."
+                : "Payroll for this month is already approved. Cancel it first to run it again.";
+            return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
         }
 
-        var payrollRun = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear);
-
-        var employees = await _employeeRepository.GetExportListAsync(status: EmploymentStatus.Active, ct: ct);
-        var targetDate = new DateOnly(request.PeriodYear, request.PeriodMonth, 1);
-
-        var payslips = new List<Payslip>();
-
-        foreach (var emp in employees)
-        {
-            var assignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(emp.Id, targetDate, ct);
-            if (assignment == null || assignment.SalaryStructure == null) continue;
-
-            var baseSalary = assignment.BaseSalary;
-            var items = new List<PayslipItem>();
-
-            // Basic salary item
-            items.Add(PayslipItem.Create(0, "Base Basic Salary", "BASIC", ComponentType.Earning, baseSalary));
-
-            decimal grossEarnings = baseSalary;
-            decimal totalDeductions = 0;
-
-            foreach (var comp in assignment.SalaryStructure.Components)
-            {
-                decimal amount;
-                if (comp.CalculationType == CalculationType.Fixed)
-                {
-                    amount = comp.DefaultValue;
-                }
-                else if (comp.CalculationType == CalculationType.PercentageOfBasic)
-                {
-                    amount = Math.Round((baseSalary * comp.DefaultValue) / 100m, 2);
-                }
-                else // PercentageOfGross
-                {
-                    amount = Math.Round((grossEarnings * comp.DefaultValue) / 100m, 2);
-                }
-
-                if (comp.Type == ComponentType.Earning)
-                {
-                    grossEarnings += amount;
-                    items.Add(PayslipItem.Create(0, comp.Name, comp.Code, ComponentType.Earning, amount));
-                }
-                else
-                {
-                    totalDeductions += amount;
-                    items.Add(PayslipItem.Create(0, comp.Name, comp.Code, ComponentType.Deduction, amount));
-                }
-            }
-
-            var netSalary = Math.Max(0, grossEarnings - totalDeductions);
-
-            var payslip = Payslip.Create(
-                payrollRun.Id,
-                emp.Id,
-                emp.EmployeeCode,
-                $"{emp.FirstName} {emp.LastName}".Trim(),
-                grossEarnings,
-                totalDeductions,
-                netSalary,
-                items);
-
-            payslips.Add(payslip);
-        }
-
-        payrollRun.SetPayslips(payslips);
+        var run = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear);
+        var withoutSalary = await _builder.BuildAsync(run, ct);
 
         if (existing == null)
         {
-            await _payrollRepository.AddAsync(payrollRun, ct);
+            await _payrollRepository.AddAsync(run, ct);
         }
         else
         {
-            _payrollRepository.Update(payrollRun);
+            _payrollRepository.Update(run);
         }
 
         await _unitOfWork.SaveChangesAsync(ct);
 
-        var fullyLoaded = await _payrollRepository.GetWithPayslipsAsync(payrollRun.Id, ct);
-        var dto = _mapper.Map<PayrollRunDetailDto>(fullyLoaded ?? payrollRun);
+        var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, ct);
+        var dto = _mapper.Map<PayrollRunDetailDto>(loaded ?? run) with { EmployeesWithoutSalary = withoutSalary };
         return ApiResponse<PayrollRunDetailDto>.Success(dto, ResponseMessage.PayrollRunCreated.GetDescription());
     }
 }
