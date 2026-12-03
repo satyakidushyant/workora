@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
@@ -58,17 +59,15 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveOnlyPendingCanBeRejected.GetDescription());
         }
 
-        var approverEmpId = 0;
-        var role = "Approver";
-        if (_currentUserService.UserId.HasValue)
+        var approver = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        if (approver != null && approver.Id == leaveRequest.EmployeeId)
         {
-            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
-            if (user != null)
-            {
-                var emp = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
-                if (emp != null) approverEmpId = emp.Id;
-            }
+            return ApiResponse<LeaveRequestDto>.Fail("You cannot approve or reject your own leave request.");
         }
+
+        // 0 means the approver has no employee record (for example an HR admin account).
+        var approverEmpId = approver?.Id ?? 0;
+        var role = leaveRequest.Status == LeaveRequestStatus.PendingHrApproval ? "HR" : "Manager";
 
         leaveRequest.Reject(approverEmpId, role, request.Comments);
 

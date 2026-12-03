@@ -15,6 +15,7 @@ namespace Workora.Application.Features.Leave.Commands.CreateLeaveType;
 /// </summary>
 public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeCommand, ApiResponse<LeaveTypeDto>>
 {
+    private const string CodeTaken = "Another leave type already uses this code.";
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -44,10 +45,15 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
             return ApiResponse<LeaveTypeDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
+        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(request.CompanyId, request.Code, null, ct))
+        {
+            return ApiResponse<LeaveTypeDto>.Fail(CodeTaken, [new FieldError("Code", CodeTaken)]);
+        }
+
         var leaveType = LeaveType.Create(
             request.CompanyId,
-            request.Name,
-            request.Code,
+            request.Name.Trim(),
+            request.Code.Trim(),
             request.AnnualQuota,
             request.RequiresHrApproval,
             request.AllowNegativeBalance,

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
@@ -13,12 +14,14 @@ public class GetLeaveTypesListQueryHandler : IRequestHandler<GetLeaveTypesListQu
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly IMapper _mapper;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLeaveTypesListQueryHandler"/> class.
     /// </summary>
-    public GetLeaveTypesListQueryHandler(ILeaveRequestRepository leaveRequestRepository, IMapper mapper)
+    public GetLeaveTypesListQueryHandler(ILeaveRequestRepository leaveRequestRepository, IMapper mapper, ITenantContext tenantContext)
     {
+        _tenantContext = tenantContext;
         _leaveRequestRepository = leaveRequestRepository;
         _mapper = mapper;
     }
@@ -26,7 +29,7 @@ public class GetLeaveTypesListQueryHandler : IRequestHandler<GetLeaveTypesListQu
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> Handle(GetLeaveTypesListQuery request, CancellationToken ct)
     {
-        var types = await _leaveRequestRepository.GetLeaveTypesAsync(request.CompanyId, ct);
+        var types = await _leaveRequestRepository.GetLeaveTypesAsync(_tenantContext.ResolveCompanyId(request.CompanyId), ct);
         var dtos = _mapper.Map<IReadOnlyList<LeaveTypeDto>>(types);
         return ApiResponse<IReadOnlyList<LeaveTypeDto>>.Success(dtos);
     }

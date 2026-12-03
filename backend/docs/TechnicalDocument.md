@@ -2386,13 +2386,15 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/leave/types` | POST | `leave.manage` | Create leave type policy |
 | | `/api/v1/leave/types/{id}` | PUT | `leave.manage` | Update leave type policy |
 | | `/api/v1/leave/balances/{id}` | GET | `leave.view` | Get employee leave balances |
-| | `/api/v1/leave/balances/me` | GET | Authenticated | Get caller's leave balance |
+| | `/api/v1/leave/balances/{employeeId}/{leaveTypeId}` | PUT | `leave.manage` | Set an employee's allocated days for a year (not below days already used or pending) |
+| | `/api/v1/leave/balances/me` | GET | Authenticated | Get caller's leave balance (one row per active leave type; types without a stored balance show the annual quota) |
 | | `/api/v1/leave/requests` | GET | `leave.view` | List leave applications |
-| | `/api/v1/leave/requests` | POST | `leave.apply` | Submit leave application |
-| | `/api/v1/leave/requests/{id}/approve`| PATCH | `leave.approve` | Approve leave application |
+| | `/api/v1/leave/requests/mine` | GET | `leave.apply` | Caller's own leave applications |
+| | `/api/v1/leave/requests` | POST | `leave.apply` | Submit leave application. The server counts the days, skipping the company's weekly offs (`WeeklyOffPolicy`; alternate Saturday = 2nd and 4th) and holidays; half day = 0.5. Pending or approved overlaps and ranges across years are refused. `employeeId` (apply for someone else) needs `leave.manage` |
+| | `/api/v1/leave/requests/{id}/approve`| PATCH | `leave.approve` | Approve leave application (not your own; types with HR approval need two approvals) |
 | | `/api/v1/leave/requests/{id}/reject` | PATCH | `leave.approve` | Reject leave application |
-| | `/api/v1/leave/requests/{id}/cancel` | PATCH | `leave.apply` | Cancel leave application |
-| | `/api/v1/leave/calendar` | GET | `leave.view` | Team leave calendar |
+| | `/api/v1/leave/requests/{id}/cancel` | PATCH | `leave.apply` | Cancel leave application: the employee for their own pending leave or approved leave not yet started; approvers for any. Days go back to the balance |
+| | `/api/v1/leave/calendar` | GET | `leave.view` | Leave calendar of the active company (`includePending` adds requests waiting for approval) |
 | **Salary Structure** | `/api/v1/payheads` | GET | `salary.view` | List salary payheads |
 | | `/api/v1/payheads` | POST | `salary.manage` | Create salary payhead |
 | | `/api/v1/payheads/{id}` | PUT | `salary.manage` | Update salary payhead |

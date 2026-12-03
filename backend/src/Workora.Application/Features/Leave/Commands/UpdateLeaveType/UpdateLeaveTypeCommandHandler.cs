@@ -40,9 +40,16 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
             return ApiResponse<LeaveTypeDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription());
         }
 
+        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(leaveType.CompanyId, request.Code, leaveType.Id, ct))
+        {
+            const string codeTaken = "Another leave type already uses this code.";
+            return ApiResponse<LeaveTypeDto>.Fail(codeTaken, [new FieldError("Code", codeTaken)]);
+        }
+
+        leaveType.IsActive = request.IsActive;
         leaveType.Update(
-            request.Name,
-            request.Code,
+            request.Name.Trim(),
+            request.Code.Trim(),
             request.AnnualQuota,
             request.RequiresHrApproval,
             request.AllowNegativeBalance,

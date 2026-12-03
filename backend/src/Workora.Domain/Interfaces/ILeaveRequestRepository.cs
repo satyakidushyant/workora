@@ -16,7 +16,7 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// <summary>
     /// Checks for overlapping approved leave requests for an employee.
     /// </summary>
-    Task<bool> HasOverlappingApprovedLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default);
+    Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default);
 
     /// <summary>
     /// Gets a paginated list of leave requests with filters.
@@ -47,7 +47,7 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// <summary>
     /// Gets all leave requests for a calendar view within a date range.
     /// </summary>
-    Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, CancellationToken ct = default);
+    Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken ct = default);
 
     /// <summary>
     /// Gets all configured leave types for a company.
@@ -68,4 +68,9 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// Updates a leave type definition.
     /// </summary>
     void UpdateLeaveType(LeaveType leaveType);
+
+    /// <summary>
+    /// Checks whether another leave type of the company already uses the code.
+    /// </summary>
+    Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default);
 }

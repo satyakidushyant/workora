@@ -6,8 +6,10 @@ import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { useEmployees } from '../hooks/useEmployees';
 
 /** Pick one current employee of the active company (searchable, 20 results at a time). */
-export function EmployeePicker({ id, value, onChange, invalid }: {
+export function EmployeePicker({ id, value, onChange, invalid, onLabel }: {
   id: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean;
+  /** Called with the chosen option's text, e.g. "Asha Rao (EMP001)". */
+  onLabel?: (label: string | null) => void;
 }) {
   const [search, setSearch] = useState('');
   const [chosenLabel, setChosenLabel] = useState<string | null>(null);
@@ -26,7 +28,9 @@ export function EmployeePicker({ id, value, onChange, invalid }: {
         aria-invalid={invalid}
         value={value ?? ''}
         onChange={(e) => {
-          setChosenLabel(e.target.selectedOptions[0]?.text ?? null);
+          const label = e.target.value ? e.target.selectedOptions[0]?.text ?? null : null;
+          setChosenLabel(label);
+          onLabel?.(label);
           onChange(e.target.value ? Number(e.target.value) : null);
         }}
       >

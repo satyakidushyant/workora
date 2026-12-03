@@ -1,0 +1,29 @@
+using Workora.Application.Common.Interfaces;
+using Workora.Domain.Entities;
+using Workora.Domain.Interfaces;
+
+namespace Workora.Application.Features.Leave.Common;
+
+/// <summary>
+/// Finds the employee record of the signed-in user.
+/// </summary>
+public static class LeaveActor
+{
+    /// <summary>
+    /// Returns the caller's employee record, or null when the user has none.
+    /// </summary>
+    public static async Task<Employee?> GetCurrentEmployeeAsync(
+        ICurrentUserService currentUser,
+        IUserRepository users,
+        IEmployeeRepository employees,
+        CancellationToken ct)
+    {
+        if (currentUser.UserId == null)
+        {
+            return null;
+        }
+
+        var user = await users.GetByUuidAsync(currentUser.UserId.Value, ct);
+        return user == null ? null : await employees.GetByUserIdAsync(user.Id, ct);
+    }
+}

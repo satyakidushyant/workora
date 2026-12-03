@@ -349,7 +349,7 @@ public enum ResponseMessage
     [Description("Insufficient leave balance for this request.")]
     InsufficientLeaveBalance,
 
-    [Description("You already have an approved leave request in this date range.")]
+    [Description("There is already a pending or approved leave request in this date range.")]
     LeaveAlreadyRequestedForRange,
 
     [Description("Only pending leave requests can be approved.")]

@@ -104,4 +104,20 @@ public class LeaveBalance : TenantAuditableEntity
     {
         PendingDays = Math.Max(0, PendingDays - days);
     }
+
+    /// <summary>
+    /// Gives back days of an approved leave that was cancelled.
+    /// </summary>
+    public void RefundUsedDays(decimal days)
+    {
+        UsedDays = Math.Max(0, UsedDays - days);
+    }
+
+    /// <summary>
+    /// Sets the number of days granted for the year.
+    /// </summary>
+    public void SetAllocation(decimal allocatedDays)
+    {
+        AllocatedDays = allocatedDays;
+    }
 }

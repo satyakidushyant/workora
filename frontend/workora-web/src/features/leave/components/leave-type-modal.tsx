@@ -1,0 +1,78 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Button } from '@workora/shared/components/ui/button';
+import { Checkbox } from '@workora/shared/components/ui/checkbox';
+import { Field, Input, Textarea } from '@workora/shared/components/ui/input';
+import { Modal } from '@workora/shared/components/ui/modal';
+import { ApiError } from '@workora/shared/lib/api-error';
+import { applyServerErrors } from '@workora/shared/lib/form-errors';
+import { toast } from '@workora/shared/store/toast.store';
+import { useActiveCompanyRecord } from '@/features/company-setup/hooks/useCompanySetup';
+import { useRefreshLeave } from '../hooks/useLeave';
+import { leaveTypeSchema, type LeaveTypeForm } from '../schemas/leave.schema';
+import { leaveService as svc } from '../services/leave.service';
+import type { LeaveType } from '../types';
+
+const fields = ['name', 'code', 'annualQuota', 'requiresHrApproval', 'allowNegativeBalance', 'description'] as const;
+const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
+
+export function LeaveTypeModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: LeaveType | null }) {
+  const refresh = useRefreshLeave();
+  const { data: company } = useActiveCompanyRecord();
+  const [formError, setFormError] = useState<string | null>(null);
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<LeaveTypeForm>({ resolver: zodResolver(leaveTypeSchema) });
+
+  useEffect(() => {
+    if (!open) return;
+    setFormError(null);
+    reset(editing
+      ? {
+          name: editing.name, code: editing.code, annualQuota: editing.annualQuota, requiresHrApproval: editing.requiresHrApproval,
+          allowNegativeBalance: editing.allowNegativeBalance, isActive: editing.isActive, description: editing.description ?? '',
+        }
+      : { name: '', code: '', annualQuota: 12, requiresHrApproval: false, allowNegativeBalance: false, isActive: true, description: '' });
+  }, [open, editing, reset]);
+
+  const onSubmit = async ({ isActive, ...v }: LeaveTypeForm) => {
+    setFormError(null);
+    try {
+      const input = { ...v, code: v.code.toUpperCase(), description: v.description || null };
+      if (editing) await svc.updateType(editing.id, { ...input, isActive });
+      else if (company) await svc.createType(company.id, input);
+      else throw new Error('The active company could not be loaded.');
+      toast.success(editing ? 'Leave type updated' : 'Leave type added');
+      await refresh();
+      onOpenChange(false);
+    } catch (e) {
+      const unmatched = applyServerErrors(e, setError, fields);
+      setFormError(unmatched ? ApiError.from(e).message : null);
+    }
+  };
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      title={editing ? `Edit ${editing.name}` : 'Add leave type'}
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" form="leave-type-form" loading={isSubmitting}>{editing ? 'Save' : 'Add leave type'}</Button></>}
+    >
+      <form id="leave-type-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-3">
+        {formError && <p role="alert" className="text-sm text-red-600 sm:col-span-3">{formError}</p>}
+        <Field label="Name" htmlFor="lt-name" error={errors.name?.message} className="sm:col-span-2"><Input id="lt-name" placeholder="Casual leave" aria-invalid={!!errors.name} {...register('name')} /></Field>
+        <Field label="Code" htmlFor="lt-code" error={errors.code?.message}><Input id="lt-code" className="uppercase" placeholder="CL" aria-invalid={!!errors.code} {...register('code')} /></Field>
+        <Field label="Days per year" htmlFor="lt-quota" error={errors.annualQuota?.message} hint="Every employee starts the year with this many. You can change it per person on the Balances tab.">
+          <Input id="lt-quota" type="number" min={0} max={366} step={0.5} aria-invalid={!!errors.annualQuota} {...register('annualQuota', num)} />
+        </Field>
+        <div className="space-y-3 sm:col-span-2 sm:pt-6">
+          <Checkbox id="lt-hr" label="HR approves after the manager" {...register('requiresHrApproval')} />
+          <Checkbox id="lt-neg" label="Allow taking more than the balance" {...register('allowNegativeBalance')} />
+          {editing && <Checkbox id="lt-active" label="In use (untick to stop new requests)" {...register('isActive')} />}
+        </div>
+        <Field label="Description" htmlFor="lt-desc" error={errors.description?.message} className="sm:col-span-3"><Textarea id="lt-desc" rows={2} {...register('description')} /></Field>
+      </form>
+    </Modal>
+  );
+}

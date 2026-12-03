@@ -1,5 +1,7 @@
-﻿using AutoMapper;
+using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
@@ -10,11 +12,16 @@ namespace Workora.Application.Features.Leave.Commands.CancelLeave;
 
 /// <summary>
 /// Handler for <see cref="CancelLeaveCommand"/>.
+/// Employees can cancel their own pending leave, and approved leave that has not started.
+/// Approvers can cancel any open or approved leave.
 /// </summary>
 public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, ApiResponse<LeaveRequestDto>>
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly IEmployeeRepository _employeeRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -24,11 +31,17 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
     public CancelLeaveCommandHandler(
         ILeaveRequestRepository leaveRequestRepository,
         ILeaveBalanceRepository leaveBalanceRepository,
+        IEmployeeRepository employeeRepository,
+        IUserRepository userRepository,
+        ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
+        _employeeRepository = employeeRepository;
+        _userRepository = userRepository;
+        _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -47,17 +60,29 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestAlreadyClosed.GetDescription());
         }
 
+        var self = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var isOwner = self != null && self.Id == leaveRequest.EmployeeId;
+        var isApprover = _currentUserService.HasPermission("leave.approve") || _currentUserService.HasPermission("leave.manage");
         var wasApproved = leaveRequest.Status == LeaveRequestStatus.Approved;
+
+        if (!isOwner && !isApprover)
+        {
+            return ApiResponse<LeaveRequestDto>.Fail("You can only cancel your own leave requests.");
+        }
+
+        if (!isApprover && wasApproved && leaveRequest.StartDate <= DateOnly.FromDateTime(DateTime.UtcNow))
+        {
+            return ApiResponse<LeaveRequestDto>.Fail("This leave has already started. Ask an approver to cancel it.");
+        }
+
         leaveRequest.Cancel();
 
-        var year = leaveRequest.StartDate.Year;
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, year, ct);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, leaveRequest.StartDate.Year, ct);
         if (balance != null)
         {
             if (wasApproved)
             {
-                // Refund used days back to balance
-                balance.ApplyApproval(-leaveRequest.DaysCount);
+                balance.RefundUsedDays(leaveRequest.DaysCount);
             }
             else
             {

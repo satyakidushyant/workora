@@ -1,0 +1,36 @@
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
+import type {
+  ApplyLeaveInput, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
+} from '../types';
+
+const base = '/api/v1/leave';
+const silent = { silent: true };
+
+/** Leave requests, balances, types and calendar of the active company. */
+export const leaveService = {
+  requests: async (q: LeaveRequestQuery) => unwrap(await api.get<ApiResponse<PagedResult<LeaveRequest>>>(`${base}/requests`, { params: q })),
+  myRequests: async (q: { pageNumber: number; pageSize: number; status?: LeaveStatusCode }) =>
+    unwrap(await api.get<ApiResponse<PagedResult<LeaveRequest>>>(`${base}/requests/mine`, { params: q })),
+  apply: async (input: ApplyLeaveInput) => unwrap(await api.post<ApiResponse<LeaveRequest>>(`${base}/requests`, input, silent)),
+  approve: async (id: number, comments: string | null) =>
+    unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/approve`, { id, comments }, silent)),
+  reject: async (id: number, comments: string | null) =>
+    unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/reject`, { id, comments }, silent)),
+  cancel: async (id: number) => unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/cancel`, undefined, silent)),
+
+  balances: async (employeeId: number, year: number) =>
+    unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/${employeeId}`, { params: { year } })),
+  myBalances: async (year: number) => unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/me`, { params: { year } })),
+  setAllocation: async (employeeId: number, leaveTypeId: number, year: number, allocatedDays: number) =>
+    unwrap(await api.put<ApiResponse<LeaveBalance>>(`${base}/balances/${employeeId}/${leaveTypeId}`, { employeeId, leaveTypeId, year, allocatedDays }, silent)),
+
+  types: async () => unwrap(await api.get<ApiResponse<LeaveType[]>>(`${base}/types`)),
+  createType: async (companyId: number, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
+  updateType: async (id: number, input: LeaveTypeInput & { isActive: boolean }) =>
+    unwrap(await api.put<ApiResponse<LeaveType>>(`${base}/types/${id}`, { id, ...input }, silent)),
+
+  calendar: async (startDate: string, endDate: string, includePending: boolean) =>
+    unwrap(await api.get<ApiResponse<LeaveCalendarItem[]>>(`${base}/calendar`, { params: { startDate, endDate, includePending } })),
+};

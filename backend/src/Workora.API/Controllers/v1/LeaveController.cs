@@ -6,6 +6,7 @@ using Workora.Application.Features.Leave.Commands.ApproveLeave;
 using Workora.Application.Features.Leave.Commands.CancelLeave;
 using Workora.Application.Features.Leave.Commands.CreateLeaveType;
 using Workora.Application.Features.Leave.Commands.RejectLeave;
+using Workora.Application.Features.Leave.Commands.SetLeaveAllocation;
 using Workora.Application.Features.Leave.Commands.UpdateLeaveType;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Leave.Queries.GetLeaveBalances;
@@ -13,6 +14,7 @@ using Workora.Application.Features.Leave.Queries.GetLeaveCalendar;
 using Workora.Application.Features.Leave.Queries.GetLeaveRequestsList;
 using Workora.Application.Features.Leave.Queries.GetLeaveTypesList;
 using Workora.Application.Features.Leave.Queries.GetMyLeaveBalances;
+using Workora.Application.Features.Leave.Queries.GetMyLeaveRequests;
 using Workora.Shared.Responses;
 
 using Workora.API.Filters;
@@ -60,6 +62,16 @@ public class LeaveController : ControllerBase
         => await _mediator.Send(query);
 
     /// <summary>
+    /// Gets the caller's own leave requests.
+    /// </summary>
+    /// <param name="query">Paging and status filter.</param>
+    /// <returns>A paginated list of the caller's leave requests.</returns>
+    [HttpGet("requests/mine")]
+    [Authorize(Policy = "leave.apply")]
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> GetMyLeaveRequests([FromQuery] GetMyLeaveRequestsQuery query)
+        => await _mediator.Send(query);
+
+    /// <summary>
     /// Approves a pending leave request.
     /// </summary>
     /// <param name="id">The leave request ID.</param>
@@ -101,6 +113,18 @@ public class LeaveController : ControllerBase
     [Authorize(Policy = "leave.view")]
     public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year)
         => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year));
+
+    /// <summary>
+    /// Sets an employee's allocated days for a leave type and year.
+    /// </summary>
+    /// <param name="employeeId">The employee ID.</param>
+    /// <param name="leaveTypeId">The leave type ID.</param>
+    /// <param name="command">The allocation payload.</param>
+    /// <returns>The saved balance.</returns>
+    [HttpPut("balances/{employeeId:int}/{leaveTypeId:int}")]
+    [Authorize(Policy = "leave.manage")]
+    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(int employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command)
+        => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId });
 
     /// <summary>
     /// Gets the current caller's personal leave balance quotas for a calendar year.
@@ -149,12 +173,14 @@ public class LeaveController : ControllerBase
     /// <param name="startDate">The start date.</param>
     /// <param name="endDate">The end date.</param>
     /// <param name="departmentId">Optional department filter.</param>
+    /// <param name="includePending">Also return requests that are waiting for approval.</param>
     /// <returns>A list of calendar leave events.</returns>
     [HttpGet("calendar")]
     [Authorize(Policy = "leave.view")]
     public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> GetLeaveCalendar(
         [FromQuery] DateOnly startDate,
         [FromQuery] DateOnly endDate,
-        [FromQuery] int? departmentId = null)
-        => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId));
+        [FromQuery] int? departmentId = null,
+        [FromQuery] bool includePending = false)
+        => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId, includePending));
 }

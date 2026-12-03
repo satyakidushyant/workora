@@ -22,5 +22,7 @@ public class UpdateLeaveTypeCommandValidator : AbstractValidator<UpdateLeaveType
         RuleFor(x => x.Id).GreaterThan(0).WithMessage("Valid leave type ID is required.");
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100).WithMessage("Leave type name is required.");
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage("Leave type code is required.");
+        RuleFor(x => x.AnnualQuota).GreaterThanOrEqualTo(0).WithMessage("Annual quota cannot be negative.")
+            .LessThanOrEqualTo(366).WithMessage("Annual quota cannot be more than 366 days.");
     }
 }

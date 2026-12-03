@@ -21,6 +21,12 @@ export const keys = {
   attendanceSummary: (companyUuid: string, employeeId: number, year: number, month: number) =>
     ['c', companyUuid, 'attendance-summary', employeeId, year, month] as const,
   corrections: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-corrections', q] as const,
+  leaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-requests', q] as const,
+  myLeaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-my-requests', q] as const,
+  leaveBalances: (companyUuid: string, employeeId: number, year: number) => ['c', companyUuid, 'leave-balances', employeeId, year] as const,
+  myLeaveBalances: (companyUuid: string, year: number) => ['c', companyUuid, 'leave-my-balances', year] as const,
+  leaveTypes: (companyUuid: string) => ['c', companyUuid, 'leave-types'] as const,
+  leaveCalendar: (companyUuid: string, start: string, end: string, pending: boolean) => ['c', companyUuid, 'leave-calendar', start, end, pending] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.

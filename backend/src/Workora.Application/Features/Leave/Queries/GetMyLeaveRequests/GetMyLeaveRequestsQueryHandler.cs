@@ -1,0 +1,57 @@
+using AutoMapper;
+using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Leave.Common;
+using Workora.Application.Features.Leave.DTOs;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Leave.Queries.GetMyLeaveRequests;
+
+/// <summary>
+/// Handler for <see cref="GetMyLeaveRequestsQuery"/>.
+/// </summary>
+public class GetMyLeaveRequestsQueryHandler : IRequestHandler<GetMyLeaveRequestsQuery, ApiResponse<PagedResponse<LeaveRequestDto>>>
+{
+    private readonly ILeaveRequestRepository _leaveRequestRepository;
+    private readonly IEmployeeRepository _employeeRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly ICurrentUserService _currentUserService;
+    private readonly IMapper _mapper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="GetMyLeaveRequestsQueryHandler"/> class.
+    /// </summary>
+    public GetMyLeaveRequestsQueryHandler(
+        ILeaveRequestRepository leaveRequestRepository,
+        IEmployeeRepository employeeRepository,
+        IUserRepository userRepository,
+        ICurrentUserService currentUserService,
+        IMapper mapper)
+    {
+        _leaveRequestRepository = leaveRequestRepository;
+        _employeeRepository = employeeRepository;
+        _userRepository = userRepository;
+        _currentUserService = currentUserService;
+        _mapper = mapper;
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetMyLeaveRequestsQuery request, CancellationToken ct)
+    {
+        var employee = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        if (employee == null)
+        {
+            return ApiResponse<PagedResponse<LeaveRequestDto>>.Success(
+                new PagedResponse<LeaveRequestDto>([], 0, request.PageNumber, request.PageSize),
+                "Your user account is not linked to an employee record.");
+        }
+
+        var items = await _leaveRequestRepository.GetPagedListAsync(
+            request.PageNumber, request.PageSize, employee.Id, null, request.Status, null, null, null, ct);
+        var total = await _leaveRequestRepository.GetCountAsync(employee.Id, null, request.Status, null, null, null, ct);
+        var dtos = _mapper.Map<IReadOnlyList<LeaveRequestDto>>(items);
+        return ApiResponse<PagedResponse<LeaveRequestDto>>.Success(
+            new PagedResponse<LeaveRequestDto>(dtos, total, request.PageNumber, request.PageSize));
+    }
+}

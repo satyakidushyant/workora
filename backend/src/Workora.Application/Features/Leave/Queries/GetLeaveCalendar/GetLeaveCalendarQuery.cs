@@ -11,4 +11,5 @@ namespace Workora.Application.Features.Leave.Queries.GetLeaveCalendar;
 public record GetLeaveCalendarQuery(
     DateOnly StartDate,
     DateOnly EndDate,
-    int? DepartmentId = null) : IRequest<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>>;
+    int? DepartmentId = null,
+    bool IncludePending = false) : IRequest<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>>;

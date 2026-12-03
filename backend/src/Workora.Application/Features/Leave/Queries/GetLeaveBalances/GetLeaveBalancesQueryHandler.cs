@@ -1,6 +1,8 @@
-﻿using AutoMapper;
 using MediatR;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -12,23 +14,34 @@ namespace Workora.Application.Features.Leave.Queries.GetLeaveBalances;
 public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuery, ApiResponse<IReadOnlyList<LeaveBalanceDto>>>
 {
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
-    private readonly IMapper _mapper;
+    private readonly ILeaveRequestRepository _leaveRequestRepository;
+    private readonly IEmployeeRepository _employeeRepository;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLeaveBalancesQueryHandler"/> class.
     /// </summary>
-    public GetLeaveBalancesQueryHandler(ILeaveBalanceRepository leaveBalanceRepository, IMapper mapper)
+    public GetLeaveBalancesQueryHandler(
+        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveRequestRepository leaveRequestRepository,
+        IEmployeeRepository employeeRepository)
     {
         _leaveBalanceRepository = leaveBalanceRepository;
-        _mapper = mapper;
+        _leaveRequestRepository = leaveRequestRepository;
+        _employeeRepository = employeeRepository;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetLeaveBalancesQuery request, CancellationToken ct)
     {
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        if (employee == null)
+        {
+            return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+        }
+
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
-        var balances = await _leaveBalanceRepository.GetBalancesAsync(request.EmployeeId, year, ct);
-        var dtos = _mapper.Map<IReadOnlyList<LeaveBalanceDto>>(balances);
-        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(dtos);
+        var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, ct);
+        var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, ct);
+        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Id, year, types, balances));
     }
 }

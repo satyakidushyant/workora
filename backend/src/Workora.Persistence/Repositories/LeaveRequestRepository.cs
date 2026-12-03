@@ -27,11 +27,13 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasOverlappingApprovedLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default)
     {
         return await _dbContext.Set<LeaveRequest>()
             .AnyAsync(l => l.EmployeeId == employeeId &&
-                           l.Status == LeaveRequestStatus.Approved &&
+                           (l.Status == LeaveRequestStatus.Approved ||
+                            l.Status == LeaveRequestStatus.PendingManagerApproval ||
+                            l.Status == LeaveRequestStatus.PendingHrApproval) &&
                            l.StartDate <= endDate &&
                            l.EndDate >= startDate &&
                            (!excludeId.HasValue || l.Id != excludeId.Value), ct);
@@ -73,13 +75,20 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken ct = default)
     {
         var query = _dbContext.Set<LeaveRequest>()
             .AsNoTracking()
             .Include(l => l.Employee)
             .Include(l => l.LeaveType)
-            .Where(l => l.Status == LeaveRequestStatus.Approved && l.StartDate <= endDate && l.EndDate >= startDate);
+            .Where(l => (l.Status == LeaveRequestStatus.Approved ||
+                         (includePending && (l.Status == LeaveRequestStatus.PendingManagerApproval || l.Status == LeaveRequestStatus.PendingHrApproval))) &&
+                        l.StartDate <= endDate && l.EndDate >= startDate);
+
+        if (companyId.HasValue)
+        {
+            query = query.Where(l => l.Employee.CompanyId == companyId.Value);
+        }
 
         if (departmentId.HasValue)
         {
@@ -120,6 +129,14 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
         _dbContext.Set<LeaveType>().Update(leaveType);
     }
 
+    /// <inheritdoc />
+    public async Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default)
+    {
+        var normalized = code.Trim().ToUpperInvariant();
+        return await _dbContext.Set<LeaveType>()
+            .AnyAsync(t => t.CompanyId == companyId && t.Code == normalized && (!excludeId.HasValue || t.Id != excludeId.Value), ct);
+    }
+
     private IQueryable<LeaveRequest> BuildQuery(
         int? employeeId,
         int? departmentId,
@@ -138,7 +155,7 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
         if (companyId.HasValue)
         {
             var cid = companyId.Value;
-            query = query.Where(l => (l.Employee != null && ((l.Employee.Department != null && l.Employee.Department.CompanyId == cid) || (l.Employee.Branch != null && l.Employee.Branch.CompanyId == cid))) || (l.LeaveType != null && l.LeaveType.CompanyId == cid));
+            query = query.Where(l => l.Employee.CompanyId == cid);
         }
 
         if (employeeId.HasValue)

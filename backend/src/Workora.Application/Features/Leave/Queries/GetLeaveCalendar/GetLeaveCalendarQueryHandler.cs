@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
@@ -11,19 +12,22 @@ namespace Workora.Application.Features.Leave.Queries.GetLeaveCalendar;
 public class GetLeaveCalendarQueryHandler : IRequestHandler<GetLeaveCalendarQuery, ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>>
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLeaveCalendarQueryHandler"/> class.
     /// </summary>
-    public GetLeaveCalendarQueryHandler(ILeaveRequestRepository leaveRequestRepository)
+    public GetLeaveCalendarQueryHandler(ILeaveRequestRepository leaveRequestRepository, ITenantContext tenantContext)
     {
+        _tenantContext = tenantContext;
         _leaveRequestRepository = leaveRequestRepository;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> Handle(GetLeaveCalendarQuery request, CancellationToken ct)
     {
-        var leaves = await _leaveRequestRepository.GetCalendarListAsync(request.StartDate, request.EndDate, request.DepartmentId, ct);
+        var leaves = await _leaveRequestRepository.GetCalendarListAsync(
+            request.StartDate, request.EndDate, request.DepartmentId, _tenantContext.ResolveCompanyId(), request.IncludePending, ct);
 
         var items = leaves.Select(l => new LeaveCalendarItemDto(
             l.Id,

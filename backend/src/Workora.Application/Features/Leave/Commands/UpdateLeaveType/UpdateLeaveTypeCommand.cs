@@ -19,4 +19,5 @@ public record UpdateLeaveTypeCommand(
     decimal AnnualQuota,
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
-    string? Description) : IRequest<ApiResponse<LeaveTypeDto>>;
+    string? Description,
+    bool IsActive = true) : IRequest<ApiResponse<LeaveTypeDto>>;
