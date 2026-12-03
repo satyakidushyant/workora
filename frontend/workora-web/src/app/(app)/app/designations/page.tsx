@@ -21,7 +21,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { RowActions } from '@/features/company-setup/components/row-actions';
 import { CompanyNote, SetupGuard } from '@/features/company-setup/components/setup-layout';
 import { useDepartments, useDesignations, useRefreshMasters } from '@/features/company-setup/hooks/useCompanySetup';
-import { setupErrorMessage } from '@/features/company-setup/messages';
+import { setupErrorMessage, CompanySetupMessages } from '@/features/company-setup/messages';
 import { designationSchema, type DesignationForm } from '@/features/company-setup/schemas/company-setup.schema';
 import { companySetupService as svc } from '@/features/company-setup/services/company-setup.service';
 import type { Department, Designation } from '@/features/company-setup/types';
@@ -51,7 +51,7 @@ function DesignationModal({ open, onOpenChange, editing, departments, defaultDep
       const input = { ...v, grade: v.grade || null, description: v.description || null };
       if (editing) await svc.updateDesignation(editing.id, input);
       else await svc.createDesignation(input);
-      toast.success(editing ? 'Designation updated' : 'Designation added');
+      toast.success(editing ? CompanySetupMessages.DesignationUpdated : CompanySetupMessages.DesignationAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -175,10 +175,10 @@ function DesignationsContent() {
           try {
             await svc.deleteDesignation(deleting!.id);
           } catch (e) {
-            toast.error('Could not delete the designation', setupErrorMessage(e, 'delete'));
+            toast.error(CompanySetupMessages.CouldNotDeleteDesignation, setupErrorMessage(e, 'delete'));
             throw e;
           }
-          toast.success('Designation deleted');
+          toast.success(CompanySetupMessages.DesignationDeleted);
           await refresh();
         }}
       />

@@ -15,6 +15,7 @@ import { useRefreshEmployees } from '@/features/employees/hooks/useEmployees';
 import { useRefreshCompliance } from '../hooks/useCompliance';
 import { statutoryIdsSchema, toStatutoryIds, type StatutoryIdsForm } from '../schemas/compliance.schema';
 import { complianceService as svc } from '../services/compliance.service';
+import { ComplianceMessages } from '@/features/compliance/messages';
 
 interface Props {
   employeeId: number;
@@ -67,7 +68,7 @@ function StatutoryIdsDialog({ open, onOpenChange, employeeId, current }: {
     setFormError(null);
     try {
       await svc.saveStatutoryIds(employeeId, toStatutoryIds(v));
-      toast.success('Statutory numbers saved');
+      toast.success(ComplianceMessages.StatutoryNumbersSaved);
       await Promise.all([refreshEmployees(), refreshCompliance()]);
       onOpenChange(false);
     } catch (err) {

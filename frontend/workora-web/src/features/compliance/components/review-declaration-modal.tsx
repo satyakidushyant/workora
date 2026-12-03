@@ -17,6 +17,7 @@ import { rejectSchema, type RejectForm } from '../schemas/compliance.schema';
 import { complianceService as svc } from '../services/compliance.service';
 import { TaxRegime, type TaxDeclaration } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
+import { ComplianceMessages } from '@/features/compliance/messages';
 
 /** Shows a declaration; HR can verify it or send it back with a comment. */
 export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange }: {
@@ -39,7 +40,7 @@ export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange
     setFormError(null);
     try {
       await svc.verify(d.id, null);
-      toast.success('Declaration verified');
+      toast.success(ComplianceMessages.DeclarationVerified);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -53,7 +54,7 @@ export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange
     setFormError(null);
     try {
       await svc.reject(d.id, v.comments);
-      toast.success('Declaration sent back');
+      toast.success(ComplianceMessages.DeclarationSentBack);
       await refresh();
       onOpenChange(false);
     } catch (e) {

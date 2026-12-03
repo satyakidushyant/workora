@@ -13,6 +13,7 @@ import { formatCheckOut, formatHours, formatTime } from '@/features/attendance/f
 import { localToday } from '@/lib/dates';
 import { useMyToday, useRefreshMine } from '../hooks/useMy';
 import { myService } from '../services/my.service';
+import { SelfServiceMessages } from '@/features/my/messages';
 
 /** Today's check-in and check-out for the signed-in employee. */
 export function CheckInCard({ canPunch }: { canPunch: boolean }) {
@@ -24,11 +25,11 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
     setBusy(true);
     try {
       const r = action === 'in' ? await myService.checkIn() : await myService.checkOut();
-      toast.success(action === 'in' ? `Checked in at ${formatTime(r.checkInTime)}` : `Checked out at ${formatTime(r.checkOutTime)}`,
-        action === 'in' && r.status === 2 ? 'Marked late for your shift.' : undefined);
+      toast.success(action === 'in' ? SelfServiceMessages.CheckedInAt(formatTime(r.checkInTime)) : SelfServiceMessages.CheckedOutAt(formatTime(r.checkOutTime)),
+        action === 'in' && r.status === 2 ? SelfServiceMessages.MarkedLateForYourShift : undefined);
       await refresh();
     } catch (e) {
-      toast.error(action === 'in' ? 'Could not check in' : 'Could not check out', ApiError.from(e).message);
+      toast.error(action === 'in' ? SelfServiceMessages.CouldNotCheckIn : SelfServiceMessages.CouldNotCheckOut, ApiError.from(e).message);
     } finally {
       setBusy(false);
     }

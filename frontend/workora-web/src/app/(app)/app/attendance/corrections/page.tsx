@@ -22,6 +22,7 @@ import { decisionSchema, type DecisionForm } from '@/features/attendance/schemas
 import { attendanceService as svc } from '@/features/attendance/services/attendance.service';
 import { CorrectionStatus, type Correction, type CorrectionStatusCode } from '@/features/attendance/types';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
+import { AttendanceMessages } from '@/features/attendance/messages';
 
 const PAGE_SIZE = 20;
 
@@ -42,7 +43,7 @@ function DecisionModal({ decision, onOpenChange }: { decision: { correction: Cor
     try {
       if (approve) await svc.approve(c.id, v.remarks || null);
       else await svc.reject(c.id, v.remarks || null);
-      toast.success(approve ? 'Correction approved' : 'Correction rejected');
+      toast.success(approve ? AttendanceMessages.CorrectionApproved : AttendanceMessages.CorrectionRejected);
       await refresh();
       onOpenChange(false);
     } catch (e) {

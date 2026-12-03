@@ -13,6 +13,7 @@ import { performanceService as svc } from '../services/performance.service';
 import type { Goal } from '../types';
 import { GoalFormModal, GoalProgressModal } from './goal-modals';
 import { GoalStatusBadge, ProgressBar } from './review-bits';
+import { PerformanceMessages } from '@/features/performance/messages';
 
 /** Goals as cards with progress and the actions the user may take. */
 export function GoalList({ goals, showEmployee, empty }: { goals: Goal[]; showEmployee?: boolean; empty: string }) {
@@ -26,7 +27,7 @@ export function GoalList({ goals, showEmployee, empty }: { goals: Goal[]; showEm
   const cancel = async (g: Goal) => {
     try {
       await svc.cancelGoal(g.id);
-      toast.success('Goal cancelled');
+      toast.success(PerformanceMessages.GoalCancelled);
       await refresh();
     } catch (e) {
       toast.error(ApiError.from(e).message);

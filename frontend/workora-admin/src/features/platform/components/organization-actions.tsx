@@ -14,6 +14,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { statusReasonSchema, supportReasonSchema, subscriptionSchema, type StatusReasonForm, type SubscriptionForm } from '../schemas/organization.schema';
 import { platformService } from '../services/platform.service';
 import type { Plan, TenantProfile } from '../types';
+import { PlatformMessages } from '@/features/platform/messages';
 
 /** Asks for the support reason, then opens the read-only support view of the organization. */
 export function SupportEntryModal({ org, open, onOpenChange }: { org: TenantProfile; open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -61,7 +62,7 @@ export function StatusActionModal({ org, action, onClose, onDone }: {
     setBusy(true);
     try {
       const profile = await platformService.changeStatus(org.uuid, action, reason);
-      toast.success(`Organization ${action === 'reactivate' ? 'reactivated' : action === 'suspend' ? 'suspended' : 'cancelled'}`);
+      toast.success(PlatformMessages.Organization(action === 'reactivate' ? 'reactivated' : action === 'suspend' ? 'suspended' : 'cancelled'));
       reset();
       onDone(profile);
     } catch {
@@ -118,7 +119,7 @@ export function SubscriptionModal({ org, plans, open, onOpenChange, onDone }: {
         seatLimit: v.seatLimit ? Number(v.seatLimit) : null,
         companyLimit: v.companyLimit ? Number(v.companyLimit) : null,
       });
-      toast.success('Subscription updated');
+      toast.success(PlatformMessages.SubscriptionUpdated);
       onDone(profile);
     } catch (e) {
       setFormError(applyServerErrors(e, setError, subscriptionFields) ?? ApiError.from(e).message);

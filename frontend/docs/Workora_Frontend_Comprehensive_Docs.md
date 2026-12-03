@@ -116,7 +116,7 @@ frontend/
 │   ├── services/                         # auth.service.ts, session.ts (bootstrapSession, reloadMe)
 │   ├── store/                            # session, toast, ui (Zustand)
 │   ├── hooks/                            # useDebounce, usePermission, useModule
-│   ├── constants/                        # module codes, permission codes, error codes
+│   ├── constants/                        # module codes, permission codes, error codes, shared messages (AuthMessages, CommonMessages)
 │   ├── types/                            # ApiResponse<T>, PagedResult<T>, Me, TenantProfile
 │   └── validations/                      # shared zod rules (password)
 ├── workora-web/src/                      # tenant portal
@@ -158,6 +158,7 @@ Naming:
 | Hook | `useXxx.ts` | `useEmployees.ts` |
 | Service | `<area>.service.ts` | `leave.service.ts` |
 | Zod schema | `<area>.schema.ts` | `employee.schema.ts` |
+| Messages | `features/<area>/messages.ts` | `EmployeeMessages.Promoted(fullName)` |
 | Store | `<area>.store.ts` | `session.store.ts` |
 | Route folder | kebab-case | `billing-status/` |
 
@@ -606,6 +607,7 @@ When editing anything in `frontend/` (`workora-web`, `workora-admin`, `packages/
 5. Identity, roles, permissions, modules and company only from `useSessionStore` (`/auth/me`).
 6. Wrap new pages in the right layout guards; wrap action buttons in `<Can>`.
 7. Every form: react-hook-form + a zod schema in the feature's `schemas/`.
+7a. No inline user-facing text: toasts, form errors and zod messages come from the feature's `messages.ts` (`<Feature>Messages`, PascalCase keys, `as const`; a message with values is an arrow function). Text both apps use lives in `packages/shared/constants/messages.ts`; the admin app uses `PlatformMessages`.
 8. Every list: server pagination (`pageSize` ≤ 100) and an SWR key that includes the active company uuid.
 9. Tailwind + `components/ui` primitives only; no new UI library.
 10. Add a test for any new access rule or error mapping.

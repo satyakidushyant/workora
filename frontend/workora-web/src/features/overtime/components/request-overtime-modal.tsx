@@ -15,6 +15,7 @@ import { hoursBetween } from '../format';
 import { useRefreshOvertime } from '../hooks/useOvertime';
 import { overtimeDateProblem, overtimeSchema, type OvertimeForm } from '../schemas/overtime.schema';
 import { overtimeService as svc } from '../services/overtime.service';
+import { OvertimeMessages } from '@/features/overtime/messages';
 
 const fields = ['overtimeDate', 'startTime', 'endTime', 'reason'] as const;
 
@@ -41,7 +42,7 @@ export function RequestOvertimeModal({ open, onOpenChange }: { open: boolean; on
     if (dateProblem) { setError('overtimeDate', { message: dateProblem }); return; }
     try {
       await svc.request(v);
-      toast.success('Overtime request sent');
+      toast.success(OvertimeMessages.OvertimeRequestSent);
       await refresh();
       onOpenChange(false);
     } catch (e) {

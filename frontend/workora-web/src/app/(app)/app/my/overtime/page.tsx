@@ -24,6 +24,7 @@ import { useMyOvertime, useRefreshOvertime } from '@/features/overtime/hooks/use
 import { overtimeService } from '@/features/overtime/services/overtime.service';
 import type { OvertimeRequest } from '@/features/overtime/types';
 import { formatMoney } from '@/features/payroll/format';
+import { SelfServiceMessages } from '@/features/my/messages';
 
 function MyOvertime() {
   const { data, error, isLoading, mutate } = useMyOvertime();
@@ -39,7 +40,7 @@ function MyOvertime() {
     setCancelling(true);
     try {
       await overtimeService.cancel(o.id);
-      toast.success('Request cancelled');
+      toast.success(SelfServiceMessages.RequestCancelled);
       await refresh();
       setOpen(null);
     } catch (e) {

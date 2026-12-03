@@ -13,6 +13,7 @@ import { useRoles } from '@/features/roles/hooks/useRoles';
 import { userErrorMessage } from '../messages';
 import { createUserSchema, type CreateUserForm } from '../schemas/user.schema';
 import { usersService } from '../services/users.service';
+import { UserMessages } from '@/features/users/messages';
 
 const fields = ['firstName', 'lastName', 'email', 'password', 'roleId'] as const;
 
@@ -26,7 +27,7 @@ export function CreateUserModal({ open, onOpenChange, onCreated }: { open: boole
     setFormError(null);
     try {
       const user = await usersService.create(v);
-      toast.success('User created', 'Share the temporary password with them securely; they should change it after signing in.');
+      toast.success(UserMessages.UserCreated, UserMessages.ShareTemporaryPasswordWithThem);
       reset();
       onCreated();
       onOpenChange(false);

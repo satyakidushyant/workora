@@ -17,6 +17,7 @@ import { useRefreshTasks } from '../hooks/useTasks';
 import { taskSchema, type TaskForm } from '../schemas/task.schema';
 import { tasksService as svc } from '../services/tasks.service';
 import { TaskPriority, type Task, type TaskDetail, type TaskPriorityCode } from '../types';
+import { TaskMessages } from '@/features/tasks/messages';
 
 const fields = ['title', 'description', 'priority', 'dueDate', 'assigneeId'] as const;
 
@@ -50,7 +51,7 @@ export function TaskFormModal({ open, onOpenChange, editing, forSelf, onSaved }:
     const input = { ...v, priority: v.priority as TaskPriorityCode, assigneeId: canAssign ? v.assigneeId ?? null : null };
     try {
       const d = editing ? await svc.update(editing.id, input) : await svc.create(input);
-      toast.success(editing ? 'Task saved' : 'Task added');
+      toast.success(editing ? TaskMessages.TaskSaved : TaskMessages.TaskAdded);
       await refresh();
       onOpenChange(false);
       onSaved?.(d);

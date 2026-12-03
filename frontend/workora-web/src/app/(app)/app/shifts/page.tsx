@@ -23,6 +23,7 @@ import { useRefreshShifts, useShifts } from '@/features/shifts/hooks/useShifts';
 import { shiftsService as svc } from '@/features/shifts/services/shifts.service';
 import { formatMinutes, formatShiftTimes, workMinutes } from '@/features/shifts/time';
 import type { Shift } from '@/features/shifts/types';
+import { ShiftMessages } from '@/features/shifts/messages';
 
 const PAGE_SIZE = 20;
 
@@ -103,10 +104,10 @@ export default function ShiftsPage() {
             await svc.remove(deleting!.id);
           } catch (e) {
             const err = ApiError.from(e);
-            toast.error('Could not delete the shift', err.status === 409 ? 'It has been assigned to employees or used in attendance records.' : err.message);
+            toast.error(ShiftMessages.CouldNotDeleteShift, err.status === 409 ? ShiftMessages.ItHasBeenAssignedTo : err.message);
             throw e;
           }
-          toast.success('Shift deleted');
+          toast.success(ShiftMessages.ShiftDeleted);
           await refresh();
         }}
       />

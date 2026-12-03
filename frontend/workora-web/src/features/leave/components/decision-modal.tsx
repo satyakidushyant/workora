@@ -15,13 +15,14 @@ import { commentSchema, type CommentForm } from '../schemas/leave.schema';
 import { leaveService as svc } from '../services/leave.service';
 import type { LeaveRequest } from '../types';
 import { ApprovalTrail, LeaveStatusBadge } from './leave-status';
+import { LeaveMessages } from '@/features/leave/messages';
 
 export type LeaveAction = 'approve' | 'reject' | 'cancel';
 
 const copy: Record<LeaveAction, { title: string; button: string; done: string; field: string; note?: string }> = {
-  approve: { title: 'Approve leave', button: 'Approve', done: 'Leave approved', field: 'Note (optional)' },
-  reject: { title: 'Reject leave', button: 'Reject', done: 'Leave rejected', field: 'Reason for rejecting (optional)', note: 'The days go back to the balance.' },
-  cancel: { title: 'Cancel leave', button: 'Cancel leave', done: 'Leave cancelled', field: '', note: 'The days go back to the balance.' },
+  approve: { title: 'Approve leave', button: 'Approve', done: LeaveMessages.LeaveApproved, field: 'Note (optional)' },
+  reject: { title: 'Reject leave', button: 'Reject', done: LeaveMessages.LeaveRejected, field: 'Reason for rejecting (optional)', note: 'The days go back to the balance.' },
+  cancel: { title: 'Cancel leave', button: 'Cancel leave', done: LeaveMessages.LeaveCancelled, field: '', note: 'The days go back to the balance.' },
 };
 
 /** Approve, reject or cancel one request. */
@@ -39,7 +40,7 @@ export function LeaveDecisionModal({ decision, onOpenChange }: { decision: { req
     try {
       const comments = v.comments || null;
       const updated = action === 'approve' ? await svc.approve(r.id, comments) : action === 'reject' ? await svc.reject(r.id, comments) : await svc.cancel(r.id);
-      toast.success(action === 'approve' && updated.status === 2 ? 'Approved — now waiting for HR' : text.done);
+      toast.success(action === 'approve' && updated.status === 2 ? LeaveMessages.ApprovedNowWaitingForHR : text.done);
       await refresh();
       onOpenChange(false);
     } catch (e) {

@@ -1,15 +1,16 @@
 import { z } from 'zod';
 import { hoursBetween } from '../format';
+import { OvertimeMessages } from '@/features/overtime/messages';
 
-const time = z.string().regex(/^\d{2}:\d{2}$/, 'Enter a time');
+const time = z.string().regex(/^\d{2}:\d{2}$/, OvertimeMessages.EnterTime);
 
 export const overtimeSchema = z.object({
-  overtimeDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date'),
+  overtimeDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, OvertimeMessages.EnterDate),
   startTime: time,
   endTime: time,
-  reason: z.string().trim().min(1, 'Say what the overtime is for').max(500),
+  reason: z.string().trim().min(1, OvertimeMessages.SayWhatOvertimeIsFor).max(500),
 }).refine((v) => { const h = hoursBetween(v.startTime, v.endTime); return h !== null && h >= 0.5 && h <= 12; },
-  { path: ['endTime'], message: 'Overtime must be between 30 minutes and 12 hours' });
+  { path: ['endTime'], message: OvertimeMessages.OvertimeMustBeBetween30 });
 export type OvertimeForm = z.infer<typeof overtimeSchema>;
 
 /** The date must be within the last 60 days or the next 30. */

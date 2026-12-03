@@ -15,6 +15,7 @@ import { useRefreshLoans } from '../hooks/useLoans';
 import { applyLoanSchema, type ApplyLoanForm } from '../schemas/loan.schema';
 import { loansService as svc } from '../services/loans.service';
 import { LoanType, type LoanTypeCode } from '../types';
+import { LoanMessages } from '@/features/loans/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const fields = ['loanType', 'principalAmount', 'tenureMonths', 'reason'] as const;
@@ -36,7 +37,7 @@ export function ApplyLoanModal({ open, onOpenChange }: { open: boolean; onOpenCh
     setFormError(null);
     try {
       await svc.apply({ ...v, loanType: v.loanType as LoanTypeCode });
-      toast.success('Loan request sent');
+      toast.success(LoanMessages.LoanRequestSent);
       await refresh();
       onOpenChange(false);
     } catch (e) {

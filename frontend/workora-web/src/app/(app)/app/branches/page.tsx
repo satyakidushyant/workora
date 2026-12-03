@@ -22,7 +22,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { RowActions } from '@/features/company-setup/components/row-actions';
 import { CompanyNote, SetupGuard } from '@/features/company-setup/components/setup-layout';
 import { useActiveCompanyRecord, useBranches, useRefreshMasters } from '@/features/company-setup/hooks/useCompanySetup';
-import { setupErrorMessage } from '@/features/company-setup/messages';
+import { setupErrorMessage, CompanySetupMessages } from '@/features/company-setup/messages';
 import { branchSchema, type BranchForm } from '@/features/company-setup/schemas/company-setup.schema';
 import { companySetupService as svc } from '@/features/company-setup/services/company-setup.service';
 import type { Branch } from '@/features/company-setup/types';
@@ -63,7 +63,7 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
       if (editing) await svc.updateBranch(editing.id, input);
       else if (company) await svc.createBranch(company.id, input);
       else throw new Error('The active company could not be loaded.');
-      toast.success(editing ? 'Branch updated' : 'Branch added');
+      toast.success(editing ? CompanySetupMessages.BranchUpdated : CompanySetupMessages.BranchAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -172,10 +172,10 @@ function BranchesContent() {
           try {
             await svc.deleteBranch(deleting!.id);
           } catch (e) {
-            toast.error('Could not delete the branch', setupErrorMessage(e, 'delete'));
+            toast.error(CompanySetupMessages.CouldNotDeleteBranch, setupErrorMessage(e, 'delete'));
             throw e;
           }
-          toast.success('Branch deleted');
+          toast.success(CompanySetupMessages.BranchDeleted);
           await refresh();
         }}
       />

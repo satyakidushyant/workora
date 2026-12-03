@@ -15,6 +15,7 @@ import { rolesService } from '@/features/roles/services/roles.service';
 import type { Role } from '@/features/roles/types';
 import { formatNumber } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
+import { RoleMessages } from '@/features/roles/messages';
 
 const columns: Column<Role>[] = [
   {
@@ -62,7 +63,7 @@ export default function RolesPage() {
         submitLabel="Create role"
         onSubmit={async (v) => {
           const role = await rolesService.create(v);
-          toast.success('Role created');
+          toast.success(RoleMessages.RoleCreated);
           await mutate();
           router.push(`/app/roles/${role.id}`);
         }}

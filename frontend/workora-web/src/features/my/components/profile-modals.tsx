@@ -13,6 +13,7 @@ import type { EmployeeDetail } from '@/features/employees/types';
 import { useRefreshMine } from '../hooks/useMy';
 import { passwordSchema, profileSchema, type PasswordForm, type ProfileForm } from '../schemas/my.schema';
 import { myService } from '../services/my.service';
+import { SelfServiceMessages } from '@/features/my/messages';
 
 /** Phone and address are the details an employee may change themselves. */
 export function ContactModal({ open, onOpenChange, profile }: { open: boolean; onOpenChange: (v: boolean) => void; profile: EmployeeDetail | undefined }) {
@@ -25,7 +26,7 @@ export function ContactModal({ open, onOpenChange, profile }: { open: boolean; o
     setFormError(null);
     try {
       await myService.updateProfile(v.phone || null, v.address || null);
-      toast.success('Contact details saved');
+      toast.success(SelfServiceMessages.ContactDetailsSaved);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -60,7 +61,7 @@ export function PasswordModal({ open, onOpenChange }: { open: boolean; onOpenCha
     setFormError(null);
     try {
       await myService.changePassword(v.oldPassword, v.newPassword);
-      toast.success('Password changed', 'Use the new password next time you sign in.');
+      toast.success(SelfServiceMessages.PasswordChanged, SelfServiceMessages.UseNewPasswordNextTime);
       onOpenChange(false);
     } catch (e) {
       const unmatched = applyServerErrors(e, setError, ['oldPassword', 'newPassword']);

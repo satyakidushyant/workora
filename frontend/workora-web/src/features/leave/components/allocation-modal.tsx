@@ -14,6 +14,7 @@ import { useRefreshLeave } from '../hooks/useLeave';
 import { allocationSchema, type AllocationForm } from '../schemas/leave.schema';
 import { leaveService as svc } from '../services/leave.service';
 import type { LeaveBalance } from '../types';
+import { LeaveMessages } from '@/features/leave/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 
@@ -30,7 +31,7 @@ export function AllocationModal({ target, onOpenChange }: { target: { balance: L
     setFormError(null);
     try {
       await svc.setAllocation(b.employeeId, b.leaveTypeId, b.year, v.allocatedDays);
-      toast.success('Allocation saved');
+      toast.success(LeaveMessages.AllocationSaved);
       await refresh();
       onOpenChange(false);
     } catch (e) {

@@ -1,5 +1,6 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
+import { CommonMessages } from '../../constants/messages';
 
 /**
  * Session route handlers (BFF, Comprehensive Docs §5.1), shared by both apps. Each app has its own cookie
@@ -26,7 +27,7 @@ export async function backend<T>(path: string, body: unknown, request?: NextRequ
     const text = await res.text();
     return { status: res.status, body: text ? JSON.parse(text) : null };
   } catch {
-    return { status: 503, body: { isSuccess: false, data: null, message: 'The Workora API is not reachable.' } };
+    return { status: 503, body: { isSuccess: false, data: null, message: CommonMessages.WorkoraAPIIsNotReachable } };
   }
 }
 

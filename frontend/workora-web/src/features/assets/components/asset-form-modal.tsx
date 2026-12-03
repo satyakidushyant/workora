@@ -14,6 +14,7 @@ import { useAssetCategories, useRefreshAssets } from '../hooks/useAssets';
 import { assetSchema, type AssetForm } from '../schemas/asset.schema';
 import { assetsService as svc } from '../services/assets.service';
 import type { Asset, AssetDetail } from '../types';
+import { AssetMessages } from '@/features/assets/messages';
 
 const fields = ['name', 'assetTag', 'category', 'serialNumber', 'purchaseCost', 'purchaseDate', 'notes'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
@@ -42,7 +43,7 @@ export function AssetFormModal({ open, onOpenChange, editing, onSaved }: {
     setFormError(null);
     try {
       const saved = editing ? await svc.update(editing.id, v) : await svc.create(v);
-      toast.success(editing ? 'Asset updated' : 'Asset added');
+      toast.success(editing ? AssetMessages.AssetUpdated : AssetMessages.AssetAdded);
       await refresh();
       onOpenChange(false);
       onSaved?.(saved);

@@ -13,6 +13,7 @@ import { useRefreshPerformance } from '../hooks/usePerformance';
 import { cycleSchema, type CycleForm } from '../schemas/performance.schema';
 import { performanceService as svc } from '../services/performance.service';
 import type { Cycle, CycleDetail } from '../types';
+import { PerformanceMessages } from '@/features/performance/messages';
 
 const fields = ['name', 'periodStart', 'periodEnd', 'dueDate'] as const;
 
@@ -42,7 +43,7 @@ export function CycleFormModal({ open, onOpenChange, editing, onSaved }: {
     setFormError(null);
     try {
       const d = editing ? await svc.updateCycle(editing.id, v) : await svc.createCycle(v);
-      toast.success(editing ? 'Cycle saved' : 'Cycle opened');
+      toast.success(editing ? PerformanceMessages.CycleSaved : PerformanceMessages.CycleOpened);
       await refresh();
       onOpenChange(false);
       onSaved?.(d);

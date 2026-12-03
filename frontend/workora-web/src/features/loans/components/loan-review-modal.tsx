@@ -18,6 +18,7 @@ import type { Loan } from '../types';
 import { LoanSchedule } from './loan-schedule';
 import { LoanStatusBadge } from './loan-status';
 import { LoanSummary } from './loan-summary';
+import { LoanMessages } from '../messages';
 
 /** A loan with its schedule. Approvers can approve a pending request (with the payout date) or reject it. */
 export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
@@ -54,7 +55,7 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
     setFormError(null);
     try {
       await svc.approve(l.id, v.disbursementDate);
-      await done('Loan approved');
+      await done(LoanMessages.LoanApproved);
     } catch (e) {
       setFormError(ApiError.from(e).message);
     }
@@ -64,7 +65,7 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
     setFormError(null);
     try {
       await svc.reject(l.id, v.reason);
-      await done('Loan request rejected');
+      await done(LoanMessages.LoanRequestRejected);
     } catch (e) {
       setFormError(ApiError.from(e).message);
     }

@@ -16,6 +16,7 @@ import { periodLabel } from '../format';
 import { useRefreshPayroll } from '../hooks/usePayroll';
 import { runSchema, type RunForm } from '../schemas/payroll.schema';
 import { payrollService as svc } from '../services/payroll.service';
+import { PayrollMessages } from '@/features/payroll/messages';
 
 /** Works out the payslips of one month and opens the run. Running a month again recalculates it. */
 export function RunPayrollModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -28,14 +29,14 @@ export function RunPayrollModal({ open, onOpenChange }: { open: boolean; onOpenC
 
   const onSubmit = async (v: RunForm) => {
     setFormError(null);
-    if (v.month > currentMonth()) { setError('month', { message: 'You cannot run payroll for a future month' }); return; }
+    if (v.month > currentMonth()) { setError('month', { message: PayrollMessages.YouCannotRunPayrollFor }); return; }
     try {
       if (!company) throw new Error('The active company could not be loaded.');
       const { year, month } = monthRange(v.month);
       const run = await svc.createRun(company.id, month, year);
       const missing = run.employeesWithoutSalary ?? 0;
-      toast.success(`Payroll for ${periodLabel(month, year)} calculated`,
-        missing > 0 ? `${missing} ${missing === 1 ? 'employee has' : 'employees have'} no salary assigned and got no payslip.` : undefined);
+      toast.success(PayrollMessages.PayrollForCalculated(periodLabel(month, year)),
+        missing > 0 ? PayrollMessages.NoSalaryAssignedAndGot(missing, missing === 1 ? 'employee has' : 'employees have') : undefined);
       await refresh();
       onOpenChange(false);
       router.push(`/app/payroll/runs/${run.id}`);

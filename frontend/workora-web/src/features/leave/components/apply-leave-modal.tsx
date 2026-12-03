@@ -16,6 +16,7 @@ import { estimateDays, formatDays } from '../format';
 import { useLeaveBalances, useLeaveTypes, useMyLeaveBalances, useRefreshLeave } from '../hooks/useLeave';
 import { applyLeaveSchema, type ApplyLeaveForm } from '../schemas/leave.schema';
 import { leaveService as svc } from '../services/leave.service';
+import { LeaveMessages } from '@/features/leave/messages';
 
 const fields = ['employeeId', 'leaveTypeId', 'startDate', 'endDate', 'halfDay', 'reason'] as const;
 const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
@@ -54,7 +55,7 @@ export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: 
         leaveTypeId: v.leaveTypeId, startDate: v.startDate, endDate: v.endDate, halfDay: v.halfDay, reason: v.reason,
         employeeId: v.forSomeoneElse ? v.employeeId : null,
       });
-      toast.success('Leave request sent', `${formatDays(created.daysCount)} of ${created.leaveTypeName ?? 'leave'}.`);
+      toast.success(LeaveMessages.LeaveRequestSent, LeaveMessages.RequestSummary(formatDays(created.daysCount), created.leaveTypeName ?? 'leave'));
       await refresh();
       onOpenChange(false);
     } catch (e) {

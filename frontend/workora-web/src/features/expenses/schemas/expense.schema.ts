@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { ExpenseMessages } from '@/features/expenses/messages';
 
 export const submitExpenseSchema = z.object({
-  category: z.number({ error: 'Pick a category' }).int().min(1, 'Pick a category').max(7, 'Pick a category'),
-  expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date of the expense'),
-  amount: z.number({ error: 'Enter the amount' }).positive('Enter the amount').max(500000, 'A claim can be at most 5,00,000'),
+  category: z.number({ error: ExpenseMessages.PickCategory }).int().min(1, ExpenseMessages.PickCategory).max(7, ExpenseMessages.PickCategory),
+  expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, ExpenseMessages.EnterDateOfExpense),
+  amount: z.number({ error: ExpenseMessages.EnterAmount }).positive(ExpenseMessages.EnterAmount).max(500000, ExpenseMessages.ClaimCanBeAtMost),
   merchantName: z.string().trim().max(150).optional(),
-  description: z.string().trim().min(1, 'Say what it was for').max(500),
+  description: z.string().trim().min(1, ExpenseMessages.SayWhatItWasFor).max(500),
 });
 export type SubmitExpenseForm = z.infer<typeof submitExpenseSchema>;
 

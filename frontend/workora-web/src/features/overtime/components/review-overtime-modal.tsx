@@ -12,6 +12,7 @@ import { overtimeService as svc } from '../services/overtime.service';
 import type { OvertimeRequest } from '../types';
 import { OvertimeDetails } from './overtime-details';
 import { OvertimeStatusBadge } from './overtime-status';
+import { OvertimeMessages } from '@/features/overtime/messages';
 
 /** An overtime request; reviewers can approve it (optional comment) or reject it (reason needed). */
 export function ReviewOvertimeModal({ request: o, onOpenChange }: { request: OvertimeRequest | null; onOpenChange: (open: boolean) => void }) {
@@ -36,7 +37,7 @@ export function ReviewOvertimeModal({ request: o, onOpenChange }: { request: Ove
     try {
       if (what === 'approve') await svc.approve(o.id, comments.trim() || undefined);
       else await svc.reject(o.id, comments.trim());
-      toast.success(what === 'approve' ? 'Overtime approved' : 'Overtime rejected');
+      toast.success(what === 'approve' ? OvertimeMessages.OvertimeApproved : OvertimeMessages.OvertimeRejected);
       await refresh();
       onOpenChange(false);
     } catch (e) {

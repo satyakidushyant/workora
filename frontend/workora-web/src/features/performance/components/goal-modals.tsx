@@ -15,6 +15,7 @@ import { useRefreshPerformance } from '../hooks/usePerformance';
 import { goalSchema, progressSchema, type GoalForm, type ProgressForm } from '../schemas/performance.schema';
 import { performanceService as svc } from '../services/performance.service';
 import type { Goal } from '../types';
+import { PerformanceMessages } from '@/features/performance/messages';
 
 /** Set a goal or change one. With `chooseEmployee`, a manager or HR picks whose goal it is. */
 export function GoalFormModal({ open, onOpenChange, editing, chooseEmployee }: {
@@ -35,11 +36,11 @@ export function GoalFormModal({ open, onOpenChange, editing, chooseEmployee }: {
 
   const onSubmit = async (v: GoalForm) => {
     setFormError(null);
-    if (pick && !v.employeeId) { setError('employeeId', { message: 'Choose whose goal it is' }); return; }
+    if (pick && !v.employeeId) { setError('employeeId', { message: PerformanceMessages.ChooseWhoseGoalItIs }); return; }
     try {
       if (editing) await svc.updateGoal(editing.id, v);
       else await svc.createGoal({ ...v, employeeId: pick ? v.employeeId : null });
-      toast.success(editing ? 'Goal saved' : 'Goal set');
+      toast.success(editing ? PerformanceMessages.GoalSaved : PerformanceMessages.GoalSet);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -89,7 +90,7 @@ export function GoalProgressModal({ goal, open, onOpenChange }: { goal: Goal; op
     setFormError(null);
     try {
       await svc.progress(goal.id, v);
-      toast.success(v.progress === 100 ? 'Goal completed' : 'Progress saved');
+      toast.success(v.progress === 100 ? PerformanceMessages.GoalCompleted : PerformanceMessages.ProgressSaved);
       await refresh();
       onOpenChange(false);
     } catch (e) {

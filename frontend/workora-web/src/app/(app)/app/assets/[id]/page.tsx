@@ -22,6 +22,7 @@ import { useAsset, useRefreshAssets } from '@/features/assets/hooks/useAssets';
 import { assetsService as svc } from '@/features/assets/services/assets.service';
 import { formatMoney } from '@/features/payroll/format';
 import { localToday } from '@/lib/dates';
+import { AssetMessages } from '@/features/assets/messages';
 
 type Dialog = 'edit' | 'assign' | 'return' | 'retire' | null;
 
@@ -63,8 +64,8 @@ function AssetDetail({ id }: { id: number }) {
           <div className="flex flex-wrap gap-2">
             {can.assign && <Button onClick={() => setDialog('assign')}><UserPlus className="h-4 w-4" aria-hidden /> Assign</Button>}
             {can.takeBack && <Button onClick={() => setDialog('return')}><Undo2 className="h-4 w-4" aria-hidden /> Take back</Button>}
-            {can.repair && <Button variant="secondary" loading={busy} onClick={() => change('repair', 'Sent for repair').catch(() => {})}><Wrench className="h-4 w-4" aria-hidden /> Send to repair</Button>}
-            {can.repaired && <Button loading={busy} onClick={() => change('repaired', 'Back from repair').catch(() => {})}><Wrench className="h-4 w-4" aria-hidden /> Back from repair</Button>}
+            {can.repair && <Button variant="secondary" loading={busy} onClick={() => change('repair', AssetMessages.SentForRepair).catch(() => {})}><Wrench className="h-4 w-4" aria-hidden /> Send to repair</Button>}
+            {can.repaired && <Button loading={busy} onClick={() => change('repaired', AssetMessages.BackFromRepair).catch(() => {})}><Wrench className="h-4 w-4" aria-hidden /> Back from repair</Button>}
             {can.retire && <Button variant="secondary" onClick={() => setDialog('retire')}><Archive className="h-4 w-4" aria-hidden /> Retire</Button>}
             <Button variant="secondary" onClick={() => setDialog('edit')}><Pencil className="h-4 w-4" aria-hidden /> Edit</Button>
           </div>
@@ -132,7 +133,7 @@ function AssetDetail({ id }: { id: number }) {
       <ReturnAssetModal asset={a} open={dialog === 'return'} onOpenChange={close} />
       <ConfirmModal open={dialog === 'retire'} onOpenChange={close} title={`Retire ${a.assetTag}?`} danger confirmLabel="Retire"
         description="It stays in the list with its history but can no longer be assigned. This cannot be undone."
-        onConfirm={() => change('retire', 'Asset retired')} />
+        onConfirm={() => change('retire', AssetMessages.AssetRetired)} />
     </>
   );
 }

@@ -21,6 +21,7 @@ import { disbursementCsv, formatMoney, periodLabel } from '@/features/payroll/fo
 import { usePayrollRun, useRefreshPayroll } from '@/features/payroll/hooks/usePayroll';
 import { payrollService as svc } from '@/features/payroll/services/payroll.service';
 import type { Payslip } from '@/features/payroll/types';
+import { PayrollMessages } from '@/features/payroll/messages';
 
 type Action = 'approve' | 'disburse' | 'cancel' | null;
 const money = (v: number) => <span className="tabular-nums">{formatMoney(v)}</span>;
@@ -66,7 +67,7 @@ function RunDetail({ id }: { id: number }) {
     try {
       const r = await svc.recalculate(run.id);
       setMissing(r.employeesWithoutSalary ?? 0);
-      toast.success('Payroll calculated again');
+      toast.success(PayrollMessages.PayrollCalculatedAgain);
       await refresh();
     } catch (e) {
       toast.error(ApiError.from(e).message);
@@ -81,7 +82,7 @@ function RunDetail({ id }: { id: number }) {
       const file = await svc.disbursement(run.id);
       downloadCsv(`payroll-${run.periodYear}-${String(run.periodMonth).padStart(2, '0')}-bank.csv`, disbursementCsv(file));
       if (file.missingBankDetails > 0) {
-        toast.error('Some bank details are missing', `${file.missingBankDetails} ${file.missingBankDetails === 1 ? 'person has' : 'people have'} no bank account on file. Their rows have no account number.`);
+        toast.error(PayrollMessages.SomeBankDetailsAreMissing, PayrollMessages.NoBankAccountOnFile(file.missingBankDetails, file.missingBankDetails === 1 ? 'person has' : 'people have'));
       }
     } catch (e) {
       toast.error(ApiError.from(e).message);
@@ -94,17 +95,17 @@ function RunDetail({ id }: { id: number }) {
     approve: {
       title: `Approve payroll for ${period}?`, label: 'Approve',
       description: 'Employees can see their payslips once payroll is approved. To change anything afterwards, cancel the run and calculate it again.',
-      run: () => svc.approve(run.id).then(() => toast.success('Payroll approved')),
+      run: () => svc.approve(run.id).then(() => toast.success(PayrollMessages.PayrollApproved)),
     },
     disburse: {
       title: `Mark payroll for ${period} as paid?`, label: 'Mark as paid',
       description: `Records that ${formatMoney(run.totalNetPay)} has been paid to ${run.payslips.length} ${run.payslips.length === 1 ? 'person' : 'people'}. This cannot be undone.`,
-      run: () => svc.disburse(run.id).then(() => toast.success('Payroll marked as paid')),
+      run: () => svc.disburse(run.id).then(() => toast.success(PayrollMessages.PayrollMarkedAsPaid)),
     },
     cancel: {
       title: `Cancel payroll for ${period}?`, label: 'Cancel run', danger: true,
       description: 'Employees stop seeing these payslips. You can run the month again afterwards.',
-      run: () => svc.cancel(run.id).then(() => toast.success('Payroll cancelled')),
+      run: () => svc.cancel(run.id).then(() => toast.success(PayrollMessages.PayrollCancelled)),
     },
   } as const;
   const current = action ? confirm[action] : null;

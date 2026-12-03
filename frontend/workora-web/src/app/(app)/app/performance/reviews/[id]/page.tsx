@@ -19,6 +19,7 @@ import { RatingFormCard } from '@/features/performance/components/rating-form';
 import { RatingDisplay, ReviewStatusBadge } from '@/features/performance/components/review-bits';
 import { useRefreshPerformance, useReview } from '@/features/performance/hooks/usePerformance';
 import { performanceService as svc } from '@/features/performance/services/performance.service';
+import { PerformanceMessages } from '@/features/performance/messages';
 
 type Dialog = 'skip' | 'return' | 'reviewer' | 'remove' | null;
 
@@ -131,16 +132,16 @@ function ReviewPage({ id }: { id: number }) {
 
       <ConfirmModal open={dialog === 'skip'} onOpenChange={close} title="Skip the self review?" confirmLabel="Skip"
         description={`${reviewer} can then write the manager review without ${r.employeeName}'s self review.`}
-        onConfirm={() => run(() => svc.move(r.id, 'skip-self-review'), 'Self review skipped')} />
+        onConfirm={() => run(() => svc.move(r.id, 'skip-self-review'), PerformanceMessages.SelfReviewSkipped)} />
       <ConfirmModal open={dialog === 'return'} onOpenChange={close} title="Return to the manager?" confirmLabel="Return"
         description={`${reviewer} writes the manager review again.`}
-        onConfirm={() => run(() => svc.move(r.id, 'return-to-manager'), 'Returned to the manager')} />
+        onConfirm={() => run(() => svc.move(r.id, 'return-to-manager'), PerformanceMessages.ReturnedToManager)} />
       <EmployeeChoiceModal open={dialog === 'reviewer'} onOpenChange={close} title="Change reviewer" label="Reviewer" confirmLabel="Save"
         allowNone="Leave empty for HR to write the manager review." initial={r.reviewerEmployeeId}
-        onConfirm={(emp) => run(() => svc.changeReviewer(r.id, emp), 'Reviewer changed')} />
+        onConfirm={(emp) => run(() => svc.changeReviewer(r.id, emp), PerformanceMessages.ReviewerChanged)} />
       <ConfirmModal open={dialog === 'remove'} onOpenChange={close} title={`Remove ${r.employeeName} from ${r.cycleName}?`} danger confirmLabel="Remove"
         description="Their review in this cycle is deleted, with anything already written."
-        onConfirm={() => run(() => svc.remove(r.id), 'Removed from the cycle').then(() => router.push(`/app/performance/cycles/${r.cycleId}`))} />
+        onConfirm={() => run(() => svc.remove(r.id), PerformanceMessages.RemovedFromCycle).then(() => router.push(`/app/performance/cycles/${r.cycleId}`))} />
     </>
   );
 }

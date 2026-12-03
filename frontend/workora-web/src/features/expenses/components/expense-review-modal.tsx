@@ -15,6 +15,7 @@ import { expensesService as svc } from '../services/expenses.service';
 import type { ExpenseClaim } from '../types';
 import { ExpenseDetails } from './expense-details';
 import { ExpenseStatusBadge } from './expense-status';
+import { ExpenseMessages } from '../messages';
 
 /** A claim with its receipt. The actions offered come from the server (manager, finance, reject). */
 export function ExpenseReviewModal({ claim: c, onOpenChange }: { claim: ExpenseClaim | null; onOpenChange: (open: boolean) => void }) {
@@ -43,7 +44,7 @@ export function ExpenseReviewModal({ claim: c, onOpenChange }: { claim: ExpenseC
     try {
       if (who === 'manager') await svc.managerApprove(c.id);
       else await svc.financeApprove(c.id);
-      await done(who === 'manager' ? 'Claim approved' : 'Claim approved for payment');
+      await done(who === 'manager' ? ExpenseMessages.ClaimApproved : ExpenseMessages.ClaimApprovedForPayment);
     } catch (e) {
       setFormError(ApiError.from(e).message);
     } finally {
@@ -55,7 +56,7 @@ export function ExpenseReviewModal({ claim: c, onOpenChange }: { claim: ExpenseC
     setFormError(null);
     try {
       await svc.reject(c.id, v.reason);
-      await done('Claim rejected');
+      await done(ExpenseMessages.ClaimRejected);
     } catch (e) {
       setFormError(ApiError.from(e).message);
     }

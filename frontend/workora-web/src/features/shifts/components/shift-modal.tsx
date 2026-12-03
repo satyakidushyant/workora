@@ -17,6 +17,7 @@ import { shiftSchema, type ShiftForm } from '../schemas/shift.schema';
 import { shiftsService as svc } from '../services/shifts.service';
 import { formatMinutes, shiftMinutes, toApiTime, toInputTime } from '../time';
 import type { Shift } from '../types';
+import { ShiftMessages } from '@/features/shifts/messages';
 
 const fields = ['name', 'code', 'startTime', 'endTime', 'spansMidnight', 'gracePeriodMinutes', 'breakMinutes', 'branchId', 'description'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
@@ -54,7 +55,7 @@ export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onO
       if (editing) await svc.update(editing.id, input);
       else if (company) await svc.create(company.id, input);
       else throw new Error('The active company could not be loaded.');
-      toast.success(editing ? 'Shift updated' : 'Shift added');
+      toast.success(editing ? ShiftMessages.ShiftUpdated : ShiftMessages.ShiftAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {

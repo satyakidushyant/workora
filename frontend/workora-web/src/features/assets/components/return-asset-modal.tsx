@@ -15,6 +15,7 @@ import { useRefreshAssets } from '../hooks/useAssets';
 import { returnSchema, type ReturnForm } from '../schemas/asset.schema';
 import { assetsService as svc } from '../services/assets.service';
 import type { Asset } from '../types';
+import { AssetMessages } from '@/features/assets/messages';
 
 const fields = ['returnedDate', 'condition'] as const;
 
@@ -33,7 +34,7 @@ export function ReturnAssetModal({ asset, open, onOpenChange }: { asset: Asset; 
     setFormError(null);
     try {
       await svc.takeBack(asset.id, v);
-      toast.success(v.needsRepair ? 'Asset taken back and sent for repair' : 'Asset taken back');
+      toast.success(v.needsRepair ? AssetMessages.AssetTakenBackAndSent : AssetMessages.AssetTakenBack);
       await refresh();
       onOpenChange(false);
     } catch (e) {

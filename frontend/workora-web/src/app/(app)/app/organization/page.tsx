@@ -23,6 +23,7 @@ import { formatDate, formatNumber } from '@workora/shared/lib/utils';
 import { reloadMe } from '@workora/shared/services/session';
 import { useSessionStore } from '@workora/shared/store/session.store';
 import { toast } from '@workora/shared/store/toast.store';
+import { OrganizationMessages } from '@/features/organization/messages';
 
 
 function SupportLog({ tenantUuid }: { tenantUuid: string }) {
@@ -48,7 +49,7 @@ function AddCompanyModal({ open, onOpenChange }: { open: boolean; onOpenChange: 
     try {
       await organizationService.createCompany({ ...v, code: v.code.toUpperCase(), fiscalYearStartMonth: 4 });
       await reloadMe();
-      toast.success('Company added', 'Switch to it from the company menu at the top.');
+      toast.success(OrganizationMessages.CompanyAdded, OrganizationMessages.SwitchToItFromCompany);
       reset();
       onOpenChange(false);
     } catch (e) {

@@ -14,3 +14,15 @@ export function roleErrorMessage(error: unknown): string {
       return e.message;
   }
 }
+
+/** User-facing role messages: toasts and form validation. */
+export const RoleMessages = {
+  AtLeast2Characters: 'At least 2 characters',
+  RoleCreated: 'Role created',
+  PermissionsSaved: 'Permissions saved',
+  UsersGetThemAtTheir: 'Users get them at their next sign-in or token refresh.',
+  RoleUpdated: 'Role updated',
+  RoleCloned: 'Role cloned',
+  CouldNotDeleteRole: 'Could not delete the role',
+  RoleDeleted: 'Role deleted',
+} as const;

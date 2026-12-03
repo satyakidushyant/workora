@@ -17,7 +17,7 @@ import { Permissions } from '@workora/shared/constants/permissions';
 import { RowActions } from '@/features/company-setup/components/row-actions';
 import { CompanyNote, SetupGuard } from '@/features/company-setup/components/setup-layout';
 import { useActiveCompanyRecord, useDepartments, useRefreshMasters } from '@/features/company-setup/hooks/useCompanySetup';
-import { setupErrorMessage } from '@/features/company-setup/messages';
+import { setupErrorMessage, CompanySetupMessages } from '@/features/company-setup/messages';
 import { departmentSchema, type DepartmentForm } from '@/features/company-setup/schemas/company-setup.schema';
 import { companySetupService as svc } from '@/features/company-setup/services/company-setup.service';
 import type { Department } from '@/features/company-setup/types';
@@ -50,7 +50,7 @@ function DepartmentModal({ open, onOpenChange, editing, all }: {
       if (editing) await svc.updateDepartment(editing.id, input);
       else if (company) await svc.createDepartment(company.id, input);
       else throw new Error('The active company could not be loaded.');
-      toast.success(editing ? 'Department updated' : 'Department added');
+      toast.success(editing ? CompanySetupMessages.DepartmentUpdated : CompanySetupMessages.DepartmentAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -156,10 +156,10 @@ function DepartmentsContent() {
           try {
             await svc.deleteDepartment(deleting!.id);
           } catch (e) {
-            toast.error('Could not delete the department', setupErrorMessage(e, 'delete'));
+            toast.error(CompanySetupMessages.CouldNotDeleteDepartment, setupErrorMessage(e, 'delete'));
             throw e;
           }
-          toast.success('Department deleted');
+          toast.success(CompanySetupMessages.DepartmentDeleted);
           await refresh();
         }}
       />

@@ -23,6 +23,7 @@ import { useRefreshPayroll, useSalaryHistory, useSalaryStructures } from '../hoo
 import { salarySchema, type SalaryForm } from '../schemas/payroll.schema';
 import { payrollService as svc } from '../services/payroll.service';
 import type { SalaryAssignment } from '../types';
+import { PayrollMessages } from '@/features/payroll/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 
@@ -58,7 +59,7 @@ function SalaryModal({ open, onOpenChange, employeeId, hireDate, current }: {
     setFormError(null);
     try {
       await svc.assignSalary({ employeeId, ...v, effectiveTo: null });
-      toast.success('Salary saved');
+      toast.success(PayrollMessages.SalarySaved);
       await refresh();
       onOpenChange(false);
     } catch (e) {

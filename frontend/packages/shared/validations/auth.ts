@@ -1,13 +1,14 @@
 import { z } from 'zod';
 import { passwordRule } from './password';
+import { AuthMessages } from '../constants/messages';
 
 export const loginSchema = z.object({
-  email: z.email('Enter a valid email'),
-  password: z.string().min(1, 'Enter your password'),
+  email: z.email(AuthMessages.EnterValidEmail),
+  password: z.string().min(1, AuthMessages.EnterYourPassword),
 });
 export type LoginValues = z.infer<typeof loginSchema>;
 
-export const forgotPasswordSchema = z.object({ email: z.email('Enter a valid email') });
+export const forgotPasswordSchema = z.object({ email: z.email(AuthMessages.EnterValidEmail) });
 export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
@@ -15,5 +16,5 @@ export const resetPasswordSchema = z
     newPassword: passwordRule,
     confirmPassword: z.string(),
   })
-  .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
+  .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: AuthMessages.PasswordsDoNotMatch });
 export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;

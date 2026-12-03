@@ -13,6 +13,7 @@ import { createOrganizationSchema, type CreateOrganizationForm } from '@/feature
 import { platformService } from '@/features/platform/services/platform.service';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { toast } from '@workora/shared/store/toast.store';
+import { PlatformMessages } from '@/features/platform/messages';
 
 const fields = ['name', 'code', 'email', 'phone', 'currency', 'fiscalYearStartMonth', 'planId', 'ownerEmail', 'ownerFirstName', 'ownerLastName'] as const;
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -30,7 +31,7 @@ export default function NewOrganizationPage() {
     setFormError(null);
     try {
       const org = await platformService.createOrganization({ ...values, email: values.email || undefined, code: values.code.toUpperCase() });
-      toast.success('Organization created', `An invitation was sent to ${values.ownerEmail}.`);
+      toast.success(PlatformMessages.OrganizationCreated, PlatformMessages.InvitationWasSentTo(values.ownerEmail));
       router.push(`/organizations/${org.tenantUuid}`);
     } catch (e) {
       setFormError(applyServerErrors(e, setError, fields));

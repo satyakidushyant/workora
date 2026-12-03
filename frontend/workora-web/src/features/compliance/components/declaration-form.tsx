@@ -16,6 +16,7 @@ import { declarationSchema, type DeclarationForm as Form } from '../schemas/comp
 import { complianceService as svc } from '../services/compliance.service';
 import type { MyTaxDeclaration } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
+import { ComplianceMessages } from '@/features/compliance/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const fields = ['regime', 'section80C', 'section80D', 'rentPaidAnnual', 'homeLoanInterest', 'otherDeductions'];
@@ -46,7 +47,7 @@ export function DeclarationFormCard({ data }: { data: MyTaxDeclaration }) {
     setFormError(null);
     try {
       await svc.submitMyDeclaration({ financialYearStart: data.financialYearStart, ...v, regime: Number(v.regime) as 1 | 2 });
-      toast.success(d ? 'Declaration updated' : 'Declaration submitted', 'HR will verify it.');
+      toast.success(d ? ComplianceMessages.DeclarationUpdated : ComplianceMessages.DeclarationSubmitted, ComplianceMessages.HRWillVerifyIt);
       await refresh();
     } catch (err) {
       setFormError(applyServerErrors(err, setError, fields));

@@ -27,6 +27,7 @@ import { userErrorMessage } from '../messages';
 import { editUserSchema, resetPasswordSchema, type EditUserForm, type ResetPasswordForm } from '../schemas/user.schema';
 import { usersService } from '../services/users.service';
 import type { UserDetail } from '../types';
+import { UserMessages } from '@/features/users/messages';
 
 /** Revalidates every cached user list and the user, and /auth/me when the user edited their own account. */
 function useRefreshUsers(user: UserDetail) {
@@ -53,7 +54,7 @@ export function UserProfileCard({ user }: { user: UserDetail }) {
     setFormError(null);
     try {
       await usersService.update(user.id, { ...v, employeeId: user.employeeId });
-      toast.success('User updated');
+      toast.success(UserMessages.UserUpdated);
       await refresh();
     } catch (e) {
       const unmatched = applyServerErrors(e, setError, ['firstName', 'lastName']);
@@ -100,7 +101,7 @@ export function UserRolesCard({ user }: { user: UserDetail }) {
     setMessage(null);
     try {
       await usersService.assignRoles(user.id, [...selected]);
-      toast.success('Roles updated', 'They apply from the user’s next sign-in or token refresh.');
+      toast.success(UserMessages.RolesUpdated, UserMessages.TheyApplyFromUsersNext);
       await refresh();
     } catch (e) {
       setMessage(userErrorMessage(e));
@@ -179,7 +180,7 @@ export function UserCompanyAccessCard({ user }: { user: UserDetail }) {
     setMessage(null);
     try {
       await usersService.setCompanyAccess(user.id, [...selected], defaultUuid);
-      toast.success('Company access updated');
+      toast.success(UserMessages.CompanyAccessUpdated);
       await mutate();
       await refresh();
     } catch (e) {
@@ -236,10 +237,10 @@ export function UserAccountCard({ user }: { user: UserDetail }) {
   const toggleActive = async () => {
     try {
       await usersService.setActive(user.id, !user.isActive);
-      toast.success(user.isActive ? 'User deactivated' : 'User activated');
+      toast.success(user.isActive ? UserMessages.UserDeactivated : UserMessages.UserActivated);
       await refresh();
     } catch (e) {
-      toast.error('Could not change the status', userErrorMessage(e));
+      toast.error(UserMessages.CouldNotChangeStatus, userErrorMessage(e));
       throw e;
     }
   };
@@ -285,7 +286,7 @@ function ResetPasswordModal({ user, open, onOpenChange }: { user: UserDetail; op
     setFormError(null);
     try {
       await usersService.resetPassword(user.id, v.newPassword);
-      toast.success('Password changed', 'The user’s other sessions were signed out.');
+      toast.success(UserMessages.PasswordChanged, UserMessages.UsersOtherSessionsWereSigned);
       reset();
       onOpenChange(false);
     } catch (e) {

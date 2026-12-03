@@ -16,6 +16,7 @@ import { useRefreshPayroll } from '../hooks/usePayroll';
 import { structureSchema, type StructureForm } from '../schemas/payroll.schema';
 import { payrollService as svc } from '../services/payroll.service';
 import { CalculationType, ComponentType, type SalaryStructure } from '../types';
+import { PayrollMessages } from '@/features/payroll/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const EXAMPLE_BASIC = 30000;
@@ -64,7 +65,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
       if (editing) await svc.updateStructure(editing.id, input);
       else if (company) await svc.createStructure(company.id, input);
       else throw new Error('The active company could not be loaded.');
-      toast.success(editing ? 'Salary structure saved' : 'Salary structure added');
+      toast.success(editing ? PayrollMessages.SalaryStructureSaved : PayrollMessages.SalaryStructureAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {

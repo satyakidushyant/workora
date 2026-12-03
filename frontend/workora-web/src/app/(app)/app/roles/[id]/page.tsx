@@ -15,7 +15,7 @@ import { Permissions } from '@workora/shared/constants/permissions';
 import { PermissionMatrix } from '@/features/roles/components/permission-matrix';
 import { RoleFormModal } from '@/features/roles/components/role-form-modal';
 import { usePermissionCatalog, useRole } from '@/features/roles/hooks/useRoles';
-import { roleErrorMessage } from '@/features/roles/messages';
+import { roleErrorMessage, RoleMessages } from '@/features/roles/messages';
 import { rolesService } from '@/features/roles/services/roles.service';
 import type { ModulePermissions, Permission } from '@/features/roles/types';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
@@ -64,7 +64,7 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
     setSaveError(null);
     try {
       await rolesService.setPermissions(role.id, [...selected]);
-      toast.success('Permissions saved', 'Users get them at their next sign-in or token refresh.');
+      toast.success(RoleMessages.PermissionsSaved, RoleMessages.UsersGetThemAtTheir);
       await mutate();
       await refreshLists();
     } catch (e) {
@@ -127,7 +127,7 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
         initial={{ name: role.name, description: role.description ?? '' }}
         onSubmit={async (v) => {
           await rolesService.update(role.id, { name: v.name, description: v.description ?? null });
-          toast.success('Role updated');
+          toast.success(RoleMessages.RoleUpdated);
           await mutate();
           await refreshLists();
         }}
@@ -141,7 +141,7 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
         initial={{ name: `${role.name} (copy)`, description: role.description ?? '' }}
         onSubmit={async (v) => {
           const copy = await rolesService.clone(role.id, v.name, v.description);
-          toast.success('Role cloned');
+          toast.success(RoleMessages.RoleCloned);
           await refreshLists();
           router.push(`/app/roles/${copy.id}`);
         }}
@@ -157,10 +157,10 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
           try {
             await rolesService.remove(role.id);
           } catch (e) {
-            toast.error('Could not delete the role', roleErrorMessage(e));
+            toast.error(RoleMessages.CouldNotDeleteRole, roleErrorMessage(e));
             throw e;
           }
-          toast.success('Role deleted');
+          toast.success(RoleMessages.RoleDeleted);
           await refreshLists();
           router.push('/app/roles');
         }}

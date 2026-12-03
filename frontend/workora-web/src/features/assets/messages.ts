@@ -1,0 +1,20 @@
+/** User-facing asset messages: toasts and form validation. */
+export const AssetMessages = {
+  EnterName: 'Enter a name',
+  UseLettersDigitsDotsDashes: 'Use letters, digits, dots, dashes or slashes',
+  EnterAssetTag: 'Enter the asset tag',
+  EnterCategory: 'Enter a category',
+  CannotBeNegative: 'Cannot be negative',
+  EnterNumber: 'Enter a number',
+  ChooseEmployee: 'Choose an employee',
+  EnterDate: 'Enter the date',
+  SayWhatNeedsRepairing: 'Say what needs repairing',
+  AssetUpdated: 'Asset updated',
+  AssetAdded: 'Asset added',
+  AssetAssigned: 'Asset assigned',
+  AssetTakenBackAndSent: 'Asset taken back and sent for repair',
+  AssetTakenBack: 'Asset taken back',
+  SentForRepair: 'Sent for repair',
+  BackFromRepair: 'Back from repair',
+  AssetRetired: 'Asset retired',
+} as const;

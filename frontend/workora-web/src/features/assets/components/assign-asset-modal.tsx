@@ -15,6 +15,7 @@ import { useRefreshAssets } from '../hooks/useAssets';
 import { assignSchema, type AssignForm } from '../schemas/asset.schema';
 import { assetsService as svc } from '../services/assets.service';
 import type { Asset } from '../types';
+import { AssetMessages } from '@/features/assets/messages';
 
 const fields = ['employeeId', 'assignedDate', 'notes'] as const;
 
@@ -32,7 +33,7 @@ export function AssignAssetModal({ asset, open, onOpenChange }: { asset: Asset; 
     setFormError(null);
     try {
       await svc.assign(asset.id, v);
-      toast.success('Asset assigned');
+      toast.success(AssetMessages.AssetAssigned);
       await refresh();
       onOpenChange(false);
     } catch (e) {

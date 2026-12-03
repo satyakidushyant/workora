@@ -18,6 +18,7 @@ import {
 import { employeesService as svc } from '../services/employees.service';
 import { Gender, MaritalStatus, type BankDetail, type EmergencyContact, type EmployeeDetail } from '../types';
 import { ManagerSelect } from './manager-select';
+import { EmployeeMessages } from '@/features/employees/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -56,7 +57,7 @@ export function EditEmployeeDialog({ employee: e, open, onOpenChange }: DialogPr
     setFormError(null);
     try {
       await svc.update(e.id, { ...v, phone: v.phone || null, address: v.address || null });
-      toast.success('Employee updated');
+      toast.success(EmployeeMessages.EmployeeUpdated);
       await refresh();
       onOpenChange(false);
     } catch (err) {
@@ -108,14 +109,14 @@ export function PlacementDialog({ employee: e, open, onOpenChange, mode }: Dialo
     setFormError(null);
     const unchanged = v.departmentId === e.departmentId && v.designationId === e.designationId && v.branchId === e.branchId && v.managerId === e.managerId;
     if (mode === 'transfer' && unchanged) {
-      setFormError('Nothing changed. Pick a new department, designation, branch or manager.');
+      setFormError(EmployeeMessages.NothingChangedPickNewDepartment);
       return;
     }
     try {
       const input = { ...v, notes: v.notes || null };
       if (mode === 'transfer') await svc.transfer(e.id, input);
       else await svc.reactivate(e.id, input);
-      toast.success(mode === 'transfer' ? 'Employee transferred' : `${e.fullName} rehired`);
+      toast.success(mode === 'transfer' ? EmployeeMessages.EmployeeTransferred : EmployeeMessages.Rehired(e.fullName));
       await refresh();
       onOpenChange(false);
     } catch (err) {
@@ -175,7 +176,7 @@ export function PromoteDialog({ employee: e, open, onOpenChange }: DialogProps) 
     setFormError(null);
     try {
       await svc.promote(e.id, v.newDesignationId, v.remarks);
-      toast.success(`${e.fullName} promoted`);
+      toast.success(EmployeeMessages.Promoted(e.fullName));
       await refresh();
       onOpenChange(false);
     } catch (err) {
@@ -214,12 +215,12 @@ export function TerminateDialog({ employee: e, open, onOpenChange }: DialogProps
   const onSubmit = async (v: TerminateForm) => {
     setFormError(null);
     if (v.terminationDate < e.hireDate.slice(0, 10)) {
-      setError('terminationDate', { message: 'Must be on or after the hire date' });
+      setError('terminationDate', { message: EmployeeMessages.MustBeOnOrAfter });
       return;
     }
     try {
       await svc.terminate(e.id, v.terminationDate, v.reason);
-      toast.success(`${e.fullName}'s employment ended`);
+      toast.success(EmployeeMessages.EmploymentEnded(e.fullName));
       await refresh();
       onOpenChange(false);
     } catch (err) {
@@ -257,7 +258,7 @@ export function EmergencyContactDialog({ employee: e, open, onOpenChange, editin
     setFormError(null);
     try {
       await svc.saveEmergencyContact(e.id, { ...v, id: editing?.id ?? null, alternativePhoneNumber: v.alternativePhoneNumber || null });
-      toast.success(editing ? 'Contact updated' : 'Contact added');
+      toast.success(editing ? EmployeeMessages.ContactUpdated : EmployeeMessages.ContactAdded);
       await refresh();
       onOpenChange(false);
     } catch (err) {
@@ -297,7 +298,7 @@ export function BankDetailDialog({ employee: e, open, onOpenChange, editing }: D
     setFormError(null);
     try {
       await svc.saveBankDetails(e.id, { ...v, id: editing?.id ?? null, branchCode: v.branchCode || null, swiftCode: v.swiftCode ? v.swiftCode.toUpperCase() : null });
-      toast.success(editing ? 'Bank account updated' : 'Bank account added');
+      toast.success(editing ? EmployeeMessages.BankAccountUpdated : EmployeeMessages.BankAccountAdded);
       await refresh();
       onOpenChange(false);
     } catch (err) {

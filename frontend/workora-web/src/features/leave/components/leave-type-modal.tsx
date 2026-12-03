@@ -15,6 +15,7 @@ import { useRefreshLeave } from '../hooks/useLeave';
 import { leaveTypeSchema, type LeaveTypeForm } from '../schemas/leave.schema';
 import { leaveService as svc } from '../services/leave.service';
 import type { LeaveType } from '../types';
+import { LeaveMessages } from '@/features/leave/messages';
 
 const fields = ['name', 'code', 'annualQuota', 'requiresHrApproval', 'allowNegativeBalance', 'description'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
@@ -43,7 +44,7 @@ export function LeaveTypeModal({ open, onOpenChange, editing }: { open: boolean;
       if (editing) await svc.updateType(editing.id, { ...input, isActive });
       else if (company) await svc.createType(company.id, input);
       else throw new Error('The active company could not be loaded.');
-      toast.success(editing ? 'Leave type updated' : 'Leave type added');
+      toast.success(editing ? LeaveMessages.LeaveTypeUpdated : LeaveMessages.LeaveTypeAdded);
       await refresh();
       onOpenChange(false);
     } catch (e) {

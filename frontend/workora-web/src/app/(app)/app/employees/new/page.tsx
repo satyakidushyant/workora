@@ -20,6 +20,7 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { clearDataCache } from '@workora/shared/lib/navigation';
 import { toast } from '@workora/shared/store/toast.store';
+import { EmployeeMessages } from '@/features/employees/messages';
 
 const fields = Object.keys(employeeSchema.shape);
 
@@ -46,12 +47,12 @@ function NewEmployeeForm() {
     try {
       const employee = await employeesService.create({ ...values, phone: values.phone || undefined, address: values.address || undefined });
       clearDataCache();
-      toast.success('Employee added', `${employee.fullName} (${employee.employeeCode})`);
+      toast.success(EmployeeMessages.EmployeeAdded, `${employee.fullName} (${employee.employeeCode})`);
       router.push(`/app/employees/${employee.id}`);
     } catch (e) {
       const apiError = ApiError.from(e);
       if (apiError.errorCode === ErrorCodes.PlanSeatCapExceeded) {
-        setFormError('Your plan has no employee seats left. Ask your admin to upgrade the subscription.');
+        setFormError(EmployeeMessages.YourPlanHasNoEmployee);
         return;
       }
       setFormError(applyServerErrors(e, setError, fields));

@@ -15,6 +15,7 @@ import type { AttendanceRecord } from '@/features/attendance/types';
 import { useRefreshMine } from '../hooks/useMy';
 import { correctionSchema, type CorrectionForm } from '../schemas/my.schema';
 import { myService } from '../services/my.service';
+import { SelfServiceMessages } from '@/features/my/messages';
 
 /** Ask HR to fix the times of one of your own days. */
 export function CorrectionModal({ record, onOpenChange }: { record: AttendanceRecord | null; onOpenChange: (v: boolean) => void }) {
@@ -40,7 +41,7 @@ export function CorrectionModal({ record, onOpenChange }: { record: AttendanceRe
         requestedCheckOutTime: v.checkOut ? toInstant(day, v.checkOut, v.outNextDay) : null,
         reason: v.reason,
       });
-      toast.success('Correction sent', 'HR will review it.');
+      toast.success(SelfServiceMessages.CorrectionSent, SelfServiceMessages.HRWillReviewIt);
       await refresh();
       onOpenChange(false);
     } catch (e) {

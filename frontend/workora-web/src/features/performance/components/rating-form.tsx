@@ -13,8 +13,9 @@ import { ratingSchema, type RatingForm } from '../schemas/performance.schema';
 import { performanceService as svc } from '../services/performance.service';
 import type { ReviewStep } from '../types';
 import { RatingInput } from './review-bits';
+import { PerformanceMessages } from '@/features/performance/messages';
 
-const done: Record<ReviewStep, string> = { 'self-review': 'Self review handed in', 'manager-review': 'Review sent to HR', finalize: 'Review is final' };
+const done: Record<ReviewStep, string> = { 'self-review': PerformanceMessages.SelfReviewHandedIn, 'manager-review': PerformanceMessages.ReviewSentToHR, finalize: PerformanceMessages.ReviewIsFinal };
 
 /** Rating plus comments for one step of a review. */
 export function RatingFormCard({ reviewId, step, label, hint, submitLabel, initialRating }: {

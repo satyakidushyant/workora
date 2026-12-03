@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ComplianceMessages } from '@/features/compliance/messages';
 
 const clean = (v: string | undefined) => (v ?? '').replace(/\s+/g, '').toUpperCase();
 const optionalId = (pattern: RegExp, message: string) =>
@@ -18,19 +19,19 @@ export function toStatutoryIds(v: StatutoryIdsForm) {
 }
 
 const amount = (max: number, label: string) =>
-  z.number({ error: 'Enter an amount (0 if none)' }).min(0, 'Cannot be negative').max(max, `${label} is at most ${max.toLocaleString('en-IN')}`);
+  z.number({ error: ComplianceMessages.EnterAmount0IfNone }).min(0, ComplianceMessages.CannotBeNegative).max(max, ComplianceMessages.IsAtMost(label, max.toLocaleString('en-IN')));
 
 export const declarationSchema = z.object({
   regime: z.union([z.literal(1), z.literal(2)]),
-  section80C: amount(150000, 'Section 80C'),
-  section80D: amount(100000, 'Section 80D'),
+  section80C: amount(150000, ComplianceMessages.Section80C),
+  section80D: amount(100000, ComplianceMessages.Section80D),
   rentPaidAnnual: amount(10000000, 'Rent'),
-  homeLoanInterest: amount(200000, 'Home loan interest'),
-  otherDeductions: amount(10000000, 'Other deductions'),
+  homeLoanInterest: amount(200000, ComplianceMessages.HomeLoanInterest),
+  otherDeductions: amount(10000000, ComplianceMessages.OtherDeductions),
 });
 export type DeclarationForm = z.infer<typeof declarationSchema>;
 
 export const rejectSchema = z.object({
-  comments: z.string().trim().min(1, 'Say what the employee needs to fix').max(500),
+  comments: z.string().trim().min(1, ComplianceMessages.SayWhatEmployeeNeedsTo).max(500),
 });
 export type RejectForm = z.infer<typeof rejectSchema>;

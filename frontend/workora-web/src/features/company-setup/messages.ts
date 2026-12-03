@@ -8,3 +8,26 @@ export function setupErrorMessage(error: unknown, action: 'save' | 'delete' = 's
   }
   return e.message;
 }
+
+/** User-facing company setup messages: toasts and form validation. */
+export const CompanySetupMessages = {
+  LettersDigitsAndOnly: 'Letters, digits, - and _ only',
+  Required: 'Required',
+  ChooseDepartment: 'Choose a department',
+  AtLeast1: 'At least 1',
+  WholeNumber: 'Whole number',
+  EnterLevel: 'Enter a level',
+  ChooseTimeZone: 'Choose a time zone',
+  BranchUpdated: 'Branch updated',
+  BranchAdded: 'Branch added',
+  CouldNotDeleteBranch: 'Could not delete the branch',
+  BranchDeleted: 'Branch deleted',
+  DepartmentUpdated: 'Department updated',
+  DepartmentAdded: 'Department added',
+  CouldNotDeleteDepartment: 'Could not delete the department',
+  DepartmentDeleted: 'Department deleted',
+  DesignationUpdated: 'Designation updated',
+  DesignationAdded: 'Designation added',
+  CouldNotDeleteDesignation: 'Could not delete the designation',
+  DesignationDeleted: 'Designation deleted',
+} as const;

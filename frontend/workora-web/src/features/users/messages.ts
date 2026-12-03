@@ -17,3 +17,22 @@ export function userErrorMessage(error: unknown): string {
       return e.message;
   }
 }
+
+/** User-facing user messages: toasts and form validation. */
+export const UserMessages = {
+  Required: 'Required',
+  EnterValidEmail: 'Enter a valid email',
+  ChooseRole: 'Choose a role',
+  PasswordsDoNotMatch: 'Passwords do not match',
+  UserCreated: 'User created',
+  ShareTemporaryPasswordWithThem: 'Share the temporary password with them securely; they should change it after signing in.',
+  UserUpdated: 'User updated',
+  RolesUpdated: 'Roles updated',
+  TheyApplyFromUsersNext: 'They apply from the user’s next sign-in or token refresh.',
+  CompanyAccessUpdated: 'Company access updated',
+  UserDeactivated: 'User deactivated',
+  UserActivated: 'User activated',
+  CouldNotChangeStatus: 'Could not change the status',
+  PasswordChanged: 'Password changed',
+  UsersOtherSessionsWereSigned: 'The user’s other sessions were signed out.',
+} as const;

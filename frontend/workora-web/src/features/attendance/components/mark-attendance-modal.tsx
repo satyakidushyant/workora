@@ -17,6 +17,7 @@ import { useRefreshAttendance } from '../hooks/useAttendance';
 import { markSchema, type MarkForm } from '../schemas/attendance.schema';
 import { attendanceService as svc } from '../services/attendance.service';
 import { AttendanceStatus, WorkedStatuses, type AttendanceStatusCode } from '../types';
+import { AttendanceMessages } from '@/features/attendance/messages';
 
 export interface MarkTarget {
   employeeId: number;
@@ -65,7 +66,7 @@ export function MarkAttendanceModal({ target, onOpenChange }: { target: MarkTarg
         checkOutTime: isWorked && v.checkOutTime ? toInstant(target.date, v.checkOutTime, v.outNextDay) : null,
         remarks: v.remarks || null,
       });
-      toast.success('Attendance saved');
+      toast.success(AttendanceMessages.AttendanceSaved);
       await refresh();
       onOpenChange(false);
     } catch (e) {

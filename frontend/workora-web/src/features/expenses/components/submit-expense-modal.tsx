@@ -15,6 +15,7 @@ import { useRefreshExpenses } from '../hooks/useExpenses';
 import { expenseDateProblem, submitExpenseSchema, type SubmitExpenseForm } from '../schemas/expense.schema';
 import { expensesService as svc } from '../services/expenses.service';
 import { ExpenseCategory, type ExpenseCategoryCode } from '../types';
+import { ExpenseMessages } from '@/features/expenses/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const fields = ['category', 'expenseDate', 'amount', 'merchantName', 'description'] as const;
@@ -46,7 +47,7 @@ export function SubmitExpenseModal({ open, onOpenChange }: { open: boolean; onOp
     if (fileProblem) { setReceiptError(fileProblem); return; }
     try {
       await svc.submit({ ...v, category: v.category as ExpenseCategoryCode, merchantName: v.merchantName || undefined, receipt });
-      toast.success('Claim submitted');
+      toast.success(ExpenseMessages.ClaimSubmitted);
       await refresh();
       onOpenChange(false);
     } catch (e) {

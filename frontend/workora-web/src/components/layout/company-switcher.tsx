@@ -7,6 +7,7 @@ import { Spinner } from '@workora/shared/components/ui/feedback';
 import { switchCompany } from '@/services/company';
 import { useSessionStore } from '@workora/shared/store/session.store';
 import { toast } from '@workora/shared/store/toast.store';
+import { OrganizationMessages } from '@/features/organization/messages';
 
 /** Top-bar company switcher (Comprehensive Docs §6.2). Hidden when the user has one company. */
 export function CompanySwitcher() {
@@ -19,9 +20,9 @@ export function CompanySwitcher() {
     setBusy(true);
     try {
       await switchCompany(uuid);
-      toast.success(`Switched to ${name}`);
+      toast.success(OrganizationMessages.SwitchedTo(name));
     } catch {
-      toast.error('Could not switch company', 'You may no longer have access to it.');
+      toast.error(OrganizationMessages.CouldNotSwitchCompany, OrganizationMessages.YouMayNoLongerHave);
     } finally {
       setBusy(false);
     }

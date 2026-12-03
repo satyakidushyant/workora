@@ -18,6 +18,7 @@ import { assignSchema, type AssignForm } from '../schemas/shift.schema';
 import { shiftsService as svc } from '../services/shifts.service';
 import { formatShiftTimes } from '../time';
 import type { RosterRow } from '../types';
+import { ShiftMessages } from '@/features/shifts/messages';
 
 const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) };
 
@@ -54,15 +55,15 @@ export function AssignShiftModal({ open, onOpenChange }: { open: boolean; onOpen
       const to = v.effectiveTo || null;
       if (v.target === 'employee') {
         await svc.assign(v.employeeId!, v.shiftId, v.effectiveFrom, to);
-        toast.success('Shift assigned');
+        toast.success(ShiftMessages.ShiftAssigned);
       } else {
         const ids = await departmentEmployeeIds(v.departmentId!);
         if (!ids.length) {
-          setFormError('This department has no current employees.');
+          setFormError(ShiftMessages.ThisDepartmentHasNoCurrent);
           return;
         }
         await svc.assignMany(ids, v.shiftId, v.effectiveFrom, to);
-        toast.success(`Shift assigned to ${ids.length} ${ids.length === 1 ? 'employee' : 'employees'}`);
+        toast.success(ShiftMessages.ShiftAssignedTo(ids.length, ids.length === 1 ? 'employee' : 'employees'));
       }
       await refresh();
       onOpenChange(false);
@@ -137,7 +138,7 @@ export function EndAssignmentModal({ row, onOpenChange }: { row: RosterRow | nul
     setBusy(true);
     try {
       await svc.unassign(row.employeeId, date);
-      toast.success('Shift assignment ended');
+      toast.success(ShiftMessages.ShiftAssignmentEnded);
       await refresh();
       onOpenChange(false);
     } catch (e) {

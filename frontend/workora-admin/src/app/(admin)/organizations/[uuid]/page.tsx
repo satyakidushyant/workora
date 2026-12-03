@@ -16,6 +16,7 @@ import { platformService } from '@/features/platform/services/platform.service';
 import type { TenantProfile } from '@/features/platform/types';
 import { formatDate, formatNumber } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
+import { PlatformMessages } from '@/features/platform/messages';
 
 export default function OrganizationDetailPage({ params }: { params: Promise<{ uuid: string }> }) {
   const { uuid } = use(params);
@@ -49,7 +50,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
     try {
       const profile = await platformService.setModules(org.uuid, [...next].map(([moduleCode, isEnabled]) => ({ moduleCode, isEnabled })));
       void mutate(profile, { revalidate: false });
-      toast.success(`${code} ${effective ? 'disabled' : 'enabled'}`);
+      toast.success(effective ? PlatformMessages.ModuleDisabled(code) : PlatformMessages.ModuleEnabled(code));
     } catch {
       // The interceptor shows the error.
     } finally {

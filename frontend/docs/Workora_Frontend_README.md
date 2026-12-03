@@ -70,6 +70,7 @@ features/employees/
 ├── hooks/           # useEmployees, useEmployee, useCreateEmployee (SWR)
 ├── services/        # employees.service.ts (axios)
 ├── schemas/         # employee.schema.ts (zod)
+├── messages.ts      # EmployeeMessages: every toast / validation text
 └── types.ts
 ```
 

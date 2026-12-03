@@ -21,6 +21,7 @@ import { RatingDisplay, ReviewStatusBadge } from '@/features/performance/compone
 import { useCycle, useRefreshPerformance } from '@/features/performance/hooks/usePerformance';
 import { performanceService as svc } from '@/features/performance/services/performance.service';
 import type { Review } from '@/features/performance/types';
+import { PerformanceMessages } from '@/features/performance/messages';
 
 type Dialog = 'edit' | 'everyone' | 'one' | 'close' | null;
 
@@ -40,7 +41,7 @@ function CycleDetail({ id }: { id: number }) {
   const add = async (v: { everyone: boolean; employeeIds?: number[] }) => {
     try {
       const { message } = await svc.addParticipants(c.id, v);
-      toast.success(message ?? 'Added');
+      toast.success(message ?? PerformanceMessages.Added);
       await refresh();
     } catch (e) {
       if (dialog === 'everyone') toast.error(ApiError.from(e).message);
@@ -50,7 +51,7 @@ function CycleDetail({ id }: { id: number }) {
   const closeCycle = async () => {
     try {
       await svc.closeCycle(c.id);
-      toast.success('Cycle closed');
+      toast.success(PerformanceMessages.CycleClosed);
       await refresh();
     } catch (e) {
       toast.error(ApiError.from(e).message);

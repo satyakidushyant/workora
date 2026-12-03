@@ -5,6 +5,7 @@ import { ErrorCodes } from '../constants/error-codes';
 import { useSessionStore } from '../store/session.store';
 import { toast } from '../store/toast.store';
 import type { ApiResponse } from '../types/api';
+import { CommonMessages } from '../constants/messages';
 
 /** Tenant context for one request made by platform staff (support access, MultiTenancy_Architecture §8). */
 export interface SupportTarget {
@@ -36,7 +37,7 @@ interface ApiHooks {
 }
 
 const hooks: ApiHooks = {
-  onModuleNotLicensed: () => toast.warning('This module is not part of the plan'),
+  onModuleNotLicensed: () => toast.warning(CommonMessages.ThisModuleIsNotPart),
   onTenantSuspended: (message) => void signOut(message),
 };
 
@@ -130,36 +131,36 @@ api.interceptors.response.use(
     switch (true) {
       case status === 402:
         useSessionStore.getState().setReadOnlyNotice(true);
-        toast.warning('The subscription has ended', 'The organization is read-only until the subscription is renewed.');
+        toast.warning(CommonMessages.SubscriptionHasEnded, CommonMessages.OrganizationIsReadOnlyUntil);
         break;
       case status === 403 && code === ErrorCodes.TenantSuspended:
-        if (config?.support) toast.warning('This organization is suspended');
+        if (config?.support) toast.warning(CommonMessages.ThisOrganizationIsSuspended);
         else hooks.onTenantSuspended(apiError.message);
         break;
       case status === 403 && code === ErrorCodes.ModuleNotLicensed:
         hooks.onModuleNotLicensed();
         break;
       case status === 403 && code === ErrorCodes.SupportModeReadOnly:
-        toast.warning('Support access is read-only');
+        toast.warning(CommonMessages.SupportAccessIsReadOnly);
         break;
       case status === 403 && code === ErrorCodes.SensitiveDataRestricted:
-        toast.warning('Sensitive data is hidden in support access');
+        toast.warning(CommonMessages.SensitiveDataIsHiddenIn);
         break;
       case status === 403 && code === ErrorCodes.CompanyAccessDenied:
-        if (config?.support) toast.error('That company is not part of this organization');
+        if (config?.support) toast.error(CommonMessages.ThatCompanyIsNotPart);
         else await signOut('You no longer have access to this company. Please sign in again.');
         break;
       case status === 403:
-        toast.error("You don't have access to this action");
+        toast.error(CommonMessages.YouDontHaveAccessTo);
         break;
       case status === 429:
-        toast.warning('Too many requests', 'Please wait a moment and try again.');
+        toast.warning(CommonMessages.TooManyRequests, CommonMessages.PleaseWaitMomentAndTry);
         break;
       case status >= 500:
-        toast.error('Something went wrong on our side', apiError.correlationId ? `Reference: ${apiError.correlationId}` : undefined);
+        toast.error(CommonMessages.SomethingWentWrongOnOur, apiError.correlationId ? CommonMessages.Reference(apiError.correlationId) : undefined);
         break;
       case status === 0:
-        toast.error('Cannot reach the server', 'Check your connection and try again.');
+        toast.error(CommonMessages.CannotReachServer, CommonMessages.CheckYourConnectionAndTry);
         break;
     }
 

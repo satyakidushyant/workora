@@ -17,10 +17,11 @@ import { sendBackSchema, type SendBackForm } from '../schemas/task.schema';
 import { tasksService as svc } from '../services/tasks.service';
 import type { Task, TaskMove } from '../types';
 import { TaskFormModal } from './task-form-modal';
+import { TaskMessages } from '@/features/tasks/messages';
 
 const done: Record<TaskMove, string> = {
-  start: 'Started', pause: 'Moved back to to do', submit: 'Handed in for review', complete: 'Marked done',
-  'send-back': 'Sent back', reopen: 'Reopened', cancel: 'Task cancelled',
+  start: TaskMessages.Started, pause: TaskMessages.MovedBackToToDo, submit: TaskMessages.HandedInForReview, complete: TaskMessages.MarkedDone,
+  'send-back': TaskMessages.SentBack, reopen: TaskMessages.Reopened, cancel: TaskMessages.TaskCancelled,
 };
 
 /** The buttons for what the signed-in user may do with the task now. */
@@ -77,7 +78,7 @@ function SendBackModal({ task, open, onOpenChange }: { task: Task; open: boolean
     setFormError(null);
     try {
       await svc.move(task.id, 'send-back', v.comment);
-      toast.success('Sent back');
+      toast.success(TaskMessages.SentBack);
       await refresh();
       onOpenChange(false);
     } catch (e) {
