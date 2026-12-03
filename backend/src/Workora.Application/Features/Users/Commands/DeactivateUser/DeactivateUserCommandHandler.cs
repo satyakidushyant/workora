@@ -1,4 +1,5 @@
-﻿using MediatR;
+using Workora.Application.Common.Tenancy;
+using MediatR;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
@@ -37,6 +38,8 @@ public class DeactivateUserCommandHandler : IRequestHandler<DeactivateUserComman
         {
             return ApiResponse<bool>.Fail(ResponseMessage.CannotDeactivateSoleUser.GetDescription());
         }
+
+        await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, ct);
 
         user.Deactivate();
         _userRepository.Update(user);

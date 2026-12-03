@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using Workora.Application.Common.Tenancy;
+using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Domain.Enums;
@@ -14,15 +15,17 @@ namespace Workora.Application.Features.Roles.Commands.UpdateRole;
 public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiResponse<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
+    private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateRoleCommandHandler"/> class.
     /// </summary>
-    public UpdateRoleCommandHandler(IRoleRepository roleRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public UpdateRoleCommandHandler(IRoleRepository roleRepository, RoleGuard roleGuard, IUnitOfWork unitOfWork, IMapper mapper)
     {
         _roleRepository = roleRepository;
+        _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -35,6 +38,8 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNotFound.GetDescription());
         }
+
+        _roleGuard.EnsureEditable(role);
 
         var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, request.Id, ct);
         if (!isUnique)

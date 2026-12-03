@@ -7,6 +7,7 @@ using Workora.Application.Features.Authentication.Commands.ForgotPassword;
 using Workora.Application.Features.Authentication.Commands.Login;
 using Workora.Application.Features.Authentication.Commands.Logout;
 using Workora.Application.Features.Authentication.Commands.RefreshToken;
+using Workora.Application.Features.Authentication.Commands.SwitchCompany;
 using Workora.Application.Features.Authentication.Commands.ResetPassword;
 using Workora.Application.Features.Authentication.Commands.LogoutAll;
 using Workora.Application.Features.Authentication.Queries.GetMyProfile;
@@ -56,6 +57,16 @@ public class AuthController : ControllerBase
     [HttpPost("refresh-token")]
     [AllowAnonymous]
     public async Task<ApiResponse<AuthResultDto>> RefreshToken([FromBody] RefreshTokenCommand command)
+        => await _mediator.Send(command);
+
+    /// <summary>
+    /// Re-issues the tokens with another company the user may use as the active company.
+    /// </summary>
+    /// <param name="command">The current refresh token and the company to switch to.</param>
+    /// <returns>An API response with new tokens.</returns>
+    [HttpPost("switch-company")]
+    [Authorize]
+    public async Task<ApiResponse<AuthResultDto>> SwitchCompany([FromBody] SwitchCompanyCommand command)
         => await _mediator.Send(command);
 
     /// <summary>

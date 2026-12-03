@@ -13,6 +13,10 @@ public static class TenancyErrorCodes
     public const string TenantContextMissing = "TENANT_CONTEXT_MISSING";
     public const string CrossTenantWrite = "CROSS_TENANT_WRITE";
     public const string SessionUpgradeRequired = "SESSION_UPGRADE_REQUIRED";
+    public const string PermissionNotAssignable = "PERMISSION_NOT_ASSIGNABLE";
+    public const string RoleNotEditable = "ROLE_NOT_EDITABLE";
+    public const string RoleNotAssignable = "ROLE_NOT_ASSIGNABLE";
+    public const string LastTenantAdmin = "LAST_TENANT_ADMIN";
 }
 
 /// <summary>

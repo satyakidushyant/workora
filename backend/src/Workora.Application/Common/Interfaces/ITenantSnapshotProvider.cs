@@ -16,8 +16,14 @@ public interface ITenantSnapshotProvider
     /// <summary>Gets the tenant id that owns a company, or <c>null</c> when the company does not exist.</summary>
     Task<int?> GetTenantIdOfCompanyAsync(int companyId, CancellationToken ct = default);
 
-    /// <summary>Gets the company id of the employee linked to a user, if any.</summary>
-    Task<int?> GetEmployeeCompanyIdOfUserAsync(int userId, CancellationToken ct = default);
+    /// <summary>
+    /// Gets what decides a user's allowed companies: their tenant, employee company and company grants.
+    /// Cached; call <see cref="InvalidateUserAccessAsync"/> after changing roles or company access.
+    /// </summary>
+    Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken ct = default);
+
+    /// <summary>Removes the cached access data of one user.</summary>
+    Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken ct = default);
 
     /// <summary>Removes the cached snapshot of a tenant (call after status or company changes).</summary>
     Task InvalidateAsync(Guid tenantUuid, CancellationToken ct = default);
@@ -32,3 +38,17 @@ public sealed record TenantInfo(int Id, Guid Uuid, string Code, string Name, Ten
 
 /// <summary>Cached facts of one company inside a tenant.</summary>
 public sealed record TenantCompanyInfo(int Id, Guid Uuid, string Code, string Name, bool IsActive);
+
+/// <summary>
+/// The data that decides which companies a user may work in.
+/// </summary>
+/// <param name="UserId">The user's internal id.</param>
+/// <param name="TenantId">The user's tenant, or null for platform users.</param>
+/// <param name="EmployeeCompanyId">The company of the user's employee record, if any.</param>
+/// <param name="Grants">The user's company access rows.</param>
+public sealed record UserAccessInfo(int UserId, int? TenantId, int? EmployeeCompanyId, IReadOnlyList<CompanyGrant> Grants);
+
+/// <summary>
+/// One company access row of a user.
+/// </summary>
+public sealed record CompanyGrant(int CompanyId, bool IsDefault);

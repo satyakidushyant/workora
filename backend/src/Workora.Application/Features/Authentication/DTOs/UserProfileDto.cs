@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace Workora.Application.Features.Authentication.DTOs;
@@ -37,4 +37,33 @@ public record UserProfileDto(
     string? EmployeeCode = null,
     string? DepartmentName = null,
     string? DesignationTitle = null
-);
+)
+{
+    /// <summary>Gets "platform" or "tenant".</summary>
+    public string UserType { get; init; } = "tenant";
+
+    /// <summary>Gets the organization (tenant) the session works in, or null for platform users outside support mode.</summary>
+    public TenantSummaryDto? Tenant { get; init; }
+
+    /// <summary>Gets the active company of the session.</summary>
+    public CompanySummaryDto? ActiveCompany { get; init; }
+
+    /// <summary>Gets every company the user may switch to (default company first).</summary>
+    public IReadOnlyList<CompanySummaryDto> Companies { get; init; } = Array.Empty<CompanySummaryDto>();
+
+    /// <summary>Gets a value indicating whether a platform user is viewing a tenant in support mode.</summary>
+    public bool SupportMode { get; init; }
+
+    /// <summary>Gets a value indicating whether support mode allows changes.</summary>
+    public bool SupportWriteAllowed { get; init; }
+}
+
+/// <summary>
+/// The organization (tenant) of a session.
+/// </summary>
+public record TenantSummaryDto(Guid Uuid, string Code, string Name, string Status);
+
+/// <summary>
+/// A company in a session's company list.
+/// </summary>
+public record CompanySummaryDto(Guid Uuid, string Code, string Name, bool IsDefault);

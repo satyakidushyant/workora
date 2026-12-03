@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using Workora.Application.Common.Tenancy;
+using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Domain.Entities;
@@ -15,15 +16,17 @@ namespace Workora.Application.Features.Roles.Commands.CloneRole;
 public class CloneRoleCommandHandler : IRequestHandler<CloneRoleCommand, ApiResponse<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
+    private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CloneRoleCommandHandler"/> class.
     /// </summary>
-    public CloneRoleCommandHandler(IRoleRepository roleRepository, IUnitOfWork unitOfWork, IMapper mapper)
+    public CloneRoleCommandHandler(IRoleRepository roleRepository, RoleGuard roleGuard, IUnitOfWork unitOfWork, IMapper mapper)
     {
         _roleRepository = roleRepository;
+        _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -42,6 +45,9 @@ public class CloneRoleCommandHandler : IRequestHandler<CloneRoleCommand, ApiResp
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
         }
+
+        // A clone is a normal role, so it may not carry platform permissions (e.g. when cloning a platform role).
+        await _roleGuard.EnsureAssignableAsync(false, sourceRole.RolePermissions.Select(rp => rp.PermissionId), ct);
 
         var description = request.Description ?? $"Cloned from {sourceRole.Name}";
         var newRole = Role.Create(request.NewName, description);

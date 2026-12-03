@@ -22,6 +22,8 @@ public class CreateUserCommandHandlerTests
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
     private readonly Mock<IPasswordHasher> _passwordHasherMock;
     private readonly Mock<IMapper> _mapperMock;
+    private readonly Mock<IUserCompanyAccessRepository> _companyAccessRepositoryMock = new();
+    private readonly Mock<ITenantContext> _tenantContextMock = new();
     private readonly CreateUserCommandHandler _handler;
 
     /// <summary>
@@ -44,7 +46,9 @@ public class CreateUserCommandHandlerTests
             _companyRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _passwordHasherMock.Object,
-            _mapperMock.Object);
+            _mapperMock.Object,
+            _companyAccessRepositoryMock.Object,
+            _tenantContextMock.Object);
     }
 
     /// <summary>

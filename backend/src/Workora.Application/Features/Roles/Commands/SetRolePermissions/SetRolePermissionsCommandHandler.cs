@@ -1,4 +1,5 @@
-﻿using MediatR;
+using Workora.Application.Common.Tenancy;
+using MediatR;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
@@ -13,16 +14,18 @@ namespace Workora.Application.Features.Roles.Commands.SetRolePermissions;
 public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissionsCommand, ApiResponse<bool>>
 {
     private readonly IRoleRepository _roleRepository;
+    private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SetRolePermissionsCommandHandler"/> class.
     /// </summary>
     public SetRolePermissionsCommandHandler(
-        IRoleRepository roleRepository,
+        IRoleRepository roleRepository, RoleGuard roleGuard,
         IUnitOfWork unitOfWork)
     {
         _roleRepository = roleRepository;
+        _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
     }
 
@@ -34,6 +37,9 @@ public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissio
         {
             return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
         }
+
+        _roleGuard.EnsureEditable(role);
+        await _roleGuard.EnsureAssignableAsync(role.IsPlatformRole, request.PermissionIds, ct);
 
         await _roleRepository.SetRolePermissionsAsync(request.RoleId, request.PermissionIds, ct);
         await _unitOfWork.SaveChangesAsync(ct);

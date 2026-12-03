@@ -24,6 +24,11 @@ public static class PermissionCatalog
         new("superadmin.tenant.support", "Tenant Support Mode", "Platform", "Allows opening one organization in read-only support mode (X-Tenant-Id header)"),
         new("superadmin.tenant.write", "Tenant Support Write", "Platform", "Allows changing an organization's data while in support mode"),
 
+        // Tenant (organization) owner module
+        new("tenant.manage", "Manage Organization", "Organization", "Allows the organization owner to manage the organization profile, users and company access"),
+        new("company.create", "Create Company", "Organization", "Allows adding another company (legal entity) to the organization"),
+        new("billing.view", "View Billing", "Organization", "Allows viewing the organization's plan, seats and invoices"),
+
         // Authentication Module
         new("auth.logout", "Logout", "Authentication", "Allows user logout"),
         new("auth.change-password", "Change Password", "Authentication", "Allows self-service password change"),

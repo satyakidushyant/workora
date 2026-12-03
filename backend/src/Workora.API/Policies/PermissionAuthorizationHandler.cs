@@ -36,18 +36,28 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
             return Task.CompletedTask;
         }
 
-        // 3. HRAdmin / CompanyAdmin Role Bypass for Tenant-Level Operations
-        var isTenantAdmin = context.User.IsInRole("HRAdmin") ||
-                            context.User.IsInRole("CompanyAdmin") ||
-                            context.User.HasClaim(c => (c.Type == ClaimTypes.Role || c.Type == "role") && (c.Value == "HRAdmin" || c.Value == "CompanyAdmin"));
+        // 3. Tenant owner (TenantAdmin): every tenant permission, never platform ones.
+        var isPlatformPermission = requirement.Permission.StartsWith("superadmin.", StringComparison.OrdinalIgnoreCase) ||
+                                   requirement.Permission.StartsWith("platform.", StringComparison.OrdinalIgnoreCase);
 
-        if (isTenantAdmin && !requirement.Permission.StartsWith("superadmin.", StringComparison.OrdinalIgnoreCase))
+        if (HasRole(context, "TenantAdmin") && !isPlatformPermission)
         {
             context.Succeed(requirement);
             return Task.CompletedTask;
         }
 
-        // 4. Discrete Permission Check (PBAC)
+        // 4. HRAdmin / CompanyAdmin bypass for tenant-level operations, except owner-only permissions.
+        var isOwnerPermission = requirement.Permission.StartsWith("tenant.", StringComparison.OrdinalIgnoreCase) ||
+                                requirement.Permission.StartsWith("billing.", StringComparison.OrdinalIgnoreCase) ||
+                                requirement.Permission.Equals("company.create", StringComparison.OrdinalIgnoreCase);
+
+        if ((HasRole(context, "HRAdmin") || HasRole(context, "CompanyAdmin")) && !isPlatformPermission && !isOwnerPermission)
+        {
+            context.Succeed(requirement);
+            return Task.CompletedTask;
+        }
+
+        // 5. Discrete Permission Check (PBAC)
         if (context.User.HasClaim(c => c.Type == "permission" && string.Equals(c.Value, requirement.Permission, StringComparison.OrdinalIgnoreCase)) ||
             context.User.HasClaim(c => c.Type == "permissions" && string.Equals(c.Value, requirement.Permission, StringComparison.OrdinalIgnoreCase)))
         {
@@ -56,4 +66,8 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
 
         return Task.CompletedTask;
     }
+
+    private static bool HasRole(AuthorizationHandlerContext context, string role) =>
+        context.User.IsInRole(role) ||
+        context.User.HasClaim(c => (c.Type == ClaimTypes.Role || c.Type == "role") && c.Value == role);
 }

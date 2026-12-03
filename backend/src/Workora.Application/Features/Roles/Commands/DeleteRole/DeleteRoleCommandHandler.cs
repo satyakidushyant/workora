@@ -1,4 +1,5 @@
-﻿using MediatR;
+using Workora.Application.Common.Tenancy;
+using MediatR;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
@@ -13,14 +14,16 @@ namespace Workora.Application.Features.Roles.Commands.DeleteRole;
 public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiResponse<bool>>
 {
     private readonly IRoleRepository _roleRepository;
+    private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteRoleCommandHandler"/> class.
     /// </summary>
-    public DeleteRoleCommandHandler(IRoleRepository roleRepository, IUnitOfWork unitOfWork)
+    public DeleteRoleCommandHandler(IRoleRepository roleRepository, RoleGuard roleGuard, IUnitOfWork unitOfWork)
     {
         _roleRepository = roleRepository;
+        _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
     }
 
@@ -32,6 +35,8 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
         {
             return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
         }
+
+        _roleGuard.EnsureEditable(role);
 
         if (role.IsSystemRole)
         {

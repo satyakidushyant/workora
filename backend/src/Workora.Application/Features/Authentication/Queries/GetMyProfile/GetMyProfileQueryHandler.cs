@@ -20,6 +20,8 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
     private readonly IPermissionRepository _permissionRepository;
     private readonly ITenantResolutionService _tenantResolutionService;
     private readonly ICompanyRepository _companyRepository;
+    private readonly ITenantContext _tenantContext;
+    private readonly ITenantSnapshotProvider _tenantSnapshots;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMyProfileQueryHandler"/> class.
@@ -36,8 +38,12 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         IEmployeeRepository employeeRepository,
         IPermissionRepository permissionRepository,
         ITenantResolutionService tenantResolutionService,
-        ICompanyRepository companyRepository)
+        ICompanyRepository companyRepository,
+        ITenantContext tenantContext,
+        ITenantSnapshotProvider tenantSnapshots)
     {
+        _tenantContext = tenantContext;
+        _tenantSnapshots = tenantSnapshots;
         _currentUserService = currentUserService;
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
@@ -145,6 +151,39 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             }
         }
 
+        // Session tenancy: the tenant and company come from the request's tenant context (the token), not from guesses.
+        TenantSummaryDto? tenantDto = null;
+        CompanySummaryDto? activeCompany = null;
+        var companyList = new List<CompanySummaryDto>();
+
+        if (_tenantContext.TenantUuid is { } tenantUuid)
+        {
+            var tenant = await _tenantSnapshots.GetByUuidAsync(tenantUuid, cancellationToken);
+            if (tenant != null)
+            {
+                tenantDto = new TenantSummaryDto(tenant.Uuid, tenant.Code, tenant.Name, tenant.Status.ToString());
+
+                var access = user.TenantId == tenant.Id ? await _tenantSnapshots.GetUserAccessAsync(user.Uuid, cancellationToken) : null;
+                var defaultId = access?.Grants.FirstOrDefault(g => g.IsDefault)?.CompanyId;
+
+                companyList = tenant.Companies
+                    .Where(c => c.IsActive && _tenantContext.AllowedCompanyIds.Contains(c.Id))
+                    .Select(c => new CompanySummaryDto(c.Uuid, c.Code, c.Name, c.Id == defaultId))
+                    .OrderByDescending(c => c.IsDefault)
+                    .ThenBy(c => c.Name)
+                    .ToList();
+
+                var active = tenant.Companies.FirstOrDefault(c => c.Id == _tenantContext.CompanyId);
+                if (active != null)
+                {
+                    activeCompany = new CompanySummaryDto(active.Uuid, active.Code, active.Name, active.Id == defaultId);
+                    companyId = active.Id;
+                    companyName = active.Name;
+                    companyCode = active.Code;
+                }
+            }
+        }
+
         var profileDto = new UserProfileDto(
             user.Uuid,
             user.Email.Value,
@@ -154,14 +193,22 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             roles,
             permissions,
             user.Id,
-            null,
+            tenantDto?.Uuid,
             companyId,
             companyName,
             companyCode,
             employeeCode,
             departmentName,
             designationTitle
-        );
+        )
+        {
+            UserType = user.TenantId is null ? "platform" : "tenant",
+            Tenant = tenantDto,
+            ActiveCompany = activeCompany,
+            Companies = companyList,
+            SupportMode = _tenantContext.IsSupportMode,
+            SupportWriteAllowed = _tenantContext.IsSupportWriteAllowed
+        };
 
         return ApiResponse<UserProfileDto>.Success(profileDto);
     }

@@ -1,4 +1,7 @@
-﻿using MediatR;
+using Workora.Domain.Entities;
+using Workora.Application.Common.Tenancy;
+using Workora.Application.Common.Interfaces;
+using MediatR;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
@@ -14,6 +17,8 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
 {
     private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IGenericRepository<Role> _roleRepository;
+    private readonly ITenantSnapshotProvider _tenantSnapshots;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AssignUserRolesCommandHandler"/> class.
@@ -22,8 +27,12 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
     /// <param name="unitOfWork">The unit of work.</param>
     public AssignUserRolesCommandHandler(
         IUserRepository userRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IGenericRepository<Role> roleRepository,
+        ITenantSnapshotProvider tenantSnapshots)
     {
+        _roleRepository = roleRepository;
+        _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
     }
@@ -37,8 +46,28 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
             return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        await _userRepository.AssignUserRolesAsync(request.UserId, request.RoleIds ?? new List<int>(), ct);
+        var roleIds = request.RoleIds ?? new List<int>();
+
+        // Only roles visible in this scope exist for the caller (own custom roles and shared system roles).
+        var roles = _roleRepository.GetQueryable().Where(r => roleIds.Contains(r.Id)).ToList();
+        if (roles.Count != roleIds.Distinct().Count())
+        {
+            return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
+        }
+
+        RoleGuard.EnsureAssignableTo(user, roles);
+
+        var keepsTenantAdmin = roles.Any(r => string.Equals(r.Name, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
+        if (!keepsTenantAdmin)
+        {
+            await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, ct);
+        }
+
+        await _userRepository.AssignUserRolesAsync(request.UserId, roles.Select(r => r.Id).ToList(), ct);
         await _unitOfWork.SaveChangesAsync(ct);
+
+        // Roles decide company access (TenantAdmin has every company).
+        await _tenantSnapshots.InvalidateUserAccessAsync(user.Uuid, ct);
 
         return ApiResponse<bool>.Success(true);
     }

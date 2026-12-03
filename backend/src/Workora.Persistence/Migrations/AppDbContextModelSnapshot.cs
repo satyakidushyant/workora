@@ -891,12 +891,12 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_companies");
 
-                    b.HasIndex("Code")
-                        .IsUnique()
-                        .HasDatabaseName("ix_companies_code");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_companies_tenant_id");
+
+                    b.HasIndex("TenantId", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_companies_tenant_id_code");
 
                     b.ToTable("companies", (string)null);
                 });
@@ -2385,9 +2385,9 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_helpdesk_tickets_tenant_id");
 
-                    b.HasIndex("TicketNumber")
+                    b.HasIndex("CompanyId", "TicketNumber")
                         .IsUnique()
-                        .HasDatabaseName("ix_helpdesk_tickets_ticket_number");
+                        .HasDatabaseName("ix_helpdesk_tickets_company_id_ticket_number");
 
                     b.ToTable("helpdesk_tickets", (string)null);
                 });
@@ -4437,12 +4437,14 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_roles");
 
-                    b.HasIndex("Name")
-                        .IsUnique()
-                        .HasDatabaseName("ix_roles_name");
-
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_roles_tenant_id");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_roles_tenant_id_name");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("TenantId", "Name"), false);
 
                     b.ToTable("roles", (string)null);
                 });
@@ -5308,6 +5310,64 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("users", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.UserCompanyAccess", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_default");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_company_access");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("ix_user_company_access_company_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_user_company_access_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_company_access_user_id_default")
+                        .HasFilter("is_default");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_company_access_uuid");
+
+                    b.HasIndex("UserId", "CompanyId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_company_access_user_id_company_id");
+
+                    b.ToTable("user_company_access", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.UserRole", b =>
                 {
                     b.Property<int>("UserId")
@@ -6036,6 +6096,27 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("TrainingProgram");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.UserCompanyAccess", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_company_access_companies_company_id");
+
+                    b.HasOne("Workora.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_company_access_users_user_id");
+
+                    b.Navigation("Company");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.UserRole", b =>

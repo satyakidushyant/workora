@@ -8,6 +8,7 @@ using Workora.Application.Features.Users.Commands.CreateUser;
 using Workora.Application.Features.Users.Commands.DeactivateUser;
 using Workora.Application.Features.Users.Commands.DeleteUser;
 using Workora.Application.Features.Users.Commands.UpdateUser;
+using Workora.Application.Features.Users.CompanyAccess;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries.GetMyAccount;
 using Workora.Application.Features.Users.Queries.GetUserById;
@@ -114,6 +115,22 @@ public class UsersController : ControllerBase
     [Authorize(Policy = "users.assign-roles")]
     public async Task<ApiResponse<bool>> AssignRoles(int id, [FromBody] AssignRolesDto dto)
         => await _mediator.Send(new AssignUserRolesCommand(id, dto.RoleIds));
+
+    /// <summary>
+    /// Gets the companies a user may work in.
+    /// </summary>
+    [HttpGet("{id:int}/company-access")]
+    [Authorize(Policy = "users.view")]
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(int id)
+        => await _mediator.Send(new GetUserCompanyAccessQuery(id));
+
+    /// <summary>
+    /// Sets the companies a user may work in and their default company.
+    /// </summary>
+    [HttpPut("{id:int}/company-access")]
+    [Authorize(Policy = "users.assign-roles")]
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(int id, [FromBody] SetUserCompanyAccessRequest request)
+        => await _mediator.Send(new SetUserCompanyAccessCommand(id, request.CompanyUuids, request.DefaultCompanyUuid));
 
     /// <summary>
     /// Hard-deletes a user account.

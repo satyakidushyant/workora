@@ -34,7 +34,8 @@ public sealed class DatabaseSeeder
 
     private const string SuperAdminEmail = "admin@workora.com";
 
-    private const string PlatformRoleName = "SuperAdmin";
+    private static readonly HashSet<string> PlatformRoleNames =
+        new(StringComparer.OrdinalIgnoreCase) { "SuperAdmin", "PlatformSupport", "PlatformBilling" };
 
     public DatabaseSeeder(
         AppDbContext context,
@@ -488,12 +489,57 @@ public sealed class DatabaseSeeder
                 .ToList();
 
 
+        // =============================================================
+        // TENANT ADMIN (organization owner) — every tenant permission
+        // =============================================================
+
+        var tenantAdminPermissions =
+            permissionMap.Keys
+                .Where(code => !Workora.Application.Common.Tenancy.RoleGuard.IsPlatformPermission(code))
+                .ToList();
+
+        // =============================================================
+        // PLATFORM SUPPORT — opens tenants in support mode, read-only
+        // =============================================================
+
+        var platformSupportPermissions =
+            permissionMap.Keys
+                .Where(code => code.Equals("superadmin.tenant.support", StringComparison.OrdinalIgnoreCase) ||
+                               code.StartsWith("auth.", StringComparison.OrdinalIgnoreCase) ||
+                               code.EndsWith(".view", StringComparison.OrdinalIgnoreCase))
+                .Where(code => !code.Equals("billing.view", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+        // =============================================================
+        // PLATFORM BILLING — plans and subscriptions (P4 adds billing permissions)
+        // =============================================================
+
+        var platformBillingPermissions =
+            permissionMap.Keys
+                .Where(code => code.StartsWith("auth.", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
         return new List<RoleSeedDefinition>
         {
             new(
                 "SuperAdmin",
                 "Full platform owner with unrestricted access across all tenants, subscriptions, organizations, and system settings.",
                 superAdminPermissions),
+
+            new(
+                "PlatformSupport",
+                "Workora support staff: opens an organization in read-only support mode to help its users.",
+                platformSupportPermissions),
+
+            new(
+                "PlatformBilling",
+                "Workora billing staff: manages plans and subscriptions.",
+                platformBillingPermissions),
+
+            new(
+                "TenantAdmin",
+                "Organization owner: every organization permission, including users, roles, company access and billing.",
+                tenantAdminPermissions),
 
             new(
                 "HRAdmin",
@@ -551,7 +597,7 @@ public sealed class DatabaseSeeder
                 roleName,
                 description,
                 isSystemRole: true,
-                isPlatformRole: roleName == PlatformRoleName);
+                isPlatformRole: PlatformRoleNames.Contains(roleName));
 
             await _context.Roles.AddAsync(role);
 
@@ -566,7 +612,7 @@ public sealed class DatabaseSeeder
                         r => r.Id == role.Id);
         }
 
-        if (roleName == PlatformRoleName && !role.IsPlatformRole)
+        if (PlatformRoleNames.Contains(roleName) && !role.IsPlatformRole)
         {
             role.MarkAsPlatformRole();
         }

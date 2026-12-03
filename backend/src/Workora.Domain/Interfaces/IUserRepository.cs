@@ -61,6 +61,9 @@ public interface IUserRepository : IRepository<User>
     /// <param name="roleIds">The collection of role IDs.</param>
     /// <param name="ct">The cancellation token.</param>
     Task AssignUserRolesAsync(int userId, IEnumerable<int> roleIds, CancellationToken ct = default);
+
+    /// <summary>
+    /// Returns true when another active user of <paramref name="tenantId"/> holds the role <paramref name="roleName"/>.
+    /// </summary>
+    Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken ct = default);
 }
-
-

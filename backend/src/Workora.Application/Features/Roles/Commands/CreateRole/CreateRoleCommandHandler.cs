@@ -1,4 +1,5 @@
-﻿using AutoMapper;
+using Workora.Application.Common.Tenancy;
+using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Domain.Entities;
@@ -15,6 +16,7 @@ namespace Workora.Application.Features.Roles.Commands.CreateRole;
 public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiResponse<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
+    private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -22,11 +24,12 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
     /// Initializes a new instance of the <see cref="CreateRoleCommandHandler"/> class.
     /// </summary>
     public CreateRoleCommandHandler(
-        IRoleRepository roleRepository,
+        IRoleRepository roleRepository, RoleGuard roleGuard,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _roleRepository = roleRepository;
+        _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -39,6 +42,8 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
         }
+
+        await _roleGuard.EnsureAssignableAsync(false, request.PermissionIds ?? Enumerable.Empty<int>(), ct);
 
         var role = Role.Create(request.Name, request.Description);
         await _roleRepository.AddAsync(role, ct);

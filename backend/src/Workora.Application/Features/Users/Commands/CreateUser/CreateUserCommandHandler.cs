@@ -24,6 +24,8 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IMapper _mapper;
+    private readonly IUserCompanyAccessRepository _companyAccessRepository;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateUserCommandHandler"/> class.
@@ -35,8 +37,12 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         ICompanyRepository companyRepository,
         IUnitOfWork unitOfWork,
         IPasswordHasher passwordHasher,
-        IMapper mapper)
+        IMapper mapper,
+        IUserCompanyAccessRepository companyAccessRepository,
+        ITenantContext tenantContext)
     {
+        _companyAccessRepository = companyAccessRepository;
+        _tenantContext = tenantContext;
         _userRepository = userRepository;
         _roleRepository = roleRepository;
         _employeeRepository = employeeRepository;
@@ -94,6 +100,26 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
             if (emp != null && emp.UserId != user.Id)
             {
                 emp.LinkUser(user.Id);
+                await _unitOfWork.SaveChangesAsync(ct);
+            }
+        }
+
+        // A tenant user starts with one company: their employee's company, otherwise the creator's active company,
+        // otherwise (support mode without X-Company-Id) the tenant's first company.
+        if (user.TenantId is not null)
+        {
+            int? employeeCompanyId = null;
+            if (request.EmployeeId is > 0)
+            {
+                employeeCompanyId = (await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, ct))?.CompanyId;
+            }
+
+            var companyId = employeeCompanyId
+                            ?? _tenantContext.CompanyId
+                            ?? (_tenantContext.AllowedCompanyIds.Count > 0 ? _tenantContext.AllowedCompanyIds.Min() : null);
+            if (companyId is > 0)
+            {
+                await _companyAccessRepository.ReplaceAsync(user.Id, new[] { companyId.Value }, companyId.Value, ct);
                 await _unitOfWork.SaveChangesAsync(ct);
             }
         }

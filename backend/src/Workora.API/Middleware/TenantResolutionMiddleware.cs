@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.IdentityModel.JsonWebTokens;
 using NLog;
 using Workora.Application.Common.Exceptions;
@@ -97,23 +98,39 @@ public sealed class TenantResolutionMiddleware
             SessionTenantClaims.EnsureSignInAllowed(tenant);
         }
 
-        var activeCompanies = tenant.Companies.Where(c => c.IsActive).ToList();
+        if (!Guid.TryParse(FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
+        {
+            throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
+                "Your session has expired. Please sign in again.");
+        }
+
+        var access = await snapshots.GetUserAccessAsync(userUuid, context.RequestAborted);
+        if (access == null || access.TenantId != tenant.Id)
+        {
+            throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
+                "Your session has expired. Please sign in again.");
+        }
+
+        var isTenantAdmin = context.User.HasClaim(c =>
+            (c.Type == ClaimTypes.Role || c.Type == "role") &&
+            string.Equals(c.Value, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
+        var companies = CompanyAccessResolver.Resolve(tenant, access, isTenantAdmin);
+
         TenantCompanyInfo? company = null;
         if (Guid.TryParse(FindClaim(context, TenancyClaims.CompanyId), out var companyUuid))
         {
-            company = activeCompanies.FirstOrDefault(c => c.Uuid == companyUuid)
+            company = companies.Find(companyUuid)
                       ?? throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied,
                           "You no longer have access to this company. Please sign in again.");
         }
 
-        // Until per-user company access exists (P3), a tenant user may use every active company of the tenant.
         tenantContext.SetTenant(new TenantContextSnapshot(
             tenant.Id,
             tenant.Uuid,
             tenant.Status,
             company?.Id,
             company?.Uuid,
-            activeCompanies.Select(c => c.Id).ToArray()));
+            companies.Allowed.Select(c => c.Id).ToArray()));
 
         return tenant.Code;
     }

@@ -94,7 +94,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         }
 
         // Blocks users of suspended/cancelled tenants before anything is written.
-        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, _tenantSnapshots, null, cancellationToken);
+        var assignedRoles = user.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role.Name).ToList();
+        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, assignedRoles, _tenantSnapshots, null, false, cancellationToken);
 
         user.ResetFailedLogin();
         _userRepository.Update(user);
@@ -108,12 +109,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
 
         if (!roles.Any())
         {
-            var defaultRoleName = (user.Email.Value.StartsWith("admin", StringComparison.OrdinalIgnoreCase) ||
-                                   user.Email.Value.StartsWith("hr", StringComparison.OrdinalIgnoreCase))
-                                   ? "HRAdmin" : "Employee";
-
-            var defaultRole = await _roleRepository.GetByNameAsync(defaultRoleName, cancellationToken)
-                              ?? await _roleRepository.GetByNameAsync("Employee", cancellationToken);
+            // A user without roles is a plain employee. Roles are never guessed from the email address.
+            var defaultRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
 
             if (defaultRole != null)
             {
@@ -138,17 +135,27 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         {
             var permissionsSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var roleName in roles)
+            // Use the user's own role records: role names are only unique per tenant, so a lookup by name
+            // (this handler runs across all tenants) could pick another tenant's role.
+            foreach (var rp in user.UserRoles
+                         .Where(ur => ur.Role?.RolePermissions != null)
+                         .SelectMany(ur => ur.Role.RolePermissions))
             {
-                var roleObj = await _roleRepository.GetByNameAsync(roleName, cancellationToken);
-                if (roleObj?.RolePermissions != null)
+                if (rp.Permission != null && !string.IsNullOrWhiteSpace(rp.Permission.Code))
                 {
-                    foreach (var rp in roleObj.RolePermissions)
+                    permissionsSet.Add(rp.Permission.Code);
+                }
+            }
+
+            // A role assigned just above (default Employee role) is not loaded on the user yet.
+            if (!user.UserRoles.Any(ur => ur.Role != null))
+            {
+                var employeeRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
+                foreach (var rp in employeeRole?.RolePermissions ?? Enumerable.Empty<RolePermission>())
+                {
+                    if (rp.Permission != null && !string.IsNullOrWhiteSpace(rp.Permission.Code))
                     {
-                        if (rp.Permission != null && !string.IsNullOrWhiteSpace(rp.Permission.Code))
-                        {
-                            permissionsSet.Add(rp.Permission.Code);
-                        }
+                        permissionsSet.Add(rp.Permission.Code);
                     }
                 }
             }
@@ -158,7 +165,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             {
                 "auth.me", "auth.logout", "auth.change-password", "auth.sessions", "auth.logout-all",
                 "attendance.self", "attendance.view", "leave.self", "leave.apply", "payroll.self",
-                "holidays.view", "dashboard.view", "employees.self", "employees.view"
+                "holidays.view", "dashboard.view", "employees.self"
             };
 
             foreach (var bp in basePermissions)

@@ -22,7 +22,9 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
         return await _dbContext.Roles
             .Include(r => r.RolePermissions)
             .ThenInclude(rp => rp.Permission)
-            .FirstOrDefaultAsync(r => r.Name.ToLower() == normalized, ct);
+            .Where(r => r.Name.ToLower() == normalized)
+            .OrderBy(r => r.TenantId != null) // shared system role first; names are only unique per tenant
+            .FirstOrDefaultAsync(ct);
     }
 
     /// <inheritdoc />

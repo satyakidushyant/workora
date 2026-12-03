@@ -30,8 +30,10 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired()
             .HasDefaultValue(false);
 
-        builder.HasIndex(r => r.Name)
-            .IsUnique();
+        // One name per tenant; shared system roles (TenantId = NULL) are unique among themselves too.
+        builder.HasIndex(r => new { r.TenantId, r.Name })
+            .IsUnique()
+            .AreNullsDistinct(false);
 
     }
 }

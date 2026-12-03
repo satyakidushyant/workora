@@ -842,13 +842,27 @@ Copy into every PR that touches data access:
 | Data | Backfill: one tenant per existing company; `tenant_id` filled from `company_id` / `employee_id` / `user_id` and foreign keys; single-tenant fallback |
 | Platform | Register organization creates tenant + first company (Trial); suspend/reactivate change the tenant status and clear its cache |
 
+### P3 — done (2026-12-03, migration `AddCompanyAccessAndTenantScopedIndexes`)
+
+| Area | What is in the code |
+|---|---|
+| Roles | Seeded `TenantAdmin` (system role, every tenant permission) and platform roles `PlatformSupport`, `PlatformBilling`; new permissions `tenant.manage`, `company.create`, `billing.view` |
+| Role rules | Tenant custom roles; names unique per `(tenant_id, name)` (`NULLS NOT DISTINCT`) and never a system role name; system roles read-only for tenants (`ROLE_NOT_EDITABLE`); platform permissions only on platform roles (`PERMISSION_NOT_ASSIGNABLE`); platform roles never given to tenant users (`ROLE_NOT_ASSIGNABLE`); last active TenantAdmin protected (`LAST_TENANT_ADMIN`) |
+| Company access | `user_company_access` table; TenantAdmin = every active company; others = their grants (or their employee's company); `AllowedCompanyIds` and the login company come from it (cached `p:user-access:{uuid}`) |
+| Endpoints | `POST /auth/switch-company`; `GET`/`PUT /users/{id}/company-access`; `/auth/me` adds `userType`, `tenant`, `activeCompany`, `companies`, `supportMode` |
+| Indexes | `companies (tenant_id, code)`, `helpdesk_tickets (company_id, ticket_number)`, `roles (tenant_id, name)` |
+| Login | Permissions come from the user's own role rows (names are per tenant); no role guessing from the email address; `employees.view` no longer granted to everyone |
+| Backfill | Existing tenant users get their employee's company, or every tenant company if they have no employee record |
+
 ### Not done yet (differs from the target above)
 
 | Item | Now | Target phase |
 |---|---|---|
-| Company access per user | Every active company of the tenant is allowed (`UserCompanyAccess` not built) | P3 |
-| Child tables | Carry `tenant_id` only, no denormalized `company_id` | P3 |
-| Uniqueness | Company code and role name are still globally unique | P3 |
-| `TenantAdmin` role, subscriptions, module licensing, seat cap | Not built | P3 / P4 |
+| Security stamp (`sv` claim) | Not built; role or company changes apply at the next refresh | P4 |
+| Route ids | Users and organizations still use `int` ids in routes, not uuids | P4 |
+| `POST /companies`, tenant profile endpoints, provisioning (first TenantAdmin user) | Not built; a SuperAdmin assigns TenantAdmin in support mode | P4 |
+| Child tables | Carry `tenant_id` only, no denormalized `company_id` | P5 |
+| Subscriptions, module licensing, seat and company caps, TenantAdmin login on suspended tenant | Not built | P4 |
 | PostgreSQL RLS | Not enabled | P5 |
-| Legacy handlers | ~30 list/dashboard handlers still use `ITenantResolutionService` (now an adapter over `ITenantContext`) | P3 cleanup |
+| Legacy handlers | ~30 list/dashboard handlers still use `ITenantResolutionService` (an adapter over `ITenantContext`) | P5 cleanup |
+| HRAdmin authorization bypass | HRAdmin/CompanyAdmin still pass every non-platform, non-owner permission check | Review |

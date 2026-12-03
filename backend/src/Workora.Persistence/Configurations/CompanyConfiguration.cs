@@ -26,7 +26,7 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.HasIndex(x => x.Code).IsUnique();
+        builder.HasIndex(x => new { x.TenantId, x.Code }).IsUnique();
 
         builder.HasOne(x => x.Tenant)
             .WithMany(t => t.Companies)

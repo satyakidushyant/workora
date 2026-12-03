@@ -157,4 +157,14 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 
         await _dbContext.UserRoles.AddRangeAsync(newUserRoles, ct);
     }
+
+    /// <inheritdoc />
+    public async Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken ct = default)
+    {
+        return await _dbContext.Users.AnyAsync(u =>
+            u.Id != excludeUserId &&
+            u.IsActive &&
+            u.TenantId == tenantId &&
+            u.UserRoles.Any(ur => ur.Role.Name == roleName), ct);
+    }
 }

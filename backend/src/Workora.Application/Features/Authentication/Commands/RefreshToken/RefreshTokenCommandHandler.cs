@@ -70,9 +70,6 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
             throw new UnauthorizedException(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        // Re-checks the tenant on every refresh, so a suspension takes effect within one access-token lifetime.
-        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, _tenantSnapshots, request.CompanyUuid, cancellationToken);
-
         // Revoke the old token
         existingToken.Revoke();
         _refreshTokenRepository.Update(existingToken);
@@ -105,6 +102,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
                 .Distinct()
                 .ToList();
         }
+
+        // Re-checks the tenant and company access on every refresh, so a suspension or a removed company
+        // takes effect within one access-token lifetime.
+        var tenantClaims = await SessionTenantClaims.ResolveAsync(
+            user, roles, _tenantSnapshots, request.CompanyUuid, request.RequireCompany, cancellationToken);
 
         var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims);
         var newRefreshTokenStr = _tokenService.GenerateRefreshToken();

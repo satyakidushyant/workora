@@ -76,6 +76,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<UserRole> UserRoles { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the users' company access grants.
+    /// </summary>
+    public DbSet<UserCompanyAccess> UserCompanyAccesses { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the RolePermissions table.
     /// </summary>
     public DbSet<RolePermission> RolePermissions { get; set; } = null!;

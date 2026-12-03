@@ -13,20 +13,32 @@ public static class SessionTenantClaims
 {
     /// <summary>
     /// Returns the tenant claims for <paramref name="user"/>, or <c>null</c> for a platform user (no tenant).
-    /// Throws <see cref="TenantAccessException"/> when the tenant is missing or does not allow sign-in.
+    /// The active company is <paramref name="preferredCompanyUuid"/> when the user may use it, otherwise their default company.
+    /// Throws <see cref="TenantAccessException"/> when the tenant is missing or does not allow sign-in, and when
+    /// <paramref name="requirePreferred"/> is set but the preferred company is not allowed.
     /// </summary>
     /// <param name="user">The authenticated user.</param>
+    /// <param name="roles">The user's role names.</param>
     /// <param name="snapshots">The tenant snapshot provider.</param>
-    /// <param name="preferredCompanyUuid">The company the session used before (refresh), if any.</param>
+    /// <param name="preferredCompanyUuid">The company asked for (refresh or switch-company), if any.</param>
+    /// <param name="requirePreferred">Whether the preferred company must be used (switch-company).</param>
     /// <param name="ct">The cancellation token.</param>
     public static async Task<TokenTenantClaims?> ResolveAsync(
         User user,
+        IEnumerable<string> roles,
         ITenantSnapshotProvider snapshots,
         Guid? preferredCompanyUuid,
+        bool requirePreferred,
         CancellationToken ct)
     {
         if (user.TenantId is null)
         {
+            if (requirePreferred)
+            {
+                throw new TenantAccessException(400, TenancyErrorCodes.CompanyAccessDenied,
+                    "Platform users do not have an active company. Use support mode instead.");
+            }
+
             return null;
         }
 
@@ -35,21 +47,22 @@ public static class SessionTenantClaims
 
         EnsureSignInAllowed(tenant);
 
-        var activeCompanies = tenant.Companies.Where(c => c.IsActive).ToList();
+        var access = await snapshots.GetUserAccessAsync(user.Uuid, ct);
+        var isTenantAdmin = roles.Contains(CompanyAccessResolver.TenantAdminRole, StringComparer.OrdinalIgnoreCase);
+        var companies = CompanyAccessResolver.Resolve(tenant, access, isTenantAdmin);
 
         TenantCompanyInfo? company = null;
         if (preferredCompanyUuid is { } preferred)
         {
-            company = activeCompanies.FirstOrDefault(c => c.Uuid == preferred);
+            company = companies.Find(preferred);
+            if (company == null && requirePreferred)
+            {
+                throw new TenantAccessException(403, TenancyErrorCodes.CompanyAccessDenied,
+                    "You do not have access to this company.");
+            }
         }
 
-        if (company == null)
-        {
-            var employeeCompanyId = await snapshots.GetEmployeeCompanyIdOfUserAsync(user.Id, ct);
-            company = activeCompanies.FirstOrDefault(c => c.Id == employeeCompanyId);
-        }
-
-        company ??= activeCompanies.OrderBy(c => c.Id).FirstOrDefault();
+        company ??= companies.Default;
 
         return new TokenTenantClaims(tenant.Uuid, company?.Uuid);
     }

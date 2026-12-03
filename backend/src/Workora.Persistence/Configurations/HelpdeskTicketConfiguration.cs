@@ -16,7 +16,7 @@ public class HelpdeskTicketConfiguration : IEntityTypeConfiguration<HelpdeskTick
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.TicketNumber).HasMaxLength(50);
-        builder.HasIndex(x => x.TicketNumber).IsUnique();
+        builder.HasIndex(x => new { x.CompanyId, x.TicketNumber }).IsUnique();
 
         builder.Property(x => x.Subject).HasMaxLength(200);
         builder.Property(x => x.Description).HasMaxLength(2000);

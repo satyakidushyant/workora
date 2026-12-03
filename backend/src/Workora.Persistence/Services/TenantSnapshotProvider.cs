@@ -66,15 +66,48 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
     }
 
     /// <inheritdoc />
-    public async Task<int?> GetEmployeeCompanyIdOfUserAsync(int userId, CancellationToken ct = default)
+    public async Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken ct = default)
     {
+        var cached = await _cache.GetAsync<UserAccessInfo>(UserKey(userUuid), ct);
+        if (cached != null)
+        {
+            return cached;
+        }
+
         await using var db = CreateContext();
-        return await db.Employees
-            .Where(e => e.UserId == userId)
+        var user = await db.Users
+            .AsNoTracking()
+            .Where(u => u.Uuid == userUuid)
+            .Select(u => new { u.Id, u.TenantId, u.EmployeeId })
+            .FirstOrDefaultAsync(ct);
+
+        if (user == null)
+        {
+            return null;
+        }
+
+        var employeeCompanyId = await db.Employees
+            .AsNoTracking()
+            .Where(e => e.UserId == user.Id || e.Id == user.EmployeeId)
             .OrderByDescending(e => e.IsActive)
             .Select(e => (int?)e.CompanyId)
             .FirstOrDefaultAsync(ct);
+
+        var grants = await db.UserCompanyAccesses
+            .AsNoTracking()
+            .Where(a => a.UserId == user.Id)
+            .OrderBy(a => a.CompanyId)
+            .Select(a => new CompanyGrant(a.CompanyId, a.IsDefault))
+            .ToListAsync(ct);
+
+        var access = new UserAccessInfo(user.Id, user.TenantId, employeeCompanyId, grants);
+        await _cache.SetAsync(UserKey(userUuid), access, CacheDuration, ct);
+        return access;
     }
+
+    /// <inheritdoc />
+    public Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken ct = default) =>
+        _cache.RemoveAsync(UserKey(userUuid), ct);
 
     /// <inheritdoc />
     public async Task InvalidateAsync(Guid tenantUuid, CancellationToken ct = default)
@@ -119,6 +152,8 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
     private static string UuidKey(Guid uuid) => $"p:tenant:{uuid:N}";
 
     private static string IdKey(int id) => $"p:tenant-id:{id}";
+
+    private static string UserKey(Guid uuid) => $"p:user-access:{uuid:N}";
 
     /// <summary>
     /// A fixed system scope: every tenant filter is bypassed and nothing is stamped.

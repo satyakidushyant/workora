@@ -1,3 +1,5 @@
+using Workora.Application.Common.Tenancy;
+using Workora.Application.Common.Interfaces;
 using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Permissions.DTOs;
@@ -13,12 +15,14 @@ public class GetPermissionsListQueryHandler : IRequestHandler<GetPermissionsList
 {
     private readonly IPermissionRepository _permissionRepository;
     private readonly IMapper _mapper;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPermissionsListQueryHandler"/> class.
     /// </summary>
-    public GetPermissionsListQueryHandler(IPermissionRepository permissionRepository, IMapper mapper)
+    public GetPermissionsListQueryHandler(IPermissionRepository permissionRepository, IMapper mapper, ITenantContext tenantContext)
     {
+        _tenantContext = tenantContext;
         _permissionRepository = permissionRepository;
         _mapper = mapper;
     }
@@ -27,6 +31,12 @@ public class GetPermissionsListQueryHandler : IRequestHandler<GetPermissionsList
     public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> Handle(GetPermissionsListQuery request, CancellationToken ct)
     {
         var permissions = await _permissionRepository.GetAllAsync(ct);
+
+        // Tenant users build roles from tenant permissions only; platform permissions are never assignable to them.
+        if (_tenantContext.HasTenant)
+        {
+            permissions = permissions.Where(p => !RoleGuard.IsPlatformPermission(p.Code)).ToList();
+        }
         var permissionDtos = _mapper.Map<IReadOnlyList<PermissionDto>>(permissions);
 
         var grouped = permissionDtos

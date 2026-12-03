@@ -147,7 +147,8 @@ public class LoginCommandHandlerTests
         _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.IsAny<EmailAddress>(), It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash)).Returns(true);
         _tenantSnapshotsMock.Setup(s => s.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
-        _tenantSnapshotsMock.Setup(s => s.GetEmployeeCompanyIdOfUserAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(11);
+        _tenantSnapshotsMock.Setup(s => s.GetUserAccessAsync(user.Uuid, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserAccessInfo(user.Id, 7, 11, Array.Empty<CompanyGrant>()));
         _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>()))
             .Returns("access_token");
         _tokenServiceMock.Setup(ts => ts.GenerateRefreshToken()).Returns("refresh_token");
