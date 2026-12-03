@@ -5,21 +5,12 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
-import { passwordRule } from '../../validations/password';
 import { Button } from '../ui/button';
 import { Alert } from '../ui/feedback';
 import { Field, Input } from '../ui/input';
 import { ApiError } from '../../lib/api-error';
 import { authService } from '../../services/auth.service';
-
-const schema = z
-  .object({
-    newPassword: passwordRule,
-    confirmPassword: z.string(),
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' });
-type Values = z.infer<typeof schema>;
+import { resetPasswordSchema, type ResetPasswordValues as Values } from '../../validations/auth';
 
 export function ResetPasswordForm({ title = 'Set a new password' }: { title?: string }) {
   const params = useSearchParams();
@@ -27,7 +18,7 @@ export function ResetPasswordForm({ title = 'Set a new password' }: { title?: st
   const token = params.get('token') ?? '';
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({ resolver: zodResolver(resetPasswordSchema) });
 
   const onSubmit = async ({ newPassword }: Values) => {
     setError(null);

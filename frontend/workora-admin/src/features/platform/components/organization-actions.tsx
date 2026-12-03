@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Button } from '@workora/shared/components/ui/button';
 import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
@@ -12,7 +11,7 @@ import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { ApiError } from '@workora/shared/lib/api-error';
 import { useSupportTargets } from '@/features/support/support-target.store';
 import { toast } from '@workora/shared/store/toast.store';
-import { supportReasonSchema, subscriptionSchema, type SubscriptionForm } from '../schemas/organization.schema';
+import { statusReasonSchema, supportReasonSchema, subscriptionSchema, type StatusReasonForm, type SubscriptionForm } from '../schemas/organization.schema';
 import { platformService } from '../services/platform.service';
 import type { Plan, TenantProfile } from '../types';
 
@@ -44,14 +43,12 @@ export function SupportEntryModal({ org, open, onOpenChange }: { org: TenantProf
   );
 }
 
-const reasonSchema = z.object({ reason: z.string().trim().max(500).optional() });
-
 /** Suspend, reactivate or cancel an organization. */
 export function StatusActionModal({ org, action, onClose, onDone }: {
   org: TenantProfile; action: 'suspend' | 'reactivate' | 'cancel' | null; onClose: () => void; onDone: (p: TenantProfile) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { register, handleSubmit, reset } = useForm<{ reason?: string }>({ resolver: zodResolver(reasonSchema) });
+  const { register, handleSubmit, reset } = useForm<StatusReasonForm>({ resolver: zodResolver(statusReasonSchema) });
   if (!action) return null;
 
   const copy = {

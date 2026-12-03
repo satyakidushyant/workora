@@ -5,7 +5,6 @@ import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import useSWR from 'swr';
-import { z } from 'zod';
 import { Can, RequirePermission } from '@workora/shared/components/access/access';
 import { Badge, statusTone } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
@@ -16,6 +15,7 @@ import { Field, Input, Select } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { supportLogColumns } from '@workora/shared/components/support/support-log-columns';
+import { companySchema, type CompanyValues } from '@/features/organization/schemas/company.schema';
 import { organizationService } from '@/features/organization/services/organization.service';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { keys } from '@/lib/swr-keys';
@@ -36,13 +36,6 @@ function SupportLog({ tenantUuid }: { tenantUuid: string }) {
     </Card>
   );
 }
-
-const companySchema = z.object({
-  name: z.string().trim().min(2, 'Enter the company name').max(200),
-  code: z.string().trim().min(2, 'At least 2 characters').max(20).regex(/^[A-Za-z0-9_-]+$/, 'Letters, digits, - and _ only'),
-  currency: z.string().length(3),
-});
-type CompanyValues = z.infer<typeof companySchema>;
 
 function AddCompanyModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const [formError, setFormError] = useState<string | null>(null);

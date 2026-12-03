@@ -4,17 +4,15 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Button } from '../ui/button';
 import { Alert } from '../ui/feedback';
 import { Field, Input } from '../ui/input';
 import { authService } from '../../services/auth.service';
-
-const schema = z.object({ email: z.email('Enter a valid email') });
+import { forgotPasswordSchema, type ForgotPasswordValues } from '../../validations/auth';
 
 export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<{ email: string }>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotPasswordValues>({ resolver: zodResolver(forgotPasswordSchema) });
 
   const onSubmit = async ({ email }: { email: string }) => {
     // Same answer whether or not the account exists.

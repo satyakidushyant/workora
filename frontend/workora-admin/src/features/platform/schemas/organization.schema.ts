@@ -18,6 +18,9 @@ export const supportReasonSchema = z.object({
   reason: z.string().trim().min(10, 'Describe why you need access (at least 10 characters)').max(500),
 });
 
+export const statusReasonSchema = z.object({ reason: z.string().trim().max(500).optional() });
+export type StatusReasonForm = z.infer<typeof statusReasonSchema>;
+
 export const subscriptionSchema = z.object({
   planId: z.number().int().positive('Choose a plan'),
   status: z.enum(['Active', 'Trial']),

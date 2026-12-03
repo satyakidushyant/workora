@@ -5,19 +5,13 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { Button } from '../ui/button';
 import { Alert } from '../ui/feedback';
 import { Field, Input } from '../ui/input';
 import { ApiError } from '../../lib/api-error';
 import { authService } from '../../services/auth.service';
 import { useSessionStore } from '../../store/session.store';
-
-const schema = z.object({
-  email: z.email('Enter a valid email'),
-  password: z.string().min(1, 'Enter your password'),
-});
-type LoginValues = z.infer<typeof schema>;
+import { loginSchema, type LoginValues } from '../../validations/auth';
 
 /** Only same-app paths are allowed as a redirect target. */
 function safeRedirect(value: string | null, home: string): string {
@@ -30,7 +24,7 @@ export function LoginForm({ home, subtitle }: { home: string; subtitle: string }
   const router = useRouter();
   const params = useSearchParams();
   const [error, setError] = useState<string | null>(null);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(schema) });
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginValues>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async ({ email, password }: LoginValues) => {
     setError(null);
