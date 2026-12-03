@@ -1,23 +1,15 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Overtime.Commands.ApproveOvertimeRequest;
-using Workora.Application.Features.Overtime.Commands.CancelOvertimeRequest;
-using Workora.Application.Features.Overtime.Commands.CreateOvertimeRequest;
-using Workora.Application.Features.Overtime.Commands.RejectOvertimeRequest;
-using Workora.Application.Features.Overtime.DTOs;
-using Workora.Application.Features.Overtime.Queries.GetOvertimeReport;
-using Workora.Application.Features.Overtime.Queries.GetOvertimeRequestsList;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-
 using Workora.API.Filters;
+using Workora.Application.Features.Overtime;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for overtime request management and approval workflows.
+/// Overtime requests: employees ask, their manager or HR approves, payroll pays.
 /// </summary>
 [ApiController]
 [Route("api/v1/overtime")]
@@ -29,76 +21,56 @@ public class OvertimeController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="OvertimeController"/> class.
     /// </summary>
-    /// <param name="mediator">The mediator instance.</param>
     public OvertimeController(IMediator mediator)
     {
         _mediator = mediator;
     }
 
     /// <summary>
-    /// Creates a new overtime request for an employee.
+    /// Lists requests the caller reviews (HR: everyone's; manager: direct reports'), with the total hours.
     /// </summary>
-    /// <param name="command">The overtime request details.</param>
-    /// <returns>The created overtime request.</returns>
-    [HttpPost]
-    [Authorize(Policy = "overtime.create")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Create([FromBody] CreateOvertimeRequestCommand command)
-        => await _mediator.Send(command);
-
-    /// <summary>
-    /// Gets a paginated list of overtime requests with optional filters.
-    /// </summary>
-    /// <param name="query">Pagination and filter parameters.</param>
-    /// <returns>A paginated list of overtime requests.</returns>
     [HttpGet]
     [Authorize(Policy = "overtime.view")]
-    public async Task<ApiResponse<PagedResponse<OvertimeRequestDto>>> GetList([FromQuery] GetOvertimeRequestsListQuery query)
+    public async Task<ApiResponse<OvertimePageDto>> GetList([FromQuery] GetOvertimeListQuery query)
         => await _mediator.Send(query);
 
     /// <summary>
-    /// Gets an overtime report for a specific employee within a date range.
+    /// Lists the signed-in employee's requests.
     /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="fromDate">The start date.</param>
-    /// <param name="toDate">The end date.</param>
-    /// <returns>Overtime report summary.</returns>
-    [HttpGet("report")]
-    [Authorize(Policy = "overtime.view")]
-    public async Task<ApiResponse<OvertimeReportDto>> GetReport(
-        [FromQuery] int employeeId,
-        [FromQuery] DateOnly fromDate,
-        [FromQuery] DateOnly toDate)
-        => await _mediator.Send(new GetOvertimeReportQuery(employeeId, fromDate, toDate));
+    [HttpGet("me")]
+    [Authorize(Policy = "overtime.self")]
+    public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> GetMine()
+        => await _mediator.Send(new GetMyOvertimeQuery());
 
     /// <summary>
-    /// Approves a pending overtime request.
+    /// The signed-in employee asks for overtime on a day (an end time before the start means the next day).
     /// </summary>
-    /// <param name="id">The overtime request ID.</param>
-    /// <param name="command">Optional approval comments.</param>
-    /// <returns>The updated overtime request.</returns>
-    [HttpPatch("{id:int}/approve")]
-    [Authorize(Policy = "overtime.approve")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ProcessOvertimeRequestDto? command)
-        => await _mediator.Send(new ApproveOvertimeRequestCommand(id, command?.Comments));
+    [HttpPost("me")]
+    [Authorize(Policy = "overtime.self")]
+    public async Task<ApiResponse<OvertimeRequestDto>> Create([FromBody] CreateOvertimeCommand command)
+        => await _mediator.Send(command);
 
     /// <summary>
-    /// Rejects a pending overtime request.
+    /// The signed-in employee withdraws a pending request.
     /// </summary>
-    /// <param name="id">The overtime request ID.</param>
-    /// <param name="command">Optional rejection comments.</param>
-    /// <returns>The updated overtime request.</returns>
-    [HttpPatch("{id:int}/reject")]
-    [Authorize(Policy = "overtime.approve")]
-    public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ProcessOvertimeRequestDto? command)
-        => await _mediator.Send(new RejectOvertimeRequestCommand(id, command?.Comments));
-
-    /// <summary>
-    /// Cancels a pending overtime request.
-    /// </summary>
-    /// <param name="id">The overtime request ID.</param>
-    /// <returns>The updated overtime request.</returns>
-    [HttpPatch("{id:int}/cancel")]
+    [HttpPost("me/{id:int}/cancel")]
     [Authorize(Policy = "overtime.self")]
     public async Task<ApiResponse<OvertimeRequestDto>> Cancel(int id)
-        => await _mediator.Send(new CancelOvertimeRequestCommand(id));
+        => await _mediator.Send(new CancelOvertimeCommand(id));
+
+    /// <summary>
+    /// Approves a pending request, with an optional comment.
+    /// </summary>
+    [HttpPost("{id:int}/approve")]
+    [Authorize(Policy = "overtime.view")]
+    public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ReviewOvertimeRequest? body)
+        => await _mediator.Send(new ReviewOvertimeCommand(id, true, body?.Comments));
+
+    /// <summary>
+    /// Rejects a pending request with a reason.
+    /// </summary>
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Policy = "overtime.view")]
+    public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ReviewOvertimeRequest? body)
+        => await _mediator.Send(new ReviewOvertimeCommand(id, false, body?.Comments));
 }

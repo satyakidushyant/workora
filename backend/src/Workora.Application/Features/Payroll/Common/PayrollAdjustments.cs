@@ -3,23 +3,41 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.Payroll.Common;
 
 /// <summary>
-/// Adds approved expense reimbursements and due loan instalments to a calculated payslip. Reimbursements are paid
-/// in full as an earning; instalments are recovered oldest first, as a deduction, for as long as the take-home pay
-/// covers them. An instalment that does not fit stays due for a later payroll.
+/// Adds approved overtime, approved expense reimbursements and due loan instalments to a calculated payslip.
+/// Overtime and reimbursements are paid in full as earnings; instalments are recovered oldest first, as a deduction,
+/// for as long as the take-home pay covers them. An instalment that does not fit stays due for a later payroll.
 /// </summary>
 public static class PayrollAdjustments
 {
+    /// <summary>Payslip line code for overtime pay.</summary>
+    public const string OvertimeCode = "OT";
+
     /// <summary>Payslip line code for expense reimbursements.</summary>
     public const string ReimbursementCode = "REIMB";
 
     /// <summary>Payslip line code for loan repayments.</summary>
     public const string LoanCode = "LOAN";
 
+    /// <summary>Payslip line name for overtime pay.</summary>
+    public const string OvertimeName = "Overtime";
+
     /// <summary>Payslip line name for expense reimbursements.</summary>
     public const string ReimbursementName = "Expense reimbursement";
 
     /// <summary>Payslip line name for loan repayments.</summary>
     public const string LoanName = "Loan repayment";
+
+    /// <summary>Overtime is paid at twice the ordinary hourly rate.</summary>
+    public const decimal OvertimeMultiplier = 2m;
+
+    /// <summary>Working days in a month for the ordinary daily rate.</summary>
+    public const decimal WorkingDaysPerMonth = 26m;
+
+    /// <summary>Working hours in a day for the ordinary hourly rate.</summary>
+    public const decimal WorkingHoursPerDay = 8m;
+
+    /// <summary>Approved overtime waiting to be paid.</summary>
+    public sealed record PayableOvertime(int Id, decimal Hours);
 
     /// <summary>An approved claim waiting to be paid.</summary>
     public sealed record PayableClaim(int Id, decimal Amount);
@@ -32,8 +50,10 @@ public static class PayrollAdjustments
         decimal Gross,
         decimal Deductions,
         decimal Net,
+        decimal OvertimePay,
         decimal Reimbursement,
         decimal LoanRecovery,
+        IReadOnlyDictionary<int, decimal> OvertimeAmounts,
         IReadOnlyList<int> ClaimIds,
         IReadOnlyList<int> InstalmentIds)
     {
@@ -43,6 +63,11 @@ public static class PayrollAdjustments
             get
             {
                 var lines = new List<PayrollCalculator.Line>();
+                if (OvertimePay > 0)
+                {
+                    lines.Add(new PayrollCalculator.Line(OvertimeName, OvertimeCode, ComponentType.Earning, OvertimePay));
+                }
+
                 if (Reimbursement > 0)
                 {
                     lines.Add(new PayrollCalculator.Line(ReimbursementName, ReimbursementCode, ComponentType.Earning, Reimbursement));
@@ -58,19 +83,45 @@ public static class PayrollAdjustments
         }
     }
 
+    /// <summary>Overtime pay for <paramref name="hours"/>: twice basic ÷ 26 days ÷ 8 hours, per hour.</summary>
+    public static decimal OvertimeAmount(decimal monthlyBasic, decimal hours)
+    {
+        if (monthlyBasic <= 0 || hours <= 0)
+        {
+            return 0m;
+        }
+
+        var hourly = monthlyBasic / WorkingDaysPerMonth / WorkingHoursPerDay;
+        return Math.Round(hourly * OvertimeMultiplier * hours, 2, MidpointRounding.AwayFromZero);
+    }
+
     /// <summary>
-    /// Applies the claims and instalments to a payslip's salary totals.
+    /// Applies overtime, claims and instalments to a payslip's salary totals. <paramref name="monthlyBasic"/> prices
+    /// the overtime.
     /// </summary>
     public static Outcome Apply(
         decimal gross,
         decimal deductions,
         decimal net,
         IEnumerable<PayableClaim> claims,
-        IEnumerable<DueInstalment> instalments)
+        IEnumerable<DueInstalment> instalments,
+        IEnumerable<PayableOvertime>? overtime = null,
+        decimal monthlyBasic = 0m)
     {
+        var overtimeAmounts = new Dictionary<int, decimal>();
+        foreach (var ot in (overtime ?? Array.Empty<PayableOvertime>()).OrderBy(o => o.Id))
+        {
+            var amount = OvertimeAmount(monthlyBasic, ot.Hours);
+            if (amount > 0)
+            {
+                overtimeAmounts[ot.Id] = amount;
+            }
+        }
+
+        var overtimePay = overtimeAmounts.Values.Sum();
         var claimList = claims.Where(c => c.Amount > 0).OrderBy(c => c.Id).ToList();
         var reimbursement = claimList.Sum(c => c.Amount);
-        var available = net + reimbursement;
+        var available = net + overtimePay + reimbursement;
 
         var recovered = 0m;
         var instalmentIds = new List<int>();
@@ -91,19 +142,14 @@ public static class PayrollAdjustments
         }
 
         return new Outcome(
-            gross + reimbursement,
+            gross + overtimePay + reimbursement,
             deductions + recovered,
-            net + reimbursement - recovered,
+            net + overtimePay + reimbursement - recovered,
+            overtimePay,
             reimbursement,
             recovered,
+            overtimeAmounts,
             claimList.Select(c => c.Id).ToList(),
             instalmentIds);
     }
-
-    /// <summary>
-    /// Works back from a payslip's totals to its salary before adjustments.
-    /// </summary>
-    public static (decimal Gross, decimal Deductions, decimal Net) Unadjusted(
-        decimal gross, decimal deductions, decimal net, decimal reimbursement, decimal loanRecovery) =>
-        (gross - reimbursement, deductions - loanRecovery, net - reimbursement + loanRecovery);
 }

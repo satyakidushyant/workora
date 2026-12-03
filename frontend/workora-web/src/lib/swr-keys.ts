@@ -47,6 +47,8 @@ export const keys = {
   myLoans: (companyUuid: string) => ['c', companyUuid, 'loans-mine'] as const,
   expenses: (companyUuid: string, q: object) => ['c', companyUuid, 'expenses-list', q] as const,
   myExpenses: (companyUuid: string) => ['c', companyUuid, 'expenses-mine'] as const,
+  overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
+  myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.

@@ -8,46 +8,23 @@ namespace Workora.Domain.Interfaces;
 /// </summary>
 public interface IOvertimeRequestRepository : IRepository<OvertimeRequest>
 {
-    /// <summary>
-    /// Gets an overtime request with its employee details.
-    /// </summary>
-    Task<OvertimeRequest?> GetWithDetailsAsync(int id, CancellationToken ct = default);
+    /// <summary>Gets a request with its employee (tracked).</summary>
+    Task<OvertimeRequest?> GetWithEmployeeAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Checks if an employee already has a pending/approved overtime request on a given date.
-    /// </summary>
-    Task<bool> HasOverlappingRequestAsync(int employeeId, DateOnly overtimeDate, int? excludeId = null, CancellationToken ct = default);
+    /// <summary>True when the employee already has a pending or approved request on the date.</summary>
+    Task<bool> HasOpenRequestOnAsync(int employeeId, DateOnly date, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets a paginated list of overtime requests with filters.
-    /// </summary>
-    Task<IReadOnlyList<OvertimeRequest>> GetPagedListAsync(
-        int pageNumber,
-        int pageSize,
-        int? employeeId = null,
-        int? departmentId = null,
-        OvertimeRequestStatus? status = null,
-        DateOnly? fromDate = null,
-        DateOnly? toDate = null,
-        CancellationToken ct = default);
+    /// <summary>The employee's requests, newest first.</summary>
+    Task<List<OvertimeRequest>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets total count of overtime requests matching filters.
-    /// </summary>
-    Task<int> GetCountAsync(
-        int? employeeId = null,
-        int? departmentId = null,
-        OvertimeRequestStatus? status = null,
-        DateOnly? fromDate = null,
-        DateOnly? toDate = null,
-        CancellationToken ct = default);
+    /// <summary>A page of a company's requests; with a manager, only their direct reports'.</summary>
+    Task<(IReadOnlyList<OvertimeRequest> Items, int TotalCount, decimal TotalHours)> GetPagedAsync(
+        int companyId, OvertimeRequestStatus? status, DateOnly? from, DateOnly? to, int? managerEmployeeId, string? searchTerm,
+        int pageNumber, int pageSize, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets overtime report for a specific employee within a date range.
-    /// </summary>
-    Task<IReadOnlyList<OvertimeRequest>> GetEmployeeOvertimeReportAsync(
-        int employeeId,
-        DateOnly fromDate,
-        DateOnly toDate,
-        CancellationToken ct = default);
+    /// <summary>Approved, unpaid overtime of a company on or before a date (tracked).</summary>
+    Task<List<OvertimeRequest>> GetPayableAsync(int companyId, DateOnly upTo, CancellationToken ct = default);
+
+    /// <summary>Overtime paid by a payroll run (tracked).</summary>
+    Task<List<OvertimeRequest>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default);
 }

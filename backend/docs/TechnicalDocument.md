@@ -938,6 +938,8 @@ flowchart TD
    - Claims marked `FinanceApproved` in the current cycle aggregate into the non-taxable earnings line `EXPENSE_REIMBURSEMENT`.
 
 **Loans and expenses in payroll (implemented 2026-12-03).** When a run is calculated, each payslip gets an earning line `REIMB` ("Expense reimbursement") with the employee's finance-approved, unpaid claims, and a deduction line `LOAN` ("Loan repayment") with their unpaid instalments due on or before the month's last day, oldest first, for as long as take-home pay (including the reimbursement) covers them; an instalment that does not fit stays due. Approving the run checks the claims and instalments are unchanged since calculation (otherwise: "Loans or expense claims changed since this payroll was calculated. Calculate it again."), then marks the claims `Reimbursed` and the instalments paid with the run's id, adding to the loan's repaid total and closing it when nothing is left. Cancelling an approved run reverses this. Statutory wages (ESI gross, returns) and the TDS statement's gross leave out `REIMB`.
+
+**Overtime in payroll (implemented 2026-12-03).** Approved, unpaid overtime dated on or before the month's last day is added as the earning line `OT` ("Overtime") at twice the hourly rate: monthly basic ÷ 26 days ÷ 8 hours × 2 × hours, rounded to 2 decimals per request (26,000 basic × 3 h = 750). It is taxable and counts as statutory wages. It is added before loan instalments are fitted, so it can help cover them. Approving the run checks that overtime is unchanged since calculation, in the same way as claims and instalments ("Overtime, loans or expense claims changed since this payroll was calculated. Calculate it again."). It then records the run id and the amount paid on each request. Cancelling an approved run clears both.
 4. **Indian Statutory Computations (`FR-29.1` – `FR-29.7`)**:
    - **EPF**: $12\%$ of $(\text{Basic} + \text{DA})$ subject to statutory ceiling ($\text{INR } 15,000$). Employer $12\%$ split into EPS ($8.33\%$) and EPF ($3.67\%$) plus EDLI and admin charges.
    - **ESIC**: $0.75\%$ (Employee) and $3.25\%$ (Employer) of Gross Wages for employees earning $\le \text{INR } 21,000/\text{month}$.
@@ -1758,6 +1760,18 @@ Built on approval: one row per month, due on the last day of each month from the
 
 Review rules: nobody acts on their own claim; the claimant's reporting manager (`expenses.approve`) approves or rejects `Submitted` claims of direct reports; finance (`expenses.finance`) approves `Submitted` or `ManagerApproved` claims and can reject until paid. The claims list shows finance every claim and a manager only their direct reports' claims. Loan requests are reviewed with `loans.approve`; an employee can have one pending request at a time.
 
+#### `overtime_requests`
+Company-scoped (`company_id` NOT NULL, same-tenant FK to `companies`). Indexes: `(employee_id, overtime_date)`, `(company_id, status)`, `overtime_date`, `payroll_run_id`.
+- `employee_id` (int, FK to `employees`, NOT NULL)
+- `overtime_date` (date, NOT NULL); `start_time`, `end_time` (time, NOT NULL) -- an end at or before the start is the next day
+- `hours_requested` (numeric, NOT NULL) -- 0.5 to 12, worked out from the times
+- `reason` (varchar(500), NOT NULL)
+- `status` (int, NOT NULL) -- 1 Pending, 3 Approved, 4 Rejected, 5 Cancelled (2 is no longer used; old rows were moved to 1)
+- `reviewed_by_user_id` (int, NULL), `reviewed_at` (timestamptz, NULL), `review_comments` (varchar(500), NULL) -- needed when rejecting
+- `payroll_run_id` (int, NULL), `paid_amount` (numeric(12,2), NULL) -- set when the run that pays it is approved
+
+Rules: a request is for a date within the last 60 days or the next 30, on or after joining and not after the last working day, and at most one pending or approved request per employee per day. Review is a single step: the employee's reporting manager (`overtime.approve`) or HR (`overtime.manage`) approves or rejects. Nobody reviews their own request. The employee can cancel only while it is pending. Managers see their direct reports' requests; HR sees the whole company.
+
 ### 11.10 Field GPS & Live Tracking Tables
 #### `field_visits`
 - `employee_id` (int, FK to `employees`, NOT NULL)
@@ -2050,6 +2064,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-18.1` to `FR-18.4`
 - **Commands**: `ConfigureAttendancePolicyCommand`, `SubmitOTRequestCommand`, `ApproveOTRequestCommand`, `RejectOTRequestCommand`
 - **Queries**: `GetAttendancePolicyQuery`, `ListOTRequestsQuery`, `GetOTReportQuery`
+- **As built (2026-12-03)**: overtime requests only, with `CreateOvertimeCommand`, `CancelOvertimeCommand`, `ReviewOvertimeCommand` (approve or reject), `GetOvertimeListQuery` and `GetMyOvertimeQuery`. Attendance-policy OT slabs and the OT report are not built; pay is a fixed 2× rate through payroll (§7.1). See `overtime_requests` in §11.9.
 
 ### 12.19 Attendance Regularization & Corrections [FR-19]
 - **Primary Actor**: Employee / Manager / HR Admin
@@ -2399,10 +2414,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/attendance/regularizations`| GET | `attendance.view` | List pending regularizations |
 | | `/api/v1/attendance/regularizations/{id}/approve` | PATCH | `attendance.approve` | Approve regularization |
 | | `/api/v1/attendance/regularizations/{id}/reject` | PATCH | `attendance.approve` | Reject regularization |
-| **Overtime Engine** | `/api/v1/overtime/requests` | POST | `overtime.apply` | Submit OT request |
-| | `/api/v1/overtime/requests` | GET | `overtime.view` | List OT requests |
-| | `/api/v1/overtime/requests/{id}/approve` | PATCH | `overtime.approve` | Manager approve OT |
-| | `/api/v1/overtime/report` | GET | `overtime.view` | Monthly OT pay register |
+| **Overtime** | `/api/v1/overtime` | GET | `overtime.view` | Requests the caller may see: HR all, managers their direct reports (status, `fromDate`/`toDate`, search; returns total hours, leaving out rejected and cancelled unless filtered by status) |
+| | `/api/v1/overtime/{id}/approve` | POST | `overtime.view` | Approve (`comments` optional); the reporting manager with `overtime.approve` or HR with `overtime.manage`, never one's own |
+| | `/api/v1/overtime/{id}/reject` | POST | `overtime.view` | Reject (`comments` required); same reviewers |
+| | `/api/v1/overtime/me` | GET | `overtime.self` | Caller's requests |
+| | `/api/v1/overtime/me` | POST | `overtime.self` | Ask for overtime (`overtimeDate`, `startTime`, `endTime`, `reason`) |
+| | `/api/v1/overtime/me/{id}/cancel` | POST | `overtime.self` | Cancel own pending request |
 | **Shifts & Rosters** | `/api/v1/shifts` | GET | `shifts.view` | List shift definitions |
 | | `/api/v1/shifts/{id}` | GET | `shifts.view` | Get shift details |
 | | `/api/v1/shifts` | POST | `shifts.manage` | Create shift definition |

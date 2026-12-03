@@ -103,6 +103,12 @@ public static class PermissionCatalog
         new("attendance.approve", "Approve Attendance Corrections", "Attendance", "Allows approving/rejecting punch regularizations"),
         new("attendance.self", "Self-Service Attendance", "Attendance", "Allows self-punch (GPS/Web/Selfie) and regularization requests"),
 
+        // Overtime Module
+        new("overtime.self", "Request Overtime", "Overtime", "Allows employees to request and cancel their own overtime"),
+        new("overtime.view", "View Overtime", "Overtime", "Allows viewing overtime requests (managers: their direct reports)"),
+        new("overtime.approve", "Approve Overtime (Manager)", "Overtime", "Allows reporting managers to approve or reject their reports' overtime"),
+        new("overtime.manage", "Manage Overtime", "Overtime", "Allows HR to see and decide on everyone's overtime"),
+
         // Leave Module
         new("leave.view", "View Leaves", "Leave", "Allows viewing leave requests, balances, and calendar"),
         new("leave.manage", "Manage Leaves", "Leave", "Allows configuring leave types and policies"),

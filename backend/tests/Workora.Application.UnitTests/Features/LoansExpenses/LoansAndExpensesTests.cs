@@ -69,13 +69,31 @@ public class PayrollAdjustmentsTests
     }
 
     [Fact]
-    public void Unadjusted_reverses_apply()
+    public void Overtime_is_paid_at_twice_the_hourly_rate_of_basic()
     {
-        var outcome = PayrollAdjustments.Apply(50_000m, 5_000m, 45_000m,
-            [new PayrollAdjustments.PayableClaim(1, 800m)], [Emi(1, 4, 3_000m)]);
+        // 26,000 basic -> 1,000 a day -> 125 an hour -> 250 an overtime hour.
+        PayrollAdjustments.OvertimeAmount(26_000m, 3m).Should().Be(750m);
+        PayrollAdjustments.OvertimeAmount(30_000m, 1.5m).Should().Be(432.69m);
+        PayrollAdjustments.OvertimeAmount(0m, 3m).Should().Be(0m);
 
-        PayrollAdjustments.Unadjusted(outcome.Gross, outcome.Deductions, outcome.Net, outcome.Reimbursement, outcome.LoanRecovery)
-            .Should().Be((50_000m, 5_000m, 45_000m));
+        var outcome = PayrollAdjustments.Apply(26_000m, 0m, 26_000m, [], [],
+            [new PayrollAdjustments.PayableOvertime(4, 2m), new PayrollAdjustments.PayableOvertime(9, 1m)], 26_000m);
+
+        outcome.OvertimePay.Should().Be(750m);
+        outcome.OvertimeAmounts.Should().BeEquivalentTo(new Dictionary<int, decimal> { [4] = 500m, [9] = 250m });
+        outcome.Gross.Should().Be(26_750m);
+        outcome.Net.Should().Be(26_750m);
+        outcome.Lines.Should().ContainSingle(l => l.Code == PayrollAdjustments.OvertimeCode && l.Type == ComponentType.Earning && l.Amount == 750m);
+    }
+
+    [Fact]
+    public void Overtime_pay_can_cover_an_instalment()
+    {
+        var outcome = PayrollAdjustments.Apply(1_000m, 0m, 1_000m, [], [Emi(1, 4, 1_500m)],
+            [new PayrollAdjustments.PayableOvertime(1, 8m)], 26_000m);
+
+        outcome.InstalmentIds.Should().Equal(1);
+        outcome.Net.Should().Be(1_500m);
     }
 }
 
@@ -163,5 +181,60 @@ public class ExpenseReviewerTests
         finance.ActionsFor(Claim(5, 7, ExpenseStatus.ManagerApproved)).Should().Be((false, true, true));
         finance.ActionsFor(Claim(5, 7, ExpenseStatus.FinanceApproved)).Should().Be((false, false, true));
         finance.CanSee(Claim(5, 8)).Should().BeTrue();
+    }
+}
+
+public class OvertimeRequestTests
+{
+    [Fact]
+    public void Hours_are_worked_out_from_the_times_and_can_cross_midnight()
+    {
+        OvertimeRequest.HoursBetween(new TimeOnly(18, 0), new TimeOnly(21, 30)).Should().Be(3.5m);
+        OvertimeRequest.HoursBetween(new TimeOnly(22, 0), new TimeOnly(2, 0)).Should().Be(4m);
+        OvertimeRequest.HoursBetween(new TimeOnly(9, 0), new TimeOnly(9, 0)).Should().Be(24m);
+    }
+
+    [Fact]
+    public void Only_pending_overtime_can_be_decided_or_cancelled()
+    {
+        var ot = OvertimeRequest.Create(1, 5, new DateOnly(2026, 11, 3), new TimeOnly(18, 0), new TimeOnly(20, 0), "Release");
+        ot.IsPending.Should().BeTrue();
+        ot.HoursRequested.Should().Be(2m);
+
+        ot.Approve(7, null);
+        ot.Status.Should().Be(OvertimeRequestStatus.Approved);
+        ot.Invoking(o => o.Cancel()).Should().Throw<Workora.Domain.Exceptions.DomainException>();
+        ot.Invoking(o => o.Reject(7, "no")).Should().Throw<Workora.Domain.Exceptions.DomainException>();
+
+        ot.MarkAsPaid(3, 500m);
+        ot.PaidAmount.Should().Be(500m);
+        ot.UndoPayment();
+        ot.PayrollRunId.Should().BeNull();
+    }
+
+    [Fact]
+    public void Reviewers_decide_on_their_reports_or_everyone_as_hr_but_never_their_own()
+    {
+        OvertimeRequest Req(int employeeId, int? managerId)
+        {
+            var ot = OvertimeRequest.Create(1, employeeId, new DateOnly(2026, 11, 3), new TimeOnly(18, 0), new TimeOnly(20, 0), "Release");
+            var employee = Employee.Create(1, "E" + employeeId, "Asha", "Rao", EmailAddress.Create($"o{employeeId}@example.com"),
+                null, "O" + employeeId, new DateOnly(1990, 1, 1), Gender.Female, MaritalStatus.Single, new DateOnly(2024, 1, 1), 1, 1, 1);
+            typeof(Employee).GetProperty(nameof(Employee.ManagerId))!.SetValue(employee, managerId);
+            typeof(OvertimeRequest).GetProperty(nameof(OvertimeRequest.Employee))!.SetValue(ot, employee);
+            return ot;
+        }
+
+        var manager = new Workora.Application.Features.Overtime.OvertimeReviewer(7, IsHr: false, CanApprove: true);
+        manager.CanReview(Req(5, 7)).Should().BeTrue();
+        manager.CanReview(Req(5, 8)).Should().BeFalse();
+        manager.CanSee(Req(5, 8)).Should().BeFalse();
+
+        var hr = new Workora.Application.Features.Overtime.OvertimeReviewer(9, IsHr: true, CanApprove: true);
+        hr.CanReview(Req(5, 8)).Should().BeTrue();
+        hr.CanReview(Req(9, 7)).Should().BeFalse();
+
+        var noApprove = new Workora.Application.Features.Overtime.OvertimeReviewer(7, IsHr: false, CanApprove: false);
+        noApprove.CanReview(Req(5, 7)).Should().BeFalse();
     }
 }

@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, HandCoins, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, HandCoins, Hourglass, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -16,6 +16,7 @@ export const tenantNavigation: NavGroup[] = [
     items: [
       { label: 'My day', href: '/app/my/today', icon: Sun },
       { label: 'My attendance', href: '/app/my/attendance', icon: CalendarClock, module: ModuleCodes.Attendance, permission: Permissions.AttendanceSelf },
+      { label: 'My overtime', href: '/app/my/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeSelf },
       { label: 'My leave', href: '/app/leave/my', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveApply },
       { label: 'My payslips', href: '/app/my/payslips', icon: Receipt, module: ModuleCodes.Payroll, permission: Permissions.PayrollSelf },
       { label: 'My tax', href: '/app/my/tax', icon: Landmark, module: ModuleCodes.Compliance, permission: Permissions.PayrollSelf },
@@ -29,6 +30,7 @@ export const tenantNavigation: NavGroup[] = [
     items: [
       { label: 'Employees', href: '/app/employees', icon: Users, module: ModuleCodes.Employee, permission: Permissions.EmployeesView },
       { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView },
+      { label: 'Overtime', href: '/app/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeView },
       { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView },
     ],

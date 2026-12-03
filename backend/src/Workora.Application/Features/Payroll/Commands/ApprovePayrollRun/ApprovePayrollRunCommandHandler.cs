@@ -67,35 +67,41 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
             if (user != null) approverUserId = user.Id;
         }
 
-        // Settle the expense claims and loan instalments the payslips include. If they changed since the run was
-        // calculated (a claim approved or rejected, an instalment recovered elsewhere), the payslips are stale.
-        var adjustments = await _builder.LoadAdjustmentsAsync(run, ct);
-        var claimIds = new HashSet<int>();
-        var instalmentIds = new HashSet<int>();
+        // Settle the overtime, expense claims and loan instalments the payslips include. If any changed since the run
+        // was calculated (approved, rejected, or settled by another run), the payslips are stale.
+        var calculation = await _builder.CalculateAsync(run, ct);
+        var settled = new List<PayrollAdjustments.Outcome>();
         foreach (var slip in run.Payslips)
         {
-            var reimbursement = LineTotal(slip, PayrollAdjustments.ReimbursementCode);
-            var recovery = LineTotal(slip, PayrollAdjustments.LoanCode);
-            var (gross, deductions, net) = PayrollAdjustments.Unadjusted(
-                slip.GrossSalary, slip.TotalDeductions, slip.NetSalary, reimbursement, recovery);
-            var expected = PayrollAdjustments.Apply(
-                gross, deductions, net, adjustments.ClaimsFor(slip.EmployeeId), adjustments.InstalmentsFor(slip.EmployeeId));
-            if (expected.Reimbursement != reimbursement || expected.LoanRecovery != recovery)
+            calculation.Outcomes.TryGetValue(slip.EmployeeId, out var expected);
+            if ((expected?.OvertimePay ?? 0m) != LineTotal(slip, PayrollAdjustments.OvertimeCode)
+                || (expected?.Reimbursement ?? 0m) != LineTotal(slip, PayrollAdjustments.ReimbursementCode)
+                || (expected?.LoanRecovery ?? 0m) != LineTotal(slip, PayrollAdjustments.LoanCode))
             {
                 return ApiResponse<PayrollRunDto>.Fail(
-                    "Loans or expense claims changed since this payroll was calculated. Calculate it again.");
+                    "Overtime, loans or expense claims changed since this payroll was calculated. Calculate it again.");
             }
 
-            claimIds.UnionWith(expected.ClaimIds);
-            instalmentIds.UnionWith(expected.InstalmentIds);
+            if (expected != null)
+            {
+                settled.Add(expected);
+            }
         }
 
-        foreach (var claim in adjustments.Claims.Where(c => claimIds.Contains(c.Id)))
+        var overtimeAmounts = settled.SelectMany(o => o.OvertimeAmounts).ToDictionary(p => p.Key, p => p.Value);
+        var claimIds = settled.SelectMany(o => o.ClaimIds).ToHashSet();
+        var instalmentIds = settled.SelectMany(o => o.InstalmentIds).ToHashSet();
+        foreach (var overtime in calculation.Open.Overtime.Where(o => overtimeAmounts.ContainsKey(o.Id)))
+        {
+            overtime.MarkAsPaid(run.Id, overtimeAmounts[overtime.Id]);
+        }
+
+        foreach (var claim in calculation.Open.Claims.Where(c => claimIds.Contains(c.Id)))
         {
             claim.MarkAsReimbursed(run.Id);
         }
 
-        foreach (var instalment in adjustments.Instalments.Where(i => instalmentIds.Contains(i.Id)))
+        foreach (var instalment in calculation.Open.Instalments.Where(i => instalmentIds.Contains(i.Id)))
         {
             instalment.MarkAsPaid(run.Id);
             instalment.LoanRecord.RecordRepayment(instalment.EmiAmount);

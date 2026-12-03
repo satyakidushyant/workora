@@ -22,6 +22,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
     private readonly IPayrollRepository _payrollRepository;
     private readonly ILoanRepository _loanRepository;
     private readonly IExpenseClaimRepository _expenseClaimRepository;
+    private readonly IOvertimeRequestRepository _overtimeRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -32,12 +33,14 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         IPayrollRepository payrollRepository,
         ILoanRepository loanRepository,
         IExpenseClaimRepository expenseClaimRepository,
+        IOvertimeRequestRepository overtimeRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _payrollRepository = payrollRepository;
         _loanRepository = loanRepository;
         _expenseClaimRepository = expenseClaimRepository;
+        _overtimeRepository = overtimeRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -63,7 +66,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
 
         if (run.Status == PayrollStatus.Approved)
         {
-            // Give back what the approval settled: the instalments become due again and the claims payable again.
+            // Give back what the approval settled: instalments become due again, claims and overtime payable again.
             foreach (var instalment in await _loanRepository.GetEmisPaidByRunAsync(run.Id, ct))
             {
                 instalment.MarkAsUnpaid();
@@ -73,6 +76,11 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             foreach (var claim in await _expenseClaimRepository.GetPaidByRunAsync(run.Id, ct))
             {
                 claim.UndoReimbursement();
+            }
+
+            foreach (var overtime in await _overtimeRepository.GetPaidByRunAsync(run.Id, ct))
+            {
+                overtime.UndoPayment();
             }
         }
 

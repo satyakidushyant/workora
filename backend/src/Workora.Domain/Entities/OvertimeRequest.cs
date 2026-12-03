@@ -1,124 +1,137 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
 
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents an employee's request for overtime work approval.
+/// Extra hours an employee works (or will work) on a day, approved by their manager or HR and paid through payroll.
 /// </summary>
-public class OvertimeRequest : TenantAuditableEntity
+public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// Foreign key identifier for the employee.
-    /// </summary>
+    /// <summary>The company the employee belongs to.</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>The employee.</summary>
     public int EmployeeId { get; private set; }
 
-    /// <summary>
-    /// Navigation property to the employee.
-    /// </summary>
+    /// <summary>Navigation to the employee.</summary>
     public Employee Employee { get; private set; } = null!;
 
-    /// <summary>
-    /// The date of the overtime work.
-    /// </summary>
+    /// <summary>The day the overtime starts.</summary>
     public DateOnly OvertimeDate { get; private set; }
 
-    /// <summary>
-    /// Start time of the overtime.
-    /// </summary>
+    /// <summary>Start time.</summary>
     public TimeOnly StartTime { get; private set; }
 
-    /// <summary>
-    /// End time of the overtime.
-    /// </summary>
+    /// <summary>End time; earlier than the start means the next day.</summary>
     public TimeOnly EndTime { get; private set; }
 
-    /// <summary>
-    /// Total computed overtime hours requested.
-    /// </summary>
+    /// <summary>Hours between start and end.</summary>
     public decimal HoursRequested { get; private set; }
 
-    /// <summary>
-    /// Reason provided by the employee.
-    /// </summary>
+    /// <summary>What the overtime was for.</summary>
     public string Reason { get; private set; } = null!;
 
-    /// <summary>
-    /// Current approval status of the request.
-    /// </summary>
+    /// <summary>Pending, approved, rejected or cancelled.</summary>
     public OvertimeRequestStatus Status { get; private set; } = OvertimeRequestStatus.PendingManagerApproval;
 
-    /// <summary>
-    /// Optional foreign key to the payroll run where this overtime was included.
-    /// </summary>
+    /// <summary>Who approved or rejected it.</summary>
+    public int? ReviewedByUserId { get; private set; }
+
+    /// <summary>When it was approved or rejected.</summary>
+    public DateTimeOffset? ReviewedAt { get; private set; }
+
+    /// <summary>The reviewer's comment (the reason when rejected).</summary>
+    public string? ReviewComments { get; private set; }
+
+    /// <summary>The payroll run that paid it.</summary>
     public int? PayrollRunId { get; private set; }
 
-    /// <summary>
-    /// Parameterless constructor for EF Core.
-    /// </summary>
+    /// <summary>The amount paid for it.</summary>
+    public decimal? PaidAmount { get; private set; }
+
     private OvertimeRequest() { }
 
-    /// <summary>
-    /// Creates a new OvertimeRequest instance.
-    /// </summary>
-    public static OvertimeRequest Create(
-        int employeeId,
-        DateOnly overtimeDate,
-        TimeOnly startTime,
-        TimeOnly endTime,
-        decimal hoursRequested,
-        string reason)
+    /// <summary>Hours from start to end; an end at or before the start is on the next day.</summary>
+    public static decimal HoursBetween(TimeOnly start, TimeOnly end)
     {
+        var minutes = (end.ToTimeSpan() - start.ToTimeSpan()).TotalMinutes;
+        if (minutes <= 0)
+        {
+            minutes += 24 * 60;
+        }
+
+        return Math.Round((decimal)minutes / 60m, 2, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>Creates a pending request.</summary>
+    public static OvertimeRequest Create(int companyId, int employeeId, DateOnly overtimeDate, TimeOnly startTime, TimeOnly endTime, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new DomainException("Overtime reason is required.");
+
         return new OvertimeRequest
         {
+            CompanyId = companyId,
             EmployeeId = employeeId,
             OvertimeDate = overtimeDate,
             StartTime = startTime,
             EndTime = endTime,
-            HoursRequested = hoursRequested,
-            Reason = reason,
+            HoursRequested = HoursBetween(startTime, endTime),
+            Reason = reason.Trim(),
             Status = OvertimeRequestStatus.PendingManagerApproval,
             IsActive = true
         };
     }
 
-    /// <summary>
-    /// Approves the overtime request at the manager or HR/Finance stage.
-    /// </summary>
-    public void Approve(int approverEmployeeId, string approverRole, bool requiresSecondStage, string? comments = null)
+    /// <summary>True while waiting for a decision.</summary>
+    public bool IsPending => Status is OvertimeRequestStatus.PendingManagerApproval or OvertimeRequestStatus.PendingHrApproval;
+
+    /// <summary>Approves a pending request.</summary>
+    public void Approve(int reviewerUserId, string? comments)
     {
-        // Add approval record if needed (similar to LeaveApproval)
-        if (requiresSecondStage && Status == OvertimeRequestStatus.PendingManagerApproval)
-        {
-            Status = OvertimeRequestStatus.PendingHrApproval;
-        }
-        else
-        {
-            Status = OvertimeRequestStatus.Approved;
-        }
+        if (!IsPending)
+            throw new DomainException("Only pending overtime can be approved.");
+
+        Status = OvertimeRequestStatus.Approved;
+        ReviewedByUserId = reviewerUserId;
+        ReviewedAt = DateTimeOffset.UtcNow;
+        ReviewComments = string.IsNullOrWhiteSpace(comments) ? null : comments.Trim();
     }
 
-    /// <summary>
-    /// Rejects the overtime request.
-    /// </summary>
-    public void Reject(int approverEmployeeId, string approverRole, string? comments = null)
+    /// <summary>Rejects a pending request with a reason.</summary>
+    public void Reject(int reviewerUserId, string reason)
     {
+        if (!IsPending)
+            throw new DomainException("Only pending overtime can be rejected.");
+
         Status = OvertimeRequestStatus.Rejected;
+        ReviewedByUserId = reviewerUserId;
+        ReviewedAt = DateTimeOffset.UtcNow;
+        ReviewComments = reason.Trim();
     }
 
-    /// <summary>
-    /// Cancels the overtime request.
-    /// </summary>
+    /// <summary>The employee withdraws a pending request.</summary>
     public void Cancel()
     {
+        if (!IsPending)
+            throw new DomainException("Only pending overtime can be cancelled.");
+
         Status = OvertimeRequestStatus.Cancelled;
     }
 
-    /// <summary>
-    /// Marks the overtime as included in a payroll run.
-    /// </summary>
-    public void MarkAsProcessed(int payrollRunId)
+    /// <summary>Records the payroll run that paid it.</summary>
+    public void MarkAsPaid(int payrollRunId, decimal amount)
     {
         PayrollRunId = payrollRunId;
+        PaidAmount = amount;
+    }
+
+    /// <summary>Makes it payable again (its payroll was cancelled).</summary>
+    public void UndoPayment()
+    {
+        PayrollRunId = null;
+        PaidAmount = null;
     }
 }

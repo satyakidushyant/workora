@@ -3674,6 +3674,10 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -3714,6 +3718,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("overtime_date");
 
+                    b.Property<decimal?>("PaidAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("paid_amount");
+
                     b.Property<int?>("PayrollRunId")
                         .HasColumnType("integer")
                         .HasColumnName("payroll_run_id");
@@ -3723,6 +3732,19 @@ namespace Workora.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("reason");
+
+                    b.Property<string>("ReviewComments")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("review_comments");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("reviewed_by_user_id");
 
                     b.Property<TimeOnly>("StartTime")
                         .HasColumnType("time without time zone")
@@ -3754,11 +3776,14 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("OvertimeDate")
                         .HasDatabaseName("ix_overtime_requests_overtime_date");
 
-                    b.HasIndex("Status")
-                        .HasDatabaseName("ix_overtime_requests_status");
+                    b.HasIndex("PayrollRunId")
+                        .HasDatabaseName("ix_overtime_requests_payroll_run_id");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_overtime_requests_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_overtime_requests_company_id_status");
 
                     b.HasIndex("EmployeeId", "OvertimeDate")
                         .HasDatabaseName("ix_overtime_requests_employee_id_overtime_date");

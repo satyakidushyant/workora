@@ -5,7 +5,7 @@ using Workora.Domain.Entities;
 namespace Workora.Persistence.Configurations;
 
 /// <summary>
-/// EF Core configuration for the <see cref="OvertimeRequest"/> entity.
+/// EF Core configuration for <see cref="OvertimeRequest"/>.
 /// </summary>
 public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeRequest>
 {
@@ -14,6 +14,7 @@ public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeReq
     {
         builder.ToTable("overtime_requests");
         builder.HasKey(e => e.Id);
+        builder.Property(e => e.CompanyId).IsRequired();
         builder.Property(e => e.EmployeeId).IsRequired();
         builder.Property(e => e.OvertimeDate).IsRequired();
         builder.Property(e => e.StartTime).IsRequired();
@@ -21,7 +22,9 @@ public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeReq
         builder.Property(e => e.HoursRequested).HasColumnType("decimal(5,2)").IsRequired();
         builder.Property(e => e.Reason).HasMaxLength(500).IsRequired();
         builder.Property(e => e.Status).IsRequired();
-        builder.Property(e => e.PayrollRunId);
+        builder.Property(e => e.ReviewComments).HasMaxLength(500);
+        builder.Property(e => e.PaidAmount).HasPrecision(12, 2);
+        builder.Ignore(e => e.IsPending);
 
         builder.HasOne(e => e.Employee)
             .WithMany()
@@ -29,8 +32,8 @@ public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeReq
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => new { e.EmployeeId, e.OvertimeDate });
-        builder.HasIndex(e => e.Status);
+        builder.HasIndex(e => new { e.CompanyId, e.Status });
         builder.HasIndex(e => e.OvertimeDate);
-
+        builder.HasIndex(e => e.PayrollRunId);
     }
 }

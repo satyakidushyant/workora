@@ -252,6 +252,9 @@ public sealed class DatabaseSeeder
                     // Attendance
                     code.StartsWith("attendance.") ||
 
+                    // Overtime
+                    code.StartsWith("overtime.") ||
+
                     // Leave
                     code.StartsWith("leave.") ||
 
@@ -386,6 +389,11 @@ public sealed class DatabaseSeeder
                     code == "expenses.submit" ||
                     code == "expenses.approve" ||
 
+                    // Overtime (direct reports only)
+                    code == "overtime.self" ||
+                    code == "overtime.view" ||
+                    code == "overtime.approve" ||
+
                     // Tasks
                     code.StartsWith("tasks.") ||
 
@@ -464,6 +472,9 @@ public sealed class DatabaseSeeder
 
                     // Expenses (own claims only)
                     code == "expenses.submit" ||
+
+                    // Overtime (own requests only)
+                    code == "overtime.self" ||
 
                     // Loans (own requests only)
                     code == "loans.apply" ||
