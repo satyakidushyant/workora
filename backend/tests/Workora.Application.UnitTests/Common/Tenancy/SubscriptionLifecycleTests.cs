@@ -5,7 +5,6 @@ using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Common.Tenancy;
 

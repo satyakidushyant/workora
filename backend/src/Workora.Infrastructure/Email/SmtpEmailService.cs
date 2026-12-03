@@ -1,5 +1,5 @@
-using Workora.Application.Common.Interfaces;
 using Microsoft.Extensions.Logging;
+using Workora.Application.Common.Interfaces;
 
 namespace Workora.Infrastructure.Email;
 

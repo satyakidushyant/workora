@@ -3,7 +3,6 @@ using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Common.Tenancy;
 

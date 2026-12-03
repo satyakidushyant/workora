@@ -36,7 +36,7 @@ public class RequestResponseLoggingMiddleware
         try
         {
             var requestBody = await ReadRequestBodyAsync(context.Request);
-            
+
             // Mask password payloads
             if (context.Request.Path.Value?.Contains("/auth/login", StringComparison.OrdinalIgnoreCase) == true ||
                 context.Request.Path.Value?.Contains("/auth/reset-password", StringComparison.OrdinalIgnoreCase) == true ||
@@ -45,7 +45,7 @@ public class RequestResponseLoggingMiddleware
                 requestBody = "[REDACTED FOR SECURITY]";
             }
 
-            _logger.LogInformation("HTTP Request: {Method} {Path} | Body: {Body}", 
+            _logger.LogInformation("HTTP Request: {Method} {Path} | Body: {Body}",
                 context.Request.Method, context.Request.Path, requestBody);
 
             context.Response.Body = responseBody;

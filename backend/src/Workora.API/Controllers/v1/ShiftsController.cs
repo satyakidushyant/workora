@@ -1,21 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Shifts.Commands.AssignShift;
-using Workora.Application.Features.Shifts.Commands.CreateShift;
-using Workora.Application.Features.Shifts.Commands.DeleteShift;
-using Workora.Application.Features.Shifts.Commands.UnassignShift;
-using Workora.Application.Features.Shifts.Commands.UpdateShift;
-using Workora.Application.Features.Shifts.DTOs;
-using Workora.Application.Features.Shifts.Queries.GetShiftById;
-using Workora.Application.Features.Shifts.Queries.GetShiftsList;
-using Workora.Application.Features.Shifts.Queries.GetMonthlyShiftRoster;
-using Workora.Application.Features.Shifts.Commands.AssignRotationalRoster;
-using Workora.Application.Features.Shifts.Commands.SwapEmployeeShifts;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Shifts.Commands;
+using Workora.Application.Features.Shifts.DTOs;
+using Workora.Application.Features.Shifts.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -42,6 +33,7 @@ public class ShiftsController : ControllerBase
     /// Gets a paginated list of configured shifts.
     /// </summary>
     /// <param name="query">The search and pagination query.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of shifts.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Shifts.View)]
@@ -52,6 +44,7 @@ public class ShiftsController : ControllerBase
     /// Gets details for a single shift.
     /// </summary>
     /// <param name="id">The shift ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The shift details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
@@ -62,6 +55,7 @@ public class ShiftsController : ControllerBase
     /// Creates a new shift definition.
     /// </summary>
     /// <param name="command">The create shift command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created shift.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -73,6 +67,7 @@ public class ShiftsController : ControllerBase
     /// </summary>
     /// <param name="id">The shift ID.</param>
     /// <param name="command">The update shift command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated shift.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -83,6 +78,7 @@ public class ShiftsController : ControllerBase
     /// Deletes a shift.
     /// </summary>
     /// <param name="id">The shift ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -93,6 +89,7 @@ public class ShiftsController : ControllerBase
     /// Assigns a shift to an employee.
     /// </summary>
     /// <param name="command">The shift assignment command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("assign")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -103,6 +100,7 @@ public class ShiftsController : ControllerBase
     /// Unassigns / ends an active shift assignment for an employee.
     /// </summary>
     /// <param name="command">The unassign shift command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("unassign")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -115,6 +113,7 @@ public class ShiftsController : ControllerBase
     /// <param name="companyId">Company identifier.</param>
     /// <param name="month">Target month.</param>
     /// <param name="year">Target year.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>List of employee shift roster entries.</returns>
     [HttpGet("roster")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
@@ -125,6 +124,7 @@ public class ShiftsController : ControllerBase
     /// Assigns rotational shift roster to multiple employees.
     /// </summary>
     /// <param name="command">Rotational roster command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation boolean.</returns>
     [HttpPost("roster/assign")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
@@ -135,6 +135,7 @@ public class ShiftsController : ControllerBase
     /// Swaps shift assignments between two employees.
     /// </summary>
     /// <param name="command">Shift swap payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation boolean.</returns>
     [HttpPost("roster/swap")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]

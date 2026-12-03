@@ -1,12 +1,11 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.WorkoraAI.Commands.AskWorkoraAiAssistant;
-using Workora.Application.Features.WorkoraAI.DTOs;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.WorkoraAI.Commands;
+using Workora.Application.Features.WorkoraAI.DTOs;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -32,6 +31,7 @@ public class WorkoraAiController : ControllerBase
     /// Sends a natural language prompt or query to the Workora AI Assistant.
     /// </summary>
     /// <param name="command">The user prompt and context module.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Assistant reply, intent, and actionable recommendations.</returns>
     [HttpPost("ask")]
     [Authorize]

@@ -3,12 +3,6 @@ using Workora.Domain.Enums;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>Reviews by status in one cycle.</summary>
-public record CycleCounts(int Total, int SelfReview, int ManagerReview, int ReadyToFinalize, int Finalized);
-
-/// <summary>Whose reviews or goals a user sees: everything in the company, or those of the people they manage.</summary>
-public record PerformanceScope(int CompanyId, bool All, int? ManagerEmployeeId);
-
 /// <summary>Review cycles, appraisals and goals.</summary>
 public interface IPerformanceRepository : IRepository<Appraisal>
 {

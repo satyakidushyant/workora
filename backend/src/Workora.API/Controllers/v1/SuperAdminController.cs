@@ -1,33 +1,20 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Common.Models;
-using Workora.Application.Features.SuperAdmin.Commands.CreateSubscriptionPlan;
-using Workora.Application.Features.SuperAdmin.Commands.DeleteSubscriptionPlan;
-using Workora.Application.Features.SuperAdmin.Commands.ReactivateOrganization;
-using Workora.Application.Features.SuperAdmin.Commands.RegisterOrganization;
-using Workora.Application.Features.SuperAdmin.Commands.SuspendOrganization;
-using Workora.Application.Features.SuperAdmin.Commands.UpdateOrganization;
-using Workora.Application.Features.SuperAdmin.Commands.UpdateSubscriptionPlan;
+using MediatR;
+using Workora.API.Extensions;
+using Workora.API.Models;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.SuperAdmin.Commands;
+using Workora.Application.Features.SuperAdmin.Common;
 using Workora.Application.Features.SuperAdmin.DTOs;
-using Workora.Application.Features.SuperAdmin.Queries.GetOrganizationById;
-using Workora.Application.Features.SuperAdmin.Queries.GetOrganizations;
-using Workora.Application.Features.SuperAdmin.Queries.GetSubscriptionPlans;
-using Workora.Application.Features.SuperAdmin.Queries.GetSuperAdminMetrics;
+using Workora.Application.Features.SuperAdmin.Queries;
+using Workora.Application.Features.Tenancy.Commands;
+using Workora.Application.Features.Tenancy.DTOs;
+using Workora.Application.Features.Tenancy.Queries;
+using Workora.Shared.Constants;
 using Workora.Shared.Responses;
 
-using Workora.Application.Features.SuperAdmin.Tenants;
-using Workora.Application.Features.Tenancy.DTOs;
-
-using Workora.Shared.Constants;
-
 namespace Workora.API.Controllers.v1;
-
-/// <summary>
-/// Optional body of an organization status change.
-/// </summary>
-/// <param name="Reason">The reason.</param>
-public sealed record TenantStatusRequest(string? Reason);
 
 /// <summary>
 /// Handles SaaS platform administration endpoints for plans, tenant organization lifecycle, and global metrics.
@@ -71,6 +58,7 @@ public class SuperAdminController : ControllerBase
     /// </summary>
     /// <param name="id">The subscription plan ID.</param>
     /// <param name="command">The update payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated subscription plan.</returns>
     [HttpPut("plans/{id:int}")]
     public async Task<ApiResponse<SubscriptionPlanDto>> UpdatePlan(int id, [FromBody] UpdateSubscriptionPlanCommand command, CancellationToken cancellationToken = default)
@@ -82,6 +70,7 @@ public class SuperAdminController : ControllerBase
     /// Deletes a subscription plan.
     /// </summary>
     /// <param name="id">The subscription plan ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation of deletion.</returns>
     [HttpDelete("plans/{id:int}")]
     public async Task<ApiResponse<bool>> DeletePlan(int id, CancellationToken cancellationToken = default)
@@ -102,6 +91,7 @@ public class SuperAdminController : ControllerBase
     /// Registers a new tenant organization.
     /// </summary>
     /// <param name="command">The registration payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly registered organization.</returns>
     [HttpPost("organizations")]
     public async Task<ApiResponse<OrganizationDto>> RegisterOrganization([FromBody] RegisterOrganizationCommand command, CancellationToken cancellationToken = default)
@@ -113,6 +103,7 @@ public class SuperAdminController : ControllerBase
     /// Retrieves detailed information for a single organization.
     /// </summary>
     /// <param name="id">The organization ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The organization details.</returns>
     [HttpGet("organizations/{id:int}")]
     public async Task<ApiResponse<OrganizationDto>> GetOrganizationById(int id, CancellationToken cancellationToken = default)
@@ -125,6 +116,7 @@ public class SuperAdminController : ControllerBase
     /// </summary>
     /// <param name="id">The organization ID.</param>
     /// <param name="command">The update payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated organization.</returns>
     [HttpPut("organizations/{id:int}")]
     public async Task<ApiResponse<OrganizationDto>> UpdateOrganization(int id, [FromBody] UpdateOrganizationCommand command, CancellationToken cancellationToken = default)
@@ -136,6 +128,7 @@ public class SuperAdminController : ControllerBase
     /// Suspends a tenant organization.
     /// </summary>
     /// <param name="id">The organization ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation of suspension.</returns>
     [HttpPatch("organizations/{id:int}/suspend")]
     public async Task<ApiResponse<bool>> SuspendOrganization(int id, CancellationToken cancellationToken = default)
@@ -147,6 +140,7 @@ public class SuperAdminController : ControllerBase
     /// Reactivates a suspended tenant organization.
     /// </summary>
     /// <param name="id">The organization ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation of reactivation.</returns>
     [HttpPatch("organizations/{id:int}/reactivate")]
     public async Task<ApiResponse<bool>> ReactivateOrganization(int id, CancellationToken cancellationToken = default)
@@ -198,16 +192,16 @@ public class SuperAdminController : ControllerBase
     [HttpGet("organizations/{uuid:guid}/export")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/zip")]
     public async Task<IActionResult> ExportOrganization(Guid uuid, CancellationToken cancellationToken = default)
-        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new Workora.Application.Features.Tenancy.ExportTenantDataQuery(uuid), cancellationToken));
+        => TenantExportResult.From(await _mediator.Send(new ExportTenantDataQuery(uuid), cancellationToken));
 
     /// <summary>Permanently deletes a cancelled organization's data now. <paramref name="request"/> must repeat the organization code.</summary>
     [HttpPost("organizations/{uuid:guid}/purge")]
     public async Task<ApiResponse<IReadOnlyDictionary<string, int>>> PurgeOrganization(Guid uuid, [FromBody] TenantPurgeRequest request, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new Workora.Application.Features.Tenancy.PurgeTenantDataCommand(uuid, request.ConfirmCode), cancellationToken);
+        => await _mediator.Send(new PurgeTenantDataCommand(uuid, request.ConfirmCode), cancellationToken);
 
     /// <summary>Runs the subscription lifecycle rules now (normally hourly).</summary>
     [HttpPost("lifecycle/run")]
-    public async Task<ApiResponse<Workora.Application.Common.Interfaces.TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RunTenantLifecycleCommand(today), cancellationToken);
 
     /// <summary>
@@ -219,7 +213,3 @@ public class SuperAdminController : ControllerBase
         return await _mediator.Send(new GetSuperAdminMetricsQuery(), cancellationToken);
     }
 }
-
-/// <summary>Body of the purge request.</summary>
-/// <param name="ConfirmCode">The organization code, typed again to confirm.</param>
-public sealed record TenantPurgeRequest(string ConfirmCode);

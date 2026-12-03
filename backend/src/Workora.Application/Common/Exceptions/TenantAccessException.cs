@@ -1,8 +1,10 @@
+using Workora.Application.Common.Tenancy;
+
 namespace Workora.Application.Common.Exceptions;
 
 /// <summary>
 /// Raised for tenancy failures. Carries the HTTP status and a machine-readable error code
-/// (see <see cref="Workora.Application.Common.Tenancy.TenancyErrorCodes"/>).
+/// (see <see cref="TenancyErrorCodes"/>).
 /// </summary>
 public class TenantAccessException : Exception
 {

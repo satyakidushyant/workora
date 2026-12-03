@@ -1,19 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Holidays.Commands.CreateHoliday;
-using Workora.Application.Features.Holidays.Commands.DeleteHoliday;
-using Workora.Application.Features.Holidays.Commands.UpdateHoliday;
-using Workora.Application.Features.Holidays.DTOs;
-using Workora.Application.Features.Holidays.Queries.GetHolidayById;
-using Workora.Application.Features.Holidays.Queries.GetHolidaysList;
-using Workora.Application.Features.Holidays.Commands.BulkImportHolidays;
-using Workora.Application.Features.Holidays.Queries.GetWeeklyOffPolicy;
-using Workora.Application.Features.Holidays.Commands.UpdateWeeklyOffPolicy;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Holidays.Commands;
+using Workora.Application.Features.Holidays.DTOs;
+using Workora.Application.Features.Holidays.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -42,6 +35,7 @@ public class HolidaysController : ControllerBase
     /// <param name="year">The calendar year (defaults to current year).</param>
     /// <param name="branchId">Optional branch identifier.</param>
     /// <param name="companyId">Optional company identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of holidays.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Holidays.View)]
@@ -52,6 +46,7 @@ public class HolidaysController : ControllerBase
     /// Gets detailed information for a single holiday.
     /// </summary>
     /// <param name="id">The holiday ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The holiday details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Holidays.View)]
@@ -62,6 +57,7 @@ public class HolidaysController : ControllerBase
     /// Creates a new holiday entry.
     /// </summary>
     /// <param name="command">The create holiday command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created holiday.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
@@ -73,6 +69,7 @@ public class HolidaysController : ControllerBase
     /// </summary>
     /// <param name="id">The holiday ID.</param>
     /// <param name="command">The update holiday command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated holiday.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
@@ -83,6 +80,7 @@ public class HolidaysController : ControllerBase
     /// Deletes a holiday entry.
     /// </summary>
     /// <param name="id">The holiday ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
@@ -93,6 +91,7 @@ public class HolidaysController : ControllerBase
     /// Bulk imports annual holiday entries.
     /// </summary>
     /// <param name="command">The bulk import payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Number of imported holidays.</returns>
     [HttpPost("import")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
@@ -103,6 +102,7 @@ public class HolidaysController : ControllerBase
     /// Gets the weekly-off policy for a company.
     /// </summary>
     /// <param name="companyId">The company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Weekly off policy details.</returns>
     [HttpGet("/api/v1/weekly-offs")]
     [Authorize(Policy = PolicyNames.Settings.View)]
@@ -113,6 +113,7 @@ public class HolidaysController : ControllerBase
     /// Updates the weekly-off policy for a company.
     /// </summary>
     /// <param name="command">The update policy payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Updated weekly off policy.</returns>
     [HttpPut("/api/v1/weekly-offs")]
     [Authorize(Policy = PolicyNames.Settings.Manage)]

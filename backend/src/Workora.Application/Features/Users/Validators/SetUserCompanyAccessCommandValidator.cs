@@ -1,0 +1,23 @@
+using FluentValidation;
+using MediatR;
+using Workora.Application.Features.Users.Commands;
+
+namespace Workora.Application.Features.Users.Validators;
+
+/// <summary>
+/// Validates <see cref="SetUserCompanyAccessCommand"/>.
+/// </summary>
+public class SetUserCompanyAccessCommandValidator : AbstractValidator<SetUserCompanyAccessCommand>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SetUserCompanyAccessCommandValidator"/> class.
+    /// </summary>
+    public SetUserCompanyAccessCommandValidator()
+    {
+        RuleFor(x => x.UserId).GreaterThan(0);
+        RuleFor(x => x.CompanyUuids).NotEmpty().WithMessage("At least one company is required.");
+        RuleFor(x => x.DefaultCompanyUuid).NotEmpty()
+            .Must((cmd, uuid) => cmd.CompanyUuids != null && cmd.CompanyUuids.Contains(uuid))
+            .WithMessage("The default company must be one of the selected companies.");
+    }
+}

@@ -1,16 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Training.Commands.CompleteTrainingEnrollment;
-using Workora.Application.Features.Training.Commands.CreateTrainingProgram;
-using Workora.Application.Features.Training.Commands.EnrollInTraining;
-using Workora.Application.Features.Training.DTOs;
-using Workora.Application.Features.Training.Queries.GetTrainingProgramById;
-using Workora.Application.Features.Training.Queries.GetTrainingProgramsList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Training.Commands;
+using Workora.Application.Features.Training.DTOs;
+using Workora.Application.Features.Training.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -37,6 +33,7 @@ public class TrainingController : ControllerBase
     /// Gets a paginated list of training programs.
     /// </summary>
     /// <param name="query">Pagination and company filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of programs.</returns>
     [HttpGet("programs")]
     [Authorize(Policy = PolicyNames.Training.View)]
@@ -47,6 +44,7 @@ public class TrainingController : ControllerBase
     /// Gets details of a specific training program.
     /// </summary>
     /// <param name="id">The program ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The training program details.</returns>
     [HttpGet("programs/{id:int}")]
     [Authorize(Policy = PolicyNames.Training.View)]
@@ -57,6 +55,7 @@ public class TrainingController : ControllerBase
     /// Creates a new corporate training course.
     /// </summary>
     /// <param name="command">The creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created program.</returns>
     [HttpPost("programs")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
@@ -67,6 +66,7 @@ public class TrainingController : ControllerBase
     /// Enrolls an employee in a training program.
     /// </summary>
     /// <param name="command">The enrollment command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The enrollment confirmation.</returns>
     [HttpPost("enroll")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
@@ -77,6 +77,7 @@ public class TrainingController : ControllerBase
     /// Marks an employee's training program as completed.
     /// </summary>
     /// <param name="id">The enrollment ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated enrollment record.</returns>
     [HttpPatch("enrollments/{id:int}/complete")]
     [Authorize(Policy = PolicyNames.Training.Manage)]

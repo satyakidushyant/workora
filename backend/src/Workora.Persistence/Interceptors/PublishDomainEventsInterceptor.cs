@@ -1,6 +1,6 @@
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using MediatR;
 using Workora.Domain.Common;
 
 namespace Workora.Persistence.Interceptors;

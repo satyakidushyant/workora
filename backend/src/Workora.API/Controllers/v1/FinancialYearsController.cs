@@ -1,14 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.FinancialYears.Commands.CloseFinancialYear;
-using Workora.Application.Features.FinancialYears.Commands.CreateFinancialYear;
-using Workora.Application.Features.FinancialYears.DTOs;
-using Workora.Application.Features.FinancialYears.Queries.GetFinancialYearsList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.FinancialYears.Commands;
+using Workora.Application.Features.FinancialYears.DTOs;
+using Workora.Application.Features.FinancialYears.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -44,6 +42,7 @@ public class FinancialYearsController : ControllerBase
     /// Creates a new financial year.
     /// </summary>
     /// <param name="command">The financial year details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created financial year.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Settings.Manage)]
@@ -54,6 +53,7 @@ public class FinancialYearsController : ControllerBase
     /// Closes a financial year, preventing further edits.
     /// </summary>
     /// <param name="id">The financial year ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated financial year.</returns>
     [HttpPatch("{id:int}/close")]
     [Authorize(Policy = PolicyNames.Settings.Manage)]

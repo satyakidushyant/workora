@@ -1,0 +1,25 @@
+using FluentValidation;
+using Workora.Application.Features.Payroll.Commands;
+
+namespace Workora.Application.Features.Payroll.Validators;
+
+/// <summary>
+/// Validator for <see cref="CreatePayrollRunCommand"/>. The month cannot be in the future.
+/// </summary>
+public class CreatePayrollRunCommandValidator : AbstractValidator<CreatePayrollRunCommand>
+{
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CreatePayrollRunCommandValidator"/> class.
+    /// </summary>
+    public CreatePayrollRunCommandValidator()
+    {
+        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage("Valid company ID is required.");
+        RuleFor(x => x.PeriodMonth).InclusiveBetween(1, 12).WithMessage("Month must be between 1 and 12.");
+        RuleFor(x => x.PeriodYear).InclusiveBetween(2000, 2100).WithMessage("Valid year is required.");
+        RuleFor(x => x)
+            .Must(x => x.PeriodYear * 12 + x.PeriodMonth <= DateTime.UtcNow.Year * 12 + DateTime.UtcNow.Month)
+            .When(x => x.PeriodMonth is >= 1 and <= 12)
+            .WithName("PeriodMonth")
+            .WithMessage("You cannot run payroll for a future month.");
+    }
+}

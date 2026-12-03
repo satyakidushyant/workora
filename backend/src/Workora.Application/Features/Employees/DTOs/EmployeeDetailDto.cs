@@ -1,5 +1,4 @@
-﻿using Workora.Domain.Enums;
-using Workora.Shared.Responses;
+using Workora.Application.Common.Security;
 
 namespace Workora.Application.Features.Employees.DTOs;
 
@@ -15,7 +14,7 @@ public class EmployeeDetailDto : EmployeeDto
     public string? Address { get; set; }
 
     /// <summary>Permanent account number (income tax).</summary>
-    [Workora.Application.Common.Security.SensitiveData]
+    [SensitiveData]
     public string? Pan { get; set; }
 
     /// <summary>Universal account number (provident fund).</summary>

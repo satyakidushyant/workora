@@ -1,6 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
 
-using Workora.Application.Features.Authentication.DTOs;
 namespace Workora.Application.Features.Authentication.Mappings;
 
 /// <summary>

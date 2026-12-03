@@ -1,9 +1,9 @@
 using Moq;
-using Workora.Application.Features.Users.Commands.DeactivateUser;
+using Workora.Application.Features.Users.Commands;
+using Workora.Application.Features.Users.Handlers;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Users.Commands.DeactivateUser;
 

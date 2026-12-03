@@ -1,9 +1,4 @@
-﻿using MediatR;
-using Workora.Application.Common.Models;
-using Workora.Shared.Responses;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Interfaces;
+using MediatR;
 
 namespace Workora.Application.Features.Attendance.DTOs;
 

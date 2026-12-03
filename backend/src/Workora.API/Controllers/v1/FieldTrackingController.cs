@@ -1,17 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.FieldTracking.Commands.CheckInClientVisit;
-using Workora.Application.Features.FieldTracking.Commands.CheckOutClientVisit;
-using Workora.Application.Features.FieldTracking.Commands.RecordLiveGpsPing;
-using Workora.Application.Features.FieldTracking.DTOs;
-using Workora.Application.Features.FieldTracking.Queries.GetEmployeeVisitHistory;
-using Workora.Application.Features.FieldTracking.Queries.GetFieldLiveLocations;
-using Workora.Application.Features.FieldTracking.Queries.GetTravelDistanceReport;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.FieldTracking.Commands;
+using Workora.Application.Features.FieldTracking.DTOs;
+using Workora.Application.Features.FieldTracking.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 

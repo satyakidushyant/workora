@@ -1,6 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
 
-using Workora.Application.Features.Reports.DTOs;
 namespace Workora.Application.Features.Reports.Mappings;
 
 /// <summary>

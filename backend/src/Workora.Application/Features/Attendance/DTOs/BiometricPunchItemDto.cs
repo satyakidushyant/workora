@@ -1,10 +1,5 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
-using Workora.Application.Common.Models;
-using Workora.Shared.Responses;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
-using Workora.Domain.Interfaces;
 
 namespace Workora.Application.Features.Attendance.DTOs;
 

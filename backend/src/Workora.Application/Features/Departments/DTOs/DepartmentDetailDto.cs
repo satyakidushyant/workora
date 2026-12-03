@@ -1,5 +1,4 @@
-﻿using Workora.Application.Features.Designations.DTOs;
-using Workora.Shared.Responses;
+using Workora.Application.Features.Designations.DTOs;
 
 namespace Workora.Application.Features.Departments.DTOs;
 

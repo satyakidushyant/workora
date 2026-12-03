@@ -1,8 +1,15 @@
+using System.Reflection;
+using Microsoft.Extensions.DependencyInjection;
 using FluentValidation;
 using MediatR;
-using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
+using Workora.Application.Common;
 using Workora.Application.Common.Behaviors;
+using Workora.Application.Common.Tenancy;
+using Workora.Application.Features.Expenses.Common;
+using Workora.Application.Features.Overtime.Common;
+using Workora.Application.Features.Payroll.Common;
+using Workora.Application.Features.Performance.Common;
+using Workora.Application.Features.Tasks.Common;
 
 namespace Workora.Application;
 
@@ -20,17 +27,18 @@ public static class DependencyInjection
     {
         services.AddAutoMapper(config => { }, Assembly.GetExecutingAssembly());
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-        services.AddScoped<Workora.Application.Common.Tenancy.IRoleGuard, Workora.Application.Common.Tenancy.RoleGuard>();
-        services.AddScoped<Workora.Application.Common.Tenancy.ICompanyProvisioner, Workora.Application.Common.Tenancy.CompanyProvisioner>();
-        services.AddScoped<Workora.Application.Features.Payroll.Common.IPayrollRunBuilder, Workora.Application.Features.Payroll.Common.PayrollRunBuilder>();
-        services.AddScoped<Workora.Application.Common.ISelfServiceEmployeeResolver, Workora.Application.Common.SelfServiceEmployeeResolver>();
-        services.AddScoped<Workora.Application.Features.Expenses.IExpenseReviewerResolver, Workora.Application.Features.Expenses.ExpenseReviewerResolver>();
-        services.AddScoped<Workora.Application.Features.Overtime.IOvertimeReviewerResolver, Workora.Application.Features.Overtime.OvertimeReviewerResolver>();
-        services.AddScoped<Workora.Application.Features.Tasks.ITaskActorResolver, Workora.Application.Features.Tasks.TaskActorResolver>();
-        services.AddScoped<Workora.Application.Features.Performance.IPerformanceActorResolver, Workora.Application.Features.Performance.PerformanceActorResolver>();
-        services.AddScoped<Workora.Application.Common.Tenancy.ITenantSubscriptionReader, Workora.Application.Common.Tenancy.TenantSubscriptionReader>();
+        services.AddScoped<IRoleGuard, RoleGuard>();
+        services.AddScoped<ICompanyProvisioner, CompanyProvisioner>();
+        services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
+        services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
+        services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();
+        services.AddScoped<IOvertimeReviewerResolver, OvertimeReviewerResolver>();
+        services.AddScoped<ITaskActorResolver, TaskActorResolver>();
+        services.AddScoped<IPerformanceActorResolver, PerformanceActorResolver>();
+        services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
-        services.AddMediatR(cfg => {
+        services.AddMediatR(cfg =>
+        {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());
             cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(SensitiveDataMaskingBehavior<,>));
             cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));

@@ -1,0 +1,127 @@
+using AutoMapper;
+using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Attendance.Common;
+using Workora.Application.Features.Attendance.DTOs;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Attendance.Handlers;
+
+/// <summary>
+/// Handler for <see cref="CheckInCommand"/>.
+/// </summary>
+public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse<AttendanceRecordDto>>
+{
+    private readonly IAttendanceRepository _attendanceRepository;
+    private readonly IEmployeeRepository _employeeRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IShiftRepository _shiftRepository;
+    private readonly ICurrentUserService _currentUserService;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly IMapper _mapper;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="CheckInCommandHandler"/> class.
+    /// </summary>
+    public CheckInCommandHandler(
+        IAttendanceRepository attendanceRepository,
+        IEmployeeRepository employeeRepository,
+        IUserRepository userRepository,
+        IShiftRepository shiftRepository,
+        ICurrentUserService currentUserService,
+        IUnitOfWork unitOfWork,
+        IMapper mapper)
+    {
+        _attendanceRepository = attendanceRepository;
+        _employeeRepository = employeeRepository;
+        _userRepository = userRepository;
+        _shiftRepository = shiftRepository;
+        _currentUserService = currentUserService;
+        _unitOfWork = unitOfWork;
+        _mapper = mapper;
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<AttendanceRecordDto>> Handle(CheckInCommand request, CancellationToken cancellationToken)
+    {
+        if (_currentUserService.UserId == null)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
+        }
+
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
+        if (user == null)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
+        }
+
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
+        if (employee == null)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        var (today, localTime) = AttendanceClock.Local(now, employee.Branch?.Timezone);
+        if (today < employee.HireDate)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail($"You can check in from your joining date ({employee.HireDate:yyyy-MM-dd}).");
+        }
+
+        if (employee.TerminationDate.HasValue && today > employee.TerminationDate.Value)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail("Your employment has ended.");
+        }
+
+        var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
+        if (existing != null && existing.CheckInTime.HasValue)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceAlreadyCheckedIn.GetDescription());
+        }
+
+        var shiftAssignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, today, cancellationToken);
+        var status = AttendanceStatus.Present;
+
+        if (shiftAssignment?.Shift != null)
+        {
+            // Lateness is judged on the branch's wall clock, not UTC.
+            if (AttendanceClock.IsLate(localTime, shiftAssignment.Shift.StartTime, shiftAssignment.Shift.GracePeriodMinutes))
+            {
+                status = AttendanceStatus.Late;
+            }
+        }
+
+        AttendanceRecord record;
+        if (existing != null)
+        {
+            existing.CheckIn(now, status);
+            _attendanceRepository.Update(existing);
+            record = existing;
+        }
+        else
+        {
+            record = AttendanceRecord.Create(
+                employee.Id,
+                today,
+                now,
+                null,
+                status,
+                0,
+                0,
+                shiftAssignment?.ShiftId,
+                request.Remarks);
+
+            await _attendanceRepository.AddAsync(record, cancellationToken);
+        }
+
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var dto = _mapper.Map<AttendanceRecordDto>(record);
+        return ApiResponse<AttendanceRecordDto>.Success(dto, ResponseMessage.AttendanceCheckedIn.GetDescription());
+    }
+}

@@ -1,18 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Roles.Commands.CloneRole;
-using Workora.Application.Features.Roles.Commands.CreateRole;
-using Workora.Application.Features.Roles.Commands.DeleteRole;
-using Workora.Application.Features.Roles.Commands.SetRolePermissions;
-using Workora.Application.Features.Roles.Commands.UpdateRole;
-using Workora.Application.Features.Roles.DTOs;
-using Workora.Application.Features.Roles.Queries.GetRoleById;
-using Workora.Application.Features.Roles.Queries.GetRolesList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Roles.Commands;
+using Workora.Application.Features.Roles.DTOs;
+using Workora.Application.Features.Roles.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -39,6 +33,7 @@ public class RolesController : ControllerBase
     /// Lists all roles with pagination and search filtering.
     /// </summary>
     /// <param name="query">The query parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of roles.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Roles.View)]
@@ -49,6 +44,7 @@ public class RolesController : ControllerBase
     /// Gets role details including assigned permissions by ID.
     /// </summary>
     /// <param name="id">The role ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The role detail object.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Roles.View)]
@@ -59,6 +55,7 @@ public class RolesController : ControllerBase
     /// Creates a new custom or system role.
     /// </summary>
     /// <param name="command">The role creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created role summary.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Roles.Create)]
@@ -70,6 +67,7 @@ public class RolesController : ControllerBase
     /// </summary>
     /// <param name="id">The role ID.</param>
     /// <param name="command">The update command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated role summary.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Roles.Update)]
@@ -80,6 +78,7 @@ public class RolesController : ControllerBase
     /// Deletes a custom role (protected system roles and in-use roles cannot be deleted).
     /// </summary>
     /// <param name="id">The role ID to delete.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Roles.Delete)]
@@ -91,6 +90,7 @@ public class RolesController : ControllerBase
     /// </summary>
     /// <param name="id">The target role ID.</param>
     /// <param name="command">The permission IDs command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/permissions")]
     [Authorize(Policy = PolicyNames.Roles.ManagePermissions)]
@@ -102,6 +102,7 @@ public class RolesController : ControllerBase
     /// </summary>
     /// <param name="id">The source role ID.</param>
     /// <param name="command">The clone command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The new cloned role summary.</returns>
     [HttpPost("{id:int}/clone")]
     [Authorize(Policy = PolicyNames.Roles.Create)]

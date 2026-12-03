@@ -1,15 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Onboarding.Commands.CreateOnboardingChecklist;
-using Workora.Application.Features.Onboarding.Commands.VerifyOnboardingItem;
-using Workora.Application.Features.Onboarding.DTOs;
-using Workora.Application.Features.Onboarding.Queries.GetEmployeeOnboardingState;
-using Workora.Application.Features.Onboarding.Queries.GetOnboardingChecklists;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Onboarding.Commands;
+using Workora.Application.Features.Onboarding.DTOs;
+using Workora.Application.Features.Onboarding.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -45,6 +42,7 @@ public class OnboardingController : ControllerBase
     /// Creates a new onboarding checklist item.
     /// </summary>
     /// <param name="command">The checklist details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created checklist item.</returns>
     [HttpPost("checklists")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
@@ -55,6 +53,7 @@ public class OnboardingController : ControllerBase
     /// Gets the onboarding status for a specific employee.
     /// </summary>
     /// <param name="id">The employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The employee's onboarding state.</returns>
     [HttpGet("employee/{id:int}")]
     [Authorize(Policy = PolicyNames.Onboarding.View)]
@@ -65,6 +64,7 @@ public class OnboardingController : ControllerBase
     /// Verifies an onboarding item for an employee.
     /// </summary>
     /// <param name="command">The verify payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("verify-item")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]

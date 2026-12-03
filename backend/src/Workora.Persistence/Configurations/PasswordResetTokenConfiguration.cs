@@ -18,7 +18,7 @@ public class PasswordResetTokenConfiguration : IEntityTypeConfiguration<Password
         builder.HasKey(x => x.Id);
         builder.HasIndex(x => x.TokenHash).IsUnique();
         builder.HasIndex(x => x.UserId);
-        
+
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(x => x.UserId)

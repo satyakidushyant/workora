@@ -1,4 +1,5 @@
 using Workora.Domain.Common;
+using Workora.Domain.Events.Authentication;
 
 namespace Workora.Domain.Entities;
 
@@ -55,8 +56,8 @@ public class PasswordResetToken : TenantOptionalAuditableEntity
             ExpiresAt = expiresAt
         };
 
-        token.AddDomainEvent(new Workora.Domain.Events.Authentication.PasswordResetRequestedEvent(email, resetLink));
-        
+        token.AddDomainEvent(new PasswordResetRequestedEvent(email, resetLink));
+
         return token;
     }
 

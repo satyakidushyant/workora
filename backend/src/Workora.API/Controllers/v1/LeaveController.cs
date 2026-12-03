@@ -1,24 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Leave.Commands.ApplyLeave;
-using Workora.Application.Features.Leave.Commands.ApproveLeave;
-using Workora.Application.Features.Leave.Commands.CancelLeave;
-using Workora.Application.Features.Leave.Commands.CreateLeaveType;
-using Workora.Application.Features.Leave.Commands.RejectLeave;
-using Workora.Application.Features.Leave.Commands.SetLeaveAllocation;
-using Workora.Application.Features.Leave.Commands.UpdateLeaveType;
-using Workora.Application.Features.Leave.DTOs;
-using Workora.Application.Features.Leave.Queries.GetLeaveBalances;
-using Workora.Application.Features.Leave.Queries.GetLeaveCalendar;
-using Workora.Application.Features.Leave.Queries.GetLeaveRequestsList;
-using Workora.Application.Features.Leave.Queries.GetLeaveTypesList;
-using Workora.Application.Features.Leave.Queries.GetMyLeaveBalances;
-using Workora.Application.Features.Leave.Queries.GetMyLeaveRequests;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Leave.Commands;
+using Workora.Application.Features.Leave.DTOs;
+using Workora.Application.Features.Leave.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -45,6 +33,7 @@ public class LeaveController : ControllerBase
     /// Submits a new leave request application.
     /// </summary>
     /// <param name="command">The leave application command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created leave request.</returns>
     [HttpPost("requests")]
     [Authorize(Policy = PolicyNames.Leave.Apply)]
@@ -55,6 +44,7 @@ public class LeaveController : ControllerBase
     /// Gets a paginated list of leave requests with filters.
     /// </summary>
     /// <param name="query">Filter parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of leave requests.</returns>
     [HttpGet("requests")]
     [Authorize(Policy = PolicyNames.Leave.View)]
@@ -65,6 +55,7 @@ public class LeaveController : ControllerBase
     /// Gets the caller's own leave requests.
     /// </summary>
     /// <param name="query">Paging and status filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of the caller's leave requests.</returns>
     [HttpGet("requests/mine")]
     [Authorize(Policy = PolicyNames.Leave.Apply)]
@@ -76,6 +67,7 @@ public class LeaveController : ControllerBase
     /// </summary>
     /// <param name="id">The leave request ID.</param>
     /// <param name="command">Optional approval command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/approve")]
     [Authorize(Policy = PolicyNames.Leave.Approve)]
@@ -87,6 +79,7 @@ public class LeaveController : ControllerBase
     /// </summary>
     /// <param name="id">The leave request ID.</param>
     /// <param name="command">Optional rejection command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Leave.Approve)]
@@ -97,6 +90,7 @@ public class LeaveController : ControllerBase
     /// Cancels a leave request.
     /// </summary>
     /// <param name="id">The leave request ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
     [HttpPatch("requests/{id:int}/cancel")]
     [Authorize(Policy = PolicyNames.Leave.Apply)]
@@ -108,6 +102,7 @@ public class LeaveController : ControllerBase
     /// </summary>
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="year">The calendar year.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of balances by leave type.</returns>
     [HttpGet("balances/{employeeId:int}")]
     [Authorize(Policy = PolicyNames.Leave.View)]
@@ -120,6 +115,7 @@ public class LeaveController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="leaveTypeId">The leave type ID.</param>
     /// <param name="command">The allocation payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved balance.</returns>
     [HttpPut("balances/{employeeId:int}/{leaveTypeId:int}")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
@@ -130,6 +126,7 @@ public class LeaveController : ControllerBase
     /// Gets the current caller's personal leave balance quotas for a calendar year.
     /// </summary>
     /// <param name="year">The calendar year (defaults to current year).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of caller's balances by leave type.</returns>
     [HttpGet("balances/me")]
     [Authorize]
@@ -140,6 +137,7 @@ public class LeaveController : ControllerBase
     /// Gets all configured leave types.
     /// </summary>
     /// <param name="companyId">Optional company identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of leave types.</returns>
     [HttpGet("types")]
     [Authorize(Policy = PolicyNames.Leave.View)]
@@ -150,6 +148,7 @@ public class LeaveController : ControllerBase
     /// Creates a new leave type policy.
     /// </summary>
     /// <param name="command">The leave type creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created leave type.</returns>
     [HttpPost("types")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
@@ -161,6 +160,7 @@ public class LeaveController : ControllerBase
     /// </summary>
     /// <param name="id">The leave type ID.</param>
     /// <param name="command">The update leave type command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave type.</returns>
     [HttpPut("types/{id:int}")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
@@ -174,6 +174,7 @@ public class LeaveController : ControllerBase
     /// <param name="endDate">The end date.</param>
     /// <param name="departmentId">Optional department filter.</param>
     /// <param name="includePending">Also return requests that are waiting for approval.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of calendar leave events.</returns>
     [HttpGet("calendar")]
     [Authorize(Policy = PolicyNames.Leave.View)]

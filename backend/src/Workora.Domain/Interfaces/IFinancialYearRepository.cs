@@ -24,6 +24,6 @@ public interface IFinancialYearRepository : IRepository<FinancialYear>
 
     /// <summary>
     /// Checks if there is already a current financial year for a company.
-     /// </summary>
+    /// </summary>
     Task<bool> HasCurrentYearAsync(int companyId, CancellationToken cancellationToken = default);
 }

@@ -1,5 +1,5 @@
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Workora.Application.Common.Interfaces;
 using Workora.Infrastructure.Authentication;
 using Workora.Infrastructure.Caching;
@@ -24,7 +24,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
-        services.AddSingleton<IDateTimeProvider, Workora.Infrastructure.Services.SystemDateTimeProvider>();
+        services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
         services.AddScoped<IEmailService, SmtpEmailService>();
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());

@@ -114,4 +114,3 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
         await _dbContext.RolePermissions.AddRangeAsync(newRolePermissions, cancellationToken);
     }
 }
-

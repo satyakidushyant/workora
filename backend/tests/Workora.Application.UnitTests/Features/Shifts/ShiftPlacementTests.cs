@@ -1,10 +1,10 @@
 using FluentAssertions;
 using Moq;
-using Workora.Application.Features.Shifts.Commands.CreateShift;
+using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Common;
+using Workora.Application.Features.Shifts.Validators;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Shifts;
 

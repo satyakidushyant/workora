@@ -1,10 +1,9 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AutoMapper;
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Mappings;
 using Workora.Domain.Entities;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Payroll;
 

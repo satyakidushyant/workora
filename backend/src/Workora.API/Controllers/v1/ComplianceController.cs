@@ -1,12 +1,11 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
 using Workora.API.Filters;
-using Workora.Application.Features.Compliance.Commands.TaxDeclarations;
+using Workora.Application.Features.Compliance.Commands;
+using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
-using Workora.Application.Features.Compliance.Queries.StatutoryReturns;
-using Workora.Application.Features.Compliance.Queries.TaxDeclarations;
-using Workora.Application.Features.Compliance.Queries.TdsStatement;
+using Workora.Application.Features.Compliance.Queries;
 using Workora.Shared.Constants;
 using Workora.Shared.Responses;
 

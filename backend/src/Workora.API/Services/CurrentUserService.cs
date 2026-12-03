@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Microsoft.AspNetCore.Http;
 using Workora.Application.Common.Interfaces;
 
 namespace Workora.API.Services;

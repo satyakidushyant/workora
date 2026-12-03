@@ -1,22 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Users.Commands.ActivateUser;
-using Workora.Application.Features.Users.Commands.AdminResetPassword;
-using Workora.Application.Features.Users.Commands.AssignUserRoles;
-using Workora.Application.Features.Users.Commands.CreateUser;
-using Workora.Application.Features.Users.Commands.DeactivateUser;
-using Workora.Application.Features.Users.Commands.DeleteUser;
-using Workora.Application.Features.Users.Commands.UpdateUser;
-using Workora.Application.Features.Users.CompanyAccess;
-using Workora.Application.Features.Users.DTOs;
-using Workora.Application.Features.Users.Queries.GetMyAccount;
-using Workora.Application.Features.Users.Queries.GetUserById;
-using Workora.Application.Features.Users.Queries.GetUsersList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Users.Commands;
+using Workora.Application.Features.Users.DTOs;
+using Workora.Application.Features.Users.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -43,6 +33,7 @@ public class UsersController : ControllerBase
     /// Lists system users with pagination and optional filtering.
     /// </summary>
     /// <param name="query">The query parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of users.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Users.View)]
@@ -62,6 +53,7 @@ public class UsersController : ControllerBase
     /// Gets detailed information for a single user by ID.
     /// </summary>
     /// <param name="id">The unique identifier of the user.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The user detail DTO.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Users.View)]
@@ -72,6 +64,7 @@ public class UsersController : ControllerBase
     /// Creates a new user account.
     /// </summary>
     /// <param name="command">The user creation parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created user summary.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Users.Create)]
@@ -83,6 +76,7 @@ public class UsersController : ControllerBase
     /// </summary>
     /// <param name="id">The user ID.</param>
     /// <param name="dto">The update request parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated user summary.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Users.Update)]
@@ -93,6 +87,7 @@ public class UsersController : ControllerBase
     /// Deactivates a user account.
     /// </summary>
     /// <param name="id">The user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/deactivate")]
     [Authorize(Policy = PolicyNames.Users.Deactivate)]
@@ -103,6 +98,7 @@ public class UsersController : ControllerBase
     /// Reactivates a previously deactivated user account.
     /// </summary>
     /// <param name="id">The user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/activate")]
     [Authorize(Policy = PolicyNames.Users.Deactivate)]
@@ -114,6 +110,7 @@ public class UsersController : ControllerBase
     /// </summary>
     /// <param name="id">The target user ID.</param>
     /// <param name="dto">The role assignment parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/roles")]
     [Authorize(Policy = PolicyNames.Users.AssignRoles)]
@@ -140,6 +137,7 @@ public class UsersController : ControllerBase
     /// Hard-deletes a user account.
     /// </summary>
     /// <param name="id">The user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Users.Delete)]
@@ -151,6 +149,7 @@ public class UsersController : ControllerBase
     /// </summary>
     /// <param name="id">The user ID.</param>
     /// <param name="dto">The password reset request parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/reset-password")]
     [Authorize(Policy = PolicyNames.Users.Manage)]

@@ -1,12 +1,11 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.SystemSettings.Commands.UpdateCompanySettings;
+using MediatR;
+using Workora.Application.Features.SystemSettings.Commands;
 using Workora.Application.Features.SystemSettings.DTOs;
-using Workora.Application.Features.SystemSettings.Queries.GetCompanySettings;
-using Workora.Shared.Responses;
-
+using Workora.Application.Features.SystemSettings.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -33,6 +32,7 @@ public class SystemSettingsController : ControllerBase
     /// </summary>
     /// <param name="companyId">The company ID.</param>
     /// <param name="group">Optional group category.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of system settings.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Settings.View)]
@@ -45,6 +45,7 @@ public class SystemSettingsController : ControllerBase
     /// Updates batch configuration settings for a company.
     /// </summary>
     /// <param name="command">The settings update command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated list of settings.</returns>
     [HttpPut]
     [Authorize(Policy = PolicyNames.Settings.Manage)]

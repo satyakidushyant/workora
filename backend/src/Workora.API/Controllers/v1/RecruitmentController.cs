@@ -1,34 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Recruitment.Commands.AcceptJobOffer;
-using Workora.Application.Features.Recruitment.Commands.CloseJobPosting;
-using Workora.Application.Features.Recruitment.Commands.CreateCandidate;
-using Workora.Application.Features.Recruitment.Commands.CreateJobOffer;
-using Workora.Application.Features.Recruitment.Commands.CreateJobPosting;
-using Workora.Application.Features.Recruitment.Commands.DeclineJobOffer;
-using Workora.Application.Features.Recruitment.Commands.MoveCandidateStage;
-using Workora.Application.Features.Recruitment.Commands.PublishJobPosting;
-using Workora.Application.Features.Recruitment.Commands.RejectCandidate;
-using Workora.Application.Features.Recruitment.Commands.ScheduleInterview;
-using Workora.Application.Features.Recruitment.Commands.SendJobOffer;
-using Workora.Application.Features.Recruitment.Commands.SubmitInterviewFeedback;
-using Workora.Application.Features.Recruitment.Commands.UpdateJobPosting;
-using Workora.Application.Features.Recruitment.DTOs;
-using Workora.Application.Features.Recruitment.Queries.GetCandidateById;
-using Workora.Application.Features.Recruitment.Queries.GetCandidatesList;
-using Workora.Application.Features.Recruitment.Queries.GetInterviewsList;
-using Workora.Application.Features.Recruitment.Queries.GetJobOfferById;
-using Workora.Application.Features.Recruitment.Queries.GetJobPostingById;
-using Workora.Application.Features.Recruitment.Queries.GetJobPostingsList;
-using Workora.Application.Features.Recruitment.Queries.GetRecruitmentPipeline;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-using Workora.Application.Features.Recruitment.Queries.GetOfferLetterPdf;
-using Workora.Application.Features.Recruitment.Commands.ResendOfferLetter;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Recruitment.Commands;
+using Workora.Application.Features.Recruitment.DTOs;
+using Workora.Application.Features.Recruitment.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -55,6 +33,7 @@ public class RecruitmentController : ControllerBase
     /// Gets a paginated list of job vacancies.
     /// </summary>
     /// <param name="query">Filtering criteria.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of job vacancies.</returns>
     [HttpGet("jobs")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -65,6 +44,7 @@ public class RecruitmentController : ControllerBase
     /// Gets details for a single job vacancy.
     /// </summary>
     /// <param name="id">The job posting ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The job details.</returns>
     [HttpGet("jobs/{id:int}")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -75,6 +55,7 @@ public class RecruitmentController : ControllerBase
     /// Creates a new job vacancy opening.
     /// </summary>
     /// <param name="command">The creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created job opening.</returns>
     [HttpPost("jobs")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -86,6 +67,7 @@ public class RecruitmentController : ControllerBase
     /// </summary>
     /// <param name="id">The job posting ID.</param>
     /// <param name="command">The update command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated job opening.</returns>
     [HttpPut("jobs/{id:int}")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -96,6 +78,7 @@ public class RecruitmentController : ControllerBase
     /// Publishes a job vacancy opening.
     /// </summary>
     /// <param name="id">The job posting ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated job opening.</returns>
     [HttpPatch("jobs/{id:int}/publish")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -106,6 +89,7 @@ public class RecruitmentController : ControllerBase
     /// Closes a job vacancy opening.
     /// </summary>
     /// <param name="id">The job posting ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated job opening.</returns>
     [HttpPatch("jobs/{id:int}/close")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -116,6 +100,7 @@ public class RecruitmentController : ControllerBase
     /// Submits a candidate application for a job vacancy.
     /// </summary>
     /// <param name="command">The candidate application command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created candidate profile.</returns>
     [HttpPost("candidates")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -126,6 +111,7 @@ public class RecruitmentController : ControllerBase
     /// Gets a paginated list of candidate applicants.
     /// </summary>
     /// <param name="query">Filter parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of candidates.</returns>
     [HttpGet("candidates")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -136,6 +122,7 @@ public class RecruitmentController : ControllerBase
     /// Gets full details for a candidate profile.
     /// </summary>
     /// <param name="id">The candidate ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The candidate profile with interviews and offers.</returns>
     [HttpGet("candidates/{id:int}")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -147,6 +134,7 @@ public class RecruitmentController : ControllerBase
     /// </summary>
     /// <param name="id">The candidate ID.</param>
     /// <param name="command">The stage movement command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated candidate.</returns>
     [HttpPatch("candidates/{id:int}/stage")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -158,6 +146,7 @@ public class RecruitmentController : ControllerBase
     /// </summary>
     /// <param name="id">The candidate ID.</param>
     /// <param name="command">Rejection command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated candidate.</returns>
     [HttpPatch("candidates/{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -168,6 +157,7 @@ public class RecruitmentController : ControllerBase
     /// Schedules an interview with a candidate.
     /// </summary>
     /// <param name="command">Interview schedule command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The scheduled interview.</returns>
     [HttpPost("interviews")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -178,6 +168,7 @@ public class RecruitmentController : ControllerBase
     /// Gets a paginated list of scheduled interviews with dynamic filtering options.
     /// </summary>
     /// <param name="query">Pagination and filtering parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of interviews.</returns>
     [HttpGet("interviews")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -190,6 +181,7 @@ public class RecruitmentController : ControllerBase
     /// </summary>
     /// <param name="id">The interview ID.</param>
     /// <param name="command">The feedback command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated interview.</returns>
     [HttpPost("interviews/{id:int}/feedback")]
     [Authorize(Policy = PolicyNames.Recruitment.Interview)]
@@ -200,6 +192,7 @@ public class RecruitmentController : ControllerBase
     /// Generates a formal job offer for a candidate.
     /// </summary>
     /// <param name="command">The offer command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The generated job offer.</returns>
     [HttpPost("offers")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -210,6 +203,7 @@ public class RecruitmentController : ControllerBase
     /// Gets details of a specific job offer.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The job offer details.</returns>
     [HttpGet("offers/{id:int}")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -220,6 +214,7 @@ public class RecruitmentController : ControllerBase
     /// Formally sends a job offer to a candidate.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated offer.</returns>
     [HttpPatch("offers/{id:int}/send")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -230,6 +225,7 @@ public class RecruitmentController : ControllerBase
     /// Registers candidate acceptance of a job offer.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated offer.</returns>
     [HttpPatch("offers/{id:int}/accept")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -240,6 +236,7 @@ public class RecruitmentController : ControllerBase
     /// Registers candidate refusal of a job offer.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated offer.</returns>
     [HttpPatch("offers/{id:int}/decline")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -250,6 +247,7 @@ public class RecruitmentController : ControllerBase
     /// Downloads an offer letter PDF document.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Offer letter PDF details.</returns>
     [HttpGet("offers/{id:int}/pdf")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
@@ -260,6 +258,7 @@ public class RecruitmentController : ControllerBase
     /// Resends job offer notification email to a candidate.
     /// </summary>
     /// <param name="id">The offer ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation boolean.</returns>
     [HttpPost("offers/{id:int}/resend")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
@@ -271,6 +270,7 @@ public class RecruitmentController : ControllerBase
     /// </summary>
     /// <param name="jobPostingId">Optional job filter.</param>
     /// <param name="companyId">Optional company filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Pipeline statistics.</returns>
     [HttpGet("pipeline")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]

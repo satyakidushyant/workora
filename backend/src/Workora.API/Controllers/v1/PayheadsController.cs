@@ -1,15 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Common.Models;
-using Workora.Application.Features.Payroll.Queries.GetPayheadsList;
-using Workora.Application.Features.Payroll.Commands.CreatePayhead;
-using Workora.Application.Features.Payroll.Commands.UpdatePayhead;
-using Workora.Shared.Responses;
-using Workora.Application.Features.Payroll.DTOs;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Payroll.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -36,6 +33,7 @@ public class PayheadsController : ControllerBase
     /// Retrieves list of salary payheads.
     /// </summary>
     /// <param name="companyId">Optional company filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>List of payhead components.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Salary.View)]
@@ -46,6 +44,7 @@ public class PayheadsController : ControllerBase
     /// Creates a new salary payhead / component.
     /// </summary>
     /// <param name="command">Payhead creation payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Created payhead component.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Salary.Manage)]
@@ -57,6 +56,7 @@ public class PayheadsController : ControllerBase
     /// </summary>
     /// <param name="id">The payhead ID.</param>
     /// <param name="command">Payhead update payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Updated payhead component.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Salary.Manage)]

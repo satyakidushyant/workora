@@ -1,5 +1,5 @@
-using MediatR;
 using Microsoft.Extensions.Logging;
+using MediatR;
 
 namespace Workora.Application.Common.Behaviors;
 

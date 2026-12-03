@@ -1,8 +1,8 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
+using Workora.Application.Common.Interfaces;
 using Workora.Domain.Common;
 using Workora.Domain.Entities;
-using System.Reflection;
-using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence;

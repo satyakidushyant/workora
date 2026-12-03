@@ -50,39 +50,3 @@ public interface ITenantContext
     /// </summary>
     bool CanViewSensitiveData { get; }
 }
-
-/// <summary>
-/// Write side of <see cref="ITenantContext"/>. Used only by the middleware, sign-in handlers, seeders, jobs and tests.
-/// </summary>
-public interface ITenantContextSetter
-{
-    /// <summary>Sets a tenant scope (tenant user or platform support mode).</summary>
-    void SetTenant(TenantContextSnapshot snapshot);
-
-    /// <summary>Sets platform scope for a platform user outside support mode (filters bypassed).</summary>
-    void SetPlatform();
-
-    /// <summary>Runs as the system: filters bypassed, no automatic tenant stamping.</summary>
-    void SetSystem();
-
-    /// <summary>
-    /// Adds a company the current request has just created to the allowed companies of this request,
-    /// so rows of the new company can be written in the same request. No effect without a tenant.
-    /// </summary>
-    void AddAllowedCompany(int companyId);
-}
-
-/// <summary>
-/// Values used to populate a tenant scope.
-/// </summary>
-public sealed record TenantContextSnapshot(
-    int TenantId,
-    Guid TenantUuid,
-    TenantStatus TenantStatus,
-    int? CompanyId,
-    Guid? CompanyUuid,
-    IReadOnlyCollection<int> AllowedCompanyIds,
-    bool IsPlatformUser = false,
-    bool IsSupportMode = false,
-    bool IsSupportWriteAllowed = false,
-    bool IsSupportSensitiveAllowed = false);

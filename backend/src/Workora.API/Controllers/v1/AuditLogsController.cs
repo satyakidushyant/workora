@@ -1,13 +1,10 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
 using Workora.Application.Features.AuditLogs.DTOs;
-using Workora.Application.Features.AuditLogs.Queries.GetAuditLogsList;
-using Workora.Shared.Responses;
-using Workora.Application.Features.AuditLogs.Queries.GetEntityAuditLogs;
-using Workora.Application.Features.AuditLogs.Queries.ExportAuditLogs;
-
+using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -34,6 +31,7 @@ public class AuditLogsController : ControllerBase
     /// Queries the immutable system audit trail with filtering criteria.
     /// </summary>
     /// <param name="query">Filter parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of audit records.</returns>
     [HttpGet]
     public async Task<ApiResponse<PagedResponse<AuditLogDto>>> GetAuditLogs([FromQuery] GetAuditLogsListQuery query, CancellationToken cancellationToken = default)
@@ -44,6 +42,7 @@ public class AuditLogsController : ControllerBase
     /// </summary>
     /// <param name="entity">Target entity name (e.g. Employee, PayrollRun).</param>
     /// <param name="id">Target entity ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>List of audit log change entries.</returns>
     [HttpGet("{entity}/{id:int}")]
     public async Task<ApiResponse<IReadOnlyList<AuditLogDto>>> GetEntityAuditLogs(string entity, int id, CancellationToken cancellationToken = default)
@@ -53,6 +52,7 @@ public class AuditLogsController : ControllerBase
     /// Exports audit log records as a CSV file.
     /// </summary>
     /// <param name="companyId">Company identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>CSV file download URL.</returns>
     [HttpGet("export")]
     public async Task<ApiResponse<string>> ExportAuditLogs([FromQuery] int companyId, CancellationToken cancellationToken = default)

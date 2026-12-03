@@ -1,17 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Departments.Commands.AssignDepartmentHead;
-using Workora.Application.Features.Departments.Commands.CreateDepartment;
-using Workora.Application.Features.Departments.Commands.DeleteDepartment;
-using Workora.Application.Features.Departments.Commands.UpdateDepartment;
-using Workora.Application.Features.Departments.DTOs;
-using Workora.Application.Features.Departments.Queries.GetDepartmentById;
-using Workora.Application.Features.Departments.Queries.GetDepartmentsList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Departments.Commands;
+using Workora.Application.Features.Departments.DTOs;
+using Workora.Application.Features.Departments.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -38,6 +33,7 @@ public class DepartmentsController : ControllerBase
     /// Gets a paginated list of departments.
     /// </summary>
     /// <param name="query">The search and pagination query parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of departments.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Departments.View)]
@@ -48,6 +44,7 @@ public class DepartmentsController : ControllerBase
     /// Gets detailed information for a single department including designations.
     /// </summary>
     /// <param name="id">The department ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The department details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Departments.View)]
@@ -58,6 +55,7 @@ public class DepartmentsController : ControllerBase
     /// Creates a new department.
     /// </summary>
     /// <param name="command">The create department command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created department.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Departments.Create)]
@@ -69,6 +67,7 @@ public class DepartmentsController : ControllerBase
     /// </summary>
     /// <param name="id">The department ID.</param>
     /// <param name="command">The update department command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated department.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Departments.Update)]
@@ -80,6 +79,7 @@ public class DepartmentsController : ControllerBase
     /// </summary>
     /// <param name="id">The department ID.</param>
     /// <param name="command">The assign head command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated department.</returns>
     [HttpPatch("{id:int}/assign-head")]
     [Authorize(Policy = PolicyNames.Departments.Update)]
@@ -90,6 +90,7 @@ public class DepartmentsController : ControllerBase
     /// Deletes a department.
     /// </summary>
     /// <param name="id">The department ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Departments.Delete)]

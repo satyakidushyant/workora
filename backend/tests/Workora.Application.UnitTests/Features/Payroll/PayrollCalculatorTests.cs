@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Payroll.Validators;
 using Workora.Domain.Enums;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Payroll;
 

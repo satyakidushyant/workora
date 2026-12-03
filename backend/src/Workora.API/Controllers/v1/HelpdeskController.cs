@@ -1,20 +1,13 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Helpdesk.Commands.AddTicketComment;
-using Workora.Application.Features.Helpdesk.Commands.AssignTicket;
-using Workora.Application.Features.Helpdesk.Commands.CloseTicket;
-using Workora.Application.Features.Helpdesk.Commands.CreateTicket;
-using Workora.Application.Features.Helpdesk.Commands.ResolveTicket;
-using Workora.Application.Features.Helpdesk.DTOs;
-using Workora.Application.Features.Helpdesk.Queries.GetTicketById;
-using Workora.Application.Features.Helpdesk.Queries.ListHelpdeskTickets;
-using Workora.Application.Features.Helpdesk.Queries.ListMyTickets;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.API.Models;
+using Workora.Application.Features.Helpdesk.Commands;
+using Workora.Application.Features.Helpdesk.DTOs;
+using Workora.Application.Features.Helpdesk.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -101,13 +94,3 @@ public class HelpdeskController : ControllerBase
     public async Task<ApiResponse<TicketCommentDto>> AddComment(int id, [FromBody] AddCommentPayload payload, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AddTicketCommentCommand(id, payload.UserId, payload.CommentText, payload.AttachmentUrl, payload.IsInternalOnly), cancellationToken);
 }
-
-/// <summary>
-/// Payload for resolving a ticket.
-/// </summary>
-public record ResolveTicketPayload(string ResolutionNotes);
-
-/// <summary>
-/// Payload for posting a ticket comment.
-/// </summary>
-public record AddCommentPayload(int UserId, string CommentText, string? AttachmentUrl, bool IsInternalOnly);

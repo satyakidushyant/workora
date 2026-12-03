@@ -1,16 +1,11 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Dashboard.DTOs;
-using Workora.Application.Features.Dashboard.Queries.GetDashboardSummary;
-using Workora.Application.Features.Dashboard.Queries.GetHeadcountByDepartment;
-using Workora.Application.Features.Dashboard.Queries.GetRecentActivities;
-using Workora.Application.Features.Dashboard.Queries.GetTodayAttendanceDashboard;
-using Workora.Application.Features.Dashboard.Queries.GetUpcomingLeaves;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Dashboard.DTOs;
+using Workora.Application.Features.Dashboard.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -38,6 +33,7 @@ public class DashboardController : ControllerBase
     /// Gets top-level company HRMS summary statistics.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Executive dashboard summary.</returns>
     [HttpGet("summary")]
     public async Task<ApiResponse<DashboardSummaryDto>> GetSummary([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
@@ -47,6 +43,7 @@ public class DashboardController : ControllerBase
     /// Gets headcount distribution by department for visual donut / bar charts.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Headcount counts by department.</returns>
     [HttpGet("headcount-by-department")]
     public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> GetHeadcountByDepartment([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
@@ -56,6 +53,7 @@ public class DashboardController : ControllerBase
     /// Gets a stream of recent system-wide actions for the dashboard activity feed.
     /// </summary>
     /// <param name="limit">Number of activity items to retrieve (default: 10).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Recent activity list.</returns>
     [HttpGet("recent-activities")]
     public async Task<ApiResponse<IReadOnlyList<RecentActivityDto>>> GetRecentActivities([FromQuery] int limit = 10, CancellationToken cancellationToken = default)
@@ -66,6 +64,7 @@ public class DashboardController : ControllerBase
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
     /// <param name="daysAhead">Days ahead horizon (default: 7).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Upcoming leaves list.</returns>
     [HttpGet("upcoming-leaves")]
     public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves(
@@ -77,6 +76,7 @@ public class DashboardController : ControllerBase
     /// Gets real-time attendance KPIs for today.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Today's attendance metrics.</returns>
     [HttpGet("attendance-today")]
     public async Task<ApiResponse<TodayAttendanceDashboardDto>> GetTodayAttendance([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)

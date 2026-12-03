@@ -64,7 +64,7 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
                 company = await _dbContext.Companies
                     .Include(c => c.Branches)
                     .Include(c => c.Departments)
-                    .FirstOrDefaultAsync(c => 
+                    .FirstOrDefaultAsync(c =>
                         (c.Email != null && c.Email.ToLower().EndsWith("@" + domain)) ||
                         (c.Website != null && c.Website.ToLower().Contains(domain)), cancellationToken);
             }

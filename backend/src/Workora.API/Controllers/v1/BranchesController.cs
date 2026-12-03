@@ -1,16 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Branches.Commands.CreateBranch;
-using Workora.Application.Features.Branches.Commands.DeleteBranch;
-using Workora.Application.Features.Branches.Commands.UpdateBranch;
-using Workora.Application.Features.Branches.DTOs;
-using Workora.Application.Features.Branches.Queries.GetBranchById;
-using Workora.Application.Features.Branches.Queries.GetBranchesList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Branches.Commands;
+using Workora.Application.Features.Branches.DTOs;
+using Workora.Application.Features.Branches.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -37,6 +33,7 @@ public class BranchesController : ControllerBase
     /// Gets a paginated list of branches.
     /// </summary>
     /// <param name="query">The search and pagination query parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of branches.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Branches.View)]
@@ -47,6 +44,7 @@ public class BranchesController : ControllerBase
     /// Gets detailed information for a single branch.
     /// </summary>
     /// <param name="id">The branch ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The branch details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Branches.View)]
@@ -57,6 +55,7 @@ public class BranchesController : ControllerBase
     /// Creates a new branch office.
     /// </summary>
     /// <param name="command">The create branch command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created branch.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Branches.Manage)]
@@ -68,6 +67,7 @@ public class BranchesController : ControllerBase
     /// </summary>
     /// <param name="id">The branch ID.</param>
     /// <param name="command">The update branch command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated branch.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Branches.Manage)]
@@ -78,6 +78,7 @@ public class BranchesController : ControllerBase
     /// Deletes a branch office.
     /// </summary>
     /// <param name="id">The branch ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Branches.Manage)]

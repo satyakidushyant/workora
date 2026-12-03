@@ -1,16 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Designations.Commands.CreateDesignation;
-using Workora.Application.Features.Designations.Commands.DeleteDesignation;
-using Workora.Application.Features.Designations.Commands.UpdateDesignation;
-using Workora.Application.Features.Designations.DTOs;
-using Workora.Application.Features.Designations.Queries.GetDesignationById;
-using Workora.Application.Features.Designations.Queries.GetDesignationsList;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Designations.Commands;
+using Workora.Application.Features.Designations.DTOs;
+using Workora.Application.Features.Designations.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -37,6 +33,7 @@ public class DesignationsController : ControllerBase
     /// Gets a paginated list of designations.
     /// </summary>
     /// <param name="query">The query parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of designations.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Designations.View)]
@@ -47,6 +44,7 @@ public class DesignationsController : ControllerBase
     /// Gets detailed information for a single designation.
     /// </summary>
     /// <param name="id">The designation ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The designation details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Designations.View)]
@@ -57,6 +55,7 @@ public class DesignationsController : ControllerBase
     /// Creates a new designation.
     /// </summary>
     /// <param name="command">The create designation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created designation.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Designations.Create)]
@@ -68,6 +67,7 @@ public class DesignationsController : ControllerBase
     /// </summary>
     /// <param name="id">The designation ID.</param>
     /// <param name="command">The update designation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated designation.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Designations.Update)]
@@ -78,6 +78,7 @@ public class DesignationsController : ControllerBase
     /// Deletes a designation.
     /// </summary>
     /// <param name="id">The designation ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Designations.Delete)]

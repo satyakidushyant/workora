@@ -1,0 +1,32 @@
+using Workora.Application.Features.Tasks.Common;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+
+namespace Workora.Application.Features.Tasks.DTOs;
+
+/// <summary>A task in a list.</summary>
+public record TaskDto(
+    int Id,
+    string Title,
+    string? Description,
+    TaskPriority Priority,
+    TaskItemStatus Status,
+    DateOnly DueDate,
+    bool IsOverdue,
+    int AssigneeId,
+    string AssigneeCode,
+    string AssigneeName,
+    int? CreatedByEmployeeId,
+    string CreatedByName,
+    bool IsSelfTask,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? CompletedAt,
+    TaskActionsDto Actions)
+{
+    /// <summary>Maps a task loaded with its assignee.</summary>
+    public static TaskDto From(TaskItem t, TaskActor actor, DateOnly today) => new(
+        t.Id, t.Title, t.Description, t.Priority, t.Status, t.DueDate, t.IsOverdue(today),
+        t.AssignedToEmployeeId, t.AssignedToEmployee?.EmployeeCode ?? string.Empty,
+        t.AssignedToEmployee != null ? $"{t.AssignedToEmployee.FirstName} {t.AssignedToEmployee.LastName}".Trim() : string.Empty,
+        t.CreatedByEmployeeId, t.CreatedByName, t.IsSelfTask, t.CreatedAt, t.CompletedAt, actor.Actions(t));
+}

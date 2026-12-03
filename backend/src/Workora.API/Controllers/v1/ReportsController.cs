@@ -1,17 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Reports.DTOs;
-using Workora.Application.Features.Reports.Queries.GetAttendanceReport;
-using Workora.Application.Features.Reports.Queries.GetHeadcountReport;
-using Workora.Application.Features.Reports.Queries.GetLeaveReport;
-using Workora.Application.Features.Reports.Queries.GetPayrollReport;
-using Workora.Shared.Responses;
-using Workora.Application.Features.Reports.Queries.GetAttritionReport;
-using Workora.Application.Features.Reports.Commands.ExportCustomReport;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Reports.Commands;
+using Workora.Application.Features.Reports.DTOs;
+using Workora.Application.Features.Reports.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -38,6 +33,7 @@ public class ReportsController : ControllerBase
     /// Generates headcount growth, retention, and turnover metrics.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Headcount analytics.</returns>
     [HttpGet("headcount")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -48,6 +44,7 @@ public class ReportsController : ControllerBase
     /// Generates attendance and punctuality analytics.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Attendance analytics.</returns>
     [HttpGet("attendance")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -59,6 +56,7 @@ public class ReportsController : ControllerBase
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
     /// <param name="year">Optional calendar year.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Leave utilization statistics.</returns>
     [HttpGet("leave")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -71,6 +69,7 @@ public class ReportsController : ControllerBase
     /// Generates payroll expenditure history trends.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Payroll analytics.</returns>
     [HttpGet("payroll")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -82,6 +81,7 @@ public class ReportsController : ControllerBase
     /// </summary>
     /// <param name="companyId">Optional company ID.</param>
     /// <param name="year">Calendar year filter (defaults to current year).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Attrition report metrics.</returns>
     [HttpGet("attrition")]
     [Authorize(Policy = PolicyNames.Reports.View)]
@@ -92,6 +92,7 @@ public class ReportsController : ControllerBase
     /// Generates a custom dynamic Excel report export.
     /// </summary>
     /// <param name="command">Custom export request payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Export file metadata.</returns>
     [HttpPost("custom/export")]
     [Authorize(Policy = PolicyNames.Reports.Export)]

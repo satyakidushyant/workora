@@ -1,6 +1,4 @@
-using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Tenancy.DTOs;
-using Workora.Domain.Interfaces;
 
 namespace Workora.Application.Common.Tenancy;
 

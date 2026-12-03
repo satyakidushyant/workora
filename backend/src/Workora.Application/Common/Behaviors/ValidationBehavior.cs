@@ -1,5 +1,6 @@
 using FluentValidation;
 using MediatR;
+using Workora.Application.Common.Exceptions;
 using ValidationException = Workora.Application.Common.Exceptions.ValidationException;
 
 namespace Workora.Application.Common.Behaviors;

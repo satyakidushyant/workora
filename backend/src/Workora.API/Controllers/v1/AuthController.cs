@@ -1,23 +1,13 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Workora.Application.Features.Authentication.Commands.ChangePassword;
-using Workora.Application.Features.Authentication.Commands.ForgotPassword;
-using Workora.Application.Features.Authentication.Commands.Login;
-using Workora.Application.Features.Authentication.Commands.Logout;
-using Workora.Application.Features.Authentication.Commands.RefreshToken;
-using Workora.Application.Features.Authentication.Commands.SwitchCompany;
-using Workora.Application.Features.Authentication.Commands.ResetPassword;
-using Workora.Application.Features.Authentication.Commands.LogoutAll;
-using Workora.Application.Features.Authentication.Queries.GetMyProfile;
-using Workora.Application.Features.Authentication.Queries.ListMySessions;
+using MediatR;
+using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
-using Workora.Shared.Responses;
-
+using Workora.Application.Features.Authentication.Queries;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -44,6 +34,7 @@ public class AuthController : ControllerBase
     /// Authenticates a user and returns a JWT and refresh token.
     /// </summary>
     /// <param name="command">The login credentials.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the authentication result.</returns>
     [HttpPost("login")]
     [AllowAnonymous]
@@ -55,6 +46,7 @@ public class AuthController : ControllerBase
     /// Refreshes the access token using a valid refresh token.
     /// </summary>
     /// <param name="command">The refresh token command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with new tokens.</returns>
     [HttpPost("refresh-token")]
     [AllowAnonymous]
@@ -65,6 +57,7 @@ public class AuthController : ControllerBase
     /// Re-issues the tokens with another company the user may use as the active company.
     /// </summary>
     /// <param name="command">The current refresh token and the company to switch to.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with new tokens.</returns>
     [HttpPost("switch-company")]
     [Authorize]
@@ -75,6 +68,7 @@ public class AuthController : ControllerBase
     /// Logs out a user by revoking their refresh tokens.
     /// </summary>
     /// <param name="command">The logout command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("logout")]
     [Authorize(Policy = PolicyNames.Auth.Logout)]
@@ -85,6 +79,7 @@ public class AuthController : ControllerBase
     /// Initiates the forgot password flow by sending a reset email.
     /// </summary>
     /// <param name="command">The forgot password command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("forgot-password")]
     [AllowAnonymous]
@@ -95,6 +90,7 @@ public class AuthController : ControllerBase
     /// Resets a user's password using a valid reset token.
     /// </summary>
     /// <param name="command">The reset password command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("reset-password")]
     [AllowAnonymous]
@@ -105,6 +101,7 @@ public class AuthController : ControllerBase
     /// Allows an authenticated user to change their password.
     /// </summary>
     /// <param name="command">The change password command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
     [HttpPost("change-password")]
     [Authorize(Policy = PolicyNames.Auth.ChangePassword)]

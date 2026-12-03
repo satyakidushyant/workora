@@ -1,7 +1,5 @@
-using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Workora.Domain.Interfaces;
 
 namespace Workora.Application.Common;
 

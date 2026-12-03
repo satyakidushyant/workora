@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Workora.Application.Features.Attendance.Common;
-using Workora.Application.Features.Employees.Commands.UpdateMyEmployeeProfile;
-using Xunit;
+using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Validators;
 
 namespace Workora.Application.UnitTests.Features.Attendance;
 

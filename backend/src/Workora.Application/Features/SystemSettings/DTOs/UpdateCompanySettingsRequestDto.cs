@@ -1,5 +1,3 @@
-﻿using Workora.Shared.Responses;
-
 namespace Workora.Application.Features.SystemSettings.DTOs;
 
 /// <summary>

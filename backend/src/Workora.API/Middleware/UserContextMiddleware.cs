@@ -31,8 +31,8 @@ public class UserContextMiddleware
     {
         try
         {
-            var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value 
-                         ?? context.User?.FindFirst("sub")?.Value 
+            var userId = context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                         ?? context.User?.FindFirst("sub")?.Value
                          ?? "Anonymous";
 
             // Push the user ID into the NLog ScopeContext so it can be logged in every message

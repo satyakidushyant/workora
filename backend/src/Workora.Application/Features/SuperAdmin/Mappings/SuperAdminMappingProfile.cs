@@ -1,6 +1,5 @@
-﻿using AutoMapper;
+using AutoMapper;
 
-using Workora.Application.Features.SuperAdmin.DTOs;
 namespace Workora.Application.Features.SuperAdmin.Mappings;
 
 /// <summary>

@@ -1,13 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Tenancy;
+using MediatR;
+using Workora.API.Extensions;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
-using Workora.Shared.Responses;
-
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -51,5 +50,5 @@ public class TenantController : ControllerBase
     [Authorize(Policy = PolicyNames.Tenant.Manage)]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, "application/zip")]
     public async Task<IActionResult> Export(CancellationToken cancellationToken = default)
-        => Workora.API.Extensions.TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery(), cancellationToken));
+        => TenantExportResult.From(await _mediator.Send(new ExportMyTenantDataQuery(), cancellationToken));
 }

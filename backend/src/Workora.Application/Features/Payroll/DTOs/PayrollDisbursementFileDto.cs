@@ -23,15 +23,3 @@ public class PayrollDisbursementFileDto
     /// <summary>One row per payslip.</summary>
     public IReadOnlyList<PayrollDisbursementRowDto> Rows { get; set; } = [];
 }
-
-/// <summary>
-/// One bank transfer.
-/// </summary>
-public record PayrollDisbursementRowDto(
-    string EmployeeCode,
-    string EmployeeName,
-    decimal Amount,
-    string? AccountHolderName,
-    string? BankName,
-    string? AccountNumber,
-    string? BranchCode);

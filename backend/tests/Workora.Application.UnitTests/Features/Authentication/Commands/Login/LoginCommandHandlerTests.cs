@@ -3,13 +3,13 @@ using Moq;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
-using Workora.Application.Features.Authentication.Commands.Login;
+using Workora.Application.Features.Authentication.Commands;
+using Workora.Application.Features.Authentication.Handlers;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Authentication.Commands.Login;
 
@@ -56,7 +56,7 @@ public class LoginCommandHandlerTests
         // Arrange
         var command = new LoginCommand("test@example.com", "Password123!");
         var user = User.Create(EmailAddress.Create("test@example.com"), "John", "Doe", "hashed_password");
-        
+
         _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.Is<EmailAddress>(e => e.Value == command.Email), It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
 
@@ -94,7 +94,7 @@ public class LoginCommandHandlerTests
     {
         // Arrange
         var command = new LoginCommand("wrong@example.com", "Password123!");
-        
+
         _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.Is<EmailAddress>(e => e.Value == command.Email), It.IsAny<CancellationToken>()))
             .ReturnsAsync((User?)null);
 
@@ -112,7 +112,7 @@ public class LoginCommandHandlerTests
         // Arrange
         var command = new LoginCommand("test@example.com", "WrongPassword!");
         var user = User.Create(EmailAddress.Create("test@example.com"), "John", "Doe", "hashed_password");
-        
+
         _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.Is<EmailAddress>(e => e.Value == command.Email), It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
 

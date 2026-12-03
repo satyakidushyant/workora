@@ -1,0 +1,99 @@
+using MediatR;
+using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Expenses.Common;
+using Workora.Application.Features.Expenses.DTOs;
+using Workora.Application.Features.Expenses.Queries;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Expenses.Handlers;
+
+/// <summary>Handler for the expense queries.</summary>
+public class ExpenseQueryHandlers :
+    IRequestHandler<GetExpenseClaimsListQuery, ApiResponse<PagedResponse<ExpenseClaimDto>>>,
+    IRequestHandler<GetExpenseClaimByIdQuery, ApiResponse<ExpenseClaimDto>>,
+    IRequestHandler<GetMyExpenseClaimsQuery, ApiResponse<IReadOnlyList<ExpenseClaimDto>>>,
+    IRequestHandler<GetExpenseReceiptQuery, ApiResponse<ReceiptFile>>
+{
+    private readonly IExpenseClaimRepository _claims;
+    private readonly IExpenseReviewerResolver _reviewers;
+    private readonly ISelfServiceEmployeeResolver _self;
+    private readonly ITenantContext _tenant;
+    private readonly IFileStorageService _storage;
+
+    /// <summary>Initializes a new instance of the handler.</summary>
+    public ExpenseQueryHandlers(IExpenseClaimRepository claims, IExpenseReviewerResolver reviewers, ISelfServiceEmployeeResolver self,
+        ITenantContext tenant, IFileStorageService storage)
+    {
+        _claims = claims;
+        _reviewers = reviewers;
+        _self = self;
+        _tenant = tenant;
+        _storage = storage;
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> Handle(GetExpenseClaimsListQuery request, CancellationToken cancellationToken)
+    {
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        if (!reviewer.IsFinance && reviewer.EmployeeId == null)
+        {
+            return ApiResponse<PagedResponse<ExpenseClaimDto>>.Success(
+                new PagedResponse<ExpenseClaimDto>(new List<ExpenseClaimDto>(), 0, request.PageNumber, request.PageSize));
+        }
+
+        var (items, total) = await _claims.GetPagedAsync(companyId, request.Status, request.Category,
+            reviewer.IsFinance ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
+        return ApiResponse<PagedResponse<ExpenseClaimDto>>.Success(new PagedResponse<ExpenseClaimDto>(
+            items.Select(c => ExpenseClaimDto.From(c, reviewer)).ToList(), total, request.PageNumber, request.PageSize));
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<ExpenseClaimDto>> Handle(GetExpenseClaimByIdQuery request, CancellationToken cancellationToken)
+    {
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        return claim == null || !reviewer.CanSee(claim)
+            ? ApiResponse<ExpenseClaimDto>.Fail(ResponseMessage.ExpenseClaimNotFound.GetDescription())
+            : ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer));
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<IReadOnlyList<ExpenseClaimDto>>> Handle(GetMyExpenseClaimsQuery request, CancellationToken cancellationToken)
+    {
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
+        if (employee == null)
+        {
+            return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Fail(error!.Value.GetDescription());
+        }
+
+        var claims = await _claims.GetByEmployeeIdAsync(employee.Id, cancellationToken);
+        return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Success(claims.Select(c => ExpenseClaimDto.From(c, null)).ToList());
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<ReceiptFile>> Handle(GetExpenseReceiptQuery request, CancellationToken cancellationToken)
+    {
+        var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        if (claim == null || !claim.HasReceipt)
+        {
+            return ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription());
+        }
+
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        if (!reviewer.CanSee(claim))
+        {
+            return ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription());
+        }
+
+        var stream = await _storage.OpenReadAsync(claim.ReceiptUrl, cancellationToken);
+        return stream == null
+            ? ApiResponse<ReceiptFile>.Fail(ResponseMessage.ExpenseReceiptNotFound.GetDescription())
+            : ApiResponse<ReceiptFile>.Success(new ReceiptFile(stream, claim.ReceiptFileName ?? "receipt",
+                claim.ReceiptContentType ?? "application/octet-stream"));
+    }
+}

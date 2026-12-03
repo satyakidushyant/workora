@@ -1,29 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Employees.Commands.CreateEmployee;
-using Workora.Application.Features.Employees.Commands.ReactivateEmployee;
-using Workora.Application.Features.Employees.Commands.TerminateEmployee;
-using Workora.Application.Features.Employees.Commands.TransferEmployee;
-using Workora.Application.Features.Employees.Commands.UpdateEmployee;
-using Workora.Application.Features.Employees.Commands.UpdateMyEmployeeProfile;
-using Workora.Application.Features.Employees.Commands.SetStatutoryIds;
-using Workora.Application.Features.Employees.Commands.UpsertBankDetails;
-using Workora.Application.Features.Employees.Commands.UpsertEmergencyContact;
-using Workora.Application.Features.Employees.DTOs;
-using Workora.Application.Features.Employees.Queries.ExportEmployees;
-using Workora.Application.Features.Employees.Queries.GetEmployeeById;
-using Workora.Application.Features.Employees.Queries.GetEmployeeDirectReports;
-using Workora.Application.Features.Employees.Queries.GetEmployeeEmploymentHistory;
-using Workora.Application.Features.Employees.Queries.GetEmployeeOrgChart;
-using Workora.Application.Features.Employees.Queries.GetEmployeesList;
-using Workora.Application.Features.Employees.Queries.GetMyEmployeeProfile;
-using Workora.Application.Features.Employees.Commands.BulkImportEmployees;
-using Workora.Application.Features.Employees.Commands.PromoteEmployee;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.DTOs;
+using Workora.Application.Features.Employees.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -50,6 +33,7 @@ public class EmployeesController : ControllerBase
     /// Gets a paginated list of employees with optional filtering.
     /// </summary>
     /// <param name="query">The search, department, branch, and status filters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of employee summaries.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -69,6 +53,7 @@ public class EmployeesController : ControllerBase
     /// Allows the authenticated employee to update their own contact information.
     /// </summary>
     /// <param name="command">The self-service update command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee profile.</returns>
     [HttpPut("me")]
     [Authorize]
@@ -79,6 +64,7 @@ public class EmployeesController : ControllerBase
     /// Exports the employee list based on criteria (CSV/Excel data payload).
     /// </summary>
     /// <param name="query">The filter query.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The list of employees.</returns>
     [HttpGet("export")]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -89,6 +75,7 @@ public class EmployeesController : ControllerBase
     /// Gets full details for a specific employee by ID.
     /// </summary>
     /// <param name="id">The employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The employee detail DTO.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -99,6 +86,7 @@ public class EmployeesController : ControllerBase
     /// Onboards a new employee into the system.
     /// </summary>
     /// <param name="command">The create employee command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The newly created employee.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Employees.Create)]
@@ -110,6 +98,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The update command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee summary.</returns>
     [HttpPut("{id:int}")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
@@ -121,6 +110,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The transfer command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee.</returns>
     [HttpPatch("{id:int}/transfer")]
     [Authorize(Policy = PolicyNames.Employees.Transfer)]
@@ -132,6 +122,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The termination command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/terminate")]
     [Authorize(Policy = PolicyNames.Employees.Terminate)]
@@ -143,6 +134,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The rehire command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The reactivated employee.</returns>
     [HttpPatch("{id:int}/reactivate")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
@@ -153,6 +145,7 @@ public class EmployeesController : ControllerBase
     /// Gets the organizational hierarchy reporting chain for an employee.
     /// </summary>
     /// <param name="id">The employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The org chart node tree.</returns>
     [HttpGet("{id:int}/org-chart")]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -163,6 +156,7 @@ public class EmployeesController : ControllerBase
     /// Gets the career employment history for an employee.
     /// </summary>
     /// <param name="id">The employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of career transition events.</returns>
     [HttpGet("{id:int}/employment-history")]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -173,6 +167,7 @@ public class EmployeesController : ControllerBase
     /// Lists all direct subordinate reports for an employee.
     /// </summary>
     /// <param name="id">The manager's employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of reporting employees.</returns>
     [HttpGet("{id:int}/direct-reports")]
     [Authorize(Policy = PolicyNames.Employees.View)]
@@ -184,6 +179,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The contact command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/emergency-contacts")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
@@ -195,6 +191,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The bank details command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/bank-details")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
@@ -206,6 +203,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The statutory numbers.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPut("{id:int}/statutory-ids")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
@@ -216,6 +214,7 @@ public class EmployeesController : ControllerBase
     /// Bulk uploads new employee records into the system.
     /// </summary>
     /// <param name="command">The bulk employee payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Number of created employee records.</returns>
     [HttpPost("bulk-import")]
     [Authorize(Policy = PolicyNames.Employees.Create)]
@@ -227,6 +226,7 @@ public class EmployeesController : ControllerBase
     /// </summary>
     /// <param name="id">The employee ID.</param>
     /// <param name="command">The promotion command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee.</returns>
     [HttpPatch("{id:int}/promote")]
     [Authorize(Policy = PolicyNames.Employees.Update)]

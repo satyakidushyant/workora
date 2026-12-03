@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
@@ -514,7 +515,7 @@ public sealed class DatabaseSeeder
 
         var tenantAdminPermissions =
             permissionMap.Keys
-                .Where(code => !Workora.Application.Common.Tenancy.RoleGuard.IsPlatformPermission(code))
+                .Where(code => !RoleGuard.IsPlatformPermission(code))
                 .ToList();
 
         // =============================================================

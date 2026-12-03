@@ -1,16 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Companies.Commands.CreateCompany;
-using Workora.Application.Features.Companies.Commands.UpdateCompanyProfile;
-using Workora.Application.Features.Companies.Commands.UploadCompanyLogo;
-using Workora.Application.Features.Companies.DTOs;
-using Workora.Application.Features.Companies.Queries.GetCompaniesList;
-using Workora.Application.Features.Companies.Queries.GetCompanyProfile;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Companies.Commands;
+using Workora.Application.Features.Companies.DTOs;
+using Workora.Application.Features.Companies.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -47,6 +43,7 @@ public class CompaniesController : ControllerBase
     /// </summary>
     /// <param name="command">The company profile update command payload.</param>
     /// <param name="id">Optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated company profile.</returns>
     [HttpPut("company")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
@@ -58,6 +55,7 @@ public class CompaniesController : ControllerBase
     /// </summary>
     /// <param name="command">The logo upload command payload.</param>
     /// <param name="id">Optional company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("company/logo")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
@@ -73,6 +71,7 @@ public class CompaniesController : ControllerBase
     public async Task<ApiResponse<CompanyDto>> CreateCompany([FromBody] CreateCompanyCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
+    /// <summary>Companies of the organization the caller may see.</summary>
     [HttpGet("companies")]
     [Authorize(Policy = PolicyNames.Company.View)]
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList(CancellationToken cancellationToken = default)

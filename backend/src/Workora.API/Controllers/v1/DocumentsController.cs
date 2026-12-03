@@ -1,17 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Documents.Commands.CreateDocument;
-using Workora.Application.Features.Documents.Commands.DeleteDocument;
-using Workora.Application.Features.Documents.DTOs;
-using Workora.Application.Features.Documents.Queries.GetDocumentById;
-using Workora.Application.Features.Documents.Queries.GetDocumentsList;
-using Workora.Shared.Responses;
-using Workora.Application.Features.Documents.Queries.DownloadDocument;
-using Workora.Application.Features.Documents.Queries.GetExpiringDocuments;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Documents.Commands;
+using Workora.Application.Features.Documents.DTOs;
+using Workora.Application.Features.Documents.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -38,6 +33,7 @@ public class DocumentsController : ControllerBase
     /// Gets a paginated list of organizational and employee documents.
     /// </summary>
     /// <param name="query">Filter criteria.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of documents.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Documents.View)]
@@ -48,6 +44,7 @@ public class DocumentsController : ControllerBase
     /// Gets details for a document record.
     /// </summary>
     /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The document metadata.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Documents.View)]
@@ -58,6 +55,7 @@ public class DocumentsController : ControllerBase
     /// Records an uploaded document and its storage path.
     /// </summary>
     /// <param name="command">The document creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created document record.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Documents.Manage)]
@@ -68,6 +66,7 @@ public class DocumentsController : ControllerBase
     /// Deletes a document record.
     /// </summary>
     /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpDelete("{id:int}")]
     [Authorize(Policy = PolicyNames.Documents.Manage)]
@@ -78,6 +77,7 @@ public class DocumentsController : ControllerBase
     /// Gets a secure download link for a document.
     /// </summary>
     /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Secure download payload.</returns>
     [HttpGet("{id:int}/download")]
     [Authorize(Policy = PolicyNames.Documents.View)]
@@ -88,6 +88,7 @@ public class DocumentsController : ControllerBase
     /// Retrieves documents expiring in the next 30 days.
     /// </summary>
     /// <param name="companyId">Company identifier.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>List of expiring documents.</returns>
     [HttpGet("expiring")]
     [Authorize(Policy = PolicyNames.Documents.View)]

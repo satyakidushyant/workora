@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Tenancy;
+using Workora.Application.Features.Tenancy.Common;
 
 namespace Workora.API.Extensions;
 

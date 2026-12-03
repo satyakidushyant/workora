@@ -1,6 +1,5 @@
 using Workora.Application.Common.Security;
 using Workora.Domain.Enums;
-using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Documents.DTOs;
 

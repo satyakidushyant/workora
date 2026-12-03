@@ -1,3 +1,5 @@
+using Workora.Domain.Entities;
+
 namespace Workora.Application.Features.Authentication.DTOs;
 
 /// <summary>

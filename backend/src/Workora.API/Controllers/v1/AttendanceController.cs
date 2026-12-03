@@ -1,27 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Attendance.Commands.ApproveAttendanceCorrection;
-using Workora.Application.Features.Attendance.Commands.BulkImportAttendance;
-using Workora.Application.Features.Attendance.Commands.CheckIn;
-using Workora.Application.Features.Attendance.Commands.CheckOut;
-using Workora.Application.Features.Attendance.Commands.MarkAttendance;
-using Workora.Application.Features.Attendance.Commands.RejectAttendanceCorrection;
-using Workora.Application.Features.Attendance.Commands.RequestAttendanceCorrection;
-using Workora.Application.Features.Attendance.DTOs;
-using Workora.Application.Features.Attendance.Queries.GetAttendanceCorrectionsList;
-using Workora.Application.Features.Attendance.Queries.GetMyAttendance;
-using Workora.Application.Features.Attendance.Queries.GetAttendanceHistory;
-using Workora.Application.Features.Attendance.Queries.GetAttendanceSummary;
-using Workora.Application.Features.Attendance.Queries.GetDailyAttendance;
-using Workora.Application.Features.Attendance.Queries.GetTodayAttendanceStatus;
-using Workora.Application.Features.Attendance.Queries.GetLiveAttendanceStatus;
-using Workora.Application.Features.Attendance.Commands.PushBiometricDevicePunches;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Attendance.DTOs;
+using Workora.Application.Features.Attendance.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -48,6 +33,7 @@ public class AttendanceController : ControllerBase
     /// Registers the current employee's check-in timestamp for today.
     /// </summary>
     /// <param name="command">Optional check-in command parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created/updated attendance record.</returns>
     [HttpPost("check-in")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -58,6 +44,7 @@ public class AttendanceController : ControllerBase
     /// Registers the current employee's check-out timestamp for today.
     /// </summary>
     /// <param name="command">Optional check-out command parameters.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated attendance record.</returns>
     [HttpPost("check-out")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -78,6 +65,7 @@ public class AttendanceController : ControllerBase
     /// </summary>
     /// <param name="startDate">First day.</param>
     /// <param name="endDate">Last day.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The caller's records, newest first.</returns>
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -89,6 +77,7 @@ public class AttendanceController : ControllerBase
     /// </summary>
     /// <param name="year">The year.</param>
     /// <param name="month">The month (1-12).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Counts of present, late, absent and other days.</returns>
     [HttpGet("me/summary")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -99,6 +88,7 @@ public class AttendanceController : ControllerBase
     /// Gets the caller's own correction requests.
     /// </summary>
     /// <param name="query">Paging and status filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of the caller's correction requests.</returns>
     [HttpGet("corrections/mine")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -109,6 +99,7 @@ public class AttendanceController : ControllerBase
     /// Gets the daily register: every employee of the company on a date with their attendance that day.
     /// </summary>
     /// <param name="query">Date, search, department and paging.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated register.</returns>
     [HttpGet("daily")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -119,6 +110,7 @@ public class AttendanceController : ControllerBase
     /// Sets an employee's attendance for one day (creates or overwrites the record).
     /// </summary>
     /// <param name="command">Employee, day, status and times.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved record.</returns>
     [HttpPost("manual")]
     [Authorize(Policy = PolicyNames.Attendance.Manage)]
@@ -131,6 +123,7 @@ public class AttendanceController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="startDate">The start date.</param>
     /// <param name="endDate">The end date.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of attendance records.</returns>
     [HttpGet("{employeeId:int}")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -146,6 +139,7 @@ public class AttendanceController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="month">The calendar month (1-12).</param>
     /// <param name="year">The calendar year.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Monthly summary stats.</returns>
     [HttpGet("summary")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -160,6 +154,7 @@ public class AttendanceController : ControllerBase
     /// </summary>
     /// <param name="id">The attendance record ID.</param>
     /// <param name="command">The correction command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/correction")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
@@ -170,6 +165,7 @@ public class AttendanceController : ControllerBase
     /// Gets a paginated list of attendance correction requests for review.
     /// </summary>
     /// <param name="query">Pagination and status filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of correction requests.</returns>
     [HttpGet("corrections")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -181,6 +177,7 @@ public class AttendanceController : ControllerBase
     /// </summary>
     /// <param name="id">The correction ID.</param>
     /// <param name="command">Optional approval command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("corrections/{id:int}/approve")]
     [Authorize(Policy = PolicyNames.Attendance.Approve)]
@@ -192,6 +189,7 @@ public class AttendanceController : ControllerBase
     /// </summary>
     /// <param name="id">The correction ID.</param>
     /// <param name="command">Optional rejection command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("corrections/{id:int}/reject")]
     [Authorize(Policy = PolicyNames.Attendance.Approve)]
@@ -202,6 +200,7 @@ public class AttendanceController : ControllerBase
     /// Bulk imports attendance records from biometric devices or external systems.
     /// </summary>
     /// <param name="command">The batch import command.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The total number of records processed.</returns>
     [HttpPost("bulk-import")]
     [Authorize(Policy = PolicyNames.Attendance.Manage)]
@@ -212,6 +211,7 @@ public class AttendanceController : ControllerBase
     /// Retrieves real-time presence dashboard for active company employees.
     /// </summary>
     /// <param name="companyId">The company ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Real-time attendance metrics.</returns>
     [HttpGet("live-status")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
@@ -222,6 +222,7 @@ public class AttendanceController : ControllerBase
     /// Pushes biometric device punch logs into the system.
     /// </summary>
     /// <param name="command">The biometric punches payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Number of punches processed.</returns>
     [HttpPost("device-punches")]
     [Authorize(Policy = PolicyNames.Attendance.Manage)]

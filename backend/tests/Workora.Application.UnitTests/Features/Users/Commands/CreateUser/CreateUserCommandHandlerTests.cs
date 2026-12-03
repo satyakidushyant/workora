@@ -1,12 +1,12 @@
 using AutoMapper;
 using Moq;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Features.Users.Commands.CreateUser;
+using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
+using Workora.Application.Features.Users.Handlers;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Users.Commands.CreateUser;
 

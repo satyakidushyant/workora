@@ -1,15 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Notifications.Commands.MarkAllNotificationsRead;
-using Workora.Application.Features.Notifications.Commands.MarkNotificationRead;
-using Workora.Application.Features.Notifications.DTOs;
-using Workora.Application.Features.Notifications.Queries.GetNotificationsList;
-using Workora.Application.Features.Notifications.Queries.GetUnreadNotificationsCount;
-using Workora.Shared.Responses;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Notifications.Commands;
+using Workora.Application.Features.Notifications.DTOs;
+using Workora.Application.Features.Notifications.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -37,6 +34,7 @@ public class NotificationsController : ControllerBase
     /// Gets a paginated list of notifications for the authenticated user.
     /// </summary>
     /// <param name="query">Pagination and read status filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of notifications.</returns>
     [HttpGet]
     public async Task<ApiResponse<PagedResponse<NotificationDto>>> GetNotifications([FromQuery] GetNotificationsListQuery query, CancellationToken cancellationToken = default)
@@ -54,6 +52,7 @@ public class NotificationsController : ControllerBase
     /// Marks a specific notification as read.
     /// </summary>
     /// <param name="id">The notification ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPatch("{id:int}/read")]
     public async Task<ApiResponse<bool>> MarkRead(int id, CancellationToken cancellationToken = default)

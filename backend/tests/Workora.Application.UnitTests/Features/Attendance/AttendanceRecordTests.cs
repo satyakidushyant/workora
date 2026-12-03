@@ -1,7 +1,6 @@
 using FluentAssertions;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Attendance;
 

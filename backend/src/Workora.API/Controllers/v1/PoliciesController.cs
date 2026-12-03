@@ -1,17 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Policies.Commands.AcknowledgePolicy;
-using Workora.Application.Features.Policies.Commands.CreatePolicy;
-using Workora.Application.Features.Policies.DTOs;
-using Workora.Application.Features.Policies.Queries.GetPolicyById;
-using Workora.Application.Features.Policies.Queries.GetPoliciesList;
-using Workora.Shared.Responses;
-using Workora.Application.Features.Policies.Commands.CreatePolicyVersion;
-using Workora.Application.Features.Policies.Queries.GetPolicyComplianceReport;
-
+using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.Policies.Commands;
+using Workora.Application.Features.Policies.DTOs;
+using Workora.Application.Features.Policies.Queries;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
@@ -38,6 +33,7 @@ public class PoliciesController : ControllerBase
     /// Gets a paginated list of corporate policies for a company.
     /// </summary>
     /// <param name="query">Pagination and company filter.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of policies.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Policies.View)]
@@ -48,6 +44,7 @@ public class PoliciesController : ControllerBase
     /// Gets details of a specific corporate policy.
     /// </summary>
     /// <param name="id">The policy ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The policy details.</returns>
     [HttpGet("{id:int}")]
     [Authorize(Policy = PolicyNames.Policies.View)]
@@ -58,6 +55,7 @@ public class PoliciesController : ControllerBase
     /// Creates a new corporate policy.
     /// </summary>
     /// <param name="command">The policy creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created policy.</returns>
     [HttpPost]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
@@ -68,6 +66,7 @@ public class PoliciesController : ControllerBase
     /// Records the authenticated employee's acknowledgment of a corporate policy.
     /// </summary>
     /// <param name="id">The policy ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
     [HttpPost("{id:int}/acknowledge")]
     [Authorize(Policy = PolicyNames.Policies.View)]
@@ -79,6 +78,7 @@ public class PoliciesController : ControllerBase
     /// </summary>
     /// <param name="id">The policy ID.</param>
     /// <param name="command">Version creation command payload.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Updated policy details.</returns>
     [HttpPost("{id:int}/versions")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
@@ -89,6 +89,7 @@ public class PoliciesController : ControllerBase
     /// Gets policy compliance acknowledgment audit report.
     /// </summary>
     /// <param name="id">The policy ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Compliance audit statistics.</returns>
     [HttpGet("{id:int}/compliance")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]

@@ -1,9 +1,12 @@
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using MediatR;
 using Workora.API.Filters;
-using Workora.Application.Features.Expenses;
-using Workora.Domain.Enums;
+using Workora.API.Models;
+using Workora.Application.Features.Expenses.Commands;
+using Workora.Application.Features.Expenses.Common;
+using Workora.Application.Features.Expenses.DTOs;
+using Workora.Application.Features.Expenses.Queries;
 using Workora.Shared.Constants;
 using Workora.Shared.Responses;
 
@@ -123,28 +126,4 @@ public class ExpensesController : ControllerBase
     [Authorize(Policy = PolicyNames.Expenses.View)]
     public async Task<ApiResponse<ExpenseClaimDto>> Reject(int id, [FromBody] RejectExpenseRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.Reject, body.Reason), cancellationToken);
-}
-
-/// <summary>
-/// Multipart form for submitting an expense claim.
-/// </summary>
-public class SubmitExpenseClaimForm
-{
-    /// <summary>Expense category.</summary>
-    public ExpenseCategory Category { get; set; }
-
-    /// <summary>Date the expense was incurred.</summary>
-    public DateOnly ExpenseDate { get; set; }
-
-    /// <summary>Amount claimed.</summary>
-    public decimal Amount { get; set; }
-
-    /// <summary>Merchant or vendor, if any.</summary>
-    public string? MerchantName { get; set; }
-
-    /// <summary>What the expense was for.</summary>
-    public string? Description { get; set; }
-
-    /// <summary>Receipt file (PDF, JPG, PNG or WEBP).</summary>
-    public IFormFile? Receipt { get; set; }
 }

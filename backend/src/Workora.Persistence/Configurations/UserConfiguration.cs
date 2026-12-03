@@ -17,7 +17,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.HasKey(x => x.Id);
-        
+
         builder.Property(x => x.SecurityVersion).HasDefaultValue(1).IsConcurrencyToken(false);
 
         builder.Property(x => x.Email)
@@ -26,7 +26,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
                 v => EmailAddress.Create(v))
             .IsRequired()
             .HasMaxLength(255);
-            
+
         builder.HasIndex(x => x.Email).IsUnique();
     }
 }

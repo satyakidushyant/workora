@@ -34,38 +34,3 @@ public static class TenancyErrorCodes
     /// <summary>The access token was issued before a security change (roles, access, password) (401).</summary>
     public const string SessionRevoked = "SESSION_REVOKED";
 }
-
-/// <summary>
-/// Header names used for platform support mode.
-/// </summary>
-public static class TenancyHeaders
-{
-    public const string TenantId = "X-Tenant-Id";
-    public const string CompanyId = "X-Company-Id";
-    public const string SupportReason = "X-Support-Reason";
-}
-
-/// <summary>
-/// JWT claim names used for tenancy.
-/// </summary>
-public static class TenancyClaims
-{
-    public const string TenantId = "tid";
-    public const string CompanyId = "cid";
-    public const string UserType = "utype";
-    public const string UserTypePlatform = "platform";
-    public const string UserTypeTenant = "tenant";
-
-    /// <summary>The user's security version when the token was issued.</summary>
-    public const string SecurityVersion = "sv";
-}
-
-/// <summary>
-/// Permission codes that control platform support mode.
-/// </summary>
-public static class TenancyPermissions
-{
-    public const string Support = "superadmin.tenant.support";
-    public const string SupportWrite = "superadmin.tenant.write";
-    public const string SupportSensitive = "superadmin.tenant.sensitive";
-}
