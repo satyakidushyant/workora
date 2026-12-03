@@ -24,6 +24,8 @@ export const Permissions = {
   EmployeesView: 'employees.view',
   EmployeesCreate: 'employees.create',
   EmployeesUpdate: 'employees.update',
+  EmployeesTransfer: 'employees.transfer',
+  EmployeesTerminate: 'employees.terminate',
   DepartmentsView: 'departments.view',
   DepartmentsCreate: 'departments.create',
   DepartmentsUpdate: 'departments.update',

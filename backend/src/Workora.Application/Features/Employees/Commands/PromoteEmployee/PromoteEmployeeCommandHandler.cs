@@ -55,6 +55,11 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
+        if (newDesignation.DepartmentId != employee.DepartmentId)
+        {
+            return ApiResponse<EmployeeDto>.Fail("Choose a designation in the employee's department, or transfer the employee instead.");
+        }
+
         if (employee.DesignationId == request.NewDesignationId)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeAlreadyAtDesignation.GetDescription());

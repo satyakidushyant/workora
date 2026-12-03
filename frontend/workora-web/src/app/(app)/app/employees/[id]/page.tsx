@@ -1,26 +1,82 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
+import * as Menu from '@radix-ui/react-dropdown-menu';
+import { ArrowLeft, ChevronDown, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { use } from 'react';
+import { use, useState, type ReactNode } from 'react';
+import { Badge } from '@workora/shared/components/ui/badge';
+import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
-import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
-import { useEmployee } from '@/features/employees/hooks/useEmployees';
-import { EmploymentType, Gender, MaritalStatus } from '@/features/employees/types';
+import { Permissions } from '@workora/shared/constants/permissions';
+import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { formatDate } from '@workora/shared/lib/utils';
+import {
+  BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
+} from '@/features/employees/components/employee-dialogs';
+import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
+import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
+import { historyChanges } from '@/features/employees/history';
+import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
+
+type Dialog = 'edit' | 'transfer' | 'rehire' | 'promote' | 'terminate' | 'contact' | 'bank' | null;
+
+const maskAccount = (n: string) => (n.length > 4 ? `•••• ${n.slice(-4)}` : n);
+
+function EmptyLine({ children }: { children: ReactNode }) {
+  return <p className="text-sm text-slate-500">{children}</p>;
+}
 
 export default function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: e, error, isLoading, mutate } = useEmployee(Number(id));
+  const employeeId = Number(id);
+  const { data: e, error, isLoading, mutate } = useEmployee(employeeId);
+  const { data: reports } = useDirectReports(employeeId);
+  const { data: departments } = useLookup('departments');
+  const { data: designations } = useLookup('designations');
+  const { data: branches } = useLookup('branches');
+  const canUpdate = useHasPermission(Permissions.EmployeesUpdate);
+  const canTransfer = useHasPermission(Permissions.EmployeesTransfer);
+  const canTerminate = useHasPermission(Permissions.EmployeesTerminate);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [contact, setContact] = useState<EmergencyContact | null>(null);
+  const [bank, setBank] = useState<BankDetail | null>(null);
 
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !e) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-56" /></div>;
 
+  const left = e.employmentStatus === 4 || e.employmentStatus === 5;
+  const close = (open: boolean) => { if (!open) setDialog(null); };
+  const history = [...e.employmentHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate) || b.id - a.id);
+  const menuItem = 'flex cursor-pointer items-center rounded-md px-2 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-slate-100 dark:text-slate-200 dark:data-[highlighted]:bg-slate-800';
+  const hasActions = !left ? canTransfer || canUpdate || canTerminate : canUpdate;
+
   return (
     <>
       <Link href="/app/employees" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Employees</Link>
-      <PageHeader title={e.fullName} description={<span className="flex items-center gap-2">{e.employeeCode} <EmployeeStatusBadge status={e.employmentStatus} /></span>} />
+      <PageHeader
+        title={e.fullName}
+        description={<span className="flex items-center gap-2">{e.employeeCode} · {e.designationTitle ?? '—'} <EmployeeStatusBadge status={e.employmentStatus} /></span>}
+        actions={
+          <>
+            {canUpdate && !left && <Button variant="secondary" onClick={() => setDialog('edit')}><Pencil className="h-4 w-4" /> Edit</Button>}
+            {hasActions && (
+              <Menu.Root>
+                <Menu.Trigger asChild><Button variant="secondary">Actions <ChevronDown className="h-4 w-4" /></Button></Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+                    {!left && canTransfer && <Menu.Item className={menuItem} onSelect={() => setDialog('transfer')}>Transfer</Menu.Item>}
+                    {!left && canUpdate && <Menu.Item className={menuItem} onSelect={() => setDialog('promote')}>Promote</Menu.Item>}
+                    {!left && canTerminate && <Menu.Item className={`${menuItem} text-red-600 dark:text-red-400`} onSelect={() => setDialog('terminate')}>End employment</Menu.Item>}
+                    {left && canUpdate && <Menu.Item className={menuItem} onSelect={() => setDialog('rehire')}>Rehire</Menu.Item>}
+                  </Menu.Content>
+                </Menu.Portal>
+              </Menu.Root>
+            )}
+          </>
+        }
+      />
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader title="Employment" />
@@ -29,10 +85,10 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
               { label: 'Department', value: e.departmentName },
               { label: 'Designation', value: e.designationTitle },
               { label: 'Branch', value: e.branchName },
-              { label: 'Manager', value: e.managerName },
+              { label: 'Reports to', value: e.managerId ? <Link className="text-brand-600 hover:underline" href={`/app/employees/${e.managerId}`}>{e.managerName}</Link> : '—' },
               { label: 'Type', value: EmploymentType[e.employmentType] },
               { label: 'Hire date', value: formatDate(e.hireDate) },
-              ...(e.terminationDate ? [{ label: 'Left on', value: formatDate(e.terminationDate) }] : []),
+              ...(e.terminationDate ? [{ label: 'Last working day', value: formatDate(e.terminationDate) }, { label: 'Reason', value: e.terminationReason }] : []),
             ]} />
           </CardBody>
         </Card>
@@ -49,7 +105,88 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             ]} />
           </CardBody>
         </Card>
+
+        <Card>
+          <CardHeader title="Emergency contacts" actions={canUpdate && <Button size="sm" variant="secondary" onClick={() => { setContact(null); setDialog('contact'); }}><Plus className="h-4 w-4" /> Add</Button>} />
+          <CardBody>
+            {e.emergencyContacts.length === 0 ? <EmptyLine>No emergency contacts yet.</EmptyLine> : (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {e.emergencyContacts.map((c) => (
+                  <li key={c.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                    <div className="min-w-0 text-sm">
+                      <p className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">{c.name} {c.isPrimary && <Badge tone="info">Primary</Badge>}</p>
+                      <p className="text-slate-500">{c.relationship} · {c.phoneNumber}{c.alternativePhoneNumber ? ` · ${c.alternativePhoneNumber}` : ''}</p>
+                    </div>
+                    {canUpdate && <Button size="icon" variant="ghost" aria-label={`Edit ${c.name}`} onClick={() => { setContact(c); setDialog('contact'); }}><Pencil className="h-4 w-4" /></Button>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Bank accounts" actions={canUpdate && <Button size="sm" variant="secondary" onClick={() => { setBank(null); setDialog('bank'); }}><Plus className="h-4 w-4" /> Add</Button>} />
+          <CardBody>
+            {e.bankDetails.length === 0 ? <EmptyLine>No bank account yet. Payroll needs one.</EmptyLine> : (
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                {e.bankDetails.map((b) => (
+                  <li key={b.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
+                    <div className="min-w-0 text-sm">
+                      <p className="flex items-center gap-2 font-medium text-slate-900 dark:text-slate-100">{b.bankName} {b.isPrimary && <Badge tone="info">Primary</Badge>}</p>
+                      <p className="text-slate-500">{b.accountHolderName} · <span className="tabular-nums">{maskAccount(b.accountNumber)}</span>{b.branchCode ? ` · ${b.branchCode}` : ''}</p>
+                    </div>
+                    {canUpdate && <Button size="icon" variant="ghost" aria-label={`Edit ${b.bankName} account`} onClick={() => { setBank(b); setDialog('bank'); }}><Pencil className="h-4 w-4" /></Button>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Direct reports" description={reports ? `${reports.length} ${reports.length === 1 ? 'person' : 'people'}` : undefined} />
+          <CardBody>
+            {!reports ? <Skeleton className="h-10" /> : reports.length === 0 ? <EmptyLine>Nobody reports to {e.firstName}.</EmptyLine> : (
+              <ul className="space-y-2 text-sm">
+                {reports.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-3">
+                    <Link href={`/app/employees/${r.id}`} className="font-medium text-brand-600 hover:underline">{r.fullName}</Link>
+                    <span className="truncate text-slate-500">{r.designationTitle ?? '—'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHeader title="Employment history" />
+          <CardBody>
+            {history.length === 0 ? <EmptyLine>No changes since joining on {formatDate(e.hireDate)}.</EmptyLine> : (
+              <ol className="space-y-4 border-l border-slate-200 pl-4 dark:border-slate-700">
+                {history.map((h) => {
+                  const changes = historyChanges(h, { departments, designations, branches });
+                  return (
+                    <li key={h.id} className="relative text-sm">
+                      <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand-500" aria-hidden />
+                      <p className="font-medium text-slate-900 dark:text-slate-100">{h.eventType} <span className="font-normal text-slate-500">· {formatDate(h.effectiveDate)}</span></p>
+                      {changes.map((c) => <p key={c} className="text-slate-600 dark:text-slate-300">{c}</p>)}
+                      {h.notes && <p className="text-slate-500">{h.notes}</p>}
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </CardBody>
+        </Card>
       </div>
+
+      <EditEmployeeDialog employee={e} open={dialog === 'edit'} onOpenChange={close} />
+      <PlacementDialog employee={e} mode="transfer" open={dialog === 'transfer'} onOpenChange={close} />
+      <PlacementDialog employee={e} mode="rehire" open={dialog === 'rehire'} onOpenChange={close} />
+      <PromoteDialog employee={e} open={dialog === 'promote'} onOpenChange={close} />
+      <TerminateDialog employee={e} open={dialog === 'terminate'} onOpenChange={close} />
+      <EmergencyContactDialog employee={e} editing={contact} open={dialog === 'contact'} onOpenChange={close} />
+      <BankDetailDialog employee={e} editing={bank} open={dialog === 'bank'} onOpenChange={close} />
     </>
   );
 }

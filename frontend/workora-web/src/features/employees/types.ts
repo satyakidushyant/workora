@@ -31,9 +31,44 @@ export interface Employee {
   createdAt: string;
 }
 
+export interface EmergencyContact {
+  id: number;
+  name: string;
+  relationship: string;
+  phoneNumber: string;
+  alternativePhoneNumber: string | null;
+  isPrimary: boolean;
+}
+
+export interface BankDetail {
+  id: number;
+  bankName: string;
+  accountNumber: string;
+  accountHolderName: string;
+  branchCode: string | null;
+  swiftCode: string | null;
+  isPrimary: boolean;
+}
+
+export interface EmploymentHistory {
+  id: number;
+  effectiveDate: string;
+  eventType: string;
+  previousDepartmentId: number | null;
+  newDepartmentId: number | null;
+  previousDesignationId: number | null;
+  newDesignationId: number | null;
+  previousBranchId: number | null;
+  newBranchId: number | null;
+  notes: string | null;
+}
+
 export interface EmployeeDetail extends Employee {
   address: string | null;
   terminationReason: string | null;
+  emergencyContacts: EmergencyContact[];
+  bankDetails: BankDetail[];
+  employmentHistory: EmploymentHistory[];
 }
 
 export interface Lookup {
@@ -48,6 +83,47 @@ export interface EmployeeQuery {
   pageSize: number;
   searchTerm?: string;
   departmentId?: number;
+  branchId?: number;
+  status?: number;
+}
+
+export interface UpdateEmployeeInput {
+  firstName: string;
+  lastName: string;
+  phone?: string | null;
+  dateOfBirth: string;
+  gender: number;
+  maritalStatus: number;
+  managerId: number | null;
+  address?: string | null;
+}
+
+/** Transfer and rehire take the same placement. */
+export interface PlacementInput {
+  departmentId: number;
+  designationId: number;
+  branchId: number;
+  managerId: number | null;
+  notes?: string | null;
+}
+
+export interface EmergencyContactInput {
+  id?: number | null;
+  name: string;
+  relationship: string;
+  phoneNumber: string;
+  alternativePhoneNumber?: string | null;
+  isPrimary: boolean;
+}
+
+export interface BankDetailInput {
+  id?: number | null;
+  bankName: string;
+  accountNumber: string;
+  accountHolderName: string;
+  branchCode?: string | null;
+  swiftCode?: string | null;
+  isPrimary: boolean;
 }
 
 export interface CreateEmployeeInput {

@@ -6,6 +6,7 @@ export const keys = {
   me: () => ['me'] as const,
   employees: (companyUuid: string, q: object) => ['c', companyUuid, 'employees', q] as const,
   employee: (companyUuid: string, id: string) => ['c', companyUuid, 'employee', id] as const,
+  directReports: (companyUuid: string, id: number) => ['c', companyUuid, 'direct-reports', id] as const,
   lookups: (companyUuid: string, kind: 'departments' | 'designations' | 'branches') => ['c', companyUuid, 'lookup', kind] as const,
   /** The active company's own record (its numeric id is needed by some create commands). */
   company: (companyUuid: string) => ['c', companyUuid, 'company'] as const,

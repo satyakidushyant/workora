@@ -37,7 +37,4 @@ public class EmploymentHistoryDto
 
     /// <summary>Notes on transition.</summary>
     public string? Notes { get; set; }
-
-    /// <summary>Creation timestamp.</summary>
-    public DateTimeOffset CreatedAt { get; set; }
 }

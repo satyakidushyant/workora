@@ -34,6 +34,16 @@ public class TerminateEmployeeCommandHandler : IRequestHandler<TerminateEmployee
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
+        if (employee.EmploymentStatus is Domain.Enums.EmploymentStatus.Terminated or Domain.Enums.EmploymentStatus.Resigned)
+        {
+            return ApiResponse<bool>.Fail("This employee has already left the company.");
+        }
+
+        if (request.TerminationDate < employee.HireDate)
+        {
+            return ApiResponse<bool>.Fail("The last working day cannot be before the hire date.");
+        }
+
         employee.Terminate(request.TerminationDate, request.Reason);
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(ct);

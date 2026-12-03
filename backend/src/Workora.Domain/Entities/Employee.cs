@@ -1,4 +1,4 @@
-using Workora.Domain.Common;
+﻿using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
 
@@ -310,16 +310,7 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public void Reactivate(int departmentId, int designationId, int branchId, int? managerId, string? notes = null)
     {
-        EmploymentStatus = EmploymentStatus.Active;
-        TerminationDate = null;
-        TerminationReason = null;
-        IsActive = true;
-
-        DepartmentId = departmentId;
-        DesignationId = designationId;
-        BranchId = branchId;
-        ManagerId = managerId;
-
+        // History first, so it records where the employee was before the rehire.
         var history = EmployeeEmploymentHistory.Create(
             Id,
             DateOnly.FromDateTime(DateTime.UtcNow),
@@ -333,6 +324,16 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
             notes);
 
         _employmentHistory.Add(history);
+
+        EmploymentStatus = EmploymentStatus.Active;
+        TerminationDate = null;
+        TerminationReason = null;
+        IsActive = true;
+
+        DepartmentId = departmentId;
+        DesignationId = designationId;
+        BranchId = branchId;
+        ManagerId = managerId;
     }
 
     /// <summary>

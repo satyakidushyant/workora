@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@workora/shared/components/ui/card';
@@ -11,6 +11,7 @@ import { Alert } from '@workora/shared/components/ui/feedback';
 import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
 import { ErrorCodes } from '@workora/shared/constants/error-codes';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { ManagerSelect } from '@/features/employees/components/manager-select';
 import { useLookup } from '@/features/employees/hooks/useEmployees';
 import { employeeSchema, type EmployeeForm } from '@/features/employees/schemas/employee.schema';
 import { employeesService } from '@/features/employees/services/employees.service';
@@ -32,9 +33,9 @@ function NewEmployeeForm() {
   const { data: departments } = useLookup('departments');
   const { data: designations } = useLookup('designations');
   const { data: branches } = useLookup('branches');
-  const { register, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm<EmployeeForm>({
+  const { register, control, handleSubmit, setError, watch, formState: { errors, isSubmitting } } = useForm<EmployeeForm>({
     resolver: zodResolver(employeeSchema),
-    defaultValues: { employmentType: 1, gender: undefined, hireDate: new Date().toISOString().slice(0, 10) },
+    defaultValues: { employmentType: 1, managerId: null, gender: undefined, hireDate: new Date().toISOString().slice(0, 10) },
   });
   const departmentId = Number(watch('departmentId'));
   const designationOptions = designations?.filter((d) => !departmentId || d.departmentId === departmentId);
@@ -104,6 +105,9 @@ function NewEmployeeForm() {
                 <option value="">Choose</option>
                 {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </Select>
+            </Field>
+            <Field label="Reports to" htmlFor="managerId" hint="Optional.">
+              <Controller control={control} name="managerId" render={({ field }) => <ManagerSelect id="managerId" value={field.value ?? null} onChange={field.onChange} />} />
             </Field>
           </CardBody>
         </Card>

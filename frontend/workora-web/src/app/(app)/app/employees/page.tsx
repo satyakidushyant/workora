@@ -13,7 +13,7 @@ import { Input, Select } from '@workora/shared/components/ui/input';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
 import { useEmployees, useLookup } from '@/features/employees/hooks/useEmployees';
-import type { Employee } from '@/features/employees/types';
+import { EmploymentStatus, type Employee } from '@/features/employees/types';
 import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { formatDate, initials } from '@workora/shared/lib/utils';
 
@@ -45,13 +45,19 @@ export default function EmployeesPage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [departmentId, setDepartmentId] = useState('');
+  const [branchId, setBranchId] = useState('');
+  const [status, setStatus] = useState('');
   const searchTerm = useDebounce(search.trim());
   const { data: departments } = useLookup('departments');
+  const { data: branches } = useLookup('branches');
+  const filtered = !!(searchTerm || departmentId || branchId || status);
   const { data, error, isLoading, mutate } = useEmployees({
     pageNumber: page,
     pageSize: PAGE_SIZE,
     searchTerm: searchTerm || undefined,
     departmentId: departmentId ? Number(departmentId) : undefined,
+    branchId: branchId ? Number(branchId) : undefined,
+    status: status ? Number(status) : undefined,
   });
 
   return (
@@ -71,6 +77,14 @@ export default function EmployeesPage() {
             <option value="">All departments</option>
             {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
+          <Select aria-label="Filter by branch" className="w-44" value={branchId} onChange={(e) => { setBranchId(e.target.value); setPage(1); }}>
+            <option value="">All branches</option>
+            {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </Select>
+          <Select aria-label="Filter by status" className="w-40" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+            <option value="">Any status</option>
+            {Object.entries(EmploymentStatus).map(([v, label]) => <option key={v} value={v}>{label}</option>)}
+          </Select>
         </div>
         <DataTable
           columns={columns}
@@ -80,7 +94,7 @@ export default function EmployeesPage() {
           error={error?.message}
           onRetry={() => mutate()}
           onRowClick={(e) => router.push(`/app/employees/${e.id}`)}
-          empty={<EmptyState title={searchTerm || departmentId ? 'No employees match' : 'No employees yet'} description={searchTerm || departmentId ? 'Try a different search or filter.' : 'Add your first employee to get started.'} />}
+          empty={<EmptyState title={filtered ? 'No employees match' : 'No employees yet'} description={filtered ? 'Try a different search or filter.' : 'Add your first employee to get started.'} />}
         />
         {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
       </Card>
