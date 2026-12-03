@@ -69,7 +69,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceMustCheckInFirst.GetDescription());
         }
 
-        existing.CheckOut(now, 8.0m);
+        existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
         _attendanceRepository.Update(existing);
         await _unitOfWork.SaveChangesAsync(ct);
 

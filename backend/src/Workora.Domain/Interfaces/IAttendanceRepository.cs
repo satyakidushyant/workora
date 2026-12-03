@@ -42,4 +42,9 @@ public interface IAttendanceRepository : IRepository<AttendanceRecord>
     /// Bulk imports attendance records.
     /// </summary>
     Task BulkAddAsync(IEnumerable<AttendanceRecord> records, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the records of the given employees for one day, with the shift.
+    /// </summary>
+    Task<IReadOnlyList<AttendanceRecord>> GetForEmployeesOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default);
 }

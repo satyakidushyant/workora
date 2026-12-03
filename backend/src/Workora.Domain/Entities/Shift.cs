@@ -94,6 +94,20 @@ public class Shift : TenantAuditableEntity, ICompanyScoped
     }
 
     /// <summary>
+    /// Length of a shift in minutes from start to end, crossing midnight when <paramref name="spansMidnight"/> is set.
+    /// </summary>
+    public static int DurationMinutes(TimeOnly startTime, TimeOnly endTime, bool spansMidnight)
+    {
+        var minutes = (int)(endTime.ToTimeSpan() - startTime.ToTimeSpan()).TotalMinutes;
+        return spansMidnight && minutes <= 0 ? minutes + 24 * 60 : minutes;
+    }
+
+    /// <summary>
+    /// Hours an employee is expected to work in this shift (length minus break); overtime starts after this.
+    /// </summary>
+    public decimal ExpectedWorkHours => Math.Max(0, DurationMinutes(StartTime, EndTime, SpansMidnight) - BreakMinutes) / 60m;
+
+    /// <summary>
     /// Updates shift details.
     /// </summary>
     public void Update(

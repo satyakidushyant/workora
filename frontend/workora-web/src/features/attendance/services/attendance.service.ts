@@ -1,0 +1,20 @@
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
+import type { AttendanceRecord, AttendanceSummary, Correction, CorrectionQuery, DailyQuery, DailyRow, LiveStatus, MarkInput } from '../types';
+
+const base = '/api/v1/attendance';
+const silent = { silent: true };
+
+export const attendanceService = {
+  daily: async (q: DailyQuery) => unwrap(await api.get<ApiResponse<PagedResult<DailyRow>>>(`${base}/daily`, { params: q })),
+  live: async () => unwrap(await api.get<ApiResponse<LiveStatus>>(`${base}/live-status`)),
+  history: async (employeeId: number, startDate: string, endDate: string) =>
+    unwrap(await api.get<ApiResponse<AttendanceRecord[]>>(`${base}/${employeeId}`, { params: { startDate, endDate } })),
+  summary: async (employeeId: number, year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<AttendanceSummary>>(`${base}/summary`, { params: { employeeId, year, month } })),
+  corrections: async (q: CorrectionQuery) => unwrap(await api.get<ApiResponse<PagedResult<Correction>>>(`${base}/corrections`, { params: q })),
+  approve: async (id: number, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/approve`, { id, remarks }, silent)),
+  reject: async (id: number, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/reject`, { id, remarks }, silent)),
+  mark: async (input: MarkInput) => unwrap(await api.post<ApiResponse<AttendanceRecord>>(`${base}/manual`, input, silent)),
+};

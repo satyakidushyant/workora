@@ -163,6 +163,38 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         }
     }
 
+    /// <inheritdoc />
+    public async Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken ct = default)
+    {
+        var code = employeeCode.Trim().ToUpper();
+        return await _dbContext.Employees.FirstOrDefaultAsync(e => e.EmployeeCode.ToUpper() == code, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<Employee> Items, int TotalCount)> GetWorkforceOnDateAsync(
+        int companyId,
+        DateOnly date,
+        string? searchTerm,
+        int? departmentId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var query = BuildFilteredQuery(searchTerm, departmentId, null, null, null, null)
+            .Where(e => e.CompanyId == companyId &&
+                        e.HireDate <= date &&
+                        (!e.TerminationDate.HasValue || e.TerminationDate.Value >= date));
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderBy(e => e.FirstName)
+            .ThenBy(e => e.LastName)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+        return (items, total);
+    }
+
     private IQueryable<Employee> BuildFilteredQuery(
         string? searchTerm,
         int? departmentId,

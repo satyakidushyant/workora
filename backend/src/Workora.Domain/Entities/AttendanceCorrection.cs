@@ -65,8 +65,8 @@ public class AttendanceCorrection : TenantAuditableEntity
         return new AttendanceCorrection
         {
             AttendanceRecordId = attendanceRecordId,
-            RequestedCheckInTime = requestedCheckInTime,
-            RequestedCheckOutTime = requestedCheckOutTime,
+            RequestedCheckInTime = requestedCheckInTime?.ToUniversalTime(),
+            RequestedCheckOutTime = requestedCheckOutTime?.ToUniversalTime(),
             Reason = reason,
             Status = CorrectionStatus.Pending,
             IsActive = true
@@ -76,7 +76,7 @@ public class AttendanceCorrection : TenantAuditableEntity
     /// <summary>
     /// Approves the correction request.
     /// </summary>
-    public void Approve(int approverEmployeeId, string? remarks = null)
+    public void Approve(int? approverEmployeeId, string? remarks = null)
     {
         Status = CorrectionStatus.Approved;
         ApproverEmployeeId = approverEmployeeId;
@@ -86,7 +86,7 @@ public class AttendanceCorrection : TenantAuditableEntity
     /// <summary>
     /// Rejects the correction request.
     /// </summary>
-    public void Reject(int approverEmployeeId, string? remarks = null)
+    public void Reject(int? approverEmployeeId, string? remarks = null)
     {
         Status = CorrectionStatus.Rejected;
         ApproverEmployeeId = approverEmployeeId;

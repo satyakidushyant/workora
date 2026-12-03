@@ -92,8 +92,8 @@ public class AttendanceRecord : TenantAuditableEntity
         {
             EmployeeId = employeeId,
             AttendanceDate = attendanceDate,
-            CheckInTime = checkInTime,
-            CheckOutTime = checkOutTime,
+            CheckInTime = checkInTime?.ToUniversalTime(),
+            CheckOutTime = checkOutTime?.ToUniversalTime(),
             Status = status,
             WorkingHours = workingHours,
             OvertimeHours = overtimeHours,
@@ -108,7 +108,7 @@ public class AttendanceRecord : TenantAuditableEntity
     /// </summary>
     public void CheckIn(DateTimeOffset checkInTime, AttendanceStatus status = AttendanceStatus.Present)
     {
-        CheckInTime = checkInTime;
+        CheckInTime = checkInTime.ToUniversalTime();
         Status = status;
     }
 
@@ -117,7 +117,7 @@ public class AttendanceRecord : TenantAuditableEntity
     /// </summary>
     public void CheckOut(DateTimeOffset checkOutTime, decimal expectedShiftHours = 8.0m)
     {
-        CheckOutTime = checkOutTime;
+        CheckOutTime = checkOutTime.ToUniversalTime();
         if (CheckInTime.HasValue)
         {
             var duration = (decimal)(checkOutTime - CheckInTime.Value).TotalHours;
@@ -134,8 +134,8 @@ public class AttendanceRecord : TenantAuditableEntity
     /// </summary>
     public void ApplyCorrection(DateTimeOffset? checkInTime, DateTimeOffset? checkOutTime, AttendanceStatus status, decimal expectedShiftHours = 8.0m)
     {
-        CheckInTime = checkInTime;
-        CheckOutTime = checkOutTime;
+        CheckInTime = checkInTime?.ToUniversalTime();
+        CheckOutTime = checkOutTime?.ToUniversalTime();
         Status = status;
 
         if (CheckInTime.HasValue && CheckOutTime.HasValue)
@@ -151,5 +151,26 @@ public class AttendanceRecord : TenantAuditableEntity
                 OvertimeHours = 0;
             }
         }
+        else
+        {
+            WorkingHours = 0;
+            OvertimeHours = 0;
+        }
+    }
+
+    /// <summary>
+    /// Links the record to the shift the employee worked on that day.
+    /// </summary>
+    public void SetShift(int? shiftId)
+    {
+        ShiftId = shiftId;
+    }
+
+    /// <summary>
+    /// Replaces the remarks on the record.
+    /// </summary>
+    public void SetRemarks(string? remarks)
+    {
+        Remarks = remarks;
     }
 }

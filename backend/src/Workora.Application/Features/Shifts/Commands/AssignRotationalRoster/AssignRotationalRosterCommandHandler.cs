@@ -1,41 +1,66 @@
-﻿using MediatR;
+using FluentValidation;
+using MediatR;
+using Workora.Application.Features.Shifts.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
-using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
-using Workora.Application.Features.Shifts.DTOs;
 namespace Workora.Application.Features.Shifts.Commands.AssignRotationalRoster;
 
 /// <summary>
-/// Handler for <see cref="AssignRotationalRosterCommand"/>.
+/// Handler for <see cref="AssignRotationalRosterCommand"/>: gives one shift to several employees at once.
+/// Nothing is saved when any employee cannot take the shift.
 /// </summary>
 public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotationalRosterCommand, ApiResponse<bool>>
 {
-    private readonly IGenericRepository<EmployeeShiftAssignment> _assignmentRepository;
+    private readonly IShiftRepository _shiftRepository;
+    private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AssignRotationalRosterCommandHandler"/> class.
     /// </summary>
     public AssignRotationalRosterCommandHandler(
-        IGenericRepository<EmployeeShiftAssignment> assignmentRepository,
+        IShiftRepository shiftRepository,
+        IEmployeeRepository employeeRepository,
         IUnitOfWork unitOfWork)
     {
-        _assignmentRepository = assignmentRepository;
+        _shiftRepository = shiftRepository;
+        _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
     }
 
-    /// <summary>
-    /// Handles bulk rotational shift roster assignment.
-    /// </summary>
+    /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AssignRotationalRosterCommand request, CancellationToken cancellationToken)
     {
-        foreach (var empId in request.EmployeeIds)
+        var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
+        if (shift == null)
         {
-            var assignment = EmployeeShiftAssignment.Create(empId, request.ShiftId, request.EffectiveFrom, request.EffectiveTo);
-            await _assignmentRepository.AddAsync(assignment, cancellationToken);
+            return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+        }
+
+        var employees = new List<Domain.Entities.Employee>();
+        foreach (var id in request.EmployeeIds.Distinct())
+        {
+            var employee = await _employeeRepository.GetByIdAsync(id, cancellationToken);
+            if (employee == null)
+            {
+                return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
+            }
+
+            var problem = ShiftPlacement.CheckEligible(employee, shift, request.EffectiveFrom);
+            if (problem != null)
+            {
+                return ApiResponse<bool>.Fail(problem);
+            }
+
+            employees.Add(employee);
+        }
+
+        foreach (var employee in employees)
+        {
+            await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, cancellationToken);
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

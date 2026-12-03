@@ -5,12 +5,14 @@ using Workora.Application.Features.Attendance.Commands.ApproveAttendanceCorrecti
 using Workora.Application.Features.Attendance.Commands.BulkImportAttendance;
 using Workora.Application.Features.Attendance.Commands.CheckIn;
 using Workora.Application.Features.Attendance.Commands.CheckOut;
+using Workora.Application.Features.Attendance.Commands.MarkAttendance;
 using Workora.Application.Features.Attendance.Commands.RejectAttendanceCorrection;
 using Workora.Application.Features.Attendance.Commands.RequestAttendanceCorrection;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceCorrectionsList;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceHistory;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceSummary;
+using Workora.Application.Features.Attendance.Queries.GetDailyAttendance;
 using Workora.Application.Features.Attendance.Queries.GetTodayAttendanceStatus;
 using Workora.Application.Features.Attendance.Queries.GetLiveAttendanceStatus;
 using Workora.Application.Features.Attendance.Commands.PushBiometricDevicePunches;
@@ -69,6 +71,26 @@ public class AttendanceController : ControllerBase
     [Authorize(Policy = "attendance.self")]
     public async Task<ApiResponse<AttendanceRecordDto?>> GetTodayStatus()
         => await _mediator.Send(new GetTodayAttendanceStatusQuery());
+
+    /// <summary>
+    /// Gets the daily register: every employee of the company on a date with their attendance that day.
+    /// </summary>
+    /// <param name="query">Date, search, department and paging.</param>
+    /// <returns>A paginated register.</returns>
+    [HttpGet("daily")]
+    [Authorize(Policy = "attendance.view")]
+    public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> GetDaily([FromQuery] GetDailyAttendanceQuery query)
+        => await _mediator.Send(query);
+
+    /// <summary>
+    /// Sets an employee's attendance for one day (creates or overwrites the record).
+    /// </summary>
+    /// <param name="command">Employee, day, status and times.</param>
+    /// <returns>The saved record.</returns>
+    [HttpPost("manual")]
+    [Authorize(Policy = "attendance.manage")]
+    public async Task<ApiResponse<AttendanceRecordDto>> Mark([FromBody] MarkAttendanceCommand command)
+        => await _mediator.Send(command);
 
     /// <summary>
     /// Gets the attendance history for a specific employee across a date range.

@@ -12,6 +12,15 @@ export const keys = {
   company: (companyUuid: string) => ['c', companyUuid, 'company'] as const,
   masters: (companyUuid: string, kind: 'departments' | 'designations' | 'branches', q: object) => ['c', companyUuid, 'masters', kind, q] as const,
   dashboard: (companyUuid: string) => ['c', companyUuid, 'dashboard'] as const,
+  shifts: (companyUuid: string, q: object) => ['c', companyUuid, 'shifts', q] as const,
+  roster: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'roster', year, month] as const,
+  dailyAttendance: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-daily', q] as const,
+  liveAttendance: (companyUuid: string) => ['c', companyUuid, 'attendance-live'] as const,
+  attendanceHistory: (companyUuid: string, employeeId: number, start: string, end: string) =>
+    ['c', companyUuid, 'attendance-history', employeeId, start, end] as const,
+  attendanceSummary: (companyUuid: string, employeeId: number, year: number, month: number) =>
+    ['c', companyUuid, 'attendance-summary', employeeId, year, month] as const,
+  corrections: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-corrections', q] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.

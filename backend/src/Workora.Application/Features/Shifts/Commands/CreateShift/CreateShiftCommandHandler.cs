@@ -17,6 +17,7 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
 {
     private readonly IShiftRepository _shiftRepository;
     private readonly ICompanyRepository _companyRepository;
+    private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -26,11 +27,13 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
     public CreateShiftCommandHandler(
         IShiftRepository shiftRepository,
         ICompanyRepository companyRepository,
+        IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _shiftRepository = shiftRepository;
         _companyRepository = companyRepository;
+        _branchRepository = branchRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -42,6 +45,15 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
         if (company == null)
         {
             return ApiResponse<ShiftDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
+        }
+
+        if (request.BranchId.HasValue)
+        {
+            var branch = await _branchRepository.GetByIdAsync(request.BranchId.Value, ct);
+            if (branch == null || branch.CompanyId != request.CompanyId)
+            {
+                return ApiResponse<ShiftDto>.Fail("Choose a branch of this company.");
+            }
         }
 
         var isUnique = await _shiftRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, ct);

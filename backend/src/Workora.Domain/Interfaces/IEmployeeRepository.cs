@@ -91,4 +91,21 @@ public interface IEmployeeRepository : IRepository<Employee>
     /// Adds or updates bank details for an employee.
     /// </summary>
     Task UpsertBankDetailAsync(EmployeeBankDetail bankDetail, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets an employee by exact employee code (case-insensitive).
+    /// </summary>
+    Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets one page of the company's employees who were employed on <paramref name="date"/>, with the total count.
+    /// </summary>
+    Task<(IReadOnlyList<Employee> Items, int TotalCount)> GetWorkforceOnDateAsync(
+        int companyId,
+        DateOnly date,
+        string? searchTerm,
+        int? departmentId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default);
 }

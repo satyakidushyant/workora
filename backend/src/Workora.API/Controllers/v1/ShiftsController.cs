@@ -118,7 +118,7 @@ public class ShiftsController : ControllerBase
     /// <returns>List of employee shift roster entries.</returns>
     [HttpGet("roster")]
     [Authorize(Policy = "shifts.view")]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int companyId, [FromQuery] int month, [FromQuery] int year)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId = null)
         => await _mediator.Send(new GetMonthlyShiftRosterQuery(companyId, month, year));
 
     /// <summary>

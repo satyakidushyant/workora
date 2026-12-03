@@ -45,7 +45,12 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
             return ApiResponse<bool>.Fail(ResponseMessage.AttendanceCorrectionNotFound.GetDescription());
         }
 
-        var approverEmployeeId = 0;
+        if (correction.Status != CorrectionStatus.Pending)
+        {
+            return ApiResponse<bool>.Fail("This request has already been decided.");
+        }
+
+        int? approverEmployeeId = null;
         if (_currentUserService.UserId.HasValue)
         {
             var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
@@ -65,7 +70,17 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         {
             var newIn = correction.RequestedCheckInTime ?? correction.AttendanceRecord.CheckInTime;
             var newOut = correction.RequestedCheckOutTime ?? correction.AttendanceRecord.CheckOutTime;
-            correction.AttendanceRecord.ApplyCorrection(newIn, newOut, AttendanceStatus.Present, 8.0m);
+            if (newIn.HasValue && newOut.HasValue && newOut.Value <= newIn.Value)
+            {
+                return ApiResponse<bool>.Fail("The corrected check-out would be before the check-in.");
+            }
+
+            // A corrected day counts as worked; keep Late / Half day when the record already says so.
+            var status = correction.AttendanceRecord.Status is AttendanceStatus.Late or AttendanceStatus.HalfDay
+                ? correction.AttendanceRecord.Status
+                : AttendanceStatus.Present;
+            var expectedHours = correction.AttendanceRecord.Shift?.ExpectedWorkHours ?? 8.0m;
+            correction.AttendanceRecord.ApplyCorrection(newIn, newOut, status, expectedHours);
             _attendanceRepository.Update(correction.AttendanceRecord);
         }
 

@@ -93,4 +93,43 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
     {
         await _dbContext.Set<EmployeeShiftAssignment>().AddAsync(assignment, ct);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetOpenAssignmentsAsync(int employeeId, DateOnly from, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<EmployeeShiftAssignment>()
+            .Where(a => a.EmployeeId == employeeId && a.IsActive && (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= from))
+            .OrderBy(a => a.EffectiveFrom)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetRosterAsync(int companyId, DateOnly start, DateOnly end, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<EmployeeShiftAssignment>()
+            .AsNoTracking()
+            .Include(a => a.Shift)
+            .Include(a => a.Employee).ThenInclude(e => e.Department)
+            .Where(a => a.IsActive &&
+                        a.Employee.CompanyId == companyId &&
+                        a.EffectiveFrom <= end &&
+                        (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= start))
+            .OrderBy(a => a.Employee.FirstName)
+            .ThenBy(a => a.Employee.LastName)
+            .ThenBy(a => a.EffectiveFrom)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetAssignmentsOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<EmployeeShiftAssignment>()
+            .AsNoTracking()
+            .Include(a => a.Shift)
+            .Where(a => employeeIds.Contains(a.EmployeeId) &&
+                        a.IsActive &&
+                        a.EffectiveFrom <= date &&
+                        (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= date))
+            .ToListAsync(ct);
+    }
 }

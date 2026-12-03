@@ -96,6 +96,8 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
         return await _dbContext.Set<AttendanceCorrection>()
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Employee)
+            .Include(c => c.AttendanceRecord)
+            .ThenInclude(a => a.Shift)
             .FirstOrDefaultAsync(c => c.Id == id, ct);
     }
 
@@ -109,5 +111,15 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     public async Task BulkAddAsync(IEnumerable<AttendanceRecord> records, CancellationToken ct = default)
     {
         await _dbContext.Set<AttendanceRecord>().AddRangeAsync(records, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<AttendanceRecord>> GetForEmployeesOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<AttendanceRecord>()
+            .AsNoTracking()
+            .Include(a => a.Shift)
+            .Where(a => employeeIds.Contains(a.EmployeeId) && a.AttendanceDate == date)
+            .ToListAsync(ct);
     }
 }

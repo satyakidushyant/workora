@@ -1,16 +1,15 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
-using Workora.Domain.Entities;
+using Workora.Application.Features.Shifts.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
-using Workora.Application.Features.Shifts.DTOs;
 namespace Workora.Application.Features.Shifts.Commands.AssignShift;
 
 /// <summary>
-/// Handler for <see cref="AssignShiftCommand"/>.
+/// Handler for <see cref="AssignShiftCommand"/>: the new shift replaces whatever the employee works from that day.
 /// </summary>
 public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, ApiResponse<bool>>
 {
@@ -46,14 +45,13 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
             return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
         }
 
-        var activeAssignment = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId, request.EffectiveFrom, ct);
-        if (activeAssignment != null)
+        var problem = ShiftPlacement.CheckEligible(employee, shift, request.EffectiveFrom);
+        if (problem != null)
         {
-            activeAssignment.EndAssignment(request.EffectiveFrom.AddDays(-1));
+            return ApiResponse<bool>.Fail(problem);
         }
 
-        var assignment = EmployeeShiftAssignment.Create(request.EmployeeId, request.ShiftId, request.EffectiveFrom, request.EffectiveTo);
-        await _shiftRepository.AssignShiftAsync(assignment, ct);
+        await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, ct);
         await _unitOfWork.SaveChangesAsync(ct);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.ShiftAssigned.GetDescription());

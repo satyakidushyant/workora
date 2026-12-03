@@ -62,11 +62,18 @@ public class EmployeeShiftAssignment : TenantEntity
     }
 
     /// <summary>
-    /// Deactivates or ends this shift assignment.
+    /// Ends this shift assignment on the given day (inclusive). The assignment stays valid up to that day.
     /// </summary>
     public void EndAssignment(DateOnly effectiveTo)
     {
         EffectiveTo = effectiveTo;
+    }
+
+    /// <summary>
+    /// Cancels an assignment that a later one replaces before it starts.
+    /// </summary>
+    public void Cancel()
+    {
         IsActive = false;
     }
 }

@@ -15,6 +15,7 @@ namespace Workora.Application.Features.Shifts.Commands.UpdateShift;
 public class UpdateShiftCommandHandler : IRequestHandler<UpdateShiftCommand, ApiResponse<ShiftDto>>
 {
     private readonly IShiftRepository _shiftRepository;
+    private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -23,10 +24,12 @@ public class UpdateShiftCommandHandler : IRequestHandler<UpdateShiftCommand, Api
     /// </summary>
     public UpdateShiftCommandHandler(
         IShiftRepository shiftRepository,
+        IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _shiftRepository = shiftRepository;
+        _branchRepository = branchRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -38,6 +41,15 @@ public class UpdateShiftCommandHandler : IRequestHandler<UpdateShiftCommand, Api
         if (shift == null)
         {
             return ApiResponse<ShiftDto>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
+        }
+
+        if (request.BranchId.HasValue)
+        {
+            var branch = await _branchRepository.GetByIdAsync(request.BranchId.Value, ct);
+            if (branch == null || branch.CompanyId != shift.CompanyId)
+            {
+                return ApiResponse<ShiftDto>.Fail("Choose a branch of this company.");
+            }
         }
 
         var isUnique = await _shiftRepository.IsCodeUniqueAsync(shift.CompanyId, request.Code, request.Id, ct);

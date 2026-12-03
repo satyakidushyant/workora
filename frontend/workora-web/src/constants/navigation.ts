@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, CalendarCheck, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, LayoutDashboard, Users, Wallet,
+  Building2, BriefcaseBusiness, CalendarCheck, Clock, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, LayoutDashboard, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -15,7 +15,8 @@ export const tenantNavigation: NavGroup[] = [
     title: 'People',
     items: [
       { label: 'Employees', href: '/app/employees', icon: Users, module: ModuleCodes.Employee, permission: Permissions.EmployeesView },
-      { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView, comingSoon: true },
+      { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView },
+      { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView, comingSoon: true },
     ],
   },

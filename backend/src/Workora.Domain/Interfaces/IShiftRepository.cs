@@ -36,4 +36,19 @@ public interface IShiftRepository : IRepository<Shift>
     /// Assigns a shift to an employee.
     /// </summary>
     Task AssignShiftAsync(EmployeeShiftAssignment assignment, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets an employee's assignments (tracked) that are still running on or after <paramref name="from"/>.
+    /// </summary>
+    Task<IReadOnlyList<EmployeeShiftAssignment>> GetOpenAssignmentsAsync(int employeeId, DateOnly from, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the assignments of a company's employees that overlap the date range, with employee and shift.
+    /// </summary>
+    Task<IReadOnlyList<EmployeeShiftAssignment>> GetRosterAsync(int companyId, DateOnly start, DateOnly end, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets the assignment in force on <paramref name="date"/> for each of the given employees, with the shift.
+    /// </summary>
+    Task<IReadOnlyList<EmployeeShiftAssignment>> GetAssignmentsOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default);
 }

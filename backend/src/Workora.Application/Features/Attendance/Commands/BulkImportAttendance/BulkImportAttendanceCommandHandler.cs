@@ -39,8 +39,7 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
 
         foreach (var item in request.Records)
         {
-            var employees = await _employeeRepository.GetPagedListAsync(1, 1, searchTerm: item.EmployeeCode, ct: ct);
-            var employee = employees.FirstOrDefault(e => e.EmployeeCode.Equals(item.EmployeeCode, StringComparison.OrdinalIgnoreCase));
+            var employee = await _employeeRepository.GetByCodeAsync(item.EmployeeCode, ct);
             if (employee == null) continue;
 
             var existing = await _attendanceRepository.GetByDateAsync(employee.Id, item.AttendanceDate, ct);

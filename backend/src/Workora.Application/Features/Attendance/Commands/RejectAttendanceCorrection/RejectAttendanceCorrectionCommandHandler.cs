@@ -45,7 +45,12 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
             return ApiResponse<bool>.Fail(ResponseMessage.AttendanceCorrectionNotFound.GetDescription());
         }
 
-        var approverEmployeeId = 0;
+        if (correction.Status != CorrectionStatus.Pending)
+        {
+            return ApiResponse<bool>.Fail("This request has already been decided.");
+        }
+
+        int? approverEmployeeId = null;
         if (_currentUserService.UserId.HasValue)
         {
             var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
