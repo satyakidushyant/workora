@@ -1817,14 +1817,23 @@ One row per hand-over; the open one (`returned_date` NULL) is who has the asset 
 Rules: only an Available asset is assigned, to an employee of the asset's company who has not left, on a day that is not in the future, not before they joined and not before the asset last came back. Taking it back (on or after the hand-over day, not in the future) makes it Available, or InRepair when it needs repair (a note is then required). Available assets can go to repair; InRepair comes back to Available; Available or InRepair assets can be retired, which is final.
 
 #### `task_items`
+As built (2026-12-03). Company-scoped; same-tenant FKs to `companies` and `employees`; indexes `(company_id, status)`, `(assigned_to_employee_id, status)` and `created_by`.
 - `company_id` (int, FK to `companies`, NOT NULL)
-- `title` (varchar(200), NOT NULL)
-- `description` (varchar(1000), NULL)
-- `assigned_to_employee_id` (int, FK to `employees`, NOT NULL)
-- `created_by_employee_id` (int, FK to `employees`, NOT NULL)
-- `priority` (varchar(20), NOT NULL DEFAULT 'Medium') -- Low, Medium, High, Urgent
-- `due_date` (date, NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'ToDo') -- ToDo, InProgress, InReview, Completed, Cancelled
+- `title` (varchar(200), NOT NULL), `description` (varchar(2000), NULL)
+- `assigned_to_employee_id` (int, FK to `employees`, NOT NULL) -- who does the work
+- `created_by_employee_id` (int, FK to `employees`, NULL), `created_by_name` (varchar(150), NOT NULL) -- who gave it, kept as shown at the time
+- `created_by` (uuid, NULL) -- the giving user; decides who may review, edit, reassign, cancel and reopen
+- `priority` (int, NOT NULL) -- 1 Low, 2 Medium, 3 High, 4 Urgent
+- `due_date` (date, NOT NULL), `completed_at` (timestamptz, NULL)
+- `status` (int, NOT NULL) -- 1 ToDo, 2 InProgress, 3 InReview, 4 Completed, 5 Cancelled
+
+#### `task_comments`
+Comments and the activity log of a task, oldest first. Same-tenant FK to `task_items` (cascade delete); index `(task_item_id, created_at)`; row-level security.
+- `task_item_id` (int, FK to `task_items`, NOT NULL)
+- `kind` (int, NOT NULL) -- 1 Comment, 2 Activity (written by the system: created, started, handed in, sent back, done, reopened, cancelled, reassigned, edited)
+- `author_user_id` (int, NULL), `author_name` (varchar(150), NOT NULL), `body` (varchar(2000), NOT NULL), `created_at` (timestamptz, NOT NULL)
+
+Rules: anyone may add a task for themselves; a manager (`tasks.create`) may give tasks to their direct reports; HR (`tasks.manage`) to any current employee of the active company. The assignee starts work, can move it back to To do, and hands it in for review; the person who gave it (or HR) marks it done or sends it back with a comment, and can edit, reassign (back to To do) or cancel it while open and reopen it when done. A task someone set for themselves has no review step: they mark it done directly. Nobody approves their own work. Due dates cannot be in the past; an open task past its due date (IST) is overdue. Managers see their reports' tasks and the tasks they gave; HR sees all; the assignee sees their own.
 
 #### `appraisals` / `performance_cycles`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2153,6 +2162,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-31.1`, `FR-31.2`
 - **Commands**: `CreateTaskCommand`, `UpdateTaskStatusCommand`, `AssignTaskCommand`, `DeleteTaskCommand`
 - **Queries**: `ListMyTasksQuery`, `ListTeamTasksQuery`, `GetTaskByIdQuery`
+- **As built (2026-12-03)**: `CreateTaskCommand`, `UpdateTaskCommand` (edit and reassign), `MoveTaskCommand` (start, pause, submit, complete, send back with a required comment, reopen, cancel), `AddTaskCommentCommand`; `GetTeamTasksQuery` (with open, in-review and overdue counts), `GetMyTasksQuery` (assigned to me / given by me), `GetTaskQuery` (with comments and activity). Every task carries the actions the caller may take (`TaskActor`). Tasks are cancelled, not deleted. See `task_items` and `task_comments` in §11.11.
 
 ### 12.32 Performance Management (OKRs, KPIs & 360° Reviews) [FR-32]
 - **Primary Actor**: Manager / Employee / HR Admin
@@ -2506,11 +2516,13 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/assets/{id}/return` | POST | `assets.manage` | Take back (`returnedDate`, `condition`, `needsRepair`) |
 | | `/api/v1/assets/{id}/repair` · `/repaired` · `/retire` | POST | `assets.manage` | Send for repair, back from repair, retire |
 | | `/api/v1/assets/me` | GET | `assets.self` | Caller's assets, current and returned |
-| **Task Management** | `/api/v1/tasks` | GET | `tasks.view` | List team tasks |
-| | `/api/v1/tasks/me` | GET | Authenticated | List caller's assigned tasks |
-| | `/api/v1/tasks` | POST | `tasks.create` | Create task assignment |
-| | `/api/v1/tasks/{id}/status` | PATCH | Authenticated | Update task status |
-| | `/api/v1/tasks/{id}` | DELETE | `tasks.create` | Delete task |
+| **Tasks** (module `TASKS`) | `/api/v1/tasks` | GET | `tasks.create` | Team tasks (reports' and given by the caller; all for `tasks.manage`): `status`, `openOnly`, `overdueOnly`, `priority`, `assigneeId`, `searchTerm` on title or employee; counts open, in review, overdue |
+| | `/api/v1/tasks/me?view=1\|2` | GET | `tasks.view` | Tasks given to the caller (1) or given by the caller to others (2) |
+| | `/api/v1/tasks/{id}` | GET | `tasks.view` | Task with comments and activity, if the caller may see it |
+| | `/api/v1/tasks` | POST | `tasks.view` | New task (`title`, `description`, `priority`, `dueDate`, `assigneeId` empty for self) |
+| | `/api/v1/tasks/{id}` | PUT | `tasks.view` | Edit or reassign (giver or HR; own tasks by their owner) |
+| | `/api/v1/tasks/{id}/start` · `/pause` · `/submit` · `/complete` · `/send-back` · `/reopen` · `/cancel` | POST | `tasks.view` | Move the task (`comment` optional; required to send back); refused when not allowed for the caller |
+| | `/api/v1/tasks/{id}/comments` | POST | `tasks.view` | Add a comment (`body`) |
 | **Performance (OKR/KPI)**| `/api/v1/performance/cycles` | GET | `performance.view` | List review cycles |
 | | `/api/v1/performance/cycles` | POST | `performance.manage` | Create appraisal cycle |
 | | `/api/v1/performance/goals` | POST | Authenticated | Set OKR/KPI goals |

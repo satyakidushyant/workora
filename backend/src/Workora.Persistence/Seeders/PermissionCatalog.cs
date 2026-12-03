@@ -156,9 +156,9 @@ public static class PermissionCatalog
         new("assets.manage", "Manage Assets", "Assets", "Allows registering, allocating, returning, and servicing assets"),
 
         // Tasks Module
-        new("tasks.view", "View Tasks", "Tasks", "Allows viewing team tasks and personal assignments"),
-        new("tasks.create", "Create Tasks", "Tasks", "Allows delegating and creating operational tasks"),
-        new("tasks.manage", "Manage Tasks", "Tasks", "Allows managing task boards, updating statuses, and deleting tasks"),
+        new("tasks.view", "View Tasks", "Tasks", "Allows seeing and working on own tasks, and creating tasks for oneself"),
+        new("tasks.create", "Create Tasks", "Tasks", "Allows giving tasks to direct reports and reviewing them"),
+        new("tasks.manage", "Manage Tasks", "Tasks", "Allows seeing and managing every task of the company"),
 
         // Performance Module
         new("performance.view", "View Performance", "Performance", "Allows viewing appraisal cycles and team goals"),

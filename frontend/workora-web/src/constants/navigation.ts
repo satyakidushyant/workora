@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, ListTodo, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -23,6 +23,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My expenses', href: '/app/my/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesSubmit },
       { label: 'My loans', href: '/app/my/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansApply },
       { label: 'My assets', href: '/app/my/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsSelf },
+      { label: 'My tasks', href: '/app/my/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksView },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -35,6 +36,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView },
       { label: 'Assets', href: '/app/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsView },
+      { label: 'Tasks', href: '/app/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksCreate },
     ],
   },
   {

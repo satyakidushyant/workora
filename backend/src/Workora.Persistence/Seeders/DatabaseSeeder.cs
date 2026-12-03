@@ -279,6 +279,9 @@ public sealed class DatabaseSeeder
                     // Assets
                     code.StartsWith("assets.") ||
 
+                    // Tasks
+                    code.StartsWith("tasks.") ||
+
                     // Helpdesk
                     code.StartsWith("helpdesk.") ||
 
@@ -397,8 +400,9 @@ public sealed class DatabaseSeeder
                     code == "overtime.view" ||
                     code == "overtime.approve" ||
 
-                    // Tasks
-                    code.StartsWith("tasks.") ||
+                    // Tasks (own and direct reports')
+                    code == "tasks.view" ||
+                    code == "tasks.create" ||
 
                     // Performance
                     code.StartsWith("performance.") ||

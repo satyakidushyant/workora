@@ -12,7 +12,7 @@ export interface Column<T> {
 }
 
 /** Small headless table for server-paged lists. */
-export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, empty, onRowClick }: {
+export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, empty, onRowClick, rowClassName }: {
   columns: Column<T>[];
   rows: T[] | undefined;
   rowKey: (row: T) => string;
@@ -21,6 +21,8 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, e
   onRetry?: () => void;
   empty?: ReactNode;
   onRowClick?: (row: T) => void;
+  /** Extra classes for a row, e.g. to highlight overdue items. */
+  rowClassName?: (row: T) => string | undefined;
 }) {
   if (error) return <ErrorState message={error} onRetry={onRetry} />;
   return (
@@ -42,7 +44,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, e
                 <tr
                   key={rowKey(row)}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
-                  className={cn('border-b border-slate-100 last:border-0 dark:border-slate-800', onRowClick && 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50')}
+                  className={cn('border-b border-slate-100 last:border-0 dark:border-slate-800', onRowClick && 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50', rowClassName?.(row))}
                 >
                   {columns.map((c) => <td key={c.key} className={cn('px-5 py-3 text-slate-700 dark:text-slate-300', c.className)}>{c.cell(row)}</td>)}
                 </tr>

@@ -5010,6 +5010,67 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("system_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.TaskComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("author_name");
+
+                    b.Property<int?>("AuthorUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("author_user_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("TaskItemId")
+                        .HasColumnType("integer")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_task_comments");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_task_comments_tenant_id");
+
+                    b.HasIndex("TaskItemId", "CreatedAt")
+                        .HasDatabaseName("ix_task_comments_task_item_id_created_at");
+
+                    b.ToTable("task_comments", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.TaskItem", b =>
                 {
                     b.Property<int>("Id")
@@ -5039,9 +5100,17 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
-                    b.Property<int>("CreatedByEmployeeId")
+                    b.Property<int?>("CreatedByEmployeeId")
                         .HasColumnType("integer")
                         .HasColumnName("created_by_employee_id");
+
+                    b.Property<string>("CreatedByName")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasDefaultValue("")
+                        .HasColumnName("created_by_name");
 
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
@@ -5052,8 +5121,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("deleted_by");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
                         .HasColumnName("description");
 
                     b.Property<DateOnly>("DueDate")
@@ -5101,14 +5170,20 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_task_items");
 
-                    b.HasIndex("AssignedToEmployeeId")
-                        .HasDatabaseName("ix_task_items_assigned_to_employee_id");
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_task_items_created_by");
 
                     b.HasIndex("CreatedByEmployeeId")
                         .HasDatabaseName("ix_task_items_created_by_employee_id");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_task_items_tenant_id");
+
+                    b.HasIndex("AssignedToEmployeeId", "Status")
+                        .HasDatabaseName("ix_task_items_assigned_to_employee_id_status");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_task_items_company_id_status");
 
                     b.ToTable("task_items", (string)null);
                 });
@@ -6513,6 +6588,16 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("SalaryStructure");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.TaskComment", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.TaskItem", null)
+                        .WithMany("Comments")
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_task_comments_task_items_task_item_id");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.TaskItem", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Employee", "AssignedToEmployee")
@@ -6526,7 +6611,6 @@ namespace Workora.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("CreatedByEmployeeId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_task_items_employees_created_by_employee_id");
 
                     b.Navigation("AssignedToEmployee");
@@ -6735,6 +6819,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.SubscriptionPlan", b =>
                 {
                     b.Navigation("Modules");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TaskItem", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>

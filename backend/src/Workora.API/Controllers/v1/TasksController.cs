@@ -1,94 +1,78 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Tasks.Commands.AssignTask;
-using Workora.Application.Features.Tasks.Commands.CreateTask;
-using Workora.Application.Features.Tasks.Commands.DeleteTask;
-using Workora.Application.Features.Tasks.Commands.UpdateTaskStatus;
-using Workora.Application.Features.Tasks.DTOs;
-using Workora.Application.Features.Tasks.Queries.GetTaskById;
-using Workora.Application.Features.Tasks.Queries.ListMyTasks;
-using Workora.Application.Features.Tasks.Queries.ListTeamTasks;
-using Workora.Domain.Enums;
-using Workora.Shared.Responses;
-
 using Workora.API.Filters;
+using Workora.Application.Features.Tasks;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
-/// <summary>
-/// Controller for managing operational tasks and employee assignments.
-/// </summary>
+/// <summary>Tasks: give, track, review and discuss work.</summary>
 [ApiController]
 [Route("api/v1/tasks")]
 [RequiresModule(ModuleCodes.Tasks)]
+[Authorize(Policy = "tasks.view")]
 public class TasksController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="TasksController"/> class.
-    /// </summary>
-    public TasksController(IMediator mediator)
-    {
-        _mediator = mediator;
-    }
+    /// <summary>Initializes a new instance of the <see cref="TasksController"/> class.</summary>
+    public TasksController(IMediator mediator) => _mediator = mediator;
 
-    /// <summary>
-    /// Gets company tasks with dynamic pagination and optional status/priority filters.
-    /// </summary>
+    /// <summary>Team tasks with open, in-review and overdue counts.</summary>
     [HttpGet]
-    [Authorize(Policy = "tasks.view")]
-    public async Task<ApiResponse<PagedResponse<TaskItemDto>>> GetTasks([FromQuery] ListTeamTasksQuery query)
-        => await _mediator.Send(query);
+    [Authorize(Policy = "tasks.create")]
+    public Task<ApiResponse<TaskPageDto>> GetTeam([FromQuery] GetTeamTasksQuery query) => _mediator.Send(query);
 
-
-    /// <summary>
-    /// Gets tasks assigned to the currently authenticated employee.
-    /// </summary>
+    /// <summary>The caller's tasks: given to them (<c>view=1</c>) or given by them to others (<c>view=2</c>).</summary>
     [HttpGet("me")]
-    [Authorize]
-    public async Task<ApiResponse<List<TaskItemDto>>> GetMyTasks([FromQuery] TaskItemStatus? status)
-        => await _mediator.Send(new ListMyTasksQuery(status));
+    public Task<ApiResponse<IReadOnlyList<TaskDto>>> GetMine([FromQuery] MyTasksView view = MyTasksView.Assigned) => _mediator.Send(new GetMyTasksQuery(view));
 
-    /// <summary>
-    /// Gets specific task by ID.
-    /// </summary>
+    /// <summary>A task with its comments and activity.</summary>
     [HttpGet("{id:int}")]
-    [Authorize(Policy = "tasks.view")]
-    public async Task<ApiResponse<TaskItemDto>> GetTaskById(int id)
-        => await _mediator.Send(new GetTaskByIdQuery(id));
+    public Task<ApiResponse<TaskDetailDto>> Get(int id) => _mediator.Send(new GetTaskQuery(id));
 
-    /// <summary>
-    /// Creates and assigns a new task.
-    /// </summary>
+    /// <summary>Creates a task for the caller or someone they may assign to.</summary>
     [HttpPost]
-    [Authorize(Policy = "tasks.manage")]
-    public async Task<ApiResponse<TaskItemDto>> CreateTask([FromBody] CreateTaskCommand command)
-        => await _mediator.Send(command);
+    public Task<ApiResponse<TaskDetailDto>> Create([FromBody] CreateTaskCommand command) => _mediator.Send(command);
 
-    /// <summary>
-    /// Updates the status of a task.
-    /// </summary>
-    [HttpPatch("{id:int}/status")]
-    [Authorize]
-    public async Task<ApiResponse<TaskItemDto>> UpdateTaskStatus(int id, [FromBody] TaskItemStatus newStatus)
-        => await _mediator.Send(new UpdateTaskStatusCommand(id, newStatus));
+    /// <summary>Changes an open task.</summary>
+    [HttpPut("{id:int}")]
+    public Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command) => _mediator.Send(command with { Id = id });
 
-    /// <summary>
-    /// Reassigns a task to another employee.
-    /// </summary>
-    [HttpPatch("{id:int}/assign")]
-    [Authorize(Policy = "tasks.manage")]
-    public async Task<ApiResponse<TaskItemDto>> AssignTask(int id, [FromBody] int newAssigneeEmployeeId)
-        => await _mediator.Send(new AssignTaskCommand(id, newAssigneeEmployeeId));
+    /// <summary>Adds a comment.</summary>
+    [HttpPost("{id:int}/comments")]
+    public Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body) => _mediator.Send(new AddTaskCommentCommand(id, body.Body));
 
-    /// <summary>
-    /// Deletes a task.
-    /// </summary>
-    [HttpDelete("{id:int}")]
-    [Authorize(Policy = "tasks.manage")]
-    public async Task<ApiResponse<bool>> DeleteTask(int id)
-        => await _mediator.Send(new DeleteTaskCommand(id));
+    /// <summary>Starts work.</summary>
+    [HttpPost("{id:int}/start")]
+    public Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Start, body);
+
+    /// <summary>Back to to do.</summary>
+    [HttpPost("{id:int}/pause")]
+    public Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Pause, body);
+
+    /// <summary>Hands it in for review.</summary>
+    [HttpPost("{id:int}/submit")]
+    public Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Submit, body);
+
+    /// <summary>Marks it done.</summary>
+    [HttpPost("{id:int}/complete")]
+    public Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Complete, body);
+
+    /// <summary>Sends it back from review (comment required).</summary>
+    [HttpPost("{id:int}/send-back")]
+    public Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.SendBack, body);
+
+    /// <summary>Reopens a done task.</summary>
+    [HttpPost("{id:int}/reopen")]
+    public Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Reopen, body);
+
+    /// <summary>Cancels an open task.</summary>
+    [HttpPost("{id:int}/cancel")]
+    public Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body) => Move(id, TaskMove.Cancel, body);
+
+    private Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body) =>
+        _mediator.Send(new MoveTaskCommand(id, move, body?.Comment));
 }

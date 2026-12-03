@@ -3,23 +3,31 @@ using Workora.Domain.Enums;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>
-/// Repository interface for workplace and HR tasks.
-/// </summary>
+/// <summary>Which tasks a list covers.</summary>
+/// <param name="CompanyId">Company.</param>
+/// <param name="All">Every task of the company (HR).</param>
+/// <param name="ManagerEmployeeId">Tasks of this manager's direct reports.</param>
+/// <param name="CreatorUserUuid">Tasks this user created.</param>
+public record TaskScope(int CompanyId, bool All, int? ManagerEmployeeId, Guid? CreatorUserUuid);
+
+/// <summary>Filters for a task list.</summary>
+public record TaskFilter(TaskItemStatus? Status, bool OpenOnly, TaskPriority? Priority, int? AssigneeEmployeeId, DateOnly? OverdueBefore, string? SearchTerm);
+
+/// <summary>Tasks and their comments.</summary>
 public interface ITaskItemRepository : IRepository<TaskItem>
 {
-    /// <summary>
-    /// Gets tasks assigned to a specific employee.
-    /// </summary>
-    Task<List<TaskItem>> GetTasksByAssigneeAsync(int employeeId, TaskItemStatus? status, CancellationToken ct = default);
+    /// <summary>The task with its people and comments (tracked).</summary>
+    Task<TaskItem?> GetDetailAsync(int id, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets tasks created by a manager or team lead.
-    /// </summary>
-    Task<List<TaskItem>> GetTasksByCreatorAsync(int employeeId, CancellationToken ct = default);
+    /// <summary>Tasks given to an employee, open first.</summary>
+    Task<IReadOnlyList<TaskItem>> GetAssignedToAsync(int employeeId, CancellationToken ct = default);
 
-    /// <summary>
-    /// Gets company tasks filtered by status and priority.
-    /// </summary>
-    Task<List<TaskItem>> GetCompanyTasksAsync(int? companyId, TaskItemStatus? status, TaskPriority? priority, CancellationToken ct = default);
+    /// <summary>Tasks a user gave to other people, open first.</summary>
+    Task<IReadOnlyList<TaskItem>> GetCreatedByAsync(Guid userUuid, int? exceptAssigneeId, CancellationToken ct = default);
+
+    /// <summary>A page of tasks in scope.</summary>
+    Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> GetPagedAsync(TaskScope scope, TaskFilter filter, int pageNumber, int pageSize, CancellationToken ct = default);
+
+    /// <summary>Open, in-review and overdue counts in scope.</summary>
+    Task<(int Open, int InReview, int Overdue)> CountAsync(TaskScope scope, DateOnly today, CancellationToken ct = default);
 }

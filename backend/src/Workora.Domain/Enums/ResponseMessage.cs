@@ -658,6 +658,12 @@ public enum ResponseMessage
     [Description("Task reassigned successfully.")]
     TaskReassigned,
 
+    [Description("Comment added.")]
+    TaskCommentAdded,
+
+    [Description("You cannot do that on this task.")]
+    TaskActionNotAllowed,
+
     // Helpdesk
     [Description("Ticket created successfully.")]
     TicketCreated,

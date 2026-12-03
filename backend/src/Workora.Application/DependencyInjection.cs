@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<Workora.Application.Common.SelfServiceEmployeeResolver>();
         services.AddScoped<Workora.Application.Features.Expenses.ExpenseReviewerResolver>();
         services.AddScoped<Workora.Application.Features.Overtime.OvertimeReviewerResolver>();
+        services.AddScoped<Workora.Application.Features.Tasks.TaskActorResolver>();
         services.AddScoped<Workora.Application.Common.Tenancy.TenantSubscriptionReader>();
 
         services.AddMediatR(cfg => {
