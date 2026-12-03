@@ -11,6 +11,11 @@ public class OrganizationDto
     public int Id { get; set; }
 
     /// <summary>
+    /// The uuid of the owning tenant. Platform users send it as <c>X-Tenant-Id</c> to open the organization in support mode.
+    /// </summary>
+    public Guid TenantUuid { get; set; }
+
+    /// <summary>
     /// Gets or sets the official company name.
     /// </summary>
     public string Name { get; set; } = string.Empty;

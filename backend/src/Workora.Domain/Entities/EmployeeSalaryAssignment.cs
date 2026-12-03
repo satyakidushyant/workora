@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Maps an employee to their assigned salary structure and base pay rate.
 /// </summary>
-public class EmployeeSalaryAssignment : AuditableEntity
+public class EmployeeSalaryAssignment : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

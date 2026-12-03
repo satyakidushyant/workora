@@ -104,7 +104,7 @@
     {
         options.AddPolicy("AllowWorkoraUI", policy =>
         {
-            policy.WithOrigins("http://localhost:4200", "https://localhost:4200")
+            policy.WithOrigins("http://localhost:4200", "https://localhost:4200", "http://localhost:3000", "https://localhost:3000")
                 .AllowAnyHeader()
                 .AllowAnyMethod()
                 .AllowCredentials();
@@ -152,6 +152,7 @@
 
         app.UseAuthentication();
         app.UseMiddleware<UserContextMiddleware>();
+        app.UseMiddleware<TenantResolutionMiddleware>();
         app.UseAuthorization();
 
         app.MapControllers();

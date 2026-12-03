@@ -33,6 +33,5 @@ public class JobPostingConfiguration : IEntityTypeConfiguration<JobPosting>
             .HasForeignKey(x => x.JobPostingId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

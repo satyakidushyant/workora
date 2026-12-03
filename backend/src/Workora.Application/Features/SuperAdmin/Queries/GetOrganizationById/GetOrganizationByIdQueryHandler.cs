@@ -15,6 +15,7 @@ namespace Workora.Application.Features.SuperAdmin.Queries.GetOrganizationById;
 public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationByIdQuery, ApiResponse<OrganizationDto>>
 {
     private readonly IGenericRepository<Company> _companyRepository;
+    private readonly IGenericRepository<Tenant> _tenantRepository;
     private readonly IGenericRepository<Branch> _branchRepository;
     private readonly IGenericRepository<Employee> _employeeRepository;
 
@@ -25,11 +26,13 @@ public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationBy
     /// <param name="branchRepository">The branch repository.</param>
     /// <param name="employeeRepository">The employee repository.</param>
     public GetOrganizationByIdQueryHandler(
+        IGenericRepository<Tenant> tenantRepository,
         IGenericRepository<Company> companyRepository,
         IGenericRepository<Branch> branchRepository,
         IGenericRepository<Employee> employeeRepository)
     {
         _companyRepository = companyRepository;
+        _tenantRepository = tenantRepository;
         _branchRepository = branchRepository;
         _employeeRepository = employeeRepository;
     }
@@ -52,11 +55,14 @@ public class GetOrganizationByIdQueryHandler : IRequestHandler<GetOrganizationBy
             .Count(b => b.CompanyId == company.Id);
 
         var employeeCount = _employeeRepository.GetQueryable()
-            .Count(e => e.Branch.CompanyId == company.Id || (e.Department != null && e.Department.CompanyId == company.Id));
+            .Count(e => e.CompanyId == company.Id);
+
+        var tenant = await _tenantRepository.GetByIdAsync(company.TenantId, cancellationToken);
 
         var dto = new OrganizationDto
         {
             Id = company.Id,
+            TenantUuid = tenant?.Uuid ?? Guid.Empty,
             Name = company.Name,
             Code = company.Code,
             RegistrationNumber = company.RegistrationNumber,

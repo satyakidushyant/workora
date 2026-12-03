@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a company-wide monthly payroll computation cycle.
 /// </summary>
-public class PayrollRun : AuditableEntity
+public class PayrollRun : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.
@@ -131,7 +131,7 @@ public class PayrollRun : AuditableEntity
 /// <summary>
 /// Individual employee monthly compensation payslip.
 /// </summary>
-public class Payslip : AuditableEntity
+public class Payslip : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the parent payroll run.
@@ -242,7 +242,7 @@ public class Payslip : AuditableEntity
 /// <summary>
 /// Breakdown line item on a payslip.
 /// </summary>
-public class PayslipItem : BaseEntity
+public class PayslipItem : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the parent payslip.

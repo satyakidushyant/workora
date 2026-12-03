@@ -27,6 +27,5 @@ public class TrainingProgramConfiguration : IEntityTypeConfiguration<TrainingPro
             .HasForeignKey(x => x.TrainingProgramId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

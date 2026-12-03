@@ -19,6 +19,7 @@ namespace Workora.Application.Features.SuperAdmin.Commands.RegisterOrganization;
 public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrganizationCommand, ApiResponse<OrganizationDto>>
 {
     private readonly IGenericRepository<Company> _companyRepository;
+    private readonly IGenericRepository<Tenant> _tenantRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -26,9 +27,11 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
     /// </summary>
     public RegisterOrganizationCommandHandler(
         IGenericRepository<Company> companyRepository,
+        IGenericRepository<Tenant> tenantRepository,
         IUnitOfWork unitOfWork)
     {
         _companyRepository = companyRepository;
+        _tenantRepository = tenantRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -45,6 +48,23 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
         }
 
+        if (string.IsNullOrWhiteSpace(request.Email))
+        {
+            return ApiResponse<OrganizationDto>.Fail("Email is required to register an organization.");
+        }
+
+        var tenantCode = request.Code.Trim().ToUpperInvariant();
+        var existingTenant = await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == tenantCode, cancellationToken);
+        if (existingTenant != null)
+        {
+            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
+        }
+
+        // Each registered organization is a new tenant that owns its first company (legal entity).
+        var tenant = Tenant.Create(tenantCode, request.Name, request.Email, request.Phone);
+        await _tenantRepository.AddAsync(tenant, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
         var company = Company.Create(
             request.Name,
             request.Code,
@@ -57,12 +77,17 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             request.Currency,
             request.Address);
 
+        company.AssignTenant(tenant.Id);
+        tenant.StartTrial();
+
         await _companyRepository.AddAsync(company, cancellationToken);
+        _tenantRepository.Update(tenant);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = new OrganizationDto
         {
             Id = company.Id,
+            TenantUuid = tenant.Uuid,
             Name = company.Name,
             Code = company.Code,
             RegistrationNumber = company.RegistrationNumber,

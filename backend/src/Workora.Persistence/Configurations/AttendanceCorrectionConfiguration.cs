@@ -26,6 +26,5 @@ public class AttendanceCorrectionConfiguration : IEntityTypeConfiguration<Attend
             .HasForeignKey(x => x.AttendanceRecordId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

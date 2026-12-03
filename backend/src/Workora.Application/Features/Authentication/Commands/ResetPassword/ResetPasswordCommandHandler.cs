@@ -19,6 +19,7 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITenantContextSetter _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResetPasswordCommandHandler"/> class.
@@ -28,8 +29,10 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
         IPasswordResetTokenRepository resetTokenRepository,
         IPasswordHasher passwordHasher,
         ITokenService tokenService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ITenantContextSetter tenantContext)
     {
+        _tenantContext = tenantContext;
         _userRepository = userRepository;
         _resetTokenRepository = resetTokenRepository;
         _passwordHasher = passwordHasher;
@@ -45,6 +48,9 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand,
     /// <returns>A DTO containing the response message.</returns>
     public async Task<ApiResponse<ResetPasswordResponseDto>> Handle(ResetPasswordCommand request, CancellationToken cancellationToken)
     {
+        // Anonymous endpoint: no tenant is known until the user is found (emails are globally unique).
+        _tenantContext.SetSystem();
+
         var user = await _userRepository.GetByEmailAsync(Workora.Domain.ValueObjects.EmailAddress.Create(request.Email), cancellationToken);
         if (user == null || !user.IsActive)
         {

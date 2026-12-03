@@ -7,7 +7,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents the central Employee aggregate root.
 /// </summary>
-public class Employee : AuditableEntity
+public class Employee : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// The unique immutable employee identification code (e.g. "EMP-2026-0001").
@@ -58,6 +58,17 @@ public class Employee : AuditableEntity
     /// The official date of joining / hire.
     /// </summary>
     public DateOnly HireDate { get; private set; }
+
+    /// <summary>
+    /// Foreign key identifier for the company (legal entity) that employs this person.
+    /// An employee never moves between companies; such a move is an exit plus a rehire.
+    /// </summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>
+    /// Navigation property to the employing company.
+    /// </summary>
+    public Company Company { get; private set; } = null!;
 
     /// <summary>
     /// Foreign key identifier for the department.
@@ -167,6 +178,7 @@ public class Employee : AuditableEntity
     /// Creates a new Employee instance.
     /// </summary>
     public static Employee Create(
+        int companyId,
         string employeeCode,
         string firstName,
         string lastName,
@@ -188,6 +200,7 @@ public class Employee : AuditableEntity
     {
         return new Employee
         {
+            CompanyId = companyId,
             EmployeeCode = employeeCode,
             FirstName = firstName,
             LastName = lastName,

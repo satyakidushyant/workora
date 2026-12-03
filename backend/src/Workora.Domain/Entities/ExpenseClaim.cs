@@ -7,7 +7,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an employee reimbursement claim for official business expenses.
 /// </summary>
-public class ExpenseClaim : AuditableEntity
+public class ExpenseClaim : TenantAuditableEntity
 {
     /// <summary>
     /// The employee submitting the claim.

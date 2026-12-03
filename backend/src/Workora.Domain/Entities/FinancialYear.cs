@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a financial year configuration for a company.
 /// </summary>
-public class FinancialYear : AuditableEntity
+public class FinancialYear : TenantAuditableEntity
 {
     /// <summary>
     /// The display name (e.g., "FY 2026-2027").

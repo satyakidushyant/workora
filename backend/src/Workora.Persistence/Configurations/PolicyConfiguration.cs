@@ -26,6 +26,5 @@ public class PolicyConfiguration : IEntityTypeConfiguration<Policy>
             .HasForeignKey(x => x.PolicyId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

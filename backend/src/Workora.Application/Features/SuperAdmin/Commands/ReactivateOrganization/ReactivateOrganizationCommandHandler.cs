@@ -1,7 +1,8 @@
-﻿using FluentValidation;
+using FluentValidation;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -16,6 +17,8 @@ namespace Workora.Application.Features.SuperAdmin.Commands.ReactivateOrganizatio
 public class ReactivateOrganizationCommandHandler : IRequestHandler<ReactivateOrganizationCommand, ApiResponse<bool>>
 {
     private readonly IGenericRepository<Company> _companyRepository;
+    private readonly IGenericRepository<Tenant> _tenantRepository;
+    private readonly ITenantSnapshotProvider _tenantSnapshots;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -23,9 +26,13 @@ public class ReactivateOrganizationCommandHandler : IRequestHandler<ReactivateOr
     /// </summary>
     public ReactivateOrganizationCommandHandler(
         IGenericRepository<Company> companyRepository,
+        IGenericRepository<Tenant> tenantRepository,
+        ITenantSnapshotProvider tenantSnapshots,
         IUnitOfWork unitOfWork)
     {
         _companyRepository = companyRepository;
+        _tenantRepository = tenantRepository;
+        _tenantSnapshots = tenantSnapshots;
         _unitOfWork = unitOfWork;
     }
 
@@ -42,7 +49,21 @@ public class ReactivateOrganizationCommandHandler : IRequestHandler<ReactivateOr
 
         company.IsActive = true;
         _companyRepository.Update(company);
+
+        // The organization's tenant status gates sign-in and every API call of its users.
+        var tenant = await _tenantRepository.GetByIdAsync(company.TenantId, cancellationToken);
+        if (tenant != null)
+        {
+            tenant.Activate();
+            _tenantRepository.Update(tenant);
+        }
+
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        if (tenant != null)
+        {
+            await _tenantSnapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
+        }
 
         return ApiResponse<bool>.Success(true, ResponseMessage.OrganizationReactivated.GetDescription());
     }

@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a work schedule shift window.
 /// </summary>
-public class Shift : AuditableEntity
+public class Shift : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.

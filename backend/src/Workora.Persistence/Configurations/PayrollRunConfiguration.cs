@@ -29,6 +29,5 @@ public class PayrollRunConfiguration : IEntityTypeConfiguration<PayrollRun>
             .HasForeignKey(x => x.PayrollRunId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.DTOs;
@@ -65,6 +65,12 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
+        }
+
+        // An employee never moves between companies (legal entities); that is an exit plus a new hire.
+        if (department.CompanyId != employee.CompanyId || branch.CompanyId != employee.CompanyId)
+        {
+            return ApiResponse<EmployeeDto>.Fail("The department and branch must belong to the employee's company.");
         }
 
         employee.Reactivate(request.DepartmentId, request.DesignationId, request.BranchId, request.ManagerId, request.Notes);

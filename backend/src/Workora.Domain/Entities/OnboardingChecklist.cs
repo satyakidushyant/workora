@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a company-wide onboarding checklist template item.
 /// </summary>
-public class OnboardingChecklist : AuditableEntity
+public class OnboardingChecklist : TenantAuditableEntity
 {
     /// <summary>
     /// The task name (e.g., "ID Card Issuance", "Laptop Setup").

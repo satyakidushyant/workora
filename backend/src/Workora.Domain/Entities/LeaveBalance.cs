@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Tracks an employee's annual allocated, used, and pending leave balances for a specific leave type.
 /// </summary>
-public class LeaveBalance : AuditableEntity
+public class LeaveBalance : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

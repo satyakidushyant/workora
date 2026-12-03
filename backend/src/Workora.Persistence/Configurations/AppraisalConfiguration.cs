@@ -33,6 +33,5 @@ public class AppraisalConfiguration : IEntityTypeConfiguration<Appraisal>
             .HasForeignKey(x => x.ReviewerEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

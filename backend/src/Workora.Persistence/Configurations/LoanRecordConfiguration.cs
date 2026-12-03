@@ -32,6 +32,5 @@ public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
             .HasForeignKey(x => x.LoanRecordId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Records historical events in an employee's career (transfers, promotions, department changes).
 /// </summary>
-public class EmployeeEmploymentHistory : BaseEntity
+public class EmployeeEmploymentHistory : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

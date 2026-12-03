@@ -18,6 +18,7 @@ public class GetOrganizationsQueryHandler : IRequestHandler<GetOrganizationsQuer
     private readonly IGenericRepository<Company> _companyRepository;
     private readonly IGenericRepository<Branch> _branchRepository;
     private readonly IGenericRepository<Employee> _employeeRepository;
+    private readonly IGenericRepository<Tenant> _tenantRepository;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetOrganizationsQueryHandler"/> class.
@@ -28,8 +29,10 @@ public class GetOrganizationsQueryHandler : IRequestHandler<GetOrganizationsQuer
     public GetOrganizationsQueryHandler(
         IGenericRepository<Company> companyRepository,
         IGenericRepository<Branch> branchRepository,
-        IGenericRepository<Employee> employeeRepository)
+        IGenericRepository<Employee> employeeRepository,
+        IGenericRepository<Tenant> tenantRepository)
     {
+        _tenantRepository = tenantRepository;
         _companyRepository = companyRepository;
         _branchRepository = branchRepository;
         _employeeRepository = employeeRepository;
@@ -77,15 +80,21 @@ public class GetOrganizationsQueryHandler : IRequestHandler<GetOrganizationsQuer
             .ToDictionary(g => g.Key, g => g.Count());
 
         // Compute employee counts per company
-        var allEmployees = _employeeRepository.GetQueryable().ToList();
-        var employeeCounts = allEmployees
-            .Where(e => companyIds.Contains(e.BranchId))
-            .GroupBy(e => e.BranchId)
-            .ToDictionary(g => g.Key, g => g.Count());
+        var employeeCounts = _employeeRepository.GetQueryable()
+            .Where(e => companyIds.Contains(e.CompanyId))
+            .GroupBy(e => e.CompanyId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionary(g => g.Key, g => g.Count);
+
+        var tenantIds = companies.Select(c => c.TenantId).Distinct().ToList();
+        var tenantUuids = _tenantRepository.GetQueryable()
+            .Where(t => tenantIds.Contains(t.Id))
+            .ToDictionary(t => t.Id, t => t.Uuid);
 
         var items = companies.Select(c => new OrganizationDto
         {
             Id = c.Id,
+            TenantUuid = tenantUuids.GetValueOrDefault(c.TenantId),
             Name = c.Name,
             Code = c.Code,
             RegistrationNumber = c.RegistrationNumber,

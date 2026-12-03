@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a periodic telemetry GPS ping recorded by an active mobile field agent.
 /// </summary>
-public class FieldGpsPing : BaseEntity
+public class FieldGpsPing : TenantEntity
 {
     /// <summary>
     /// The employee who reported the GPS location.

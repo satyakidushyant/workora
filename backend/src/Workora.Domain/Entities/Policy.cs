@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an organizational policy, handbook, or standard operating procedure.
 /// </summary>
-public class Policy : AuditableEntity
+public class Policy : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.
@@ -75,7 +75,7 @@ public class Policy : AuditableEntity
 /// <summary>
 /// Audit record of an employee acknowledging a corporate policy.
 /// </summary>
-public class PolicyAcknowledgment : BaseEntity
+public class PolicyAcknowledgment : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the policy.

@@ -34,6 +34,5 @@ public class LeaveBalanceConfiguration : IEntityTypeConfiguration<LeaveBalance>
             .HasForeignKey(x => x.LeaveTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

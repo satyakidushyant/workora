@@ -32,6 +32,5 @@ public class DesignationConfiguration : IEntityTypeConfiguration<Designation>
             .HasForeignKey(x => x.DepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

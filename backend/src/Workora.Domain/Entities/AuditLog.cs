@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an immutable historical audit record of system operations.
 /// </summary>
-public class AuditLog : BaseEntity
+public class AuditLog : TenantOptionalEntity
 {
     /// <summary>
     /// Foreign key identifier for the acting user if authenticated.

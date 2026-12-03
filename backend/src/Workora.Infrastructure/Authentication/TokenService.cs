@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Domain.Entities;
 
 namespace Workora.Infrastructure.Authentication;
@@ -26,7 +27,7 @@ public class TokenService : ITokenService
     }
 
     /// <inheritdoc />
-    public string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions)
+    public string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant)
     {
         var claims = new List<Claim>
         {
@@ -35,6 +36,20 @@ public class TokenService : ITokenService
             new Claim(JwtRegisteredClaimNames.Email, user.Email.Value),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+
+        if (tenant is null)
+        {
+            claims.Add(new Claim(TenancyClaims.UserType, TenancyClaims.UserTypePlatform));
+        }
+        else
+        {
+            claims.Add(new Claim(TenancyClaims.UserType, TenancyClaims.UserTypeTenant));
+            claims.Add(new Claim(TenancyClaims.TenantId, tenant.TenantUuid.ToString()));
+            if (tenant.CompanyUuid.HasValue)
+            {
+                claims.Add(new Claim(TenancyClaims.CompanyId, tenant.CompanyUuid.Value.ToString()));
+            }
+        }
 
         claims.AddRange(roles.Select(r => new Claim(ClaimTypes.Role, r)));
         claims.AddRange(permissions.Select(p => new Claim("permission", p)));

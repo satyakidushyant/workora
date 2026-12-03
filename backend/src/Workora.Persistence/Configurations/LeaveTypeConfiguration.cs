@@ -25,6 +25,5 @@ public class LeaveTypeConfiguration : IEntityTypeConfiguration<LeaveType>
 
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

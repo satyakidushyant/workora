@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a formal offer of employment extended to a candidate.
 /// </summary>
-public class JobOffer : AuditableEntity
+public class JobOffer : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the candidate.

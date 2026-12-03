@@ -21,6 +21,8 @@ public static class PermissionCatalog
     {
         // SuperAdmin & Platform Module
         new("superadmin.access", "SuperAdmin Access", "Platform", "Allows full access to SaaS platform management and tenant switching"),
+        new("superadmin.tenant.support", "Tenant Support Mode", "Platform", "Allows opening one organization in read-only support mode (X-Tenant-Id header)"),
+        new("superadmin.tenant.write", "Tenant Support Write", "Platform", "Allows changing an organization's data while in support mode"),
 
         // Authentication Module
         new("auth.logout", "Logout", "Authentication", "Allows user logout"),

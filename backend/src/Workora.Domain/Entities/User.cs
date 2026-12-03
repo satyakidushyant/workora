@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a user account in the system.
 /// </summary>
-public class User : AuditableEntity
+public class User : TenantOptionalAuditableEntity
 {
     /// <summary>
     /// The user's email address, used for login.

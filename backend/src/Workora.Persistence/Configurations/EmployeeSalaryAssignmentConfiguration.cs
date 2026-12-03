@@ -30,6 +30,5 @@ public class EmployeeSalaryAssignmentConfiguration : IEntityTypeConfiguration<Em
             .HasForeignKey(x => x.SalaryStructureId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

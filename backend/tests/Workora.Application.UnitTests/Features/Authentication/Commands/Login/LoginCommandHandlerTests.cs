@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.Commands.Login;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -21,6 +22,8 @@ public class LoginCommandHandlerTests
     private readonly Mock<ITokenService> _tokenServiceMock;
     private readonly Mock<IRefreshTokenRepository> _refreshTokenRepositoryMock;
     private readonly Mock<IUnitOfWork> _unitOfWorkMock;
+    private readonly Mock<ITenantContextSetter> _tenantContextMock;
+    private readonly Mock<ITenantSnapshotProvider> _tenantSnapshotsMock;
     private readonly LoginCommandHandler _handler;
 
     public LoginCommandHandlerTests()
@@ -32,6 +35,8 @@ public class LoginCommandHandlerTests
         _tokenServiceMock = new Mock<ITokenService>();
         _refreshTokenRepositoryMock = new Mock<IRefreshTokenRepository>();
         _unitOfWorkMock = new Mock<IUnitOfWork>();
+        _tenantContextMock = new Mock<ITenantContextSetter>();
+        _tenantSnapshotsMock = new Mock<ITenantSnapshotProvider>();
 
         _handler = new LoginCommandHandler(
             _userRepositoryMock.Object,
@@ -40,7 +45,9 @@ public class LoginCommandHandlerTests
             _passwordHasherMock.Object,
             _tokenServiceMock.Object,
             _refreshTokenRepositoryMock.Object,
-            _unitOfWorkMock.Object);
+            _unitOfWorkMock.Object,
+            _tenantContextMock.Object,
+            _tenantSnapshotsMock.Object);
     }
 
     [Fact]
@@ -56,7 +63,7 @@ public class LoginCommandHandlerTests
         _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash))
             .Returns(true);
 
-        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>()))
+        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>()))
             .Returns("access_token");
 
         _tokenServiceMock.Setup(ts => ts.GenerateRefreshToken())
@@ -78,6 +85,8 @@ public class LoginCommandHandlerTests
         _userRepositoryMock.Verify(repo => repo.Update(It.Is<User>(u => u.FailedLoginAttempts == 0)), Times.Once);
         _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        _tenantContextMock.Verify(t => t.SetSystem(), Times.Once);
+        _tokenServiceMock.Verify(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null), Times.Once);
     }
 
     [Fact]
@@ -120,5 +129,64 @@ public class LoginCommandHandlerTests
         user.FailedLoginAttempts.Should().Be(1);
         _userRepositoryMock.Verify(repo => repo.Update(user), Times.Once);
         _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_GivenTenantUser_IssuesTokenWithTenantAndEmployeeCompany()
+    {
+        // Arrange
+        var command = new LoginCommand("hr@acme.com", "Password123!");
+        var user = User.Create(EmailAddress.Create("hr@acme.com"), "Asha", "Rao", "hashed_password");
+        user.AssignTenant(7);
+
+        var tenantUuid = Guid.NewGuid();
+        var firstCompany = new TenantCompanyInfo(10, Guid.NewGuid(), "ACME", "Acme India", true);
+        var employeeCompany = new TenantCompanyInfo(11, Guid.NewGuid(), "ACMEUS", "Acme US", true);
+        var tenant = new TenantInfo(7, tenantUuid, "ACME", "Acme", TenantStatus.Active, new[] { firstCompany, employeeCompany });
+
+        _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.IsAny<EmailAddress>(), It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash)).Returns(true);
+        _tenantSnapshotsMock.Setup(s => s.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
+        _tenantSnapshotsMock.Setup(s => s.GetEmployeeCompanyIdOfUserAsync(user.Id, It.IsAny<CancellationToken>())).ReturnsAsync(11);
+        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>()))
+            .Returns("access_token");
+        _tokenServiceMock.Setup(ts => ts.GenerateRefreshToken()).Returns("refresh_token");
+
+        // Act
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+        _tokenServiceMock.Verify(ts => ts.GenerateAccessToken(
+            user,
+            It.IsAny<IEnumerable<string>>(),
+            It.IsAny<IEnumerable<string>>(),
+            It.Is<TokenTenantClaims?>(c => c != null && c.TenantUuid == tenantUuid && c.CompanyUuid == employeeCompany.Uuid)), Times.Once);
+        _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.Is<RefreshToken>(t => t.TenantId == 7), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(TenantStatus.Suspended, TenancyErrorCodes.TenantSuspended)]
+    [InlineData(TenantStatus.Cancelled, TenancyErrorCodes.TenantCancelled)]
+    public async Task Handle_GivenBlockedTenant_RejectsSignInWithoutSaving(TenantStatus status, string expectedCode)
+    {
+        // Arrange
+        var command = new LoginCommand("hr@acme.com", "Password123!");
+        var user = User.Create(EmailAddress.Create("hr@acme.com"), "Asha", "Rao", "hashed_password");
+        user.AssignTenant(7);
+
+        _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.IsAny<EmailAddress>(), It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash)).Returns(true);
+        _tenantSnapshotsMock.Setup(s => s.GetByIdAsync(7, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantInfo(7, Guid.NewGuid(), "ACME", "Acme", status, Array.Empty<TenantCompanyInfo>()));
+
+        // Act
+        var act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        var exception = await act.Should().ThrowAsync<TenantAccessException>();
+        exception.Which.ErrorCode.Should().Be(expectedCode);
+        exception.Which.StatusCode.Should().Be(403);
+        _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 }

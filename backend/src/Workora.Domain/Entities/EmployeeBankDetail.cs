@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents banking disbursement details for payroll payments.
 /// </summary>
-public class EmployeeBankDetail : BaseEntity
+public class EmployeeBankDetail : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

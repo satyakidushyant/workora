@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents the assignment of a shift schedule to an employee.
 /// </summary>
-public class EmployeeShiftAssignment : BaseEntity
+public class EmployeeShiftAssignment : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

@@ -1,88 +1,48 @@
 using Workora.Application.Common.Interfaces;
-using Workora.Domain.Interfaces;
 
 namespace Workora.Infrastructure.Services;
 
 /// <summary>
-/// Service implementation for resolving the tenant company scope for the current authenticated user context.
-/// Enforces multi-tenant data boundaries and prevents cross-tenant data leaks.
+/// Legacy adapter kept so existing list/dashboard handlers keep their signature while tenancy moves to
+/// <see cref="ITenantContext"/> and EF Core query filters. It no longer looks anything up: the tenant and
+/// active company come from the JWT claims resolved by the tenant middleware.
+/// Remove once handlers read <see cref="ITenantContext"/> directly (MultiTenancy_Architecture.md §16, P2 follow-up).
 /// </summary>
 public class TenantResolutionService : ITenantResolutionService
 {
-    private readonly ICurrentUserService _currentUserService;
-    private readonly IUserRepository _userRepository;
-    private readonly IEmployeeRepository _employeeRepository;
-    private readonly ICompanyRepository _companyRepository;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TenantResolutionService"/> class.
     /// </summary>
-    public TenantResolutionService(
-        ICurrentUserService currentUserService,
-        IUserRepository userRepository,
-        IEmployeeRepository employeeRepository,
-        ICompanyRepository companyRepository)
+    public TenantResolutionService(ITenantContext tenantContext)
     {
-        _currentUserService = currentUserService;
-        _userRepository = userRepository;
-        _employeeRepository = employeeRepository;
-        _companyRepository = companyRepository;
+        _tenantContext = tenantContext;
     }
 
     /// <inheritdoc />
-    public async Task<int?> GetCurrentCompanyIdAsync(int? requestedCompanyId = null, CancellationToken ct = default)
+    public Task<int?> GetCurrentCompanyIdAsync(int? requestedCompanyId = null, CancellationToken ct = default)
     {
-        // 1. SuperAdmin: Master platform view (can view any specific requested company or all companies)
-        if (_currentUserService.IsInRole("SuperAdmin"))
+        // Platform scope (SuperAdmin outside support mode): may look at any company, or all of them.
+        if (_tenantContext.BypassTenantFilter)
         {
-            return requestedCompanyId;
+            return Task.FromResult(requestedCompanyId);
         }
 
-        if (!_currentUserService.UserId.HasValue)
+        // No tenant at all: return an id that matches nothing so queries come back empty.
+        if (!_tenantContext.HasTenant)
         {
-            return -1; // Unauthenticated or missing user ID must NEVER see global data
+            return Task.FromResult<int?>(-1);
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
-        if (user == null)
+        // Tenant user or support mode: a requested company is honoured only if it is one of the allowed companies.
+        if (requestedCompanyId.HasValue && _tenantContext.AllowedCompanyIds.Contains(requestedCompanyId.Value))
         {
-            return -1;
+            return Task.FromResult(requestedCompanyId);
         }
 
-        // 2. Direct Employee Profile Link on User
-        if (user.EmployeeId.HasValue)
-        {
-            var employee = await _employeeRepository.GetWithFullDetailsAsync(user.EmployeeId.Value, ct);
-            if (employee != null)
-            {
-                var cid = employee.Department?.CompanyId ?? employee.Branch?.CompanyId;
-                if (cid.HasValue && cid.Value > 0)
-                {
-                    return cid.Value;
-                }
-            }
-        }
-
-        // 3. Reverse Link: Employee entity referencing this User.Id
-        var empByUserId = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
-        if (empByUserId != null)
-        {
-            var cid = empByUserId.Department?.CompanyId ?? empByUserId.Branch?.CompanyId;
-            if (cid.HasValue && cid.Value > 0)
-            {
-                return cid.Value;
-            }
-        }
-
-        // 4. Match Company by Email or Domain
-        var company = await _companyRepository.GetByEmailOrDomainAsync(user.Email.Value, ct);
-        if (company != null)
-        {
-            return company.Id;
-        }
-
-        // 5. If non-SuperAdmin user is unlinked, return -1 (an empty scope)
-        // so query filters `.Where(x => x.CompanyId == -1)` will return empty instead of all tenants
-        return -1;
+        // No active company (e.g. support mode without X-Company-Id): use the tenant's first company.
+        var fallback = _tenantContext.AllowedCompanyIds.Count > 0 ? _tenantContext.AllowedCompanyIds.Min() : -1;
+        return Task.FromResult<int?>(_tenantContext.CompanyId ?? fallback);
     }
 }

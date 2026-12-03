@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Tracks the onboarding status of an employee against a specific checklist item.
 /// </summary>
-public class EmployeeOnboarding : AuditableEntity
+public class EmployeeOnboarding : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an audit log entry for login attempts.
 /// </summary>
-public class LoginAuditLog : BaseEntity
+public class LoginAuditLog : TenantOptionalEntity
 {
     /// <summary>
     /// The email address attempted for login.

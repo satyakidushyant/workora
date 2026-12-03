@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a performance appraisal review period for an employee.
 /// </summary>
-public class Appraisal : AuditableEntity
+public class Appraisal : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee being reviewed.
@@ -125,7 +125,7 @@ public class Appraisal : AuditableEntity
 /// <summary>
 /// Represents an employee's Key Performance Indicator (KPI) or professional goal.
 /// </summary>
-public class Goal : AuditableEntity
+public class Goal : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

@@ -23,6 +23,9 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(r => r.Description)
             .HasMaxLength(500);
 
+        builder.Property(r => r.IsPlatformRole)
+            .HasDefaultValue(false);
+
         builder.Property(r => r.IsSystemRole)
             .IsRequired()
             .HasDefaultValue(false);
@@ -30,6 +33,5 @@ public class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.HasIndex(r => r.Name)
             .IsUnique();
 
-        builder.HasQueryFilter(r => !r.IsDeleted);
     }
 }

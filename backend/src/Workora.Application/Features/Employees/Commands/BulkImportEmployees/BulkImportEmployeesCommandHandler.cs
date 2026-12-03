@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Models;
 using Workora.Shared.Responses;
@@ -17,6 +17,7 @@ namespace Workora.Application.Features.Employees.Commands.BulkImportEmployees;
 public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmployeesCommand, ApiResponse<int>>
 {
     private readonly IGenericRepository<Employee> _employeeRepository;
+    private readonly IGenericRepository<Department> _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -24,9 +25,11 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     /// </summary>
     public BulkImportEmployeesCommandHandler(
         IGenericRepository<Employee> employeeRepository,
+        IGenericRepository<Department> departmentRepository,
         IUnitOfWork unitOfWork)
     {
         _employeeRepository = employeeRepository;
+        _departmentRepository = departmentRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -36,10 +39,25 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     public async Task<ApiResponse<int>> Handle(BulkImportEmployeesCommand request, CancellationToken cancellationToken)
     {
         int count = 0;
+        var companyByDepartment = new Dictionary<int, int>();
         foreach (var item in request.Employees)
         {
+            if (!companyByDepartment.TryGetValue(item.DepartmentId, out var companyId))
+            {
+                // The department lookup is tenant/company filtered, so a foreign department is simply not found.
+                var department = await _departmentRepository.GetByIdAsync(item.DepartmentId, cancellationToken);
+                if (department == null)
+                {
+                    return ApiResponse<int>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
+                }
+
+                companyId = department.CompanyId;
+                companyByDepartment[item.DepartmentId] = companyId;
+            }
+
             var emailVo = EmailAddress.Create(item.Email);
             var emp = Employee.Create(
+                companyId,
                 item.EmployeeCode,
                 item.FirstName,
                 item.LastName,

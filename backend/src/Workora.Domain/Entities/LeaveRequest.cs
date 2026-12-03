@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an employee's application for leave.
 /// </summary>
-public class LeaveRequest : AuditableEntity
+public class LeaveRequest : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

@@ -16,16 +16,19 @@ namespace Workora.Application.Features.SuperAdmin.Commands.UpdateOrganization;
 public class UpdateOrganizationCommandHandler : IRequestHandler<UpdateOrganizationCommand, ApiResponse<OrganizationDto>>
 {
     private readonly IGenericRepository<Company> _companyRepository;
+    private readonly IGenericRepository<Tenant> _tenantRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateOrganizationCommandHandler"/> class.
     /// </summary>
     public UpdateOrganizationCommandHandler(
+        IGenericRepository<Tenant> tenantRepository,
         IGenericRepository<Company> companyRepository,
         IUnitOfWork unitOfWork)
     {
         _companyRepository = companyRepository;
+        _tenantRepository = tenantRepository;
         _unitOfWork = unitOfWork;
     }
 
@@ -54,9 +57,12 @@ public class UpdateOrganizationCommandHandler : IRequestHandler<UpdateOrganizati
         _companyRepository.Update(company);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
+        var tenant = await _tenantRepository.GetByIdAsync(company.TenantId, cancellationToken);
+
         var dto = new OrganizationDto
         {
             Id = company.Id,
+            TenantUuid = tenant?.Uuid ?? Guid.Empty,
             Name = company.Name,
             Code = company.Code,
             RegistrationNumber = company.RegistrationNumber,

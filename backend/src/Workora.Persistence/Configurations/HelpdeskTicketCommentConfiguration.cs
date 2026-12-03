@@ -28,6 +28,5 @@ public class HelpdeskTicketCommentConfiguration : IEntityTypeConfiguration<Helpd
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

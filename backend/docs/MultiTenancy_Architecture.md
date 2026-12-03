@@ -824,3 +824,31 @@ Copy into every PR that touches data access:
 - [ ] Background job payload carries `TenantId`.
 - [ ] Controller has `[RequiresModule(...)]`.
 - [ ] Isolation test added for any new list/get/update endpoint.
+
+---
+
+## 18. Implementation Status
+
+### P1 + P2 — done (2026-12-03, migration `AddMultiTenancy`)
+
+| Area | What is in the code |
+|---|---|
+| Domain | `Tenant` aggregate + `TenantStatus`; `ITenantEntity` / `ITenantOptional` / `ICompanyScoped`; tenant base classes with a guarded `AssignTenant`; `Employee.CompanyId`; `Role.IsPlatformRole` |
+| Context | `ITenantContext` / `ITenantContextSetter` (scoped `TenantContext`): tenant, platform, support and system scopes; empty scope fails closed |
+| Tokens | `utype`, `tid`, `cid` claims; login and refresh re-check tenant status; refresh accepts an optional `companyUuid` to switch company |
+| API | `TenantResolutionMiddleware` after authentication; support mode via `X-Tenant-Id` + `X-Support-Reason` (read-only unless `superadmin.tenant.write`); `errorCode` on `ApiResponse` |
+| Reads | Named query filters `SoftDelete`, `Tenant`, `Company` applied by convention to every entity; index on every `tenant_id` |
+| Writes | `TenantStampingInterceptor`: stamps `TenantId`, blocks cross-tenant writes, foreign companies and writes in read-only support mode |
+| Data | Backfill: one tenant per existing company; `tenant_id` filled from `company_id` / `employee_id` / `user_id` and foreign keys; single-tenant fallback |
+| Platform | Register organization creates tenant + first company (Trial); suspend/reactivate change the tenant status and clear its cache |
+
+### Not done yet (differs from the target above)
+
+| Item | Now | Target phase |
+|---|---|---|
+| Company access per user | Every active company of the tenant is allowed (`UserCompanyAccess` not built) | P3 |
+| Child tables | Carry `tenant_id` only, no denormalized `company_id` | P3 |
+| Uniqueness | Company code and role name are still globally unique | P3 |
+| `TenantAdmin` role, subscriptions, module licensing, seat cap | Not built | P3 / P4 |
+| PostgreSQL RLS | Not enabled | P5 |
+| Legacy handlers | ~30 list/dashboard handlers still use `ITenantResolutionService` (now an adapter over `ITenantContext`) | P3 cleanup |

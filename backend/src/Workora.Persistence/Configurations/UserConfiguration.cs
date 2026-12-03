@@ -26,6 +26,5 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(255);
             
         builder.HasIndex(x => x.Email).IsUnique();
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

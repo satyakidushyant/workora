@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Defines a compensation salary package template.
 /// </summary>
-public class SalaryStructure : AuditableEntity
+public class SalaryStructure : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.
@@ -81,7 +81,7 @@ public class SalaryStructure : AuditableEntity
 /// <summary>
 /// Line item breakdown component for a salary structure.
 /// </summary>
-public class SalaryComponent : BaseEntity
+public class SalaryComponent : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the parent salary structure.

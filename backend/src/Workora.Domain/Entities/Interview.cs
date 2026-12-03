@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an interview evaluation round scheduled with a candidate.
 /// </summary>
-public class Interview : AuditableEntity
+public class Interview : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the candidate.

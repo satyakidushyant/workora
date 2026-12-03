@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an employee's request to amend an attendance record.
 /// </summary>
-public class AttendanceCorrection : AuditableEntity
+public class AttendanceCorrection : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the parent attendance record.

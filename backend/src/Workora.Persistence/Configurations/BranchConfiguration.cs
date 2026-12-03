@@ -40,6 +40,5 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -3,10 +3,15 @@ using Workora.Domain.Common;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a company/tenant entity in the system.
+/// Represents a company (legal entity) owned by a tenant (organization).
 /// </summary>
-public class Company : AuditableEntity
+public class Company : TenantAuditableEntity
 {
+    /// <summary>
+    /// The owning tenant (organization) navigation property.
+    /// </summary>
+    public Tenant Tenant { get; private set; } = null!;
+
     /// <summary>
     /// The official company name.
     /// </summary>

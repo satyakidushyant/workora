@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a company-level key-value system configuration parameter.
 /// </summary>
-public class SystemSetting : BaseEntity
+public class SystemSetting : TenantEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.

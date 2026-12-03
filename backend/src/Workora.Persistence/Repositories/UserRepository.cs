@@ -66,29 +66,15 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 
         if (companyId.HasValue)
         {
+            // Users belong to a tenant, not to one company: show every user of the company's tenant.
+            // The tenant query filter already limits tenant users to their own tenant; this narrows platform queries.
             var cid = companyId.Value;
-            var targetCompany = await _dbContext.Companies.FirstOrDefaultAsync(c => c.Id == cid, ct);
-            var domain = targetCompany?.Email != null && targetCompany.Email.Contains('@')
-                ? targetCompany.Email.Split('@')[1].ToLower()
-                : null;
+            var tenantId = await _dbContext.Companies
+                .Where(c => c.Id == cid)
+                .Select(c => (int?)c.TenantId)
+                .FirstOrDefaultAsync(ct);
 
-            query = query.Where(u =>
-                !u.UserRoles.Any(ur => ur.Role != null && ur.Role.Name == "SuperAdmin") &&
-                (
-                    (u.EmployeeId.HasValue &&
-                     _dbContext.Employees.Any(e => e.Id == u.EmployeeId.Value &&
-                        ((e.Department != null && e.Department.CompanyId == cid) ||
-                         (e.Branch != null && e.Branch.CompanyId == cid))))
-                    ||
-                    (_dbContext.Employees.Any(e => e.UserId == u.Id &&
-                        ((e.Department != null && e.Department.CompanyId == cid) ||
-                         (e.Branch != null && e.Branch.CompanyId == cid))))
-                    ||
-                    (_dbContext.Companies.Any(c => c.Id == cid && c.Email != null && c.Email.ToLower() == EF.Property<string>(u, "Email").ToLower()))
-                    ||
-                    (domain != null && EF.Property<string>(u, "Email").ToLower().EndsWith("@" + domain))
-                )
-            );
+            query = query.Where(u => tenantId != null && u.TenantId == tenantId);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
@@ -118,29 +104,15 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 
         if (companyId.HasValue)
         {
+            // Users belong to a tenant, not to one company: show every user of the company's tenant.
+            // The tenant query filter already limits tenant users to their own tenant; this narrows platform queries.
             var cid = companyId.Value;
-            var targetCompany = await _dbContext.Companies.FirstOrDefaultAsync(c => c.Id == cid, ct);
-            var domain = targetCompany?.Email != null && targetCompany.Email.Contains('@')
-                ? targetCompany.Email.Split('@')[1].ToLower()
-                : null;
+            var tenantId = await _dbContext.Companies
+                .Where(c => c.Id == cid)
+                .Select(c => (int?)c.TenantId)
+                .FirstOrDefaultAsync(ct);
 
-            query = query.Where(u =>
-                !u.UserRoles.Any(ur => ur.Role != null && ur.Role.Name == "SuperAdmin") &&
-                (
-                    (u.EmployeeId.HasValue &&
-                     _dbContext.Employees.Any(e => e.Id == u.EmployeeId.Value &&
-                        ((e.Department != null && e.Department.CompanyId == cid) ||
-                         (e.Branch != null && e.Branch.CompanyId == cid))))
-                    ||
-                    (_dbContext.Employees.Any(e => e.UserId == u.Id &&
-                        ((e.Department != null && e.Department.CompanyId == cid) ||
-                         (e.Branch != null && e.Branch.CompanyId == cid))))
-                    ||
-                    (_dbContext.Companies.Any(c => c.Id == cid && c.Email != null && c.Email.ToLower() == EF.Property<string>(u, "Email").ToLower()))
-                    ||
-                    (domain != null && EF.Property<string>(u, "Email").ToLower().EndsWith("@" + domain))
-                )
-            );
+            query = query.Where(u => tenantId != null && u.TenantId == tenantId);
         }
 
         if (!string.IsNullOrWhiteSpace(searchTerm))

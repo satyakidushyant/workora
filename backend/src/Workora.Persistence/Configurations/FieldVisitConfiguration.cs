@@ -31,6 +31,5 @@ public class FieldVisitConfiguration : IEntityTypeConfiguration<FieldVisit>
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

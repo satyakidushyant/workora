@@ -19,6 +19,7 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
     private readonly IPasswordResetTokenRepository _resetTokenRepository;
     private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITenantContextSetter _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ForgotPasswordCommandHandler"/> class.
@@ -27,8 +28,10 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         IUserRepository userRepository,
         IPasswordResetTokenRepository resetTokenRepository,
         ITokenService tokenService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ITenantContextSetter tenantContext)
     {
+        _tenantContext = tenantContext;
         _userRepository = userRepository;
         _resetTokenRepository = resetTokenRepository;
         _tokenService = tokenService;
@@ -43,6 +46,9 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
     /// <returns>A DTO containing the response message.</returns>
     public async Task<ApiResponse<ForgotPasswordResponseDto>> Handle(ForgotPasswordCommand request, CancellationToken cancellationToken)
     {
+        // Anonymous endpoint: no tenant is known until the user is found (emails are globally unique).
+        _tenantContext.SetSystem();
+
         var user = await _userRepository.GetByEmailAsync(Workora.Domain.ValueObjects.EmailAddress.Create(request.Email), cancellationToken);
         if (user == null || !user.IsActive)
         {
@@ -63,6 +69,11 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
             user.Email.Value,
             resetLink
         );
+
+        if (user.TenantId is { } userTenantId)
+        {
+            resetTokenEntity.AssignTenant(userTenantId);
+        }
 
         await _resetTokenRepository.AddAsync(resetTokenEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

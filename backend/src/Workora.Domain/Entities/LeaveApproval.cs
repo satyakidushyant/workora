@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Audit record of an approval or rejection decision on a leave request.
 /// </summary>
-public class LeaveApproval : BaseEntity
+public class LeaveApproval : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the parent leave request.

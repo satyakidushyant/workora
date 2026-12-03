@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a daily attendance log for an employee.
 /// </summary>
-public class AttendanceRecord : AuditableEntity
+public class AttendanceRecord : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

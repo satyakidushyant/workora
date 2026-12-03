@@ -26,6 +26,5 @@ public class ExpenseClaimConfiguration : IEntityTypeConfiguration<ExpenseClaim>
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

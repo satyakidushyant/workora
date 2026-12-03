@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a training course or professional development workshop.
 /// </summary>
-public class TrainingProgram : AuditableEntity
+public class TrainingProgram : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.
@@ -83,7 +83,7 @@ public class TrainingProgram : AuditableEntity
 /// <summary>
 /// Represents an employee's enrollment in a training program.
 /// </summary>
-public class TrainingEnrollment : BaseEntity
+public class TrainingEnrollment : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the training program.

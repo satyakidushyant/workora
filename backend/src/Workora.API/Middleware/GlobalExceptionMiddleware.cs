@@ -70,6 +70,18 @@ public class GlobalExceptionMiddleware
                 context.Response.StatusCode = (int)HttpStatusCode.NotFound;
                 response = ApiResponse<object>.Fail(ex.Message);
                 break;
+            case TenantAccessException ex:
+                context.Response.StatusCode = ex.StatusCode;
+                response = ApiResponse<object>.Fail(ex.Message, errorCode: ex.ErrorCode);
+                if (ex.StatusCode >= 500)
+                {
+                    _logger.LogError(ex, "Tenancy violation {ErrorCode}: {Message}", ex.ErrorCode, ex.Message);
+                }
+                else
+                {
+                    _logger.LogWarning("Tenancy access denied {ErrorCode}: {Message}", ex.ErrorCode, ex.Message);
+                }
+                break;
             case ForbiddenException ex:
                 context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                 response = ApiResponse<object>.Fail(ex.Message);

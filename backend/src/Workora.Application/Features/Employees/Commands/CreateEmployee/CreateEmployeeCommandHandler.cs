@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.DTOs;
@@ -85,11 +85,17 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
         }
 
+        if (branch.CompanyId != department.CompanyId)
+        {
+            return ApiResponse<EmployeeDto>.Fail("The branch and the department must belong to the same company.");
+        }
+
         var year = request.HireDate.Year;
         var seq = await _employeeRepository.GetCountForCodeGenerationAsync(year, ct) + 1;
         var employeeCode = $"EMP-{year}-{seq:D4}";
 
         var employee = Employee.Create(
+            department.CompanyId,
             employeeCode,
             request.FirstName,
             request.LastName,

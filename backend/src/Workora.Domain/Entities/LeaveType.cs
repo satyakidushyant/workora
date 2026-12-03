@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a category/type of leave (e.g. Annual Leave, Sick Leave, Unpaid Leave).
 /// </summary>
-public class LeaveType : AuditableEntity
+public class LeaveType : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.

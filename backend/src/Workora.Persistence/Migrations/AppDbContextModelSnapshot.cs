@@ -96,6 +96,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -120,6 +124,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("ReviewerEmployeeId")
                         .HasDatabaseName("ix_appraisals_reviewer_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_appraisals_tenant_id");
 
                     b.ToTable("appraisals", (string)null);
                 });
@@ -197,6 +204,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -211,6 +222,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_assets");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_assets_tenant_id");
 
                     b.HasIndex("CompanyId", "AssetTag")
                         .IsUnique()
@@ -253,6 +267,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("returned_date");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -265,6 +283,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_asset_assignments_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_asset_assignments_tenant_id");
 
                     b.ToTable("asset_assignments", (string)null);
                 });
@@ -333,6 +354,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -350,6 +375,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("AttendanceRecordId")
                         .HasDatabaseName("ix_attendance_corrections_attendance_record_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_attendance_corrections_tenant_id");
 
                     b.ToTable("attendance_corrections", (string)null);
                 });
@@ -421,6 +449,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -443,6 +475,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("ShiftId")
                         .HasDatabaseName("ix_attendance_records_shift_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_attendance_records_tenant_id");
 
                     b.HasIndex("EmployeeId", "AttendanceDate")
                         .IsUnique()
@@ -499,6 +534,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("old_values");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset>("Timestamp")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("timestamp");
@@ -521,6 +560,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EntityName")
                         .HasDatabaseName("ix_audit_logs_entity_name");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_audit_logs_tenant_id");
 
                     b.HasIndex("Timestamp")
                         .HasDatabaseName("ix_audit_logs_timestamp");
@@ -595,6 +637,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Timezone")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -617,6 +663,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_branches");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_branches_tenant_id");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -703,6 +752,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("stage");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -720,6 +773,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("JobPostingId")
                         .HasDatabaseName("ix_candidates_job_posting_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_candidates_tenant_id");
 
                     b.ToTable("candidates", (string)null);
                 });
@@ -811,6 +867,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("tax_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -834,6 +894,9 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("ix_companies_code");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_companies_tenant_id");
 
                     b.ToTable("companies", (string)null);
                 });
@@ -895,6 +958,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("parent_department_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -912,6 +979,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("ParentDepartmentId")
                         .HasDatabaseName("ix_departments_parent_department_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_departments_tenant_id");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -971,6 +1041,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("level");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -991,6 +1065,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_designations");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_designations_tenant_id");
 
                     b.HasIndex("DepartmentId", "Title")
                         .IsUnique()
@@ -1066,6 +1143,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1090,6 +1171,9 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_documents_employee_id");
 
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_documents_tenant_id");
+
                     b.ToTable("documents", (string)null);
                 });
 
@@ -1110,6 +1194,10 @@ namespace Workora.Persistence.Migrations
                     b.Property<int>("BranchId")
                         .HasColumnType("integer")
                         .HasColumnName("branch_id");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1206,6 +1294,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("phone");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateOnly?>("TerminationDate")
                         .HasColumnType("date")
                         .HasColumnName("termination_date");
@@ -1243,24 +1335,27 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("DesignationId")
                         .HasDatabaseName("ix_employees_designation_id");
 
-                    b.HasIndex("Email")
-                        .IsUnique()
-                        .HasDatabaseName("ix_employees_email");
-
-                    b.HasIndex("EmployeeCode")
-                        .IsUnique()
-                        .HasDatabaseName("ix_employees_employee_code");
-
                     b.HasIndex("ManagerId")
                         .HasDatabaseName("ix_employees_manager_id");
 
-                    b.HasIndex("NationalId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_employees_national_id");
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employees_tenant_id");
 
                     b.HasIndex("UserId")
                         .IsUnique()
                         .HasDatabaseName("ix_employees_user_id");
+
+                    b.HasIndex("CompanyId", "EmployeeCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employees_company_id_employee_code");
+
+                    b.HasIndex("TenantId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employees_tenant_id_email");
+
+                    b.HasIndex("TenantId", "NationalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employees_tenant_id_national_id");
 
                     b.ToTable("employees", (string)null);
                 });
@@ -1314,6 +1409,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("swift_code");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -1323,6 +1422,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_employee_bank_details_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_bank_details_tenant_id");
 
                     b.ToTable("employee_bank_details", (string)null);
                 });
@@ -1371,6 +1473,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("relationship");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -1380,6 +1486,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_employee_emergency_contacts_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_emergency_contacts_tenant_id");
 
                     b.ToTable("employee_emergency_contacts", (string)null);
                 });
@@ -1440,6 +1549,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("previous_designation_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -1449,6 +1562,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_employee_employment_history_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_employment_history_tenant_id");
 
                     b.ToTable("employee_employment_history", (string)null);
                 });
@@ -1498,6 +1614,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1523,6 +1643,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("ChecklistId")
                         .HasDatabaseName("ix_employee_onboardings_checklist_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_onboardings_tenant_id");
 
                     b.HasIndex("VerifiedByEmployeeId")
                         .HasDatabaseName("ix_employee_onboardings_verified_by_employee_id");
@@ -1588,6 +1711,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("salary_structure_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1608,6 +1735,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("SalaryStructureId")
                         .HasDatabaseName("ix_employee_salary_assignments_salary_structure_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_salary_assignments_tenant_id");
 
                     b.ToTable("employee_salary_assignments", (string)null);
                 });
@@ -1641,6 +1771,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("shift_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -1653,6 +1787,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("ShiftId")
                         .HasDatabaseName("ix_employee_shift_assignments_shift_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_shift_assignments_tenant_id");
 
                     b.ToTable("employee_shift_assignments", (string)null);
                 });
@@ -1753,6 +1890,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1770,6 +1911,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_expense_claims_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_expense_claims_tenant_id");
 
                     b.ToTable("expense_claims", (string)null);
                 });
@@ -1814,6 +1958,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("recorded_at");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -1823,6 +1971,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_field_gps_pings_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_field_gps_pings_tenant_id");
 
                     b.ToTable("field_gps_pings", (string)null);
                 });
@@ -1919,6 +2070,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("signature_url");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -1942,6 +2097,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_field_visits_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_field_visits_tenant_id");
 
                     b.ToTable("field_visits", (string)null);
                 });
@@ -2001,6 +2159,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("start_date");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2015,6 +2177,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_financial_years");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_financial_years_tenant_id");
 
                     b.ToTable("financial_years", (string)null);
                 });
@@ -2074,6 +2239,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("target_date");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2097,6 +2266,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_goals_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_goals_tenant_id");
 
                     b.ToTable("goals", (string)null);
                 });
@@ -2179,6 +2351,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("subject");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("TicketNumber")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -2205,6 +2381,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("RaisedByEmployeeId")
                         .HasDatabaseName("ix_helpdesk_tickets_raised_by_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_helpdesk_tickets_tenant_id");
 
                     b.HasIndex("TicketNumber")
                         .IsUnique()
@@ -2261,6 +2440,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_internal_only");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("TicketId")
                         .HasColumnType("integer")
                         .HasColumnName("ticket_id");
@@ -2283,6 +2466,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_helpdesk_ticket_comments");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_helpdesk_ticket_comments_tenant_id");
 
                     b.HasIndex("TicketId")
                         .HasDatabaseName("ix_helpdesk_ticket_comments_ticket_id");
@@ -2349,6 +2535,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("name");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer")
                         .HasColumnName("type");
@@ -2370,6 +2560,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("BranchId")
                         .HasDatabaseName("ix_holidays_branch_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_holidays_tenant_id");
 
                     b.ToTable("holidays", (string)null);
                 });
@@ -2442,6 +2635,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2462,6 +2659,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("InterviewerEmployeeId")
                         .HasDatabaseName("ix_interviews_interviewer_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_interviews_tenant_id");
 
                     b.ToTable("interviews", (string)null);
                 });
@@ -2533,6 +2733,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2550,6 +2754,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("CandidateId")
                         .HasDatabaseName("ix_job_offers_candidate_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_job_offers_tenant_id");
 
                     b.ToTable("job_offers", (string)null);
                 });
@@ -2641,6 +2848,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2664,6 +2875,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("DepartmentId")
                         .HasDatabaseName("ix_job_postings_department_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_job_postings_tenant_id");
 
                     b.ToTable("job_postings", (string)null);
                 });
@@ -2710,6 +2924,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -2719,6 +2937,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("LeaveRequestId")
                         .HasDatabaseName("ix_leave_approvals_leave_request_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_leave_approvals_tenant_id");
 
                     b.ToTable("leave_approvals", (string)null);
                 });
@@ -2774,6 +2995,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(5,2)")
                         .HasColumnName("pending_days");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2800,6 +3025,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("LeaveTypeId")
                         .HasDatabaseName("ix_leave_balances_leave_type_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_leave_balances_tenant_id");
 
                     b.HasIndex("EmployeeId", "LeaveTypeId", "Year")
                         .IsUnique()
@@ -2872,6 +3100,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2892,6 +3124,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("LeaveTypeId")
                         .HasDatabaseName("ix_leave_requests_leave_type_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_leave_requests_tenant_id");
 
                     b.ToTable("leave_requests", (string)null);
                 });
@@ -2963,6 +3198,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("requires_hr_approval");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2977,6 +3216,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_leave_types");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_leave_types_tenant_id");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -3037,6 +3279,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(10,2)")
                         .HasColumnName("principal_component");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -3046,6 +3292,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("LoanRecordId")
                         .HasDatabaseName("ix_loan_emi_schedules_loan_record_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_loan_emi_schedules_tenant_id");
 
                     b.ToTable("loan_emi_schedules", (string)null);
                 });
@@ -3133,6 +3382,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("TenureMonths")
                         .HasColumnType("integer")
                         .HasColumnName("tenure_months");
@@ -3159,6 +3412,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_loan_records_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_loan_records_tenant_id");
 
                     b.ToTable("loan_records", (string)null);
                 });
@@ -3198,6 +3454,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_success");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("UserAgent")
                         .IsRequired()
                         .HasColumnType("text")
@@ -3212,6 +3472,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("Email")
                         .HasDatabaseName("ix_login_audit_logs_email");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_login_audit_logs_tenant_id");
 
                     b.ToTable("login_audit_logs", (string)null);
                 });
@@ -3252,6 +3515,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("read_at");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -3272,6 +3539,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_notifications");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_notifications_tenant_id");
 
                     b.HasIndex("UserId", "IsRead")
                         .HasDatabaseName("ix_notifications_user_id_is_read");
@@ -3328,6 +3598,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("task_name");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -3342,6 +3616,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_onboarding_checklists");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_onboarding_checklists_tenant_id");
 
                     b.ToTable("onboarding_checklists", (string)null);
                 });
@@ -3413,6 +3690,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -3433,6 +3714,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("Status")
                         .HasDatabaseName("ix_overtime_requests_status");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_overtime_requests_tenant_id");
 
                     b.HasIndex("EmployeeId", "OvertimeDate")
                         .HasDatabaseName("ix_overtime_requests_employee_id_overtime_date");
@@ -3481,6 +3765,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_used");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasColumnType("text")
@@ -3504,6 +3792,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_password_reset_tokens");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_password_reset_tokens_tenant_id");
 
                     b.HasIndex("TokenHash")
                         .IsUnique()
@@ -3580,6 +3871,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<decimal>("TotalDeductions")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -3609,6 +3904,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_payroll_runs");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payroll_runs_tenant_id");
 
                     b.HasIndex("CompanyId", "PeriodMonth", "PeriodYear")
                         .IsUnique()
@@ -3688,6 +3986,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("payroll_run_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<decimal>("TotalDeductions")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -3713,6 +4015,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("PayrollRunId")
                         .HasDatabaseName("ix_payslips_payroll_run_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payslips_tenant_id");
 
                     b.ToTable("payslips", (string)null);
                 });
@@ -3751,6 +4056,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("payslip_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer")
                         .HasColumnName("type");
@@ -3764,6 +4073,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("PayslipId")
                         .HasDatabaseName("ix_payslip_items_payslip_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payslip_items_tenant_id");
 
                     b.ToTable("payslip_items", (string)null);
                 });
@@ -3868,6 +4180,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("requires_acknowledgment");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -3894,6 +4210,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_policies");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_policies_tenant_id");
 
                     b.ToTable("policies", (string)null);
                 });
@@ -3923,6 +4242,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("policy_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -3932,6 +4255,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_policy_acknowledgments_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_policy_acknowledgments_tenant_id");
 
                     b.HasIndex("PolicyId", "EmployeeId")
                         .IsUnique()
@@ -3995,6 +4321,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("TokenHash")
                         .IsRequired()
                         .HasColumnType("text")
@@ -4018,6 +4348,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_refresh_tokens");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_refresh_tokens_tenant_id");
 
                     b.HasIndex("TokenHash")
                         .IsUnique()
@@ -4067,6 +4400,12 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsPlatformRole")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_platform_role");
+
                     b.Property<bool>("IsSystemRole")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -4078,6 +4417,10 @@ namespace Workora.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("name");
+
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -4097,6 +4440,9 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_roles_name");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_roles_tenant_id");
 
                     b.ToTable("roles", (string)null);
                 });
@@ -4162,6 +4508,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("salary_structure_id");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("Type")
                         .HasColumnType("integer")
                         .HasColumnName("type");
@@ -4175,6 +4525,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("SalaryStructureId")
                         .HasDatabaseName("ix_salary_components_salary_structure_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_salary_components_tenant_id");
 
                     b.ToTable("salary_components", (string)null);
                 });
@@ -4227,6 +4580,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(150)")
                         .HasColumnName("name");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -4241,6 +4598,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_salary_structures");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_salary_structures_tenant_id");
 
                     b.ToTable("salary_structures", (string)null);
                 });
@@ -4323,6 +4683,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("start_time");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -4337,6 +4701,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_shifts");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_shifts_tenant_id");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -4457,6 +4824,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("key");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
@@ -4469,6 +4840,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_system_settings");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_system_settings_tenant_id");
 
                     b.HasIndex("CompanyId", "Key")
                         .IsUnique()
@@ -4543,6 +4917,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -4570,7 +4948,124 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("CreatedByEmployeeId")
                         .HasDatabaseName("ix_task_items_created_by_employee_id");
 
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_task_items_tenant_id");
+
                     b.ToTable("task_items", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasDefaultValue("IN")
+                        .HasColumnName("country_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("LegalName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("legal_name");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("phone");
+
+                    b.Property<string>("PrimaryEmail")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("primary_email");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SuspendedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("suspended_reason");
+
+                    b.Property<string>("TimeZone")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasDefaultValue("Asia/Kolkata")
+                        .HasColumnName("time_zone");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tenants");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenants_code");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenants_uuid");
+
+                    b.ToTable("tenants", (string)null);
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TrainingEnrollment", b =>
@@ -4598,6 +5093,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("status");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<int>("TrainingProgramId")
                         .HasColumnType("integer")
                         .HasColumnName("training_program_id");
@@ -4611,6 +5110,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("EmployeeId")
                         .HasDatabaseName("ix_training_enrollments_employee_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_training_enrollments_tenant_id");
 
                     b.HasIndex("TrainingProgramId", "EmployeeId")
                         .IsUnique()
@@ -4674,6 +5176,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("start_date");
 
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -4700,6 +5206,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_training_programs");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_training_programs_tenant_id");
 
                     b.ToTable("training_programs", (string)null);
                 });
@@ -4770,6 +5279,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
 
+                    b.Property<int?>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -4788,6 +5301,9 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("Email")
                         .IsUnique()
                         .HasDatabaseName("ix_users_email");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_users_tenant_id");
 
                     b.ToTable("users", (string)null);
                 });
@@ -4909,6 +5425,18 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("JobPosting");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.Company", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Tenant", "Tenant")
+                        .WithMany("Companies")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_companies_tenants_tenant_id");
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Department", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Company", "Company")
@@ -4961,6 +5489,13 @@ namespace Workora.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_employees_branches_branch_id");
 
+                    b.HasOne("Workora.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employees_companies_company_id");
+
                     b.HasOne("Workora.Domain.Entities.Department", "Department")
                         .WithMany()
                         .HasForeignKey("DepartmentId")
@@ -4988,6 +5523,8 @@ namespace Workora.Persistence.Migrations
                         .HasConstraintName("fk_employees_users_user_id");
 
                     b.Navigation("Branch");
+
+                    b.Navigation("Company");
 
                     b.Navigation("Department");
 
@@ -5614,6 +6151,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.SalaryStructure", b =>
                 {
                     b.Navigation("Components");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>
+                {
+                    b.Navigation("Companies");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TrainingProgram", b =>

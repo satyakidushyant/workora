@@ -1,9 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
+using Workora.Persistence.Interceptors;
 using Workora.Persistence.Repositories;
 using Workora.Persistence.Seeders;
+using Workora.Persistence.Services;
 
 namespace Workora.Persistence;
 
@@ -20,12 +23,18 @@ public static class DependencyInjection
     /// <returns>The updated service collection.</returns>
     public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<Workora.Persistence.Interceptors.PublishDomainEventsInterceptor>();
+        services.AddScoped<PublishDomainEventsInterceptor>();
+        services.AddScoped<TenantStampingInterceptor>();
 
+        // Domain events are published first, so rows their handlers add are stamped and checked too.
         services.AddDbContext<AppDbContext>((provider, options) =>
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
                    .UseSnakeCaseNamingConvention()
-                   .AddInterceptors(provider.GetRequiredService<Workora.Persistence.Interceptors.PublishDomainEventsInterceptor>()));
+                   .AddInterceptors(
+                       provider.GetRequiredService<PublishDomainEventsInterceptor>(),
+                       provider.GetRequiredService<TenantStampingInterceptor>()));
+
+        services.AddScoped<ITenantSnapshotProvider, TenantSnapshotProvider>();
 
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
 

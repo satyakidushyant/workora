@@ -19,6 +19,5 @@ public class FinancialYearConfiguration : IEntityTypeConfiguration<FinancialYear
         builder.Property(e => e.EndDate).IsRequired();
         builder.Property(e => e.IsCurrent).IsRequired();
         builder.Property(e => e.IsClosed).IsRequired();
-        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

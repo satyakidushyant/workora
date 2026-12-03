@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a company asset / physical hardware item.
 /// </summary>
-public class Asset : AuditableEntity
+public class Asset : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the parent company.
@@ -105,7 +105,7 @@ public class Asset : AuditableEntity
 /// <summary>
 /// Represents the checkout assignment of an asset to an employee.
 /// </summary>
-public class AssetAssignment : BaseEntity
+public class AssetAssignment : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the asset.

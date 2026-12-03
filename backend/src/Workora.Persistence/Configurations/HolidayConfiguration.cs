@@ -26,6 +26,5 @@ public class HolidayConfiguration : IEntityTypeConfiguration<Holiday>
             .HasForeignKey(x => x.BranchId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

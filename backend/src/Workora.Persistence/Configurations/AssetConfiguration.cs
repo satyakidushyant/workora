@@ -31,6 +31,5 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasForeignKey(x => x.AssetId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

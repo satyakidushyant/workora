@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an employee's request for overtime work approval.
 /// </summary>
-public class OvertimeRequest : AuditableEntity
+public class OvertimeRequest : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

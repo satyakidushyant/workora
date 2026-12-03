@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an emergency contact record for an employee.
 /// </summary>
-public class EmployeeEmergencyContact : BaseEntity
+public class EmployeeEmergencyContact : TenantEntity
 {
     /// <summary>
     /// Foreign key identifier for the employee.

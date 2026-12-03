@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -23,6 +24,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
     private readonly ITokenService _tokenService;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITenantContextSetter _tenantContext;
+    private readonly ITenantSnapshotProvider _tenantSnapshots;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoginCommandHandler"/> class.
@@ -34,8 +37,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         IPasswordHasher passwordHasher,
         ITokenService tokenService,
         IRefreshTokenRepository refreshTokenRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ITenantContextSetter tenantContext,
+        ITenantSnapshotProvider tenantSnapshots)
     {
+        _tenantContext = tenantContext;
+        _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
         _roleRepository = roleRepository;
         _permissionRepository = permissionRepository;
@@ -53,6 +60,9 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
     /// <returns>An AuthResultDto containing the tokens.</returns>
     public async Task<ApiResponse<AuthResultDto>> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
+        // Sign-in runs before any tenant is known: look the user up across tenants (emails are globally unique).
+        _tenantContext.SetSystem();
+
         EmailAddress emailAddress;
         try
         {
@@ -82,6 +92,9 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             await _unitOfWork.SaveChangesAsync(cancellationToken);
             throw new UnauthorizedException(ResponseMessage.InvalidCredentials.GetDescription());
         }
+
+        // Blocks users of suspended/cancelled tenants before anything is written.
+        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, _tenantSnapshots, null, cancellationToken);
 
         user.ResetFailedLogin();
         _userRepository.Update(user);
@@ -156,7 +169,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             permissions = permissionsSet.ToList();
         }
 
-        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions);
+        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims);
         var refreshTokenStr = _tokenService.GenerateRefreshToken();
         var hashedRefreshToken = _tokenService.HashToken(refreshTokenStr);
 
@@ -167,6 +180,11 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             "127.0.0.1",
             "Unknown"
         );
+
+        if (user.TenantId is { } userTenantId)
+        {
+            refreshTokenEntity.AssignTenant(userTenantId);
+        }
 
         await _refreshTokenRepository.AddAsync(refreshTokenEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

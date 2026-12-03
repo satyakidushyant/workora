@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Domain.Common;
 using Workora.Domain.Entities;
+using System.Reflection;
+using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence;
@@ -8,13 +10,35 @@ namespace Workora.Persistence;
 /// <summary>
 /// The main Entity Framework Core database context.
 /// </summary>
-public class AppDbContext : DbContext, IUnitOfWork
+public partial class AppDbContext : DbContext, IUnitOfWork
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="AppDbContext"/> class.
     /// </summary>
     /// <param name="options">The context options.</param>
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+    /// <param name="tenantContext">The tenant scope used by the global query filters.</param>
+    public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext) : base(options)
+    {
+        _tenantContext = tenantContext;
+    }
+
+    private readonly ITenantContext _tenantContext;
+
+    // ---- Values read by the query filters. EF Core re-evaluates them for every query on this context instance. ----
+
+    /// <summary>Gets a value indicating whether tenant filters are bypassed for this scope.</summary>
+    internal bool BypassTenantFilter => _tenantContext.BypassTenantFilter;
+
+    /// <summary>Gets the current tenant id, or null.</summary>
+    internal int? CurrentTenantId => _tenantContext.TenantId;
+
+    /// <summary>Gets the companies the caller may access.</summary>
+    internal int[] CurrentCompanyIds => _tenantContext.AllowedCompanyIds as int[] ?? _tenantContext.AllowedCompanyIds.ToArray();
+
+    /// <summary>
+    /// Gets or sets the Tenants (organizations) table.
+    /// </summary>
+    public DbSet<Tenant> Tenants { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the Users table.
@@ -349,6 +373,7 @@ public class AppDbContext : DbContext, IUnitOfWork
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        ApplyTenancyConventions(modelBuilder);
         base.OnModelCreating(modelBuilder);
     }
 }

@@ -19,6 +19,7 @@ public sealed class DatabaseSeeder
     private readonly AppDbContext _context;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ILogger<DatabaseSeeder> _logger;
+    private readonly ITenantContextSetter _tenantContext;
 
     /*
      * IMPORTANT:
@@ -33,11 +34,15 @@ public sealed class DatabaseSeeder
 
     private const string SuperAdminEmail = "admin@workora.com";
 
+    private const string PlatformRoleName = "SuperAdmin";
+
     public DatabaseSeeder(
         AppDbContext context,
         IPasswordHasher passwordHasher,
-        ILogger<DatabaseSeeder> logger)
+        ILogger<DatabaseSeeder> logger,
+        ITenantContextSetter tenantContext)
     {
+        _tenantContext = tenantContext;
         _context = context;
         _passwordHasher = passwordHasher;
         _logger = logger;
@@ -48,6 +53,9 @@ public sealed class DatabaseSeeder
     /// </summary>
     public async Task SeedAsync()
     {
+        // Seeding writes platform data (permissions, system roles, plans, SuperAdmin) across all tenants.
+        _tenantContext.SetSystem();
+
         _logger.LogInformation(
             "Starting Workora database seeding process...");
 
@@ -542,7 +550,8 @@ public sealed class DatabaseSeeder
             role = Role.Create(
                 roleName,
                 description,
-                isSystemRole: true);
+                isSystemRole: true,
+                isPlatformRole: roleName == PlatformRoleName);
 
             await _context.Roles.AddAsync(role);
 
@@ -555,6 +564,11 @@ public sealed class DatabaseSeeder
                     .Include(r => r.RolePermissions)
                     .FirstAsync(
                         r => r.Id == role.Id);
+        }
+
+        if (roleName == PlatformRoleName && !role.IsPlatformRole)
+        {
+            role.MarkAsPlatformRole();
         }
 
         // =============================================================

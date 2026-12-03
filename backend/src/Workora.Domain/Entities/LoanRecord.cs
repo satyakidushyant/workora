@@ -7,7 +7,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an employee loan or salary advance record.
 /// </summary>
-public class LoanRecord : AuditableEntity
+public class LoanRecord : TenantAuditableEntity
 {
     /// <summary>
     /// The employee receiving the loan.

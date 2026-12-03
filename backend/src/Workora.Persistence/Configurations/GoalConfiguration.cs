@@ -26,6 +26,5 @@ public class GoalConfiguration : IEntityTypeConfiguration<Goal>
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -1,5 +1,6 @@
-﻿using MediatR;
+using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -20,6 +21,8 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
     private readonly ITokenService _tokenService;
     private readonly IRefreshTokenRepository _refreshTokenRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITenantContextSetter _tenantContext;
+    private readonly ITenantSnapshotProvider _tenantSnapshots;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RefreshTokenCommandHandler"/> class.
@@ -29,8 +32,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
         IPermissionRepository permissionRepository,
         ITokenService tokenService,
         IRefreshTokenRepository refreshTokenRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ITenantContextSetter tenantContext,
+        ITenantSnapshotProvider tenantSnapshots)
     {
+        _tenantContext = tenantContext;
+        _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
         _permissionRepository = permissionRepository;
         _tokenService = tokenService;
@@ -46,6 +53,9 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
     /// <returns>A new AuthResultDto containing fresh tokens.</returns>
     public async Task<ApiResponse<AuthResultDto>> Handle(RefreshTokenCommand request, CancellationToken cancellationToken)
     {
+        // The refresh call carries no valid access token, so the tenant comes from the stored token's user.
+        _tenantContext.SetSystem();
+
         var hashedToken = _tokenService.HashToken(request.RefreshToken);
         var existingToken = await _refreshTokenRepository.GetByTokenHashAsync(hashedToken, cancellationToken);
 
@@ -59,6 +69,9 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
         {
             throw new UnauthorizedException(ResponseMessage.UserNotFound.GetDescription());
         }
+
+        // Re-checks the tenant on every refresh, so a suspension takes effect within one access-token lifetime.
+        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, _tenantSnapshots, request.CompanyUuid, cancellationToken);
 
         // Revoke the old token
         existingToken.Revoke();
@@ -93,7 +106,7 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
                 .ToList();
         }
 
-        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions);
+        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims);
         var newRefreshTokenStr = _tokenService.GenerateRefreshToken();
         var newHashedRefreshToken = _tokenService.HashToken(newRefreshTokenStr);
 
@@ -104,6 +117,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
             "127.0.0.1",
             "Unknown"
         );
+
+        if (user.TenantId is { } userTenantId)
+        {
+            newRefreshTokenEntity.AssignTenant(userTenantId);
+        }
 
         await _refreshTokenRepository.AddAsync(newRefreshTokenEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -14,7 +14,8 @@ public interface ITokenService
     /// <param name="roles">The roles assigned to the user.</param>
     /// <param name="permissions">The permissions granted to the user.</param>
     /// <returns>A JWT string.</returns>
-    string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions);
+    /// <param name="tenant">Tenant claims for a tenant user; <c>null</c> for a platform user.</param>
+    string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant);
 
     /// <summary>
     /// Generates a cryptographically secure, random refresh token string.
@@ -29,3 +30,10 @@ public interface ITokenService
     /// <returns>The hashed token.</returns>
     string HashToken(string token);
 }
+
+/// <summary>
+/// Tenant claims written into an access token (only public uuids, never internal ids).
+/// </summary>
+/// <param name="TenantUuid">The tenant (organization) uuid — claim <c>tid</c>.</param>
+/// <param name="CompanyUuid">The active company uuid — claim <c>cid</c>.</param>
+public sealed record TokenTenantClaims(Guid TenantUuid, Guid? CompanyUuid);

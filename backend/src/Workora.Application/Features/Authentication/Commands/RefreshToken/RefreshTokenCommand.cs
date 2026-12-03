@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Authentication.Commands.RefreshToken;
 /// Command for refreshing an access token using a refresh token.
 /// </summary>
 /// <param name="RefreshToken">The active refresh token.</param>
-public record RefreshTokenCommand(string RefreshToken) : IRequest<ApiResponse<AuthResultDto>>;
+public record RefreshTokenCommand(string RefreshToken, Guid? CompanyUuid = null) : IRequest<ApiResponse<AuthResultDto>>;

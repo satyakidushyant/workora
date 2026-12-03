@@ -28,6 +28,11 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
 
         builder.HasIndex(x => x.Code).IsUnique();
 
+        builder.HasOne(x => x.Tenant)
+            .WithMany(t => t.Companies)
+            .HasForeignKey(x => x.TenantId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(x => x.RegistrationNumber).HasMaxLength(100);
         builder.Property(x => x.TaxId).HasMaxLength(100);
         builder.Property(x => x.Email).HasMaxLength(255);
@@ -47,6 +52,5 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
             .HasForeignKey(x => x.CompanyId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -28,6 +28,5 @@ public class DocumentConfiguration : IEntityTypeConfiguration<Document>
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

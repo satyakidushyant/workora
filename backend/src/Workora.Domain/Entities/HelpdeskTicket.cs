@@ -7,7 +7,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an internal HR, payroll, or IT support ticket.
 /// </summary>
-public class HelpdeskTicket : AuditableEntity
+public class HelpdeskTicket : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key to the company.

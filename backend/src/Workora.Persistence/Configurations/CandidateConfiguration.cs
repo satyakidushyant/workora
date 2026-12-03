@@ -47,6 +47,5 @@ public class CandidateConfiguration : IEntityTypeConfiguration<Candidate>
             .HasForeignKey(x => x.CandidateId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a field visit or client meeting conducted by an employee.
 /// </summary>
-public class FieldVisit : AuditableEntity
+public class FieldVisit : TenantAuditableEntity
 {
     /// <summary>
     /// The employee conducting the field visit.

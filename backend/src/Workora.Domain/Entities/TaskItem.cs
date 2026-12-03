@@ -7,7 +7,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an operational or HR task assigned to an employee.
 /// </summary>
-public class TaskItem : AuditableEntity
+public class TaskItem : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key to the company.

@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a job vacancy listing for talent acquisition.
 /// </summary>
-public class JobPosting : AuditableEntity
+public class JobPosting : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the company.

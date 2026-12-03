@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a company or regional holiday.
 /// </summary>
-public class Holiday : AuditableEntity
+public class Holiday : TenantAuditableEntity, ICompanyScoped
 {
     /// <summary>
     /// Foreign key identifier for the company.

@@ -34,6 +34,5 @@ public class PayslipConfiguration : IEntityTypeConfiguration<Payslip>
             .HasForeignKey(x => x.PayslipId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

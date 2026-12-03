@@ -35,6 +35,5 @@ public class EmployeeOnboardingConfiguration : IEntityTypeConfiguration<Employee
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(e => new { e.EmployeeId, e.ChecklistId }).IsUnique();
-        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents an in-app notification delivered to a user.
 /// </summary>
-public class Notification : BaseEntity
+public class Notification : TenantOptionalEntity
 {
     /// <summary>
     /// Foreign key identifier for the recipient user.

@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a scheduled monthly installment for a loan.
 /// </summary>
-public class LoanEmiSchedule : BaseEntity
+public class LoanEmiSchedule : TenantEntity
 {
     /// <summary>
     /// Identifier of the parent loan.

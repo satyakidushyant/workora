@@ -26,6 +26,5 @@ public class SalaryStructureConfiguration : IEntityTypeConfiguration<SalaryStruc
             .HasForeignKey(x => x.SalaryStructureId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a token used for password resets.
 /// </summary>
-public class PasswordResetToken : AuditableEntity
+public class PasswordResetToken : TenantOptionalAuditableEntity
 {
     /// <summary>
     /// The ID of the user requesting the reset.

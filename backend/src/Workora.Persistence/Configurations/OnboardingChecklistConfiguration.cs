@@ -17,6 +17,5 @@ public class OnboardingChecklistConfiguration : IEntityTypeConfiguration<Onboard
         builder.Property(e => e.TaskName).HasMaxLength(150).IsRequired();
         builder.Property(e => e.AssignedRole).HasMaxLength(50).IsRequired();
         builder.Property(e => e.IsMandatory).IsRequired();
-        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

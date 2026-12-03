@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a job title/designation within a department.
 /// </summary>
-public class Designation : AuditableEntity
+public class Designation : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key identifier for the department.

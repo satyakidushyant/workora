@@ -24,6 +24,5 @@ public class ShiftConfiguration : IEntityTypeConfiguration<Shift>
 
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

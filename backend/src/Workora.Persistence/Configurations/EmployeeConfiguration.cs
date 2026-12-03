@@ -23,7 +23,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.HasIndex(x => x.EmployeeCode).IsUnique();
+        builder.HasIndex(x => new { x.CompanyId, x.EmployeeCode }).IsUnique();
 
         builder.Property(x => x.FirstName)
             .IsRequired()
@@ -40,7 +40,7 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .IsRequired()
             .HasMaxLength(255);
 
-        builder.HasIndex(x => x.Email).IsUnique();
+        builder.HasIndex(x => new { x.TenantId, x.Email }).IsUnique();
 
         builder.Property(x => x.Phone).HasMaxLength(50);
 
@@ -48,10 +48,15 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.HasIndex(x => x.NationalId).IsUnique();
+        builder.HasIndex(x => new { x.TenantId, x.NationalId }).IsUnique();
 
         builder.Property(x => x.TerminationReason).HasMaxLength(500);
         builder.Property(x => x.Address).HasMaxLength(500);
+
+        builder.HasOne(x => x.Company)
+            .WithMany()
+            .HasForeignKey(x => x.CompanyId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)
             .WithMany()
@@ -93,6 +98,5 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

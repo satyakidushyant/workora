@@ -9,6 +9,11 @@ public class ApiResponse<T>
     public string? CorrelationId { get; init; }
 
     /// <summary>
+    /// Gets the machine-readable error code for failures that need one (e.g. TENANT_SUSPENDED).
+    /// </summary>
+    public string? ErrorCode { get; init; }
+
+    /// <summary>
     /// Creates a successful API response.
     /// </summary>
     public static ApiResponse<T> Success(T data, string? message = null) => new() { IsSuccess = true, Data = data, Message = message };
@@ -16,6 +21,6 @@ public class ApiResponse<T>
     /// <summary>
     /// Creates a failed API response.
     /// </summary>
-    public static ApiResponse<T> Fail(string message, List<FieldError>? errors = null) =>
-        new() { IsSuccess = false, Message = message, Errors = errors };
+    public static ApiResponse<T> Fail(string message, List<FieldError>? errors = null, string? errorCode = null) =>
+        new() { IsSuccess = false, Message = message, Errors = errors, ErrorCode = errorCode };
 }

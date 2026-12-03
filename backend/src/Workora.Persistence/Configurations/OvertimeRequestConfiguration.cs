@@ -32,6 +32,5 @@ public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeReq
         builder.HasIndex(e => e.Status);
         builder.HasIndex(e => e.OvertimeDate);
 
-        builder.HasQueryFilter(e => !e.IsDeleted);
     }
 }

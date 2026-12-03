@@ -5,7 +5,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a refresh token for maintaining user sessions.
 /// </summary>
-public class RefreshToken : AuditableEntity
+public class RefreshToken : TenantOptionalAuditableEntity
 {
     /// <summary>
     /// The hashed token string.

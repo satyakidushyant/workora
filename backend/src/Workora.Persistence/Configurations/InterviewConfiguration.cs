@@ -31,6 +31,5 @@ public class InterviewConfiguration : IEntityTypeConfiguration<Interview>
             .HasForeignKey(x => x.InterviewerEmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }

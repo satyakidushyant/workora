@@ -6,7 +6,7 @@ namespace Workora.Domain.Entities;
 /// <summary>
 /// Represents a message or status update in a ticket discussion thread.
 /// </summary>
-public class HelpdeskTicketComment : AuditableEntity
+public class HelpdeskTicketComment : TenantAuditableEntity
 {
     /// <summary>
     /// Foreign key to the parent helpdesk ticket.

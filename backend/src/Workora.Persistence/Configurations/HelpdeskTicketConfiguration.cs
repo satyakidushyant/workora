@@ -37,6 +37,5 @@ public class HelpdeskTicketConfiguration : IEntityTypeConfiguration<HelpdeskTick
             .HasForeignKey(x => x.TicketId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.HasQueryFilter(x => !x.IsDeleted);
     }
 }
