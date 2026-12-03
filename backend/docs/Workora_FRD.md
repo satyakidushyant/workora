@@ -1,739 +1,1127 @@
-# Workora — Functional Requirements Document (FRD)
+# Workora
+## Functional Requirements Document (FRD)
 
-**360° Human Resource Management & Payroll Platform**
+*360° Human Resource Management & Payroll Platform — Multi-Tenant SaaS*
 
-| Field | Detail |
+| | |
 |---|---|
-| Document Title | Workora — Functional Requirements Document |
-| Source Inputs | Tankhwa Patra System Architecture Analysis; Workora Backend Technical Architecture v2.0; PBAC/RBAC & Multi-Tenant 3-Tier Integration Plan |
-| Version | 2.0 |
-| Status | Draft for Stakeholder Review |
-| Prepared For | Product, Engineering, and QA Teams |
-| Scope | 3-Tier SaaS HRMS — Super Admin, Company Admin/HR/Finance/Manager, Employee Self-Service |
+| **Document ID** | WRK-FRD |
+| **Document Version** | 3.0 (Multi-Tenant Baseline) |
+| **Date** | December 3, 2026 |
+| **Status** | Baseline — For Stakeholder Approval |
+| **Prepared By** | Workora Product & Architecture Team |
+| **Prepared For** | Product, Engineering, QA and Security |
+| **Classification** | Confidential |
 
 ---
 
 ## Document Control
 
+### Document Information
+
+| Field | Value |
+|---|---|
+| Project | Workora — 360° HRMS & Payroll SaaS |
+| Document | Functional Requirements Document |
+| Version | 3.0 |
+| Filename | `backend/docs/Workora_FRD.md` |
+| Date Created | May 10, 2026 |
+| Last Modified | December 3, 2026 |
+| Owner | Product Owner, Workora |
+| Approval Authority | Product Owner and Backend Architecture lead |
+| Authority on tenancy | `backend/docs/MultiTenancy_Architecture.md` (v1.0). Where this FRD and that specification disagree on tenancy, the specification wins and this FRD is a defect. |
+
+### Source Documents
+
+| # | Document | Version | Role in this FRD |
+|---|---|---|---|
+| S1 | `MultiTenancy_Architecture.md` — Multi-Tenancy Architecture Specification | 1.0 | **Authoritative** for tenant model, isolation, resolution, plans, lifecycle, error codes and acceptance tests AC-MT-01…14 |
+| S2 | `TechnicalDocument.md` — Backend Technical Architecture & System Documentation | 2.x / 3.0 | Module architecture, schemas, endpoint catalogue |
+| S3 | `CodeStructure.md` — Backend Code Structure Documentation | 1.x / 2.0 | Layering, CQRS conventions, code templates |
+| S4 | `Workora_Full_Frontend_Backend_Logic.md` | — | End-to-end UI ↔ API flows |
+| S5 | Tankhwa Patra public product documentation | — | Feature-parity reference for HRMS modules |
+| S6 | Workora repository (`backend/src`, `frontend/workora-ui`) at commit `8494df4` | — | Tie-breaker for technology stack and as-built behaviour |
+
+### Versioning Policy
+
+| Rule | Description |
+|---|---|
+| Scheme | `MAJOR.MINOR` |
+| MAJOR (x.0) | New approved baseline: scope change, new module, change in tenancy model or phase plan. Requires full sign-off. |
+| MINOR (x.y) | Clarifications, corrected values, added acceptance criteria, resolved open items that do not change scope. Product Owner approval. |
+| Drafts | Labelled `3.1-draft.N`; never used as a development baseline. |
+| Change control | Every post-approval change is raised as a Change Request, impact-assessed and logged in the Revision History. |
+| Requirement IDs | IDs are permanent. A removed requirement is marked **Withdrawn (vX.Y)**; its ID is never reused. A changed requirement is marked **Revised (vX.Y)**. |
+
 ### Revision History
 
-| Version | Date | Author | Description |
-|---|---|---|---|
-| 0.1 | 2026-05-10 | Solution Architecture Team | Initial architecture draft |
-| 1.0 | 2026-07-02 | Solution Architecture Team | Baseline architecture for development kickoff |
-| 2.0 | 2026-08-25 | Solution Architecture Team | 360° HRMS transformation; 3-tier SaaS architecture |
-| FRD 2.0 | 2026-08-26 | Product Team | Complete rewrite based on Tankhwa Patra analysis + architecture spec consolidation |
+| Version | Date | Author | Affected Sections | Summary of Change |
+|---|---|---|---|---|
+| 0.1 | 2026-05-10 | Solution Architecture Team | All | Initial architecture draft |
+| 1.0 | 2026-07-02 | Solution Architecture Team | All | Baseline for development kickoff |
+| 2.0 | 2026-08-25 | Solution Architecture Team | All | 360° HRMS transformation; 3-tier SaaS architecture |
+| FRD 2.0 | 2026-08-26 | Product Team | All | Rewrite from Tankhwa Patra analysis + architecture consolidation |
+| **3.0** | **2026-12-03** | **Product & Architecture Team** | **All** | **Multi-tenant alignment: Tenant → Companies model (a Tenant/"Organization" owns one or more legal-entity Companies); shared PostgreSQL database with `tenant_id` on every tenant-owned row, EF Core named query filters and save interceptor (RLS as later defence in depth); tenant resolved from JWT claims only (`tid`, `cid`); platform-unique email; Uuid-only external identifiers; TenantAdmin and platform roles; user company access and company switcher; SuperAdmin support mode via `X-Tenant-Id` (read-only by default, audited, visible to tenant); subscriptions with module licensing, seat cap and company cap; tenant lifecycle states and provisioning; per-module tenancy scope; new endpoints, headers and error codes; acceptance tests AC-MT-01…14; phased rollout P0–P5; stack corrected to .NET 10 / EF Core 10 / Next.js 15 + React 19.** |
 
-### Purpose of This Document
+---
 
-This FRD defines the functional and non-functional requirements for Workora, a multi-tenant, cloud-native 360° Human Resource Management and Payroll SaaS platform. It is based on an analysis of Tankhwa Patra's publicly documented HRMS capabilities combined with Workora's technical architecture specifications.
+## Table of Contents
 
-> **Why this document exists** — Tankhwa Patra represents a mature, production-tested HRMS platform. This document translates its documented capabilities into a structured, traceable set of requirements for Workora, ensuring feature parity where appropriate while leveraging Workora's modern .NET 9 / Clean Architecture / DDD / CQRS foundation.
+1. [Introduction](#1-introduction)
+2. [Product Overview](#2-product-overview)
+3. [Functional Requirements — Platform, Tenancy & Core HRMS Modules](#3-functional-requirements--platform-tenancy--core-hrms-modules)
+4. [Functional Requirements — Access Control, Tenancy & Navigation](#4-functional-requirements--access-control-tenancy--navigation)
+5. [Cross-Cutting Requirement — Multi-Level Approval Engine](#5-cross-cutting-requirement--multi-level-approval-engine)
+6. [Data Requirements Summary](#6-data-requirements-summary)
+7. [External Interface Requirements](#7-external-interface-requirements)
+8. [Non-Functional Requirements](#8-non-functional-requirements)
+9. [Verification & Acceptance Plan](#9-verification--acceptance-plan)
+10. [Appendix A — Requirement Priority Legend](#appendix-a--requirement-priority-legend)
+11. [Appendix B — Complete Admin Navigation Reference](#appendix-b--complete-admin-navigation-reference)
+12. [Appendix C — Open Items Carried Forward for Product Decision](#appendix-c--open-items-carried-forward-for-product-decision)
+13. [Appendix D — Requirement Traceability to Multi-Tenancy Spec](#appendix-d--requirement-traceability-to-multi-tenancy-spec)
 
 ---
 
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document defines the functional and non-functional requirements for Workora, a multi-tenant, cloud-native 360° Human Resource Management and Payroll SaaS platform. It is intended for use by product owners, backend and frontend engineers, QA, and security reviewers as the single source of truth for what the system must do, who may do it, and how correctness will be verified.
 
-### 1.2 Scope
-- **In scope:** platform-level SaaS governance (tenant onboarding, subscription/module licensing); tenant-level HR, attendance, leave, payroll, statutory compliance, loans, expenses, field tracking, assets, tasks, performance, helpdesk, documents, and policies; employee self-service; permission-based access control and strict multi-tenant data isolation; the Workora AI conversational assistant.
-- **Out of scope for this revision:** payment gateway integration for SaaS billing collection, native mobile app store submission processes, and any country's statutory payroll rules other than India (EPF/ESIC/PT/TDS/Gratuity/Bonus).
+This document defines the functional and non-functional requirements of Workora, a multi-tenant, cloud-native 360° Human Resource Management and Payroll SaaS platform. It is the single reference for **what** the system must do, **who** may do it, **within which tenant and company boundary**, and **how** correctness is verified.
 
-### 1.3 Definitions & Abbreviations
+| Audience | Use |
+|---|---|
+| Product Owner | Approve scope; confirm business alignment |
+| Project Manager | Plan releases against phases P0–P5 |
+| Designers | Design screens that satisfy each requirement and tier |
+| Backend / Frontend developers | Implement against numbered requirements |
+| QA | Derive test cases from FRs and acceptance criteria (incl. AC-MT-xx) |
+| Security reviewers | Verify isolation, authorization and audit requirements |
+
+### 1.2 Product Summary
+
+Workora is sold to **customer organizations** (tenants). Each organization may run **one or more legal-entity companies** (separate PAN, TAN, PF, ESIC, PT and GST registrations, separate payroll) under one subscription and one HR team. Workora is the system of record for workforce, time, leave, payroll and statutory compliance data for every company of every tenant, with strict data isolation between tenants.
+
+### 1.3 Scope
+
+**In scope (across all phases):**
+
+- Platform governance: tenant (organization) provisioning, lifecycle, subscription plans, module licensing, seat and company caps, platform analytics, audited support mode.
+- Tenant governance: organization profile, multiple companies (legal entities), users, custom roles, company access.
+- Company-level HR: organization structure, employee master & lifecycle, recruitment & onboarding, attendance & rosters, leave, payroll, India statutory compliance, loans, expenses, field tracking, assets, tasks, performance, helpdesk, documents, policies, reports, notifications.
+- Employee self-service (web and mobile-responsive).
+- Permission-based access control (PBAC) and strict multi-tenant data isolation.
+- Workora AI conversational assistant.
+
+**Explicitly out of scope:**
+
+| # | Out of scope | Note |
+|---|---|---|
+| OOS-1 | Payment-gateway collection of SaaS subscription fees | Subscription status is set by platform users; gateway integration is an open item (Appendix C). |
+| OOS-2 | Native mobile app-store submissions | ESS is mobile-responsive web. |
+| OOS-3 | Statutory payroll rules outside India | EPF / ESIC / PT / TDS / Gratuity / Bonus only. |
+| OOS-4 | Database-per-tenant or dedicated-database tenants | Decision ADR-MT-02 (shared database). |
+| OOS-5 | Subdomain-based tenant routing / tenant-branded login URL | Decision ADR-MT-03 (JWT claims only). |
+| OOS-6 | Moving a company from one tenant to another | MT-H-02. |
+
+### 1.4 Conventions
+
+**Requirement ID format:** `FR-<NN>.<n>` for module functional requirements (`NN` = module number in §3), `FR-AC.<n>` for access-control/tenancy/navigation, `FR-APPR.<n>` for the approval engine, `NFR-<AREA>.<n>` for non-functional requirements, `AC-<n>` and `AC-MT-<nn>` for acceptance criteria. Rule IDs of the form `MT-x-nn` refer to `MultiTenancy_Architecture.md`.
+
+**Priority (MoSCoW):**
+
+| Priority | Meaning |
+|---|---|
+| **Must** | Release-blocking for the phase. |
+| **Must — Critical** | Must, and a failure is a Severity-1 security/data-isolation defect. |
+| **Should** | Important; may slip one release with Product Owner sign-off. |
+| **Could** | Desirable; delivered if capacity allows. |
+
+**Phase:** `P0`–`P5` as defined in §2.6.
+
+**Language:** "shall" = mandatory; "should" = recommendation; "may" = option.
+
+**Tenancy scope labels** (used in every module section):
+
+| Label | Meaning |
+|---|---|
+| **Platform** | Global data with no tenant (e.g., plan catalogue, permission catalogue). |
+| **Platform-or-Tenant** | Row may be global (`tenant_id` NULL) or owned by one tenant (e.g., roles, settings, audit logs). |
+| **Tenant-wide** | Owned by one tenant and shared by all its companies (e.g., users, designations). |
+| **Company-scoped** | Owned by one company of one tenant (e.g., employees, payroll runs). Visible only to users with access to that company. |
+
+### 1.5 Definitions & Abbreviations
 
 | Term | Definition |
 |---|---|
-| HRMS | Human Resource Management System |
-| ESS | Employee Self-Service portal (Level 3 tier) |
-| PBAC | Permission-Based Access Control — authorization decided by discrete `{module}.{action}` permission strings rather than coarse role checks |
-| RBAC | Role-Based Access Control — permissions grouped into named roles assigned to users |
-| Tenant | A single customer organization onboarded onto the shared Workora platform, isolated by `tenant_id` |
-| CQRS | Command Query Responsibility Segregation — the backend pattern separating write (Command) and read (Query) operations |
-| LOP | Loss of Pay — unpaid absence days deducted in payroll |
-| EMI | Equated Monthly Installment — recurring loan/advance repayment amount |
-| ECR | Electronic Challan-cum-Return — the statutory EPF filing format |
-| TDS | Tax Deducted at Source (Indian income tax withholding) |
-| CTC | Cost to Company — total annual compensation package |
+| **Platform** | Workora itself, operated by the platform owner. |
+| **Platform user** | A user with no tenant (`tenant_id` NULL): SuperAdmin, PlatformSupport, PlatformBilling. |
+| **Tenant / Organization** | A customer organization holding one subscription; the root of data isolation. Called **Organization** in the UI and in `/superadmin/organizations` routes; class `Tenant` in code. |
+| **Company** | A legal entity inside a tenant with its own statutory registrations, fiscal year and payroll. |
+| **Active company** | The company a tenant user is currently working in (JWT claim `cid`), changed via the company switcher. |
+| **Tenant user** | A user belonging to exactly one tenant, with access to one or more of its companies. |
+| **TenantAdmin** | The tenant owner role: full tenant permissions plus company creation, user/company access and billing view. |
+| **Support mode** | A platform user acting inside one tenant via the `X-Tenant-Id` header; read-only by default, always audited. |
+| **Seat** | An active employee (`Active`, `Probation`, `NoticePeriod`) counted across all companies of a tenant. |
+| **Module** | A licensable functional area identified by a module code (e.g., `PAYROLL`). |
+| **Uuid** | The externally visible `Guid` identifier of a record. Internal `int` ids never leave the API. |
+| HRMS / ESS | Human Resource Management System / Employee Self-Service |
+| PBAC / RBAC | Permission-Based / Role-Based Access Control (`{module}.{action}` permission strings grouped into roles) |
+| CQRS | Command Query Responsibility Segregation |
+| LOP / EMI / CTC | Loss of Pay / Equated Monthly Installment / Cost to Company |
+| ECR / TDS | EPF Electronic Challan-cum-Return / Tax Deducted at Source |
 | FR / NFR / AC | Functional Requirement / Non-Functional Requirement / Acceptance Criterion |
 
-### 1.4 References
-- Tankhwa Patra — Business Landing Page & Product Features Documentation
-- Workora — Backend Technical Architecture & System Documentation, v2.0
-- PBAC, RBAC, and Multi-Tenant 3-Tier Architecture Integration — remediation plan
+### 1.6 References
+
+- `MultiTenancy_Architecture.md` v1.0 (authority on tenancy)
+- `TechnicalDocument.md`, `CodeStructure.md`, `Workora_Full_Frontend_Backend_Logic.md`
+- Tankhwa Patra — business landing page and product feature documentation
+- OWASP API Security Top 10 (2023)
 
 ---
 
-## 2. Overall Description
+## 2. Product Overview
 
-### 2.1 Product Perspective
-Workora is a new, self-contained SaaS product built on .NET 9 / Clean Architecture / DDD / CQRS with a PostgreSQL data store, Angular frontend, and Azure-hosted infrastructure. It is the system of record for workforce, time, leave, payroll, and compliance data for each tenant company that onboards onto it.
+### 2.1 Business Problem
 
-### 2.2 The Three User Tiers
+Indian employers — especially groups with several legal entities, factories and field teams — run HR, attendance and payroll across disconnected spreadsheets and point tools. Statutory filings are per legal entity, while HR teams and policies are often shared across the group. They need one system that respects legal-entity boundaries for payroll and compliance but lets one HR team manage the whole organization.
 
-| Tier | Who | What they can do |
+### 2.2 Vision
+
+A single, secure, multi-tenant platform where every customer organization runs its complete people operations — across all of its companies — with zero risk of its data being seen by any other customer.
+
+### 2.3 Guiding Principles
+
+| # | Principle | Meaning for requirements |
 |---|---|---|
-| **Level 1 — Super Admin** | Workora platform owner/operator | Onboard and suspend tenant organizations; define subscription plans and module licensing; view platform-wide analytics and audit logs; switch viewing context into any tenant for support purposes. |
-| **Level 2 — Company Admin / HR / Finance / Manager** | Tenant-side administrators and people managers | Configure their own company (branches, departments, shifts, leave policy); manage their own employees end-to-end; approve leave, regularization, expense, loan, and payroll workflows; run and lock payroll; view statutory compliance reports — all strictly scoped to their own company. |
-| **Level 3 — Employee (ESS)** | Every onboarded employee | Punch attendance; apply for and track leave; view/download payslips; submit expense claims and loan requests; view assigned assets and tasks; acknowledge policies; use the Workora AI assistant. |
+| GP-1 | Isolation first | Tenant isolation is enforced server-side in four layers (input rules, query filters, save interceptor, RLS); any leak is Severity-1. |
+| GP-2 | Legal entity is the payroll unit | Payroll, statutory exports, fiscal years and employee codes are per company. |
+| GP-3 | One organization, one subscription | Plan, seats, modules and billing are per tenant and shared by its companies. |
+| GP-4 | Least privilege | PBAC on every endpoint; platform permissions can never be granted to tenant roles. |
+| GP-5 | Transparent support | Platform staff access to tenant data is explicit, audited and visible to the tenant. |
+| GP-6 | No guessable identifiers | Only Uuids appear in URLs, tokens and headers. |
 
-### 2.3 Operating Environment
-- .NET 9 / ASP.NET Core Web API backend, PostgreSQL 16 with Row-Level Security, Redis distributed cache, Azure Service Bus event backbone.
-- Web admin dashboard and mobile-responsive ESS portal (Angular), consuming versioned REST APIs (`/api/v1/...`).
-- Deployed on Azure App Service (API), AKS (background workers), Azure Blob Storage (documents), Azure Application Insights (observability).
+### 2.4 The Three User Tiers
 
-### 2.4 Assumptions & Constraints
-- All statutory payroll calculations target Indian regulations only (EPF/ESIC/PT/TDS/Gratuity/Bonus) for this release.
-- Multi-tenancy uses a shared database with row-level isolation, not database-per-tenant — this is a deliberate cost/operability trade-off that makes server-side tenant-filter enforcement a release-blocking requirement rather than a nice-to-have.
-- The existing defect where `/auth/me` returns a hardcoded Super Admin role must be fixed before any other access-control requirement in this document can be meaningfully verified.
+| Tier | Who | What they can do | Scope |
+|---|---|---|---|
+| **Level 1 — Platform** | SuperAdmin, PlatformSupport, PlatformBilling (platform users, no tenant) | Provision, suspend, reactivate and cancel organizations; manage plans, module licensing, seat/company limits and subscriptions; view platform analytics and platform audit; enter an organization in **support mode** for troubleshooting. | Platform tables; tenant data only through audited platform handlers or support mode. |
+| **Level 2 — Tenant administration** | TenantAdmin, HRAdmin, FinanceManager, Manager, custom tenant roles | Manage the organization profile and companies (TenantAdmin); configure company structure, shifts, leave and payroll policy; manage employees end-to-end; approve workflows; run and lock payroll; view statutory reports. | Own tenant only; company data limited to the user's **allowed companies**; operational screens work on the **active company**. |
+| **Level 3 — Employee (ESS)** | Every employee with a login | Punch attendance; apply for leave; view payslips; submit expenses and loan requests; view assets and tasks; acknowledge policies; use the AI assistant. | Own records in own company only. |
 
----
+### 2.5 Business Objectives & Key Performance Indicators
 
-## 3. Functional Requirements — Core HRMS Modules
-
-Each subsection below corresponds to one functional module of the platform. Requirements are numbered `FR-<module>.<n>` for traceability into test cases and sprint tickets. Priority follows MoSCoW (Must / Should / Could).
-
----
-
-### 3.1 Platform Subscriptions & Tiered Plans
-
-**Primary Actor(s):** Super Admin
-
-*Allows the Super Admin to define SaaS subscription tiers (Starter, Professional, Enterprise, Custom), pricing, seat limits, and the module-license matrix each tier unlocks.*
-
-| FR ID | Requirement Description | Priority |
+| Objective | Target | Timeline |
 |---|---|---|
-| FR-01.1 | The system shall allow a Super Admin to create, update, and delete subscription plans, each with a code, name, base monthly price, per-employee price, max seat count, and a JSON list of licensed module codes. | Must |
-| FR-01.2 | The system shall prevent deletion of a subscription plan while one or more tenant organizations are actively subscribed to it. | Must |
-| FR-01.3 | The system shall allow Super Admin to list and inspect all subscription plans with their module matrices. | Must |
-| FR-01.4 | The system shall support tiered feature availability where modules (Employee, Attendance, Leave, Payroll, PF/ESIC, Onboarding, Expense, Performance, Task, Helpdesk) are enabled/disabled per plan. | Must |
+| Organizations (tenants) live on the platform | 50+ | 6 months after P4 |
+| Employees under management (seats in use) | 25,000+ | 12 months after P4 |
+| Multi-company tenants | ≥ 20% of tenants run 2+ companies | 12 months after P4 |
+| Trial → paid conversion | ≥ 25% | Ongoing |
+| Cross-tenant data incidents | **0** | Always |
+| Payroll run accuracy (no post-lock corrections) | ≥ 99.5% of runs | Ongoing |
+
+| Group | KPIs |
+|---|---|
+| Platform | Active tenants by status; MRR; seats sold vs used; companies per tenant; churn; trial conversion |
+| Product usage | Monthly payroll runs per company; ESS weekly active users; attendance capture rate; approval turnaround time |
+| Quality & security | Isolation test pass rate (AC-MT suite = 100%); support-mode sessions per tenant; 5xx error rate; p95 API latency |
+
+### 2.6 Phased Rollout
+
+Phases follow the migration plan in `MultiTenancy_Architecture.md` §16. Module functionality (§3.7–3.37) already built continues to ship; each phase adds tenancy capability.
+
+| Phase | Scope highlights | Exit criteria |
+|---|---|---|
+| **P0 — Documentation** | This FRD v3.0, Multi-Tenancy Spec, Technical Document, Code Structure, Logic document | Documents approved and merged |
+| **P1 — Schema foundation** | `Tenant` and related entities; `tenant_id`/`company_id` columns on every scoped table; backfill one tenant per existing company; `NOT NULL` applied | Every tenant-owned row carries `tenant_id`; no functional change |
+| **P2 — Context & filters** | `ITenantContext`, tenant resolution middleware, JWT `tid`/`cid`, named query filters, stamping interceptor; legacy `TenantResolutionService` removed | AC-MT-01…07 pass |
+| **P3 — Identity** | TenantAdmin and platform roles, tenant custom roles, user company access, company switcher, `/auth/me` v3 contract, tenant-scoped unique keys | AC-MT-08 passes; company switcher live in UI |
+| **P4 — Commercial** | Tenant subscriptions, plan modules, module gate, seat and company caps, lifecycle states, provisioning, support mode | AC-MT-09…12 pass |
+| **P5 — Hardening** | Tenant-aware cache/files/jobs/logs, composite FKs, PostgreSQL RLS, architecture tests, tenant export and purge | AC-MT-13…14 and architecture tests pass; RLS enabled in staging |
+
+### 2.7 Operating Environment
+
+- **Backend:** .NET 10 / ASP.NET Core Web API, Clean Architecture (Domain, Application, Infrastructure, Persistence, Shared, API), CQRS with MediatR, FluentValidation, AutoMapper.
+- **Data:** PostgreSQL (EF Core 10 with Npgsql, snake_case naming), Redis distributed cache, Cloudinary for files.
+- **Frontend:** Next.js 15 (App Router) + React 19 + TypeScript + Tailwind CSS (same stack as the JaXmart frontend), consuming versioned REST APIs (`/api/v1/...`).
+- **Identifiers:** `int` primary/foreign keys internally; `Guid Uuid` on every entity for all external use (routes, payloads, JWT claims, headers).
+- **Logging:** NLog with per-request scope (CorrelationId, TenantId, CompanyId, UserId, SupportMode).
+
+### 2.8 Assumptions
+
+| # | Assumption |
+|---|---|
+| A-1 | Statutory payroll targets Indian regulations only in this release. |
+| A-2 | Every tenant has at least one company; most tenants start with one. |
+| A-3 | A person who works for two tenants uses two different email addresses (email is unique platform-wide). |
+| A-4 | Subscription payments are collected outside the platform; platform users record plan and status changes. |
+| A-5 | Existing single-company data is migrated by creating one tenant per existing company (P1 backfill). |
+
+### 2.9 Constraints
+
+| # | Constraint |
+|---|---|
+| C-1 | Shared database, shared schema; isolation must therefore be enforced in software on every query and write (release-blocking). |
+| C-2 | Tenant identity comes only from the JWT; no client-supplied `tenantId` is ever trusted. |
+| C-3 | A company never changes tenant; an employee never changes company (transfer across companies = exit + rehire). |
+| C-4 | The `/auth/me` endpoint must return real database-derived identity and tenant context before any access-control requirement can be verified. |
 
 ---
 
-### 3.2 Organizations & Multi-Tenant Management
+## 3. Functional Requirements — Platform, Tenancy & Core HRMS Modules
 
-**Primary Actor(s):** Super Admin
+Each subsection is one functional module. Every module states its **Tenancy scope**. Unless stated otherwise, all requirements in §3.7–§3.37 inherit the isolation rules of §4 (FR-AC.13–FR-AC.20): data is filtered to the caller's tenant and allowed companies, cross-tenant references return 404, and no tenant identifier is accepted from the client.
 
-*Onboards customer organizations (tenants), assigns them a subscription plan, and governs suspension / reactivation of tenant access.*
+---
 
-| FR ID | Requirement Description | Priority |
+### 3.1 Platform Subscriptions, Plans & Module Licensing
+
+**Primary Actor(s):** SuperAdmin, PlatformBilling
+**Tenancy scope:** Platform (`subscription_plans`, `plan_modules`); Tenant-wide (`tenant_subscriptions`, `tenant_module_overrides`). **Module code:** `PLANS`.
+
+*Defines subscription tiers (Starter, Professional, Enterprise, Custom), pricing, seat and company limits, trial length, and the modules each tier unlocks; assigns subscriptions to organizations.*
+
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-01.1 | **Revised (3.0)** The system shall allow a SuperAdmin to create, update and deactivate subscription plans, each with code, name, description, price, billing cycle, maximum employees (seats), maximum companies, trial days, public/private flag and a list of included module codes (`plan_modules`). | Must | P4 |
+| FR-01.2 | The system shall prevent deletion of a plan while any tenant subscription (current or historical) references it; such plans may only be deactivated. | Must | P4 |
+| FR-01.3 | The system shall allow platform users to list and inspect all plans with their module matrices. | Must | P4 |
+| FR-01.4 | The system shall support tiered feature availability where modules are enabled per plan (module list in `TechnicalDocument.md` §6.2). | Must | P4 |
+| FR-01.5 | **New (3.0)** Each tenant shall have exactly one *current* `TenantSubscription` (plan, status, start date, end date, grace-until date, seat limit, company limit). Previous subscriptions are kept as history. | Must | P4 |
+| FR-01.6 | **New (3.0)** A SuperAdmin or PlatformBilling user shall be able to change a tenant's plan, raise its seat or company limit above the plan default, extend dates and record status changes (`Trial`, `Active`, `PastDue`, `Cancelled`, `Expired`). | Must | P4 |
+| FR-01.7 | **New (3.0)** A SuperAdmin shall be able to add or remove individual modules for one tenant (module overrides). Effective modules = plan modules ∪ enabled overrides − disabled overrides. | Should | P4 |
+| FR-01.8 | **New (3.0)** Every API controller belonging to a licensable module shall be guarded so that a request from a tenant whose effective modules exclude it fails with `403 MODULE_NOT_LICENSED`. | Must | P4 |
+| FR-01.9 | **New (3.0)** The effective module list shall be returned by `/auth/me` so that the UI hides unlicensed modules. | Must | P4 |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
 |---|---|---|
-| FR-02.1 | The system shall allow Super Admin to register a new tenant organization with a unique code, domain, subscription plan, and subscription validity window. | Must |
-| FR-02.2 | The system shall allow Super Admin to update, suspend, and reactivate a tenant organization. | Must |
-| FR-02.3 | The system shall block creation of new employees once a tenant's active headcount reaches the `max_employees` seat cap of its subscription plan. | Must |
-| FR-02.4 | The system shall expose tenant usage metrics (seats used, module usage, API throughput) to the Super Admin. | Should |
-| FR-02.5 | Every tenant-owned record shall carry a mandatory `tenant_id` and be protected by a server-side global query filter. | Must — Critical |
+| AC-01.1 | Delete a plan used by a tenant | Rejected; plan can only be deactivated |
+| AC-01.2 | Tenant on Starter calls a `PERFORMANCE` endpoint | `403 MODULE_NOT_LICENSED`; sidebar does not show Performance |
+| AC-01.3 | SuperAdmin enables `PERFORMANCE` override for that tenant | Endpoint works within 5 minutes (tenant cache TTL) or immediately after cache eviction |
+| AC-01.4 | Plan change from Starter to Professional | New current subscription row; old row kept with `is_current = false` |
+
+---
+
+### 3.2 Organizations (Tenants) & Multi-Tenant Management
+
+**Primary Actor(s):** SuperAdmin, PlatformSupport, TenantAdmin
+**Tenancy scope:** Platform (`tenants`). **Module code:** `TENANTS`.
+
+*Provisions customer organizations, governs their lifecycle, enforces seat and company caps, and provides audited support access.*
+
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-02.1 | **Revised (3.0)** The system shall allow a SuperAdmin to register a new organization (tenant) with a unique tenant code, name, legal name, primary email, phone, country (default IN), time zone (default Asia/Kolkata), chosen plan, and the details of its first company and owner user. | Must | P4 |
+| FR-02.2 | **Revised (3.0)** Registration shall run as one atomic provisioning transaction: create tenant (status `Provisioning`) → create current subscription (`Trial`) → create first company → seed company masters (current financial year, default leave types, General shift, weekly-off policy, national holidays of the year, default payheads) → create owner user with `TenantAdmin` role and default company access → set status `Trial`. Any failure rolls back everything. | Must | P4 |
+| FR-02.3 | **Revised (3.0)** After successful provisioning the system shall email the owner a set-password invitation link. The platform shall never choose or see the owner's password. | Must | P4 |
+| FR-02.4 | The system shall allow a SuperAdmin to update an organization's profile and to suspend, reactivate and cancel it, with a mandatory reason for suspend and cancel. | Must | P4 |
+| FR-02.5 | Every tenant-owned record shall carry a mandatory `tenant_id` and be protected by server-side global query filters (see §4). | Must — Critical | P1–P2 |
+| FR-02.6 | **Revised (3.0, was FR-02.3)** The system shall block creating, reactivating, converting (candidate → employee) or bulk-importing employees when the tenant's active seats across **all its companies** would exceed the subscription seat limit, returning `422 PLAN_SEAT_CAP_EXCEEDED` with `{ seatLimit, activeSeats, requested }`. Bulk imports are checked for the whole batch before any insert. Concurrent requests shall never exceed the cap. | Must | P4 |
+| FR-02.7 | **New (3.0)** The system shall block creating a company when the tenant's companies would exceed its company limit, returning `422 PLAN_COMPANY_CAP_EXCEEDED`. | Must | P4 |
+| FR-02.8 | **New (3.0)** Tenant lifecycle shall follow the states `Provisioning → Trial → Active ⇄ PastDue → Suspended → Cancelled → Purged` (plus `Expired` after an unconverted trial) with the access rules below. | Must | P4 |
+| FR-02.9 | **New (3.0)** On cancellation the system shall revoke all sessions of the tenant, schedule a full data export (CSV + documents) available to platform users for 90 days, and schedule purge after 90 days. Purge hard-deletes tenant rows and keeps one platform audit record. | Should | P5 |
+| FR-02.10 | **Revised (3.0, was FR-02.4)** The system shall expose tenant usage metrics to platform users: tenants by status, MRR, seats sold vs used, companies per tenant, module usage. | Should | P4 |
+| FR-02.11 | **New (3.0)** A TenantAdmin shall be able to view and update the organization profile (`GET/PUT /api/v1/tenant`) and see plan, seat usage, company usage and licensed modules. | Must | P3 |
+| FR-02.12 | **New (3.0)** Organization routes on the platform API shall identify tenants by Uuid (`/superadmin/organizations/{uuid}`), never by internal id. | Must | P3 |
+
+**Tenant status access rules (FR-02.8)**
+
+| Status | Login | Read | Write | UI |
+|---|---|---|---|---|
+| Provisioning | No | No | No | — |
+| Trial | Yes | Yes | Yes | Trial banner with days left |
+| Active | Yes | Yes | Yes | — |
+| PastDue | Yes | Yes | Yes until grace-until date, then `402 SUBSCRIPTION_EXPIRED` | Payment-due banner |
+| Expired | TenantAdmin only | Yes | `402 SUBSCRIPTION_EXPIRED` | Upgrade banner |
+| Suspended | TenantAdmin only (billing page) | `403 TENANT_SUSPENDED` | `403 TENANT_SUSPENDED` | Suspension notice |
+| Cancelled | No (`401 TENANT_CANCELLED`) | No | No | — |
+| Purged | — | — | — | — |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
+|---|---|---|
+| AC-02.1 | Register organization with valid data | Tenant `Trial`, one company with seeded masters, owner with TenantAdmin, invitation email sent |
+| AC-02.2 | Provisioning fails at step "seed masters" | No tenant, company, user or subscription row remains |
+| AC-02.3 | Seat limit 10, 10 active employees, create 11th | `422 PLAN_SEAT_CAP_EXCEEDED` |
+| AC-02.4 | Two HR users create the 10th employee simultaneously (limit 10, 9 active) | Exactly one succeeds |
+| AC-02.5 | Suspend tenant | HR/Employee login fails; TenantAdmin can log in to billing page only; APIs return `403 TENANT_SUSPENDED` |
+| AC-02.6 | Cancel tenant | All refresh tokens revoked; next refresh fails |
 
 ---
 
 ### 3.3 Authentication & Session Management
 
-**Primary Actor(s):** All Users
+**Primary Actor(s):** All users
+**Tenancy scope:** Platform-or-Tenant (`refresh_tokens`, `password_reset_tokens`, `login_audit_logs` copy the user's `tenant_id`). **Module code:** `AUTH`.
 
-*Issues and manages JWT access/refresh tokens, password resets, and active-session visibility.*
+*Authenticates users with a single platform-wide login, issues JWTs carrying the tenant and active company, manages sessions and passwords.*
 
-| FR ID | Requirement Description | Priority |
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-03.1 | The system shall authenticate users via email/password on one platform-wide login page and issue a short-lived (15 min) JWT access token plus a 7-day rotating refresh token. | Must | — |
+| FR-03.2 | The system shall hash passwords with BCrypt (work factor 12) and store only a SHA-256 hash of refresh tokens bound to a device fingerprint. | Must | — |
+| FR-03.3 | The system shall support token refresh, logout (single session) and logout-all (all devices). | Must | — |
+| FR-03.4 | The system shall support forgot-password, reset-password (one-time token) and authenticated change-password flows. Forgot-password shall respond identically whether or not the email exists. | Must | — |
+| FR-03.5 | The system shall lock a user account for 15 minutes after 5 consecutive failed login attempts. | Must | — |
+| FR-03.6 | The system shall let a user view and revoke their own active sessions/devices. | Should | — |
+| FR-03.7 | **Revised (3.0)** `/auth/me` shall return database-derived `user`, `tenant` (uuid, name, code, status, plan, seat limit, active seats, modules), `activeCompany`, `companies` (allowed, with default flag), `roles`, `permissions`, `employee` (uuid, code, department, designation) and `supportMode` — never a hardcoded role set. Contract: `MultiTenancy_Architecture.md` §6.5. | Must — Critical | P3 |
+| FR-03.8 | **New (3.0)** The access token shall carry claims `sub` (user Uuid), `tid` (tenant Uuid, tenant users only), `cid` (active company Uuid, tenant users only), `utype` (`platform`/`tenant`), roles, permissions and `sv` (security stamp). Only Uuids appear in claims. | Must | P2 |
+| FR-03.9 | **New (3.0)** On login of a tenant user the system shall load the tenant and reject login when the tenant is `Cancelled` (`401 TENANT_CANCELLED`) or `Suspended`/`Expired` (`403 TENANT_SUSPENDED` / `402`), except a TenantAdmin of a Suspended/Expired tenant, who may log in to reach the billing page. | Must | P4 |
+| FR-03.10 | **New (3.0)** On login the active company shall be the user's default allowed company. | Must | P3 |
+| FR-03.11 | **New (3.0)** `POST /api/v1/auth/switch-company { companyUuid }` shall validate that the company is in the user's allowed companies and issue a new access/refresh token pair with the new `cid`. Company switching by header is not available to tenant users. | Must | P3 |
+| FR-03.12 | **New (3.0)** The user's security stamp shall increase on password change, role change, company-access change, user deactivation and tenant suspension/cancellation; refresh with a token carrying an older `sv` shall fail and force re-login. | Must | P3 |
+| FR-03.13 | **New (3.0)** Every login attempt shall be written to `login_audit_logs` with the user's `tenant_id` (NULL for platform users), outcome, IP and user agent. | Must | P2 |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
 |---|---|---|
-| FR-03.1 | The system shall authenticate users via email/password and issue a short-lived (15 min) JWT access token plus a 7-day refresh token on successful login. | Must |
-| FR-03.2 | The system shall hash passwords using BCrypt (work factor 12) and store only the SHA-256 hash of refresh tokens, bound to a device fingerprint. | Must |
-| FR-03.3 | The system shall support token refresh, logout (single session) and logout-all (all devices). | Must |
-| FR-03.4 | The system shall support forgot-password, reset-password (via one-time token), and authenticated change-password flows. | Must |
-| FR-03.5 | The system shall lock a user account after 5 consecutive failed login attempts. | Must |
-| FR-03.6 | The system shall let a user view and revoke their own active login sessions/devices. | Should |
-| FR-03.7 | The `/auth/me` endpoint shall return the caller's real database-derived roles, permissions, tenant/company identity, department, and designation — never a hardcoded role set. | Must — Critical Fix |
+| AC-03.1 | HR user of Tenant A logs in | JWT contains `tid` = A's Uuid, `cid` = default company Uuid, no int ids |
+| AC-03.2 | `/auth/me` for that user | Returns tenant, active company, companies list, real roles/permissions |
+| AC-03.3 | Switch to a company not in allowed list | `403 COMPANY_ACCESS_DENIED`; tokens unchanged |
+| AC-03.4 | Admin removes a role from a logged-in user | Next refresh fails; user must log in again |
+| AC-03.5 | Platform SuperAdmin logs in | JWT has `utype=platform`, no `tid`/`cid` |
 
 ---
 
 ### 3.4 Users & Identity
 
-**Primary Actor(s):** HR/Admin
+**Primary Actor(s):** TenantAdmin, HRAdmin (tenant users); SuperAdmin (platform users)
+**Tenancy scope:** Platform-or-Tenant (`users`); Tenant-wide (`user_company_access`). **Module code:** `USERS`.
 
-*Manages login accounts mapped 1:1 to employee records, including role assignment.*
+*Manages login accounts, their tenant membership, role assignment and access to companies.*
 
-| FR ID | Requirement Description | Priority |
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-04.1 | The system shall allow authorized tenant admins to provision, update, deactivate and reactivate user accounts **within their own tenant**. | Must | — |
+| FR-04.2 | The system shall allow assignment of one or more roles to a user. Tenant admins may assign only system tenant roles and their own tenant's custom roles. | Must | P3 |
+| FR-04.3 | The system shall allow an authorized admin to force-reset another user's password in the same tenant. | Should | — |
+| FR-04.4 | **Revised (3.0)** Every user shall belong to exactly one tenant, except platform users, who belong to none. A user never moves between tenants. | Must | P1 |
+| FR-04.5 | **New (3.0)** User email shall be unique across the whole platform. Creating a user with an email already used in any tenant shall fail with a generic "email already in use" validation error that does not reveal which tenant uses it. | Must | P3 |
+| FR-04.6 | **New (3.0)** Each tenant user shall have at least one allowed company and exactly one default company (`user_company_access`). `PUT /api/v1/users/{uuid}/company-access` shall set the allowed companies and the default. | Must | P3 |
+| FR-04.7 | **New (3.0)** TenantAdmin users shall automatically have access to every company of their tenant, including companies created later. | Must | P3 |
+| FR-04.8 | **New (3.0)** A user linked to an employee record with only the `Employee` role shall have access exactly to that employee's company. | Must | P3 |
+| FR-04.9 | **New (3.0)** Platform users (SuperAdmin, PlatformSupport, PlatformBilling) shall be created and managed only by a SuperAdmin through platform endpoints. | Must | P3 |
+| FR-04.10 | **New (3.0)** Users shall be addressed externally by Uuid only. | Must | P3 |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
 |---|---|---|
-| FR-04.1 | The system shall allow authorized admins to provision, update, deactivate, and reactivate user accounts. | Must |
-| FR-04.2 | The system shall allow assignment of one or more roles to a user account. | Must |
-| FR-04.3 | The system shall allow an authorized admin to force-reset another user's password. | Should |
-| FR-04.4 | Every user shall belong to exactly one tenant (`tenant_id`) except the Platform Super Admin account(s). | Must |
+| AC-04.1 | Tenant A HR creates a user with an email that exists in Tenant B | Validation error; no hint of Tenant B |
+| AC-04.2 | Set company access with no default | Rejected |
+| AC-04.3 | New company created in tenant | Every TenantAdmin can switch to it immediately; other users cannot until granted |
+| AC-04.4 | Tenant A admin opens Tenant B user Uuid | 404 |
 
 ---
 
 ### 3.5 Roles & Permissions Catalog (PBAC)
 
-**Primary Actor(s):** Super Admin / HR Admin
+**Primary Actor(s):** SuperAdmin (platform & system roles), TenantAdmin (custom roles)
+**Tenancy scope:** Platform (`permissions`); Platform-or-Tenant (`roles`, `role_permissions`, `user_roles`). **Module code:** `ROLES`.
 
-*Defines the discrete permission catalog (`{module}.{action}` strings) and role-to-permission mappings that drive all authorization checks.*
+*Defines the global permission catalogue (`{module}.{action}`), the built-in roles shared by all tenants, and tenant-specific custom roles.*
 
-| FR ID | Requirement Description | Priority |
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-05.1 | **Revised (3.0)** The system shall allow a TenantAdmin to create, update, delete and clone **custom roles owned by their tenant**. Custom roles are invisible to other tenants. | Must | P3 |
+| FR-05.2 | The system shall allow an authorized admin to set the full permission matrix for a custom role in one operation. | Must | — |
+| FR-05.3 | The system shall expose a read-only catalogue of permission strings for UI-driven assignment; tenant users see only tenant-assignable permissions. | Must | — |
+| FR-05.4 | Every API endpoint shall be protected by a declarative `[Authorize(Policy = "{module}.{action}")]` permission check evaluated server-side. | Must | — |
+| FR-05.5 | Module visibility shall be controlled by permissions **and** licensed modules (FR-01.9), never by hardcoded role checks. | Must | P4 |
+| FR-05.6 | **New (3.0)** The system shall provide built-in roles: platform roles `SuperAdmin`, `PlatformSupport`, `PlatformBilling` (platform users only) and system tenant roles `TenantAdmin`, `HRAdmin`, `FinanceManager`, `Manager`, `Employee` (shared by all tenants, read-only, assignable). | Must | P3 |
+| FR-05.7 | **New (3.0)** Platform permissions (`superadmin.*`, `platform.*`) shall never be assignable to a tenant role; attempts fail with `422 PERMISSION_NOT_ASSIGNABLE`. | Must — Critical | P3 |
+| FR-05.8 | **New (3.0)** Role names shall be unique per tenant; a custom role shall not reuse a system role name. | Must | P3 |
+| FR-05.9 | **New (3.0)** A tenant shall always keep at least one active TenantAdmin; removing or deactivating the last one fails with `422 LAST_TENANT_ADMIN`. | Must | P3 |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
 |---|---|---|
-| FR-05.1 | The system shall allow creation, update, deletion, and cloning of roles scoped to a tenant. | Must |
-| FR-05.2 | The system shall allow an authorized admin to set the full permission matrix for a role in one operation. | Must |
-| FR-05.3 | The system shall expose a read-only catalog of all available permission strings for UI-driven permission assignment. | Must |
-| FR-05.4 | Every mutating API endpoint shall be protected by a declarative `[Authorize(Policy="{module}.{action}")]` permission check evaluated server-side. | Must |
-| FR-05.5 | Module visibility shall be controlled by role-based permissions, not by hardcoded role checks. | Must |
+| AC-05.1 | Tenant A creates custom role "Plant HR" | Tenant B role list does not show it |
+| AC-05.2 | Add `superadmin.access` to a custom role | `422 PERMISSION_NOT_ASSIGNABLE` |
+| AC-05.3 | Edit the system role `HRAdmin` as TenantAdmin | Rejected (read-only) |
+| AC-05.4 | Remove TenantAdmin role from the only TenantAdmin | `422 LAST_TENANT_ADMIN` |
 
 ---
 
-### 3.6 Company Profile & Legal Entities
+### 3.6 Companies (Legal Entities) & Company Profile
 
-**Primary Actor(s):** Company Admin
+**Primary Actor(s):** TenantAdmin (create companies), Company/HR Admin (profile)
+**Tenancy scope:** Tenant-wide (`companies`). **Module code:** `COMPANY`.
 
-*Maintains statutory identifiers and branding for the tenant's legal company entity.*
+*Each tenant runs one or more companies. A company holds the statutory identity, fiscal settings and branding used for payroll, compliance and documents.*
 
-| FR ID | Requirement Description | Priority |
+| FR ID | Requirement Description | Priority | Phase |
+|---|---|---|---|
+| FR-06.1 | **Revised (3.0)** The system shall allow an authorized user to view and update the **active company's** profile: legal name, short code, CIN, PAN, TAN, GSTIN, PF establishment code, ESIC code, PT registration number, state code, registered address, email, phone, website, currency (default INR) and fiscal-year start month (default April). | Must | P3 |
+| FR-06.2 | The system shall allow upload/replacement of the company logo. | Should | — |
+| FR-06.3 | **New (3.0)** A TenantAdmin with `company.create` shall be able to create additional companies (`POST /api/v1/companies`), subject to the company cap (FR-02.7). Creation seeds the same company masters as provisioning (FR-02.2) and grants every TenantAdmin access. | Must | P4 |
+| FR-06.4 | **New (3.0)** `GET /api/v1/companies` shall return only companies of the caller's tenant — all companies for a TenantAdmin, otherwise the user's allowed companies. It shall accept no tenant or company filter from tenant users. | Must — Critical | P2 |
+| FR-06.5 | **New (3.0)** Company code shall be unique within the tenant (not platform-wide). | Must | P3 |
+| FR-06.6 | **New (3.0)** A company shall never be moved to another tenant. Deactivating a company requires that it has no active employees. | Must | P3 |
+| FR-06.7 | **New (3.0)** Email notifications and generated documents (payslips, letters, Form 16) shall use the issuing company's name, logo and statutory identifiers. | Should | P5 |
+
+**Acceptance criteria**
+
+| AC | Scenario | Expected result |
 |---|---|---|
-| FR-06.1 | The system shall allow a Company Admin to view and update company profile fields: legal name, CIN, PAN, TAN, GSTIN, logo, website, and fiscal-year start month. | Must |
-| FR-06.2 | The system shall allow upload/replacement of the company logo image. | Should |
+| AC-06.1 | Tenant with company limit 2 creates a 3rd company | `422 PLAN_COMPANY_CAP_EXCEEDED` |
+| AC-06.2 | Tenants A and B both create company code `HQ` | Both succeed |
+| AC-06.3 | HR user with access to company A1 only calls `GET /companies` | Only A1 returned |
+| AC-06.4 | Deactivate company with active employees | Rejected |
 
 ---
 
 ### 3.7 Branches & Regional Locations
 
 **Primary Actor(s):** Company Admin
+**Tenancy scope:** Company-scoped (`branches`).
 
 *Manages physical/registered work locations, each with geofencing radius and timezone.*
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-07.1 | The system shall support CRUD operations on branches with address, GPS coordinates, geofence radius (metres), timezone, and head-office flag. | Must |
-| FR-07.2 | Branch data queries shall be filterable by `companyId` so a Company Admin only ever sees their own tenant's branches. | Must |
-| FR-07.3 | Each branch shall support location-specific holidays, shifts, and payroll configuration. | Should |
+| FR-07.1 | The system shall support CRUD operations on branches with address, GPS coordinates, geofence radius (metres), timezone and head-office flag. | Must |
+| FR-07.2 | **Revised (3.0)** Branch queries shall be filtered server-side to the caller's tenant and allowed companies; branch management screens work on the active company. No client-supplied tenant or company scope is trusted. | Must — Critical |
+| FR-07.3 | Each branch shall support location-specific holidays, shifts and payroll configuration. | Should |
+| FR-07.4 | **New (3.0)** Branch code shall be unique within its company. | Must |
 
 ---
 
 ### 3.8 Departments & Organizational Hierarchy
 
 **Primary Actor(s):** Company Admin
+**Tenancy scope:** Company-scoped (`departments`). Parent department must belong to the same company.
 
 *Maintains a self-referencing department tree with assigned department heads.*
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-08.1 | The system shall support CRUD operations on departments, including parent-child nesting. | Must |
-| FR-08.2 | The system shall allow assignment of an employee as a department head. | Should |
-| FR-08.3 | The system shall render a full organization tree/chart on request. | Should |
-| FR-08.4 | Departments shall be usable for attendance reports, payroll grouping, and leave approvals. | Must |
+| FR-08.1 | The system shall support CRUD operations on departments, including parent-child nesting within one company. | Must |
+| FR-08.2 | The system shall allow assignment of an employee **of the same company** as department head. | Should |
+| FR-08.3 | The system shall render the organization tree/chart for the active company on request; a TenantAdmin may view a combined tree of all companies. | Should |
+| FR-08.4 | Departments shall be usable for attendance reports, payroll grouping and leave approvals. | Must |
+| FR-08.5 | **New (3.0)** Department code shall be unique within its company. | Must |
 
 ---
 
 ### 3.9 Designations, Grades & Job Levels
 
 **Primary Actor(s):** HR Admin
+**Tenancy scope:** **Tenant-wide** (`designations`) — one set of titles, levels and grades shared by all companies of the tenant.
 
-*Defines job titles, org levels (L1–L8) and salary compensation bands per department.*
+*Defines job titles, org levels (L1–L8) and salary compensation bands.*
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-09.1 | The system shall support CRUD operations on designations, each with a level, grade, and min/max salary band. | Must |
-| FR-09.2 | Designations shall be usable for organizational reporting and salary structure assignment. | Must |
+| FR-09.1 | The system shall support CRUD operations on designations, each with a level, grade and min/max salary band. | Must |
+| FR-09.2 | Designations shall be usable for organizational reporting and salary structure assignment in every company of the tenant. | Must |
+| FR-09.3 | **New (3.0)** Designation title shall be unique within the tenant. | Must |
 
 ---
 
 ### 3.10 Financial Years & Fiscal Settings
 
 **Primary Actor(s):** Finance/HR Admin
+**Tenancy scope:** Company-scoped (`financial_years`) — each legal entity has its own fiscal calendar.
 
 *Defines the fiscal calendar used for tax projection and leave-cycle resets.*
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-10.1 | The system shall allow configuration and closure of financial years (e.g., 1 Apr – 31 Mar). | Must |
-| FR-10.2 | The system shall expose the currently active financial year to all payroll and leave computations. | Must |
+| FR-10.1 | The system shall allow configuration and closure of financial years (e.g., 1 Apr – 31 Mar) per company. | Must |
+| FR-10.2 | The system shall expose the active financial year **of the employee's company** to all payroll and leave computations. | Must |
+| FR-10.3 | **New (3.0)** Financial-year names shall be unique within a company; provisioning and company creation seed the current year. | Must |
 
 ---
 
 ### 3.11 Holiday Calendars
 
 **Primary Actor(s):** HR Admin
-
-*Configures company-wide and branch-specific mandatory/floating holidays.*
+**Tenancy scope:** Company-scoped (`holidays`); optional branch narrows further.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-11.1 | The system shall support CRUD and bulk import of holiday calendar entries, scoped to company or a specific branch. | Must |
+| FR-11.1 | The system shall support CRUD and bulk import of holiday entries, scoped to a company or a specific branch of that company. | Must |
+| FR-11.2 | **New (3.0)** Provisioning and company creation shall seed the national holidays of the current year for the new company. | Should |
 
 ---
 
 ### 3.12 Weekly-Off Configurations
 
 **Primary Actor(s):** HR Admin
-
-*Defines standard weekly-off rules (5-day/6-day week, alternate Saturdays) per branch.*
+**Tenancy scope:** Company-scoped (weekly-off policies).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-12.1 | The system shall allow configuration of a weekly-off policy and its assignment to one or more branches. | Must |
+| FR-12.1 | The system shall allow configuration of a weekly-off policy and its assignment to one or more branches of the same company. | Must |
+| FR-12.2 | **New (3.0)** Provisioning and company creation shall seed a default weekly-off policy. | Should |
 
 ---
 
 ### 3.13 Employee Master & 360° Profile
 
 **Primary Actor(s):** HR Admin / Employee
+**Tenancy scope:** Company-scoped (`employees` carries `tenant_id` and `company_id`). Seats are counted across all companies of the tenant (FR-02.6).
 
-*The central record of personal, employment, statutory, and banking data for every employee, plus the ESS self-profile view.*
+*The central record of personal, employment, statutory and banking data for every employee, plus the ESS self-profile.*
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
 | FR-13.1 | The system shall allow HR to create and update the full employee record (personal, employment, statutory, banking, reporting hierarchy). | Must |
 | FR-13.2 | The system shall allow an employee to view their own 360° profile and self-update limited fields (phone, address) via `/employees/me`. | Must |
-| FR-13.3 | The system shall encrypt PAN, Aadhaar, and bank account numbers at rest using AES-GCM before persistence. | Must |
-| FR-13.4 | The system shall provide organization-chart, employment-history, and direct-reports views for a given employee. | Should |
-| FR-13.5 | The system shall support bulk employee import and export (Excel/CSV). | Should |
-| FR-13.6 | Employee list/search queries shall accept an optional `companyId` filter and, for non-Super-Admin roles, shall be forced to the caller's own `companyId` regardless of client input. | Must — Critical Fix |
-| FR-13.7 | The employee record shall serve as the central repository connecting to all other modules (attendance, leave, payroll, expenses, assets, performance). | Must |
+| FR-13.3 | The system shall encrypt PAN, Aadhaar and bank account numbers at rest using AES-GCM before persistence. | Must |
+| FR-13.4 | The system shall provide organization-chart, employment-history and direct-reports views for an employee. | Should |
+| FR-13.5 | The system shall support bulk employee import and export (Excel/CSV); imports are seat-checked as a batch (FR-02.6). | Should |
+| FR-13.6 | **Revised (3.0)** Employee list/search shall be filtered server-side to the caller's tenant and allowed companies, defaulting to the active company. An optional company filter (by Uuid) is honoured only if it is in the caller's allowed companies; otherwise the result is empty/404. A tenant identifier is never accepted. | Must — Critical |
+| FR-13.7 | The employee record shall be the central record connecting attendance, leave, payroll, expenses, assets and performance. | Must |
+| FR-13.8 | **New (3.0)** Every employee shall belong to exactly one company. Department, branch, manager, shift and salary structure referenced by an employee shall belong to the same company; designation shall belong to the same tenant. | Must — Critical |
+| FR-13.9 | **New (3.0)** Employee code shall be unique within the company; employee email shall be unique within the tenant. | Must |
 
 ---
 
 ### 3.14 Pre-Boarding, Offer Management & E-Sign
 
 **Primary Actor(s):** Recruiter/HR Admin
-
-*Issues digital offer letters and collects pre-joining candidate documents.*
+**Tenancy scope:** Company-scoped (`candidates`, `interviews`, `job_offers` copy the company of the job posting).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-14.1 | The system shall generate a PDF offer letter and deliver it via a secure, time-bound (7-day TTL) link. | Must |
-| FR-14.2 | The system shall allow the candidate to accept or decline the offer via an anonymous token-authenticated link. | Must |
+| FR-14.1 | The system shall generate a PDF offer letter (issuing company branding) and deliver it via a secure, time-bound (7-day TTL) link. | Must |
+| FR-14.2 | The system shall allow the candidate to accept or decline via an anonymous token-authenticated link; the token resolves the tenant and company from the offer record, not from the request. | Must |
 | FR-14.3 | The system shall allow HR to resend an offer letter and list all issued offers with status. | Should |
 | FR-14.4 | The system shall track document collection status (Aadhaar, PAN, Photo, Education, Bank) during pre-boarding. | Must |
+| FR-14.5 | **New (3.0)** Converting an accepted candidate to an employee shall create the employee in the offer's company and is subject to the seat cap. | Must |
 
 ---
 
 ### 3.15 Onboarding Checklists & Document Verification
 
 **Primary Actor(s):** HR Admin
-
-*Tracks configurable joining checklist items through completion.*
+**Tenancy scope:** Company-scoped (`onboarding_checklists`, `employee_onboardings`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-15.1 | The system shall allow HR to define an onboarding checklist and verify each item (ID card, email, laptop, document checks, policy acceptance, attendance setup). | Must |
-| FR-15.2 | The system shall expose a per-employee onboarding status and a list of all pending onboardings. | Should |
+| FR-15.1 | The system shall allow HR to define onboarding checklists per company and verify each item (ID card, email, laptop, document checks, policy acceptance, attendance setup). | Must |
+| FR-15.2 | The system shall expose per-employee onboarding status and a list of pending onboardings for the active company. | Should |
 
 ---
 
 ### 3.16 Employee Lifecycle (Transfers, Promotions, Exit)
 
 **Primary Actor(s):** HR Admin
-
-*Manages department/branch transfers, promotions, resignations, exit clearance, and termination.*
+**Tenancy scope:** Company-scoped.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-16.1 | The system shall support transfer and promotion actions with full audit history retained on the employee record. | Must |
-| FR-16.2 | The system shall support employee-submitted resignation, HR-driven exit clearance workflow, termination, and reactivation of a previously terminated employee. | Must |
+| FR-16.1 | The system shall support transfer (department/branch **within the same company**) and promotion actions with full audit history on the employee record. | Must |
+| FR-16.2 | The system shall support employee resignation, HR exit clearance, termination and reactivation of a previously terminated employee (reactivation is seat-checked). | Must |
 | FR-16.3 | Exit clearance shall require asset return acknowledgment before finalization. | Should |
+| FR-16.4 | **New (3.0)** Moving a person to another company of the same tenant shall be performed as **exit + rehire**: the old record is exited, a new employee record with a new employee code is created in the target company and linked through `PreviousEmployeeId`. Statutory joining (PF/ESIC) restarts in the new legal entity. | Must |
 
 ---
 
 ### 3.17 Attendance Core & Multi-Device Synchronization
 
 **Primary Actor(s):** Employee / HR Admin
-
-*Captures attendance from biometric terminals, GPS/selfie mobile punches, QR, and web, and reconciles them into a daily record.*
+**Tenancy scope:** Company-scoped (`attendance_records`, punches copy `tenant_id` and `company_id` from the employee).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
 | FR-17.1 | The system shall allow an employee to self check-in and check-out via GPS-tagged, optionally selfie-verified, mobile or web punch. | Must |
 | FR-17.2 | The system shall accept device-pushed biometric punch logs and bulk-imported punch sheets. | Must |
-| FR-17.3 | The system shall compute total working hours, late minutes, early-exit minutes, and overtime minutes per attendance day from raw punches. | Must |
-| FR-17.4 | The system shall provide a real-time live-presence dashboard (Present / Absent / On Leave / Late) to HR and managers. | Should |
+| FR-17.3 | The system shall compute total working hours, late, early-exit and overtime minutes per day from raw punches. | Must |
+| FR-17.4 | The system shall provide a real-time live-presence dashboard (Present / Absent / On Leave / Late) to HR and managers for the active company. | Should |
 | FR-17.5 | The system shall provide an employee's own today-status and historical punch log. | Must |
-| FR-17.6 | The system shall support multiple attendance capture methods: face recognition, RFID, GPS, QR code, biometric, and web-based punch. | Must |
+| FR-17.6 | The system shall support capture via face recognition, RFID, GPS, QR code, biometric and web punch. | Must |
+| FR-17.7 | **New (3.0)** Each biometric device shall be registered to one tenant, company and branch with its own API key; the device push endpoint shall derive tenant and company from the device key, never from the payload, and reject punches for employees outside that company. | Must — Critical |
 
 ---
 
 ### 3.18 Attendance Policies & Overtime Engine
 
 **Primary Actor(s):** HR Admin / Manager
-
-*Configures grace periods and shift thresholds, and manages the overtime request/approval chain.*
+**Tenancy scope:** Company-scoped (`overtime_requests`, shift thresholds).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-18.1 | The system shall allow configuration of grace-period minutes and half/full-day hour thresholds per shift. | Must |
+| FR-18.1 | The system shall allow configuration of grace-period minutes and half/full-day thresholds per shift. | Must |
 | FR-18.2 | The system shall allow an employee to submit an OT request and a manager to approve or reject it. | Must |
-| FR-18.3 | The system shall generate monthly OT pay registers from approved OT requests. | Should |
-| FR-18.4 | OT calculation shall automatically integrate with the payroll engine for OT pay inclusion. | Must |
+| FR-18.3 | The system shall generate monthly OT pay registers per company from approved OT requests. | Should |
+| FR-18.4 | OT calculation shall feed the payroll engine for OT pay inclusion. | Must |
 
 ---
 
 ### 3.19 Attendance Regularization & Corrections
 
 **Primary Actor(s):** Employee / Manager / HR Admin
-
-*Allows employees to correct missed or incorrect punches through an approval chain.*
+**Tenancy scope:** Company-scoped (`attendance_corrections`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
 | FR-19.1 | The system shall allow an employee to request a punch-time correction with a mandatory reason. | Must |
-| FR-19.2 | The system shall route regularization requests through Manager, then optional HR, approval, updating the attendance record status on approval. | Must |
-| FR-19.3 | The system shall list all pending regularizations for the current approver. | Must |
+| FR-19.2 | The system shall route regularization requests through Manager, then optional HR, approval, updating the attendance record on approval. | Must |
+| FR-19.3 | The system shall list pending regularizations for the current approver within the approver's allowed companies. | Must |
 
 ---
 
 ### 3.20 Shifts & Rotating Rosters
 
 **Primary Actor(s):** HR Admin
-
-*Defines shift masters (standard/afternoon/night) and rotational monthly rosters for factory and office staff.*
+**Tenancy scope:** Company-scoped (`shifts`, `employee_shift_assignments`, rosters).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-20.1 | The system shall support CRUD operations on shift definitions, including midnight-spanning shifts. | Must |
-| FR-20.2 | The system shall allow assignment of a monthly rotating roster to employees/branches and support shift-swap requests between employees. | Must |
-| FR-20.3 | The system shall render the monthly roster in a viewable grid. | Should |
+| FR-20.1 | The system shall support CRUD on shift definitions, including midnight-spanning shifts. | Must |
+| FR-20.2 | The system shall allow assignment of a monthly rotating roster to employees/branches and support shift-swap requests between employees **of the same company**. | Must |
+| FR-20.3 | The system shall render the monthly roster in a grid. | Should |
 | FR-20.4 | The system shall support A/B/C shift patterns and weekly-off planning for shift-based businesses. | Must |
+| FR-20.5 | **New (3.0)** Provisioning and company creation shall seed a default "General" shift. | Should |
 
 ---
 
 ### 3.21 Leave Types & Accrual Policy Engine
 
 **Primary Actor(s):** HR Admin
-
-*Configures leave categories, annual quotas, accrual cadence, carry-forward caps, and encashment rules.*
+**Tenancy scope:** Company-scoped (`leave_types`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-21.1 | The system shall support CRUD operations on leave types (CL, PL, SL, Comp-Off, Maternity, Paternity, LWP) with quota, carry-forward, and encashment settings. | Must |
-| FR-21.2 | The system shall run a scheduled monthly leave-accrual job that credits balances per the configured policy. | Must |
-| FR-21.3 | Leave types shall be configurable per company with specific accrual rules and carry-forward limits. | Must |
+| FR-21.1 | The system shall support CRUD on leave types (CL, PL, SL, Comp-Off, Maternity, Paternity, LWP) with quota, carry-forward and encashment settings. | Must |
+| FR-21.2 | **Revised (3.0)** The scheduled monthly accrual job shall run **per tenant** (one tenant context at a time) and credit balances per each company's policy; it shall never process multiple tenants in one query. | Must |
+| FR-21.3 | Leave types shall be configurable per company with specific accrual and carry-forward rules; leave-type code is unique within the company. | Must |
 
 ---
 
 ### 3.22 Leave Requests & Balance Management
 
 **Primary Actor(s):** Employee / Manager / HR Admin
-
-*End-to-end leave application, multi-level approval, and real-time balance ledger.*
+**Tenancy scope:** Company-scoped (`leave_requests`, `leave_balances`, `leave_approvals`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-22.1 | The system shall allow an employee to submit a leave request (including half-day) with reason and optional document attachment. | Must |
-| FR-22.2 | The system shall route leave requests through Manager approval, then HR approval when the duration exceeds the configured threshold (e.g., > 3 days). | Must |
-| FR-22.3 | The system shall decrement the employee's leave balance ledger upon final approval and restore it upon cancellation. | Must |
-| FR-22.4 | The system shall provide the caller's own real-time leave balance and a team leave calendar view. | Must |
-| FR-22.5 | Unauthorized absences (without approved leave) shall automatically be marked as LOP for payroll deduction. | Must |
+| FR-22.1 | The system shall allow an employee to submit a leave request (including half-day) with reason and optional attachment, using only leave types of their own company. | Must |
+| FR-22.2 | The system shall route leave requests through Manager approval, then HR when the duration exceeds the configured threshold (e.g., > 3 days). | Must |
+| FR-22.3 | The system shall decrement the leave balance on final approval and restore it on cancellation. | Must |
+| FR-22.4 | The system shall provide the caller's real-time balance and a team leave calendar for the active company. | Must |
+| FR-22.5 | Unauthorized absences shall automatically be marked LOP for payroll. | Must |
 
 ---
 
 ### 3.23 Salary Structures, Payheads & Templates
 
 **Primary Actor(s):** Finance/HR Admin
-
-*Defines reusable earning/deduction payhead components and assigns compensation templates to employees.*
+**Tenancy scope:** Company-scoped (`salary_structures`, payheads, `employee_salary_assignments`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-23.1 | The system shall support CRUD operations on payheads with type (Earning/Deduction), category, and calculation method (flat, % of basic, % of gross, formula). | Must |
-| FR-23.2 | The system shall allow creation and assignment of a salary structure (CTC breakdown) to an individual employee with an effective-from date. | Must |
-| FR-23.3 | Salary structures shall include components: Basic, HRA, Conveyance, Special Allowance, Bonus, Incentive, and other earnings/deductions. | Must |
+| FR-23.1 | The system shall support CRUD on payheads with type (Earning/Deduction), category and calculation method (flat, % of basic, % of gross, formula). | Must |
+| FR-23.2 | The system shall allow creation and assignment of a salary structure (CTC breakdown) to an employee of the same company with an effective-from date. | Must |
+| FR-23.3 | Salary structures shall include Basic, HRA, Conveyance, Special Allowance, Bonus, Incentive and other earnings/deductions. | Must |
+| FR-23.4 | **New (3.0)** Provisioning and company creation shall seed default payheads for the new company. | Should |
 
 ---
 
 ### 3.24 Salary Revisions & Increment History
 
 **Primary Actor(s):** HR Admin / Finance
-
-*Manages compensation change requests and preserves a complete audit trail of historical revisions.*
+**Tenancy scope:** Company-scoped.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-24.1 | The system shall allow a percentage or flat-amount salary revision with a future or retrospective effective date, subject to approval. | Must |
-| FR-24.2 | The system shall retain the full salary revision history per employee, viewable on demand. | Must |
-| FR-24.3 | Salary revision workflow shall route through Manager → HR → Finance approval chain. | Should |
+| FR-24.1 | The system shall allow a percentage or flat salary revision with future or retrospective effective date, subject to approval. | Must |
+| FR-24.2 | The system shall retain full revision history per employee. | Must |
+| FR-24.3 | Revision workflow shall route Manager → HR → Finance. | Should |
 
 ---
 
 ### 3.25 Loans, Advances & EMI Recovery Engine
 
 **Primary Actor(s):** Employee / HR / Finance
-
-*Manages salary advance/loan applications, approval, disbursement, and automatic EMI deduction in payroll.*
+**Tenancy scope:** Company-scoped (`loan_records`, `loan_emi_schedules`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-25.1 | The system shall allow an employee to apply for a salary advance or loan, and HR/Finance to approve, reject, or disburse it. | Must |
-| FR-25.2 | The system shall generate an amortization schedule and expose it to both the employee and Finance. | Must |
-| FR-25.3 | The system shall automatically pull the active monthly EMI of any `Approved`/`Active` loan into the `LOAN_RECOVERY` payroll deduction line for the processing month. | Must |
-| FR-25.4 | The system shall support loan foreclosure (early full settlement). | Should |
+| FR-25.1 | The system shall allow an employee to apply for a salary advance or loan, and HR/Finance to approve, reject or disburse it. | Must |
+| FR-25.2 | The system shall generate an amortization schedule visible to the employee and Finance. | Must |
+| FR-25.3 | The system shall pull the active monthly EMI of any `Approved`/`Active` loan into the `LOAN_RECOVERY` deduction of the employee's company payroll run. | Must |
+| FR-25.4 | The system shall support loan foreclosure. | Should |
 | FR-25.5 | Loan approval workflow: Employee → HR → Finance. | Must |
+| FR-25.6 | **New (3.0)** An open loan shall block the exit-and-rehire move to another company (FR-16.4) until settled or explicitly closed by Finance. | Should |
 
 ---
 
 ### 3.26 Expense Claims & Reimbursements
 
 **Primary Actor(s):** Employee / Manager / Finance
-
-*Captures travel/field expense claims with receipt uploads and routes them into payroll as non-taxable reimbursement.*
+**Tenancy scope:** Company-scoped (`expense_claims`). Receipt files stored under the tenant/company folder.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-26.1 | The system shall allow an employee to submit an expense claim with category, amount, and a mandatory receipt image/file. | Must |
-| FR-26.2 | The system shall route claims through Manager approval, then Finance approval, before reimbursement eligibility. | Must |
-| FR-26.3 | The system shall aggregate all `FinanceApproved` claims into the `EXPENSE_REIMBURSEMENT` non-taxable earnings line of the current payroll cycle. | Must |
-| FR-26.4 | Expense reimbursement workflow: Employee → Manager → Finance. | Must |
+| FR-26.1 | The system shall allow an employee to submit an expense claim with category, amount and a mandatory receipt file. | Must |
+| FR-26.2 | The system shall route claims Manager → Finance before reimbursement eligibility. | Must |
+| FR-26.3 | The system shall aggregate `FinanceApproved` claims into the `EXPENSE_REIMBURSEMENT` non-taxable earning of the current company payroll cycle. | Must |
+| FR-26.4 | Expense workflow: Employee → Manager → Finance. | Must |
 
 ---
 
 ### 3.27 Field Employee Live GPS Tracking & Visit Logs
 
 **Primary Actor(s):** Field Employee / Manager
-
-*Tracks field/sales agent live location and client-visit check-in/out with travel-distance computation.*
+**Tenancy scope:** Company-scoped (`field_visits`, `field_gps_pings`; pings partitioned by `tenant_id` when volume requires).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-27.1 | The system shall accept periodic live GPS location pings from field employees. | Must |
-| FR-27.2 | The system shall allow a field employee to check-in and check-out of a client visit with geotagged coordinates, notes, and signature. | Must |
-| FR-27.3 | The system shall compute distance travelled (km) per visit and provide travel-allowance reports. | Should |
-| FR-27.4 | The system shall provide managers a real-time map of field employee locations. | Should |
+| FR-27.1 | The system shall accept periodic live GPS pings from field employees. | Must |
+| FR-27.2 | The system shall allow check-in/out of a client visit with geotagged coordinates, notes and signature. | Must |
+| FR-27.3 | The system shall compute distance travelled per visit and provide travel-allowance reports. | Should |
+| FR-27.4 | The system shall provide managers a real-time map of field employees of their allowed companies. | Should |
 
 ---
 
 ### 3.28 Payroll Calculation Core & Disbursement
 
 **Primary Actor(s):** Payroll Officer / Finance / HR Director
-
-*Executes the monthly batch payroll run, aggregating attendance, leave, OT, loans, and expenses into net pay, then generates payslips and bank files.*
+**Tenancy scope:** Company-scoped (`payroll_runs`). **Payroll is always run per company (legal entity)**; one run per company per month.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-28.1 | The system shall allow a Payroll Officer to initialize a draft payroll run for a company/branch/month. | Must |
-| FR-28.2 | The system shall process the run by computing, per employee: payable days, LOP days, OT hours, gross earnings, statutory deductions, loan recovery, expense reimbursement, and net salary. | Must |
-| FR-28.3 | The system shall route the computed run through a configurable multi-level approval chain (HR → Finance → Leadership) before it can be locked. | Must |
-| FR-28.4 | The system shall generate individual PDF payslips and a bulk ZIP export, and shall publish payslips to the ESS portal on approval. | Must |
-| FR-28.5 | The system shall export a bank-ready NEFT/RTGS disbursement file for an approved run. | Must |
-| FR-28.6 | The system shall prevent further edits to a payroll run once it reaches `Locked` status, and shall support a separate off-cycle adjustment run instead. | Must |
-| FR-28.7 | The payroll engine shall pull data from: Employee Master, Salary Structure, Attendance, Leave (LOP), OT, Bonus/Incentive, Loan EMI, Expense Reimbursement, Statutory Deductions. | Must |
+| FR-28.1 | **Revised (3.0)** The system shall allow a Payroll Officer to initialize a draft payroll run for the **active company** (optionally narrowed to a branch) and month. Only one regular run per company per month is allowed. | Must |
+| FR-28.2 | The system shall compute per employee: payable days, LOP days, OT hours, gross earnings, statutory deductions, loan recovery, expense reimbursement and net salary. | Must |
+| FR-28.3 | The system shall route the run through a configurable multi-level approval chain (HR → Finance → Leadership) before locking. | Must |
+| FR-28.4 | The system shall generate PDF payslips (issuing company branding) and a bulk ZIP, and publish payslips to ESS on approval. | Must |
+| FR-28.5 | The system shall export a bank-ready NEFT/RTGS file for an approved run. | Must |
+| FR-28.6 | Locked runs shall not be editable; corrections use an off-cycle adjustment run. | Must |
+| FR-28.7 | The engine shall pull data from Employee Master, Salary Structure, Attendance, Leave (LOP), OT, Bonus/Incentive, Loan EMI, Expense Reimbursement and Statutory Deductions **of the same company only**. | Must — Critical |
+| FR-28.8 | **New (3.0)** A TenantAdmin/Finance user with access to several companies shall have a consolidated read-only payroll-cost view across those companies; processing remains per company. | Should |
 
 ---
 
 ### 3.29 Statutory & Compliance Engine (PF, ESIC, PT, TDS, Gratuity, Bonus)
 
 **Primary Actor(s):** Finance / Compliance Officer
-
-*Automates Indian statutory payroll computations and generates the corresponding government filing exports.*
+**Tenancy scope:** Company-scoped. All registrations (PF establishment code, ESIC code, PT registration, TAN) and exports are per company.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-29.1 | The system shall compute Employee Provident Fund at 12% of (Basic + DA), subject to the statutory wage ceiling, split into EPS (8.33%) and EPF (3.67%) employer contribution plus EDLI/admin charges. | Must |
+| FR-29.1 | The system shall compute EPF at 12% of (Basic + DA) subject to the wage ceiling, split into EPS (8.33%) and EPF (3.67%) employer contribution plus EDLI/admin charges. | Must |
 | FR-29.2 | The system shall compute ESIC at 0.75% (employee) / 3.25% (employer) of gross wages for employees earning ≤ ₹21,000/month. | Must |
-| FR-29.3 | The system shall compute Professional Tax per state-specific slab schedules (e.g., Maharashtra, Karnataka, Gujarat, Tamil Nadu, West Bengal). | Must |
-| FR-29.4 | The system shall compute monthly TDS based on the employee's declared tax regime (Old vs. New u/s 115BAC), Chapter VI-A deductions, HRA exemption, and annualized projection. | Must |
-| FR-29.5 | The system shall allow employees to submit tax-declaration investment proofs and allow Finance to verify them. | Must |
-| FR-29.6 | The system shall export EPF ECR (.txt), ESIC monthly return (.csv), PT state return, and Form 16 Part A/B on demand. | Must |
-| FR-29.7 | The system shall compute gratuity provisions and statutory bonus (8.33%–20%) per applicable slabs. | Should |
+| FR-29.3 | The system shall compute Professional Tax per state slab schedules (Maharashtra, Karnataka, Gujarat, Tamil Nadu, West Bengal), using the company's/branch's state. | Must |
+| FR-29.4 | The system shall compute monthly TDS by tax regime (Old vs New u/s 115BAC), Chapter VI-A deductions, HRA exemption and annualized projection. | Must |
+| FR-29.5 | Employees shall submit tax-declaration proofs and Finance shall verify them. | Must |
+| FR-29.6 | **Revised (3.0)** The system shall export EPF ECR (.txt), ESIC monthly return (.csv), PT state return and Form 16 Part A/B **for the active company**, using that company's registration numbers; exports are blocked with a validation error if the required registration is missing. | Must |
+| FR-29.7 | The system shall compute gratuity provisions and statutory bonus (8.33%–20%). | Should |
 
 ---
 
 ### 3.30 Asset Management & Allocation Lifecycle
 
 **Primary Actor(s):** HR Admin / Employee
-
-*Tracks company hardware/software/vehicle inventory from registration through assignment, return, and retirement.*
+**Tenancy scope:** Company-scoped (`assets`). An asset can be assigned only to an employee of the same company.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-30.1 | The system shall support registration, update, assignment, return, maintenance logging, and retirement of company assets. | Must |
-| FR-30.2 | The system shall require asset return acknowledgment as part of the employee offboarding/exit-clearance process. | Must |
-| FR-30.3 | The system shall allow an employee to view their own currently assigned assets. | Must |
-| FR-30.4 | Asset types shall include: Laptop, Mobile, Monitor, Vehicle, ID Card, and other equipment. | Should |
+| FR-30.1 | The system shall support registration, update, assignment, return, maintenance logging and retirement of assets. | Must |
+| FR-30.2 | Asset return acknowledgment shall be part of exit clearance. | Must |
+| FR-30.3 | An employee shall see their own assigned assets. | Must |
+| FR-30.4 | Asset types shall include Laptop, Mobile, Monitor, Vehicle, ID Card and other equipment. | Should |
 
 ---
 
 ### 3.31 Task Management & Operational SLAs
 
 **Primary Actor(s):** Manager / Employee
-
-*Operational team task board with priorities, due dates, and status tracking.*
+**Tenancy scope:** Company-scoped (`task_items`). Assignee must belong to the task's company.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-31.1 | The system shall support creation, assignment, status update (ToDo → InProgress → InReview → Completed/Cancelled), and deletion of tasks. | Must |
-| FR-31.2 | The system shall provide "My Tasks" and "Team Tasks" filtered views. | Must |
+| FR-31.1 | The system shall support creation, assignment, status update (ToDo → InProgress → InReview → Completed/Cancelled) and deletion of tasks. | Must |
+| FR-31.2 | The system shall provide "My Tasks" and "Team Tasks" views. | Must |
 
 ---
 
 ### 3.32 Performance Management (OKRs, KPIs & 360° Reviews)
 
 **Primary Actor(s):** Manager / Employee / HR Admin
-
-*Runs quarterly/annual review cycles with goal-setting, self-review, manager review, and finalized ratings.*
+**Tenancy scope:** Company-scoped (`appraisals`, review cycles, goals).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-32.1 | The system shall allow HR to create review cycles and employees to set weighted OKR/KPI goals within a cycle. | Must |
-| FR-32.2 | The system shall allow employees to submit self-reviews and managers to submit manager reviews against the same goal set. | Must |
-| FR-32.3 | The system shall allow HR/management to finalize an appraisal rating, closing the cycle for that employee. | Must |
+| FR-32.1 | HR shall create review cycles per company; employees set weighted OKR/KPI goals within a cycle. | Must |
+| FR-32.2 | Employees submit self-reviews and managers submit reviews against the same goals. | Must |
+| FR-32.3 | HR/management finalize the rating, closing the cycle for that employee. | Must |
 
 ---
 
 ### 3.33 Helpdesk & Employee Ticketing
 
 **Primary Actor(s):** Employee / Support Agent
-
-*Internal ticketing for payroll, attendance, IT, and HR-policy queries with SLA-tracked resolution.*
+**Tenancy scope:** Company-scoped (`helpdesk_tickets`, comments copy from ticket). Tenant helpdesk is internal to the tenant — distinct from platform support (§4.4).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-33.1 | The system shall allow any authenticated employee to raise a support ticket with category, priority, and description. | Must |
-| FR-33.2 | The system shall allow ticket assignment to a support agent, threaded comments, resolution, and closure. | Must |
-| FR-33.3 | The system shall provide the employee a "My Tickets" view and HR/IT a company-wide ticket queue. | Must |
-| FR-33.4 | Ticket categories shall include: Payroll, Attendance, IT, HR Policy, and General. | Should |
+| FR-33.1 | Any authenticated employee shall raise a ticket with category, priority and description. | Must |
+| FR-33.2 | The system shall support assignment to an agent of the same tenant, threaded comments, resolution and closure. | Must |
+| FR-33.3 | Employees see "My Tickets"; HR/IT see the company ticket queue for their allowed companies. | Must |
+| FR-33.4 | Categories: Payroll, Attendance, IT, HR Policy, General. | Should |
 
 ---
 
 ### 3.34 Documents Hub & Compliance Expiry Engine
 
 **Primary Actor(s):** HR Admin / Employee
-
-*Central secure store for company and employee documents with automated expiry alerts (visas, licenses, passports).*
+**Tenancy scope:** Company-scoped (`documents`). Files stored under `tenants/{tenantUuid}/companies/{companyUuid}/…`.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-34.1 | The system shall allow secure upload, metadata update, and download of employee/company documents. | Must |
-| FR-34.2 | The system shall surface a list of documents expiring within the next 30 days. | Should |
-| FR-34.3 | Employee documents shall include: Aadhaar, PAN, Photo, Education Certificates, Bank Details, and other supporting documents. | Must |
+| FR-34.1 | The system shall allow secure upload, metadata update and download of employee/company documents. | Must |
+| FR-34.2 | The system shall list documents expiring within the next 30 days. | Should |
+| FR-34.3 | Employee documents include Aadhaar, PAN, Photo, Education Certificates, Bank Details and others. | Must |
+| FR-34.4 | **New (3.0)** Downloads shall be served only through the API after the document record passes tenant/company filters, via a short-lived signed URL; storage paths are never guessable across tenants. | Must — Critical |
 
 ---
 
 ### 3.35 Policies & Versioned Digital Acknowledgments
 
 **Primary Actor(s):** HR Admin / Employee
-
-*Publishes versioned company policies and captures mandatory digital employee sign-off.*
+**Tenancy scope:** Company-scoped (`policies`, versions, acknowledgments).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-35.1 | The system shall allow HR to create a policy and publish successive versions. | Must |
-| FR-35.2 | The system shall require and record employee digital acknowledgment of a published policy version. | Must |
-| FR-35.3 | The system shall provide HR a compliance report of acknowledgment status across the workforce. | Should |
+| FR-35.1 | HR shall create a policy for a company and publish successive versions. | Must |
+| FR-35.2 | The system shall record employee digital acknowledgment of a published version. | Must |
+| FR-35.3 | HR shall see an acknowledgment compliance report for the company. | Should |
 
 ---
 
 ### 3.36 Workora AI Assistant & Dynamic Reports Engine
 
 **Primary Actor(s):** All Users / HR Admin
-
-*Conversational AI assistant for HR self-service Q&A, plus a cross-module dynamic reporting/export engine.*
+**Tenancy scope:** Runs entirely inside the caller's tenant context; reports are per active company, with a TenantAdmin consolidated view across allowed companies.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-36.1 | The system shall allow any authenticated user to ask natural-language questions (leave balance, policy lookup, payslip retrieval, attendance summary) and receive an intent-routed answer. | Must |
-| FR-36.2 | The system shall provide standard analytical reports: headcount, attrition, payroll cost trend, and leave utilization. | Should |
-| FR-36.3 | The system shall provide a dynamic report builder with Excel export for ad-hoc cross-module queries. | Could |
-| FR-36.4 | All AI-triggered data retrieval shall respect the same tenant-scoping and permission checks as the equivalent direct API call — the AI assistant is not a bypass path. | Must |
-| FR-36.5 | The AI assistant shall support attendance, leave, payroll, policies, documents, and task automation queries with role-based access. | Should |
+| FR-36.1 | Any authenticated user shall ask natural-language questions (leave balance, policy lookup, payslip, attendance summary) and receive an intent-routed answer. | Must |
+| FR-36.2 | The system shall provide standard reports: headcount, attrition, payroll cost trend, leave utilization — per company, and consolidated across allowed companies for TenantAdmin. | Should |
+| FR-36.3 | The system shall provide a dynamic report builder with Excel export. | Could |
+| FR-36.4 | All AI-triggered retrieval shall respect the same tenant, company and permission checks as the equivalent API call — the AI assistant is not a bypass path. | Must — Critical |
+| FR-36.5 | The assistant shall support attendance, leave, payroll, policy, document and task queries with role-based access. | Should |
+| FR-36.6 | **New (3.0)** Any context sent to an external AI model shall contain data of the caller's tenant only; no cross-tenant data or embeddings shall be shared. | Must — Critical |
 
 ---
 
 ### 3.37 Notifications & Communication Engine
 
 **Primary Actor(s):** System / All Users
-
-*Central notification service for all system events across multiple channels.*
+**Tenancy scope:** Tenant-wide (`notifications`). Platform broadcasts are fanned out as one notification per recipient tenant.
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-37.1 | The system shall send notifications for: Leave Approved/Rejected, Payroll Finalized, Payslip Available, Expense Approved/Rejected, Missed Punch Reminder, Document Expiry Alert, Task Assignment, Ticket Resolution. | Must |
-| FR-37.2 | The system shall support notification delivery via: In-App, Email, Push, and SMS. | Should |
-| FR-37.3 | The system shall maintain a central notification log per user with read/unread status. | Must |
+| FR-37.1 | The system shall notify on Leave Approved/Rejected, Payroll Finalized, Payslip Available, Expense Approved/Rejected, Missed Punch Reminder, Document Expiry, Task Assignment, Ticket Resolution. | Must |
+| FR-37.2 | Delivery channels: In-App, Email, Push, SMS. | Should |
+| FR-37.3 | The system shall keep a notification log per user with read/unread status. | Must |
+| FR-37.4 | **New (3.0)** Emails shall use the issuing company's display name and HR reply-to address; templates may be overridden per tenant. | Should |
+| FR-37.5 | **New (3.0)** Platform users shall be able to send a broadcast (e.g., maintenance notice) to TenantAdmins of selected or all tenants. | Could |
 
 ---
 
 ## 4. Functional Requirements — Access Control, Tenancy & Navigation
 
-This section captures the requirements raised by the PBAC/RBAC remediation plan. These are treated as first-class functional requirements because, unlike a missing report or a nice-to-have field, a tenant-isolation gap is a data-breach-class defect.
+A tenant-isolation gap is a data-breach-class defect. These requirements implement `MultiTenancy_Architecture.md` §4–§7, §12 and §13.
+
+### 4.1 Access Tiers & Identity
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-AC.1 | The `/auth/me` response shall be derived from the authenticated user's actual database roles, permissions, `companyId`, `companyName`, `companyCode`, `departmentName`, `designationTitle`, and `employeeCode` — the previously hardcoded `roles:["SuperAdmin"]` behaviour is a defect and shall be eliminated. | Must — Critical |
-| FR-AC.2 | The system shall define exactly three access tiers: Super Admin (Platform), Company Admin/HR/Finance/Manager (Tenant), and Employee (ESS), and every screen and API route shall map unambiguously to at least one tier. | Must |
-| FR-AC.3 | A Company Admin, HR user, Finance user, Manager, or Employee shall only ever see and act on data belonging to their own `companyId`; this scoping shall be enforced server-side (query filter), not only hidden in the UI. | Must — Critical |
-| FR-AC.4 | Only the designated Global Super Admin account(s) shall have platform-wide visibility across all tenant organizations and access to the SuperAdmin SaaS console. | Must |
-| FR-AC.5 | The Super Admin shall be able to switch an active "viewing context" between Global (all tenants) and any single tenant company via a Tenant Context Switcher, without that switch granting write access outside platform-governance functions. | Must |
-| FR-AC.6 | Every application route shall be protected by a route guard evaluating one or more of: `requiredPermission`, `requiredAnyPermission`, `requiredRole`, `requiredAnyRole`, or `superAdminOnly`, with Super Admin retaining a documented bypass. | Must |
-| FR-AC.7 | A user who attempts direct URL navigation to a route they are not authorized for shall be redirected to their dashboard and shown a clear denial notification; no partial data shall be rendered first. | Must |
-| FR-AC.8 | The UI shall provide element-level authorization directives (structural "has permission" / "has role") so that action buttons and admin panels are not rendered at all for unauthorized users, in addition to route-level guards. | Must |
-| FR-AC.9 | The primary navigation sidebar shall render dynamically per the caller's tier: Level 1 items (SuperAdmin Console, Platform Users, Global Audit Trail, System Settings, Roles & Permissions) only for Super Admin; Level 2 items (Employees, Org Chart, Attendance Muster, Payroll Runs, Compliance, Assets, Helpdesk, Company Setup) only for Company Admin/HR/Manager tiers; Level 3 ESS items available to all authenticated users. | Must |
-| FR-AC.10 | The application topbar shall display an always-visible Company/Tenant identity indicator (company name + short code) and a colour-coded role badge (Super Admin, HR Admin, Manager, Employee). | Should |
-| FR-AC.11 | The dashboard landing page shall render a different content set per tier: Super Admin sees platform KPIs (tenant count, global workforce, MRR, active subscriptions, system health); Company Admin/HR sees company-scoped KPIs (headcount, today's attendance rate, payroll status, pending approvals, vacancies); Employee sees a personal punch clock, leave-balance cards, latest payslip, and pending-request status. | Must |
-| FR-AC.12 | List and search queries for employees, branches, departments, and payroll runs shall accept the effective tenant scope as a first-class filter parameter, and this parameter shall be forced server-side to the caller's own `companyId` for every role except Super Admin. | Must — Critical |
+| FR-AC.1 | **Revised (3.0)** `/auth/me` shall be derived from the authenticated user's actual database roles, permissions, tenant, active company, allowed companies and employee link (contract in FR-03.7). Any hardcoded role behaviour is a defect. | Must — Critical |
+| FR-AC.2 | The system shall define three access tiers — Platform (Level 1), Tenant administration (Level 2), Employee ESS (Level 3) — and every screen and API route shall map to at least one tier. | Must |
+| FR-AC.3 | **Revised (3.0)** A tenant user shall only see and act on data of **their own tenant** and, for company-scoped data, of **their allowed companies**; operational screens default to the active company. Enforcement is server-side (query filters + save interceptor), not UI-only. | Must — Critical |
+| FR-AC.4 | **Revised (3.0)** Only platform users shall access the platform console. Platform users see tenant data only through audited platform handlers (aggregates, tenant list) or support mode (FR-AC.5). | Must |
 
-### 4.1 Navigation Map by Tier
+### 4.2 Support Mode (replaces the "Tenant Context Switcher")
 
-| Tier | Sidebar Sections Visible |
+| FR ID | Requirement Description | Priority |
+|---|---|---|
+| FR-AC.5 | **Revised (3.0)** A platform user with `superadmin.tenant.support` shall enter one tenant by sending `X-Tenant-Id: <tenantUuid>` (optionally `X-Company-Id: <companyUuid>`). In support mode they see exactly what that tenant's TenantAdmin sees. | Must |
+| FR-AC.5a | **New (3.0)** Support mode shall be **read-only** by default; writes return `403 SUPPORT_MODE_READ_ONLY` unless the platform user also holds `superadmin.tenant.write` and sends `X-Support-Reason`. | Must — Critical |
+| FR-AC.5b | **New (3.0)** Every support session shall write an audit record (`action = SupportAccess`) at least once per tenant per 30 minutes, and every support-mode write shall be audited with `impersonated_by_user_id` and the reason. | Must |
+| FR-AC.5c | **New (3.0)** A TenantAdmin shall see the history of platform support access to their tenant (`GET /api/v1/tenant/support-access-log`). | Must |
+| FR-AC.5d | **New (3.0)** Support mode shall not expose employee bank details or document files unless the platform user also holds `superadmin.tenant.sensitive`. | Must |
+| FR-AC.5e | **New (3.0)** The UI shall show a persistent "Viewing as <Organization>" banner during support mode, with an Exit button. | Must |
+
+### 4.3 Route Protection, Navigation & Dashboards
+
+| FR ID | Requirement Description | Priority |
+|---|---|---|
+| FR-AC.6 | Every route shall be protected (Next.js `middleware.ts` + route-group layout guards) evaluating `requiredPermission`, `requiredAnyPermission`, `requiredRole`, `requiredAnyRole`, `requiredModule` or `platformOnly`. | Must |
+| FR-AC.7 | A user navigating directly to an unauthorized route shall be redirected to their dashboard with a denial notice; no partial data is rendered. | Must |
+| FR-AC.8 | The UI shall provide element-level access components (`<Can permission>`, `<HasRole>`, `<HasModule>`, `<PlatformOnly>`) so unauthorized controls are not rendered. | Must |
+| FR-AC.9 | **Revised (3.0)** The sidebar shall render per tier, per permission and per licensed module (§4.5). | Must |
+| FR-AC.10 | **Revised (3.0)** The topbar shall always show the organization name, the active company (with a **company switcher** listing allowed companies when more than one), and a colour-coded role badge. | Must |
+| FR-AC.11 | **Revised (3.0)** Dashboards per tier: Platform — tenants by status, global seats, MRR, active subscriptions, system health; Tenant admin — active-company KPIs (headcount, attendance rate, payroll status, pending approvals, vacancies) plus, for TenantAdmin, an organization summary across companies and seat usage; Employee — punch clock, leave balances, latest payslip, pending requests. | Must |
+
+### 4.4 Data Isolation Requirements
+
+| FR ID | Requirement Description | Priority |
+|---|---|---|
+| FR-AC.12 | **Revised (3.0)** List and search queries for every company-scoped resource shall be filtered server-side to the caller's tenant and allowed companies. An optional company filter is honoured only for allowed companies. Tenant users can never widen scope through parameters or headers. | Must — Critical |
+| FR-AC.13 | **New (3.0)** No API shall accept a tenant identifier in route, query or body. A `CompanyId`/`companyUuid` input shall be validated against the caller's allowed companies. | Must — Critical |
+| FR-AC.14 | **New (3.0)** Requesting, updating or deleting a record of another tenant (or a non-allowed company) shall return **404 Not Found**, never 403, so the caller cannot learn that the record exists. | Must — Critical |
+| FR-AC.15 | **New (3.0)** Every record referenced in a command (department, designation, branch, manager, shift, leave type, etc.) shall be loaded through the tenant-filtered data context; a reference to another tenant's record fails as not found. | Must — Critical |
+| FR-AC.16 | **New (3.0)** `X-Tenant-Id` / `X-Company-Id` headers sent by a tenant user shall be ignored and logged as a security event. | Must |
+| FR-AC.17 | **New (3.0)** Only Uuids shall appear in URLs, payloads, JWT claims and headers; internal integer ids never leave the API. | Must |
+| FR-AC.18 | **New (3.0)** Unique business keys shall be scoped per tenant or company (company code, employee code, department/branch code, designation title, role name, leave-type code, payroll month); only user email is platform-unique. | Must |
+| FR-AC.19 | **New (3.0)** Background jobs, cached data, stored files, domain events and log entries shall carry and respect the tenant (and company) of the data they process. | Must — Critical |
+| FR-AC.20 | **New (3.0)** Tenant status (FR-02.8) and module licensing (FR-01.8) shall be checked on every authenticated request in this order: authenticated → tenant resolved and status allows → module licensed → permission → handler. | Must |
+
+### 4.5 Navigation Map by Tier
+
+| Tier | Sidebar sections visible |
 |---|---|
-| **Super Admin** | SuperAdmin Console · Platform Users · Global Audit Trail · System Settings · Roles & Permissions · Tenant Context Switcher |
-| **Company Admin / HR / Manager** | Dashboard · Organization (Company, Branches, Departments, Designations) · Employee (All Employees, Add Employee, Import, Documents) · Recruitment/Pre-Boarding (Candidates, Offers, Document Collection) · Onboarding (Pending, In Progress, Completed) · Attendance (Live, Daily, Monthly, Late, Early, Absent, Regularization, Geo Tracking) · Shift & Roster (Shift Master, Roster, Weekly Off, Holiday) · Leave (Types, Policies, Balances, Requests, Calendar) · Payroll (Salary Structure, Payheads, Revision, Processing, Approval, Payslips) · Loans & Advances (Requests, Loans, EMI, Recovery) · Overtime (Rules, Requests, Approval, Report) · Expense (Categories, Claims, Approval, Reimbursement) · Compliance (PF, ESIC, PT, TDS, Gratuity, Statutory Reports) · Assets (Master, Allocation, Return, Maintenance) · Visit/Field (Live Tracking, Visits, Routes, Travel Reports) · Performance (Goals, KPI, Reviews, Ratings) · Tasks (My Tasks, Team Tasks) · Helpdesk (Tickets, Categories, SLA) · Documents (HR Templates, Policies, Employee Docs) · Reports (HR, Attendance, Payroll, Leave, Expense, Compliance) · Notifications · AI Assistant · Settings (Roles, Permissions, Workflow, Integrations, Audit Logs) |
-| **Employee (ESS)** | Dashboard (Punch Clock, Leave Balance, Latest Payslip) · My Attendance (Today Status, History) · My Leaves (Apply, Balance, History) · My Salary (Current, History, Payslips) · My Expenses (Submit, History) · My Loans (Apply, Status, EMI Schedule) · My Documents (Upload, View) · My Assets (View Assigned) · My Tasks (Assigned, Status) · Helpdesk (My Tickets, New Ticket) · Policies (View, Acknowledge) · AI Assistant · Account Security |
+| **Platform** | Platform Dashboard · Organizations (list, register, detail, subscription, modules, suspend/reactivate/cancel) · Plans & Modules · Platform Users · Platform Audit Trail · System Settings (platform defaults) · Permission Catalogue · Support Mode entry |
+| **Tenant administration** | Dashboard · Organization (TenantAdmin: profile, companies, seats & plan, support-access log) · Company (profile, branches, departments, designations) · Employee · Recruitment/Pre-Boarding · Onboarding · Attendance · Shift & Roster · Leave · Payroll · Loans & Advances · Overtime · Expense · Compliance · Assets · Visit/Field · Performance · Tasks · Helpdesk · Documents · Reports · Notifications · AI Assistant · Settings (users & company access, roles, permissions, workflow, integrations, audit logs, tenant settings) — **each item shown only if licensed and permitted** |
+| **Employee (ESS)** | Dashboard · My Attendance · My Leaves · My Salary · My Expenses · My Loans · My Documents · My Assets · My Tasks · Helpdesk · Policies · AI Assistant · Account Security |
+
+**Acceptance criteria (§4)**
+
+| AC | Scenario | Expected result |
+|---|---|---|
+| AC-AC.1 | Tenant HR calls `GET /employees/{uuidOfTenantB}` | 404 |
+| AC-AC.2 | Tenant HR sends `X-Tenant-Id` of Tenant B | Header ignored; Tenant A data; security log entry |
+| AC-AC.3 | SuperAdmin in support mode POSTs without write permission | `403 SUPPORT_MODE_READ_ONLY` |
+| AC-AC.4 | TenantAdmin opens support-access log after a support session | Session listed with platform user, time and reason |
+| AC-AC.5 | Starter-plan user opens `/performance` URL directly | Redirected with denial notice; sidebar never showed it |
 
 ---
 
-## 5. Cross-Cutting Functional Requirement — Multi-Level Approval Engine
+## 5. Cross-Cutting Requirement — Multi-Level Approval Engine
 
-Seven workflow types share one configurable state machine (Draft → Pending Manager → [Pending HR/Finance] → Approved/Rejected/Cancelled). Approval is a reusable capability, not a per-module bespoke feature, and shall be implemented once and configured per workflow type.
+Seven workflow types share one configurable state machine (Draft → Pending Level 1 → [Pending Level 2] → Approved / Rejected / Cancelled). Approval chains are configured **per company**; approvers must belong to the same tenant and have access to the record's company.
 
 | Workflow Type | Level 1 Approver | Level 2 Approver | Effect on Approval |
 |---|---|---|---|
-| Leave Application | Direct Reporting Manager | HR Manager (if > 3 days) | Decrements leave balance; updates attendance sheet |
+| Leave Application | Direct Reporting Manager | HR Manager (if > 3 days) | Decrements leave balance; updates attendance |
 | Attendance Regularization | Reporting Manager | HR Admin | Updates punch record from Absent/Missed to Present |
-| Expense Reimbursement | Project/Dept Manager | Finance Approver | Queues claim into next payroll reimbursement batch |
-| Salary Advance / Loan | HR Manager | Finance Director | Generates loan account and monthly EMI deduction schedule |
-| Salary Revision / Increment | Department Head | Management / Finance | Updates salary structure with effective-from date |
-| Monthly Payroll Batch Run | HR Director | Finance VP / CFO | Locks payroll records, generates immutable payslips, publishes to ESS |
-| Candidate Offer Letter | Recruiter | HR Manager | Generates and sends offer letter; creates employee record on acceptance |
+| Expense Reimbursement | Project/Dept Manager | Finance Approver | Queues claim into next company payroll |
+| Salary Advance / Loan | HR Manager | Finance Director | Creates loan account and EMI schedule |
+| Salary Revision / Increment | Department Head | Management / Finance | Updates salary structure from effective date |
+| Monthly Payroll Batch Run | HR Director | Finance VP / CFO | Locks company payroll, generates payslips, publishes to ESS |
+| Candidate Offer Letter | Recruiter | HR Manager | Sends offer; creates employee on acceptance (seat-checked) |
 
-- **FR-APPR.1** — The system shall reject any final approval action attempted by a user lacking the permission mapped to that workflow's approver level, even if that user is the record's submitter.
-- **FR-APPR.2** — Rejection at any level shall require a mandatory comment and shall notify the submitter.
-- **FR-APPR.3** — A submitter shall be able to withdraw/cancel their own request while it remains in a Pending state, restoring any provisionally reserved balance (e.g. leave days).
+- **FR-APPR.1** — The system shall reject any approval action by a user lacking the permission mapped to that level, even if the user is the submitter.
+- **FR-APPR.2** — Rejection at any level shall require a comment and notify the submitter.
+- **FR-APPR.3** — A submitter may withdraw a Pending request, restoring any reserved balance.
+- **FR-APPR.4** — **New (3.0)** An approver shall act only on records of their tenant and allowed companies; pending-approval lists are filtered accordingly. Platform users in support mode cannot approve unless they hold `superadmin.tenant.write` (audited).
 
 ---
 
 ## 6. Data Requirements Summary
 
-The full entity-relationship schema is maintained in the architecture specification (Section 11) and is not reproduced field-by-field here; this section states the governing data rules that every entity must satisfy.
+The full schema is maintained in `TechnicalDocument.md` §11; tenancy columns, scope classification and index rules are defined in `MultiTenancy_Architecture.md` §3 and §11.
 
-- Every tenant-owned table carries a mandatory `tenant_id` and is protected by an EF Core global query filter comparing it to the caller's resolved tenant context — never trusted from client input alone.
-- Every operational record is soft-deleted (`is_deleted`, `deleted_at`, `deleted_by`) and carries full audit columns (`created_at/by`, `updated_at/by`) stamped automatically by a `SaveChangesInterceptor`.
-- Optimistic concurrency uses the PostgreSQL `xmin` system column; conflicting concurrent writes surface as `409 Conflict`.
-- PII/financial fields (PAN, Aadhaar, bank account number) are encrypted at rest via AES-GCM value converters and never appear in plaintext logs.
-- Core entity families:
-  - Tenancy: `tenants`, `subscription_plans`
-  - Organization: `companies`, `branches`, `departments`, `designations`
-  - Workforce: `employees`
-  - Time: `shifts`, `attendance_records`, `attendance_punches`, `attendance_regularizations`
-  - Leave: `leave_types`, `leave_balances`, `leave_requests`
-  - Compensation: `payheads`, `salary_structures`, `salary_structure_items`, `payroll_runs`, `payroll_run_details`
-  - Ancillary: `loan_records`, `expense_claims`, `field_visits`, `assets`, `task_items`, `helpdesk_tickets`
-  - Governance: `audit_logs`, `notifications`, `policy_acknowledgments`
+- **DR-1 — Identifiers.** Every entity has an internal `int Id` (PK/FK) and an external `Guid Uuid`. Only Uuids leave the API.
+- **DR-2 — Scope classification.** Every entity has exactly one scope: Platform, Platform-or-Tenant, Tenant-wide or Company-scoped (spec §3.1). New entities must be classified before merge.
+- **DR-3 — Tenant column.** Every tenant-owned table carries `tenant_id` directly (denormalized on child tables); company-scoped tables also carry `company_id`. Filters never rely on joins.
+- **DR-4 — Filters.** Named EF Core query filters `SoftDelete`, `Tenant` and `Company` apply to every scoped entity; bypassing them is allowed only in platform handlers, seeders and migrations.
+- **DR-5 — Stamping.** `tenant_id`/`company_id` are set automatically on insert from the request context and can never be changed afterwards.
+- **DR-6 — Audit & soft delete.** Every operational record is soft-deleted (`is_deleted`, `deleted_at`, `deleted_by`) and carries `created_at/by`, `updated_at/by`. Audit logs carry `tenant_id`, `company_id` and `impersonated_by_user_id`.
+- **DR-7 — Concurrency.** Optimistic concurrency on PostgreSQL `xmin`; conflicts return `409 Conflict`.
+- **DR-8 — PII.** PAN, Aadhaar and bank account numbers are encrypted at rest (AES-GCM) and never logged.
+- **DR-9 — Unique keys.** Business keys are unique per tenant or company (FR-AC.18); first index column on every tenant table is `tenant_id`.
+- **DR-10 — Retention.** Cancelled tenants' data is retained 90 days, then purged (FR-02.9).
+
+**Core entity families**
+
+| Family | Tables | Scope |
+|---|---|---|
+| Platform & commercial | `tenants`, `subscription_plans`, `plan_modules`, `tenant_subscriptions`, `tenant_module_overrides`, `permissions` | Platform / Tenant-wide |
+| Identity | `users`, `roles`, `role_permissions`, `user_roles`, `user_company_access`, `refresh_tokens`, `password_reset_tokens`, `login_audit_logs` | Platform-or-Tenant / Tenant-wide |
+| Organization | `companies` (tenant-wide); `branches`, `departments`, `financial_years`, `holidays` (company); `designations` (tenant-wide) | Mixed |
+| Workforce | `employees` and employee child tables | Company |
+| Time & leave | `shifts`, `employee_shift_assignments`, `attendance_records`, `attendance_corrections`, `overtime_requests`, `leave_types`, `leave_balances`, `leave_requests`, `leave_approvals` | Company |
+| Compensation | `salary_structures`, `employee_salary_assignments`, `payroll_runs`, `loan_records`, `loan_emi_schedules`, `expense_claims` | Company |
+| Operations | `field_visits`, `field_gps_pings`, `assets`, `task_items`, `helpdesk_tickets`, `helpdesk_ticket_comments`, `documents`, `policies`, `training_programs`, `appraisals`, recruitment tables | Company |
+| Governance | `audit_logs`, `system_settings` (Platform-or-Tenant), `notifications` (Tenant-wide) | Mixed |
 
 ---
 
 ## 7. External Interface Requirements
 
 ### 7.1 API Response Contract
-Every API response shall be wrapped in a consistent envelope so that clients can handle success, pagination, and errors uniformly:
+
+Every response is wrapped in the standard `ApiResponse<T>` envelope:
+
 - Success: `{ success, data, message, errors: null, correlationId }`
 - Paginated: `{ success, data: { items, pageNumber, pageSize, totalCount, totalPages }, correlationId }`
-- Error: `{ success: false, data: null, message, errors: [{ field, message }], correlationId }`
+- Error: `{ success: false, data: null, message, errorCode, errors: [{ field, message }], correlationId }`
 
 ### 7.2 API Surface
-The platform exposes approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module — Platform/Plans, Organizations, Auth, Users, Roles & Permissions, Company & Branches, Departments & Designations, Holidays & Weekly-Offs, Employees, Pre-Boarding/Offers, Attendance, Shifts & Rosters, Leave, Salary Structure, Loans, Expenses, Field GPS, Payroll, Statutory Compliance, Assets, Tasks, Performance, Helpdesk, Documents, Policies, AI & Reports, and Audit Logs. The full endpoint-by-endpoint catalog (route, verb, permission policy, description) is maintained as a living artifact alongside the OpenAPI/Swagger specification generated from source — this FRD references it rather than duplicating it, to avoid the two drifting out of sync.
 
-### 7.3 Exception-to-HTTP-Status Mapping
+Approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module. The full catalogue is maintained in `TechnicalDocument.md` and the generated OpenAPI specification. Tenancy-related endpoints added or changed in v3.0:
+
+| Area | Endpoint | Change |
+|---|---|---|
+| Auth | `POST /api/v1/auth/login` | Response adds `tenant`, `activeCompany`, `companies`; errors `TENANT_SUSPENDED`, `TENANT_CANCELLED` |
+| Auth | `POST /api/v1/auth/switch-company` | **New** — reissue tokens for another allowed company |
+| Auth | `GET /api/v1/auth/me` | v3 contract (FR-03.7) |
+| Tenant | `GET /api/v1/tenant`, `PUT /api/v1/tenant` | **New** — organization profile, plan, seats, modules |
+| Tenant | `GET /api/v1/tenant/support-access-log` | **New** — FR-AC.5c |
+| Companies | `GET /api/v1/companies` | Caller's tenant only; no tenant/company filter params |
+| Companies | `POST /api/v1/companies` | **New** — create legal entity (company cap) |
+| Companies | `GET/PUT /api/v1/company` | Active company profile |
+| Users | `PUT /api/v1/users/{uuid}/company-access` | **New** — allowed companies + default |
+| Platform | `GET/POST /api/v1/superadmin/organizations` | Organization = Tenant; POST runs provisioning |
+| Platform | `GET/PUT /api/v1/superadmin/organizations/{uuid}` | Route param changes from int id to Uuid |
+| Platform | `PATCH …/organizations/{uuid}/suspend`, `/reactivate`, `/cancel` | Lifecycle (`cancel` new) |
+| Platform | `GET/PUT …/organizations/{uuid}/subscription` | **New** — plan, limits, dates, status |
+| Platform | `GET/PUT …/organizations/{uuid}/modules` | **New** — module overrides |
+| Platform | `GET /api/v1/superadmin/metrics` | Adds MRR, tenants by status, seats sold vs used |
+
+### 7.3 Request Headers
+
+| Header | Who may send | Purpose |
+|---|---|---|
+| `Authorization: Bearer <jwt>` | Everyone | Identity, tenant (`tid`) and active company (`cid`) |
+| `X-Tenant-Id` | Platform users only | Support-mode tenant Uuid (ignored and logged for tenant users) |
+| `X-Company-Id` | Platform users in support mode | Company Uuid inside the support tenant |
+| `X-Support-Reason` | Platform users writing in support mode | Mandatory justification |
+| `X-Correlation-Id` | Optional, any client | Request tracing |
+
+### 7.4 Exception-to-HTTP-Status Mapping
 
 | Exception Type | HTTP Status | Client sees |
 |---|---|---|
-| Validation failure | 400 Bad Request | Field-level error list |
-| Not found | 404 Not Found | Entity-not-found message |
-| Forbidden | 403 Forbidden | Access-denied message |
-| Business rule violation | 422 Unprocessable | Machine-readable error code + message |
-| Concurrency conflict | 409 Conflict | Conflict-detected message |
-| Unhandled exception | 500 Server Error | Generic message + correlation ID only |
+| Validation failure | 400 | Field-level error list |
+| Unauthenticated / invalid token | 401 | Auth error |
+| Subscription expired (write) | 402 | `SUBSCRIPTION_EXPIRED` |
+| Forbidden (permission, module, tenant status, support read-only) | 403 | Error code + message |
+| Not found **or cross-tenant / non-allowed company** | 404 | Entity-not-found message |
+| Concurrency conflict | 409 | Conflict message |
+| Business rule violation | 422 | Error code + message |
+| Unhandled exception | 500 | Generic message + correlation ID |
+
+### 7.5 Tenancy Error Codes
+
+| Code | HTTP | When |
+|---|---|---|
+| `TENANT_NOT_FOUND` | 401 | `tid` claim points to no tenant |
+| `TENANT_SUSPENDED` | 403 | Tenant suspended |
+| `TENANT_CANCELLED` | 401 | Tenant cancelled |
+| `SUBSCRIPTION_EXPIRED` | 402 | Trial expired / grace over (writes) |
+| `MODULE_NOT_LICENSED` | 403 | Module not in effective plan |
+| `PLAN_SEAT_CAP_EXCEEDED` | 422 | Active employees would exceed seat limit |
+| `PLAN_COMPANY_CAP_EXCEEDED` | 422 | Companies would exceed company limit |
+| `COMPANY_ACCESS_DENIED` | 403 | Token `cid` / switch target not allowed |
+| `SUPPORT_MODE_READ_ONLY` | 403 | Platform user writes without write permission |
+| `TENANT_CONTEXT_MISSING` | 500 | Tenant row saved without tenant context (defect) |
+| `CROSS_TENANT_WRITE` | 500 | Attempt to write another tenant's id — security alert |
+| `PERMISSION_NOT_ASSIGNABLE` | 422 | Platform permission added to tenant role |
+| `LAST_TENANT_ADMIN` | 422 | Removing the last TenantAdmin |
 
 ---
 
@@ -743,50 +1131,80 @@ The platform exposes approximately 280+ versioned REST endpoints (`/api/v1/...`)
 
 | ID | Risk | Required Mitigation |
 |---|---|---|
-| NFR-SEC.1 | Broken Object Level Auth (BOLA) | Global EF Core query filter injects `tenant_id` on every query; handlers independently re-verify caller ownership or elevated permission before returning or mutating a record. |
-| NFR-SEC.2 | Broken Authentication | Short-lived JWTs (15 min), SHA-256-hashed rotating refresh tokens, 5-attempt account lockout, BCrypt (work factor 12) password hashing. |
-| NFR-SEC.3 | Broken Object Property Level Auth | Strict AutoMapper DTO projections; no raw entity or mass-assignable sensitive field (e.g. `is_admin`, `salary`) is ever exposed to a client payload. |
-| NFR-SEC.4 | Unrestricted Resource Consumption | Per-IP/user rate limiting, paging capped at 100 records, upload size capped at 10 MB. |
-| NFR-SEC.5 | Broken Function Level Auth (BFLA) | Declarative permission-policy attribute on every mutating endpoint, evaluated server-side. |
-| NFR-SEC.6 | Unrestricted Access to Sensitive Flows | Payroll execution locking flag, offer-letter 7-day link TTL, step-up verification on bank-detail changes. |
-| NFR-SEC.7 | Server-Side Request Forgery | No client-supplied URL is ever fetched by the server; outbound webhook targets are whitelisted. |
-| NFR-SEC.8 | Security Misconfiguration | Swagger disabled in production; CORS restricted to configured origins; HSTS / nosniff / frame-deny headers enforced. |
-| NFR-SEC.9 | Improper Inventory Management | Clean `/api/v1/` versioning; deprecated endpoints carry a formal `Sunset` header. |
-| NFR-SEC.10 | Unsafe Consumption of APIs | Outbound email/SMS/Service-Bus calls use retry-with-backoff and circuit breakers. |
+| NFR-SEC.1 | Broken Object Level Auth (BOLA) | Named `Tenant` and `Company` query filters on every scoped entity; Uuid-only identifiers; cross-tenant access returns 404; referenced records loaded through filtered context; isolation suite AC-MT-01…07. |
+| NFR-SEC.2 | Broken Authentication | 15-min JWT, hashed rotating refresh tokens, security-stamp invalidation, 5-attempt lockout, BCrypt(12). |
+| NFR-SEC.3 | Broken Object Property Level Auth | DTO projections only; no `TenantId` property on any request DTO (architecture test); no mass-assignment of sensitive fields. |
+| NFR-SEC.4 | Unrestricted Resource Consumption | Rate limiting partitioned per tenant (authenticated) and per IP (anonymous); page size capped at 100; uploads capped at 10 MB. |
+| NFR-SEC.5 | Broken Function Level Auth (BFLA) | Permission policy on every endpoint; module gate; platform permissions not assignable to tenant roles. |
+| NFR-SEC.6 | Unrestricted Access to Sensitive Flows | Payroll lock, offer-link TTL, step-up on bank-detail changes, support-mode read-only default with mandatory reason for writes. |
+| NFR-SEC.7 | SSRF | No client-supplied URL fetched; outbound webhooks whitelisted. |
+| NFR-SEC.8 | Security Misconfiguration | Swagger disabled in production; CORS restricted; HSTS / nosniff / frame-deny. |
+| NFR-SEC.9 | Improper Inventory Management | `/api/v1/` versioning; `Sunset` header on deprecated endpoints (e.g., int-id organization routes). |
+| NFR-SEC.10 | Unsafe Consumption of APIs | Retry with backoff and circuit breakers on email/SMS/storage/AI calls; AI context limited to caller's tenant. |
 
 ### 8.2 Data, Performance, Availability & Observability
 
 | ID | Category | Requirement |
 |---|---|---|
-| NFR-DATA.1 | Data Isolation | Multi-tenant data shall use a shared-database/shared-schema model with PostgreSQL Row-Level Security and mandatory EF Core global query filters; zero cross-tenant data leakage is a release-blocking defect class. |
-| NFR-DATA.2 | PII Protection | Bank account numbers, IFSC, Aadhaar, and PAN shall be encrypted at rest (AES-GCM) and stripped from all structured logs. |
-| NFR-DATA.3 | Auditability | Every create/update/delete/approve/finalize/login action on a governed entity shall write an immutable audit-log entry capturing who, what, when, old/new values, and source IP. |
-| NFR-PERF.1 | Payroll Batch Performance | A monthly payroll run for up to 5,000 employees shall complete processing within an operationally acceptable batch window, using distributed locking to prevent concurrent double-runs. |
-| NFR-PERF.2 | API Responsiveness | Paginated list endpoints shall return within a defined SLA under normal load; hot reference data (permissions, holidays, settings) shall be served from in-process/distributed cache. |
-| NFR-AVAIL.1 | Availability | Core API and database shall run on zone-redundant, autoscaled managed infrastructure with automated point-in-time backup. |
-| NFR-CONC.1 | Concurrency Control | Optimistic concurrency (row-version) checks shall surface as `409 Conflict` on simultaneous conflicting edits, rather than silently overwriting. |
-| NFR-OBS.1 | Observability | Every request/log entry shall be enriched with Correlation ID, Tenant ID, User ID, and traceable through centralized structured logging and APM. |
+| NFR-DATA.1 | Data isolation | **Revised (3.0)** Shared database, shared schema; isolation enforced by (L1) input rules, (L2) EF Core named query filters, (L3) tenant-stamping save interceptor and (L4) PostgreSQL Row-Level Security from P5. **Any confirmed cross-tenant read or write is a Severity-1, release-blocking defect.** |
+| NFR-DATA.2 | PII protection | Bank account, IFSC, Aadhaar and PAN encrypted at rest and stripped from logs. |
+| NFR-DATA.3 | Auditability | Every create/update/delete/approve/finalize/login and every support-mode access writes an immutable audit entry with tenant, company, actor, impersonator, old/new values and source IP. |
+| NFR-DATA.4 | Tenant data portability | **New (3.0)** A complete export of one tenant's data (CSV + documents) shall be producible on request and on cancellation. |
+| NFR-PERF.1 | Payroll batch | A company payroll run of up to 5,000 employees completes within the agreed batch window; distributed locking prevents concurrent runs for the same company and month. |
+| NFR-PERF.2 | API responsiveness | Paginated list endpoints meet the agreed p95 SLA; every tenant table has an index led by `tenant_id`. |
+| NFR-PERF.3 | Tenant context overhead | **New (3.0)** Tenant resolution (status, plan, modules, allowed companies) is served from Redis (TTL 5 min, evicted on change) and adds no more than one cache round-trip per request. |
+| NFR-PERF.4 | Noisy-neighbour protection | **New (3.0)** Per-tenant rate limits and per-tenant background-job scheduling ensure one tenant's load cannot starve others. |
+| NFR-AVAIL.1 | Availability | API and database on redundant, autoscaled infrastructure with automated point-in-time backup. |
+| NFR-CONC.1 | Concurrency | Optimistic concurrency returns `409 Conflict`; seat-cap check serialised per tenant. |
+| NFR-OBS.1 | Observability | Every log entry carries CorrelationId, TenantId, CompanyId, UserId and SupportMode. Ignored `X-Tenant-Id` headers and `CROSS_TENANT_WRITE` events raise security alerts. |
 
 ---
 
 ## 9. Verification & Acceptance Plan
 
-Requirements in this document are considered met only when both automated checks and the manual scenarios below pass.
+Requirements are met only when automated checks and the scenarios below pass.
+
+### 9.1 Functional Acceptance
 
 | ID | Check | Pass Condition |
 |---|---|---|
-| AC-1 | Build & Test | Backend solution builds cleanly and all unit/integration tests pass; frontend builds and lints cleanly with no type errors. |
-| AC-2 | Super Admin login | Login as the Global Super Admin shows the Platform Governance sidebar and Super Admin badge; the SuperAdmin console lists every tenant; the Tenant Switcher correctly filters all downstream screens when a tenant is selected. |
-| AC-3 | Company Admin login | Login as a tenant HR Admin shows only that company's name/code and an "HR Admin" badge; the SuperAdmin console is absent from navigation and direct URL access is blocked; employee, branch, and department lists show only that tenant's records. |
-| AC-4 | Employee (ESS) login | Login as a standard employee shows only ESS navigation items (My Leaves, My Payslips, Live Clock, Policies, Documents, AI Assistant); all HR/Admin routes are both hidden and blocked on direct navigation; the dashboard shows the personal punch card, leave-quota cards, and latest payslip. |
-| AC-5 | Cross-tenant leakage check | Attempting to fetch another tenant's employee, branch, payroll, or document record by ID (as a non-Super-Admin) returns a 403/404, never the record. |
-| AC-6 | Payroll pipeline integrity | For a test employee with approved leave, approved OT, an active loan, and a finance-approved expense claim, the processed payroll run correctly reflects LOP reduction, OT pay, loan EMI deduction, and reimbursement earning in the generated payslip. |
-| AC-7 | Employee lifecycle flow | A candidate → pre-boarding → onboarding → active employee → transfer → promotion → salary revision → offboarding → exit flow completes with all audit trails intact. |
-| AC-8 | Attendance-device integration | Biometric punch logs, GPS punches, and web punches are correctly reconciled into daily attendance records with shift calculation. |
+| AC-1 | Build & test | Backend builds cleanly; all unit, integration and architecture tests pass; frontend builds and lints with zero errors. |
+| AC-2 | Platform login | SuperAdmin sees platform navigation only; organization list shows every tenant; entering support mode shows the banner and that tenant's data only. |
+| AC-3 | Tenant admin login | HR Admin sees organization name, active company, company switcher (if > 1 allowed) and role badge; platform console absent and blocked; lists show only allowed companies of own tenant. |
+| AC-4 | Employee (ESS) login | Only ESS navigation; admin routes hidden and blocked; dashboard shows punch card, leave balances, latest payslip. |
+| AC-5 | Cross-tenant leakage | Fetching another tenant's employee, branch, payroll or document by Uuid returns **404**, never the record (superseded in detail by AC-MT-01…04). |
+| AC-6 | Payroll pipeline integrity | For an employee with approved leave, OT, an active loan and an approved expense, the company payroll run reflects LOP, OT pay, EMI deduction and reimbursement correctly. |
+| AC-7 | Employee lifecycle | Candidate → pre-boarding → onboarding → active → transfer → promotion → revision → exit completes with audit trail; cross-company move works as exit + rehire. |
+| AC-8 | Attendance devices | Biometric, GPS and web punches reconcile into daily records; a device of company A1 cannot post punches for company A2 employees. |
+| AC-9 | Provisioning | Registering an organization yields tenant, subscription, first company, seeded masters, TenantAdmin owner and invitation email in one transaction. |
+| AC-10 | Multi-company | A TenantAdmin of a two-company tenant can switch companies; payroll and statutory exports are generated separately per company with each company's registrations. |
 
-### 9.1 Automated Verification
-- Backend: full solution build + complete unit/integration test suite (including Testcontainers-based PostgreSQL integration tests) must pass with zero failures.
-- Frontend: production build and lint must complete with zero type errors and zero lint errors.
+### 9.2 Multi-Tenancy Acceptance Suite (AC-MT)
+
+Seed **Tenant A** (two companies) and **Tenant B** (one company) with identical employee codes and department names. Defined in `MultiTenancy_Architecture.md` §14.1.
+
+| ID | Test | Expected |
+|---|---|---|
+| AC-MT-01 | Every `GET` list endpoint as Tenant A HR | No Tenant B rows |
+| AC-MT-02 | Every `GET /{uuid}` with a Tenant B Uuid as Tenant A | 404 |
+| AC-MT-03 | Every `PUT/PATCH/DELETE` with a Tenant B Uuid | 404; row unchanged |
+| AC-MT-04 | `POST` referencing a foreign department/branch/designation Uuid | 404/422; nothing inserted |
+| AC-MT-05 | Tenant user sends `X-Tenant-Id: B` | Header ignored; data still A; security log written |
+| AC-MT-06 | User with access to company A1 only | No A2 rows |
+| AC-MT-07 | Same `employee_code` in A and B | Both inserts succeed |
+| AC-MT-08 | SuperAdmin without header | Platform endpoints work; tenant endpoints return no tenant data |
+| AC-MT-09 | SuperAdmin support mode, read-only | GET works; POST → `403 SUPPORT_MODE_READ_ONLY` |
+| AC-MT-10 | Suspended tenant | Login blocked for non-TenantAdmin; APIs `403 TENANT_SUSPENDED` |
+| AC-MT-11 | Seat cap | N+1th employee → 422; concurrent creates never exceed cap |
+| AC-MT-12 | Unlicensed module endpoint | `403 MODULE_NOT_LICENSED` |
+| AC-MT-13 | Cache isolation | Tenant A cached item never returned to Tenant B |
+| AC-MT-14 | Background job for Tenant A | Writes only Tenant A rows |
+
+### 9.3 Automated Verification
+
+- Backend: full build + unit, integration (PostgreSQL via Testcontainers) and architecture tests (NetArchTest — scope markers on every entity, no `TenantId` on request DTOs, `IgnoreQueryFilters` only in allowed folders, no unnamed `HasQueryFilter`).
+- Frontend: production build and lint with zero type and lint errors.
+- **Release gate:** any failing AC-MT test or confirmed cross-tenant leak blocks release (Severity-1).
 
 ---
 
@@ -794,29 +1212,40 @@ Requirements in this document are considered met only when both automated checks
 
 | Priority | Meaning |
 |---|---|
-| Must | Release-blocking. The platform is not usable/safe without this. |
-| Should | Important for a complete, credible enterprise product; may slip one release with explicit sign-off. |
-| Could | Valuable enhancement; scheduled opportunistically once Must/Should items are stable. |
+| Must — Critical | Release-blocking; failure is a Severity-1 security / data-isolation defect. |
+| Must | Release-blocking for the phase. |
+| Should | Important; may slip one release with explicit sign-off. |
+| Could | Valuable enhancement; scheduled opportunistically. |
 
 ## Appendix B — Complete Admin Navigation Reference
 
-The following represents the complete Company Admin/HR navigation structure based on Tankhwa Patra's documented capabilities:
+Tenant administration navigation (each item shown only when the module is licensed for the tenant **and** the user holds the permission). Platform navigation is listed in §4.5.
 
 ```text
-WORKORA ADMIN DASHBOARD
+WORKORA TENANT ADMIN
+│
+├── Topbar: Organization name · Active company ▾ (switcher) · Role badge · [Viewing as … banner in support mode]
 │
 ├── Dashboard
-│   ├── KPIs: Employees, Present, Absent, Leave
+│   ├── KPIs: Employees, Present, Absent, Leave (active company)
+│   ├── Organization summary across companies (TenantAdmin)
+│   ├── Seat usage vs plan (TenantAdmin)
 │   ├── Payroll Summary
 │   ├── Attendance Overview
 │   └── Pending Requests
 │
-├── Organization
-│   ├── Company Profile
+├── Organization (TenantAdmin)
+│   ├── Organization Profile
+│   ├── Companies (list, add company)
+│   ├── Plan, Seats & Modules
+│   └── Support Access Log
+│
+├── Company
+│   ├── Company Profile & Statutory Registrations
 │   ├── Branches & Locations
 │   ├── Departments
-│   ├── Designations
-│   └── Organization Settings
+│   ├── Designations (tenant-wide)
+│   └── Company Settings
 │
 ├── Employee
 │   ├── All Employees
@@ -824,7 +1253,7 @@ WORKORA ADMIN DASHBOARD
 │   ├── Import Employees
 │   ├── Employee Documents
 │   ├── Employee History
-│   └── Employee Lifecycle
+│   └── Employee Lifecycle (incl. move to another company)
 │
 ├── Recruitment / Pre-Boarding
 │   ├── Candidates
@@ -846,7 +1275,7 @@ WORKORA ADMIN DASHBOARD
 │   ├── Absent
 │   ├── Regularization
 │   ├── Geo Tracking
-│   └── Device Logs
+│   └── Device Logs & Devices
 │
 ├── Shift & Roster
 │   ├── Shift Master
@@ -865,10 +1294,11 @@ WORKORA ADMIN DASHBOARD
 │   ├── Salary Structure
 │   ├── Payheads
 │   ├── Salary Revision
-│   ├── Payroll Processing
+│   ├── Payroll Processing (active company)
 │   ├── Payroll Approval
 │   ├── Payslips
-│   └── Payroll History
+│   ├── Payroll History
+│   └── Consolidated Payroll Cost (multi-company)
 │
 ├── Loans & Advances
 │   ├── Requests
@@ -889,7 +1319,7 @@ WORKORA ADMIN DASHBOARD
 │   ├── Reimbursement
 │   └── Reports
 │
-├── Compliance
+├── Compliance (per company)
 │   ├── PF
 │   ├── ESIC
 │   ├── PT
@@ -937,23 +1367,53 @@ WORKORA ADMIN DASHBOARD
 │   ├── Payroll Reports
 │   ├── Leave Reports
 │   ├── Expense Reports
-│   └── Compliance Reports
+│   ├── Compliance Reports
+│   └── Organization (consolidated, TenantAdmin)
 │
 ├── Notifications
 │
 ├── AI Assistant
 │
 └── Settings
-    ├── Roles
+    ├── Users & Company Access
+    ├── Roles (system + custom)
     ├── Permissions
     ├── Workflow
     ├── Integrations
     ├── Audit Logs
-    └── System Settings
+    └── Tenant Settings
 ```
 
 ## Appendix C — Open Items Carried Forward for Product Decision
 
-- Whether Company Admin, HR Admin, Finance, and Manager remain four distinct roles with overlapping permission sets, or are consolidated — the module list treats them as distinct actors, but the permission catalog (FR-05.x) should be reviewed to avoid role sprawl.
-- Whether the Workora AI assistant (FR-36.x) is permitted to trigger write actions (e.g., "apply leave for me") or is restricted to read-only Q&A in this release — FR-36.4 assumes it inherits normal permission checks either way, but the product scope itself needs an explicit decision.
-- Retention policy for `audit_logs` and biometric/GPS location pings, which is not specified in either source document and has direct compliance implications (e.g., data-minimization expectations for employee location tracking).
+| # | Open item | Notes |
+|---|---|---|
+| OI-1 | Whether HRAdmin, FinanceManager and Manager stay distinct roles or are consolidated | Review permission catalogue (FR-05.x) for role sprawl; TenantAdmin now covers "Company Admin". |
+| OI-2 | Whether the AI assistant may perform write actions (e.g., "apply leave for me") | FR-36.4 applies either way. |
+| OI-3 | **Billing gateway** for automatic subscription collection, invoices and dunning | Out of scope in v3.0 (OOS-1); status changes are manual. Candidate: Razorpay. |
+| OI-4 | **Timing of PostgreSQL RLS** | Planned P5 (defence in depth); decide whether to pull forward for production go-live. |
+| OI-5 | **Per-tenant branding** of the web app (logo, colours, custom login page) | Login is platform-wide (ADR-MT-03); branding after login only, or subdomains later? |
+| OI-6 | **Self-service sign-up** (public trial registration) vs platform-only provisioning | v3.0 provisioning is by SuperAdmin; self sign-up needs anti-abuse controls. |
+| OI-7 | **Shared employee identity across companies** | Today cross-company move is exit + rehire (FR-16.4); decide whether ESS should show a person's history across companies of the same tenant. |
+| OI-8 | **Designation scope** | v3.0 makes designations tenant-wide; confirm no tenant needs per-company salary bands. |
+| OI-9 | **Data residency / dedicated database** for large enterprise tenants | Rejected for now (ADR-MT-02); revisit on demand. |
+| OI-10 | **Retention period** after cancellation | 90 days proposed; confirm against contracts and DPDP Act obligations. |
+
+## Appendix D — Requirement Traceability to Multi-Tenancy Spec
+
+| `MultiTenancy_Architecture.md` section | FRD requirements |
+|---|---|
+| §1 Terminology, §2 Hierarchy (MT-H-01…05) | §1.5, §2.4, FR-02.2, FR-06.6, FR-13.8, FR-16.4, FR-04.4 |
+| §3 Data scope classification | Tenancy scope line in every §3.x module, §6 DR-2/DR-3 |
+| §4 Tenant context & resolution | FR-03.8–FR-03.11, FR-AC.16, FR-AC.20 |
+| §5 Isolation enforcement (MT-I-01…04) | FR-AC.3, FR-AC.12–FR-AC.15, DR-4, DR-5, NFR-DATA.1 |
+| §6 Identity, roles, company access | FR-03.7, FR-03.12, FR-04.5–FR-04.9, FR-05.6–FR-05.9 |
+| §7 Platform access & support mode (MT-P-01…03) | FR-AC.4, FR-AC.5, FR-AC.5a–5e |
+| §8 Plans, modules, seat cap | FR-01.1–FR-01.9, FR-02.6, FR-02.7 |
+| §9 Lifecycle & provisioning | FR-02.1–FR-02.4, FR-02.8, FR-02.9, FR-06.3 |
+| §10 Tenant-aware infrastructure | FR-AC.19, FR-17.7, FR-21.2, FR-34.4, FR-36.6, FR-37.4, NFR-OBS.1 |
+| §11 Schema & index rules | §6, FR-AC.18 |
+| §12 API contract changes | §7.2, §7.3 |
+| §13 Error codes | §7.5 |
+| §14 Testing & verification | §9.2, §9.3 |
+| §16 Migration plan | §2.6 |

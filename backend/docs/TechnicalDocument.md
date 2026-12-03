@@ -1,6 +1,6 @@
 # Workora
 ## 360° Human Resource Management & Payroll Platform
-### Backend Technical Architecture & System Documentation — Version 2.0 (FRD 2.0 Aligned)
+### Backend Technical Architecture & System Documentation — Version 3.0 (Multi-Tenant SaaS Aligned)
 
 ---
 
@@ -10,13 +10,13 @@
 |---|---|
 | **Project Name** | Workora (Enterprise 360° HRMS & Payroll SaaS) |
 | **Document Title** | Backend Technical Architecture & System Specification |
-| **Version** | 2.0 (FRD 2.0 & PBAC 3-Tier Multi-Tenant Architecture Aligned) |
+| **Version** | 3.0 (Multi-Tenant Architecture Aligned — Tenant → Companies, shared DB + `tenant_id`, JWT-claim resolution) |
 | **Author** | Principal Solution Architecture Team |
 | **Created Date** | July 2, 2026 |
-| **Last Updated** | August 26, 2026 |
+| **Last Updated** | December 3, 2026 |
 | **Classification** | Enterprise / Engineering Specification |
-| **Status** | Approved for Implementation |
-| **Primary Reference** | `Workora_FRD.md` v2.0 (Functional Requirements Document) |
+| **Status** | Approved target architecture — implementation in progress (see §6.0 status callout) |
+| **Primary References** | `Workora_FRD.md` (Functional Requirements) · `MultiTenancy_Architecture.md` v1.0 (canonical tenancy spec — wins on any tenancy conflict) · `CodeStructure.md` |
 
 ### Revision History
 
@@ -29,6 +29,7 @@
 | 1.1 | 2026-07-15 | Solution Architecture Team | Full API audit across 30 modules — CRUD, `/me`, and lifecycle endpoints |
 | 2.0 | 2026-08-25 | Solution Architecture Team | Major release: 360° HRMS transformation (Tankhwa Patra paradigm). Added 3-Tier SaaS Architecture, Dynamic Plan Licensing, India Statutory Compliance, Multi-Device Biometric/GPS Attendance, Rotating Rosters, Loans/Advances EMI Recovery, Expenses, Field GPS, Assets, Tasks, Helpdesk, Workora AI Assistant, and ~280+ CQRS API endpoints. |
 | 2.0 (Rev) | 2026-08-26 | Solution Architecture Team | Comprehensive synchronization with `Workora_FRD.md` v2.0: Full traceability for all 37 functional modules (FR-01 to FR-37), Access Control & 3-Tier Navigation (FR-AC.1 to FR-AC.12), `/auth/me` real database context remediation, Server-side forced tenant/company query filters, Tenant Context Switcher, Multi-level Approval State Machine across 7 workflows, Complete PostgreSQL Entity Relational Schemas, Consolidated 280+ API Endpoint Catalog, OWASP Top 10 API Security Mitigations (NFR-SEC), and Verification Acceptance Criteria (AC-1 to AC-8). |
+| 3.0 | 2026-12-03 | Backend Architecture | Multi-tenant realignment with `MultiTenancy_Architecture.md` v1.0: Tenant (Organization) → many Companies (legal entities) hierarchy; shared PostgreSQL schema with `tenant_id int` on every tenant-owned row and `company_id` on company-scoped rows; EF Core 10 named query filters (`SoftDelete`, `Tenant`, `Company`) + `TenantStampingInterceptor`, PostgreSQL RLS as Phase-5 defence in depth; `ITenantContext` + `TenantResolutionMiddleware` from JWT claims (`tid`, `cid`, `utype`, `sv`); SuperAdmin support mode via `X-Tenant-Id` (read-only default, audited); `TenantAdmin` and platform roles; `user_company_access` + `/auth/switch-company`; tenant subscriptions, module licensing, seat & company caps, tenant lifecycle; tenant-scoped unique indexes; Uuid-only routes for SuperAdmin; tenant-aware cache/files/jobs/logs; AC-MT-01…14 acceptance suite; migration phases P0–P5. Technology stack corrected to the actual code (.NET 10, EF Core 10, MediatR 14, FluentValidation 12, NLog, Cloudinary, Next.js 15 + React 19 + Tailwind). |
 
 ---
 
@@ -44,22 +45,30 @@
     - 5.3 [Level 3 — Employee Self-Service (ESS)](#53-level-3--employee-self-service-ess)
     - 5.4 [Complete Admin Navigation & Sidebar Information Architecture](#54-complete-admin-navigation--sidebar-information-architecture)
     - 5.5 [Navigation Map by Tier & Route Protection](#55-navigation-map-by-tier--route-protection)
-    - 5.6 [Tenant Context Switcher & Tiered Dashboards](#56-tenant-context-switcher--tiered-dashboards)
+    - 5.6 [Support Mode, Company Switcher & Tiered Dashboards](#56-support-mode-company-switcher--tiered-dashboards)
 6. [Multi-Tenant SaaS Architecture & Plan Licensing](#6-multi-tenant-saas-architecture--plan-licensing)
-    - 6.1 [Multi-Tenant Data Isolation Strategy (RLS & EF Core Global Filters)](#61-multi-tenant-data-isolation-strategy)
-    - 6.2 [Dynamic Tiered Plans & Module License Matrix](#62-dynamic-tiered-plans--module-license-matrix)
-    - 6.3 [Headcount Seat Cap Enforcement](#63-headcount-seat-cap-enforcement)
+    - 6.0 [Current Implementation Status](#60-current-implementation-status)
+    - 6.1 [Tenancy Hierarchy](#61-tenancy-hierarchy)
+    - 6.2 [Data Scope Classification](#62-data-scope-classification)
+    - 6.3 [Tenant Context Resolution](#63-tenant-context-resolution-itenantcontext--tenantresolutionmiddleware)
+    - 6.4 [Isolation Enforcement Layers (Named Filters, Interceptor, RLS)](#64-isolation-enforcement-layers)
+    - 6.5 [Dynamic Tiered Plans & Module License Matrix](#65-dynamic-tiered-plans--module-license-matrix)
+    - 6.6 [Seat Cap & Company Cap Enforcement](#66-seat-cap--company-cap-enforcement)
+    - 6.7 [Tenant Provisioning](#67-tenant-provisioning-registerorganizationcommand)
+    - 6.8 [Tenant Lifecycle & Status Gate](#68-tenant-lifecycle--status-gate)
+    - 6.9 [Tenant-Aware Infrastructure](#69-tenant-aware-infrastructure-summary--detail-in-164)
 7. [The Interconnected Core HRMS Data Flow](#7-the-interconnected-core-hrms-data-flow)
     - 7.1 [Cross-Module Synchronization Steps](#71-cross-module-synchronization-steps)
 8. [Multi-Level Approval State Machine](#8-multi-level-approval-state-machine)
     - 8.1 [7 Core Workflow State Machines](#81-7-core-workflow-state-machines)
     - 8.2 [Transition Rules, Permissions & Rejection Comments](#82-transition-rules-permissions--rejection-comments)
 9. [Identity, Authentication & Authorization (PBAC)](#9-identity-authentication--authorization-pbac)
-    - 9.1 [JWT & Rotating Refresh Token Architecture](#91-jwt--rotating-refresh-token-architecture)
-    - 9.2 [Token Claims Payload & Fixed `/auth/me` Contract](#92-token-claims-payload--fixed-authme-contract)
+    - 9.1 [JWT, Login & Rotating Refresh Token Architecture](#91-jwt-login--rotating-refresh-token-architecture)
+    - 9.2 [Token Claims Payload & `/auth/me` Contract](#92-token-claims-payload--authme-contract)
     - 9.3 [Permission-Based Access Control (PBAC) Policy System](#93-permission-based-access-control-pbac-policy-system)
-    - 9.4 [Frontend Route Guards & Element Directives](#94-frontend-route-guards--element-directives)
+    - 9.4 [Frontend Route Protection & Element-Level Access (Next.js)](#94-frontend-route-protection--element-level-access-nextjs)
     - 9.5 [Account Lockout & Security Policies](#95-account-lockout--security-policies)
+    - 9.6 [Roles, Tenant Ownership & Company Access](#96-roles-tenant-ownership--company-access)
 10. [Database Architecture & Data Governance](#10-database-architecture--data-governance)
     - 10.1 [Schema Principles & Governance](#101-schema-principles--governance)
     - 10.2 [Entity Relational Diagrams](#102-entity-relational-diagrams)
@@ -92,7 +101,7 @@
 ## 1. Document Purpose & System Vision
 
 ### 1.1 Executive Summary
-**Workora** is an enterprise-grade, cloud-native 360° Human Resource Management System (HRMS) and Payroll automation platform. Engineered on **.NET 9**, **Clean Architecture**, **Domain-Driven Design (DDD)**, and **CQRS (MediatR)** with a **PostgreSQL 16** relational data store and **Angular** frontend, Workora translates the functional requirements defined in `Workora_FRD.md` (v2.0) into a secure, high-performance, and verifiable technical implementation.
+**Workora** is an enterprise-grade, cloud-native 360° Human Resource Management System (HRMS) and Payroll automation platform. Engineered on **.NET 10**, **Clean Architecture**, **Domain-Driven Design (DDD)**, and **CQRS (MediatR 14)** with a **PostgreSQL 16** shared multi-tenant data store (EF Core 10 + Npgsql) and a **Next.js 15 + React 19 + Tailwind CSS** frontend, Workora translates the functional requirements defined in `Workora_FRD.md` and the tenancy rules in `MultiTenancy_Architecture.md` into a secure, high-performance, and verifiable technical implementation.
 
 Workora delivers an interconnected operational ecosystem where workforce management, time & attendance, leave accruals, statutory compliance, loan recovery, expense claims, and payroll computation operate as a synchronized engine.
 
@@ -104,7 +113,7 @@ flowchart TB
         Subs[Subscriptions & Tiered Plans]
         ModLic[Module & License Matrix]
         PlatformConfig[Global Config & Platform Analytics]
-        TenantSwitcher[Tenant Context Switcher]
+        TenantSwitcher[Support Mode — X-Tenant-Id, audited]
     end
 
     subgraph Tenant_Company["Level 2: Company Admin / HR / Finance / Managers (FRD Tier 2)"]
@@ -127,47 +136,55 @@ flowchart TB
     end
 
     Platform --> Tenants
-    Tenants --> Tenant_Company
+    Tenants -->|owns 1..n legal-entity Companies| Tenant_Company
     Tenant_Company --> ESS_Layer
     TenantSwitcher -.->|Audit/Support Context| Tenant_Company
 ```
 
 ### 1.2 Core Scope & System Invariants (FRD Traceability)
-- **Scope (FRD 1.2)**: Multi-tenant SaaS governance (tenant onboarding, subscription/module licensing); tenant-level HR, attendance, leave, payroll, statutory compliance (India), loans, expenses, field tracking, assets, tasks, performance, helpdesk, documents, and policies; employee self-service; PBAC access control and strict multi-tenant data isolation; Workora AI assistant.
-- **Out of Scope (FRD 1.2)**: Payment gateway collection for SaaS billing, native mobile app store submissions, non-India statutory payroll rules.
-- **Multi-Tenancy Model (FRD 2.4 / NFR-DATA.1)**: Shared database with row-level isolation enforced via PostgreSQL Row-Level Security and mandatory EF Core Global Query Filters (`tenant_id` and `company_id`). Cross-tenant data leakage is a release-blocking defect class.
-- **Identity & Authorization Fix (FRD 2.4 / FR-03.7 / FR-AC.1)**: The `/auth/me` endpoint returns actual database-derived roles, permissions, `companyId`, `companyName`, `companyCode`, `departmentName`, `designationTitle`, and `employeeCode` — eliminating any hardcoded SuperAdmin role assignment.
+- **Scope (FRD 1.2)**: Multi-tenant SaaS governance (tenant onboarding and provisioning, subscriptions, module licensing, seat and company caps, tenant lifecycle); tenant-level HR, attendance, leave, payroll, statutory compliance (India), loans, expenses, field tracking, assets, tasks, performance, helpdesk, documents and policies across **one or more legal-entity companies per tenant**; employee self-service; PBAC access control; strict multi-tenant data isolation; Workora AI assistant.
+- **Out of Scope (FRD 1.2)**: Payment gateway collection for SaaS billing (subscriptions are recorded by the platform team), native mobile app store submissions, non-India statutory payroll rules, subdomain-per-tenant routing, database-per-tenant hosting.
+- **Tenancy Model (ADR-MT-01, `MultiTenancy_Architecture.md` §2)**: **Platform → Tenant (UI: "Organization", the subscription holder) → Company (legal entity: PAN/TAN/PF/ESIC/PT/GSTIN, own fiscal year and payroll) → Branch → Department → Employee.** A tenant always has at least one company; a company never changes tenant; an employee belongs to exactly one company; a user belongs to at most one tenant (platform users have none).
+- **Isolation (ADR-MT-02, NFR-DATA.1)**: One shared PostgreSQL database and schema. Every tenant-owned table carries `tenant_id int NOT NULL` (denormalised onto child tables — filters never depend on joins); company-scoped tables also carry `company_id`. Enforced in four layers: L1 handler rules (no `TenantId` input, `CompanyId` input validated), L2 EF Core 10 **named global query filters**, L3 `TenantStampingInterceptor`, L4 PostgreSQL Row-Level Security (Phase 5). Cross-tenant data leakage is a **Severity-1, release-blocking** defect class.
+- **Resolution (ADR-MT-03)**: The tenant comes **only from JWT claims** (`tid`, `cid`) via `TenantResolutionMiddleware` → `ITenantContext`. Email is unique platform-wide. Only platform users may send `X-Tenant-Id` (support mode); the header is ignored and logged for tenant users.
+- **Identifiers (ADR-MT-05)**: Internal `int Id` is the PK/FK; only `Guid Uuid` leaves the API (routes, claims, headers). Cross-tenant lookups return **404**, never 403.
+- **Identity (FR-03.7 / FR-AC.1)**: `/auth/me` returns database-derived user, tenant (plan, seats, licensed modules), active company, accessible companies, roles, permissions and employee context — no hardcoded roles.
 
----
+> **Implementation status:** The tenancy model above is the approved target. The code at commit `8494df4` does not yet implement it (no `Tenant` entity, no `tenant_id` column, tenant derived from user → employee → department → company). See §6.0 and `MultiTenancy_Architecture.md` §15 (gap analysis) and §16 (migration plan).
 
 ## 2. Technology Stack
 
-| Layer / Concern | Technology | Version | Purpose |
-|---|---|---|---|
-| **Runtime** | .NET | 9.0 (LTS-track) | High-performance backend execution framework |
-| **Web API** | ASP.NET Core Web API | 9.0 | RESTful API host with routing, filters, and DI |
-| **Architecture Style** | Clean Architecture + DDD + CQRS | — | Domain isolation, maintainability, and testability |
-| **CQRS Mediator** | MediatR | 12.x | Decouples HTTP controllers from domain handlers; executes pipeline behaviors |
-| **Database** | PostgreSQL | 16.x | Primary relational store supporting ACID transactions, JSONB, and RLS |
-| **ORM** | Entity Framework Core (Npgsql provider) | 9.0 | Data modeling, migrations, LINQ projections, and interceptors |
-| **Naming Conventions** | EFCore.NamingConventions | 9.0 | Enforces idiomatic PostgreSQL `snake_case` naming from C# `PascalCase` |
-| **Authentication** | JWT Bearer (`Microsoft.AspNetCore.Authentication.JwtBearer`) | 9.0 | Stateless cryptographically signed token auth with claims |
-| **Authorization** | ASP.NET Core Policy-Based Authorization | 9.0 | Fine-grained Permission-Based Access Control (PBAC) `{module}.{action}` |
-| **Validation** | FluentValidation.AspNetCore | 11.x | Strongly typed request validation integrated into MediatR pipeline |
-| **Object Mapping** | AutoMapper | 13.x | Entity-to-DTO projection and shape mapping |
-| **Logging** | Serilog (+ Sinks: Console, File, Seq) | 8.x / 4.x | Structured JSON logging with Correlation ID, Tenant ID, and User ID enrichment |
-| **In-Memory Cache** | `IMemoryCache` (built-in) | 9.0 | In-process caching for hot reference data (permissions, settings, holidays) |
-| **Distributed Cache** | Azure Cache for Redis | 7.x | Cross-instance caching, session state, and distributed locking for payroll |
-| **Message Broker** | Azure Service Bus / Outbox Pattern | 7.x | Reliable asynchronous event pub/sub across bounded contexts |
-| **Background Processing** | `BackgroundService` / Quartz.NET | 9.0 / 3.x | Cron-based jobs (leave accruals, biometric sync, document expiry, payroll batch) |
-| **PDF Generation** | QuestPDF | 2024.x | Pixel-perfect programmatic generation of payslips, offer letters, and compliance reports |
-| **Excel / CSV Engine** | ClosedXML / CsvHelper | 0.104.x / 33.x | High-throughput bulk import/export processing (Muster roll, ECR, Bank files) |
-| **Email Service** | MailKit / MimeKit | 4.x | Transactional email delivery with HTML templates |
-| **Cryptographic Security** | BCrypt.Net-Next / `System.Security.Cryptography` (AES-GCM) | 4.x | Password hashing (work factor 12) and encrypted columns (bank accounts, PAN, Aadhaar) |
-| **AI / NLP Engine** | Azure OpenAI / Semantic Kernel / Custom Intent Router | 1.x | Natural language HR assistant (*Workora AI*) for Q&A and automated actions |
-| **API Documentation** | Swashbuckle (Swagger/OpenAPI) | 6.x | Interactive API schema documentation and OpenAPI v3 contracts |
-| **Frontend Framework** | Angular | 19.x | Single Page Application (SPA) for Web Admin and ESS |
-| **Containerization** | Docker + Linux Alpine base | Latest | Container runtime for Azure App Service & AKS |
+| Layer / Concern | Technology | Version | Status | Purpose |
+|---|---|---|---|---|
+| **Runtime** | .NET | 10.0 | In code | Backend execution framework (`net10.0` in every `.csproj`) |
+| **Web API** | ASP.NET Core Web API + `Microsoft.AspNetCore.OpenApi` | 10.0 | In code | REST host, routing, filters, DI |
+| **Architecture Style** | Clean Architecture + DDD + CQRS | — | In code | Six projects: Domain, Application, Infrastructure, Persistence, Shared, API |
+| **CQRS Mediator** | MediatR | 14.x | In code | Controllers → handlers; pipeline behaviors (Validation, Logging, Transaction) |
+| **Database** | PostgreSQL | 16.x | In code | Shared multi-tenant store (one schema, `tenant_id` on tenant rows); RLS in Phase 5 |
+| **ORM** | EF Core + Npgsql provider | 10.0 | In code | Migrations, LINQ, interceptors; **named query filters** (`SoftDelete`, `Tenant`, `Company`) are an EF Core 10 feature |
+| **Naming Conventions** | EFCore.NamingConventions | 10.0 | In code | `snake_case` table/column names |
+| **Authentication** | JWT Bearer + `System.IdentityModel.Tokens.Jwt` | 10.0 / 8.x | In code | Signed access tokens carrying `sub`, `tid`, `cid`, `utype`, roles, permissions, `sv` |
+| **Authorization** | ASP.NET Core policy authorization (`PermissionPolicyProvider`) | 10.0 | In code | PBAC `{module}.{action}` + module-licence handler (`[RequiresModule]`) |
+| **Validation** | FluentValidation.DependencyInjectionExtensions | 12.x | In code | Validators run by `ValidationBehavior` |
+| **Object Mapping** | AutoMapper | 16.x | In code | Entity → DTO profiles per feature |
+| **Logging** | NLog.Web.AspNetCore (`nlog.config`) | 6.x | In code | Structured logs; `ScopeContext` carries `UserId`, `TenantId`, `CompanyId`, `SupportMode`, `CorrelationId` |
+| **In-Memory Cache** | `Microsoft.Extensions.Caching.Memory` | 10.0 | In code | Fallback / hot reference data |
+| **Distributed Cache** | Redis (`Microsoft.Extensions.Caching.StackExchangeRedis`) | 10.0 | In code | Tenant snapshot cache (`tenant:{uuid}`), user company access, tenant-prefixed keys |
+| **File Storage** | Cloudinary (`CloudinaryDotNet`) | 1.27.x | In code | Logos, documents; folder `tenants/{tenantUuid}/companies/{companyUuid}/…` |
+| **Password Hashing** | BCrypt.Net-Next | 4.x | In code | Password hashing (work factor 12) |
+| **Input Sanitization** | HtmlSanitizer + `StringSanitizerJsonConverter` | 9.x | In code | Strips HTML/script from inbound JSON strings |
+| **Health Checks** | AspNetCore.HealthChecks.NpgSql | 9.x | In code | `/health` database probe |
+| **API Documentation** | Swashbuckle.AspNetCore | 10.x | In code | Swagger/OpenAPI (disabled in Production) |
+| **Background Processing** | `BackgroundService` (Quartz.NET optional) | 10.0 | Planned | Tenant-iterating jobs: accruals, biometric sync, expiry alerts, tenant export/purge |
+| **PDF Generation** | QuestPDF | — | Planned | Payslips, offer letters, Form 16 behind `IPdfGenerationService` |
+| **Excel / CSV** | ClosedXML / CsvHelper | — | Planned | Bulk import/export (muster roll, ECR, bank files) |
+| **Message Broker** | Outbox + Azure Service Bus | — | Planned | Integration events carrying `TenantId` header |
+| **AI Engine** | Azure OpenAI / Semantic Kernel | — | Planned | Workora AI, retrieval always inside `ITenantContext` |
+| **Frontend** | Next.js (App Router) + React + TypeScript + Tailwind CSS; Zustand, SWR, axios, react-hook-form + zod, Radix UI | 15.x / 19.x / 5.x / 3.4 | Planned (replaces the Angular 19 app in `frontend/workora-ui`) | Web app for Platform console, tenant admin and ESS |
+| **Email** | SMTP via `IEmailService` (`Workora.Infrastructure/Email`) | — | In code | Transactional email; per-company sender name |
+| **Column Encryption** | `System.Security.Cryptography` AES-GCM value converters | — | Planned | Bank account, PAN, Aadhaar at rest |
+| **Containerization** | Docker (`backend/Dockerfile`, `docker-compose.yml`) | — | In code | Local and hosted runtime |
+
 
 ---
 
@@ -178,15 +195,15 @@ Workora strictly enforces **Clean Architecture** (Robert C. Martin) and **Domain
 ```mermaid
 flowchart TB
     subgraph External["External Systems & Clients"]
-        WebAdmin["Web Admin / HR Dashboard (Angular)"]
-        MobileApp["Mobile / ESS App (Angular/PWA)"]
+        WebAdmin["Web Admin / HR Dashboard (Next.js + React)"]
+        MobileApp["Mobile / ESS (responsive Next.js PWA)"]
         Biometric["Biometric Devices / GPS Loggers"]
         AzureSB["Azure Service Bus (Event Backbone)"]
     end
 
     subgraph Presentation["API Layer (src/Workora.API)"]
         Controllers["API Controllers (Thin Routers to MediatR)"]
-        Middleware["Global Exception, TenantResolver & CorrelationId Middleware"]
+        Middleware["GlobalException, TenantResolution, UserContext & SecurityHeaders Middleware"]
         Swagger["OpenAPI / Swagger Contracts"]
     end
 
@@ -195,7 +212,7 @@ flowchart TB
         Queries["CQRS Queries & Handlers"]
         Validators["FluentValidation Validators"]
         Behaviors["Pipeline Behaviors (Validation, Logging, Tx, Cache)"]
-        Interfaces["Service Interfaces (IEmail, IFile, IPdfGenerator, ICurrentTenantService)"]
+        Interfaces["Service Interfaces (IEmail, IFile, IPdfGenerator, ITenantContext, ICurrentUserService)"]
     end
 
     subgraph DomainLayer["Domain Layer - Core (src/Workora.Domain)"]
@@ -209,8 +226,8 @@ flowchart TB
     subgraph InfrastructureLayer["Infrastructure Layer (src/Workora.Infrastructure)"]
         EmailSvc["SmtpEmailService"]
         PdfSvc["QuestPdfService"]
-        FileStore["Local / Azure Blob Storage"]
-        RedisSvc["RedisCacheService"]
+        FileStore["Cloudinary (tenant-folder paths)"]
+        RedisSvc["RedisCacheService (t:{tenantUuid}: key prefix)"]
         EventBus["AzureServiceBusPublisher & OutboxProcessor"]
         AIService["WorkoraAiAssistantService"]
     end
@@ -218,7 +235,7 @@ flowchart TB
     subgraph PersistenceLayer["Persistence Layer (src/Workora.Persistence)"]
         AppDb["AppDbContext & Configurations (IEntityTypeConfiguration)"]
         Repos["Repository Implementations (GenericRepository + Aggregates)"]
-        Interceptors["Tenant & Audit SaveChangesInterceptors"]
+        Interceptors["TenantStamping, Auditable & PublishDomainEvents Interceptors + named query filters"]
         Migrations["EF Core PostgreSQL Migrations"]
     end
 
@@ -244,12 +261,12 @@ flowchart TB
 ```
 workora/
 ├── backend/
-│   ├── Workora.sln
+│   ├── Workora.slnx
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   ├── src/
 │   │   ├── Workora.Domain/
-│   │   │   ├── Common/              (BaseEntity, AuditableEntity, DomainEvent, IMustHaveTenant)
+│   │   │   ├── Common/              (BaseEntity, AuditableEntity, IDomainEvent, ITenantEntity, ITenantOptional, ICompanyScoped)
 │   │   │   ├── Entities/            (Employee, AttendanceRecord, LeaveRequest, PayrollRun, etc.)
 │   │   │   ├── ValueObjects/        (Money, DateRange, Address, Coordinates, TaxSlab)
 │   │   │   ├── Enums/               (EmploymentStatus, AttendanceStatus, LeaveStatus, LoanStatus, etc.)
@@ -260,15 +277,16 @@ workora/
 │   │   ├── Workora.Application/
 │   │   │   ├── Common/
 │   │   │   │   ├── Behaviors/       (ValidationBehavior, LoggingBehavior, TransactionBehavior, CachingBehavior)
-│   │   │   │   ├── Interfaces/      (ICurrentTenantService, ICurrentUserService, IEmailService, IPdfGenerator)
+│   │   │   │   ├── Interfaces/      (ITenantContext, ITenantContextSetter, ICurrentUserService, ICacheService, IEmailService, IPdfGenerationService)
 │   │   │   │   ├── Mappings/        (MappingProfile, Module-specific AutoMapper Profiles)
 │   │   │   │   └── Models/          (ApiResponse, PagedResponse, ErrorResponse)
 │   │   │   └── Features/            (Vertical Slices by 37 Functional Modules)
-│   │   │       ├── SuperAdmin/      (Plans, Organizations, Global Telemetry)
-│   │   │       ├── Authentication/  (Login, RefreshToken, Password Management, Me)
+│   │   │       ├── SuperAdmin/      (Plans, Organizations = Tenants, Subscriptions, Module Overrides, Support Mode, Platform Metrics)
+│   │   │       ├── Tenant/          (Organization profile for TenantAdmin, Support-access log)  [new]
+│   │   │       ├── Authentication/  (Login, RefreshToken, SwitchCompany, Password Management, Me)
 │   │   │       ├── Users/           (User Provisioning, Roles, Session Management)
 │   │   │       ├── Roles/           (Role Management, PBAC Permission Matrix)
-│   │   │       ├── Companies/       (Company Profile, Statutory Identifiers, Logo)
+│   │   │       ├── Companies/       (Legal entities of the tenant: list/create, active company profile, statutory identifiers, logo)
 │   │   │       ├── Branches/        (Branch Master, Geofencing, Timezones)
 │   │   │       ├── Departments/     (Hierarchy Tree, Department Heads)
 │   │   │       ├── Designations/    (Grades, Levels, Salary Bands)
@@ -309,28 +327,30 @@ workora/
 │   │   │   └── BackgroundJobs/      (BiometricSyncJob, LeaveAccrualJob, PayrollBatchJob, ExpiryAlertJob)
 │   │   │
 │   │   ├── Workora.Persistence/
-│   │   │   ├── AppDbContext.cs
+│   │   │   ├── AppDbContext.cs      (convention-based named filters: SoftDelete / Tenant / Company)
+│   │   │   ├── QueryFilters.cs      (filter name constants)
 │   │   │   ├── Configurations/      (IEntityTypeConfiguration<T> per entity)
 │   │   │   ├── Repositories/        (GenericRepository, EmployeeRepository, PayrollRepository, etc.)
-│   │   │   ├── Interceptors/        (TenantSaveChangesInterceptor, AuditSaveChangesInterceptor)
+│   │   │   ├── Interceptors/        (TenantStampingInterceptor, AuditableEntityInterceptor, PublishDomainEventsInterceptor, TenantConnectionInterceptor [P5])
 │   │   │   ├── Migrations/          (EF Core PostgreSQL migration snapshots)
 │   │   │   └── Seeders/             (PermissionSeeder, RoleSeeder, StatutorySlabSeeder)
 │   │   │
 │   │   ├── Workora.Shared/
 │   │   │   ├── Responses/           (ApiResponse<T>, PagedResponse<T>, ErrorResponse)
-│   │   │   ├── Constants/           (PermissionConstants, RoleConstants, CacheKeys)
+│   │   │   ├── Constants/           (PermissionConstants, RoleConstants, ModuleCodes, ErrorCodes, CacheKeys)
 │   │   │   ├── Guards/              (Guard.AgainstNull, Guard.AgainstNegative)
 │   │   │   └── Extensions/          (DateTimeExtensions, QueryableExtensions)
 │   │   │
 │   │   └── Workora.API/
 │   │       ├── Controllers/v1/      (34+ Thin API Controllers)
-│   │       ├── Middleware/          (GlobalExceptionMiddleware, TenantResolverMiddleware, CorrelationIdMiddleware)
+│   │       ├── Middleware/          (GlobalExceptionMiddleware, TenantResolutionMiddleware, UserContextMiddleware, SecurityHeadersMiddleware, RequestResponseLoggingMiddleware)
 │   │       ├── Program.cs           (Composition Root, DI Registrations, Pipeline Setup)
 │   │       └── appsettings.json
 │   │
 │   └── tests/
 │       ├── Workora.UnitTests/       (Handler, Validator, and Domain Invariant Tests)
-│       └── Workora.IntegrationTests/(End-to-end API tests with Testcontainers PostgreSQL)
+│       ├── Workora.API.IntegrationTests/(End-to-end API tests; Tenancy/ isolation suite AC-MT-01…14)
+│       └── Workora.ArchitectureTests/ (NetArchTest rules: entity scope markers, IgnoreQueryFilters usage, no TenantId in DTOs)
 ```
 
 ---
@@ -346,7 +366,7 @@ graph LR
         L1_2[Subscription & Plans]
         L1_3[Module Licensing]
         L1_4[Platform Analytics]
-        L1_5[Tenant Context Switcher]
+        L1_5[Support Mode — X-Tenant-Id]
     end
 
     subgraph Level2["Level 2: Company Admin / HR / Finance (FRD Tier 2)"]
@@ -373,13 +393,14 @@ graph LR
 
 ### 5.1 Level 1 — Super Admin (Platform Owner)
 - **Actor (FRD 2.2)**: Workora platform owner/operator.
-- **Responsibilities**: Onboard, suspend, and reactivate tenant organizations; define subscription plans and module licensing; view platform-wide analytics and audit logs; switch viewing context into any tenant for support purposes via the **Tenant Context Switcher** (`FR-AC.5`).
+- **Responsibilities**: Onboard, suspend, and reactivate tenant organizations; define subscription plans and module licensing; view platform-wide analytics and audit logs; enter any tenant for support via **Support Mode** (`X-Tenant-Id` header, read-only by default, always audited — `FR-AC.5`, §5.6).
 - **Authorization**: Governed by the `SuperAdmin` role and `superadmin.*` permissions. Only Global Super Admin accounts have platform-wide visibility across all tenant organizations (`FR-AC.4`).
 
 ### 5.2 Level 2 — Company Admin / HR / Finance / Managers
 - **Actor (FRD 2.2)**: Tenant-side administrators and people managers.
 - **Responsibilities**: Configure their own company (branches, departments, shifts, leave policy); manage employees end-to-end; approve leave, regularization, expense, loan, and payroll workflows; run and lock payroll; view statutory compliance reports.
-- **Scoping (FR-AC.3 / FR-AC.12)**: Strictly scoped to their own `companyId` / `tenant_id` enforced server-side via EF Core query filters. Non-Super-Admin users cannot view or mutate another tenant's data.
+- **Scoping (FR-AC.3 / FR-AC.12)**: Strictly scoped to their own tenant (`tid` claim) and to the companies granted in `user_company_access`; the **active company** (`cid` claim) drives company-level screens (payroll, statutory, dashboard). Enforced server-side by EF Core named query filters (`Tenant`, `Company`) and the `TenantStampingInterceptor`. Non-platform users can never view or mutate another tenant's data; cross-tenant lookups return 404.
+- **Tenant owner**: Every tenant has at least one `TenantAdmin` (organization owner) who manages the organization profile, companies, user company access and sees plan/seat usage.
 
 ### 5.3 Level 3 — Employee Self-Service (ESS)
 - **Actor (FRD 2.2)**: Every onboarded employee.
@@ -562,81 +583,218 @@ Per FRD Section 4.1 (`FR-AC.6`, `FR-AC.9`):
 
 | Tier | Sidebar Sections Visible | Route Guard Policy |
 |---|---|---|
-| **Super Admin** | SuperAdmin Console · Platform Users · Global Audit Trail · System Settings · Roles & Permissions · Tenant Context Switcher | `superadmin.access` |
+| **Super Admin** | SuperAdmin Console · Platform Users · Global Audit Trail · System Settings · Platform Roles · Plans & Modules · Support Mode picker | `superadmin.access` |
 | **Company Admin / HR / Manager** | Dashboard · Organization · Employee · Recruitment/Pre-Boarding · Onboarding · Attendance · Shift & Roster · Leave · Payroll · Loans & Advances · Overtime · Expense · Compliance · Assets · Visit/Field · Performance · Tasks · Helpdesk · Documents · Reports · Notifications · AI Assistant · Settings | `{module}.{action}` policy checks |
 | **Employee (ESS)** | Dashboard (Punch Clock, Leave Balance, Latest Payslip) · My Attendance · My Leaves · My Salary · My Expenses · My Loans · My Documents · My Assets · My Tasks · Helpdesk · Policies · AI Assistant · Account Security | `authenticated` / ESS policy |
 
 - **FR-AC.7 Enforcement**: A user who attempts direct URL navigation to a route they are not authorized for is immediately redirected to their dashboard with a denial notification; no partial data is rendered.
-- **FR-AC.8 Element Directives**: Angular structural directives (`*hasPermission="module.action"`, `*hasRole="RoleName"`, `*superAdminOnly`) ensure unauthorized buttons and panels are completely removed from the DOM.
+- **FR-AC.8 Element-Level Access Components**: React wrapper components (`<Can permission="module.action">`, `<HasRole role="RoleName">`, `<HasModule module="PAYROLL">`, `<PlatformOnly>`) and hooks (`usePermission`, `useModule`) ensure unauthorized buttons and panels are completely removed from the DOM.
 
-### 5.6 Tenant Context Switcher & Tiered Dashboards
+### 5.6 Support Mode, Company Switcher & Tiered Dashboards
 
-- **Tenant Context Switcher (FR-AC.5)**: Super Admin can switch viewing context between Global (all tenants) and any single tenant via `X-Tenant-Override` header. This allows support inspection without granting write access outside platform governance.
-- **Topbar Indicator (FR-AC.10)**: Displays active Tenant Name, Company Short Code, and color-coded Role Badge (`Super Admin`, `HR Admin`, `Finance Manager`, `Manager`, `Employee`).
+- **Support Mode (FR-AC.5, spec §7)** — replaces the earlier "Tenant Context Switcher" / `X-Tenant-Override` design:
+
+| Mode | How | Data visible | Writes |
+|---|---|---|---|
+| Platform scope | Platform user, no header | Platform tables; tenant data only via `Features/SuperAdmin` handlers that call `IgnoreQueryFilters([QueryFilters.Tenant])` explicitly (tenant list, aggregates) | Platform tables only |
+| Support mode — read | `X-Tenant-Id: <tenantUuid>` (+ optional `X-Company-Id`) and permission `superadmin.tenant.support` | Exactly what that tenant's `TenantAdmin` sees | Rejected `403 SUPPORT_MODE_READ_ONLY` |
+| Support mode — write | Same headers + `superadmin.tenant.write` + `X-Support-Reason: <text>` | Same | Allowed; each write audited with `impersonated_by_user_id` and reason |
+
+  - Support access writes an `audit_logs` row (`action = SupportAccess`) once per tenant per 30 minutes plus one per write; the tenant's `TenantAdmin` can read it at `GET /api/v1/tenant/support-access-log`.
+  - Bank details and document files stay hidden in support mode unless the platform user also holds `superadmin.tenant.sensitive`.
+  - `X-Tenant-Id` / `X-Company-Id` sent by a **tenant** user are ignored and logged as a security event.
+- **Company Switcher**: Tenant users with access to several companies switch with `POST /api/v1/auth/switch-company { companyUuid }`, which re-issues the token pair with a new `cid`. There is no header-based company switching for tenant users.
+- **Topbar Indicator (FR-AC.10)**: Organization name, active company short code (with switcher when more than one), colour-coded role badge (`Super Admin`, `Tenant Admin`, `HR Admin`, `Finance Manager`, `Manager`, `Employee`) and, in support mode, a persistent "Viewing as <Organization> — read-only" banner.
 - **Tiered Dashboard Landing Pages (FR-AC.11)**:
-  - **Super Admin**: Platform KPIs (Active Tenants, Global Workforce Count, MRR, Active Subscriptions, System Health, API Latencies).
-  - **Company Admin / HR**: Company-scoped KPIs (Headcount, Today's Attendance Rate, Real-time Present/Absent/Late/Leave, Payroll Run Status, Pending Multi-level Approvals, Open Requisitions).
-  - **Employee (ESS)**: Personal Punch Card, Real-time Leave Balance Cards, Latest Payslip Download Card, Assigned Tasks, Pending Requests Status.
+  - **Super Admin**: Platform KPIs — tenants by status, seats sold vs used, MRR, active subscriptions, trials expiring, system health.
+  - **Tenant Admin / HR**: Active-company KPIs (headcount, today's attendance, payroll run status, pending approvals) with an "All companies" toggle for users who have access to more than one company; plan usage card (seats, companies, modules).
+  - **Employee (ESS)**: Personal punch card, leave balance cards, latest payslip, assigned tasks, pending requests.
 
 ---
 
 ## 6. Multi-Tenant SaaS Architecture & Plan Licensing
 
-### 6.1 Multi-Tenant Data Isolation Strategy
-Workora utilizes a **Shared Database, Shared Schema** multi-tenant model enforced through PostgreSQL **Row-Level Security (RLS)** and Entity Framework Core **Global Query Filters** (`FR-02.5`, `FR-AC.3`, `NFR-DATA.1`).
+> **Canonical source:** `MultiTenancy_Architecture.md` v1.0. This section summarises it for implementers; on any conflict the spec wins.
+
+### 6.0 Current Implementation Status
+
+> **The code at commit `8494df4` (2026-12-03) does not yet implement this section.** Today there is no `Tenant` entity and no `tenant_id` column; 17 of 53 entities carry `CompanyId` (`Employee` does not); `User` has no tenant/company link; `TenantResolutionService` derives the company by walking user → employee → department/branch → company and finally by **matching the company email domain**, returning `-1` when nothing matches; filters are soft-delete only; JWT carries no tenant claims; roles are global. The full gap list (G-01…G-16) is in spec §15 and the phased migration (P0–P5) in spec §16 and §18 below. Treat everything in this section as the **target** that every new PR must move towards.
+
+### 6.1 Tenancy Hierarchy
+
+```mermaid
+flowchart TD
+    P[Platform — Workora] --> T1[Tenant / Organization: Acme Group]
+    P --> T2[Tenant / Organization: Beta Textiles]
+    T1 --> S1[TenantSubscription → SubscriptionPlan + PlanModules]
+    T1 --> C1[Company: Acme Industries Pvt Ltd]
+    T1 --> C2[Company: Acme Logistics LLP]
+    C1 --> B1[Branch] --> D1[Department] --> E1[Employee]
+    T1 --> U1[Users — access C1, C2 or both via user_company_access]
+    T2 --> C3[Company: Beta Textiles Pvt Ltd]
+```
+
+| Rule | Statement |
+|---|---|
+| MT-H-01 | Every tenant has at least one company (created during provisioning). |
+| MT-H-02 | A company belongs to exactly one tenant for life. |
+| MT-H-03 | An employee belongs to exactly one company. Moving between companies of a tenant = exit + rehire (new `Employee`, linked by `PreviousEmployeeId`) because PF/ESIC/TDS are per legal entity. |
+| MT-H-04 | A user belongs to at most one tenant; platform users have `tenant_id = NULL`. |
+| MT-H-05 | Subscription, seat limit, company limit and licensed modules are held at tenant level and shared by all its companies. |
+
+### 6.2 Data Scope Classification
+
+Every entity has exactly one scope (full per-entity table in spec §3.1; new entities must be added there and to the architecture-test allow-list).
+
+| Scope | Marker interface(s) | Filter | Columns | Entities |
+|---|---|---|---|---|
+| **Platform** | — | soft delete | no `tenant_id` | `Tenant`, `SubscriptionPlan`, `PlanModule`, `Permission` |
+| **Platform-or-Tenant** | `ITenantOptional` | `tenant_id IS NULL OR tenant_id = @tid` | `tenant_id NULL` | `SystemSetting`, `User`, `Role`, `RolePermission`, `UserRole` (platform roles), `RefreshToken`, `PasswordResetToken`, `AuditLog`, `LoginAuditLog` |
+| **Tenant** | `ITenantEntity` | `tenant_id = @tid` | `tenant_id NOT NULL` | `TenantSubscription`, `TenantModuleOverride`, `Company`, `UserCompanyAccess`, `Notification`, `Designation` |
+| **Company** | `ITenantEntity` + `ICompanyScoped` | `tenant_id = @tid AND company_id IN @allowedCompanies` | `tenant_id`, `company_id` NOT NULL | `Branch`, `Department`, `Employee`, `FinancialYear`, `Holiday`, `LeaveType`, `Shift`, `SalaryStructure`, `PayrollRun`, `Asset`, `Document`, `Policy`, `HelpdeskTicket`, `TaskItem`, `TrainingProgram`, `JobPosting`, `OnboardingChecklist`, `Appraisal`, `Candidate`, `Interview`, `JobOffer`, planned tables (`Payhead`, `WeeklyOffPolicy`, `SalaryRevision` and others listed in spec §3.1), and all employee-child tables (`AttendanceRecord`, `AttendanceCorrection`, `EmployeeBankDetail`, `EmployeeEmergencyContact`, `EmployeeEmploymentHistory`, `EmployeeOnboarding`, `EmployeeSalaryAssignment`, `EmployeeShiftAssignment`, `ExpenseClaim`, `FieldVisit`, `FieldGpsPing`, `LeaveBalance`, `LeaveRequest`, `LeaveApproval`, `LoanRecord`, `LoanEmiSchedule`, `OvertimeRequest`, `HelpdeskTicketComment`) |
+
+**MT-S-01 — denormalise `tenant_id` (and `company_id`) onto child tables**, copied from the parent on insert. A filter must never need a join.
+
+### 6.3 Tenant Context Resolution (`ITenantContext` + `TenantResolutionMiddleware`)
+
+```csharp
+// Workora.Application/Common/Interfaces/ITenantContext.cs
+public interface ITenantContext
+{
+    int? TenantId { get; }                 // null for platform users outside support mode
+    Guid? TenantUuid { get; }
+    int? CompanyId { get; }                // active company (cid)
+    Guid? CompanyUuid { get; }
+    IReadOnlyCollection<int> AllowedCompanyIds { get; }
+    TenantStatus? TenantStatus { get; }
+    bool IsPlatformUser { get; }
+    bool IsSupportMode { get; }
+    bool IsSupportWriteAllowed { get; }
+    bool HasTenant => TenantId.HasValue;
+}
+public interface ITenantContextSetter { void Set(TenantContextSnapshot snapshot); }  // middleware, job runner, tests only
+```
+
+`ITenantContext` **replaces** `ITenantResolutionService`; handlers read it and never compute the tenant themselves.
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant C as Client / Mobile (Angular)
-    participant MW as TenantResolverMiddleware
-    participant Claims as ClaimsPrincipal (JWT)
-    participant Svc as ICurrentTenantService
-    participant EF as AppDbContext
-    participant PG as PostgreSQL (RLS Filter)
+    participant C as Next.js Client
+    participant Auth as JwtBearer
+    participant MW as TenantResolutionMiddleware
+    participant Cache as Redis (tenant:{uuid}, user:{sub}:companies)
+    participant DB as PostgreSQL
+    participant H as MediatR Handler
+    participant EF as AppDbContext (named filters)
 
-    C->>MW: HTTP Request (Bearer JWT)
-    MW->>Claims: Extract claim `tenant_id` & `company_id`
-    Claims-->>MW: Guid TenantId = 8a1b2c3d-..., int CompanyId = 1
-    MW->>Svc: Set TenantId & CompanyId in Scoped Lifetime
-    MW->>EF: Initialize DbContext with Tenant Context
-    EF->>PG: SELECT * FROM employees WHERE tenant_id = '8a1b2c3d-...' AND is_deleted = false
-    PG-->>EF: Filtered Multi-tenant Result Set
-    EF-->>C: Isolated Tenant Data
+    C->>Auth: Bearer JWT (+ X-Tenant-Id if platform user)
+    Auth-->>MW: ClaimsPrincipal (sub, tid, cid, utype, sv)
+    alt utype = tenant
+        MW->>Cache: get tenant:{tid}
+        Cache-->>MW: miss
+        MW->>DB: tenant + current subscription + effective modules
+        MW->>Cache: set (TTL 5 min)
+        MW->>MW: cid ∈ allowed companies? else 403 COMPANY_ACCESS_DENIED
+        MW->>MW: tenant status gate (§6.8)
+    else utype = platform with X-Tenant-Id
+        MW->>MW: require superadmin.tenant.support → support mode
+    else platform without header
+        MW->>MW: TenantId = null (platform scope)
+    end
+    MW->>MW: ITenantContextSetter.Set(...) + NLog ScopeContext(TenantId, CompanyId)
+    MW->>H: continue (UseAuthorization → module + permission checks)
+    H->>EF: query
+    EF->>DB: ... WHERE tenant_id = @tid AND company_id = ANY(@allowed) AND NOT is_deleted
 ```
 
-1. **`IMustHaveTenant` Invariant**: Every tenant-owned aggregate root implements `IMustHaveTenant` (`Guid TenantId { get; set; }`).
-2. **Global Query Filters**:
-   ```csharp
-   modelBuilder.Entity<TEntity>().HasQueryFilter(e => 
-       e.TenantId == _currentTenantService.TenantId && !e.IsDeleted);
-   ```
-3. **Automatic Stamping Interceptor**: `TenantSaveChangesInterceptor` automatically stamps `TenantId` on entity insertion.
-4. **Forced Server-Side Company Scoping (FR-AC.12 / FR-13.6)**: For all non-Super-Admin callers, queries for employees, branches, departments, and payroll runs are forced server-side to the caller's own `companyId`, ignoring any malicious client query parameter overrides.
+Pipeline order: `UseAuthentication()` → `TenantResolutionMiddleware` → `UseAuthorization()` → controllers. Rules MT-R-01…05 (spec §4.3): unknown `tid` → `401 TENANT_NOT_FOUND`; `cid` not allowed → `403 COMPANY_ACCESS_DENIED`; status gate; tenant-sent override headers ignored + logged; anonymous endpoints (`/auth/login`, `/auth/forgot-password`, `/health`, biometric push) set context themselves from the loaded record.
 
-### 6.2 Dynamic Tiered Plans & Module License Matrix
+### 6.4 Isolation Enforcement Layers
 
-Evaluation Chain (`FR-01.1` – `FR-01.4`):
-$$\text{User} \longrightarrow \text{Role} \longrightarrow \text{Permission} \longrightarrow \text{Tenant Subscription Plan} \longrightarrow \text{Licensed Module Enabled}$$
+| Layer | Mechanism | Project |
+|---|---|---|
+| **L1** | Handlers never accept `TenantId`; any `CompanyId`/`CompanyUuid` input is validated against `AllowedCompanyIds`; every referenced FK entity is loaded through the filtered context; not-found and cross-tenant both → **404**. | Application |
+| **L2** | EF Core 10 **named global query filters** `SoftDelete`, `Tenant`, `Company`, applied by convention in `AppDbContext.OnModelCreating` from the marker interfaces. | Persistence |
+| **L3** | `TenantStampingInterceptor` stamps and guards `tenant_id` / `company_id` on `SaveChanges`. | Persistence |
+| **L4** | PostgreSQL Row-Level Security keyed on `app.tenant_id` session variable (Phase P5). | Database |
+
+**L2 — named query filters**
+
+```csharp
+foreach (var et in modelBuilder.Model.GetEntityTypes())
+{
+    var t = et.ClrType;
+    if (typeof(ISoftDeletable).IsAssignableFrom(t))
+        modelBuilder.Entity(t).HasQueryFilter(QueryFilters.SoftDelete, BuildSoftDeleteFilter(t));
+    if (typeof(ITenantEntity).IsAssignableFrom(t))
+        modelBuilder.Entity(t).HasQueryFilter(QueryFilters.Tenant,
+            BuildFilter<ITenantEntity>(t, e => _tenant.BypassTenantFilter || e.TenantId == _tenant.TenantId));
+    if (typeof(ICompanyScoped).IsAssignableFrom(t))
+        modelBuilder.Entity(t).HasQueryFilter(QueryFilters.Company,
+            BuildFilter<ICompanyScoped>(t, e => _tenant.BypassCompanyFilter || _tenant.AllowedCompanyIds.Contains(e.CompanyId)));
+    if (typeof(ITenantOptional).IsAssignableFrom(t))
+        modelBuilder.Entity(t).HasQueryFilter(QueryFilters.Tenant,
+            BuildFilter<ITenantOptional>(t, e => _tenant.BypassTenantFilter || e.TenantId == null || e.TenantId == _tenant.TenantId));
+}
+```
+
+- The per-configuration `builder.HasQueryFilter(x => !x.IsDeleted)` calls that exist today are **removed** — an unnamed filter would replace the named ones.
+- `BypassTenantFilter` is true only for a platform user **outside** support mode.
+- `IgnoreQueryFilters([QueryFilters.Tenant])` is allowed only in `Features/SuperAdmin/**`, `Features/Platform/**`, seeders, migrations and the login handler (enforced by architecture test).
+- The company filter admits **all allowed companies**. Handlers that operate on "the current company" (payroll run, statutory exports, company dashboard) add `.Where(x => x.CompanyId == _tenant.CompanyId)` explicitly.
+- Raw SQL is not filtered by EF: it must include `tenant_id = {_tenant.TenantId}` and be reviewed. `ExecuteUpdate/ExecuteDelete` are filtered but bypass the interceptor and must never change `tenant_id`/`company_id`.
+
+**L3 — `TenantStampingInterceptor`**
+
+| Entry state | Condition | Action |
+|---|---|---|
+| Added | `ITenantEntity.TenantId == 0` | `AssignTenant(_tenant.TenantId)`; no tenant in context → `TenantContextMissingException` (500 `TENANT_CONTEXT_MISSING`) |
+| Added | `TenantId != _tenant.TenantId` | `CrossTenantWriteException` (500 `CROSS_TENANT_WRITE`, security alert) |
+| Added | `ICompanyScoped.CompanyId ∉ AllowedCompanyIds` | `ForbiddenException(COMPANY_ACCESS_DENIED)` |
+| Modified | `TenantId`/`CompanyId` changed | `CrossTenantWriteException`; properties forced unmodified |
+| Any | support mode without write permission | `ForbiddenException(SUPPORT_MODE_READ_ONLY)` |
+
+Interceptor order: `TenantStampingInterceptor` → `AuditableEntityInterceptor` → `PublishDomainEventsInterceptor`.
+
+**L4 — Row-Level Security (Phase P5)**
+
+```sql
+ALTER TABLE employees ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON employees
+  USING (tenant_id = current_setting('app.tenant_id', true)::int)
+  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::int);
+```
+
+`TenantConnectionInterceptor` runs `set_config('app.tenant_id', @tid, false)` on every `ConnectionOpened` (safe with pooling). The API connects as `workora_app` (RLS enforced); migrations and platform jobs use `workora_platform` (`BYPASSRLS`). See §17.
+
+### 6.5 Dynamic Tiered Plans & Module License Matrix
+
+Evaluation chain per request (`FR-01.1` – `FR-01.4`):
+$$\text{Authenticated} \rightarrow \text{Tenant resolved \& status OK} \rightarrow \text{Module licensed} \rightarrow \text{Permission policy} \rightarrow \text{Handler}$$
 
 ```mermaid
 flowchart LR
-    A[Incoming API Request] --> B{User Authenticated?}
+    A[Incoming API Request] --> B{Authenticated?}
     B -->|No| C[401 Unauthorized]
-    B -->|Yes| D{Has Permission Policy?}
-    D -->|No| E[403 Forbidden - Insufficient Permissions]
-    D -->|Yes| F{Tenant Subscription Active?}
-    F -->|No| G[402 Payment Required / Subscription Expired]
-    F -->|Yes| H{Module Enabled in Tenant Plan?}
-    H -->|No| I[403 Forbidden - Module Not Licensed in Plan]
-    H -->|Yes| J[Allow MediatR Execution]
+    B -->|Yes| T{Tenant resolved & status allows?}
+    T -->|Suspended| T1[403 TENANT_SUSPENDED]
+    T -->|Expired / grace over, write| T2[402 SUBSCRIPTION_EXPIRED]
+    T -->|Yes| H{Module in effective plan?}
+    H -->|No| I[403 MODULE_NOT_LICENSED]
+    H -->|Yes| D{Has permission policy?}
+    D -->|No| E[403 Forbidden]
+    D -->|Yes| J[MediatR pipeline → handler]
 ```
 
-#### Plan Tiers & Module Availability Matrix (All 37 Modules)
+- **Model**: `subscription_plans` (catalogue, `max_employees`, `max_companies`, `trial_days`) → `plan_modules (plan_id, module_code)`; `tenant_subscriptions` (one `is_current` row per tenant: status, dates, `grace_until`, `seat_limit`, `company_limit`); `tenant_module_overrides (tenant_id, module_code, is_enabled)`.
+- **Effective modules** = plan modules ∪ enabled overrides − disabled overrides; cached in the `tenant:{uuid}` snapshot and returned by `/auth/me` so the React (Next.js) sidebar hides unlicensed modules.
+- **Enforcement**: controllers declare `[RequiresModule(ModuleCodes.Payroll)]` at class level; `ModuleLicenseAuthorizationHandler` returns `403 MODULE_NOT_LICENSED`. Module codes live in `Workora.Shared/Constants/ModuleCodes.cs`.
 
+#### Plan Tiers & Module Availability Matrix (All 37 Modules)
 | Module Code | Module Description | Starter Plan | Professional Plan | Enterprise Plan | Custom / Factory Plan |
 |---|---|:---:|:---:|:---:|:---:|
-| `TENANTS` | Platform Tenancy Governance | SuperAdmin | SuperAdmin | SuperAdmin | SuperAdmin |
+| `TENANTS` | Platform Tenancy Governance (Organizations, Subscriptions, Support Mode) | SuperAdmin | SuperAdmin | SuperAdmin | SuperAdmin |
 | `PLANS` | Subscription & Plan Config | SuperAdmin | SuperAdmin | SuperAdmin | SuperAdmin |
 | `AUTH` | Authentication & Sessions | Yes | Yes | Yes | Yes |
 | `USERS` | User Accounts & Security | Yes | Yes | Yes | Yes |
@@ -673,11 +831,63 @@ flowchart LR
 | `POLICIES` | Policy Publishing & E-Sign | Basic | Yes | Yes | Yes |
 | `WORKORA_AI` | Workora Conversational AI | — | Optional | Yes | Yes |
 | `NOTIFICATIONS`| Notifications Engine | Yes | Yes | Yes | Yes |
+| | *Company limit (`max_companies`)* | 1 | 3 | 10 | Custom |
 
-### 6.3 Headcount Seat Cap Enforcement
-Per `FR-02.3`, upon creating a new employee (`CreateEmployeeCommand`) or activating an existing employee, the domain service queries:
-$$\text{ActiveHeadcount} = \text{Count}(\text{employees WHERE tenant\_id} = T \text{ AND is\_active} = \text{true})$$
-If $\text{ActiveHeadcount} \ge \text{Plan.MaxEmployees}$, the command fails with `422 Unprocessable` (`PLAN_SEAT_CAP_EXCEEDED`).
+> Modules marked "SuperAdmin" are platform modules and are never licensed to tenants. Per-tenant add-ons/removals are applied through `tenant_module_overrides`.
+
+### 6.6 Seat Cap & Company Cap Enforcement
+- **Seat** = an `Employee` with `employment_status` in `Active`, `Probation`, `NoticePeriod`, counted across **all companies of the tenant** (`FR-02.3`).
+- Checked in `CreateEmployeeCommandHandler`, `ReactivateEmployeeCommandHandler`, `ConvertCandidateToEmployeeCommandHandler` and bulk import (whole batch checked before any insert):
+$$\text{ActiveSeats}(T) + \text{Requested} > \text{tenant\_subscriptions.seat\_limit} \Rightarrow 422\ \texttt{PLAN\_SEAT\_CAP\_EXCEEDED}$$
+- Race-safe: the handler locks the current `tenant_subscriptions` row (`SELECT … FOR UPDATE`) inside the `TransactionBehavior` transaction before counting.
+- Error payload: `{ seatLimit, activeSeats, requested }`.
+- **Company cap**: `CreateCompanyCommand` checks `company_limit` → `422 PLAN_COMPANY_CAP_EXCEEDED`.
+
+### 6.7 Tenant Provisioning (`RegisterOrganizationCommand`)
+Single transaction:
+1. Create `Tenant` (`code` unique, status `Provisioning`).
+2. Create `TenantSubscription` (chosen plan, status `Trial`, `trial_days` from plan).
+3. Create the first `Company` (legal name, PAN, state, currency `INR`, fiscal start month 4).
+4. Seed company masters from templates: current `FinancialYear`, default `LeaveType`s, `General` shift, weekly-off policy, national holidays, default payheads.
+5. Create the owner `User` (tenant user), assign `TenantAdmin`, add default `UserCompanyAccess`.
+6. Set tenant status `Trial`.
+7. After commit raise `TenantProvisionedEvent` → invitation email with set-password link (the platform never chooses the password).
+
+Additional companies: `POST /api/v1/companies` (TenantAdmin, `company.create`, company cap) runs steps 3–4 and grants every `TenantAdmin` access.
+
+### 6.8 Tenant Lifecycle & Status Gate
+
+```mermaid
+stateDiagram-v2
+    [*] --> Provisioning
+    Provisioning --> Trial
+    Trial --> Active: plan purchased
+    Trial --> Expired: trial ended
+    Active --> PastDue: renewal missed
+    PastDue --> Active: payment recorded
+    PastDue --> Suspended: grace over
+    Active --> Suspended: SuperAdmin suspend
+    Suspended --> Active: SuperAdmin reactivate
+    Expired --> Active: plan purchased
+    Active --> Cancelled
+    Suspended --> Cancelled
+    Cancelled --> Purged: 90-day retention over
+```
+
+| Status | Login | Read | Write |
+|---|---|---|---|
+| Provisioning | No | No | No |
+| Trial / Active | Yes | Yes | Yes |
+| PastDue | Yes | Yes | Yes until `grace_until`, then `402 SUBSCRIPTION_EXPIRED` |
+| Expired | TenantAdmin only | Yes | `402` |
+| Suspended | TenantAdmin only (billing page) | `403 TENANT_SUSPENDED` | `403` |
+| Cancelled | No (`401 TENANT_CANCELLED`) | No | No |
+| Purged | — | — | — (rows hard-deleted by `TenantPurgeJob`, platform audit row kept) |
+
+Cancellation (`CancelTenantCommand`) bumps every user's `security_stamp` (all sessions die at next refresh), schedules `TenantDataExportJob` (CSV + documents ZIP) and `TenantPurgeJob` at +90 days.
+
+### 6.9 Tenant-Aware Infrastructure (summary — detail in §16.4)
+Cache keys auto-prefixed `t:{tenantUuid}:` (platform `p:`); file paths `tenants/{tenantUuid}/companies/{companyUuid}/{module}/{yyyy}/{MM}/{fileUuid}.{ext}`; background-job payloads carry `TenantId` and the runner sets `ITenantContext` per tenant; domain events carry `TenantId`; NLog scope carries `TenantId`/`CompanyId`/`SupportMode`; rate limiting partitioned by tenant for authenticated APIs.
 
 ---
 
@@ -787,97 +997,98 @@ Per FRD Section 5:
 
 ## 9. Identity, Authentication & Authorization (PBAC)
 
-### 9.1 JWT & Rotating Refresh Token Architecture
-Workora implements stateless token authentication with RSA/HMAC cryptographic signing and rolling refresh tokens (`FR-03.1` – `FR-03.3`, `NFR-SEC.2`):
+### 9.1 JWT, Login & Rotating Refresh Token Architecture
+Stateless signed access tokens with rotating refresh tokens (`FR-03.1` – `FR-03.3`, `NFR-SEC.2`). Login runs **without** a tenant context and establishes it (spec §6.4):
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as Angular Client
-    participant AuthAPI as /api/v1/auth/login
-    participant JWT as TokenService
+    participant Client as Next.js Client
+    participant AuthAPI as POST /api/v1/auth/login
     participant DB as PostgreSQL
-    participant RLS as Tenant Context
+    participant JWT as TokenService
+    participant MW as TenantResolutionMiddleware
 
-    Client->>AuthAPI: POST {email, password}
-    AuthAPI->>DB: Query User & Active Roles/Permissions
-    DB-->>AuthAPI: User, PasswordHash, TenantId, CompanyId, Roles, Permissions
-    AuthAPI->>AuthAPI: Verify BCrypt Hash (Work Factor 12)
-    AuthAPI->>JWT: Generate Access Token (15 min) + Refresh Token (7 days)
-    JWT-->>AuthAPI: Tokens
-    AuthAPI->>DB: Store Refresh Token SHA-256 Hash with Device Fingerprint
-    AuthAPI-->>Client: 200 OK {accessToken, refreshToken, expiresIn: 900, userProfile}
-    
-    Note over Client,AuthAPI: Subsequent API Requests
-    Client->>AuthAPI: GET /api/v1/employees (Header: Bearer AccessToken)
-    AuthAPI->>RLS: Set Scoped Tenant Context (TenantId, CompanyId)
-    AuthAPI-->>Client: 200 OK (Company-Scoped Data)
+    Client->>AuthAPI: {email, password}
+    AuthAPI->>DB: users by email — IgnoreQueryFilters([Tenant]) (email unique platform-wide)
+    AuthAPI->>AuthAPI: BCrypt verify (work factor 12) · lockout check
+    alt tenant user
+        AuthAPI->>DB: tenant + current subscription
+        AuthAPI->>AuthAPI: Suspended → only TenantAdmin (billing) · Cancelled → 401 TENANT_CANCELLED
+        AuthAPI->>DB: default user_company_access → active company
+    end
+    AuthAPI->>DB: roles + permissions (system roles + tenant custom roles)
+    AuthAPI->>JWT: access token (15 min) {sub, tid, cid, utype, role[], permission[], sv}
+    AuthAPI->>DB: refresh token SHA-256 hash (tenant_id stamped) + login_audit_logs (tenant_id)
+    AuthAPI-->>Client: 200 {accessToken, refreshToken, expiresIn, tenant, activeCompany, companies}
+
+    Note over Client,MW: Subsequent requests
+    Client->>MW: GET /api/v1/employees (Bearer)
+    MW->>MW: resolve ITenantContext from claims (+ cached tenant snapshot)
+    MW-->>Client: 200 (tenant + allowed-company scoped data)
 ```
 
-### 9.2 Token Claims Payload & Fixed `/auth/me` Contract
+- **Refresh** (`POST /auth/refresh-token`): rejects the token if the user's `security_stamp` no longer equals the `sv` it was issued with, or the tenant is `Suspended`/`Cancelled`; otherwise rotates and re-reads roles, permissions and company access.
+- **Switch company** (`POST /auth/switch-company { companyUuid }`): validates `user_company_access`, revokes the current refresh token, issues a new pair with the new `cid`, writes an audit row.
+- `security_stamp` is bumped on password change, role change, company-access change, tenant suspension/cancellation — old tokens die at next refresh.
 
-#### JWT Claims Payload
+### 9.2 Token Claims Payload & `/auth/me` Contract
+
+#### JWT Claims Payload (Uuids only — ADR-MT-05)
+| Claim | Type | Present for | Meaning |
+|---|---|---|---|
+| `sub` | Guid | all | `User.Uuid` |
+| `tid` | Guid | tenant users | `Tenant.Uuid` |
+| `cid` | Guid | tenant users | Active `Company.Uuid` |
+| `utype` | string | all | `platform` or `tenant` |
+| `role` | string[] | all | Role names |
+| `permission` | string[] | all | Permission codes `{module}.{action}` |
+| `sv` | int | all | Security-stamp version |
+
 ```json
 {
   "sub": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-  "email": "priya.sharma@workora.com",
-  "name": "Priya Sharma",
-  "tenant_id": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
-  "company_id": "1",
-  "employee_id": "142",
-  "roles": ["HRManager"],
-  "permissions": [
-    "employees.view",
-    "employees.create",
-    "employees.update",
-    "attendance.view",
-    "attendance.approve",
-    "leave.approve",
-    "payroll.process",
-    "payroll.approve"
-  ],
+  "email": "priya.sharma@acme.example",
+  "tid": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
+  "cid": "5c6d7e8f-0a1b-4c2d-9e3f-4a5b6c7d8e9f",
+  "utype": "tenant",
+  "role": ["HRAdmin"],
+  "permission": ["employee.view", "employee.manage", "attendance.approve", "leave.approve", "payroll.process"],
+  "sv": 7,
   "jti": "d7b4c3a2-1e0f-4b8a-9c7d-6e5f4a3b2c1d",
   "iat": 1787654400,
-  "exp": 1787655300,
-  "iss": "Workora.IdentityServer",
-  "aud": "Workora.ClientApps"
+  "exp": 1787655300
 }
 ```
 
-#### Fixed `/auth/me` Response Contract (`FR-03.7`, `FR-AC.1`)
+Internal integer ids (`tenant_id`, `company_id`, `employee_id`) never appear in the token; `TenantResolutionMiddleware` maps Uuids → ids through the cached tenant snapshot.
+
+#### `/auth/me` Response Contract (`FR-03.7`, `FR-AC.1`, spec §6.5)
 ```json
 {
   "success": true,
   "data": {
-    "userId": 42,
-    "userUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-    "email": "priya.sharma@workora.com",
-    "fullName": "Priya Sharma",
-    "tenantId": "8a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d",
-    "companyId": 1,
-    "companyName": "Jade Quest Global Pvt Ltd",
-    "companyCode": "JQG",
-    "employeeId": 142,
-    "employeeCode": "EMP-2026-00142",
-    "departmentName": "Human Resources",
-    "designationTitle": "Senior HR Manager",
-    "roles": ["HRManager"],
-    "permissions": [
-      "employees.view",
-      "employees.create",
-      "employees.update",
-      "attendance.view",
-      "attendance.approve",
-      "leave.approve",
-      "payroll.process",
-      "payroll.approve"
-    ]
+    "user": { "uuid": "3fa85f64-…", "fullName": "Priya Sharma", "email": "priya.sharma@acme.example", "userType": "tenant" },
+    "tenant": { "uuid": "8a1b2c3d-…", "name": "Acme Group", "code": "ACME", "status": "Active",
+                "plan": "Professional", "seatLimit": 500, "activeSeats": 312,
+                "modules": ["EMPLOYEE", "ATTENDANCE", "LEAVE_MGMT", "PAYROLL"] },
+    "activeCompany": { "uuid": "5c6d7e8f-…", "name": "Acme Industries Pvt Ltd", "code": "ACME-IND" },
+    "companies": [
+      { "uuid": "5c6d7e8f-…", "name": "Acme Industries Pvt Ltd", "code": "ACME-IND", "isDefault": true },
+      { "uuid": "9a8b7c6d-…", "name": "Acme Logistics LLP", "code": "ACME-LOG", "isDefault": false }
+    ],
+    "roles": ["HRAdmin"],
+    "permissions": ["employee.view", "employee.manage", "attendance.approve", "leave.approve", "payroll.process"],
+    "employee": { "uuid": "…", "employeeCode": "EMP-2026-00142", "departmentName": "Human Resources", "designationTitle": "Senior HR Manager" },
+    "supportMode": null
   },
   "message": "User context retrieved successfully.",
   "errors": null,
   "correlationId": "b3f1c2a4-7e8d-4f9a-8c1b-2d3e4f5a6b7c"
 }
 ```
+
+For a platform user `tenant`, `activeCompany`, `companies` and `employee` are `null`; in support mode `supportMode = { "tenantUuid": "…", "tenantName": "…", "writeAllowed": false }`.
 
 ### 9.3 Permission-Based Access Control (PBAC) Policy System
 Endpoints are protected by discrete declarative permissions formatted as `{module}.{action}` (`FR-05.4`, `NFR-SEC.5`):
@@ -888,17 +1099,31 @@ public async Task<ApiResponse<PayrollRunSummaryDto>> ProcessPayroll(int id)
     => await _mediator.Send(new ProcessPayrollRunCommand(id));
 ```
 
-### 9.4 Frontend Route Guards & Element Directives
-- `AuthGuard`: Verifies valid JWT token; redirects unauthenticated requests to `/auth/login`.
-- `PermissionGuard`: Evaluates `requiredPermission` or `requiredAnyPermission` against `/auth/me` permission catalog.
-- `RoleGuard`: Evaluates `requiredRole` or `requiredAnyRole`.
-- `SuperAdminGuard`: Restricted to Level 1 Super Admin accounts.
-- `*hasPermission` Directive: Conditionally hides action buttons and panels if permission is absent.
+### 9.4 Frontend Route Protection & Element-Level Access (Next.js)
+- `middleware.ts` (edge): redirects requests without the session cookie to `/login?redirect=<path>`; keeps `/platform/*` away from tenant sessions and tenant routes away from platform sessions (`utype`).
+- `<RequirePermission permission | anyOf>` (used in route-group `layout.tsx`): evaluates permissions from the `/auth/me` snapshot in `useSessionStore`; on failure redirects to the dashboard with an access-denied toast.
+- `<RequireRole role | anyOf>` and `<RequireModule module>`: same pattern for roles and licensed modules (`/auth/me` `tenant.modules`).
+- `app/(platform)/layout.tsx` with `<PlatformOnly>`: restricted to Level 1 platform users.
+- `<Can permission>`, `<HasModule>`, `<PlatformOnly>` components: do not render buttons and panels when the check fails (backend remains authoritative).
 
 ### 9.5 Account Lockout & Security Policies
-- **Account Lockout (`FR-03.5`)**: Account is automatically locked for 30 minutes after 5 consecutive failed login attempts.
+- **Account Lockout (`FR-03.5`)**: Account is automatically locked for 15 minutes after 5 consecutive failed login attempts (`User.RecordFailedLogin`).
 - **Password Policy (`FR-03.2`)**: Minimum 8 characters, at least 1 uppercase, 1 lowercase, 1 digit, 1 special character; hashed via BCrypt (work factor 12).
 - **Session Management (`FR-03.3`, `FR-03.6`)**: Active sessions track device name, IP address, and last activity; users can revoke single sessions or execute `LogoutAllDevicesCommand`.
+
+### 9.6 Roles, Tenant Ownership & Company Access
+
+| Role | Scope (`roles.tenant_id`) | Created by | Tenant may edit | Notes |
+|---|---|---|---|---|
+| `SuperAdmin` | Platform (NULL, `utype=platform`) | Seeder | No | All `superadmin.*` / `platform.*` permissions |
+| `PlatformSupport` | Platform | Seeder | No | `superadmin.tenant.support` (read-only support mode) |
+| `PlatformBilling` | Platform | Seeder | No | Plans, subscriptions, metrics |
+| `TenantAdmin` *(new)* | System role (NULL, `is_system_role`) | Seeder | Assign only | Organization owner: all tenant permissions + `tenant.manage`, `company.create`, `billing.view`; auto-access to every company; the last active TenantAdmin cannot be removed (`422 LAST_TENANT_ADMIN`) |
+| `HRAdmin`, `FinanceManager`, `Manager`, `Employee` | System roles (NULL) | Seeder | Assign only | Exist today as global roles |
+| Custom roles | Tenant (`tenant_id` set) | TenantAdmin | Yes | Unique per `(tenant_id, name)`; cannot reuse a system role name |
+
+- Platform permissions (`superadmin.*`, `platform.*`) can never be granted to a tenant role (`422 PERMISSION_NOT_ASSIGNABLE`).
+- **`user_company_access (tenant_id, user_id, company_id, is_default)`** — every tenant user has ≥ 1 row and exactly one default; `Employee` users get only their employee's company; `TenantAdmin` gets all companies (including new ones). `ITenantContext.AllowedCompanyIds` is read from this table (cache `t:{tid}:user:{uid}:companies`, evicted on change). Managed via `PUT /api/v1/users/{uuid}/company-access`.
 
 ---
 
@@ -906,7 +1131,9 @@ public async Task<ApiResponse<PayrollRunSummaryDto>> ProcessPayroll(int id)
 
 ### 10.1 Schema Principles & Governance
 - **Primary Keys**: Auto-incrementing 64-bit integers (`int` / `bigint`) for performant clustered index lookups + secondary immutable `UUID` (`uuid`) exposed externally across REST endpoints to prevent enumeration attacks.
-- **Tenant Scoping**: All tenant-owned tables contain `tenant_id uuid NOT NULL`.
+- **Tenant Scoping (spec §3, §11)**: Every tenant-owned table carries `tenant_id int NOT NULL` (FK → `tenants.id`); company-scoped tables also carry `company_id int NOT NULL`; Platform-or-Tenant tables carry `tenant_id int NULL` (NULL = platform row). Child tables denormalise both columns from their parent at insert (MT-S-01). `tenant_id` is an **internal int**; the tenant's external identity is `tenants.uuid`.
+- **Index rules (MT-DB-01…03)**: every tenant table has an index whose first column is `tenant_id`; business-key uniques are tenant- or company-scoped and partial on `NOT is_deleted` (see §11.0); key FKs are composite with `tenant_id` (`employees`, `payroll_runs`, `leave_requests` mandatory) so PostgreSQL itself rejects cross-tenant links.
+- **Row-Level Security (Phase P5)**: `tenant_isolation` policy on every tenant table keyed on `current_setting('app.tenant_id')`; app role `workora_app` subject to RLS, `workora_platform` bypasses it.
 - **Soft Deletion**: All operational records inherit from `AuditableEntity`, including `is_deleted boolean DEFAULT false`, `deleted_at timestamptz`, and `deleted_by uuid`.
 - **Audit Interception**: `created_at`, `created_by`, `updated_at`, and `updated_by` are populated automatically by EF Core `SaveChangesInterceptor`.
 - **Concurrency Token**: PostgreSQL `xmin` system column mapped as row version for optimistic concurrency detection (`409 Conflict`, `NFR-CONC.1`).
@@ -916,11 +1143,18 @@ public async Task<ApiResponse<PayrollRunSummaryDto>> ProcessPayroll(int id)
 
 ```mermaid
 erDiagram
-    TENANT ||--o{ SUBSCRIPTION_PLAN : subscribes
+    SUBSCRIPTION_PLAN ||--o{ PLAN_MODULE : includes
+    SUBSCRIPTION_PLAN ||--o{ TENANT_SUBSCRIPTION : "used by"
+    TENANT ||--o{ TENANT_SUBSCRIPTION : holds
+    TENANT ||--o{ TENANT_MODULE_OVERRIDE : customises
     TENANT ||--o{ COMPANY : owns
+    TENANT ||--o{ USER : "has tenant users"
+    TENANT ||--o{ ROLE : "custom roles"
+    TENANT ||--o{ DESIGNATION : "shared titles"
+    USER ||--o{ USER_COMPANY_ACCESS : "may enter"
+    COMPANY ||--o{ USER_COMPANY_ACCESS : grants
     COMPANY ||--o{ BRANCH : operates
     COMPANY ||--o{ DEPARTMENT : structures
-    DEPARTMENT ||--o{ DESIGNATION : defines
     COMPANY ||--o{ FINANCIAL_YEAR : configures
     COMPANY ||--o{ HOLIDAY : schedules
     COMPANY ||--o{ WEEKLY_OFF_POLICY : establishes
@@ -977,29 +1211,84 @@ erDiagram
 
 ## 11. Detailed Entity Relational Schemas (All Tables & Columns)
 
-Every table inherits standard identity and audit columns (`id` int PK, `uuid` uuid UNIQUE, `tenant_id` uuid, `is_active` bool, `created_at` timestamptz, `created_by` uuid, `updated_at` timestamptz, `updated_by` uuid, `is_deleted` bool, `deleted_at` timestamptz, `deleted_by` uuid). Domain-specific columns are detailed below:
+Every table inherits the standard identity and audit columns from `BaseEntity`/`AuditableEntity`: `id` int PK, `uuid` uuid UNIQUE, `is_active` bool, `created_at` timestamptz, `created_by` uuid, `updated_at` timestamptz, `updated_by` uuid, `is_deleted` bool, `deleted_at` timestamptz, `deleted_by` uuid.
+
+**Tenancy columns are added by scope** (spec §3.1) and are not repeated under each table below:
+
+| Scope | Columns added | Tables |
+|---|---|---|
+| Platform | none | `tenants`, `subscription_plans`, `plan_modules`, `permissions` |
+| Platform-or-Tenant | `tenant_id int NULL` FK `tenants` | `system_settings`, `users`, `roles`, `role_permissions`, `user_roles`, `refresh_tokens`, `password_reset_tokens`, `audit_logs`, `login_audit_logs` |
+| Tenant | `tenant_id int NOT NULL` FK `tenants` | `tenant_subscriptions`, `tenant_module_overrides`, `companies`, `user_company_access`, `notifications`, `designations` |
+| Company | `tenant_id int NOT NULL`, `company_id int NOT NULL` FK `companies` | every other table in §11.3–§11.14 (masters, employees, all employee-child tables, recruitment, attendance, leave, payroll, loans, expenses, field, assets, tasks, performance, helpdesk, documents, policies, training) |
+
+### 11.0 Tenant-Scoped Unique Indexes (MT-DB-02)
+
+Where a column below is marked "UNIQUE", the uniqueness is **within the scope shown here**, never platform-wide (except `users.email`, `tenants.code`, `uuid` columns):
+
+| Table | Unique key |
+|---|---|
+| `tenants` | `code`; `uuid` |
+| `companies` | `(tenant_id, code) WHERE NOT is_deleted` |
+| `employees` | `(company_id, employee_code) WHERE NOT is_deleted`; `(tenant_id, official_email) WHERE NOT is_deleted` |
+| `departments`, `branches` | `(company_id, code) WHERE NOT is_deleted` |
+| `designations` | `(tenant_id, title) WHERE NOT is_deleted` |
+| `roles` | `(coalesce(tenant_id, 0), name)` |
+| `leave_types` | `(company_id, code)` |
+| `payroll_runs` | `(company_id, year, month)` |
+| `financial_years` | `(company_id, name)` |
+| `assets` | `(company_id, asset_code)`; `(tenant_id, serial_number)` |
+| `helpdesk_tickets` | `(company_id, ticket_number)` |
+| `job_offers` | `offer_token` (global — random token) |
+| `system_settings` | `(coalesce(tenant_id, 0), key)` |
+| `tenant_subscriptions` | `(tenant_id) WHERE is_current` |
+| `user_company_access` | PK `(user_id, company_id)`; `(user_id) WHERE is_default` |
+| `users` | `email` (**global** — ADR-MT-03) |
+
+Domain-specific columns are detailed below:
 
 ### 11.1 Platform & Tenancy Tables
-#### `tenants`
+#### `tenants` *(new — the Organization)*
+- `code` (varchar(20), UNIQUE, NOT NULL) -- e.g. ACME
 - `name` (varchar(200), NOT NULL)
-- `code` (varchar(50), UNIQUE, NOT NULL)
-- `domain` (varchar(100), UNIQUE, NULL)
-- `subscription_plan_id` (int, FK to `subscription_plans`, NOT NULL)
-- `max_employees` (int, NOT NULL DEFAULT 50)
-- `status` (varchar(30), NOT NULL DEFAULT 'Active')  -- Active, Suspended, Expired
-- `subscription_start_date` (date, NOT NULL)
-- `subscription_expiry_date` (date, NOT NULL)
+- `legal_name` (varchar(200), NULL)
+- `primary_email` (varchar(256), NOT NULL)
+- `phone` (varchar(20), NULL)
+- `country_code` (char(2), NOT NULL DEFAULT 'IN')
+- `time_zone` (varchar(64), NOT NULL DEFAULT 'Asia/Kolkata')
+- `status` (varchar(20), NOT NULL) -- Provisioning, Trial, Active, PastDue, Expired, Suspended, Cancelled, Purged
+- `suspended_reason` (text, NULL)
 
-#### `subscription_plans`
+#### `subscription_plans` *(exists — `SubscriptionPlan`; columns marked + are new)*
 - `name` (varchar(100), NOT NULL)
-- `code` (varchar(50), UNIQUE, NOT NULL) -- STARTER, PRO, ENTERPRISE, FACTORY
-- `description` (varchar(500), NULL)
-- `base_price_monthly` (numeric(12,2), NOT NULL)
-- `price_per_employee_monthly` (numeric(12,2), NOT NULL)
-- `modules_json` (jsonb, NOT NULL) -- Array of enabled module string codes
-- `max_seats` (int, NOT NULL)
+- `code` (varchar(50), UNIQUE, NOT NULL) + -- STARTER, PRO, ENTERPRISE, FACTORY
+- `description` (varchar(500), NOT NULL)
+- `price` (numeric(12,2), NOT NULL) -- per employee per cycle
+- `billing_cycle` (varchar(20), NOT NULL) -- `SubscriptionBillingCycle`
+- `max_employees` (int, NOT NULL) -- default seat limit copied to subscription
+- `max_companies` (int, NOT NULL DEFAULT 1) +
+- `trial_days` (int, NOT NULL DEFAULT 14) +
+- `is_public` (bool, NOT NULL DEFAULT true) +
 
-#### `system_settings`
+#### `plan_modules` *(new)*
+- `plan_id` (int, FK `subscription_plans`, PK part)
+- `module_code` (varchar(40), PK part) -- `ModuleCodes` constant
+
+#### `tenant_subscriptions` *(new)*
+- `tenant_id` (int, FK `tenants`, NOT NULL)
+- `plan_id` (int, FK `subscription_plans`, NOT NULL)
+- `status` (varchar(20), NOT NULL) -- Trial, Active, PastDue, Cancelled, Expired
+- `start_date` (date, NOT NULL), `end_date` (date, NULL), `grace_until` (date, NULL)
+- `seat_limit` (int, NOT NULL), `company_limit` (int, NOT NULL)
+- `is_current` (bool, NOT NULL) -- one current row per tenant (partial unique)
+
+#### `tenant_module_overrides` *(new)*
+- `tenant_id` (int, FK `tenants`, PK part)
+- `module_code` (varchar(40), PK part)
+- `is_enabled` (bool, NOT NULL) -- true = add-on, false = removed from plan
+
+#### `system_settings` *(Platform-or-Tenant; `tenant_id` replaces today's `company_id`)*
+- `tenant_id` (int, FK `tenants`, NULL) -- NULL = platform default; non-NULL = tenant override
 - `key` (varchar(100), NOT NULL)
 - `value` (varchar(1000), NOT NULL)
 - `description` (varchar(500), NULL)
@@ -1007,8 +1296,11 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 
 ### 11.2 Identity, PBAC & Security Tables
 #### `users`
+- `tenant_id` (int, FK to `tenants`, NULL) -- NULL = platform user
+- `user_type` (varchar(20), NOT NULL) -- Platform | Tenant (must agree with tenant_id)
+- `security_stamp` (int, NOT NULL DEFAULT 1) -- JWT `sv` claim
 - `employee_id` (int, FK to `employees`, NULL)
-- `email` (varchar(150), UNIQUE, NOT NULL)
+- `email` (varchar(150), UNIQUE **platform-wide**, NOT NULL)
 - `password_hash` (varchar(255), NOT NULL)
 - `failed_login_attempts` (int, NOT NULL DEFAULT 0)
 - `lockout_end` (timestamptz, NULL)
@@ -1016,7 +1308,8 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `status` (varchar(30), NOT NULL DEFAULT 'Active') -- Active, Inactive, Locked
 
 #### `roles`
-- `name` (varchar(100), NOT NULL)
+- `tenant_id` (int, FK to `tenants`, NULL) -- NULL = platform or system role; set = tenant custom role
+- `name` (varchar(100), NOT NULL) -- unique per (tenant, name)
 - `code` (varchar(50), NOT NULL)
 - `description` (varchar(250), NULL)
 - `is_system_role` (bool, NOT NULL DEFAULT false)
@@ -1032,8 +1325,15 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `permission_id` (int, FK to `permissions`, NOT NULL)
 
 #### `user_roles`
+- `tenant_id` (int, FK to `tenants`, NULL) -- copied from user
 - `user_id` (int, FK to `users`, NOT NULL)
 - `role_id` (int, FK to `roles`, NOT NULL)
+
+#### `user_company_access` *(new)*
+- `tenant_id` (int, FK to `tenants`, NOT NULL)
+- `user_id` (int, FK to `users`, NOT NULL) -- PK part
+- `company_id` (int, FK to `companies`, NOT NULL) -- PK part
+- `is_default` (bool, NOT NULL DEFAULT false) -- exactly one per user
 
 #### `refresh_tokens`
 - `user_id` (int, FK to `users`, NOT NULL)
@@ -1050,6 +1350,7 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `is_used` (bool, NOT NULL DEFAULT false)
 
 #### `login_audit_logs`
+- `tenant_id` (int, FK to `tenants`, NULL)
 - `user_id` (int, FK to `users`, NULL)
 - `email` (varchar(150), NOT NULL)
 - `login_time` (timestamptz, NOT NULL)
@@ -1059,10 +1360,16 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `failure_reason` (varchar(200), NULL)
 
 ### 11.3 Organization Hierarchy & Master Tables
-#### `companies`
+#### `companies` *(legal entity of a tenant)*
+- `tenant_id` (int, FK to `tenants`, NOT NULL)
 - `name` (varchar(250), NOT NULL)
 - `legal_name` (varchar(250), NOT NULL)
-- `code` (varchar(50), NOT NULL)
+- `code` (varchar(50), NOT NULL) -- unique per tenant
+- `pf_establishment_code` (varchar(30), NULL)
+- `esic_code` (varchar(30), NULL)
+- `pt_registration_no` (varchar(30), NULL)
+- `state_code` (varchar(5), NULL) -- drives PT slab
+- `currency` (char(3), NOT NULL DEFAULT 'INR')
 - `cin_number` (varchar(50), NULL)
 - `pan_number` (varchar(20), NULL)
 - `tan_number` (varchar(20), NULL)
@@ -1094,8 +1401,8 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `name` (varchar(150), NOT NULL)
 - `head_employee_id` (int, FK to `employees`, NULL)
 
-#### `designations`
-- `department_id` (int, FK to `departments`, NOT NULL)
+#### `designations` *(Tenant scope — shared across the tenant's companies)*
+- `tenant_id` (int, FK to `tenants`, NOT NULL)
 - `code` (varchar(50), NOT NULL)
 - `title` (varchar(150), NOT NULL)
 - `level` (int, NOT NULL DEFAULT 1)
@@ -1132,7 +1439,9 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `department_id` (int, FK to `departments`, NOT NULL)
 - `designation_id` (int, FK to `designations`, NOT NULL)
 - `manager_id` (int, FK to `employees`, NULL)
-- `employee_code` (varchar(50), UNIQUE, NOT NULL)
+- `tenant_id` (int, FK to `tenants`, NOT NULL) -- composite FK target `(tenant_id, id)`
+- `previous_employee_id` (int, FK to `employees`, NULL) -- rehire link across companies (MT-H-03)
+- `employee_code` (varchar(50), NOT NULL) -- unique per company
 - `first_name` (varchar(100), NOT NULL)
 - `middle_name` (varchar(100), NULL)
 - `last_name` (varchar(100), NOT NULL)
@@ -1142,7 +1451,7 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `confirmation_date` (date, NULL)
 - `employment_type` (varchar(30), NOT NULL DEFAULT 'FullTime') -- FullTime, PartTime, Contractor, Intern, Trainee
 - `employment_status` (varchar(30), NOT NULL DEFAULT 'Active') -- Active, Probation, NoticePeriod, Terminated, Resigned
-- `official_email` (varchar(150), UNIQUE, NOT NULL)
+- `official_email` (varchar(150), NOT NULL) -- unique per tenant
 - `personal_email` (varchar(150), NULL)
 - `phone_number` (varchar(20), NOT NULL)
 - `pan_encrypted` (varchar(255), NULL)
@@ -1451,10 +1760,10 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 ### 11.11 Assets, Tasks & Performance Tables
 #### `assets`
 - `company_id` (int, FK to `companies`, NOT NULL)
-- `asset_code` (varchar(50), UNIQUE, NOT NULL)
+- `asset_code` (varchar(50), UNIQUE per company, NOT NULL)
 - `category` (varchar(50), NOT NULL) -- Laptop, Monitor, MobilePhone, Vehicle, IDCard
 - `name` (varchar(150), NOT NULL)
-- `serial_number` (varchar(100), UNIQUE, NOT NULL)
+- `serial_number` (varchar(100), UNIQUE per tenant, NOT NULL)
 - `purchase_date` (date, NOT NULL)
 - `purchase_cost` (numeric(12,2), NOT NULL)
 - `current_employee_id` (int, FK to `employees`, NULL)
@@ -1491,7 +1800,7 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 ### 11.12 Helpdesk, Documents, Policies & Governance Tables
 #### `helpdesk_tickets`
 - `company_id` (int, FK to `companies`, NOT NULL)
-- `ticket_number` (varchar(50), UNIQUE, NOT NULL)
+- `ticket_number` (varchar(50), UNIQUE per company, NOT NULL)
 - `raised_by_employee_id` (int, FK to `employees`, NOT NULL)
 - `assigned_to_employee_id` (int, FK to `employees`, NULL)
 - `category` (varchar(50), NOT NULL) -- Payroll, Attendance, ITSupport, Admin, HRPolicy
@@ -1538,19 +1847,22 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 - `ip_address` (varchar(50), NOT NULL)
 
 #### `audit_logs`
+- `tenant_id` (int, FK to `tenants`, NULL) -- NULL = platform event
+- `company_id` (int, FK to `companies`, NULL)
+- `impersonated_by_user_id` (int, FK to `users`, NULL) -- platform user in support mode
 - `user_id` (int, FK to `users`, NOT NULL)
 - `user_email` (varchar(150), NOT NULL)
 - `entity_name` (varchar(100), NOT NULL)
 - `entity_id` (varchar(100), NOT NULL)
-- `action` (varchar(50), NOT NULL) -- Create, Update, Delete, Approve, Finalize, Login
+- `action` (varchar(50), NOT NULL) -- Create, Update, Delete, Approve, Finalize, Login, SupportAccess, TenantSuspended, CompanySwitched
 - `old_values_json` (jsonb, NULL)
 - `new_values_json` (jsonb, NULL)
 - `ip_address` (varchar(50), NOT NULL)
 - `user_agent` (varchar(300), NOT NULL)
-- `reason` (varchar(500), NULL)
+- `reason` (varchar(500), NULL) -- also holds `X-Support-Reason` for support-mode writes
 
 ### 11.13 AI Assistant, Analytics & Communication Tables
-#### `notifications`
+#### `notifications` *(Tenant scope; platform broadcasts are fanned out per tenant)*
 - `user_id` (int, FK to `users`, NOT NULL)
 - `title` (varchar(200), NOT NULL)
 - `message` (varchar(1000), NOT NULL)
@@ -1580,7 +1892,9 @@ Every table inherits standard identity and audit columns (`id` int PK, `uuid` uu
 
 ## 12. Comprehensive Module Architecture (37 Modules)
 
-Every functional module is implemented as an isolated MediatR vertical slice mapped to FRD requirements (`FR-01` through `FR-37`):
+Every functional module is implemented as an isolated MediatR vertical slice mapped to FRD requirements (`FR-01` through `FR-37`).
+
+> **Tenancy invariants for every module below** (spec §5, §17): entities carry the scope markers from §6.2; commands never take `TenantId`; any `companyUuid` input is validated against `ITenantContext.AllowedCompanyIds`; referenced entities are loaded through the filtered context (cross-tenant → 404); controllers carry `[RequiresModule(ModuleCodes.X)]`; "current company" operations (payroll run, statutory exports, company dashboard, holiday calendar) add `CompanyId == _tenant.CompanyId`; background jobs run per tenant; every new list/get/update endpoint gets an isolation test.
 
 ```
 Workora.Application/Features/{Module}/
@@ -1599,47 +1913,51 @@ Workora.Application/Features/{Module}/
 ### 12.1 Platform Subscriptions & Tiered Plans [FR-01]
 - **Primary Actor**: Super Admin (Level 1)
 - **Traceability**: `FR-01.1` to `FR-01.4`
-- **Commands**: `CreateSubscriptionPlanCommand`, `UpdateSubscriptionPlanCommand`, `DeleteSubscriptionPlanCommand`
+- **Commands**: `CreateSubscriptionPlanCommand`, `UpdateSubscriptionPlanCommand`, `DeleteSubscriptionPlanCommand`, `SetPlanModulesCommand` *(new)*
 - **Queries**: `GetSubscriptionPlanByIdQuery`, `ListSubscriptionPlansQuery`
-- **Invariants**: Plan deletion is blocked if active tenant organizations are subscribed (`FR-01.2`).
+- **Invariants**: Plan deletion is blocked while any `tenant_subscriptions` row with `is_current` references it (`FR-01.2`). Plan tables are Platform scope (no `tenant_id`). Changing a plan's modules evicts every `tenant:{uuid}` cache entry on that plan.
 
 ### 12.2 Organizations & Multi-Tenant Management [FR-02]
 - **Primary Actor**: Super Admin (Level 1)
 - **Traceability**: `FR-02.1` to `FR-02.5`
-- **Commands**: `RegisterOrganizationCommand`, `UpdateOrganizationCommand`, `SuspendOrganizationCommand`, `ReactivateOrganizationCommand`
-- **Queries**: `GetOrganizationByIdQuery`, `ListOrganizationsQuery`, `GetTenantUsageMetricsQuery`
-- **Invariants**: Employee creation is blocked when active headcount reaches plan seat cap (`FR-02.3`). Global query filter enforces tenant isolation (`FR-02.5`).
+- **Commands**: `RegisterOrganizationCommand` (full provisioning, §6.7), `UpdateOrganizationCommand`, `SuspendOrganizationCommand`, `ReactivateOrganizationCommand`, `CancelTenantCommand` *(new)*, `ChangeTenantSubscriptionCommand` *(new)*, `SetTenantModuleOverridesCommand` *(new)*
+- **Queries**: `GetOrganizationByIdQuery`, `ListOrganizationsQuery`, `GetTenantUsageMetricsQuery`, `GetSuperAdminMetricsQuery`
+- **Tenant-side (Features/Tenant, new)**: `GetMyTenantQuery`, `UpdateMyTenantCommand`, `GetSupportAccessLogQuery`
+- **Invariants**: "Organization" in the API/UI = `Tenant` in code. Routes use `{uuid:guid}`. Only these handlers may call `IgnoreQueryFilters([QueryFilters.Tenant])`. Seat cap across all companies of the tenant (`FR-02.3`, §6.6). Tenant isolation through named filters + interceptor (`FR-02.5`, §6.4). Suspension/cancellation bumps all users' `security_stamp` and evicts the tenant cache.
 
 ### 12.3 Authentication & Session Management [FR-03]
 - **Primary Actor**: All Users
 - **Traceability**: `FR-03.1` to `FR-03.7`
-- **Commands**: `LoginCommand`, `RefreshTokenCommand`, `LogoutCommand`, `LogoutAllDevicesCommand`, `ForgotPasswordCommand`, `ResetPasswordCommand`, `ChangePasswordCommand`
-- **Queries**: `GetMyProfileQuery` (calls `/auth/me`), `ListMyActiveSessionsQuery`
-- **Invariants**: `/auth/me` returns real database context (`FR-03.7`, `FR-AC.1`). 5-attempt account lockout (`FR-03.5`).
+- **Commands**: `LoginCommand`, `RefreshTokenCommand`, `SwitchCompanyCommand` *(new)*, `LogoutCommand`, `LogoutAllDevicesCommand`, `ForgotPasswordCommand`, `ResetPasswordCommand`, `ChangePasswordCommand`
+- **Queries**: `GetMyProfileQuery` (`/auth/me`, contract §9.2), `ListMyActiveSessionsQuery`
+- **Invariants**: Login/forgot-password run without tenant context and set it from the loaded user; tenant status checked at login and refresh; tokens carry `tid`/`cid`/`utype`/`sv` (§9.1–9.2). 5-attempt / 15-minute lockout (`FR-03.5`).
 
 ### 12.4 Users & Identity [FR-04]
 - **Primary Actor**: HR / Admin (Level 2)
 - **Traceability**: `FR-04.1` to `FR-04.4`
-- **Commands**: `CreateUserCommand`, `UpdateUserCommand`, `DeactivateUserCommand`, `ActivateUserCommand`, `AssignRolesCommand`, `AdminResetPasswordCommand`
-- **Queries**: `GetUserByIdQuery`, `ListUsersQuery`, `GetMyUserQuery`
+- **Commands**: `CreateUserCommand` (user stamped with caller's tenant; email unique platform-wide), `UpdateUserCommand`, `DeactivateUserCommand`, `ActivateUserCommand`, `AssignRolesCommand`, `SetUserCompanyAccessCommand` *(new)*, `AdminResetPasswordCommand`
+- **Queries**: `GetUserByIdQuery`, `ListUsersQuery` (tenant users only), `GetMyUserQuery`
+- **Invariants**: Role/company-access changes bump `security_stamp` and evict `t:{tid}:user:{uid}:companies`.
 
 ### 12.5 Roles & Permissions Catalog (PBAC) [FR-05]
 - **Primary Actor**: Super Admin / HR Admin
 - **Traceability**: `FR-05.1` to `FR-05.5`
 - **Commands**: `CreateRoleCommand`, `UpdateRoleCommand`, `DeleteRoleCommand`, `SetRolePermissionsCommand`, `CloneRoleCommand`
-- **Queries**: `ListRolesQuery`, `GetRoleByIdQuery`, `ListPermissionsQuery`
+- **Queries**: `ListRolesQuery` (system roles + caller's tenant custom roles), `GetRoleByIdQuery`, `ListPermissionsQuery` (tenant-assignable permissions only for tenant users)
+- **Invariants**: System and platform roles are read-only to tenants; custom roles are tenant-scoped; `superadmin.*`/`platform.*` never assignable to tenant roles (`PERMISSION_NOT_ASSIGNABLE`); last `TenantAdmin` protected (§9.6).
 
 ### 12.6 Company Profile & Legal Entities [FR-06]
 - **Primary Actor**: Company Admin (Level 2)
 - **Traceability**: `FR-06.1`, `FR-06.2`
-- **Commands**: `UpdateCompanyProfileCommand`, `UploadCompanyLogoCommand`
-- **Queries**: `GetCompanyProfileQuery`, `ListCompaniesQuery`
+- **Commands**: `CreateCompanyCommand` *(new — TenantAdmin, `company.create`, company cap, seeds masters)*, `UpdateCompanyProfileCommand` (active company), `UploadCompanyLogoCommand`
+- **Queries**: `GetCompanyProfileQuery` (active company `cid`), `ListCompaniesQuery` (companies of the caller's tenant: all for TenantAdmin, allowed ones otherwise — no `companyId` parameter for tenant users)
+- **Invariants**: A company is a legal entity holding PAN/TAN/PF/ESIC/PT/GSTIN and its own fiscal year; it never changes tenant (MT-H-02).
 
 ### 12.7 Branches & Regional Locations [FR-07]
 - **Primary Actor**: Company Admin (Level 2)
 - **Traceability**: `FR-07.1` to `FR-07.3`
 - **Commands**: `CreateBranchCommand`, `UpdateBranchCommand`, `DeleteBranchCommand`
-- **Queries**: `GetBranchByIdQuery`, `ListBranchesQuery` (forced companyId scoped)
+- **Queries**: `GetBranchByIdQuery`, `ListBranchesQuery` (scoped by the `Company` named filter to allowed companies; optional `companyUuid` filter validated against `AllowedCompanyIds`)
 
 ### 12.8 Departments & Organizational Hierarchy [FR-08]
 - **Primary Actor**: Company Admin (Level 2)
@@ -1893,7 +2211,39 @@ All MediatR handlers return data wrapped inside `ApiResponse<T>` or `PagedRespon
 | `ForbiddenException` | `403 Forbidden` | Access-denied message | Logged at `Warning` level |
 | `BusinessRuleException` | `422 Unprocessable`| Machine-readable `errorCode` + message | Logged at `Warning` level |
 | `DbUpdateConcurrencyException` | `409 Conflict` | Conflict-detected message | Logged at `Warning` level |
+| `TenantContextMissingException` / `CrossTenantWriteException` | `500 Server Error` | Generic message + `correlationId` (`errorCode` `TENANT_CONTEXT_MISSING` / `CROSS_TENANT_WRITE`) | Logged at `Critical` as a security incident |
 | `Exception` (Unhandled) | `500 Server Error` | Generic error message + `correlationId` | Full stack trace logged at `Fatal` level |
+
+> Cross-tenant and cross-company lookups raise `NotFoundException` (**404**), never `ForbiddenException`, so the caller cannot learn that a record exists in another tenant (MT-I-01).
+
+### 13.3 Tenancy Headers
+
+| Header | Who may send | Purpose |
+|---|---|---|
+| `Authorization: Bearer <jwt>` | everyone | Identity + tenant claims (`tid`, `cid`) |
+| `X-Tenant-Id: <tenantUuid>` | platform users only (`superadmin.tenant.support`) | Enter support mode for that tenant |
+| `X-Company-Id: <companyUuid>` | platform users in support mode only | Company inside the support tenant |
+| `X-Support-Reason: <text>` | platform users writing in support mode (`superadmin.tenant.write`) | Mandatory justification, stored in `audit_logs.reason` |
+
+Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security events. No endpoint accepts `tenantId` in body, query or route.
+
+### 13.4 Tenancy Error Codes
+
+| `errorCode` | HTTP | When |
+|---|:---:|---|
+| `TENANT_NOT_FOUND` | 401 | `tid` claim points to no tenant |
+| `TENANT_SUSPENDED` | 403 | Tenant suspended |
+| `TENANT_CANCELLED` | 401 | Tenant cancelled |
+| `SUBSCRIPTION_EXPIRED` | 402 | Trial expired / grace over (writes) |
+| `MODULE_NOT_LICENSED` | 403 | Module not in effective plan |
+| `PLAN_SEAT_CAP_EXCEEDED` | 422 | Active employees would exceed seat limit |
+| `PLAN_COMPANY_CAP_EXCEEDED` | 422 | Companies would exceed company limit |
+| `COMPANY_ACCESS_DENIED` | 403 | Token `cid` not allowed (data lookups return 404 instead) |
+| `SUPPORT_MODE_READ_ONLY` | 403 | Platform user writes without `superadmin.tenant.write` |
+| `TENANT_CONTEXT_MISSING` | 500 | Tenant entity saved without tenant context (bug) |
+| `CROSS_TENANT_WRITE` | 500 | Attempt to write another tenant's id — security alert |
+| `PERMISSION_NOT_ASSIGNABLE` | 422 | Platform permission added to a tenant role |
+| `LAST_TENANT_ADMIN` | 422 | Removing the last TenantAdmin |
 
 ---
 
@@ -1903,15 +2253,24 @@ All MediatR handlers return data wrapped inside `ApiResponse<T>` or `PagedRespon
 |---|---|:---:|---|---|
 | **Platform / Plans** | `/api/v1/superadmin/plans` | GET | `superadmin.access` | List subscription plans |
 | | `/api/v1/superadmin/plans` | POST | `superadmin.access` | Create subscription plan |
-| | `/api/v1/superadmin/plans/{id}` | PUT | `superadmin.access` | Update subscription plan |
-| | `/api/v1/superadmin/plans/{id}` | DELETE | `superadmin.access` | Delete subscription plan |
-| **Organizations** | `/api/v1/superadmin/organizations` | GET | `superadmin.access` | List tenant organizations |
-| | `/api/v1/superadmin/organizations` | POST | `superadmin.access` | Register new organization |
-| | `/api/v1/superadmin/organizations/{id}` | GET | `superadmin.access` | Get organization details |
-| | `/api/v1/superadmin/organizations/{id}` | PUT | `superadmin.access` | Update organization details |
-| | `/api/v1/superadmin/organizations/{id}/suspend` | PATCH | `superadmin.access` | Suspend tenant organization |
-| | `/api/v1/superadmin/organizations/{id}/reactivate` | PATCH | `superadmin.access` | Reactivate tenant |
-| | `/api/v1/superadmin/metrics` | GET | `superadmin.access` | Platform global metrics |
+| | `/api/v1/superadmin/plans/{uuid}` | PUT | `superadmin.access` | Update subscription plan |
+| | `/api/v1/superadmin/plans/{uuid}` | DELETE | `superadmin.access` | Delete plan (blocked while in use) |
+| | `/api/v1/superadmin/plans/{uuid}/modules` | PUT | `superadmin.access` | Set modules included in plan *(new)* |
+| **Organizations (Tenants)** | `/api/v1/superadmin/organizations` | GET | `superadmin.access` | List tenants (status, plan, seats) |
+| | `/api/v1/superadmin/organizations` | POST | `superadmin.access` | Register + provision tenant (first company, TenantAdmin, masters) |
+| | `/api/v1/superadmin/organizations/{uuid}` | GET | `superadmin.access` | Tenant details incl. companies & usage |
+| | `/api/v1/superadmin/organizations/{uuid}` | PUT | `superadmin.access` | Update tenant profile |
+| | `/api/v1/superadmin/organizations/{uuid}/suspend` | PATCH | `superadmin.access` | Suspend tenant |
+| | `/api/v1/superadmin/organizations/{uuid}/reactivate` | PATCH | `superadmin.access` | Reactivate tenant |
+| | `/api/v1/superadmin/organizations/{uuid}/cancel` | PATCH | `superadmin.access` | Cancel tenant (90-day retention) *(new)* |
+| | `/api/v1/superadmin/organizations/{uuid}/subscription` | GET | `superadmin.access` | Current + historical subscriptions *(new)* |
+| | `/api/v1/superadmin/organizations/{uuid}/subscription` | PUT | `superadmin.access` | Change plan, seat/company limit, dates *(new)* |
+| | `/api/v1/superadmin/organizations/{uuid}/modules` | GET | `superadmin.access` | Effective modules + overrides *(new)* |
+| | `/api/v1/superadmin/organizations/{uuid}/modules` | PUT | `superadmin.access` | Set module overrides *(new)* |
+| | `/api/v1/superadmin/metrics` | GET | `superadmin.access` | Platform metrics: tenants by status, MRR, seats sold vs used |
+| **Tenant (Organization)** | `/api/v1/tenant` | GET | `tenant.view` | Current organization profile, plan, seats, modules *(new)* |
+| | `/api/v1/tenant` | PUT | `tenant.manage` | TenantAdmin updates organization profile *(new)* |
+| | `/api/v1/tenant/support-access-log` | GET | `tenant.manage` | Platform support access history *(new)* |
 | **Auth** | `/api/v1/auth/login` | POST | Anonymous | Authenticate & issue tokens |
 | | `/api/v1/auth/refresh-token` | POST | Anonymous | Rotate refresh token |
 | | `/api/v1/auth/logout` | POST | Authenticated | Revoke refresh token |
@@ -1919,7 +2278,8 @@ All MediatR handlers return data wrapped inside `ApiResponse<T>` or `PagedRespon
 | | `/api/v1/auth/forgot-password` | POST | Anonymous | Issue password reset link |
 | | `/api/v1/auth/reset-password` | POST | Anonymous | Reset password with token |
 | | `/api/v1/auth/change-password` | POST | Authenticated | Change active password |
-| | `/api/v1/auth/me` | GET | Authenticated | Get real user claims & DB context |
+| | `/api/v1/auth/me` | GET | Authenticated | User, tenant, active company, companies, roles, permissions (§9.2) |
+| | `/api/v1/auth/switch-company` | POST | Authenticated | Re-issue tokens for another allowed company *(new)* |
 | | `/api/v1/auth/sessions` | GET | Authenticated | List active login devices |
 | **Users** | `/api/v1/users` | GET | `users.view` | List tenant users (paged) |
 | | `/api/v1/users/{id}` | GET | `users.view` | Get user details |
@@ -1928,6 +2288,7 @@ All MediatR handlers return data wrapped inside `ApiResponse<T>` or `PagedRespon
 | | `/api/v1/users/{id}/deactivate` | PATCH | `users.deactivate` | Deactivate user account |
 | | `/api/v1/users/{id}/activate` | PATCH | `users.deactivate` | Reactivate user account |
 | | `/api/v1/users/{id}/roles` | POST | `users.assign-roles` | Assign security roles |
+| | `/api/v1/users/{uuid}/company-access` | PUT | `users.assign-roles` | Set allowed companies + default *(new)* |
 | | `/api/v1/users/{id}/reset-password` | POST | `users.manage` | Admin password reset |
 | **Roles & Permissions** | `/api/v1/roles` | GET | `roles.view` | List defined roles |
 | | `/api/v1/roles/{id}` | GET | `roles.view` | Get role & permissions |
@@ -1937,8 +2298,10 @@ All MediatR handlers return data wrapped inside `ApiResponse<T>` or `PagedRespon
 | | `/api/v1/roles/{id}/permissions` | PUT | `roles.manage-permissions` | Set permission matrix |
 | | `/api/v1/roles/{id}/clone` | POST | `roles.create` | Clone existing role |
 | | `/api/v1/permissions` | GET | `permissions.view` | List all catalog permissions |
-| **Company & Branches** | `/api/v1/company` | GET | `company.view` | Get company profile |
-| | `/api/v1/company` | PUT | `company.manage` | Update company profile |
+| **Company & Branches** | `/api/v1/companies` | GET | `company.view` | List companies of caller's tenant (allowed ones) |
+| | `/api/v1/companies` | POST | `company.create` | Create additional legal entity (company cap) *(new)* |
+| | `/api/v1/company` | GET | `company.view` | Get active company profile |
+| | `/api/v1/company` | PUT | `company.manage` | Update active company profile |
 | | `/api/v1/company/logo` | POST | `company.manage` | Upload company logo |
 | | `/api/v1/branches` | GET | `branches.view` | List branch offices (scoped) |
 | | `/api/v1/branches/{id}` | GET | `branches.view` | Get branch office detail |
@@ -2128,14 +2491,14 @@ Direct alignment with FRD Section 8.1 (`NFR-SEC.1` to `NFR-SEC.10`):
 
 | OWASP API Security Risk | FRD ID | Architectural Mitigation Strategy in Workora |
 |---|---|---|
-| **API1: Broken Object Level Auth (BOLA)** | `NFR-SEC.1` | EF Core Global Query Filter automatically injects `tenant_id` on every query; handlers independently verify `employee.id == currentUserId` or require elevated manager/HR permissions. Queries strictly forced server-side to caller's `companyId`. |
+| **API1: Broken Object Level Auth (BOLA)** | `NFR-SEC.1` | Four tenancy layers (§6.4): **L1** handlers never accept `TenantId`, validate any `companyUuid` against `AllowedCompanyIds`, load every FK through the filtered context and return 404 on cross-tenant access; **L2** EF Core named filters `Tenant` + `Company` + `SoftDelete` on every scoped entity; **L3** `TenantStampingInterceptor` stamps/guards `tenant_id`/`company_id` on write; **L4** PostgreSQL RLS (`app.tenant_id`, Phase P5). Only Uuids are exposed (no enumerable ids). Self-service handlers additionally verify ownership (`employee.UserId == currentUser`) or elevated permissions. Verified by AC-MT-01…07. |
 | **API2: Broken Authentication** | `NFR-SEC.2` | Short-lived JWTs (15 min), cryptographically hashed refresh tokens (SHA-256) rotated on every use, account lockout after 5 consecutive failures, and BCrypt (work factor 12) password hashing. |
 | **API3: Broken Object Property Level Auth** | `NFR-SEC.3` | Strict DTO projections via AutoMapper; endpoints never expose raw domain entities or accept mass-assignment fields (e.g., `is_admin`, `salary`). |
-| **API4: Unrestricted Resource Consumption** | `NFR-SEC.4` | Global ASP.NET Core Rate Limiting per IP/User, mandatory pagination (`pageSize` max capped at 100), and max file upload limits (10MB). |
-| **API5: Broken Function Level Auth (BFLA)** | `NFR-SEC.5` | Declarative `[Authorize(Policy = "{module}.{action}")]` on all mutating endpoints; role and permission composition is evaluated server-side. |
+| **API4: Unrestricted Resource Consumption** | `NFR-SEC.4` | ASP.NET Core rate limiting partitioned per **tenant** for authenticated APIs (one tenant cannot starve others) and per IP for anonymous endpoints, mandatory pagination (`pageSize` max capped at 100), and max file upload limits (10MB). |
+| **API5: Broken Function Level Auth (BFLA)** | `NFR-SEC.5` | Declarative `[Authorize(Policy = "{module}.{action}")]` on all endpoints plus `[RequiresModule]` licence check; platform permissions (`superadmin.*`) can never be assigned to tenant roles; support mode is read-only unless `superadmin.tenant.write` + `X-Support-Reason`. |
 | **API6: Unrestricted Access to Sensitive Flows** | `NFR-SEC.6` | Application-level locking on payroll execution (`processing` flag + Redis distributed lock), offer letter 7-day TTL expiry, and step-up verification on bank-detail updates. |
 | **API7: Server-Side Request Forgery (SSRF)** | `NFR-SEC.7` | API does not fetch external client-supplied URLs; all webhook integrations use strictly whitelisted endpoints. |
-| **API8: Security Misconfiguration** | `NFR-SEC.8` | Swagger UI disabled in Production; CORS locked down to configured client origins; security headers (`HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) enforced. |
+| **API8: Security Misconfiguration** | `NFR-SEC.8` | Tenant override headers from tenant users are ignored and logged; Swagger UI disabled in Production; CORS locked down to configured client origins; security headers (`HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`) enforced. |
 | **API9: Improper Inventory Management** | `NFR-SEC.9` | Clean URL versioning (`/api/v1/`); legacy APIs deprecated with formal `Sunset` headers. |
 | **API10: Unsafe Consumption of APIs** | `NFR-SEC.10` | Outbound SMTP, SMS, and Azure Service Bus calls utilize Polly retry policies with exponential backoff and circuit breakers. |
 
@@ -2144,9 +2507,9 @@ Direct alignment with FRD Section 8.1 (`NFR-SEC.1` to `NFR-SEC.10`):
 ## 16. Caching, Logging, Exception Handling & Observability
 
 ### 16.1 Data Isolation & PII Protection (FRD NFR-DATA)
-- **Data Isolation (`NFR-DATA.1`)**: Shared database with Row-Level Security and EF Core query filters. Zero cross-tenant data leakage is a release-blocking defect.
+- **Data Isolation (`NFR-DATA.1`)**: Shared database, shared schema; `tenant_id` on every tenant row; EF Core 10 named filters + stamping interceptor now, PostgreSQL RLS in Phase P5 (§6.4). Zero cross-tenant data leakage is a Severity-1 release-blocking defect.
 - **PII Protection (`NFR-DATA.2`)**: Bank accounts, IFSC, Aadhaar, and PAN are encrypted at rest using AES-GCM and stripped from all structured logs.
-- **Auditability (`NFR-DATA.3`)**: Every create, update, delete, approve, finalize, and login action writes an immutable audit log entry capturing actor, timestamp, entity diffs, and client IP.
+- **Auditability (`NFR-DATA.3`)**: Every create, update, delete, approve, finalize, login, company switch and support-mode access writes an immutable audit entry capturing `tenant_id`, `company_id`, actor, `impersonated_by_user_id`, timestamp, entity diffs and client IP.
 
 ### 16.2 Performance SLAs (FRD NFR-PERF)
 - **Payroll Batch Performance (`NFR-PERF.1`)**: Monthly payroll runs for up to 5,000 employees execute within an acceptable batch processing window utilizing Redis distributed locks (`RedLock`) to prevent concurrent double-runs.
@@ -2154,7 +2517,20 @@ Direct alignment with FRD Section 8.1 (`NFR-SEC.1` to `NFR-SEC.10`):
 
 ### 16.3 High Availability & Observability (FRD NFR-AVAIL, NFR-OBS)
 - **Availability (`NFR-AVAIL.1`)**: Core API and PostgreSQL Flexible Server run on zone-redundant, autoscaled managed Azure infrastructure with automated point-in-time backups.
-- **Structured Logging (`NFR-OBS.1`)**: Every request/log entry is enriched with `CorrelationId`, `TenantId`, `UserId`, `ClientIp`, and `MachineName` via Serilog middleware and pushed to centralized Azure Application Insights.
+- **Structured Logging (`NFR-OBS.1`)**: NLog (`nlog.config`). `UserContextMiddleware` pushes `UserId` today; after Phase P2 it also pushes `TenantId`, `CompanyId` and `SupportMode` into `ScopeContext`, so every log line carries them, plus `CorrelationId`, `ClientIp` and `MachineName`.
+
+### 16.4 Tenant-Aware Infrastructure (spec §10)
+
+| Concern | Rule |
+|---|---|
+| **Cache keys** | `ICacheService` prefixes every key with `t:{tenantUuid}:` when `ITenantContext.HasTenant`; platform keys use `p:`. Tenant snapshot `tenant:{uuid}` (status, plan, seat/company limit, effective modules, TTL 5 min) and `t:{tid}:user:{uid}:companies` are evicted on change. |
+| **File storage (Cloudinary)** | Folder `tenants/{tenantUuid}/companies/{companyUuid}/{module}/{yyyy}/{MM}/{fileUuid}.{ext}`. Downloads go through the API, which loads the record through the filters and returns a short-lived signed URL. |
+| **Background jobs** | Payload carries `TenantId` (+ `CompanyId`). The runner calls `ITenantContextSetter.Set(...)` before the handler. Platform-wide jobs (accrual, expiry alerts) iterate tenants and open one scope per tenant — never one query across tenants. Jobs: `TenantDataExportJob`, `TenantPurgeJob`, trial/grace expiry job. |
+| **Domain events** | `IDomainEvent` carries `TenantId`; out-of-process (future bus) events carry it as a header. |
+| **Email** | From-name = company display name; reply-to = company HR email; per-tenant template overrides via `system_settings`. |
+| **Rate limiting** | Partition = `tenantUuid` (authenticated) / client IP (anonymous). |
+| **Reports / exports** | Run inside tenant context; file names prefixed with company code. |
+| **Biometric devices** | Device API key maps to `(tenant_id, company_id, branch_id)`; the push endpoint sets the tenant context from the device record. |
 
 ---
 
@@ -2194,11 +2570,30 @@ graph TD
 - **Azure App Service (Web App for Containers)**: Hosts stateless `Workora.API` instances with autoscaling.
 - **Azure Kubernetes Service (AKS)**: Hosts background workers running the Outbox Processor, Biometric device sync listeners, scheduled leave accruals, and bulk payslip PDF renderers.
 - **Azure Database for PostgreSQL (Flexible Server)**: Zone-redundant high availability, automatic point-in-time backups, and SSD storage.
+- **Database roles (multi-tenancy, Phase P5)**: `workora_app` — used by the API and tenant-scoped workers, subject to Row-Level Security; `workora_platform` — `BYPASSRLS`, used only by EF Core migrations, seeders, the tenant export/purge jobs and platform aggregate queries. Connection strings for each role are separate secrets. `TenantConnectionInterceptor` sets `app.tenant_id` on every opened connection.
+- **Current hosting**: `backend/Dockerfile` + `docker-compose.yml` (API, PostgreSQL, Redis) for local and single-host deployments; the Azure topology above is the scale-out target.
 - **Azure Service Bus**: Handles asynchronous Integration Events (e.g., `EmployeeTerminatedIntegrationEvent`, `PayrollApprovedIntegrationEvent`) decoupled via the transactional Outbox pattern.
 
 ---
 
 ## 18. Phased Implementation Roadmap
+
+### 18.1 Multi-Tenancy Migration (precedes further module work)
+
+The current code is single-company-in-practice (gap list G-01…G-16 in `MultiTenancy_Architecture.md` §15). Each phase is one PR series; the application stays deployable after every phase.
+
+| Phase | Scope | Key work | Exit criteria |
+|---|---|---|---|
+| **P0** | Documentation | `MultiTenancy_Architecture.md`, FRD, this document, `CodeStructure.md`, logic doc aligned. | Docs merged. |
+| **P1** | Schema foundation | Domain markers (`ITenantEntity`, `ITenantOptional`, `ICompanyScoped`); `Tenant`, `TenantSubscription`, `PlanModule`, `TenantModuleOverride`, `UserCompanyAccess`; nullable `tenant_id`/`company_id` columns; backfill — one tenant per existing company, rows stamped via parent joins, users linked via employee (no email-domain guessing, unlinked users reported); then `NOT NULL`. | Every tenant row has `tenant_id`; behaviour unchanged. |
+| **P2** | Context & filters | `ITenantContext`, `TenantResolutionMiddleware`, JWT claims `tid`/`cid`/`utype`/`sv`, named filters, `TenantStampingInterceptor`; delete `TenantResolutionService` and per-handler company resolution. | AC-MT-01…07 green. |
+| **P3** | Identity | `TenantAdmin` + platform roles, tenant custom roles, `user_company_access`, `/auth/switch-company`, `/auth/me` contract, tenant-scoped unique indexes, `{uuid}` routes. | AC-MT-08 green; Next.js company switcher live. |
+| **P4** | Commercial | Tenant subscriptions, plan modules, `[RequiresModule]`, seat & company caps, lifecycle/status gate, full provisioning, support mode. | AC-MT-09…12 green. |
+| **P5** | Hardening | Tenant-aware cache/files/jobs/logs, composite FKs, PostgreSQL RLS with `workora_app`/`workora_platform`, architecture tests, tenant export & purge jobs. | AC-MT-13…14 + architecture tests green; RLS on in staging. |
+
+### 18.2 Functional Module Roadmap
+
+Functional phases below run on top of the tenancy foundation: no new module ships on a table without `tenant_id` after P1.
 
 ```mermaid
 gantt
@@ -2241,21 +2636,45 @@ Requirements are verified against the following quality gates:
 | ID | Verification Check | Pass Condition |
 |---|---|---|
 | **AC-1** | Solution Build & Test | Backend solution builds with zero warnings/errors; all unit and integration tests pass. Frontend builds with zero TypeScript errors and zero lint violations. |
-| **AC-2** | Super Admin Login | Super Admin login exposes Platform Governance sidebar and Super Admin badge; SuperAdmin console lists all tenants; Tenant Switcher filters downstream views. |
-| **AC-3** | Company Admin Login | Tenant HR/Admin login exposes company-scoped sidebar with "HR Admin" badge; SuperAdmin console is hidden/blocked; employee, branch, and department lists show only caller's tenant data. |
+| **AC-2** | Super Admin Login | Super Admin login exposes Platform Governance sidebar and Super Admin badge; SuperAdmin console lists all tenants; support mode (`X-Tenant-Id`) shows one tenant read-only with a banner and is audited. |
+| **AC-3** | Tenant Admin / HR Login | Tenant user login exposes the tenant sidebar (only licensed modules) with role badge and company switcher; SuperAdmin console is hidden/blocked; employee, branch and department lists show only the caller's tenant and allowed companies. |
 | **AC-4** | Employee (ESS) Login | Employee login exposes only ESS routes (My Leaves, My Payslips, Punch Clock, Policies, AI Assistant); Admin routes are blocked; dashboard renders punch card and balance widgets. |
-| **AC-5** | Cross-Tenant Leakage Test | Direct API requests attempting to query or mutate another tenant's records by ID return `403 Forbidden` or `404 Not Found`, never another tenant's data. |
+| **AC-5** | Cross-Tenant Leakage Test | Direct API requests attempting to query or mutate another tenant's records by Uuid return `404 Not Found`, never another tenant's data (detailed by AC-MT-01…14 in §19.2). |
 | **AC-6** | Payroll Pipeline Integrity | For an employee with approved leaves, approved OT, active loan, and approved expenses, processed payroll accurately reflects LOP deduction, OT earning, loan EMI recovery, and reimbursement credit in generated payslips. |
 | **AC-7** | Lifecycle Audit Trail | Full candidate $\rightarrow$ offer $\rightarrow$ onboarding $\rightarrow$ transfer $\rightarrow$ promotion $\rightarrow$ salary revision $\rightarrow$ offboarding lifecycle preserves immutable audit history in `audit_logs` and `employee_employment_histories`. |
 | **AC-8** | Multi-Device Attendance Sync| Biometric device punch logs, GPS mobile punches, and web clock-ins reconcile into single daily attendance records with correct shift and grace-period calculations. |
 
-### 19.2 Coding & Architectural Invariants
+### 19.2 Multi-Tenancy Acceptance Suite (`Workora.API.IntegrationTests/Tenancy`)
+
+Seed **Tenant A** (2 companies) and **Tenant B** (1 company) with identical employee codes and department names.
+
+| ID | Test | Expected |
+|---|---|---|
+| AC-MT-01 | Every `GET` list endpoint as Tenant A HR | No Tenant B rows |
+| AC-MT-02 | Every `GET /{uuid}` with a Tenant B uuid as Tenant A | 404 |
+| AC-MT-03 | Every `PUT/PATCH/DELETE` with a Tenant B uuid | 404, row unchanged |
+| AC-MT-04 | `POST` referencing a foreign department/branch/designation uuid | 404/422, nothing inserted |
+| AC-MT-05 | Tenant user sends `X-Tenant-Id: B` | Header ignored, data still A, security log written |
+| AC-MT-06 | User with access to company A1 only | No A2 rows |
+| AC-MT-07 | Same `employee_code` in A and B | Both inserts succeed |
+| AC-MT-08 | SuperAdmin without header | Platform endpoints work; tenant endpoints return no tenant data |
+| AC-MT-09 | SuperAdmin support mode, read-only | GET works; POST → 403 `SUPPORT_MODE_READ_ONLY` |
+| AC-MT-10 | Suspended tenant | Login blocked except TenantAdmin; API 403 `TENANT_SUSPENDED` |
+| AC-MT-11 | Seat cap | N+1th employee → 422; concurrent creates never exceed cap |
+| AC-MT-12 | Unlicensed module endpoint | 403 `MODULE_NOT_LICENSED` |
+| AC-MT-13 | Cache key isolation | Tenant A cached item never returned to B |
+| AC-MT-14 | Background job for tenant A | Writes only Tenant A rows |
+
+**Architecture tests (`Workora.ArchitectureTests`)**: every entity has exactly one scope marker or is on the Platform allow-list; every `ICompanyScoped` entity is also `ITenantEntity`; `IgnoreQueryFilters` used only in allowed folders; no request DTO has a `TenantId` property; no configuration calls unnamed `HasQueryFilter`. Any failure or confirmed leak is **Severity-1, release-blocking**.
+
+### 19.3 Coding & Architectural Invariants
 1. **Controllers**: Must be thin routers injecting only `IMediator`. No direct `DbContext`, repository, or infrastructure service injection is permitted.
 2. **DTO Encapsulation**: Domain entities are never returned directly across APIs. Mapping must pass through AutoMapper profiles.
 3. **Response Envelope**: Every handler returns payload wrapped in `ApiResponse<T>.Success()`, `ApiResponse<T>.Fail()`, or `PagedResponse<T>`.
 4. **Domain Events**: Cross-module side effects (welcome email, asset allocation, statutory queuing) are raised via `AddDomainEvent(...)` and handled asynchronously.
 5. **Mandatory XML Documentation**: All public classes, interfaces, records, methods, and configurations must include descriptive XML documentation comments.
 6. **Strongly Typed Enums**: Categorical and status fields must use C# enums placed in `Workora.Domain.Enums`.
+7. **Tenancy**: Follow the developer checklist in `MultiTenancy_Architecture.md` §17 on every PR that touches data access.
 
 ---
 
