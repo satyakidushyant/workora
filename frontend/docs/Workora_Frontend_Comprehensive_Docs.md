@@ -12,8 +12,8 @@
 | **Document** | Frontend Architecture & Development Guide |
 | **Version** | 2.0 |
 | **Date** | 2026-12-03 |
-| **Status** | Approved target architecture — app not yet built |
-| **Applies to** | `frontend/workora-web` (new Next.js app). The Angular 19 app in `frontend/workora-ui` is **legacy** and is retired once all screens are ported. |
+| **Status** | Approved target architecture — app in progress (F1–F3) |
+| **Applies to** | `frontend/workora-web` (Next.js app). The Angular 19 app (`frontend/workora-ui`) has been removed. |
 | **Related** | `backend/docs/MultiTenancy_Architecture.md` (tenancy authority), `backend/docs/Workora_Full_Frontend_Backend_Logic.md` (flows), `backend/docs/TechnicalDocument.md` (API catalog) |
 | **Reference implementation** | JaXmart frontend (`jaxmart_monorepo/frontend`) — same stack and conventions |
 
@@ -622,7 +622,7 @@ Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalon
 | F4 | Employees, attendance, shifts, leave, ESS. | Core HR ported. |
 | F5 | Payroll, compliance, loans, expenses, overtime. | Payroll cycle ported. |
 | F6 | Remaining modules (assets, tasks, performance, helpdesk, recruitment, onboarding, training, documents, policies, reports, AI assistant). | Feature parity. |
-| F7 | Remove `frontend/workora-ui` (Angular). | Angular app deleted; CI builds only the Next.js app. |
+| F7 | Remove `frontend/workora-ui` (Angular). | Done 2026-12-03, ahead of feature parity: Angular screens are rebuilt from the docs, not ported. |
 
 The order follows the backend tenancy phases: F3 needs backend P3 (`/auth/switch-company`, the new `/auth/me` contract); module gating screens need P4.
 

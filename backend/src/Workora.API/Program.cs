@@ -112,7 +112,7 @@
                 }));
     });
 
-    // Configure CORS policy to allow Angular frontend origins in development
+    // Configure CORS policy to allow the web frontend origins in development
     builder.Services.AddCors(options =>
     {
         options.AddPolicy("AllowWorkoraUI", policy =>

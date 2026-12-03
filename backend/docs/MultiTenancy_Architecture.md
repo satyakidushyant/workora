@@ -14,7 +14,7 @@
 | **Status** | Implemented through P5 — see §18 for what is in the code and what is still open |
 | **Created** | 2026-12-03 |
 | **Owner** | Backend Architecture |
-| **Applies to** | `backend/src/*` (all six projects), `frontend/workora-ui` |
+| **Applies to** | `backend/src/*` (all six projects), `frontend/workora-web` |
 
 ### Authority
 

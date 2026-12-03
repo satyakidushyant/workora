@@ -12,7 +12,7 @@
 | **Version** | 2.0 (Multi-Tenant Aligned) |
 | **Last Updated** | 2026-12-03 |
 | **Status** | Approved baseline — backend tenancy implementation pending (see spec §15 Gap Analysis) |
-| **Frontend** | Next.js 15 + React 19 + TypeScript (target; replaces the Angular 19 app in `frontend/workora-ui`) |
+| **Frontend** | Next.js 15 + React 19 + TypeScript (`frontend/workora-web`; the Angular app was removed) |
 | **Backend** | .NET 10, Clean Architecture, CQRS (MediatR), EF Core 10, PostgreSQL, Redis |
 | **Related** | `Workora_FRD.md`, `TechnicalDocument.md`, `CodeStructure.md` |
 

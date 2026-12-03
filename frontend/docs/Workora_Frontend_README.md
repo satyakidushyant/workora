@@ -4,9 +4,8 @@
 
 | | |
 |---|---|
-| **Version** | 2.0 (2026-12-03) — React rewrite, multi-tenant |
-| **New app** | `frontend/workora-web` (Next.js 15, to be created) |
-| **Legacy app** | `frontend/workora-ui` (Angular 19) — kept running until the port is complete, then removed |
+| **Version** | 2.0 (2026-12-03) — React rewrite, multi-tenant (Angular app removed) |
+| **App** | `frontend/workora-web` (Next.js 15) |
 | **Full guide** | [Workora_Frontend_Comprehensive_Docs.md](./Workora_Frontend_Comprehensive_Docs.md) |
 | **Tenancy rules** | [../../backend/docs/MultiTenancy_Architecture.md](../../backend/docs/MultiTenancy_Architecture.md) |
 
@@ -85,7 +84,7 @@ Pages in `app/(app)/app/employees/` only compose these pieces.
 - Every form uses react-hook-form + zod. Server `errors[]` are mapped back to fields.
 - Lists use server pagination (`pageSize` ≤ 100).
 
-## Getting Started (once the app is created)
+## Getting Started
 
 ```powershell
 cd frontend/workora-web
@@ -130,8 +129,7 @@ workora/
     ├── docs/
     │   ├── Workora_Frontend_Comprehensive_Docs.md
     │   └── Workora_Frontend_README.md
-    ├── workora-web/   # Next.js app (new)
-    └── workora-ui/    # Angular app (legacy, to be removed)
+    └── workora-web/   # Next.js app
 ```
 
 ## Goal

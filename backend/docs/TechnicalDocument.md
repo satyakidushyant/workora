@@ -180,7 +180,7 @@ flowchart TB
 | **Excel / CSV** | ClosedXML / CsvHelper | — | Planned | Bulk import/export (muster roll, ECR, bank files) |
 | **Message Broker** | Outbox + Azure Service Bus | — | Planned | Integration events carrying `TenantId` header |
 | **AI Engine** | Azure OpenAI / Semantic Kernel | — | Planned | Workora AI, retrieval always inside `ITenantContext` |
-| **Frontend** | Next.js (App Router) + React + TypeScript + Tailwind CSS; Zustand, SWR, axios, react-hook-form + zod, Radix UI | 15.x / 19.x / 5.x / 3.4 | Planned (replaces the Angular 19 app in `frontend/workora-ui`) | Web app for Platform console, tenant admin and ESS |
+| **Frontend** | Next.js (App Router) + React + TypeScript + Tailwind CSS; Zustand, SWR, axios, react-hook-form + zod, Radix UI | 15.x / 19.x / 5.x / 3.4 | In progress in `frontend/workora-web` (Angular app removed) | Web app for Platform console, tenant admin and ESS |
 | **Email** | SMTP via `IEmailService` (`Workora.Infrastructure/Email`) | — | In code | Transactional email; per-company sender name |
 | **Column Encryption** | `System.Security.Cryptography` AES-GCM value converters | — | Planned | Bank account, PAN, Aadhaar at rest |
 | **Containerization** | Docker (`backend/Dockerfile`, `docker-compose.yml`) | — | In code | Local and hosted runtime |
