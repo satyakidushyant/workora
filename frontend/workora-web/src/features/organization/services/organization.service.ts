@@ -1,0 +1,23 @@
+import { api } from '@/lib/axios';
+import { unwrap } from '@/lib/api-error';
+import type { ApiResponse, PagedResult } from '@/types/api';
+import type { Company, SupportAccessLog, TenantProfile } from '../types';
+
+export const organizationService = {
+  profile: async () => unwrap(await api.get<ApiResponse<TenantProfile>>('/api/v1/tenant')),
+  update: async (body: { name: string; primaryEmail: string; phone?: string | null; legalName?: string | null }) =>
+    unwrap(await api.put<ApiResponse<TenantProfile>>('/api/v1/tenant', body, { silent: true })),
+  supportLog: async (pageNumber: number) =>
+    unwrap(await api.get<ApiResponse<PagedResult<SupportAccessLog>>>('/api/v1/tenant/support-access-log', { params: { pageNumber, pageSize: 10 } })),
+  companies: async () => unwrap(await api.get<ApiResponse<Company[]>>('/api/v1/companies')),
+  createCompany: async (body: { name: string; code: string; email?: string; currency: string; fiscalYearStartMonth: number }) =>
+    unwrap(await api.post<ApiResponse<Company>>('/api/v1/companies', body, { silent: true })),
+  /** Downloads the organization export (ZIP of CSV files). */
+  exportData: async () => {
+    const res = await api.get<Blob>('/api/v1/tenant/export', { responseType: 'blob', timeout: 120_000 });
+    const url = URL.createObjectURL(res.data);
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'workora-export.zip' });
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+};

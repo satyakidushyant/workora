@@ -616,10 +616,10 @@ Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalon
 | Step | Work | Done when |
 |---|---|---|
 | F0 | This document. | Merged. |
-| F1 | Create `frontend/workora-web` (Next.js 15, Tailwind, lint, Docker), app shell, `/api/session/*`, `middleware.ts`, session store, axios instance, access components. | Login + dashboard shell work for every role. |
-| F2 | Platform console (organizations, plans, metrics, support mode). | SuperAdmin screens ported. |
-| F3 | Organization & company setup, users, roles, company switcher. | TenantAdmin can set up a tenant end to end. |
-| F4 | Employees, attendance, shifts, leave, ESS. | Core HR ported. |
+| F1 | Create `frontend/workora-web` (Next.js 15, Tailwind, lint, Docker), app shell, `/api/session/*`, `middleware.ts`, session store, axios instance, access components. | **Done 2026-12-03** (Docker file still to add). The switched company is kept in the httpOnly `wk_company` cookie and sent on every refresh. |
+| F2 | Platform console (organizations, plans, metrics, support mode). | **Done 2026-12-03**: metrics, organizations (list, create, detail, subscription, module overrides, suspend/reactivate/cancel), plans (read-only), support-mode entry. Plan editing still to do. |
+| F3 | Organization & company setup, users, roles, company switcher. | **Partly done**: organization page (profile, subscription, companies, support access log, export), add company, company switcher. Users, roles and company-access screens still to do. |
+| F4 | Employees, attendance, shifts, leave, ESS. | **Started**: employee list, create and detail. |
 | F5 | Payroll, compliance, loans, expenses, overtime. | Payroll cycle ported. |
 | F6 | Remaining modules (assets, tasks, performance, helpdesk, recruitment, onboarding, training, documents, policies, reports, AI assistant). | Feature parity. |
 | F7 | Remove `frontend/workora-ui` (Angular). | Done 2026-12-03, ahead of feature parity: Angular screens are rebuilt from the docs, not ported. |

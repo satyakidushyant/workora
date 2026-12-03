@@ -1,0 +1,69 @@
+export const EmploymentStatus = { 1: 'Active', 2: 'Probation', 3: 'On leave', 4: 'Resigned', 5: 'Terminated' } as const;
+export const EmploymentType = { 1: 'Full-time', 2: 'Part-time', 3: 'Contract', 4: 'Intern' } as const;
+export const Gender = { 1: 'Male', 2: 'Female', 3: 'Other', 4: 'Prefer not to say' } as const;
+export const MaritalStatus = { 1: 'Single', 2: 'Married', 3: 'Divorced', 4: 'Widowed' } as const;
+
+export interface Employee {
+  id: number;
+  uuid: string;
+  employeeCode: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  dateOfBirth: string;
+  gender: keyof typeof Gender;
+  maritalStatus: keyof typeof MaritalStatus;
+  hireDate: string;
+  departmentId: number;
+  departmentName: string | null;
+  designationId: number;
+  designationTitle: string | null;
+  branchId: number;
+  branchName: string | null;
+  managerId: number | null;
+  managerName: string | null;
+  employmentStatus: keyof typeof EmploymentStatus;
+  employmentType: keyof typeof EmploymentType;
+  terminationDate: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface EmployeeDetail extends Employee {
+  address: string | null;
+  terminationReason: string | null;
+}
+
+export interface Lookup {
+  id: number;
+  uuid: string;
+  name: string;
+  departmentId?: number;
+}
+
+export interface EmployeeQuery {
+  pageNumber: number;
+  pageSize: number;
+  searchTerm?: string;
+  departmentId?: number;
+}
+
+export interface CreateEmployeeInput {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone?: string;
+  nationalId: string;
+  dateOfBirth: string;
+  gender: number;
+  maritalStatus: number;
+  hireDate: string;
+  departmentId: number;
+  designationId: number;
+  branchId: number;
+  managerId?: number | null;
+  employmentType: number;
+  address?: string;
+}
