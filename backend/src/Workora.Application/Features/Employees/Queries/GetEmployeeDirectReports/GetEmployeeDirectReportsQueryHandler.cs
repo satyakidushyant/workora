@@ -24,9 +24,9 @@ public class GetEmployeeDirectReportsQueryHandler : IRequestHandler<GetEmployeeD
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> Handle(GetEmployeeDirectReportsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> Handle(GetEmployeeDirectReportsQuery request, CancellationToken cancellationToken)
     {
-        var reports = await _employeeRepository.GetDirectReportsAsync(request.Id, ct);
+        var reports = await _employeeRepository.GetDirectReportsAsync(request.Id, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<EmployeeDto>>(reports);
         return ApiResponse<IReadOnlyList<EmployeeDto>>.Success(dtos);
     }

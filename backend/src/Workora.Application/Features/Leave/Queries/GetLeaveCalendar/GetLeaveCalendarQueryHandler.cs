@@ -24,10 +24,10 @@ public class GetLeaveCalendarQueryHandler : IRequestHandler<GetLeaveCalendarQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> Handle(GetLeaveCalendarQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> Handle(GetLeaveCalendarQuery request, CancellationToken cancellationToken)
     {
         var leaves = await _leaveRequestRepository.GetCalendarListAsync(
-            request.StartDate, request.EndDate, request.DepartmentId, _tenantContext.ResolveCompanyId(), request.IncludePending, ct);
+            request.StartDate, request.EndDate, request.DepartmentId, _tenantContext.ResolveCompanyId(), request.IncludePending, cancellationToken);
 
         var items = leaves.Select(l => new LeaveCalendarItemDto(
             l.Id,

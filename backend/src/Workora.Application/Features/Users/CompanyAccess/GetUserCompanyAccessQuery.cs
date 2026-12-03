@@ -36,15 +36,15 @@ public class GetUserCompanyAccessQueryHandler : IRequestHandler<GetUserCompanyAc
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> Handle(GetUserCompanyAccessQuery request, CancellationToken ct)
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> Handle(GetUserCompanyAccessQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, ct);
+        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<List<UserCompanyAccessDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var grants = await _accessRepository.GetByUserAsync(user.Id, ct);
+        var grants = await _accessRepository.GetByUserAsync(user.Id, cancellationToken);
         var companyIds = grants.Select(g => g.CompanyId).ToList();
         var companies = _companyRepository.GetQueryable()
             .Where(c => companyIds.Contains(c.Id))

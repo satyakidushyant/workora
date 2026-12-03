@@ -27,9 +27,9 @@ public class UpsertEmergencyContactCommandHandler : IRequestHandler<UpsertEmerge
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(UpsertEmergencyContactCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(UpsertEmergencyContactCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -53,10 +53,10 @@ public class UpsertEmergencyContactCommandHandler : IRequestHandler<UpsertEmerge
                 request.AlternativePhoneNumber,
                 request.IsPrimary);
 
-            await _employeeRepository.AddEmergencyContactAsync(newContact, ct);
+            await _employeeRepository.AddEmergencyContactAsync(newContact, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, ResponseMessage.EmergencyContactsUpdated.GetDescription());
     }
 }

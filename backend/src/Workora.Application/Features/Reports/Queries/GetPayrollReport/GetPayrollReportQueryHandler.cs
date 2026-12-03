@@ -26,12 +26,12 @@ public class GetPayrollReportQueryHandler : IRequestHandler<GetPayrollReportQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollReportDto>> Handle(GetPayrollReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollReportDto>> Handle(GetPayrollReportQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
-        var history = await _analyticsRepository.GetPayrollExpenseTrendAsync(effectiveCompanyId, ct);
+        var history = await _analyticsRepository.GetPayrollExpenseTrendAsync(effectiveCompanyId, cancellationToken);
         var historyDtos = history.Select(h => new PayrollExpenseItemDto(h.Period, h.GrossTotal, h.DeductionsTotal, h.NetTotal)).ToList();
 
         var report = new PayrollReportDto(historyDtos);

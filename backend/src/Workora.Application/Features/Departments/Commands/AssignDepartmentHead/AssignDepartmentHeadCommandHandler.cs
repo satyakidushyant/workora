@@ -31,9 +31,9 @@ public class AssignDepartmentHeadCommandHandler : IRequestHandler<AssignDepartme
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DepartmentDto>> Handle(AssignDepartmentHeadCommand request, CancellationToken ct)
+    public async Task<ApiResponse<DepartmentDto>> Handle(AssignDepartmentHeadCommand request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetByIdAsync(request.Id, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (department == null)
         {
             return ApiResponse<DepartmentDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class AssignDepartmentHeadCommandHandler : IRequestHandler<AssignDepartme
 
         department.AssignHead(request.HeadEmployeeId);
         _departmentRepository.Update(department);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DepartmentDto>(department);
         return ApiResponse<DepartmentDto>.Success(dto, ResponseMessage.DepartmentUpdated.GetDescription());

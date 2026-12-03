@@ -41,9 +41,9 @@ public class CloudinaryFileStorageService : IFileStorageService
     /// <param name="fileData">The binary file data stream.</param>
     /// <param name="fileName">The original filename including extension.</param>
     /// <param name="module">The module folder.</param>
-    /// <param name="ct">Cancellation token for async operations.</param>
+    /// <param name="cancellationToken">Cancellation token for async operations.</param>
     /// <returns>The secure HTTPS URL of the uploaded file on Cloudinary.</returns>
-    public async Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken ct = default)
+    public async Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken cancellationToken = default)
     {
         var folder = StorageFolders.For(_settings.Folder, _tenantContext, module, _clock.GetUtcNow());
         if (fileData == null || fileData.Length == 0)
@@ -96,8 +96,8 @@ public class CloudinaryFileStorageService : IFileStorageService
     /// Deletes a file resource asynchronously from Cloudinary by file URL or public ID.
     /// </summary>
     /// <param name="fileId">The secure URL or Cloudinary public ID of the resource.</param>
-    /// <param name="ct">Cancellation token for async operations.</param>
-    public async Task DeleteAsync(string fileId, CancellationToken ct = default)
+    /// <param name="cancellationToken">Cancellation token for async operations.</param>
+    public async Task DeleteAsync(string fileId, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(fileId))
         {
@@ -110,7 +110,7 @@ public class CloudinaryFileStorageService : IFileStorageService
     }
 
     /// <inheritdoc />
-    public async Task<Stream?> OpenReadAsync(string fileId, CancellationToken ct = default)
+    public async Task<Stream?> OpenReadAsync(string fileId, CancellationToken cancellationToken = default)
     {
         if (!Uri.TryCreate(fileId, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps
             || !uri.Host.EndsWith("cloudinary.com", StringComparison.OrdinalIgnoreCase))
@@ -118,14 +118,14 @@ public class CloudinaryFileStorageService : IFileStorageService
             return null;
         }
 
-        using var response = await Http.GetAsync(uri, ct);
+        using var response = await Http.GetAsync(uri, cancellationToken);
         if (!response.IsSuccessStatusCode)
         {
             return null;
         }
 
         var buffer = new MemoryStream();
-        await response.Content.CopyToAsync(buffer, ct);
+        await response.Content.CopyToAsync(buffer, cancellationToken);
         buffer.Position = 0;
         return buffer;
     }

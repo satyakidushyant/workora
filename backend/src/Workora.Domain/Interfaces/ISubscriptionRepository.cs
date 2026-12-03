@@ -8,28 +8,28 @@ namespace Workora.Domain.Interfaces;
 public interface ISubscriptionRepository
 {
     /// <summary>Gets a plan with its modules (tracked).</summary>
-    Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken ct = default);
+    Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets every plan with its modules (not tracked).</summary>
-    Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Returns whether any current subscription uses the plan.</summary>
-    Task<bool> IsPlanInUseAsync(int planId, CancellationToken ct = default);
+    Task<bool> IsPlanInUseAsync(int planId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the uuids of tenants whose current subscription uses the plan (to clear their cache).</summary>
-    Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken ct = default);
+    Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the tenant's current subscription with its plan (tracked).</summary>
-    Task<TenantSubscription?> GetCurrentAsync(int tenantId, CancellationToken ct = default);
+    Task<TenantSubscription?> GetCurrentAsync(int tenantId, CancellationToken cancellationToken = default);
 
     /// <summary>Adds a subscription.</summary>
-    Task AddAsync(TenantSubscription subscription, CancellationToken ct = default);
+    Task AddAsync(TenantSubscription subscription, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the tenant's module overrides (tracked).</summary>
-    Task<List<TenantModuleOverride>> GetOverridesAsync(int tenantId, CancellationToken ct = default);
+    Task<List<TenantModuleOverride>> GetOverridesAsync(int tenantId, CancellationToken cancellationToken = default);
 
     /// <summary>Adds a module override.</summary>
-    Task AddOverrideAsync(TenantModuleOverride moduleOverride, CancellationToken ct = default);
+    Task AddOverrideAsync(TenantModuleOverride moduleOverride, CancellationToken cancellationToken = default);
 
     /// <summary>Removes a module override.</summary>
     void RemoveOverride(TenantModuleOverride moduleOverride);

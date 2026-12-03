@@ -42,20 +42,20 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceRecordDto>> Handle(CheckOutCommand request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceRecordDto>> Handle(CheckOutCommand request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -63,11 +63,11 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
 
         var now = DateTimeOffset.UtcNow;
         var (today, _) = AttendanceClock.Local(now, employee.Branch?.Timezone);
-        var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
+        var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
         if (existing == null || !existing.CheckInTime.HasValue)
         {
             // A night shift that started yesterday is checked out the next morning.
-            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), ct);
+            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), cancellationToken);
             if (yesterday is { CheckInTime: not null, CheckOutTime: null } && yesterday.Shift?.SpansMidnight == true)
             {
                 existing = yesterday;
@@ -80,7 +80,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
 
         existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
         _attendanceRepository.Update(existing);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(existing);
         return ApiResponse<AttendanceRecordDto>.Success(dto, ResponseMessage.AttendanceCheckedOut.GetDescription());

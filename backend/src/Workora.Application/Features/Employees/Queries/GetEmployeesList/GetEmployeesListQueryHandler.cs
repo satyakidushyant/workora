@@ -30,7 +30,7 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<EmployeeDto>>> Handle(GetEmployeesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<EmployeeDto>>> Handle(GetEmployeesListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -43,7 +43,7 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
             request.BranchId,
             request.Status,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _employeeRepository.GetCountAsync(
             request.SearchTerm,
@@ -52,7 +52,7 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
             request.BranchId,
             request.Status,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<EmployeeDto>>(employees);
         var paged = new PagedResponse<EmployeeDto>(dtos, totalCount, request.PageNumber, request.PageSize);

@@ -36,9 +36,9 @@ public class CreateTrainingProgramCommandHandler : IRequestHandler<CreateTrainin
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TrainingProgramDto>> Handle(CreateTrainingProgramCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TrainingProgramDto>> Handle(CreateTrainingProgramCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<TrainingProgramDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
@@ -53,8 +53,8 @@ public class CreateTrainingProgramCommandHandler : IRequestHandler<CreateTrainin
             request.EndDate,
             request.Capacity);
 
-        await _trainingRepository.AddAsync(program, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _trainingRepository.AddAsync(program, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<TrainingProgramDto>(program);
         return ApiResponse<TrainingProgramDto>.Success(dto, ResponseMessage.TrainingProgramCreated.GetDescription());

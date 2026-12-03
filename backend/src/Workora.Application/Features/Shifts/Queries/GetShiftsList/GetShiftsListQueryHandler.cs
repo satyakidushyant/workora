@@ -30,7 +30,7 @@ public class GetShiftsListQueryHandler : IRequestHandler<GetShiftsListQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<ShiftDto>>> Handle(GetShiftsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<ShiftDto>>> Handle(GetShiftsListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -39,12 +39,12 @@ public class GetShiftsListQueryHandler : IRequestHandler<GetShiftsListQuery, Api
             request.PageSize,
             request.SearchTerm,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _shiftRepository.GetCountAsync(
             request.SearchTerm,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<ShiftDto>>(shifts);
         var paged = new PagedResponse<ShiftDto>(dtos, totalCount, request.PageNumber, request.PageSize);

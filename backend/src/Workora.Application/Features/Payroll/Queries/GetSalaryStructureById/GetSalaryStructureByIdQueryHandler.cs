@@ -26,9 +26,9 @@ public class GetSalaryStructureByIdQueryHandler : IRequestHandler<GetSalaryStruc
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<SalaryStructureDto>> Handle(GetSalaryStructureByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<SalaryStructureDto>> Handle(GetSalaryStructureByIdQuery request, CancellationToken cancellationToken)
     {
-        var structure = await _salaryStructureRepository.GetWithComponentsAsync(request.Id, ct);
+        var structure = await _salaryStructureRepository.GetWithComponentsAsync(request.Id, cancellationToken);
         if (structure == null)
         {
             return ApiResponse<SalaryStructureDto>.Fail(ResponseMessage.SalaryStructureNotFound.GetDescription());

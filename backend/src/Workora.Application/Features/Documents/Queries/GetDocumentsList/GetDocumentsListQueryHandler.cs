@@ -25,7 +25,7 @@ public class GetDocumentsListQueryHandler : IRequestHandler<GetDocumentsListQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<DocumentDto>>> Handle(GetDocumentsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<DocumentDto>>> Handle(GetDocumentsListQuery request, CancellationToken cancellationToken)
     {
         var docs = await _documentRepository.GetDocumentsPagedAsync(
             request.PageNumber,
@@ -34,14 +34,14 @@ public class GetDocumentsListQueryHandler : IRequestHandler<GetDocumentsListQuer
             request.EmployeeId,
             request.Category,
             request.SearchTerm,
-            ct);
+            cancellationToken);
 
         var totalCount = await _documentRepository.GetDocumentsCountAsync(
             request.CompanyId,
             request.EmployeeId,
             request.Category,
             request.SearchTerm,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<DocumentDto>>(docs);
         var paged = new PagedResponse<DocumentDto>(dtos, totalCount, request.PageNumber, request.PageSize);

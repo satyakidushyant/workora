@@ -39,17 +39,17 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetMyLeaveBalancesQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetMyLeaveBalancesQuery request, CancellationToken cancellationToken)
     {
-        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success([], "Your user account is not linked to an employee record.");
         }
 
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
-        var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, ct);
-        var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, ct);
+        var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
+        var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
         return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(
             LeaveBalanceView.Build(employee.Id, year, types, balances),
             ResponseMessage.LeaveBalancesRetrieved.GetDescription());

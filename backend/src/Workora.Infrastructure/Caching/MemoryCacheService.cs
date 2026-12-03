@@ -20,14 +20,14 @@ public class MemoryCacheService : ICacheService
     }
 
     /// <inheritdoc />
-    public Task<T?> GetAsync<T>(string key, CancellationToken ct = default)
+    public Task<T?> GetAsync<T>(string key, CancellationToken cancellationToken = default)
     {
         _memoryCache.TryGetValue(key, out T? value);
         return Task.FromResult(value);
     }
 
     /// <inheritdoc />
-    public Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken ct = default)
+    public Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken cancellationToken = default)
     {
         var options = new MemoryCacheEntryOptions();
         if (expiration.HasValue)
@@ -40,7 +40,7 @@ public class MemoryCacheService : ICacheService
     }
 
     /// <inheritdoc />
-    public Task RemoveAsync(string key, CancellationToken ct = default)
+    public Task RemoveAsync(string key, CancellationToken cancellationToken = default)
     {
         _memoryCache.Remove(key);
         return Task.CompletedTask;

@@ -32,15 +32,15 @@ public class UpdateDesignationCommandHandler : IRequestHandler<UpdateDesignation
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DesignationDto>> Handle(UpdateDesignationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<DesignationDto>> Handle(UpdateDesignationCommand request, CancellationToken cancellationToken)
     {
-        var designation = await _designationRepository.GetByIdAsync(request.Id, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
-        var isUnique = await _designationRepository.IsTitleUniqueAsync(request.DepartmentId, request.Title, request.Id, ct);
+        var isUnique = await _designationRepository.IsTitleUniqueAsync(request.DepartmentId, request.Title, request.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationTitleAlreadyExists.GetDescription());
@@ -48,7 +48,7 @@ public class UpdateDesignationCommandHandler : IRequestHandler<UpdateDesignation
 
         designation.Update(request.DepartmentId, request.Title, request.Level, request.Grade, request.Description);
         _designationRepository.Update(designation);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DesignationDto>(designation);
         return ApiResponse<DesignationDto>.Success(dto, ResponseMessage.DesignationUpdated.GetDescription());

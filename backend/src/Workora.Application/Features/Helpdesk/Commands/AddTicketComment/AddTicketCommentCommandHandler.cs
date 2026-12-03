@@ -37,9 +37,9 @@ public class AddTicketCommentCommandHandler : IRequestHandler<AddTicketCommentCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TicketCommentDto>> Handle(AddTicketCommentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TicketCommentDto>> Handle(AddTicketCommentCommand request, CancellationToken cancellationToken)
     {
-        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, ct);
+        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
             return ApiResponse<TicketCommentDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
@@ -52,10 +52,10 @@ public class AddTicketCommentCommandHandler : IRequestHandler<AddTicketCommentCo
             request.AttachmentUrl,
             request.IsInternalOnly);
 
-        await _ticketRepository.AddCommentAsync(comment, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _ticketRepository.AddCommentAsync(comment, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var user = await _userRepository.GetByIdAsync(request.UserId, ct);
+        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         var dto = new TicketCommentDto(
             comment.Id,
             comment.Uuid,

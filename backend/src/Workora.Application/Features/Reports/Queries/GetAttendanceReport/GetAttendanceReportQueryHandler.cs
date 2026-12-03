@@ -26,12 +26,12 @@ public class GetAttendanceReportQueryHandler : IRequestHandler<GetAttendanceRepo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceReportDto>> Handle(GetAttendanceReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceReportDto>> Handle(GetAttendanceReportQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
-        var metrics = await _analyticsRepository.GetTodayAttendanceMetricsAsync(effectiveCompanyId, ct);
+        var metrics = await _analyticsRepository.GetTodayAttendanceMetricsAsync(effectiveCompanyId, cancellationToken);
         var report = new AttendanceReportDto(metrics.TotalPresent, metrics.OnTime, metrics.Late, metrics.CheckedOut);
         return ApiResponse<AttendanceReportDto>.Success(report);
     }

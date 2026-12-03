@@ -20,7 +20,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
-    private readonly PayrollRunBuilder _builder;
+    private readonly IPayrollRunBuilder _builder;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApprovePayrollRunCommandHandler"/> class.
@@ -31,7 +31,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        PayrollRunBuilder builder)
+        IPayrollRunBuilder builder)
     {
         _builder = builder;
         _payrollRepository = payrollRepository;
@@ -42,9 +42,9 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollRunDto>> Handle(ApprovePayrollRunCommand request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollRunDto>> Handle(ApprovePayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
@@ -63,13 +63,13 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         var approverUserId = 0;
         if (_currentUserService.UserId.HasValue)
         {
-            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
             if (user != null) approverUserId = user.Id;
         }
 
         // Settle the overtime, expense claims and loan instalments the payslips include. If any changed since the run
         // was calculated (approved, rejected, or settled by another run), the payslips are stale.
-        var calculation = await _builder.CalculateAsync(run, ct);
+        var calculation = await _builder.CalculateAsync(run, cancellationToken);
         var settled = new List<PayrollAdjustments.Outcome>();
         foreach (var slip in run.Payslips)
         {
@@ -109,7 +109,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
 
         run.Approve(approverUserId);
         _payrollRepository.Update(run);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run);
         return ApiResponse<PayrollRunDto>.Success(dto, ResponseMessage.PayrollRunApproved.GetDescription());

@@ -30,11 +30,11 @@ public class GetHolidaysListQueryHandler : IRequestHandler<GetHolidaysListQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<HolidayDto>>> Handle(GetHolidaysListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<HolidayDto>>> Handle(GetHolidaysListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
-        var holidays = await _holidayRepository.GetHolidaysAsync(year, request.BranchId, targetCompanyId, ct);
+        var holidays = await _holidayRepository.GetHolidaysAsync(year, request.BranchId, targetCompanyId, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<HolidayDto>>(holidays);
         return ApiResponse<IReadOnlyList<HolidayDto>>.Success(dtos);
     }

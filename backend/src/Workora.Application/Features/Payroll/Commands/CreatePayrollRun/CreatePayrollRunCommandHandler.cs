@@ -18,7 +18,7 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly ICompanyRepository _companyRepository;
-    private readonly PayrollRunBuilder _builder;
+    private readonly IPayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -28,7 +28,7 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     public CreatePayrollRunCommandHandler(
         IPayrollRepository payrollRepository,
         ICompanyRepository companyRepository,
-        PayrollRunBuilder builder,
+        IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
@@ -40,15 +40,15 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollRunDetailDto>> Handle(CreatePayrollRunCommand request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollRunDetailDto>> Handle(CreatePayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<PayrollRunDetailDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, ct);
+        var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
         if (existing != null && !existing.CanRecalculate)
         {
             var message = existing.Status == PayrollStatus.Disbursed
@@ -58,20 +58,20 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         }
 
         var run = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear);
-        var withoutSalary = await _builder.BuildAsync(run, ct);
+        var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
 
         if (existing == null)
         {
-            await _payrollRepository.AddAsync(run, ct);
+            await _payrollRepository.AddAsync(run, cancellationToken);
         }
         else
         {
             _payrollRepository.Update(run);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, ct);
+        var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, cancellationToken);
         var dto = _mapper.Map<PayrollRunDetailDto>(loaded ?? run) with { EmployeesWithoutSalary = withoutSalary };
         return ApiResponse<PayrollRunDetailDto>.Success(dto, ResponseMessage.PayrollRunCreated.GetDescription());
     }

@@ -21,12 +21,12 @@ public class GetMyTenantQueryHandler : IRequestHandler<GetMyTenantQuery, ApiResp
 {
     private readonly ITenantContext _tenantContext;
     private readonly IGenericRepository<Tenant> _tenants;
-    private readonly TenantSubscriptionReader _subscriptionReader;
+    private readonly ITenantSubscriptionReader _subscriptionReader;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMyTenantQueryHandler"/> class.
     /// </summary>
-    public GetMyTenantQueryHandler(ITenantContext tenantContext, IGenericRepository<Tenant> tenants, TenantSubscriptionReader subscriptionReader)
+    public GetMyTenantQueryHandler(ITenantContext tenantContext, IGenericRepository<Tenant> tenants, ITenantSubscriptionReader subscriptionReader)
     {
         _tenantContext = tenantContext;
         _tenants = tenants;
@@ -34,15 +34,15 @@ public class GetMyTenantQueryHandler : IRequestHandler<GetMyTenantQuery, ApiResp
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(GetMyTenantQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(GetMyTenantQuery request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
 
-        var tenant = await _tenants.GetByIdAsync(tenantId, ct)
+        var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
                      ?? throw new NotFoundException("Organization", tenantId);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, ct));
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, cancellationToken));
     }
 }
 
@@ -51,7 +51,7 @@ public class GetMyTenantQueryHandler : IRequestHandler<GetMyTenantQuery, ApiResp
 /// </summary>
 internal static class TenantProfileMapper
 {
-    public static async Task<TenantProfileDto> MapAsync(Tenant tenant, TenantSubscriptionReader reader, CancellationToken ct) => new()
+    public static async Task<TenantProfileDto> MapAsync(Tenant tenant, ITenantSubscriptionReader reader, CancellationToken cancellationToken) => new()
     {
         Uuid = tenant.Uuid,
         Code = tenant.Code,
@@ -63,6 +63,6 @@ internal static class TenantProfileMapper
         TimeZone = tenant.TimeZone,
         Status = tenant.Status.ToString(),
         SuspendedReason = tenant.SuspendedReason,
-        Subscription = await reader.ReadAsync(tenant.Id, ct)
+        Subscription = await reader.ReadAsync(tenant.Id, cancellationToken)
     };
 }

@@ -25,7 +25,7 @@ public sealed class LocalFileStorageService : IFileStorageService
     }
 
     /// <inheritdoc />
-    public async Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken ct = default)
+    public async Task<string> UploadAsync(Stream fileData, string fileName, string module = "general", CancellationToken cancellationToken = default)
     {
         if (fileData == null || fileData.Length == 0)
         {
@@ -39,14 +39,14 @@ public sealed class LocalFileStorageService : IFileStorageService
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         await using (var target = File.Create(full))
         {
-            await fileData.CopyToAsync(target, ct);
+            await fileData.CopyToAsync(target, cancellationToken);
         }
 
         return Prefix + relative;
     }
 
     /// <inheritdoc />
-    public Task DeleteAsync(string fileId, CancellationToken ct = default)
+    public Task DeleteAsync(string fileId, CancellationToken cancellationToken = default)
     {
         var full = FromId(fileId);
         if (full != null && File.Exists(full))
@@ -58,7 +58,7 @@ public sealed class LocalFileStorageService : IFileStorageService
     }
 
     /// <inheritdoc />
-    public Task<Stream?> OpenReadAsync(string fileId, CancellationToken ct = default)
+    public Task<Stream?> OpenReadAsync(string fileId, CancellationToken cancellationToken = default)
     {
         var full = FromId(fileId);
         Stream? stream = full != null && File.Exists(full) ? File.OpenRead(full) : null;

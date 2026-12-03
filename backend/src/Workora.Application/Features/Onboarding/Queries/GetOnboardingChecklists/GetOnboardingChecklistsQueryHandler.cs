@@ -24,9 +24,9 @@ public class GetOnboardingChecklistsQueryHandler : IRequestHandler<GetOnboarding
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<OnboardingChecklistDto>>> Handle(GetOnboardingChecklistsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<OnboardingChecklistDto>>> Handle(GetOnboardingChecklistsQuery request, CancellationToken cancellationToken)
     {
-        var checklists = await _onboardingRepository.GetChecklistsAsync(ct);
+        var checklists = await _onboardingRepository.GetChecklistsAsync(cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<OnboardingChecklistDto>>(checklists);
         return ApiResponse<IReadOnlyList<OnboardingChecklistDto>>.Success(dtos);
     }

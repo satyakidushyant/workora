@@ -28,9 +28,9 @@ public class GetPermissionsListQueryHandler : IRequestHandler<GetPermissionsList
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> Handle(GetPermissionsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<ModulePermissionsDto>>> Handle(GetPermissionsListQuery request, CancellationToken cancellationToken)
     {
-        var permissions = await _permissionRepository.GetAllAsync(ct);
+        var permissions = await _permissionRepository.GetAllAsync(cancellationToken);
 
         // Tenant users build roles from tenant permissions only; platform permissions are never assignable to them.
         if (_tenantContext.HasTenant)

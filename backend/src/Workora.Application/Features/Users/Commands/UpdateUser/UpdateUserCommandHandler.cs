@@ -28,9 +28,9 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<UserDto>> Handle(UpdateUserCommand request, CancellationToken ct)
+    public async Task<ApiResponse<UserDto>> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, ct);
+        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
             return ApiResponse<UserDto>.Fail(ResponseMessage.UserNotFound.GetDescription());

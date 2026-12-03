@@ -16,17 +16,17 @@ public class RefreshTokenRepository : GenericRepository<RefreshToken>, IRefreshT
     public RefreshTokenRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<RefreshToken?> GetByTokenHashAsync(string tokenHash, CancellationToken ct = default)
+    public async Task<RefreshToken?> GetByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.RefreshTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, ct);
+        return await _dbContext.RefreshTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task RevokeAllForUserAsync(int userId, CancellationToken ct = default)
+    public async Task RevokeAllForUserAsync(int userId, CancellationToken cancellationToken = default)
     {
         var tokens = await _dbContext.RefreshTokens
             .Where(rt => rt.UserId == userId && !rt.IsRevoked)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         foreach (var token in tokens)
         {
@@ -35,10 +35,10 @@ public class RefreshTokenRepository : GenericRepository<RefreshToken>, IRefreshT
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<RefreshToken>> GetActiveSessionsByUserIdAsync(int userId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<RefreshToken>> GetActiveSessionsByUserIdAsync(int userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.RefreshTokens
             .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiresAt > DateTimeOffset.UtcNow)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 }

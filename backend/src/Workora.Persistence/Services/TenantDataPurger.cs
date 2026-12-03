@@ -30,10 +30,10 @@ public sealed class TenantDataPurger : ITenantDataPurger
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, int>> PurgeAsync(int tenantId, CancellationToken ct = default)
+    public async Task<IReadOnlyDictionary<string, int>> PurgeAsync(int tenantId, CancellationToken cancellationToken = default)
     {
         await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
-        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, ct)
+        var tenant = await db.Tenants.FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
                      ?? throw new InvalidOperationException($"Tenant {tenantId} does not exist.");
         if (tenant.Status != TenantStatus.Cancelled)
         {
@@ -44,7 +44,7 @@ public sealed class TenantDataPurger : ITenantDataPurger
         var tenantTables = catalog.TenantTables.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // 1. Clear optional references to the tenant's rows (self references, cycles, platform rows pointing in).
         foreach (var table in catalog.Tables)
@@ -52,7 +52,7 @@ public sealed class TenantDataPurger : ITenantDataPurger
             foreach (var fk in table.ForeignKeys.Where(fk => fk.IsNullable && tenantTables.Contains(fk.PrincipalTable)))
             {
                 var set = string.Join(", ", fk.Columns.Select(c => $"{TenantTableCatalog.Quote(c)} = NULL"));
-                await ExecuteAsync(db, $"UPDATE {TenantTableCatalog.Quote(table.Name)} SET {set} WHERE {TenantPurgeSql.References(fk)}", tenantId, ct);
+                await ExecuteAsync(db, $"UPDATE {TenantTableCatalog.Quote(table.Name)} SET {set} WHERE {TenantPurgeSql.References(fk)}", tenantId, cancellationToken);
             }
         }
 
@@ -65,7 +65,7 @@ public sealed class TenantDataPurger : ITenantDataPurger
                 continue;
             }
 
-            var deleted = await ExecuteAsync(db, $"DELETE FROM {TenantTableCatalog.Quote(table.Name)} WHERE {where}", tenantId, ct);
+            var deleted = await ExecuteAsync(db, $"DELETE FROM {TenantTableCatalog.Quote(table.Name)} WHERE {where}", tenantId, cancellationToken);
             if (deleted > 0)
             {
                 counts[table.Name] = deleted;
@@ -80,16 +80,16 @@ public sealed class TenantDataPurger : ITenantDataPurger
             "Tenant",
             tenant.Uuid.ToString(),
             newValues: System.Text.Json.JsonSerializer.Serialize(new { tenant.Code, rows = counts.Values.Sum(), purgedAt = now })));
-        await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
 
-        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
         _logger.LogWarning("Purged tenant {TenantCode} ({TenantUuid}): {Rows} rows in {Tables} tables.",
             tenant.Code, tenant.Uuid, counts.Values.Sum(), counts.Count);
 
         return counts;
     }
 
-    private static Task<int> ExecuteAsync(AppDbContext db, string sql, int tenantId, CancellationToken ct) =>
-        db.Database.ExecuteSqlRawAsync(sql, new object[] { new NpgsqlParameter("tenant_id", tenantId) }, ct);
+    private static Task<int> ExecuteAsync(AppDbContext db, string sql, int tenantId, CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlRawAsync(sql, new object[] { new NpgsqlParameter("tenant_id", tenantId) }, cancellationToken);
 }

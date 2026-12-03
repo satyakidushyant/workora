@@ -15,12 +15,12 @@ public class TaskQueryHandlers :
     IRequestHandler<GetTaskQuery, ApiResponse<TaskDetailDto>>
 {
     private readonly ITaskItemRepository _tasks;
-    private readonly TaskActorResolver _actors;
+    private readonly ITaskActorResolver _actors;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public TaskQueryHandlers(ITaskItemRepository tasks, TaskActorResolver actors, ITenantContext tenant, IDateTimeProvider clock)
+    public TaskQueryHandlers(ITaskItemRepository tasks, ITaskActorResolver actors, ITenantContext tenant, IDateTimeProvider clock)
     {
         _tasks = tasks;
         _actors = actors;
@@ -31,34 +31,34 @@ public class TaskQueryHandlers :
     private DateOnly Today => DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskPageDto>> Handle(GetTeamTasksQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TaskPageDto>> Handle(GetTeamTasksQuery request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
         var scope = new TaskScope(_tenant.ResolveCompanyId(request.CompanyId) ?? -1, actor.IsHr,
             actor.CanAssignTeam ? actor.EmployeeId : null, actor.UserUuid);
         var filter = new TaskFilter(request.Status, request.OpenOnly, request.Priority, request.AssigneeId,
             request.OverdueOnly ? Today : null, request.SearchTerm);
-        var (items, total) = await _tasks.GetPagedAsync(scope, filter, request.PageNumber, request.PageSize, ct);
-        var (open, review, overdue) = await _tasks.CountAsync(scope, Today, ct);
+        var (items, total) = await _tasks.GetPagedAsync(scope, filter, request.PageNumber, request.PageSize, cancellationToken);
+        var (open, review, overdue) = await _tasks.CountAsync(scope, Today, cancellationToken);
         return ApiResponse<TaskPageDto>.Success(new TaskPageDto(items.Select(t => TaskDto.From(t, actor, Today)).ToList(),
             total, request.PageNumber, request.PageSize, new TaskCountsDto(open, review, overdue)));
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<TaskDto>>> Handle(GetMyTasksQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<TaskDto>>> Handle(GetMyTasksQuery request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
         IReadOnlyList<TaskItem> items = request.View == MyTasksView.Created
-            ? actor.UserUuid.HasValue ? await _tasks.GetCreatedByAsync(actor.UserUuid.Value, actor.EmployeeId, ct) : new List<TaskItem>()
-            : actor.EmployeeId.HasValue ? await _tasks.GetAssignedToAsync(actor.EmployeeId.Value, ct) : new List<TaskItem>();
+            ? actor.UserUuid.HasValue ? await _tasks.GetCreatedByAsync(actor.UserUuid.Value, actor.EmployeeId, cancellationToken) : new List<TaskItem>()
+            : actor.EmployeeId.HasValue ? await _tasks.GetAssignedToAsync(actor.EmployeeId.Value, cancellationToken) : new List<TaskItem>();
         return ApiResponse<IReadOnlyList<TaskDto>>.Success(items.Select(t => TaskDto.From(t, actor, Today)).ToList());
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskDetailDto>> Handle(GetTaskQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TaskDetailDto>> Handle(GetTaskQuery request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
-        var task = await _tasks.GetDetailAsync(request.Id, ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
+        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         return task == null || !actor.CanSee(task)
             ? ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription())
             : ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(task, actor, Today));
@@ -74,13 +74,13 @@ public class TaskCommandHandlers :
 {
     private readonly ITaskItemRepository _tasks;
     private readonly IEmployeeRepository _employees;
-    private readonly TaskActorResolver _actors;
+    private readonly ITaskActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public TaskCommandHandlers(ITaskItemRepository tasks, IEmployeeRepository employees, TaskActorResolver actors,
+    public TaskCommandHandlers(ITaskItemRepository tasks, IEmployeeRepository employees, ITaskActorResolver actors,
         IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
     {
         _tenant = tenant;
@@ -101,12 +101,12 @@ public class TaskCommandHandlers :
     private static string NameOf(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
 
     /// <summary>The employee the task goes to, checked against what the actor may do.</summary>
-    private async Task<(Employee? Employee, ApiResponse<TaskDetailDto>? Error)> AssigneeAsync(TaskActor actor, int? assigneeId, int? companyId, CancellationToken ct)
+    private async Task<(Employee? Employee, ApiResponse<TaskDetailDto>? Error)> AssigneeAsync(TaskActor actor, int? assigneeId, int? companyId, CancellationToken cancellationToken)
     {
         var id = assigneeId ?? actor.EmployeeId;
         if (id == null)
             return (null, FieldFail("assigneeId", "Choose who does it."));
-        var employee = await _employees.GetByIdAsync(id.Value, ct);
+        var employee = await _employees.GetByIdAsync(id.Value, cancellationToken);
         if (employee == null || (companyId.HasValue && employee.CompanyId != companyId))
             return (null, FieldFail("assigneeId", "Choose an employee of this company."));
         if (employee.TerminationDate.HasValue && employee.TerminationDate.Value < Today)
@@ -116,37 +116,37 @@ public class TaskCommandHandlers :
         return (employee, null);
     }
 
-    private async Task<ApiResponse<TaskDetailDto>> SavedAsync(TaskItem task, TaskActor actor, ResponseMessage message, CancellationToken ct)
+    private async Task<ApiResponse<TaskDetailDto>> SavedAsync(TaskItem task, TaskActor actor, ResponseMessage message, CancellationToken cancellationToken)
     {
-        await _unitOfWork.SaveChangesAsync(ct);
-        var saved = await _tasks.GetDetailAsync(task.Id, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var saved = await _tasks.GetDetailAsync(task.Id, cancellationToken);
         return ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(saved!, actor, Today), message.GetDescription());
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskDetailDto>> Handle(CreateTaskCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaskDetailDto>> Handle(CreateTaskCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
         if (request.DueDate < Today)
             return FieldFail("dueDate", "The due date cannot be in the past.");
-        var (employee, error) = await AssigneeAsync(actor, request.AssigneeId, _tenant.ResolveCompanyId() ?? -1, ct);
+        var (employee, error) = await AssigneeAsync(actor, request.AssigneeId, _tenant.ResolveCompanyId() ?? -1, cancellationToken);
         if (employee == null) return error!;
 
         var task = TaskItem.Create(employee.CompanyId, request.Title, request.Description, employee.Id, actor.EmployeeId,
             actor.Name, request.Priority, request.DueDate);
         task.CreatedBy = actor.UserUuid; // the DbContext stamps only times, so record who gave the task here
-        await _tasks.AddAsync(task, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _tasks.AddAsync(task, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name,
             employee.Id == actor.EmployeeId ? "Created the task." : $"Created the task for {NameOf(employee)}.", _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskCreated, ct);
+        return await SavedAsync(task, actor, ResponseMessage.TaskCreated, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskDetailDto>> Handle(UpdateTaskCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaskDetailDto>> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
-        var task = await _tasks.GetDetailAsync(request.Id, ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
+        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
         if (!actor.Actions(task).Edit)
@@ -160,7 +160,7 @@ public class TaskCommandHandlers :
         {
             if (task.IsSelfTask && !actor.IsOwner(task))
                 return FieldFail("assigneeId", "You can give tasks only to yourself or the people who report to you.");
-            var (employee, error) = await AssigneeAsync(actor, newAssignee, task.CompanyId, ct);
+            var (employee, error) = await AssigneeAsync(actor, newAssignee, task.CompanyId, cancellationToken);
             if (employee == null) return error!;
             task.Reassign(employee.Id);
             changes.Add($"gave it to {NameOf(employee)}");
@@ -176,14 +176,14 @@ public class TaskCommandHandlers :
             task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name, char.ToUpperInvariant(text[0]) + text[1..] + ".", _clock.UtcNow);
         }
 
-        return await SavedAsync(task, actor, ResponseMessage.TaskUpdated, ct);
+        return await SavedAsync(task, actor, ResponseMessage.TaskUpdated, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskDetailDto>> Handle(MoveTaskCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaskDetailDto>> Handle(MoveTaskCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
-        var task = await _tasks.GetDetailAsync(request.Id, ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
+        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
 
@@ -205,18 +205,18 @@ public class TaskCommandHandlers :
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name, line, _clock.UtcNow);
         if (!string.IsNullOrWhiteSpace(request.Comment))
             task.AddComment(TaskCommentKind.Comment, actor.UserId, actor.Name, request.Comment, _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskStatusUpdated, ct);
+        return await SavedAsync(task, actor, ResponseMessage.TaskStatusUpdated, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaskDetailDto>> Handle(AddTaskCommentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaskDetailDto>> Handle(AddTaskCommentCommand request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(ct);
-        var task = await _tasks.GetDetailAsync(request.Id, ct);
+        var actor = await _actors.ResolveAsync(cancellationToken);
+        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(ResponseMessage.TaskNotFound.GetDescription());
 
         task.AddComment(TaskCommentKind.Comment, actor.UserId, actor.Name, request.Body, _clock.UtcNow);
-        return await SavedAsync(task, actor, ResponseMessage.TaskCommentAdded, ct);
+        return await SavedAsync(task, actor, ResponseMessage.TaskCommentAdded, cancellationToken);
     }
 }

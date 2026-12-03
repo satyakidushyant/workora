@@ -43,9 +43,9 @@ public static class ShiftPlacement
         int shiftId,
         DateOnly from,
         DateOnly? to,
-        CancellationToken ct)
+        CancellationToken cancellationToken)
     {
-        var open = await repository.GetOpenAssignmentsAsync(employeeId, from, ct);
+        var open = await repository.GetOpenAssignmentsAsync(employeeId, from, cancellationToken);
         foreach (var assignment in open)
         {
             if (to.HasValue && assignment.EffectiveFrom > to.Value)
@@ -63,6 +63,6 @@ public static class ShiftPlacement
             }
         }
 
-        await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, shiftId, from, to), ct);
+        await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, shiftId, from, to), cancellationToken);
     }
 }

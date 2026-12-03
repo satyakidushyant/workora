@@ -36,15 +36,15 @@ public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DepartmentDto>> Handle(CreateDepartmentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<DepartmentDto>> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<DepartmentDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        var isUnique = await _departmentRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, ct);
+        var isUnique = await _departmentRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<DepartmentDto>.Fail(ResponseMessage.DepartmentCodeAlreadyExists.GetDescription());
@@ -57,8 +57,8 @@ public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCo
             request.HeadEmployeeId,
             request.ParentDepartmentId);
 
-        await _departmentRepository.AddAsync(department, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _departmentRepository.AddAsync(department, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DepartmentDto>(department);
         return ApiResponse<DepartmentDto>.Success(dto, ResponseMessage.DepartmentCreated.GetDescription());

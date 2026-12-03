@@ -18,7 +18,7 @@ public interface IAuditLogRepository : IRepository<AuditLog>
         string? entityName = null,
         DateTimeOffset? fromDate = null,
         DateTimeOffset? toDate = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets total count of audit logs matching criteria.
@@ -29,7 +29,7 @@ public interface IAuditLogRepository : IRepository<AuditLog>
         string? entityName = null,
         DateTimeOffset? fromDate = null,
         DateTimeOffset? toDate = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a page of the current tenant's audit rows whose action is one of <paramref name="actions"/>, newest first,
@@ -40,5 +40,5 @@ public interface IAuditLogRepository : IRepository<AuditLog>
         IReadOnlyCollection<string> actions,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 }

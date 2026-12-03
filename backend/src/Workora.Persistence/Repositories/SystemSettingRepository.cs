@@ -16,7 +16,7 @@ public class SystemSettingRepository : GenericRepository<SystemSetting>, ISystem
     public SystemSettingRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<SystemSetting>> GetCompanySettingsAsync(int companyId, string? group = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<SystemSetting>> GetCompanySettingsAsync(int companyId, string? group = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<SystemSetting>()
             .AsNoTracking()
@@ -27,21 +27,21 @@ public class SystemSettingRepository : GenericRepository<SystemSetting>, ISystem
             query = query.Where(s => s.Group == group);
         }
 
-        return await query.OrderBy(s => s.Group).ThenBy(s => s.Key).ToListAsync(ct);
+        return await query.OrderBy(s => s.Group).ThenBy(s => s.Key).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<SystemSetting?> GetByKeyAsync(int companyId, string key, CancellationToken ct = default)
+    public async Task<SystemSetting?> GetByKeyAsync(int companyId, string key, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<SystemSetting>()
-            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.Key == key, ct);
+            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.Key == key, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task UpsertSettingAsync(int companyId, string key, string value, string? description = null, string group = "General", CancellationToken ct = default)
+    public async Task UpsertSettingAsync(int companyId, string key, string value, string? description = null, string group = "General", CancellationToken cancellationToken = default)
     {
         var existing = await _dbContext.Set<SystemSetting>()
-            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.Key == key, ct);
+            .FirstOrDefaultAsync(s => s.CompanyId == companyId && s.Key == key, cancellationToken);
 
         if (existing != null)
         {
@@ -51,7 +51,7 @@ public class SystemSettingRepository : GenericRepository<SystemSetting>, ISystem
         else
         {
             var setting = SystemSetting.Create(companyId, key, value, description, group);
-            await _dbContext.Set<SystemSetting>().AddAsync(setting, ct);
+            await _dbContext.Set<SystemSetting>().AddAsync(setting, cancellationToken);
         }
     }
 }

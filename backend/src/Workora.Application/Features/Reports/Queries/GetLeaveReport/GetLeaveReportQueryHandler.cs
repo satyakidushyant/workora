@@ -26,13 +26,13 @@ public class GetLeaveReportQueryHandler : IRequestHandler<GetLeaveReportQuery, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveReportDto>> Handle(GetLeaveReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveReportDto>> Handle(GetLeaveReportQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
         var year = request.Year ?? DateTime.UtcNow.Year;
-        var utilization = await _analyticsRepository.GetLeaveUtilizationAsync(effectiveCompanyId, year, ct);
+        var utilization = await _analyticsRepository.GetLeaveUtilizationAsync(effectiveCompanyId, year, cancellationToken);
 
         var report = new LeaveReportDto(year, utilization);
         return ApiResponse<LeaveReportDto>.Success(report);

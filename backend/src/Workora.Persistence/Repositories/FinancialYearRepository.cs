@@ -15,32 +15,32 @@ public class FinancialYearRepository : GenericRepository<FinancialYear>, IFinanc
     public FinancialYearRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<FinancialYear>> GetByCompanyIdAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<FinancialYear>> GetByCompanyIdAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<FinancialYear>()
             .AsNoTracking()
             .OrderByDescending(fy => fy.StartDate)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<FinancialYear?> GetCurrentAsync(int companyId, CancellationToken ct = default)
+    public async Task<FinancialYear?> GetCurrentAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<FinancialYear>()
-            .FirstOrDefaultAsync(fy => fy.IsCurrent && fy.IsActive, ct);
+            .FirstOrDefaultAsync(fy => fy.IsCurrent && fy.IsActive, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> ExistsByNameAsync(int companyId, string name, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> ExistsByNameAsync(int companyId, string name, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<FinancialYear>()
-            .AnyAsync(fy => fy.Name == name && fy.IsActive && (excludeId == null || fy.Id != excludeId), ct);
+            .AnyAsync(fy => fy.Name == name && fy.IsActive && (excludeId == null || fy.Id != excludeId), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasCurrentYearAsync(int companyId, CancellationToken ct = default)
+    public async Task<bool> HasCurrentYearAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<FinancialYear>()
-            .AnyAsync(fy => fy.IsCurrent && fy.IsActive, ct);
+            .AnyAsync(fy => fy.IsCurrent && fy.IsActive, cancellationToken);
     }
 }

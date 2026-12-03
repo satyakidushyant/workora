@@ -37,11 +37,11 @@ public sealed class SupportAccessAuditor : ISupportAccessAuditor
     }
 
     /// <inheritdoc />
-    public async Task RecordAsync(SupportAccessEntry entry, CancellationToken ct = default)
+    public async Task RecordAsync(SupportAccessEntry entry, CancellationToken cancellationToken = default)
     {
         var isWrite = !ReadMethods.Contains(entry.Method);
         var windowKey = $"p:support-access:{entry.TenantId}:{entry.UserUuid}";
-        var recordAccess = await _cache.GetAsync<bool?>(windowKey, ct) != true;
+        var recordAccess = await _cache.GetAsync<bool?>(windowKey, cancellationToken) != true;
 
         if (!recordAccess && !isWrite)
         {
@@ -52,7 +52,7 @@ public sealed class SupportAccessAuditor : ISupportAccessAuditor
         {
             await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
             var userId = Guid.TryParse(entry.UserUuid, out var uuid)
-                ? await db.Users.Where(u => u.Uuid == uuid).Select(u => (int?)u.Id).FirstOrDefaultAsync(ct)
+                ? await db.Users.Where(u => u.Uuid == uuid).Select(u => (int?)u.Id).FirstOrDefaultAsync(cancellationToken)
                 : null;
 
             var details = JsonSerializer.Serialize(new
@@ -73,11 +73,11 @@ public sealed class SupportAccessAuditor : ISupportAccessAuditor
                 db.AuditLogs.Add(CreateRow(WriteAction, entry, userId, details));
             }
 
-            await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(cancellationToken);
 
             if (recordAccess)
             {
-                await _cache.SetAsync<bool?>(windowKey, true, AccessWindow, ct);
+                await _cache.SetAsync<bool?>(windowKey, true, AccessWindow, cancellationToken);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

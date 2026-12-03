@@ -25,16 +25,16 @@ public class DeleteBranchCommandHandler : IRequestHandler<DeleteBranchCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteBranchCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteBranchCommand request, CancellationToken cancellationToken)
     {
-        var branch = await _branchRepository.GetByIdAsync(request.Id, ct);
+        var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.BranchNotFound.GetDescription());
         }
 
         _branchRepository.Remove(branch);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.BranchDeleted.GetDescription());
     }

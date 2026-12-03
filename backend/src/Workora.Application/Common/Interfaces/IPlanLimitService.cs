@@ -11,13 +11,13 @@ public interface IPlanLimitService
     /// Throws <c>422 PLAN_SEAT_CAP_EXCEEDED</c> when adding <paramref name="requested"/> active employees
     /// would exceed the seat limit. Does nothing outside a tenant scope or when the tenant has no subscription.
     /// </summary>
-    Task EnsureSeatsAvailableAsync(int requested, CancellationToken ct = default);
+    Task EnsureSeatsAvailableAsync(int requested, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Throws <c>422 PLAN_COMPANY_CAP_EXCEEDED</c> when one more company would exceed the company limit.
     /// </summary>
-    Task EnsureCompanySlotAvailableAsync(int tenantId, CancellationToken ct = default);
+    Task EnsureCompanySlotAvailableAsync(int tenantId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the number of seats in use (active employees across all companies of the tenant).</summary>
-    Task<int> CountActiveSeatsAsync(int tenantId, CancellationToken ct = default);
+    Task<int> CountActiveSeatsAsync(int tenantId, CancellationToken cancellationToken = default);
 }

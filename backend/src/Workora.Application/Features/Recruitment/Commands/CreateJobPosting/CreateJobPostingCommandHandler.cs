@@ -39,15 +39,15 @@ public class CreateJobPostingCommandHandler : IRequestHandler<CreateJobPostingCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobPostingDto>> Handle(CreateJobPostingCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobPostingDto>> Handle(CreateJobPostingCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
@@ -67,10 +67,10 @@ public class CreateJobPostingCommandHandler : IRequestHandler<CreateJobPostingCo
             request.SalaryMax,
             request.ClosingDate);
 
-        await _recruitmentRepository.AddAsync(job, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _recruitmentRepository.AddAsync(job, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _recruitmentRepository.GetJobWithDetailsAsync(job.Id, ct);
+        var loaded = await _recruitmentRepository.GetJobWithDetailsAsync(job.Id, cancellationToken);
         var dto = _mapper.Map<JobPostingDto>(loaded ?? job);
         return ApiResponse<JobPostingDto>.Success(dto, ResponseMessage.JobPostingCreated.GetDescription());
     }

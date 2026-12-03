@@ -32,11 +32,11 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CompanyDto>> Handle(UpdateCompanyProfileCommand request, CancellationToken ct)
+    public async Task<ApiResponse<CompanyDto>> Handle(UpdateCompanyProfileCommand request, CancellationToken cancellationToken)
     {
         var company = request.CompanyId.HasValue
-            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, ct)
-            : await _companyRepository.GetDefaultCompanyAsync(ct);
+            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, cancellationToken)
+            : await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
 
         if (company == null)
         {
@@ -55,7 +55,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
             request.Address);
 
         _companyRepository.Update(company);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<CompanyDto>(company);
         return ApiResponse<CompanyDto>.Success(dto, ResponseMessage.CompanyUpdated.GetDescription());

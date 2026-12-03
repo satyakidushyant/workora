@@ -17,7 +17,7 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
     public RecruitmentRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<JobPosting>> GetJobsPagedAsync(int pageNumber, int pageSize, int? companyId = null, int? departmentId = null, JobStatus? status = null, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<JobPosting>> GetJobsPagedAsync(int pageNumber, int pageSize, int? companyId = null, int? departmentId = null, JobStatus? status = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = BuildJobQuery(companyId, departmentId, status, searchTerm);
 
@@ -25,38 +25,39 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
             .OrderByDescending(j => j.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetJobsCountAsync(int? companyId = null, int? departmentId = null, JobStatus? status = null, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<int> GetJobsCountAsync(int? companyId = null, int? departmentId = null, JobStatus? status = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = BuildJobQuery(companyId, departmentId, status, searchTerm);
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<JobPosting?> GetJobWithDetailsAsync(int id, CancellationToken ct = default)
+    public async Task<JobPosting?> GetJobWithDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<JobPosting>()
             .Include(j => j.Department)
             .Include(j => j.Candidates)
-            .FirstOrDefaultAsync(j => j.Id == id, ct);
+            .FirstOrDefaultAsync(j => j.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Candidate?> GetCandidateByIdAsync(int id, CancellationToken ct = default)
+    public async Task<Candidate?> GetCandidateByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Candidate>()
             .Include(c => c.JobPosting)
             .Include(c => c.Interviews)
             .ThenInclude(i => i.Interviewer)
             .Include(c => c.Offers)
-            .FirstOrDefaultAsync(c => c.Id == id, ct);
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Candidate>> GetCandidatesPagedAsync(int pageNumber, int pageSize, int? jobPostingId = null, CandidateStage? stage = null, string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Candidate>> GetCandidatesPagedAsync(int pageNumber, int pageSize, int? jobPostingId = null, CandidateStage? stage = null, string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Candidate>()
             .AsNoTracking()
@@ -89,11 +90,11 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
             .OrderByDescending(c => c.AppliedDate)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCandidatesCountAsync(int? jobPostingId = null, CandidateStage? stage = null, string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCandidatesCountAsync(int? jobPostingId = null, CandidateStage? stage = null, string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Candidate>()
             .AsNoTracking()
@@ -122,13 +123,13 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
             query = query.Where(c => c.FirstName.ToLower().Contains(term) || c.LastName.ToLower().Contains(term) || ((string)(object)c.Email).ToLower().Contains(term));
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddCandidateAsync(Candidate candidate, CancellationToken ct = default)
+    public async Task AddCandidateAsync(Candidate candidate, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<Candidate>().AddAsync(candidate, ct);
+        await _dbContext.Set<Candidate>().AddAsync(candidate, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -138,22 +139,22 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
     }
 
     /// <inheritdoc />
-    public async Task AddInterviewAsync(Interview interview, CancellationToken ct = default)
+    public async Task AddInterviewAsync(Interview interview, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<Interview>().AddAsync(interview, ct);
+        await _dbContext.Set<Interview>().AddAsync(interview, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Interview?> GetInterviewByIdAsync(int id, CancellationToken ct = default)
+    public async Task<Interview?> GetInterviewByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Interview>()
             .Include(i => i.Candidate)
             .Include(i => i.Interviewer)
-            .FirstOrDefaultAsync(i => i.Id == id, ct);
+            .FirstOrDefaultAsync(i => i.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Interview>> GetInterviewsListAsync(int? interviewerId = null, int? candidateId = null, InterviewStatus? status = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Interview>> GetInterviewsListAsync(int? interviewerId = null, int? candidateId = null, InterviewStatus? status = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Interview>()
             .AsNoTracking()
@@ -176,25 +177,25 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
             query = query.Where(i => i.Status == status.Value);
         }
 
-        return await query.OrderBy(i => i.ScheduledAt).ToListAsync(ct);
+        return await query.OrderBy(i => i.ScheduledAt).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddOfferAsync(JobOffer offer, CancellationToken ct = default)
+    public async Task AddOfferAsync(JobOffer offer, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<JobOffer>().AddAsync(offer, ct);
+        await _dbContext.Set<JobOffer>().AddAsync(offer, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<JobOffer?> GetOfferByIdAsync(int id, CancellationToken ct = default)
+    public async Task<JobOffer?> GetOfferByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<JobOffer>()
             .Include(o => o.Candidate)
-            .FirstOrDefaultAsync(o => o.Id == id, ct);
+            .FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<CandidateStage, int>> GetPipelineStageMetricsAsync(int? jobPostingId = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyDictionary<CandidateStage, int>> GetPipelineStageMetricsAsync(int? jobPostingId = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Candidate>().AsNoTracking().Include(c => c.JobPosting).AsQueryable();
 
@@ -211,7 +212,7 @@ public class RecruitmentRepository : GenericRepository<JobPosting>, IRecruitment
         var counts = await query
             .GroupBy(c => c.Stage)
             .Select(g => new { Stage = g.Key, Count = g.Count() })
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var result = Enum.GetValues<CandidateStage>()
             .ToDictionary(s => s, s => counts.FirstOrDefault(c => c.Stage == s)?.Count ?? 0);

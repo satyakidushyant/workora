@@ -21,9 +21,9 @@ public class GetTravelDistanceReportQueryHandler : IRequestHandler<GetTravelDist
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TravelDistanceSummaryDto>> Handle(GetTravelDistanceReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TravelDistanceSummaryDto>> Handle(GetTravelDistanceReportQuery request, CancellationToken cancellationToken)
     {
-        var visits = await _fieldVisitRepository.GetVisitsByEmployeeAsync(request.EmployeeId, request.FromDate, request.ToDate, ct);
+        var visits = await _fieldVisitRepository.GetVisitsByEmployeeAsync(request.EmployeeId, request.FromDate, request.ToDate, cancellationToken);
         var totalKm = visits.Sum(x => x.DistanceTraveledKm);
         var summary = new TravelDistanceSummaryDto(request.EmployeeId, totalKm, visits.Count);
         return ApiResponse<TravelDistanceSummaryDto>.Success(summary);

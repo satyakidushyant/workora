@@ -13,7 +13,7 @@ public class AssetRepository : GenericRepository<Asset>, IAssetRepository
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<Asset> Items, int TotalCount)> GetPagedAsync(int companyId, AssetStatus? status, string? category,
-        int? holderEmployeeId, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default)
+        int? holderEmployeeId, string? searchTerm, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId);
         if (status.HasValue)
@@ -31,46 +31,46 @@ public class AssetRepository : GenericRepository<Asset>, IAssetRepository
                     || x.Employee.EmployeeCode.ToLower().Contains(term))));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         var items = await query
             .Include(a => a.Assignments.Where(x => x.ReturnedDate == null)).ThenInclude(x => x.Employee)
             .OrderBy(a => a.AssetTag)
             .Skip((pageNumber - 1) * pageSize).Take(pageSize)
             .AsSplitQuery()
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
         return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<AssetStatus, int>> CountByStatusAsync(int companyId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyDictionary<AssetStatus, int>> CountByStatusAsync(int companyId, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId)
             .GroupBy(a => a.Status).Select(g => new { g.Key, Count = g.Count() })
-            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+            .ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken ct = default) =>
+    public async Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<Asset>()
             .Include(a => a.Assignments).ThenInclude(x => x.Employee)
-            .FirstOrDefaultAsync(a => a.Id == id, ct);
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<bool> TagExistsAsync(int companyId, string assetTag, int? exceptId, CancellationToken ct = default)
+    public async Task<bool> TagExistsAsync(int companyId, string assetTag, int? exceptId, CancellationToken cancellationToken = default)
     {
         var tag = Asset.NormalizeTag(assetTag);
-        return await _dbContext.Set<Asset>().AnyAsync(a => a.CompanyId == companyId && a.AssetTag == tag && a.Id != (exceptId ?? 0), ct);
+        return await _dbContext.Set<Asset>().AnyAsync(a => a.CompanyId == companyId && a.AssetTag == tag && a.Id != (exceptId ?? 0), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> GetCategoriesAsync(int companyId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<string>> GetCategoriesAsync(int companyId, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<Asset>().AsNoTracking().Where(a => a.CompanyId == companyId)
-            .Select(a => a.Category).Distinct().OrderBy(c => c).ToListAsync(ct);
+            .Select(a => a.Category).Distinct().OrderBy(c => c).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AssetAssignment>> GetAssignmentsByEmployeeAsync(int employeeId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<AssetAssignment>> GetAssignmentsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<AssetAssignment>().AsNoTracking()
             .Include(x => x.Asset)
             .Where(x => x.EmployeeId == employeeId)
             .OrderBy(x => x.ReturnedDate != null).ThenByDescending(x => x.AssignedDate).ThenByDescending(x => x.Id)
             .Take(500)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 }

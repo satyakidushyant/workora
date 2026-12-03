@@ -26,9 +26,9 @@ public class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDetailDto>> Handle(GetEmployeeByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDetailDto>> Handle(GetEmployeeByIdQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());

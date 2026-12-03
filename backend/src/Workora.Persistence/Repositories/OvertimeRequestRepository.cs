@@ -19,15 +19,15 @@ public class OvertimeRequestRepository : GenericRepository<OvertimeRequest>, IOv
     public OvertimeRequestRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<OvertimeRequest?> GetWithEmployeeAsync(int id, CancellationToken ct = default) =>
-        await _dbContext.OvertimeRequests.Include(o => o.Employee).FirstOrDefaultAsync(o => o.Id == id, ct);
+    public async Task<OvertimeRequest?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default) =>
+        await _dbContext.OvertimeRequests.Include(o => o.Employee).FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<bool> HasOpenRequestOnAsync(int employeeId, DateOnly date, CancellationToken ct = default) =>
-        await _dbContext.OvertimeRequests.AnyAsync(o => o.EmployeeId == employeeId && o.OvertimeDate == date && Open.Contains(o.Status), ct);
+    public async Task<bool> HasOpenRequestOnAsync(int employeeId, DateOnly date, CancellationToken cancellationToken = default) =>
+        await _dbContext.OvertimeRequests.AnyAsync(o => o.EmployeeId == employeeId && o.OvertimeDate == date && Open.Contains(o.Status), cancellationToken);
 
     /// <inheritdoc />
-    public async Task<List<OvertimeRequest>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default) =>
+    public async Task<List<OvertimeRequest>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default) =>
         await _dbContext.OvertimeRequests
             .AsNoTracking()
             .Include(o => o.Employee)
@@ -35,12 +35,12 @@ public class OvertimeRequestRepository : GenericRepository<OvertimeRequest>, IOv
             .OrderByDescending(o => o.OvertimeDate)
             .ThenByDescending(o => o.CreatedAt)
             .Take(500)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<OvertimeRequest> Items, int TotalCount, decimal TotalHours)> GetPagedAsync(
         int companyId, OvertimeRequestStatus? status, DateOnly? from, DateOnly? to, int? managerEmployeeId, string? searchTerm,
-        int pageNumber, int pageSize, CancellationToken ct = default)
+        int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.OvertimeRequests.AsNoTracking().Include(o => o.Employee).Where(o => o.CompanyId == companyId);
         if (status == OvertimeRequestStatus.PendingManagerApproval || status == OvertimeRequestStatus.PendingHrApproval)
@@ -74,29 +74,29 @@ public class OvertimeRequestRepository : GenericRepository<OvertimeRequest>, IOv
                 || EF.Functions.ILike(o.Employee.EmployeeCode, term));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         // Rejected and cancelled hours are only counted when asked for by status.
         var counted = status.HasValue ? query
             : query.Where(o => o.Status != OvertimeRequestStatus.Rejected && o.Status != OvertimeRequestStatus.Cancelled);
-        var hours = total == 0 ? 0m : await counted.SumAsync(o => o.HoursRequested, ct);
+        var hours = total == 0 ? 0m : await counted.SumAsync(o => o.HoursRequested, cancellationToken);
         var items = await query
             .OrderByDescending(o => o.OvertimeDate)
             .ThenByDescending(o => o.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
         return (items, total, hours);
     }
 
     /// <inheritdoc />
-    public async Task<List<OvertimeRequest>> GetPayableAsync(int companyId, DateOnly upTo, CancellationToken ct = default) =>
+    public async Task<List<OvertimeRequest>> GetPayableAsync(int companyId, DateOnly upTo, CancellationToken cancellationToken = default) =>
         await _dbContext.OvertimeRequests
             .Where(o => o.CompanyId == companyId && o.Status == OvertimeRequestStatus.Approved && o.PayrollRunId == null && o.OvertimeDate <= upTo)
             .OrderBy(o => o.OvertimeDate)
             .ThenBy(o => o.Id)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<List<OvertimeRequest>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default) =>
-        await _dbContext.OvertimeRequests.Where(o => o.PayrollRunId == payrollRunId).ToListAsync(ct);
+    public async Task<List<OvertimeRequest>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default) =>
+        await _dbContext.OvertimeRequests.Where(o => o.PayrollRunId == payrollRunId).ToListAsync(cancellationToken);
 }

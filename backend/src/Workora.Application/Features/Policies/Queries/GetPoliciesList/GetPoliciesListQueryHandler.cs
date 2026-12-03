@@ -24,10 +24,10 @@ public class GetPoliciesListQueryHandler : IRequestHandler<GetPoliciesListQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<PolicyDto>>> Handle(GetPoliciesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<PolicyDto>>> Handle(GetPoliciesListQuery request, CancellationToken cancellationToken)
     {
-        var policies = await _policyRepository.GetPoliciesPagedAsync(request.PageNumber, request.PageSize, request.CompanyId, ct);
-        var totalCount = await _policyRepository.GetPoliciesCountAsync(request.CompanyId, ct);
+        var policies = await _policyRepository.GetPoliciesPagedAsync(request.PageNumber, request.PageSize, request.CompanyId, cancellationToken);
+        var totalCount = await _policyRepository.GetPoliciesCountAsync(request.CompanyId, cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<PolicyDto>>(policies);
         var paged = new PagedResponse<PolicyDto>(dtos, totalCount, request.PageNumber, request.PageSize);

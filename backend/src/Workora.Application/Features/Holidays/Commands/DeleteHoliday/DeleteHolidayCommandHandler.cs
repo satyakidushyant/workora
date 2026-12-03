@@ -25,16 +25,16 @@ public class DeleteHolidayCommandHandler : IRequestHandler<DeleteHolidayCommand,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteHolidayCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteHolidayCommand request, CancellationToken cancellationToken)
     {
-        var holiday = await _holidayRepository.GetByIdAsync(request.Id, ct);
+        var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.HolidayNotFound.GetDescription());
         }
 
         _holidayRepository.Remove(holiday);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.HolidayDeleted.GetDescription());
     }

@@ -39,9 +39,9 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<ShiftDto>> Handle(CreateShiftCommand request, CancellationToken ct)
+    public async Task<ApiResponse<ShiftDto>> Handle(CreateShiftCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<ShiftDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
@@ -49,14 +49,14 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
 
         if (request.BranchId.HasValue)
         {
-            var branch = await _branchRepository.GetByIdAsync(request.BranchId.Value, ct);
+            var branch = await _branchRepository.GetByIdAsync(request.BranchId.Value, cancellationToken);
             if (branch == null || branch.CompanyId != request.CompanyId)
             {
                 return ApiResponse<ShiftDto>.Fail("Choose a branch of this company.");
             }
         }
 
-        var isUnique = await _shiftRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, ct);
+        var isUnique = await _shiftRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<ShiftDto>.Fail(ResponseMessage.ShiftCodeAlreadyExists.GetDescription());
@@ -74,8 +74,8 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
             request.BranchId,
             request.Description);
 
-        await _shiftRepository.AddAsync(shift, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _shiftRepository.AddAsync(shift, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<ShiftDto>(shift);
         return ApiResponse<ShiftDto>.Success(dto, ResponseMessage.ShiftCreated.GetDescription());

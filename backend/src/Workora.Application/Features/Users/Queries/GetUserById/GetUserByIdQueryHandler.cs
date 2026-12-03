@@ -28,9 +28,9 @@ public class GetUserByIdQueryHandler : IRequestHandler<GetUserByIdQuery, ApiResp
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<UserDetailDto>> Handle(GetUserByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<UserDetailDto>> Handle(GetUserByIdQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, ct);
+        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
             return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());

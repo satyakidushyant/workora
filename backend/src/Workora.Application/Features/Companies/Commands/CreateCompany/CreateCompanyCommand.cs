@@ -59,7 +59,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
     private readonly IGenericRepository<UserCompanyAccess> _access;
     private readonly IUserRepository _users;
     private readonly IPlanLimitService _planLimits;
-    private readonly CompanyProvisioner _provisioner;
+    private readonly ICompanyProvisioner _provisioner;
     private readonly ITenantSnapshotProvider _snapshots;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -75,7 +75,7 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
         IGenericRepository<UserCompanyAccess> access,
         IUserRepository users,
         IPlanLimitService planLimits,
-        CompanyProvisioner provisioner,
+        ICompanyProvisioner provisioner,
         ITenantSnapshotProvider snapshots,
         IUnitOfWork unitOfWork,
         IMapper mapper)
@@ -94,19 +94,19 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CompanyDto>> Handle(CreateCompanyCommand request, CancellationToken ct)
+    public async Task<ApiResponse<CompanyDto>> Handle(CreateCompanyCommand request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "Select an organization first.");
 
         var code = request.Code.Trim().ToUpperInvariant();
-        if (await _companies.GetFirstOrDefaultAsync(c => c.TenantId == tenantId && c.Code == code, ct) != null)
+        if (await _companies.GetFirstOrDefaultAsync(c => c.TenantId == tenantId && c.Code == code, cancellationToken) != null)
         {
             return ApiResponse<CompanyDto>.Fail($"A company with code {code} already exists in this organization.");
         }
 
         // Locks the subscription row: two parallel requests cannot both take the last company slot.
-        await _planLimits.EnsureCompanySlotAvailableAsync(tenantId, ct);
+        await _planLimits.EnsureCompanySlotAvailableAsync(tenantId, cancellationToken);
 
         var company = Company.Create(
             request.Name,
@@ -120,38 +120,38 @@ public class CreateCompanyCommandHandler : IRequestHandler<CreateCompanyCommand,
             request.Currency,
             request.Address);
         company.AssignTenant(tenantId);
-        await _companies.AddAsync(company, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _companies.AddAsync(company, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // The masters below belong to the new company, which was not in this request's allowed list yet.
         _tenantContextSetter.AddAllowedCompany(company.Id);
-        await _provisioner.SeedAsync(company, tenantId, DateOnly.FromDateTime(DateTime.UtcNow), tenantIsNew: false, ct);
+        await _provisioner.SeedAsync(company, tenantId, DateOnly.FromDateTime(DateTime.UtcNow), tenantIsNew: false, cancellationToken);
 
         // TenantAdmins see every company; anyone else who may create companies gets access to this one.
         Guid? grantedUserUuid = null;
         if (!_tenantContext.IsSupportMode && _currentUser.UserId is { } userUuid &&
             !_currentUser.IsInRole(CompanyAccessResolver.TenantAdminRole))
         {
-            var user = await _users.GetByUuidAsync(userUuid, ct);
+            var user = await _users.GetByUuidAsync(userUuid, cancellationToken);
             if (user != null && user.TenantId == tenantId)
             {
                 var grant = UserCompanyAccess.Create(user.Id, company.Id, isDefault: false);
                 grant.AssignTenant(tenantId);
-                await _access.AddAsync(grant, ct);
+                await _access.AddAsync(grant, cancellationToken);
                 grantedUserUuid = user.Uuid;
             }
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (_tenantContext.TenantUuid is { } tenantUuid)
         {
-            await _snapshots.InvalidateAsync(tenantUuid, ct);
+            await _snapshots.InvalidateAsync(tenantUuid, cancellationToken);
         }
 
         if (grantedUserUuid is { } granted)
         {
-            await _snapshots.InvalidateUserAccessAsync(granted, ct);
+            await _snapshots.InvalidateUserAccessAsync(granted, cancellationToken);
         }
 
         return ApiResponse<CompanyDto>.Success(_mapper.Map<CompanyDto>(company), "Company created.");

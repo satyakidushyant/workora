@@ -35,14 +35,14 @@ public class GetNotificationsListQueryHandler : IRequestHandler<GetNotifications
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<NotificationDto>>> Handle(GetNotificationsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<NotificationDto>>> Handle(GetNotificationsListQuery request, CancellationToken cancellationToken)
     {
         if (!_currentUserService.UserId.HasValue)
         {
             return ApiResponse<PagedResponse<NotificationDto>>.Fail(ResponseMessage.Unauthorized.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<PagedResponse<NotificationDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
@@ -53,12 +53,12 @@ public class GetNotificationsListQueryHandler : IRequestHandler<GetNotifications
             request.PageNumber,
             request.PageSize,
             request.UnreadOnly,
-            ct);
+            cancellationToken);
 
         var totalCount = await _notificationRepository.GetUserNotificationsCountAsync(
             user.Id,
             request.UnreadOnly,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<NotificationDto>>(notifications);
         var paged = new PagedResponse<NotificationDto>(dtos, totalCount, request.PageNumber, request.PageSize);

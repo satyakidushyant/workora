@@ -371,30 +371,30 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<FinancialYear> FinancialYears { get; set; } = null!;
 
     /// <inheritdoc />
-    public async Task EnsureTransactionAsync(CancellationToken ct = default)
+    public async Task EnsureTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (Database.CurrentTransaction == null)
         {
-            await Database.BeginTransactionAsync(ct);
+            await Database.BeginTransactionAsync(cancellationToken);
         }
     }
 
     /// <inheritdoc />
-    public async Task CommitTransactionAsync(CancellationToken ct = default)
+    public async Task CommitTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (Database.CurrentTransaction is { } transaction)
         {
-            await transaction.CommitAsync(ct);
+            await transaction.CommitAsync(cancellationToken);
             await transaction.DisposeAsync();
         }
     }
 
     /// <inheritdoc />
-    public async Task RollbackTransactionAsync(CancellationToken ct = default)
+    public async Task RollbackTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (Database.CurrentTransaction is { } transaction)
         {
-            await transaction.RollbackAsync(ct);
+            await transaction.RollbackAsync(cancellationToken);
             await transaction.DisposeAsync();
         }
     }

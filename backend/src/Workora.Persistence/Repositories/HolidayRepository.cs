@@ -16,7 +16,7 @@ public class HolidayRepository : GenericRepository<Holiday>, IHolidayRepository
     public HolidayRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Holiday>> GetHolidaysAsync(int year, int? branchId = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Holiday>> GetHolidaysAsync(int year, int? branchId = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var start = new DateOnly(year, 1, 1);
         var end = new DateOnly(year, 12, 31);
@@ -36,16 +36,16 @@ public class HolidayRepository : GenericRepository<Holiday>, IHolidayRepository
             query = query.Where(h => h.BranchId == null || h.BranchId == branchId.Value);
         }
 
-        return await query.OrderBy(h => h.Date).ToListAsync(ct);
+        return await query.OrderBy(h => h.Date).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsDateUniqueAsync(int companyId, DateOnly date, int? branchId = null, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsDateUniqueAsync(int companyId, DateOnly date, int? branchId = null, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         return !await _dbContext.Set<Holiday>()
             .AnyAsync(h => h.CompanyId == companyId &&
                            h.Date == date &&
                            h.BranchId == branchId &&
-                           (!excludeId.HasValue || h.Id != excludeId.Value), ct);
+                           (!excludeId.HasValue || h.Id != excludeId.Value), cancellationToken);
     }
 }

@@ -31,9 +31,9 @@ public class CompleteTrainingEnrollmentCommandHandler : IRequestHandler<Complete
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TrainingEnrollmentDto>> Handle(CompleteTrainingEnrollmentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TrainingEnrollmentDto>> Handle(CompleteTrainingEnrollmentCommand request, CancellationToken cancellationToken)
     {
-        var enrollment = await _trainingRepository.GetEnrollmentByIdAsync(request.Id, ct);
+        var enrollment = await _trainingRepository.GetEnrollmentByIdAsync(request.Id, cancellationToken);
         if (enrollment == null)
         {
             return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingEnrollmentNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class CompleteTrainingEnrollmentCommandHandler : IRequestHandler<Complete
 
         enrollment.Complete();
         _trainingRepository.UpdateEnrollment(enrollment);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<TrainingEnrollmentDto>(enrollment);
         return ApiResponse<TrainingEnrollmentDto>.Success(dto, ResponseMessage.TrainingProgramCompleted.GetDescription());

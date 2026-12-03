@@ -17,27 +17,27 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     public AttendanceRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<AttendanceRecord?> GetByDateAsync(int employeeId, DateOnly date, CancellationToken ct = default)
+    public async Task<AttendanceRecord?> GetByDateAsync(int employeeId, DateOnly date, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceRecord>()
             .Include(a => a.Shift)
             .Include(a => a.Corrections)
-            .FirstOrDefaultAsync(a => a.EmployeeId == employeeId && a.AttendanceDate == date, ct);
+            .FirstOrDefaultAsync(a => a.EmployeeId == employeeId && a.AttendanceDate == date, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AttendanceRecord>> GetHistoryAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken ct = default)
+    public async Task<IReadOnlyList<AttendanceRecord>> GetHistoryAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceRecord>()
             .AsNoTracking()
             .Include(a => a.Shift)
             .Where(a => a.EmployeeId == employeeId && a.AttendanceDate >= startDate && a.AttendanceDate <= endDate)
             .OrderByDescending(a => a.AttendanceDate)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
@@ -65,11 +65,11 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
             .OrderByDescending(c => c.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken ct = default)
+    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
@@ -93,39 +93,39 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
             query = query.Where(c => c.Status == status.Value);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<AttendanceCorrection?> GetCorrectionByIdAsync(int id, CancellationToken ct = default)
+    public async Task<AttendanceCorrection?> GetCorrectionByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceCorrection>()
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Employee)
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Shift)
-            .FirstOrDefaultAsync(c => c.Id == id, ct);
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddCorrectionAsync(AttendanceCorrection correction, CancellationToken ct = default)
+    public async Task AddCorrectionAsync(AttendanceCorrection correction, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<AttendanceCorrection>().AddAsync(correction, ct);
+        await _dbContext.Set<AttendanceCorrection>().AddAsync(correction, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task BulkAddAsync(IEnumerable<AttendanceRecord> records, CancellationToken ct = default)
+    public async Task BulkAddAsync(IEnumerable<AttendanceRecord> records, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<AttendanceRecord>().AddRangeAsync(records, ct);
+        await _dbContext.Set<AttendanceRecord>().AddRangeAsync(records, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AttendanceRecord>> GetForEmployeesOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default)
+    public async Task<IReadOnlyList<AttendanceRecord>> GetForEmployeesOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceRecord>()
             .AsNoTracking()
             .Include(a => a.Shift)
             .Where(a => employeeIds.Contains(a.EmployeeId) && a.AttendanceDate == date)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 }

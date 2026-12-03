@@ -35,19 +35,19 @@ public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> Handle(GetCompaniesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> Handle(GetCompaniesListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId();
 
         IReadOnlyList<Company> companies;
         if (targetCompanyId.HasValue && targetCompanyId.Value > 0)
         {
-            var company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, ct);
+            var company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, cancellationToken);
             companies = company != null ? new List<Company> { company } : new List<Company>();
         }
         else if (_currentUserService.IsInRole("SuperAdmin"))
         {
-            companies = await _companyRepository.GetAllCompaniesAsync(ct);
+            companies = await _companyRepository.GetAllCompaniesAsync(cancellationToken);
         }
         else
         {

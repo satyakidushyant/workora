@@ -32,9 +32,9 @@ public class CheckOutClientVisitCommandHandler : IRequestHandler<CheckOutClientV
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<FieldVisitDto>> Handle(CheckOutClientVisitCommand request, CancellationToken ct)
+    public async Task<ApiResponse<FieldVisitDto>> Handle(CheckOutClientVisitCommand request, CancellationToken cancellationToken)
     {
-        var visit = await _fieldVisitRepository.GetByIdAsync(request.VisitId, ct);
+        var visit = await _fieldVisitRepository.GetByIdAsync(request.VisitId, cancellationToken);
         if (visit == null)
         {
             return ApiResponse<FieldVisitDto>.Fail(ResponseMessage.FieldVisitNotFound.GetDescription());
@@ -48,7 +48,7 @@ public class CheckOutClientVisitCommandHandler : IRequestHandler<CheckOutClientV
             request.SignatureUrl);
 
         _fieldVisitRepository.Update(visit);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FieldVisitDto>(visit);
         return ApiResponse<FieldVisitDto>.Success(dto, ResponseMessage.FieldVisitCheckedOut.GetDescription());

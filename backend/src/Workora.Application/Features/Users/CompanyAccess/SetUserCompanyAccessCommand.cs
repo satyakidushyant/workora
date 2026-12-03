@@ -76,9 +76,9 @@ public class SetUserCompanyAccessCommandHandler
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> Handle(SetUserCompanyAccessCommand request, CancellationToken ct)
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> Handle(SetUserCompanyAccessCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, ct);
+        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<List<UserCompanyAccessDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
@@ -107,13 +107,13 @@ public class SetUserCompanyAccessCommandHandler
         }
 
         var defaultCompany = companies.Single(c => c.Uuid == request.DefaultCompanyUuid);
-        await _accessRepository.ReplaceAsync(user.Id, companies.Select(c => c.Id).ToList(), defaultCompany.Id, ct);
+        await _accessRepository.ReplaceAsync(user.Id, companies.Select(c => c.Id).ToList(), defaultCompany.Id, cancellationToken);
 
         // An old token may name a company the user no longer has: end it.
         user.BumpSecurityVersion();
         _userRepository.Update(user);
-        await _unitOfWork.SaveChangesAsync(ct);
-        await _tenantSnapshots.InvalidateUserAccessAsync(user.Uuid, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _tenantSnapshots.InvalidateUserAccessAsync(user.Uuid, cancellationToken);
 
         var result = companies
             .OrderByDescending(c => c.Id == defaultCompany.Id)

@@ -17,17 +17,17 @@ public interface IGenericRepository<T> where T : BaseEntity
     /// <summary>
     /// Gets an entity by its integer identifier.
     /// </summary>
-    Task<T?> GetByIdAsync(int id, CancellationToken ct = default);
+    Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the first entity matching the specified predicate expression.
     /// </summary>
-    Task<T?> GetFirstOrDefaultAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default);
+    Task<T?> GetFirstOrDefaultAsync(Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds a new entity to the repository.
     /// </summary>
-    Task<T> AddAsync(T entity, CancellationToken ct = default);
+    Task<T> AddAsync(T entity, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Updates an existing entity.

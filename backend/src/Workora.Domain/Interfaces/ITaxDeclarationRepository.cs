@@ -11,12 +11,12 @@ public interface ITaxDeclarationRepository : IGenericRepository<TaxDeclaration>
     /// <summary>
     /// Gets an employee's declaration for a financial year (tracked), or null.
     /// </summary>
-    Task<TaxDeclaration?> GetForEmployeeAsync(int employeeId, int financialYearStart, CancellationToken ct = default);
+    Task<TaxDeclaration?> GetForEmployeeAsync(int employeeId, int financialYearStart, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a declaration with its employee (tracked).
     /// </summary>
-    Task<TaxDeclaration?> GetWithEmployeeAsync(int id, CancellationToken ct = default);
+    Task<TaxDeclaration?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Pages through a company's declarations for a financial year.
@@ -28,5 +28,5 @@ public interface ITaxDeclarationRepository : IGenericRepository<TaxDeclaration>
         string? searchTerm,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 }

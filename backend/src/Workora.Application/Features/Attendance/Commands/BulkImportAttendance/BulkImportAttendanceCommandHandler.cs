@@ -32,17 +32,17 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<int>> Handle(BulkImportAttendanceCommand request, CancellationToken ct)
+    public async Task<ApiResponse<int>> Handle(BulkImportAttendanceCommand request, CancellationToken cancellationToken)
     {
         var importedCount = 0;
         var newRecords = new List<AttendanceRecord>();
 
         foreach (var item in request.Records)
         {
-            var employee = await _employeeRepository.GetByCodeAsync(item.EmployeeCode, ct);
+            var employee = await _employeeRepository.GetByCodeAsync(item.EmployeeCode, cancellationToken);
             if (employee == null) continue;
 
-            var existing = await _attendanceRepository.GetByDateAsync(employee.Id, item.AttendanceDate, ct);
+            var existing = await _attendanceRepository.GetByDateAsync(employee.Id, item.AttendanceDate, cancellationToken);
             if (existing != null)
             {
                 if (item.CheckInTime.HasValue)
@@ -80,10 +80,10 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
 
         if (newRecords.Count > 0)
         {
-            await _attendanceRepository.BulkAddAsync(newRecords, ct);
+            await _attendanceRepository.BulkAddAsync(newRecords, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<int>.Success(importedCount, ResponseMessage.AttendanceBulkImported.GetDescription());
     }
 }

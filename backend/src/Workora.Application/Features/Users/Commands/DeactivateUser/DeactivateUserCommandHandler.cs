@@ -25,21 +25,21 @@ public class DeactivateUserCommandHandler : IRequestHandler<DeactivateUserComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeactivateUserCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeactivateUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, ct);
+        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var hasOtherAdmin = await _userRepository.HasOtherSuperAdminAsync(user.Id, ct);
+        var hasOtherAdmin = await _userRepository.HasOtherSuperAdminAsync(user.Id, cancellationToken);
         if (!hasOtherAdmin)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.CannotDeactivateSoleUser.GetDescription());
         }
 
-        await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, ct);
+        await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);
 
         user.Deactivate();
         _userRepository.Update(user);

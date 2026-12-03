@@ -26,9 +26,9 @@ public class GetPayrollRunByIdQueryHandler : IRequestHandler<GetPayrollRunByIdQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollRunDetailDto>> Handle(GetPayrollRunByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollRunDetailDto>> Handle(GetPayrollRunByIdQuery request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollRunDetailDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());

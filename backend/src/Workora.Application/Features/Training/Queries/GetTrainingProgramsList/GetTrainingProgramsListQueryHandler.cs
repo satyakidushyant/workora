@@ -24,10 +24,10 @@ public class GetTrainingProgramsListQueryHandler : IRequestHandler<GetTrainingPr
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<TrainingProgramDto>>> Handle(GetTrainingProgramsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<TrainingProgramDto>>> Handle(GetTrainingProgramsListQuery request, CancellationToken cancellationToken)
     {
-        var programs = await _trainingRepository.GetProgramsPagedAsync(request.PageNumber, request.PageSize, request.CompanyId, ct);
-        var totalCount = await _trainingRepository.GetProgramsCountAsync(request.CompanyId, ct);
+        var programs = await _trainingRepository.GetProgramsPagedAsync(request.PageNumber, request.PageSize, request.CompanyId, cancellationToken);
+        var totalCount = await _trainingRepository.GetProgramsCountAsync(request.CompanyId, cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<TrainingProgramDto>>(programs);
         var paged = new PagedResponse<TrainingProgramDto>(dtos, totalCount, request.PageNumber, request.PageSize);

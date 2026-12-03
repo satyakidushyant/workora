@@ -24,7 +24,7 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         string? entityName = null,
         DateTimeOffset? fromDate = null,
         DateTimeOffset? toDate = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildQuery(userId, action, entityName, fromDate, toDate);
 
@@ -32,7 +32,8 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
             .OrderByDescending(a => a.Timestamp)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -42,10 +43,10 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         string? entityName = null,
         DateTimeOffset? fromDate = null,
         DateTimeOffset? toDate = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildQuery(userId, action, entityName, fromDate, toDate);
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -54,18 +55,18 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         IReadOnlyCollection<string> actions,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<AuditLog>()
             .AsNoTracking()
             .Where(a => a.TenantId == tenantId && actions.Contains(a.Action));
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         var items = await query
             .OrderByDescending(a => a.Timestamp)
             .Skip((Math.Max(1, pageNumber) - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         return (items, total);
     }

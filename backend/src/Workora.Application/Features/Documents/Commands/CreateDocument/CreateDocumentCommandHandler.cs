@@ -36,9 +36,9 @@ public class CreateDocumentCommandHandler : IRequestHandler<CreateDocumentComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DocumentDto>> Handle(CreateDocumentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<DocumentDto>> Handle(CreateDocumentCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<DocumentDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
@@ -54,8 +54,8 @@ public class CreateDocumentCommandHandler : IRequestHandler<CreateDocumentComman
             request.Category,
             request.EmployeeId);
 
-        await _documentRepository.AddAsync(doc, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _documentRepository.AddAsync(doc, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DocumentDto>(doc);
         return ApiResponse<DocumentDto>.Success(dto, ResponseMessage.DocumentUploaded.GetDescription());

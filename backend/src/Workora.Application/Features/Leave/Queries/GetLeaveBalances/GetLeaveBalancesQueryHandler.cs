@@ -31,17 +31,17 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetLeaveBalancesQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetLeaveBalancesQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
         var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
-        var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, ct);
-        var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, ct);
+        var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
+        var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
         return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Id, year, types, balances));
     }
 }

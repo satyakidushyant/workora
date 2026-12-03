@@ -36,9 +36,9 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDto>> Handle(PromoteEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDto>> Handle(PromoteEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -49,7 +49,7 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.OnlyActiveEmployeesCanBePromoted.GetDescription());
         }
 
-        var newDesignation = await _designationRepository.GetByIdAsync(request.NewDesignationId, ct);
+        var newDesignation = await _designationRepository.GetByIdAsync(request.NewDesignationId, cancellationToken);
         if (newDesignation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
@@ -73,9 +73,9 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
             request.Remarks ?? $"Promoted to {newDesignation.Title}");
 
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, ct);
+        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
         var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
         return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());
     }

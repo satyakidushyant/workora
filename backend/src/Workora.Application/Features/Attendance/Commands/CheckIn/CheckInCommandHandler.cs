@@ -46,20 +46,20 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceRecordDto>> Handle(CheckInCommand request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceRecordDto>> Handle(CheckInCommand request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -77,13 +77,13 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
             return ApiResponse<AttendanceRecordDto>.Fail("Your employment has ended.");
         }
 
-        var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
+        var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
         if (existing != null && existing.CheckInTime.HasValue)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceAlreadyCheckedIn.GetDescription());
         }
 
-        var shiftAssignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, today, ct);
+        var shiftAssignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, today, cancellationToken);
         var status = AttendanceStatus.Present;
 
         if (shiftAssignment?.Shift != null)
@@ -115,10 +115,10 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
                 shiftAssignment?.ShiftId,
                 request.Remarks);
 
-            await _attendanceRepository.AddAsync(record, ct);
+            await _attendanceRepository.AddAsync(record, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(record);
         return ApiResponse<AttendanceRecordDto>.Success(dto, ResponseMessage.AttendanceCheckedIn.GetDescription());

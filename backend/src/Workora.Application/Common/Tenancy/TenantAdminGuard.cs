@@ -13,14 +13,14 @@ public static class TenantAdminGuard
     /// Throws when <paramref name="user"/> is the last active TenantAdmin of their tenant
     /// and is about to lose that role, be deactivated or be deleted.
     /// </summary>
-    public static async Task EnsureNotLastAdminAsync(User user, IUserRepository users, CancellationToken ct)
+    public static async Task EnsureNotLastAdminAsync(User user, IUserRepository users, CancellationToken cancellationToken)
     {
         if (user.TenantId is not { } tenantId || !IsTenantAdmin(user))
         {
             return;
         }
 
-        if (!await users.HasOtherActiveUserInRoleAsync(tenantId, CompanyAccessResolver.TenantAdminRole, user.Id, ct))
+        if (!await users.HasOtherActiveUserInRoleAsync(tenantId, CompanyAccessResolver.TenantAdminRole, user.Id, cancellationToken))
         {
             throw new TenantAccessException(409, TenancyErrorCodes.LastTenantAdmin,
                 "An organization must keep at least one active TenantAdmin.");

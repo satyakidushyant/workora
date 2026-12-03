@@ -38,40 +38,40 @@ public class AcknowledgePolicyCommandHandler : IRequestHandler<AcknowledgePolicy
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(AcknowledgePolicyCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(AcknowledgePolicyCommand request, CancellationToken cancellationToken)
     {
         if (!_currentUserService.UserId.HasValue)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var policy = await _policyRepository.GetByIdAsync(request.Id, ct);
+        var policy = await _policyRepository.GetByIdAsync(request.Id, cancellationToken);
         if (policy == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.PolicyNotFound.GetDescription());
         }
 
-        var alreadyAcknowledged = await _policyRepository.HasAcknowledgedAsync(policy.Id, employee.Id, ct);
+        var alreadyAcknowledged = await _policyRepository.HasAcknowledgedAsync(policy.Id, employee.Id, cancellationToken);
         if (alreadyAcknowledged)
         {
             return ApiResponse<bool>.Success(true, ResponseMessage.PolicyAlreadyAcknowledged.GetDescription());
         }
 
         var ack = PolicyAcknowledgment.Create(policy.Id, employee.Id);
-        await _policyRepository.AddAcknowledgmentAsync(ack, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _policyRepository.AddAcknowledgmentAsync(ack, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.PolicyAcknowledged.GetDescription());
     }

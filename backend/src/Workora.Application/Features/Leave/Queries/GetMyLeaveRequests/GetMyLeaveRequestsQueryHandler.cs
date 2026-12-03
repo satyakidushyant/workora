@@ -38,9 +38,9 @@ public class GetMyLeaveRequestsQueryHandler : IRequestHandler<GetMyLeaveRequests
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetMyLeaveRequestsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetMyLeaveRequestsQuery request, CancellationToken cancellationToken)
     {
-        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<PagedResponse<LeaveRequestDto>>.Success(
@@ -49,8 +49,8 @@ public class GetMyLeaveRequestsQueryHandler : IRequestHandler<GetMyLeaveRequests
         }
 
         var items = await _leaveRequestRepository.GetPagedListAsync(
-            request.PageNumber, request.PageSize, employee.Id, null, request.Status, null, null, null, ct);
-        var total = await _leaveRequestRepository.GetCountAsync(employee.Id, null, request.Status, null, null, null, ct);
+            request.PageNumber, request.PageSize, employee.Id, null, request.Status, null, null, null, cancellationToken);
+        var total = await _leaveRequestRepository.GetCountAsync(employee.Id, null, request.Status, null, null, null, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<LeaveRequestDto>>(items);
         return ApiResponse<PagedResponse<LeaveRequestDto>>.Success(
             new PagedResponse<LeaveRequestDto>(dtos, total, request.PageNumber, request.PageSize));

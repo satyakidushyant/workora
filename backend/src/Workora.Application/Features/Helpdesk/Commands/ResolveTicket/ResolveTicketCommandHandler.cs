@@ -33,9 +33,9 @@ public class ResolveTicketCommandHandler : IRequestHandler<ResolveTicketCommand,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(ResolveTicketCommand request, CancellationToken ct)
+    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(ResolveTicketCommand request, CancellationToken cancellationToken)
     {
-        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, ct);
+        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
             return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
@@ -43,9 +43,9 @@ public class ResolveTicketCommandHandler : IRequestHandler<ResolveTicketCommand,
 
         ticket.Resolve(request.ResolutionNotes);
         _ticketRepository.Update(ticket);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, ct);
+        var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, cancellationToken);
         var dto = _mapper.Map<HelpdeskTicketDto>(fullyLoaded ?? ticket);
         return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketResolved.GetDescription());
     }

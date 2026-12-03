@@ -30,7 +30,7 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<BranchDto>>> Handle(GetBranchesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<BranchDto>>> Handle(GetBranchesListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -40,13 +40,13 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
             request.SearchTerm,
             request.IsActive,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _branchRepository.GetCountAsync(
             request.SearchTerm,
             request.IsActive,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<BranchDto>>(branches);
         var paged = new PagedResponse<BranchDto>(dtos, totalCount, request.PageNumber, request.PageSize);

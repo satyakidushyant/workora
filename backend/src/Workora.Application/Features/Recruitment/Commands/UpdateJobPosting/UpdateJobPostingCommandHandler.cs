@@ -35,15 +35,15 @@ public class UpdateJobPostingCommandHandler : IRequestHandler<UpdateJobPostingCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobPostingDto>> Handle(UpdateJobPostingCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobPostingDto>> Handle(UpdateJobPostingCommand request, CancellationToken cancellationToken)
     {
-        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, ct);
+        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, cancellationToken);
         if (job == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
@@ -63,7 +63,7 @@ public class UpdateJobPostingCommandHandler : IRequestHandler<UpdateJobPostingCo
             request.ClosingDate);
 
         _recruitmentRepository.Update(job);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobPostingDto>(job);
         return ApiResponse<JobPostingDto>.Success(dto, ResponseMessage.JobPostingUpdated.GetDescription());

@@ -7,7 +7,7 @@ namespace Workora.Application.Common.Interfaces;
 public interface ITenantLifecycleRunner
 {
     /// <summary>Runs the rules for <paramref name="today"/> and returns what changed.</summary>
-    Task<TenantLifecycleResult> RunAsync(DateOnly today, CancellationToken ct = default);
+    Task<TenantLifecycleResult> RunAsync(DateOnly today, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

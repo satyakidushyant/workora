@@ -68,9 +68,9 @@ public class GetMyAttendanceQueryHandler :
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> Handle(GetMyAttendanceQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> Handle(GetMyAttendanceQuery request, CancellationToken cancellationToken)
     {
-        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
@@ -81,14 +81,14 @@ public class GetMyAttendanceQueryHandler :
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail("Choose a date range of up to one year.");
         }
 
-        var records = await _attendanceRepository.GetHistoryAsync(employee.Id, request.StartDate, request.EndDate, ct);
+        var records = await _attendanceRepository.GetHistoryAsync(employee.Id, request.StartDate, request.EndDate, cancellationToken);
         return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Success(_mapper.Map<IReadOnlyList<AttendanceRecordDto>>(records));
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceSummaryDto>> Handle(GetMyAttendanceSummaryQuery request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceSummaryDto>> Handle(GetMyAttendanceSummaryQuery request, CancellationToken cancellationToken)
     {
-        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceSummaryDto>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
@@ -99,13 +99,13 @@ public class GetMyAttendanceQueryHandler :
             return ApiResponse<AttendanceSummaryDto>.Fail("Choose a valid month.");
         }
 
-        return await _sender.Send(new GetAttendanceSummaryQuery(employee.Id, request.Month, request.Year), ct);
+        return await _sender.Send(new GetAttendanceSummaryQuery(employee.Id, request.Month, request.Year), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetMyCorrectionsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetMyCorrectionsQuery request, CancellationToken cancellationToken)
     {
-        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<PagedResponse<AttendanceCorrectionDto>>.Success(
@@ -113,8 +113,8 @@ public class GetMyAttendanceQueryHandler :
                 ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
-        var items = await _attendanceRepository.GetCorrectionsPagedAsync(request.PageNumber, request.PageSize, request.Status, null, employee.Id, ct);
-        var total = await _attendanceRepository.GetCorrectionsCountAsync(request.Status, null, employee.Id, ct);
+        var items = await _attendanceRepository.GetCorrectionsPagedAsync(request.PageNumber, request.PageSize, request.Status, null, employee.Id, cancellationToken);
+        var total = await _attendanceRepository.GetCorrectionsCountAsync(request.Status, null, employee.Id, cancellationToken);
         return ApiResponse<PagedResponse<AttendanceCorrectionDto>>.Success(
             new PagedResponse<AttendanceCorrectionDto>(_mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(items), total, request.PageNumber, request.PageSize));
     }

@@ -25,16 +25,16 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteDepartmentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetByIdAsync(request.Id, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (department == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
         }
 
         _departmentRepository.Remove(department);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.DepartmentDeleted.GetDescription());
     }

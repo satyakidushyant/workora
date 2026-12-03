@@ -21,9 +21,9 @@ public class RedisCacheService : ICacheService
     }
 
     /// <inheritdoc />
-    public async Task<T?> GetAsync<T>(string key, CancellationToken ct = default)
+    public async Task<T?> GetAsync<T>(string key, CancellationToken cancellationToken = default)
     {
-        var cachedData = await _distributedCache.GetStringAsync(key, ct);
+        var cachedData = await _distributedCache.GetStringAsync(key, cancellationToken);
         if (string.IsNullOrEmpty(cachedData))
         {
             return default;
@@ -33,7 +33,7 @@ public class RedisCacheService : ICacheService
     }
 
     /// <inheritdoc />
-    public async Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken ct = default)
+    public async Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken cancellationToken = default)
     {
         var options = new DistributedCacheEntryOptions();
         if (expiration.HasValue)
@@ -42,12 +42,12 @@ public class RedisCacheService : ICacheService
         }
 
         var serializedData = JsonSerializer.Serialize(value);
-        await _distributedCache.SetStringAsync(key, serializedData, options, ct);
+        await _distributedCache.SetStringAsync(key, serializedData, options, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task RemoveAsync(string key, CancellationToken ct = default)
+    public async Task RemoveAsync(string key, CancellationToken cancellationToken = default)
     {
-        await _distributedCache.RemoveAsync(key, ct);
+        await _distributedCache.RemoveAsync(key, cancellationToken);
     }
 }

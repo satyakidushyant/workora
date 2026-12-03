@@ -28,10 +28,10 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> Handle(GetAttendanceHistoryQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> Handle(GetAttendanceHistoryQuery request, CancellationToken cancellationToken)
     {
         // The employee lookup applies the company filter, so another company's records stay hidden.
-        if (await _employeeRepository.GetByIdAsync(request.EmployeeId, ct) == null)
+        if (await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken) == null)
         {
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
@@ -41,7 +41,7 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail("Choose a date range of up to one year.");
         }
 
-        var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, request.StartDate, request.EndDate, ct);
+        var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<AttendanceRecordDto>>(records);
         return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Success(dtos);
     }

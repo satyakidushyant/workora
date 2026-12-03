@@ -31,9 +31,9 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollRunDto>> Handle(DisbursePayrollRunCommand request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollRunDto>> Handle(DisbursePayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
@@ -46,7 +46,7 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
 
         run.Disburse();
         _payrollRepository.Update(run);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run);
         return ApiResponse<PayrollRunDto>.Success(dto, ResponseMessage.PayrollRunDisbursed.GetDescription());

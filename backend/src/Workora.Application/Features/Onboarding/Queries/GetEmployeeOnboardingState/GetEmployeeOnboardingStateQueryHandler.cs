@@ -32,15 +32,15 @@ public class GetEmployeeOnboardingStateQueryHandler : IRequestHandler<GetEmploye
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeOnboardingStateDto>> Handle(GetEmployeeOnboardingStateQuery request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeOnboardingStateDto>> Handle(GetEmployeeOnboardingStateQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeOnboardingStateDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var items = await _onboardingRepository.GetEmployeeOnboardingAsync(request.EmployeeId, ct);
+        var items = await _onboardingRepository.GetEmployeeOnboardingAsync(request.EmployeeId, cancellationToken);
         var dtos = _mapper.Map<List<EmployeeOnboardingItemDto>>(items);
 
         var totalItems = dtos.Count;

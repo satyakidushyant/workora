@@ -26,7 +26,7 @@ public class GetTodayAttendanceDashboardQueryHandler : IRequestHandler<GetTodayA
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TodayAttendanceDashboardDto>> Handle(GetTodayAttendanceDashboardQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TodayAttendanceDashboardDto>> Handle(GetTodayAttendanceDashboardQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
@@ -36,7 +36,7 @@ public class GetTodayAttendanceDashboardQueryHandler : IRequestHandler<GetTodayA
             return ApiResponse<TodayAttendanceDashboardDto>.Success(new TodayAttendanceDashboardDto(0, 0, 0, 0));
         }
 
-        var metrics = await _analyticsRepository.GetTodayAttendanceMetricsAsync(effectiveCompanyId, ct);
+        var metrics = await _analyticsRepository.GetTodayAttendanceMetricsAsync(effectiveCompanyId, cancellationToken);
         var dto = new TodayAttendanceDashboardDto(
             metrics.TotalPresent,
             metrics.OnTime,

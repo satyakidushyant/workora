@@ -12,17 +12,17 @@ public interface IUserRepository : IRepository<User>
     /// Gets a user by their email address.
     /// </summary>
     /// <param name="email">The email address.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The user if found; otherwise, null.</returns>
-    Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken ct = default);
+    Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks if an email is unique across all users.
     /// </summary>
     /// <param name="email">The email to check.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if the email is unique; otherwise, false.</returns>
-    Task<bool> IsEmailUniqueAsync(EmailAddress email, CancellationToken ct = default);
+    Task<bool> IsEmailUniqueAsync(EmailAddress email, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a paginated list of users with optional filtering.
@@ -32,9 +32,9 @@ public interface IUserRepository : IRepository<User>
     /// <param name="searchTerm">Optional search term for filtering by name or email.</param>
     /// <param name="isActive">Optional active status filter.</param>
     /// <param name="companyId">Optional tenant company filter.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A list of users matching the criteria.</returns>
-    Task<IReadOnlyList<User>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default);
+    Task<IReadOnlyList<User>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the total count of users matching optional filters.
@@ -42,39 +42,39 @@ public interface IUserRepository : IRepository<User>
     /// <param name="searchTerm">Optional search term for filtering by name or email.</param>
     /// <param name="isActive">Optional active status filter.</param>
     /// <param name="companyId">Optional tenant company filter.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The total matching user count.</returns>
-    Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default);
+    Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks if there is another SuperAdmin user besides the specified user ID.
     /// </summary>
     /// <param name="excludeUserId">The user ID to exclude.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>True if another SuperAdmin exists; otherwise, false.</returns>
-    Task<bool> HasOtherSuperAdminAsync(int excludeUserId, CancellationToken ct = default);
+    Task<bool> HasOtherSuperAdminAsync(int excludeUserId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Updates the assigned roles for a target user.
     /// </summary>
     /// <param name="userId">The user ID.</param>
     /// <param name="roleIds">The collection of role IDs.</param>
-    /// <param name="ct">The cancellation token.</param>
-    Task AssignUserRolesAsync(int userId, IEnumerable<int> roleIds, CancellationToken ct = default);
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task AssignUserRolesAsync(int userId, IEnumerable<int> roleIds, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Returns true when another active user of <paramref name="tenantId"/> holds the role <paramref name="roleName"/>.
     /// </summary>
-    Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken ct = default);
+    Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Raises the security version of every user holding <paramref name="roleId"/> (tracked; saved by the caller),
     /// so their access tokens with the old permissions stop working.
     /// </summary>
-    Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken ct = default);
+    Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Raises the security version of every user of tenant <paramref name="tenantId"/> (tracked; saved by the caller).
     /// </summary>
-    Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken ct = default);
+    Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken cancellationToken = default);
 }

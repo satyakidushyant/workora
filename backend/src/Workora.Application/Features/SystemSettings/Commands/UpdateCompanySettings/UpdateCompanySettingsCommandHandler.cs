@@ -32,7 +32,7 @@ public class UpdateCompanySettingsCommandHandler : IRequestHandler<UpdateCompany
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> Handle(UpdateCompanySettingsCommand request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> Handle(UpdateCompanySettingsCommand request, CancellationToken cancellationToken)
     {
         foreach (var item in request.Settings)
         {
@@ -42,12 +42,12 @@ public class UpdateCompanySettingsCommandHandler : IRequestHandler<UpdateCompany
                 item.Value,
                 item.Description,
                 item.Group,
-                ct);
+                cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var updated = await _systemSettingRepository.GetCompanySettingsAsync(request.CompanyId, null, ct);
+        var updated = await _systemSettingRepository.GetCompanySettingsAsync(request.CompanyId, null, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<SystemSettingDto>>(updated);
         return ApiResponse<IReadOnlyList<SystemSettingDto>>.Success(dtos, ResponseMessage.SystemSettingUpdated.GetDescription());
     }

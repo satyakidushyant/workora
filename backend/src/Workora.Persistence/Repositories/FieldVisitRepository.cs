@@ -13,7 +13,7 @@ public class FieldVisitRepository : GenericRepository<FieldVisit>, IFieldVisitRe
     public FieldVisitRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<List<FieldVisit>> GetVisitsByEmployeeAsync(int employeeId, DateOnly? fromDate, DateOnly? toDate, CancellationToken ct = default)
+    public async Task<List<FieldVisit>> GetVisitsByEmployeeAsync(int employeeId, DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<FieldVisit>()
             .Where(x => x.EmployeeId == employeeId);
@@ -30,34 +30,35 @@ public class FieldVisitRepository : GenericRepository<FieldVisit>, IFieldVisitRe
             query = query.Where(x => x.CheckInTime <= toDto);
         }
 
-        return await query.OrderByDescending(x => x.CheckInTime).ToListAsync(ct);
+        return await query.OrderByDescending(x => x.CheckInTime).AsNoTracking().ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<FieldVisit>> GetTodayFieldVisitsAsync(CancellationToken ct = default)
+    public async Task<List<FieldVisit>> GetTodayFieldVisitsAsync(CancellationToken cancellationToken = default)
     {
         var today = DateTimeOffset.UtcNow.Date;
         return await _dbContext.Set<FieldVisit>()
             .Include(x => x.Employee)
             .Where(x => x.CheckInTime >= today)
             .OrderByDescending(x => x.CheckInTime)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddGpsPingAsync(FieldGpsPing ping, CancellationToken ct = default)
+    public async Task AddGpsPingAsync(FieldGpsPing ping, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<FieldGpsPing>().AddAsync(ping, ct);
+        await _dbContext.Set<FieldGpsPing>().AddAsync(ping, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<FieldGpsPing>> GetLatestGpsLocationsAsync(CancellationToken ct = default)
+    public async Task<List<FieldGpsPing>> GetLatestGpsLocationsAsync(CancellationToken cancellationToken = default)
     {
         var latestPings = await _dbContext.Set<FieldGpsPing>()
             .Include(x => x.Employee)
             .GroupBy(x => x.EmployeeId)
             .Select(g => g.OrderByDescending(p => p.RecordedAt).First())
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
 
         return latestPings;
     }

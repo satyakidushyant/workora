@@ -35,20 +35,20 @@ public class GetMyEmployeeProfileQueryHandler : IRequestHandler<GetMyEmployeePro
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDetailDto>> Handle(GetMyEmployeeProfileQuery request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDetailDto>> Handle(GetMyEmployeeProfileQuery request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());

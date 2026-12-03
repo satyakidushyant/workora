@@ -17,7 +17,7 @@ namespace Workora.Application.Features.Compliance.Commands.TaxDeclarations;
 public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxDeclarationCommand, ApiResponse<TaxDeclarationDto>>
 {
     private readonly ITaxDeclarationRepository _declarations;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -26,7 +26,7 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
     /// </summary>
     public SubmitMyTaxDeclarationCommandHandler(
         ITaxDeclarationRepository declarations,
-        SelfServiceEmployeeResolver self,
+        ISelfServiceEmployeeResolver self,
         IDateTimeProvider clock,
         IUnitOfWork unitOfWork)
     {
@@ -37,7 +37,7 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaxDeclarationDto>> Handle(SubmitMyTaxDeclarationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaxDeclarationDto>> Handle(SubmitMyTaxDeclarationCommand request, CancellationToken cancellationToken)
     {
         var current = TaxYear.Current(_clock.UtcNow);
         if (request.FinancialYearStart < current || request.FinancialYearStart > current + 1)
@@ -46,7 +46,7 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
                 new List<FieldError> { new("financialYearStart", "You can declare for this financial year or the next one.") });
         }
 
-        var (employee, error) = await _self.ResolveAsync(ct);
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
             return ApiResponse<TaxDeclarationDto>.Fail(error!.Value.GetDescription());
@@ -60,12 +60,12 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
         var homeLoan = oldRegime ? request.HomeLoanInterest : 0m;
         var other = oldRegime ? request.OtherDeductions : 0m;
 
-        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, ct);
+        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, cancellationToken);
         if (declaration == null)
         {
             declaration = TaxDeclaration.Create(employee.CompanyId, employee.Id, request.FinancialYearStart,
                 request.Regime, c80, d80, rent, homeLoan, other);
-            await _declarations.AddAsync(declaration, ct);
+            await _declarations.AddAsync(declaration, cancellationToken);
         }
         else
         {
@@ -78,8 +78,8 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
             _declarations.Update(declaration);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
-        var saved = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var saved = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, cancellationToken);
         return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(saved!), ResponseMessage.TaxDeclarationSubmitted.GetDescription());
     }
 }
@@ -90,13 +90,13 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
 public class ReviewTaxDeclarationCommandHandler : IRequestHandler<ReviewTaxDeclarationCommand, ApiResponse<TaxDeclarationDto>>
 {
     private readonly ITaxDeclarationRepository _declarations;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the handler.
     /// </summary>
-    public ReviewTaxDeclarationCommandHandler(ITaxDeclarationRepository declarations, SelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public ReviewTaxDeclarationCommandHandler(ITaxDeclarationRepository declarations, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
     {
         _declarations = declarations;
         _self = self;
@@ -104,9 +104,9 @@ public class ReviewTaxDeclarationCommandHandler : IRequestHandler<ReviewTaxDecla
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TaxDeclarationDto>> Handle(ReviewTaxDeclarationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TaxDeclarationDto>> Handle(ReviewTaxDeclarationCommand request, CancellationToken cancellationToken)
     {
-        var declaration = await _declarations.GetWithEmployeeAsync(request.Id, ct);
+        var declaration = await _declarations.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (declaration == null)
         {
             return ApiResponse<TaxDeclarationDto>.Fail(ResponseMessage.TaxDeclarationNotFound.GetDescription());
@@ -117,10 +117,10 @@ public class ReviewTaxDeclarationCommandHandler : IRequestHandler<ReviewTaxDecla
             return ApiResponse<TaxDeclarationDto>.Fail(ResponseMessage.TaxDeclarationNotPendingReview.GetDescription());
         }
 
-        var reviewerId = await _self.CurrentUserIdAsync(ct);
+        var reviewerId = await _self.CurrentUserIdAsync(cancellationToken);
         declaration.Review(request.Accept, reviewerId, request.Comments);
         _declarations.Update(declaration);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var message = request.Accept ? ResponseMessage.TaxDeclarationVerified : ResponseMessage.TaxDeclarationRejected;
         return ApiResponse<TaxDeclarationDto>.Success(TaxDeclarationMapper.ToDto(declaration), message.GetDescription());

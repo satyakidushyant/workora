@@ -24,10 +24,10 @@ public class GetRolesListQueryHandler : IRequestHandler<GetRolesListQuery, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<RoleDto>>> Handle(GetRolesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<RoleDto>>> Handle(GetRolesListQuery request, CancellationToken cancellationToken)
     {
-        var roles = await _roleRepository.GetPagedListAsync(request.PageNumber, request.PageSize, request.SearchTerm, ct);
-        var totalCount = await _roleRepository.GetCountAsync(request.SearchTerm, ct);
+        var roles = await _roleRepository.GetPagedListAsync(request.PageNumber, request.PageSize, request.SearchTerm, cancellationToken);
+        var totalCount = await _roleRepository.GetCountAsync(request.SearchTerm, cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<RoleDto>>(roles);
 

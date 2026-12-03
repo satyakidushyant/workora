@@ -10,14 +10,14 @@ public interface IEmailService
     /// </summary>
     /// <param name="toEmail">The recipient's email address.</param>
     /// <param name="resetLink">The secure password reset link.</param>
-    /// <param name="ct">The cancellation token.</param>
-    Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken ct = default);
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Sends a welcome email to newly registered users.
     /// </summary>
     /// <param name="toEmail">The recipient's email address.</param>
     /// <param name="name">The recipient's name.</param>
-    /// <param name="ct">The cancellation token.</param>
-    Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken ct = default);
+    /// <param name="cancellationToken">The cancellation token.</param>
+    Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken cancellationToken = default);
 }

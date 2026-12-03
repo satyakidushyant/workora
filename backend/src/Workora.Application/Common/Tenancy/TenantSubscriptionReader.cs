@@ -7,7 +7,7 @@ namespace Workora.Application.Common.Tenancy;
 /// <summary>
 /// Builds a <see cref="TenantSubscriptionDto"/>: plan, dates, limits, usage and effective modules.
 /// </summary>
-public sealed class TenantSubscriptionReader
+public sealed class TenantSubscriptionReader : ITenantSubscriptionReader
 {
     private readonly ISubscriptionRepository _subscriptions;
     private readonly IPlanLimitService _planLimits;
@@ -24,11 +24,11 @@ public sealed class TenantSubscriptionReader
     }
 
     /// <summary>Reads the subscription of tenant <paramref name="tenantId"/>.</summary>
-    public async Task<TenantSubscriptionDto> ReadAsync(int tenantId, CancellationToken ct)
+    public async Task<TenantSubscriptionDto> ReadAsync(int tenantId, CancellationToken cancellationToken)
     {
-        var snapshot = await _snapshots.GetByIdAsync(tenantId, ct);
-        var current = await _subscriptions.GetCurrentAsync(tenantId, ct);
-        var overrides = await _subscriptions.GetOverridesAsync(tenantId, ct);
+        var snapshot = await _snapshots.GetByIdAsync(tenantId, cancellationToken);
+        var current = await _subscriptions.GetCurrentAsync(tenantId, cancellationToken);
+        var overrides = await _subscriptions.GetOverridesAsync(tenantId, cancellationToken);
 
         return new TenantSubscriptionDto
         {
@@ -40,7 +40,7 @@ public sealed class TenantSubscriptionReader
             EndDate = current?.EndDate,
             GraceUntil = current?.GraceUntil,
             SeatLimit = current?.SeatLimit,
-            SeatsUsed = await _planLimits.CountActiveSeatsAsync(tenantId, ct),
+            SeatsUsed = await _planLimits.CountActiveSeatsAsync(tenantId, cancellationToken),
             CompanyLimit = current?.CompanyLimit,
             CompaniesUsed = snapshot?.Companies.Count ?? 0,
             IsReadOnly = snapshot?.IsReadOnly(DateOnly.FromDateTime(DateTime.UtcNow)) ?? false,

@@ -24,9 +24,9 @@ public class GetCompanySettingsQueryHandler : IRequestHandler<GetCompanySettings
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> Handle(GetCompanySettingsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> Handle(GetCompanySettingsQuery request, CancellationToken cancellationToken)
     {
-        var settings = await _systemSettingRepository.GetCompanySettingsAsync(request.CompanyId, request.Group, ct);
+        var settings = await _systemSettingRepository.GetCompanySettingsAsync(request.CompanyId, request.Group, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<SystemSettingDto>>(settings);
         return ApiResponse<IReadOnlyList<SystemSettingDto>>.Success(dtos);
     }

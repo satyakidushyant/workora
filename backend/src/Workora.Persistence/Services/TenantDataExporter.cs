@@ -27,10 +27,10 @@ public sealed class TenantDataExporter : ITenantDataExporter
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, int>> ExportAsync(int tenantId, Stream output, CancellationToken ct = default)
+    public async Task<IReadOnlyDictionary<string, int>> ExportAsync(int tenantId, Stream output, CancellationToken cancellationToken = default)
     {
         await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
-        var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId, ct)
+        var tenant = await db.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
                      ?? throw new InvalidOperationException($"Tenant {tenantId} does not exist.");
 
         var catalog = TenantTableCatalog.From(db.Model);
@@ -38,7 +38,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
         var connection = db.Database.GetDbConnection();
-        await db.Database.OpenConnectionAsync(ct);
+        await db.Database.OpenConnectionAsync(cancellationToken);
         try
         {
             using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
@@ -63,7 +63,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
                 var entry = zip.CreateEntry($"{table.Name}.csv", CompressionLevel.Optimal);
                 await using var entryStream = entry.Open();
                 await using var writer = new StreamWriter(entryStream, new UTF8Encoding(false));
-                counts[table.Name] = await WriteCsvAsync(connection, sql, tenantId, columns, writer, ct);
+                counts[table.Name] = await WriteCsvAsync(connection, sql, tenantId, columns, writer, cancellationToken);
             }
 
             var manifest = zip.CreateEntry("manifest.json", CompressionLevel.Optimal);
@@ -76,7 +76,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
                     format = "CSV, UTF-8, comma separated, header row; timestamps in ISO 8601 UTC",
                     excluded = "Password hashes, refresh tokens and password reset tokens. Document files stay in storage; documents.csv lists their links.",
                     tables = counts
-                }, new JsonSerializerOptions { WriteIndented = true }, ct);
+                }, new JsonSerializerOptions { WriteIndented = true }, cancellationToken);
             }
         }
         finally
@@ -88,7 +88,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
     }
 
     private static async Task<int> WriteCsvAsync(
-        DbConnection connection, string sql, int tenantId, IReadOnlyList<string> columns, TextWriter writer, CancellationToken ct)
+        DbConnection connection, string sql, int tenantId, IReadOnlyList<string> columns, TextWriter writer, CancellationToken cancellationToken)
     {
         await writer.WriteLineAsync(string.Join(",", columns.Select(Escape)));
 
@@ -100,9 +100,9 @@ public sealed class TenantDataExporter : ITenantDataExporter
         command.Parameters.Add(parameter);
 
         var rows = 0;
-        await using var reader = await command.ExecuteReaderAsync(ct);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         var values = new string[reader.FieldCount];
-        while (await reader.ReadAsync(ct))
+        while (await reader.ReadAsync(cancellationToken))
         {
             for (var i = 0; i < reader.FieldCount; i++)
             {

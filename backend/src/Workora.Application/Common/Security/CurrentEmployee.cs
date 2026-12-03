@@ -16,14 +16,14 @@ public static class CurrentEmployee
         ICurrentUserService currentUser,
         IUserRepository users,
         IEmployeeRepository employees,
-        CancellationToken ct)
+        CancellationToken cancellationToken)
     {
         if (currentUser.UserId == null)
         {
             return null;
         }
 
-        var user = await users.GetByUuidAsync(currentUser.UserId.Value, ct);
-        return user == null ? null : await employees.GetByUserIdAsync(user.Id, ct);
+        var user = await users.GetByUuidAsync(currentUser.UserId.Value, cancellationToken);
+        return user == null ? null : await employees.GetByUserIdAsync(user.Id, cancellationToken);
     }
 }

@@ -32,9 +32,9 @@ public class CloseFinancialYearCommandHandler : IRequestHandler<CloseFinancialYe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<FinancialYearDto>> Handle(CloseFinancialYearCommand request, CancellationToken ct)
+    public async Task<ApiResponse<FinancialYearDto>> Handle(CloseFinancialYearCommand request, CancellationToken cancellationToken)
     {
-        var financialYear = await _financialYearRepository.GetByIdAsync(request.Id, ct);
+        var financialYear = await _financialYearRepository.GetByIdAsync(request.Id, cancellationToken);
         if (financialYear == null)
         {
             return ApiResponse<FinancialYearDto>.Fail(ResponseMessage.NotFound.GetDescription());
@@ -47,7 +47,7 @@ public class CloseFinancialYearCommandHandler : IRequestHandler<CloseFinancialYe
 
         financialYear.Close();
         _financialYearRepository.Update(financialYear);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FinancialYearDto>(financialYear);
         return ApiResponse<FinancialYearDto>.Success(dto, ResponseMessage.Updated.GetDescription());

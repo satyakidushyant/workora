@@ -53,9 +53,9 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveRequestDto>> Handle(ApplyLeaveCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveRequestDto>> Handle(ApplyLeaveCommand request, CancellationToken cancellationToken)
     {
-        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
 
         Employee? employee;
         if (request.EmployeeId.HasValue && request.EmployeeId.Value != self?.Id)
@@ -65,7 +65,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
                 return ApiResponse<LeaveRequestDto>.Fail("You can only apply for your own leave.");
             }
 
-            employee = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, ct);
+            employee = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
                 return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -90,7 +90,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             return ApiResponse<LeaveRequestDto>.Fail($"Leave cannot end after the last working day ({employee.TerminationDate:yyyy-MM-dd}).");
         }
 
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, ct);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription(),
@@ -103,9 +103,9 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
                 [new FieldError("LeaveTypeId", "This leave type is no longer in use.")]);
         }
 
-        var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, ct);
+        var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken);
         var policy = await _settingRepository.GetFirstOrDefaultAsync(
-            s => s.CompanyId == employee.CompanyId && s.Key == "WeeklyOffPolicy", ct);
+            s => s.CompanyId == employee.CompanyId && s.Key == "WeeklyOffPolicy", cancellationToken);
         var weeklyOff = WeeklyOff.Parse(policy?.Value);
         var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
         if (days <= 0)
@@ -113,14 +113,14 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             return ApiResponse<LeaveRequestDto>.Fail("The selected dates are all weekly offs or holidays.");
         }
 
-        var hasOverlap = await _leaveRequestRepository.HasOverlappingLeaveAsync(employee.Id, request.StartDate, request.EndDate, null, ct);
+        var hasOverlap = await _leaveRequestRepository.HasOverlappingLeaveAsync(employee.Id, request.StartDate, request.EndDate, null, cancellationToken);
         if (hasOverlap)
         {
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveAlreadyRequestedForRange.GetDescription());
         }
 
         var year = request.StartDate.Year;
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, request.LeaveTypeId, year, ct);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, request.LeaveTypeId, year, cancellationToken);
         var available = balance?.AvailableDays ?? leaveType.AnnualQuota;
         if (!leaveType.AllowNegativeBalance && available < days)
         {
@@ -131,7 +131,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         if (balance == null)
         {
             balance = LeaveBalance.Create(employee.Id, request.LeaveTypeId, year, leaveType.AnnualQuota);
-            await _leaveBalanceRepository.AddAsync(balance, ct);
+            await _leaveBalanceRepository.AddAsync(balance, cancellationToken);
         }
 
         balance.ReserveDays(days);
@@ -144,10 +144,10 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             days,
             request.Reason.Trim());
 
-        await _leaveRequestRepository.AddAsync(leaveRequest, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _leaveRequestRepository.AddAsync(leaveRequest, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _leaveRequestRepository.GetWithDetailsAsync(leaveRequest.Id, ct);
+        var loaded = await _leaveRequestRepository.GetWithDetailsAsync(leaveRequest.Id, cancellationToken);
         var dto = _mapper.Map<LeaveRequestDto>(loaded ?? leaveRequest);
         return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveApplied.GetDescription());
     }

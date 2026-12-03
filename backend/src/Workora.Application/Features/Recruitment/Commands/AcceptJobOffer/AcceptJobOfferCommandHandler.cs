@@ -31,9 +31,9 @@ public class AcceptJobOfferCommandHandler : IRequestHandler<AcceptJobOfferComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobOfferDto>> Handle(AcceptJobOfferCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobOfferDto>> Handle(AcceptJobOfferCommand request, CancellationToken cancellationToken)
     {
-        var offer = await _recruitmentRepository.GetOfferByIdAsync(request.Id, ct);
+        var offer = await _recruitmentRepository.GetOfferByIdAsync(request.Id, cancellationToken);
         if (offer == null)
         {
             return ApiResponse<JobOfferDto>.Fail(ResponseMessage.JobOfferNotFound.GetDescription());
@@ -47,7 +47,7 @@ public class AcceptJobOfferCommandHandler : IRequestHandler<AcceptJobOfferComman
             _recruitmentRepository.UpdateCandidate(offer.Candidate);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobOfferDto>(offer);
         return ApiResponse<JobOfferDto>.Success(dto, ResponseMessage.JobOfferAccepted.GetDescription());

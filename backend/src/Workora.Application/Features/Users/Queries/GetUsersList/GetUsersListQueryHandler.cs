@@ -37,7 +37,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<UserDto>>> Handle(GetUsersListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<UserDto>>> Handle(GetUsersListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -47,18 +47,18 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
             request.SearchTerm,
             request.IsActive,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _userRepository.GetCountAsync(
             request.SearchTerm,
             request.IsActive,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<List<UserDto>>(users);
 
         // Enrich DTOs with Tenant Company and Employee profile information
-        var allCompanies = await _companyRepository.GetAllCompaniesAsync(ct);
+        var allCompanies = await _companyRepository.GetAllCompaniesAsync(cancellationToken);
         var companyMap = allCompanies.ToDictionary(c => c.Id);
 
         foreach (var dto in dtos)
@@ -76,12 +76,12 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
             Employee? emp = null;
             if (user.EmployeeId.HasValue)
             {
-                emp = await _employeeRepository.GetWithFullDetailsAsync(user.EmployeeId.Value, ct);
+                emp = await _employeeRepository.GetWithFullDetailsAsync(user.EmployeeId.Value, cancellationToken);
             }
 
             if (emp == null)
             {
-                emp = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+                emp = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
             }
 
             if (emp != null)
@@ -99,7 +99,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
             }
             else
             {
-                var compByEmail = await _companyRepository.GetByEmailOrDomainAsync(user.Email.Value, ct);
+                var compByEmail = await _companyRepository.GetByEmailOrDomainAsync(user.Email.Value, cancellationToken);
                 if (compByEmail != null)
                 {
                     dto.CompanyId = compByEmail.Id;

@@ -11,12 +11,12 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// <summary>
     /// Gets a leave request with its type, employee, and approval details.
     /// </summary>
-    Task<LeaveRequest?> GetWithDetailsAsync(int id, CancellationToken ct = default);
+    Task<LeaveRequest?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks for overlapping approved leave requests for an employee.
     /// </summary>
-    Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default);
+    Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a paginated list of leave requests with filters.
@@ -30,7 +30,7 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int? companyId = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets total count of leave requests matching filters.
@@ -42,27 +42,27 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int? companyId = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets all leave requests for a calendar view within a date range.
     /// </summary>
-    Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken ct = default);
+    Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets all configured leave types for a company.
     /// </summary>
-    Task<IReadOnlyList<LeaveType>> GetLeaveTypesAsync(int? companyId = null, CancellationToken ct = default);
+    Task<IReadOnlyList<LeaveType>> GetLeaveTypesAsync(int? companyId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a specific leave type by ID.
     /// </summary>
-    Task<LeaveType?> GetLeaveTypeByIdAsync(int id, CancellationToken ct = default);
+    Task<LeaveType?> GetLeaveTypeByIdAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds a new leave type definition.
     /// </summary>
-    Task AddLeaveTypeAsync(LeaveType leaveType, CancellationToken ct = default);
+    Task AddLeaveTypeAsync(LeaveType leaveType, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Updates a leave type definition.
@@ -72,5 +72,5 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// <summary>
     /// Checks whether another leave type of the company already uses the code.
     /// </summary>
-    Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default);
+    Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default);
 }

@@ -31,16 +31,16 @@ public class SendJobOfferCommandHandler : IRequestHandler<SendJobOfferCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobOfferDto>> Handle(SendJobOfferCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobOfferDto>> Handle(SendJobOfferCommand request, CancellationToken cancellationToken)
     {
-        var offer = await _recruitmentRepository.GetOfferByIdAsync(request.Id, ct);
+        var offer = await _recruitmentRepository.GetOfferByIdAsync(request.Id, cancellationToken);
         if (offer == null)
         {
             return ApiResponse<JobOfferDto>.Fail(ResponseMessage.JobOfferNotFound.GetDescription());
         }
 
         offer.MarkSent();
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobOfferDto>(offer);
         return ApiResponse<JobOfferDto>.Success(dto, ResponseMessage.JobOfferSent.GetDescription());

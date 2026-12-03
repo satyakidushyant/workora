@@ -16,8 +16,8 @@ public class PasswordResetTokenRepository : GenericRepository<PasswordResetToken
     public PasswordResetTokenRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<PasswordResetToken?> GetByTokenHashAsync(string tokenHash, CancellationToken ct = default)
+    public async Task<PasswordResetToken?> GetByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.PasswordResetTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, ct);
+        return await _dbContext.PasswordResetTokens.FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
     }
 }

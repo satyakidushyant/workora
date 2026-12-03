@@ -26,9 +26,9 @@ public class GetCandidateByIdQueryHandler : IRequestHandler<GetCandidateByIdQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CandidateDetailDto>> Handle(GetCandidateByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<CandidateDetailDto>> Handle(GetCandidateByIdQuery request, CancellationToken cancellationToken)
     {
-        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.Id, ct);
+        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.Id, cancellationToken);
         if (candidate == null)
         {
             return ApiResponse<CandidateDetailDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());

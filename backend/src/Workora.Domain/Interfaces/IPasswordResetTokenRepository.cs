@@ -11,7 +11,7 @@ public interface IPasswordResetTokenRepository : IRepository<PasswordResetToken>
     /// Gets a password reset token by its hashed value.
     /// </summary>
     /// <param name="tokenHash">The hashed token string.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The password reset token if found; otherwise, null.</returns>
-    Task<PasswordResetToken?> GetByTokenHashAsync(string tokenHash, CancellationToken ct = default);
+    Task<PasswordResetToken?> GetByTokenHashAsync(string tokenHash, CancellationToken cancellationToken = default);
 }

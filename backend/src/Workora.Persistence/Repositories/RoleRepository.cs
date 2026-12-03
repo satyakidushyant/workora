@@ -16,7 +16,7 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
     public RoleRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<Role?> GetByNameAsync(string name, CancellationToken ct = default)
+    public async Task<Role?> GetByNameAsync(string name, CancellationToken cancellationToken = default)
     {
         var normalized = name.Trim().ToLower();
         return await _dbContext.Roles
@@ -24,21 +24,21 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
             .ThenInclude(rp => rp.Permission)
             .Where(r => r.Name.ToLower() == normalized)
             .OrderBy(r => r.TenantId != null) // shared system role first; names are only unique per tenant
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Role?> GetByIdWithPermissionsAsync(int id, CancellationToken ct = default)
+    public async Task<Role?> GetByIdWithPermissionsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Roles
             .Include(r => r.RolePermissions)
             .ThenInclude(rp => rp.Permission)
             .Include(r => r.UserRoles) // RoleDetailDto.UserCount, same as the list query
-            .FirstOrDefaultAsync(r => r.Id == id, ct);
+            .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsNameUniqueAsync(string name, int? excludeRoleId = null, CancellationToken ct = default)
+    public async Task<bool> IsNameUniqueAsync(string name, int? excludeRoleId = null, CancellationToken cancellationToken = default)
     {
         var normalized = name.Trim().ToLower();
         var query = _dbContext.Roles.AsQueryable();
@@ -48,17 +48,17 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
             query = query.Where(r => r.Id != excludeRoleId.Value);
         }
 
-        return !await query.AnyAsync(r => r.Name.ToLower() == normalized, ct);
+        return !await query.AnyAsync(r => r.Name.ToLower() == normalized, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsInUseAsync(int roleId, CancellationToken ct = default)
+    public async Task<bool> IsInUseAsync(int roleId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.UserRoles.AnyAsync(ur => ur.RoleId == roleId, ct);
+        return await _dbContext.UserRoles.AnyAsync(ur => ur.RoleId == roleId, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Role>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Role>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Roles
             .Include(r => r.UserRoles)
@@ -76,11 +76,11 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
             .OrderBy(r => r.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountAsync(string? searchTerm = null, CancellationToken ct = default)
+    public async Task<int> GetCountAsync(string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Roles.AsNoTracking().AsQueryable();
 
@@ -90,28 +90,28 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
             query = query.Where(r => r.Name.ToLower().Contains(term) || (r.Description != null && r.Description.ToLower().Contains(term)));
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task SetRolePermissionsAsync(int roleId, IEnumerable<int> permissionIds, CancellationToken ct = default)
+    public async Task SetRolePermissionsAsync(int roleId, IEnumerable<int> permissionIds, CancellationToken cancellationToken = default)
     {
         var existingRolePermissions = await _dbContext.RolePermissions
             .Where(rp => rp.RoleId == roleId)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         _dbContext.RolePermissions.RemoveRange(existingRolePermissions);
 
         var validPermissionIds = await _dbContext.Permissions
             .Where(p => permissionIds.Contains(p.Id))
             .Select(p => p.Id)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var newRolePermissions = validPermissionIds
             .Select(pId => RolePermission.Create(roleId, pId))
             .ToList();
 
-        await _dbContext.RolePermissions.AddRangeAsync(newRolePermissions, ct);
+        await _dbContext.RolePermissions.AddRangeAsync(newRolePermissions, cancellationToken);
     }
 }
 

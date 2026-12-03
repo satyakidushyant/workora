@@ -8,28 +8,28 @@ namespace Workora.Application.Common.Interfaces;
 public interface ITenantSnapshotProvider
 {
     /// <summary>Gets a tenant and its companies by tenant uuid, or <c>null</c> when it does not exist.</summary>
-    Task<TenantInfo?> GetByUuidAsync(Guid tenantUuid, CancellationToken ct = default);
+    Task<TenantInfo?> GetByUuidAsync(Guid tenantUuid, CancellationToken cancellationToken = default);
 
     /// <summary>Gets a tenant and its companies by internal id, or <c>null</c> when it does not exist.</summary>
-    Task<TenantInfo?> GetByIdAsync(int tenantId, CancellationToken ct = default);
+    Task<TenantInfo?> GetByIdAsync(int tenantId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the tenant id that owns a company, or <c>null</c> when the company does not exist.</summary>
-    Task<int?> GetTenantIdOfCompanyAsync(int companyId, CancellationToken ct = default);
+    Task<int?> GetTenantIdOfCompanyAsync(int companyId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets what decides a user's allowed companies: their tenant, employee company and company grants.
     /// Cached; call <see cref="InvalidateUserAccessAsync"/> after changing roles or company access.
     /// </summary>
-    Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken ct = default);
+    Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the cached access data of one user.</summary>
-    Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken ct = default);
+    Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the cached snapshot of a tenant (call after status, plan, module or company changes).</summary>
-    Task InvalidateAsync(Guid tenantUuid, CancellationToken ct = default);
+    Task InvalidateAsync(Guid tenantUuid, CancellationToken cancellationToken = default);
 
     /// <summary>Removes the cached snapshot of a tenant by internal id.</summary>
-    Task InvalidateByIdAsync(int tenantId, CancellationToken ct = default);
+    Task InvalidateByIdAsync(int tenantId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Cached tenancy facts of one tenant.</summary>

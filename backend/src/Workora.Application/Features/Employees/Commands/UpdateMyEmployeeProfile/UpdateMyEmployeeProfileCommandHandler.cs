@@ -38,20 +38,20 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDetailDto>> Handle(UpdateMyEmployeeProfileCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDetailDto>> Handle(UpdateMyEmployeeProfileCommand request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDetailDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -59,7 +59,7 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
 
         employee.UpdateSelfProfile(request.Phone, request.Address);
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<EmployeeDetailDto>(employee);
         return ApiResponse<EmployeeDetailDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());

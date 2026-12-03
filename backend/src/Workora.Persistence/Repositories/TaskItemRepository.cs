@@ -16,27 +16,27 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
          .ThenBy(t => t.DueDate).ThenByDescending(t => t.Priority).ThenBy(t => t.Id);
 
     /// <inheritdoc />
-    public async Task<TaskItem?> GetDetailAsync(int id, CancellationToken ct = default) =>
+    public async Task<TaskItem?> GetDetailAsync(int id, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<TaskItem>()
             .Include(t => t.AssignedToEmployee)
             .Include(t => t.CreatedByEmployee)
             .Include(t => t.Comments)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(t => t.Id == id, ct);
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskItem>> GetAssignedToAsync(int employeeId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<TaskItem>> GetAssignedToAsync(int employeeId, CancellationToken cancellationToken = default) =>
         await OpenFirst(_dbContext.Set<TaskItem>().AsNoTracking()
             .Include(t => t.AssignedToEmployee)
             .Where(t => t.AssignedToEmployeeId == employeeId))
-            .Take(500).ToListAsync(ct);
+            .Take(500).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TaskItem>> GetCreatedByAsync(Guid userUuid, int? exceptAssigneeId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<TaskItem>> GetCreatedByAsync(Guid userUuid, int? exceptAssigneeId, CancellationToken cancellationToken = default) =>
         await OpenFirst(_dbContext.Set<TaskItem>().AsNoTracking()
             .Include(t => t.AssignedToEmployee)
             .Where(t => t.CreatedBy == userUuid && t.AssignedToEmployeeId != (exceptAssigneeId ?? 0)))
-            .Take(500).ToListAsync(ct);
+            .Take(500).ToListAsync(cancellationToken);
 
     private IQueryable<TaskItem> Scoped(TaskScope scope)
     {
@@ -51,7 +51,7 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
     }
 
     /// <inheritdoc />
-    public async Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> GetPagedAsync(TaskScope scope, TaskFilter filter, int pageNumber, int pageSize, CancellationToken ct = default)
+    public async Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> GetPagedAsync(TaskScope scope, TaskFilter filter, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var q = Scoped(scope);
         if (filter.Status.HasValue)
@@ -75,18 +75,18 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
                 || t.AssignedToEmployee.EmployeeCode.ToLower().Contains(term));
         }
 
-        var total = await q.CountAsync(ct);
+        var total = await q.CountAsync(cancellationToken);
         var items = await OpenFirst(q.Include(t => t.AssignedToEmployee))
-            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(ct);
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
         return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<(int Open, int InReview, int Overdue)> CountAsync(TaskScope scope, DateOnly today, CancellationToken ct = default)
+    public async Task<(int Open, int InReview, int Overdue)> CountAsync(TaskScope scope, DateOnly today, CancellationToken cancellationToken = default)
     {
         var open = Scoped(scope).Where(t => t.Status == TaskItemStatus.ToDo || t.Status == TaskItemStatus.InProgress || t.Status == TaskItemStatus.InReview);
-        return (await open.CountAsync(ct),
-            await open.CountAsync(t => t.Status == TaskItemStatus.InReview, ct),
-            await open.CountAsync(t => t.DueDate < today, ct));
+        return (await open.CountAsync(cancellationToken),
+            await open.CountAsync(t => t.Status == TaskItemStatus.InReview, cancellationToken),
+            await open.CountAsync(t => t.DueDate < today, cancellationToken));
     }
 }

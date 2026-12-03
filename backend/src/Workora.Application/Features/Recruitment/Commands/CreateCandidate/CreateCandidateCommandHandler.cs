@@ -34,9 +34,9 @@ public class CreateCandidateCommandHandler : IRequestHandler<CreateCandidateComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CandidateDto>> Handle(CreateCandidateCommand request, CancellationToken ct)
+    public async Task<ApiResponse<CandidateDto>> Handle(CreateCandidateCommand request, CancellationToken cancellationToken)
     {
-        var job = await _recruitmentRepository.GetByIdAsync(request.JobPostingId, ct);
+        var job = await _recruitmentRepository.GetByIdAsync(request.JobPostingId, cancellationToken);
         if (job == null)
         {
             return ApiResponse<CandidateDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
@@ -60,10 +60,10 @@ public class CreateCandidateCommandHandler : IRequestHandler<CreateCandidateComm
             request.Phone,
             request.ResumeUrl);
 
-        await _recruitmentRepository.AddCandidateAsync(candidate, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _recruitmentRepository.AddCandidateAsync(candidate, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _recruitmentRepository.GetCandidateByIdAsync(candidate.Id, ct);
+        var loaded = await _recruitmentRepository.GetCandidateByIdAsync(candidate.Id, cancellationToken);
         var dto = _mapper.Map<CandidateDto>(loaded ?? candidate);
         return ApiResponse<CandidateDto>.Success(dto, ResponseMessage.CandidateCreated.GetDescription());
     }

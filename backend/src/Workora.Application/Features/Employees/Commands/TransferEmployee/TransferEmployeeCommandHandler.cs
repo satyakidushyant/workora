@@ -41,27 +41,27 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDto>> Handle(TransferEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDto>> Handle(TransferEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
         }
 
-        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
-        var branch = await _branchRepository.GetByIdAsync(request.BranchId, ct);
+        var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
@@ -75,7 +75,7 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
 
         employee.Transfer(request.DepartmentId, request.DesignationId, request.BranchId, request.ManagerId, request.Notes);
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<EmployeeDto>(employee);
         return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeTransferred.GetDescription());

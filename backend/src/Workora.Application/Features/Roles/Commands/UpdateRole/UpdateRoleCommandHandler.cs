@@ -15,14 +15,14 @@ namespace Workora.Application.Features.Roles.Commands.UpdateRole;
 public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiResponse<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
-    private readonly RoleGuard _roleGuard;
+    private readonly IRoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateRoleCommandHandler"/> class.
     /// </summary>
-    public UpdateRoleCommandHandler(IRoleRepository roleRepository, RoleGuard roleGuard, IUnitOfWork unitOfWork, IMapper mapper)
+    public UpdateRoleCommandHandler(IRoleRepository roleRepository, IRoleGuard roleGuard, IUnitOfWork unitOfWork, IMapper mapper)
     {
         _roleRepository = roleRepository;
         _roleGuard = roleGuard;
@@ -31,9 +31,9 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<RoleDto>> Handle(UpdateRoleCommand request, CancellationToken ct)
+    public async Task<ApiResponse<RoleDto>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, ct);
+        var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
 
         _roleGuard.EnsureEditable(role);
 
-        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, request.Id, ct);
+        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, request.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
@@ -49,7 +49,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
 
         role.Update(request.Name, request.Description);
         _roleRepository.Update(role);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<RoleDto>(role);
         return ApiResponse<RoleDto>.Success(dto, ResponseMessage.RoleUpdated.GetDescription());

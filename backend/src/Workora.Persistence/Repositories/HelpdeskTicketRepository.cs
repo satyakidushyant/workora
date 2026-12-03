@@ -14,38 +14,39 @@ public class HelpdeskTicketRepository : GenericRepository<HelpdeskTicket>, IHelp
     public HelpdeskTicketRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<HelpdeskTicket?> GetWithCommentsAsync(int id, CancellationToken ct = default)
+    public async Task<HelpdeskTicket?> GetWithCommentsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<HelpdeskTicket>()
             .Include(x => x.RaisedByEmployee)
             .Include(x => x.AssignedToEmployee)
             .Include(x => x.Comments.OrderBy(c => c.CreatedAt))
                 .ThenInclude(c => c.User)
-            .FirstOrDefaultAsync(x => x.Id == id, ct);
+            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetTicketsByEmployeeAsync(int employeeId, CancellationToken ct = default)
+    public async Task<List<HelpdeskTicket>> GetTicketsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<HelpdeskTicket>()
             .Include(x => x.AssignedToEmployee)
             .Where(x => x.RaisedByEmployeeId == employeeId)
             .OrderByDescending(x => x.CreatedAt)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetTicketsByAssigneeAsync(int agentEmployeeId, CancellationToken ct = default)
+    public async Task<List<HelpdeskTicket>> GetTicketsByAssigneeAsync(int agentEmployeeId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<HelpdeskTicket>()
             .Include(x => x.RaisedByEmployee)
             .Where(x => x.AssignedToEmployeeId == agentEmployeeId)
             .OrderByDescending(x => x.CreatedAt)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<HelpdeskTicket>> GetCompanyTicketsAsync(int? companyId, TicketStatus? status, TicketCategory? category, TicketPriority? priority, CancellationToken ct = default)
+    public async Task<List<HelpdeskTicket>> GetCompanyTicketsAsync(int? companyId, TicketStatus? status, TicketCategory? category, TicketPriority? priority, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<HelpdeskTicket>()
             .Include(x => x.RaisedByEmployee)
@@ -72,19 +73,19 @@ public class HelpdeskTicketRepository : GenericRepository<HelpdeskTicket>, IHelp
             query = query.Where(x => x.Priority == priority.Value);
         }
 
-        return await query.OrderByDescending(x => x.CreatedAt).ToListAsync(ct);
+        return await query.OrderByDescending(x => x.CreatedAt).AsNoTracking().ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountForYearAsync(int year, CancellationToken ct = default)
+    public async Task<int> GetCountForYearAsync(int year, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<HelpdeskTicket>()
-            .CountAsync(x => x.CreatedAt.Year == year, ct);
+            .CountAsync(x => x.CreatedAt.Year == year, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddCommentAsync(HelpdeskTicketComment comment, CancellationToken ct = default)
+    public async Task AddCommentAsync(HelpdeskTicketComment comment, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<HelpdeskTicketComment>().AddAsync(comment, ct);
+        await _dbContext.Set<HelpdeskTicketComment>().AddAsync(comment, cancellationToken);
     }
 }

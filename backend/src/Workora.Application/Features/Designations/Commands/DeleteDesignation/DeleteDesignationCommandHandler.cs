@@ -25,16 +25,16 @@ public class DeleteDesignationCommandHandler : IRequestHandler<DeleteDesignation
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteDesignationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteDesignationCommand request, CancellationToken cancellationToken)
     {
-        var designation = await _designationRepository.GetByIdAsync(request.Id, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
         _designationRepository.Remove(designation);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.DesignationDeleted.GetDescription());
     }

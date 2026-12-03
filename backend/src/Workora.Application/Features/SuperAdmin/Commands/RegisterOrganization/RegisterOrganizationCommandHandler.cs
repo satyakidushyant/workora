@@ -31,7 +31,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
     private readonly IPasswordResetTokenRepository _resetTokenRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
-    private readonly CompanyProvisioner _companyProvisioner;
+    private readonly ICompanyProvisioner _companyProvisioner;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IAppLinkBuilder _links;
 
@@ -49,7 +49,7 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
         IPasswordResetTokenRepository resetTokenRepository,
         IPasswordHasher passwordHasher,
         ITokenService tokenService,
-        CompanyProvisioner companyProvisioner,
+        ICompanyProvisioner companyProvisioner,
         IUnitOfWork unitOfWork,
         IAppLinkBuilder links)
     {
@@ -73,12 +73,11 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
     /// </summary>
     public async Task<ApiResponse<OrganizationDto>> Handle(RegisterOrganizationCommand request, CancellationToken cancellationToken)
     {
-        var ct = cancellationToken;
         var code = request.Code.Trim().ToUpperInvariant();
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        if (await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == code, ct) != null ||
-            await _companyRepository.GetFirstOrDefaultAsync(c => c.Code == code, ct) != null)
+        if (await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == code, cancellationToken) != null ||
+            await _companyRepository.GetFirstOrDefaultAsync(c => c.Code == code, cancellationToken) != null)
         {
             return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
         }
@@ -93,38 +92,38 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             return ApiResponse<OrganizationDto>.Fail(ex.Message);
         }
 
-        if (!await _userRepository.IsEmailUniqueAsync(ownerEmail, ct))
+        if (!await _userRepository.IsEmailUniqueAsync(ownerEmail, cancellationToken))
         {
             return ApiResponse<OrganizationDto>.Fail("A user with the owner's email already exists.");
         }
 
         var plan = request.PlanId is { } planId
-            ? await _planRepository.GetFirstOrDefaultAsync(p => p.Id == planId && p.IsActive, ct)
-            : await _planRepository.GetFirstOrDefaultAsync(p => p.Code == DefaultPlanCode && p.IsActive, ct)
-              ?? await _planRepository.GetFirstOrDefaultAsync(p => p.IsActive && p.IsPublic, ct);
+            ? await _planRepository.GetFirstOrDefaultAsync(p => p.Id == planId && p.IsActive, cancellationToken)
+            : await _planRepository.GetFirstOrDefaultAsync(p => p.Code == DefaultPlanCode && p.IsActive, cancellationToken)
+              ?? await _planRepository.GetFirstOrDefaultAsync(p => p.IsActive && p.IsPublic, cancellationToken);
         if (plan == null)
         {
             return ApiResponse<OrganizationDto>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
         }
 
-        var ownerRole = await _roleRepository.GetByNameAsync(CompanyAccessResolver.TenantAdminRole, ct);
+        var ownerRole = await _roleRepository.GetByNameAsync(CompanyAccessResolver.TenantAdminRole, cancellationToken);
         if (ownerRole == null || ownerRole.TenantId != null)
         {
             return ApiResponse<OrganizationDto>.Fail("The TenantAdmin role is missing. Run the database seeder.");
         }
 
         // Everything below is one transaction: a failure leaves no half-created organization.
-        await _unitOfWork.EnsureTransactionAsync(ct);
+        await _unitOfWork.EnsureTransactionAsync(cancellationToken);
 
         // 1. Tenant (Provisioning).
         var tenant = Tenant.Create(code, request.Name, request.Email!, request.Phone);
-        await _tenantRepository.AddAsync(tenant, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _tenantRepository.AddAsync(tenant, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // 2. Trial subscription.
         var subscription = TenantSubscription.StartTrial(plan, today);
         subscription.AssignTenant(tenant.Id);
-        await _subscriptionRepository.AddAsync(subscription, ct);
+        await _subscriptionRepository.AddAsync(subscription, cancellationToken);
 
         // 3. First company.
         var company = Company.Create(
@@ -139,11 +138,11 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             request.Currency,
             request.Address);
         company.AssignTenant(tenant.Id);
-        await _companyRepository.AddAsync(company, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _companyRepository.AddAsync(company, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // 4. Default masters of the company.
-        await _companyProvisioner.SeedAsync(company, tenant.Id, today, tenantIsNew: true, ct);
+        await _companyProvisioner.SeedAsync(company, tenant.Id, today, tenantIsNew: true, cancellationToken);
 
         // 5. Owner user: TenantAdmin with the company as default. The password is random and never shown;
         //    the owner sets their own through the invitation link.
@@ -153,14 +152,14 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             string.IsNullOrWhiteSpace(request.OwnerLastName) ? "Admin" : request.OwnerLastName.Trim(),
             _passwordHasher.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))));
         owner.AssignTenant(tenant.Id);
-        await _userRepository.AddAsync(owner, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _userRepository.AddAsync(owner, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        await _userRepository.AssignUserRolesAsync(owner.Id, new[] { ownerRole.Id }, ct);
+        await _userRepository.AssignUserRolesAsync(owner.Id, new[] { ownerRole.Id }, cancellationToken);
 
         var access = UserCompanyAccess.Create(owner.Id, company.Id, isDefault: true);
         access.AssignTenant(tenant.Id);
-        await _accessRepository.AddAsync(access, ct);
+        await _accessRepository.AddAsync(access, cancellationToken);
 
         // 6. Ready: start the trial.
         tenant.StartTrial();
@@ -176,9 +175,9 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             owner.Email.Value,
             link);
         invitation.AssignTenant(tenant.Id);
-        await _resetTokenRepository.AddAsync(invitation, ct);
+        await _resetTokenRepository.AddAsync(invitation, cancellationToken);
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = new OrganizationDto
         {

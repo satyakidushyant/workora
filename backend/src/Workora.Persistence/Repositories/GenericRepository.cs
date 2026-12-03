@@ -28,33 +28,33 @@ public class GenericRepository<T> : IRepository<T>, IGenericRepository<T> where 
     }
 
     /// <inheritdoc />
-    public virtual async Task<T?> GetFirstOrDefaultAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken ct = default)
+    public virtual async Task<T?> GetFirstOrDefaultAsync(System.Linq.Expressions.Expression<Func<T, bool>> predicate, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<T>().FirstOrDefaultAsync(predicate, ct);
+        return await _dbContext.Set<T>().FirstOrDefaultAsync(predicate, cancellationToken);
     }
 
     /// <inheritdoc />
-    public virtual async Task<T?> GetByIdAsync(int id, CancellationToken ct = default)
+    public virtual async Task<T?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<T>().FindAsync(new object[] { id }, ct);
+        return await _dbContext.Set<T>().FindAsync(new object[] { id }, cancellationToken);
     }
 
     /// <inheritdoc />
-    public virtual async Task<T?> GetByUuidAsync(Guid uuid, CancellationToken ct = default)
+    public virtual async Task<T?> GetByUuidAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<T>().FirstOrDefaultAsync(x => x.Uuid == uuid, ct);
+        return await _dbContext.Set<T>().FirstOrDefaultAsync(x => x.Uuid == uuid, cancellationToken);
     }
 
     /// <inheritdoc />
-    public virtual async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken ct = default)
+    public virtual async Task<IReadOnlyList<T>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<T>().ToListAsync(ct);
+        return await _dbContext.Set<T>().ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public virtual async Task<T> AddAsync(T entity, CancellationToken ct = default)
+    public virtual async Task<T> AddAsync(T entity, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<T>().AddAsync(entity, ct);
+        await _dbContext.Set<T>().AddAsync(entity, cancellationToken);
         return entity;
     }
 

@@ -46,9 +46,9 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveRequestDto>> Handle(RejectLeaveCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveRequestDto>> Handle(RejectLeaveCommand request, CancellationToken cancellationToken)
     {
-        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, ct);
+        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (leaveRequest == null)
         {
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestNotFound.GetDescription());
@@ -60,7 +60,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveOnlyPendingCanBeRejected.GetDescription());
         }
 
-        var approver = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var approver = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         if (approver != null && approver.Id == leaveRequest.EmployeeId)
         {
             return ApiResponse<LeaveRequestDto>.Fail("You cannot approve or reject your own leave request.");
@@ -73,14 +73,14 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         leaveRequest.Reject(approverEmpId, role, request.Comments);
 
         var year = leaveRequest.StartDate.Year;
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, year, ct);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, year, cancellationToken);
         if (balance != null)
         {
             balance.ReleaseDays(leaveRequest.DaysCount);
         }
 
         _leaveRequestRepository.Update(leaveRequest);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
         return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveRejected.GetDescription());

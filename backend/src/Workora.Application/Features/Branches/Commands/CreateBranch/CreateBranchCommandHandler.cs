@@ -36,15 +36,15 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BranchDto>> Handle(CreateBranchCommand request, CancellationToken ct)
+    public async Task<ApiResponse<BranchDto>> Handle(CreateBranchCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<BranchDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        var isUnique = await _branchRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, ct);
+        var isUnique = await _branchRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<BranchDto>.Fail(ResponseMessage.BranchCodeAlreadyExists.GetDescription());
@@ -59,8 +59,8 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
             request.Timezone,
             request.IsHeadOffice);
 
-        await _branchRepository.AddAsync(branch, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _branchRepository.AddAsync(branch, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<BranchDto>(branch);
         return ApiResponse<BranchDto>.Success(dto, ResponseMessage.BranchCreated.GetDescription());

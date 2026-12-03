@@ -13,13 +13,13 @@ public static class DatabaseMigrator
     /// <summary>Applies pending migrations.</summary>
     /// <param name="context">The application's context (used when no migration connection is configured).</param>
     /// <param name="configuration">The configuration.</param>
-    /// <param name="ct">The cancellation token.</param>
-    public static async Task MigrateAsync(AppDbContext context, IConfiguration configuration, CancellationToken ct = default)
+    /// <param name="cancellationToken">The cancellation token.</param>
+    public static async Task MigrateAsync(AppDbContext context, IConfiguration configuration, CancellationToken cancellationToken = default)
     {
         var migrationConnection = configuration.GetConnectionString("MigrationConnection");
         if (string.IsNullOrWhiteSpace(migrationConnection))
         {
-            await context.Database.MigrateAsync(ct);
+            await context.Database.MigrateAsync(cancellationToken);
             return;
         }
 
@@ -28,6 +28,6 @@ public static class DatabaseMigrator
             .UseSnakeCaseNamingConvention()
             .Options;
         await using var owner = new AppDbContext(options, SystemTenantContext.Instance);
-        await owner.Database.MigrateAsync(ct);
+        await owner.Database.MigrateAsync(cancellationToken);
     }
 }

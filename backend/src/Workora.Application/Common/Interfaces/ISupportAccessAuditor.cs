@@ -8,7 +8,7 @@ namespace Workora.Application.Common.Interfaces;
 public interface ISupportAccessAuditor
 {
     /// <summary>Records one support-mode request.</summary>
-    Task RecordAsync(SupportAccessEntry entry, CancellationToken ct = default);
+    Task RecordAsync(SupportAccessEntry entry, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

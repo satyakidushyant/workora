@@ -11,7 +11,7 @@ public interface IPdfGenerationService
     /// <typeparam name="T">The type of the data model.</typeparam>
     /// <param name="templateName">The name of the template to use.</param>
     /// <param name="model">The data model.</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>A task that represents the asynchronous operation, returning the PDF file as a byte array.</returns>
-    Task<byte[]> GeneratePdfAsync<T>(string templateName, T model, CancellationToken ct = default);
+    Task<byte[]> GeneratePdfAsync<T>(string templateName, T model, CancellationToken cancellationToken = default);
 }

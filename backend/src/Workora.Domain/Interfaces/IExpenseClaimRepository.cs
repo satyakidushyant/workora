@@ -9,10 +9,10 @@ namespace Workora.Domain.Interfaces;
 public interface IExpenseClaimRepository : IRepository<ExpenseClaim>
 {
     /// <summary>Gets a claim with its employee (tracked).</summary>
-    Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken ct = default);
+    Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>Gets an employee's claims, newest first.</summary>
-    Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default);
+    Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Pages through a company's claims. With <paramref name="managerEmployeeId"/> only claims of that manager's
@@ -20,11 +20,11 @@ public interface IExpenseClaimRepository : IRepository<ExpenseClaim>
     /// </summary>
     Task<(IReadOnlyList<ExpenseClaim> Items, int TotalCount)> GetPagedAsync(
         int companyId, ExpenseStatus? status, ExpenseCategory? category, int? managerEmployeeId, string? searchTerm,
-        int pageNumber, int pageSize, CancellationToken ct = default);
+        int pageNumber, int pageSize, CancellationToken cancellationToken = default);
 
     /// <summary>Claims of a company approved by finance and not yet paid (tracked).</summary>
-    Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken ct = default);
+    Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken cancellationToken = default);
 
     /// <summary>Claims paid by a payroll run (tracked).</summary>
-    Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default);
+    Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default);
 }

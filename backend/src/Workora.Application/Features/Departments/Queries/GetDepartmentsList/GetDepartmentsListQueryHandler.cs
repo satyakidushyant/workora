@@ -30,7 +30,7 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<DepartmentDto>>> Handle(GetDepartmentsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<DepartmentDto>>> Handle(GetDepartmentsListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -39,12 +39,12 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
             request.PageSize,
             request.SearchTerm,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _departmentRepository.GetCountAsync(
             request.SearchTerm,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<DepartmentDto>>(departments);
         var paged = new PagedResponse<DepartmentDto>(dtos, totalCount, request.PageNumber, request.PageSize);

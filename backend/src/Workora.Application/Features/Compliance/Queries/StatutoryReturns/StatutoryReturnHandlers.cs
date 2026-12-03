@@ -30,10 +30,10 @@ public class GetStatutoryReportQueryHandler : IRequestHandler<GetStatutoryReport
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<StatutoryReportDto>> Handle(GetStatutoryReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<StatutoryReportDto>> Handle(GetStatutoryReportQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
-        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, ct);
+        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
         return ApiResponse<StatutoryReportDto>.Success(StatutoryRules.BuildReport(request.Month, request.Year, run));
     }
 }
@@ -56,10 +56,10 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<StatutoryExportFileDto>> Handle(ExportStatutoryReturnQuery request, CancellationToken ct)
+    public async Task<ApiResponse<StatutoryExportFileDto>> Handle(ExportStatutoryReturnQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
-        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, ct);
+        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
         if (!StatutoryRules.IsFinal(run))
         {
             return Fail(ResponseMessage.StatutoryPayrollNotApproved);

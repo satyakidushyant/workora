@@ -36,14 +36,14 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AiAssistantResponseDto>> Handle(AskWorkoraAiAssistantCommand request, CancellationToken ct)
+    public async Task<ApiResponse<AiAssistantResponseDto>> Handle(AskWorkoraAiAssistantCommand request, CancellationToken cancellationToken)
     {
         var promptLower = request.Prompt.ToLowerInvariant().Trim();
         
         var user = _currentUserService.UserId.HasValue 
-            ? await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct)
+            ? await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken)
             : null;
-        var employee = user != null ? await _employeeRepository.GetByUserIdAsync(user.Id, ct) : null;
+        var employee = user != null ? await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken) : null;
 
         // Natural language query intent routing
         if (promptLower.Contains("leave") && (promptLower.Contains("balance") || promptLower.Contains("remaining") || promptLower.Contains("how many")))
@@ -51,7 +51,7 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
             if (employee != null)
             {
                 var year = DateTimeOffset.UtcNow.Year;
-                var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, ct);
+                var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
                 var summary = string.Join(", ", balances.Select(b => $"{b.LeaveType?.Name ?? "Leave"}: {b.AvailableDays} days remaining"));
                 var reply = balances.Any()
                     ? $"Here are your current leave balances for {year}: {summary}."
@@ -70,7 +70,7 @@ public class AskWorkoraAiAssistantCommandHandler : IRequestHandler<AskWorkoraAiA
             if (employee != null)
             {
                 var today = DateOnly.FromDateTime(DateTime.UtcNow);
-                var todayAtt = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
+                var todayAtt = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
                 var checkInStr = todayAtt?.CheckInTime.HasValue == true ? todayAtt.CheckInTime.Value.ToString("HH:mm") : "N/A";
                 var reply = todayAtt != null
                     ? $"Today ({today:MMM dd}), you checked in at {checkInStr} UTC. Total logged hours: {todayAtt.WorkingHours:F1} hrs. Status: {todayAtt.Status}."

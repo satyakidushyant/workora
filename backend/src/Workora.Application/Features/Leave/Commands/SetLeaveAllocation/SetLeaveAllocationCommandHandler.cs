@@ -34,25 +34,25 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveBalanceDto>> Handle(SetLeaveAllocationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveBalanceDto>> Handle(SetLeaveAllocationCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<LeaveBalanceDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, ct);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
             return ApiResponse<LeaveBalanceDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription());
         }
 
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, leaveType.Id, request.Year, ct);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, leaveType.Id, request.Year, cancellationToken);
         if (balance == null)
         {
             balance = LeaveBalance.Create(employee.Id, leaveType.Id, request.Year, request.AllocatedDays);
-            await _leaveBalanceRepository.AddAsync(balance, ct);
+            await _leaveBalanceRepository.AddAsync(balance, cancellationToken);
         }
         else
         {
@@ -67,7 +67,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
             _leaveBalanceRepository.Update(balance);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = new LeaveBalanceDto(balance.Id, employee.Id, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
             balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays);

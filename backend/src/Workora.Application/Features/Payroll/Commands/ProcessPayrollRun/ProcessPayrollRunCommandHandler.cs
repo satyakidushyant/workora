@@ -16,7 +16,7 @@ namespace Workora.Application.Features.Payroll.Commands.ProcessPayrollRun;
 public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRunCommand, ApiResponse<PayrollRunDto>>
 {
     private readonly IPayrollRepository _payrollRepository;
-    private readonly PayrollRunBuilder _builder;
+    private readonly IPayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -25,7 +25,7 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
     /// </summary>
     public ProcessPayrollRunCommandHandler(
         IPayrollRepository payrollRepository,
-        PayrollRunBuilder builder,
+        IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {

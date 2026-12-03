@@ -26,9 +26,9 @@ public class GetTrainingProgramByIdQueryHandler : IRequestHandler<GetTrainingPro
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TrainingProgramDto>> Handle(GetTrainingProgramByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TrainingProgramDto>> Handle(GetTrainingProgramByIdQuery request, CancellationToken cancellationToken)
     {
-        var program = await _trainingRepository.GetWithEnrollmentsAsync(request.Id, ct);
+        var program = await _trainingRepository.GetWithEnrollmentsAsync(request.Id, cancellationToken);
         if (program == null)
         {
             return ApiResponse<TrainingProgramDto>.Fail(ResponseMessage.TrainingProgramNotFound.GetDescription());

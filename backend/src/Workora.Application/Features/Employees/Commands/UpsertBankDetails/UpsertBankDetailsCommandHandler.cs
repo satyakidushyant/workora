@@ -27,9 +27,9 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(UpsertBankDetailsCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(UpsertBankDetailsCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
             if (detail != null)
             {
                 detail.Update(request.BankName, request.AccountNumber, request.AccountHolderName, request.BranchCode, request.SwiftCode, request.IsPrimary);
-                await _employeeRepository.UpsertBankDetailAsync(detail, ct);
+                await _employeeRepository.UpsertBankDetailAsync(detail, cancellationToken);
             }
         }
         else
@@ -55,10 +55,10 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
                 request.SwiftCode,
                 request.IsPrimary);
 
-            await _employeeRepository.UpsertBankDetailAsync(newDetail, ct);
+            await _employeeRepository.UpsertBankDetailAsync(newDetail, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, ResponseMessage.BankDetailsUpdated.GetDescription());
     }
 }

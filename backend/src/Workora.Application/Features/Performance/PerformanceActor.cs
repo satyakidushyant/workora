@@ -68,14 +68,14 @@ public record PerformanceActor(int? EmployeeId, string Name, bool IsHr, bool IsM
 }
 
 /// <summary>Works out the signed-in <see cref="PerformanceActor"/>.</summary>
-public sealed class PerformanceActorResolver
+public sealed class PerformanceActorResolver : IPerformanceActorResolver
 {
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly ICurrentUserService _currentUser;
     private readonly IUserRepository _users;
 
     /// <summary>Initializes a new instance of the <see cref="PerformanceActorResolver"/> class.</summary>
-    public PerformanceActorResolver(SelfServiceEmployeeResolver self, ICurrentUserService currentUser, IUserRepository users)
+    public PerformanceActorResolver(ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, IUserRepository users)
     {
         _self = self;
         _currentUser = currentUser;
@@ -83,14 +83,14 @@ public sealed class PerformanceActorResolver
     }
 
     /// <summary>The signed-in user.</summary>
-    public async Task<PerformanceActor> ResolveAsync(CancellationToken ct)
+    public async Task<PerformanceActor> ResolveAsync(CancellationToken cancellationToken)
     {
-        var (employee, _) = await _self.ResolveAsync(ct);
+        var (employee, _) = await _self.ResolveAsync(cancellationToken);
         string name;
         if (employee != null) name = $"{employee.FirstName} {employee.LastName}".Trim();
         else
         {
-            var user = _currentUser.UserId.HasValue ? await _users.GetByUuidAsync(_currentUser.UserId.Value, ct) : null;
+            var user = _currentUser.UserId.HasValue ? await _users.GetByUuidAsync(_currentUser.UserId.Value, cancellationToken) : null;
             name = user != null ? $"{user.FirstName} {user.LastName}".Trim() : "HR";
         }
         return new PerformanceActor(employee?.Id, name,

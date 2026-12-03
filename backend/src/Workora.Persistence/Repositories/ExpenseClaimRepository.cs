@@ -16,13 +16,13 @@ public class ExpenseClaimRepository : GenericRepository<ExpenseClaim>, IExpenseC
     public ExpenseClaimRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken ct = default)
+    public async Task<ExpenseClaim?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExpenseClaims.Include(c => c.Employee).FirstOrDefaultAsync(c => c.Id == id, ct);
+        return await _dbContext.ExpenseClaims.Include(c => c.Employee).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default)
+    public async Task<List<ExpenseClaim>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.ExpenseClaims
             .AsNoTracking()
@@ -30,13 +30,13 @@ public class ExpenseClaimRepository : GenericRepository<ExpenseClaim>, IExpenseC
             .Where(c => c.EmployeeId == employeeId)
             .OrderByDescending(c => c.ExpenseDate)
             .ThenByDescending(c => c.CreatedAt)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<ExpenseClaim> Items, int TotalCount)> GetPagedAsync(
         int companyId, ExpenseStatus? status, ExpenseCategory? category, int? managerEmployeeId, string? searchTerm,
-        int pageNumber, int pageSize, CancellationToken ct = default)
+        int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.ExpenseClaims.AsNoTracking().Include(c => c.Employee).Where(c => c.CompanyId == companyId);
         if (status.HasValue)
@@ -61,30 +61,30 @@ public class ExpenseClaimRepository : GenericRepository<ExpenseClaim>, IExpenseC
                 || EF.Functions.ILike(c.Employee.EmployeeCode, term) || EF.Functions.ILike(c.Description, term));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         var items = await query
             .OrderBy(c => c.Status)
             .ThenByDescending(c => c.ExpenseDate)
             .ThenByDescending(c => c.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
         return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken ct = default)
+    public async Task<List<ExpenseClaim>> GetPayableAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.ExpenseClaims
             .Where(c => c.CompanyId == companyId && c.Status == ExpenseStatus.FinanceApproved && c.PayrollRunId == null)
             .OrderBy(c => c.ExpenseDate)
             .ThenBy(c => c.Id)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken ct = default)
+    public async Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ExpenseClaims.Where(c => c.PayrollRunId == payrollRunId).ToListAsync(ct);
+        return await _dbContext.ExpenseClaims.Where(c => c.PayrollRunId == payrollRunId).ToListAsync(cancellationToken);
     }
 }

@@ -67,7 +67,7 @@ public sealed class TenantDataRequestsHandler :
     }
 
     /// <inheritdoc />
-    public async Task<TenantExportFile> Handle(ExportMyTenantDataQuery request, CancellationToken ct)
+    public async Task<TenantExportFile> Handle(ExportMyTenantDataQuery request, CancellationToken cancellationToken)
     {
         if (_tenantContext.TenantId is not { } tenantId)
         {
@@ -81,22 +81,22 @@ public sealed class TenantDataRequestsHandler :
                 "Exporting organization data in support mode requires the sensitive-data permission.");
         }
 
-        var tenant = await _tenants.GetFirstOrDefaultAsync(t => t.Id == tenantId, ct)
+        var tenant = await _tenants.GetFirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
                      ?? throw new NotFoundException("Organization", tenantId);
-        return await ExportAsync(tenant, ct);
+        return await ExportAsync(tenant, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<TenantExportFile> Handle(ExportTenantDataQuery request, CancellationToken ct)
+    public async Task<TenantExportFile> Handle(ExportTenantDataQuery request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
-        return await ExportAsync(tenant, ct);
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
+        return await ExportAsync(tenant, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyDictionary<string, int>>> Handle(PurgeTenantDataCommand request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyDictionary<string, int>>> Handle(PurgeTenantDataCommand request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
         if (tenant.Status != TenantStatus.Cancelled)
         {
             return ApiResponse<IReadOnlyDictionary<string, int>>.Fail("Only a cancelled organization can be purged. Cancel it first.");
@@ -112,18 +112,18 @@ public sealed class TenantDataRequestsHandler :
             return ApiResponse<IReadOnlyDictionary<string, int>>.Fail("The confirmation code does not match the organization code.");
         }
 
-        var counts = await _purger.PurgeAsync(tenant.Id, ct);
+        var counts = await _purger.PurgeAsync(tenant.Id, cancellationToken);
         return ApiResponse<IReadOnlyDictionary<string, int>>.Success(counts, $"Organization {tenant.Code} data purged.");
     }
 
-    private async Task<TenantExportFile> ExportAsync(Tenant tenant, CancellationToken ct)
+    private async Task<TenantExportFile> ExportAsync(Tenant tenant, CancellationToken cancellationToken)
     {
         var path = Path.Combine(Path.GetTempPath(), $"workora-export-{Guid.NewGuid():N}.zip");
         try
         {
             await using (var file = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, useAsync: true))
             {
-                var counts = await _exporter.ExportAsync(tenant.Id, file, ct);
+                var counts = await _exporter.ExportAsync(tenant.Id, file, cancellationToken);
                 _logger.LogInformation("Exported tenant {TenantCode}: {Rows} rows in {Tables} tables.",
                     tenant.Code, counts.Values.Sum(), counts.Count);
             }
@@ -137,7 +137,7 @@ public sealed class TenantDataRequestsHandler :
         }
     }
 
-    private async Task<Tenant> LoadAsync(Guid tenantUuid, CancellationToken ct) =>
-        await _tenants.GetFirstOrDefaultAsync(t => t.Uuid == tenantUuid, ct)
+    private async Task<Tenant> LoadAsync(Guid tenantUuid, CancellationToken cancellationToken) =>
+        await _tenants.GetFirstOrDefaultAsync(t => t.Uuid == tenantUuid, cancellationToken)
         ?? throw new NotFoundException("Organization", tenantUuid);
 }

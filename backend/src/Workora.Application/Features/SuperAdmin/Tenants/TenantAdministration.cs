@@ -124,7 +124,7 @@ public class TenantAdministrationHandler :
     private readonly ISubscriptionRepository _subscriptions;
     private readonly IUserRepository _users;
     private readonly ITenantSnapshotProvider _snapshots;
-    private readonly TenantSubscriptionReader _reader;
+    private readonly ITenantSubscriptionReader _reader;
     private readonly ITenantLifecycleRunner _lifecycle;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -136,7 +136,7 @@ public class TenantAdministrationHandler :
         ISubscriptionRepository subscriptions,
         IUserRepository users,
         ITenantSnapshotProvider snapshots,
-        TenantSubscriptionReader reader,
+        ITenantSubscriptionReader reader,
         ITenantLifecycleRunner lifecycle,
         IUnitOfWork unitOfWork)
     {
@@ -150,29 +150,29 @@ public class TenantAdministrationHandler :
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(GetTenantDetailsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(GetTenantDetailsQuery request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, ct));
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken));
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(ChangeTenantSubscriptionCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(ChangeTenantSubscriptionCommand request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
         if (tenant.Status == TenantStatus.Cancelled)
         {
             return ApiResponse<TenantProfileDto>.Fail("A cancelled organization cannot get a new subscription.");
         }
 
-        var plan = await _subscriptions.GetPlanWithModulesAsync(request.PlanId, ct);
+        var plan = await _subscriptions.GetPlanWithModulesAsync(request.PlanId, cancellationToken);
         if (plan == null || !plan.IsActive)
         {
             return ApiResponse<TenantProfileDto>.Fail("Subscription plan not found.");
         }
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var current = await _subscriptions.GetCurrentAsync(tenant.Id, ct);
+        var current = await _subscriptions.GetCurrentAsync(tenant.Id, cancellationToken);
         var seatLimit = request.SeatLimit ?? plan.MaxEmployees;
         var companyLimit = request.CompanyLimit ?? plan.MaxCompanies;
         var isTrial = request.Status == "Trial";
@@ -190,8 +190,8 @@ public class TenantAdministrationHandler :
             next.AssignTenant(tenant.Id);
 
             // The old row must be saved as not current before the new current row (unique index).
-            await _unitOfWork.SaveChangesAsync(ct);
-            await _subscriptions.AddAsync(next, ct);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await _subscriptions.AddAsync(next, cancellationToken);
         }
         else
         {
@@ -217,18 +217,18 @@ public class TenantAdministrationHandler :
             _tenants.Update(tenant);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
-        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, ct), "Subscription updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), "Subscription updated.");
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(SetTenantModuleOverridesCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(SetTenantModuleOverridesCommand request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
         var wanted = request.Overrides.ToDictionary(o => o.ModuleCode.Trim().ToUpperInvariant(), o => o.IsEnabled);
-        var existing = await _subscriptions.GetOverridesAsync(tenant.Id, ct);
+        var existing = await _subscriptions.GetOverridesAsync(tenant.Id, cancellationToken);
 
         foreach (var row in existing)
         {
@@ -247,20 +247,20 @@ public class TenantAdministrationHandler :
         {
             var row = TenantModuleOverride.Create(code, enabled);
             row.AssignTenant(tenant.Id);
-            await _subscriptions.AddOverrideAsync(row, ct);
+            await _subscriptions.AddOverrideAsync(row, cancellationToken);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
-        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, ct), "Modules updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), "Modules updated.");
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(ChangeTenantStatusCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(ChangeTenantStatusCommand request, CancellationToken cancellationToken)
     {
-        var tenant = await LoadAsync(request.TenantUuid, ct);
-        var current = await _subscriptions.GetCurrentAsync(tenant.Id, ct);
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
+        var current = await _subscriptions.GetCurrentAsync(tenant.Id, cancellationToken);
 
         switch (request.Action)
         {
@@ -294,7 +294,7 @@ public class TenantAdministrationHandler :
             case TenantStatusAction.Cancel:
                 tenant.Cancel();
                 current?.Cancel();
-                await _users.BumpSecurityVersionForTenantAsync(tenant.Id, ct);
+                await _users.BumpSecurityVersionForTenantAsync(tenant.Id, cancellationToken);
                 break;
 
             default:
@@ -302,20 +302,20 @@ public class TenantAdministrationHandler :
         }
 
         _tenants.Update(tenant);
-        await _unitOfWork.SaveChangesAsync(ct);
-        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, ct), $"Organization status is now {tenant.Status}.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), $"Organization status is now {tenant.Status}.");
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantLifecycleResult>> Handle(RunTenantLifecycleCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TenantLifecycleResult>> Handle(RunTenantLifecycleCommand request, CancellationToken cancellationToken)
     {
-        var result = await _lifecycle.RunAsync(request.Today ?? DateOnly.FromDateTime(DateTime.UtcNow), ct);
+        var result = await _lifecycle.RunAsync(request.Today ?? DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken);
         return ApiResponse<TenantLifecycleResult>.Success(result);
     }
 
-    private async Task<Tenant> LoadAsync(Guid tenantUuid, CancellationToken ct) =>
-        await _tenants.GetFirstOrDefaultAsync(t => t.Uuid == tenantUuid, ct)
+    private async Task<Tenant> LoadAsync(Guid tenantUuid, CancellationToken cancellationToken) =>
+        await _tenants.GetFirstOrDefaultAsync(t => t.Uuid == tenantUuid, cancellationToken)
         ?? throw new NotFoundException("Organization", tenantUuid);
 }

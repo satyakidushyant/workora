@@ -24,9 +24,9 @@ public class GetEmployeeVisitHistoryQueryHandler : IRequestHandler<GetEmployeeVi
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<List<FieldVisitDto>>> Handle(GetEmployeeVisitHistoryQuery request, CancellationToken ct)
+    public async Task<ApiResponse<List<FieldVisitDto>>> Handle(GetEmployeeVisitHistoryQuery request, CancellationToken cancellationToken)
     {
-        var visits = await _fieldVisitRepository.GetVisitsByEmployeeAsync(request.EmployeeId, request.FromDate, request.ToDate, ct);
+        var visits = await _fieldVisitRepository.GetVisitsByEmployeeAsync(request.EmployeeId, request.FromDate, request.ToDate, cancellationToken);
         var dtos = _mapper.Map<List<FieldVisitDto>>(visits);
         return ApiResponse<List<FieldVisitDto>>.Success(dtos);
     }

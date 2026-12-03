@@ -26,9 +26,9 @@ public class GetPolicyByIdQueryHandler : IRequestHandler<GetPolicyByIdQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PolicyDto>> Handle(GetPolicyByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PolicyDto>> Handle(GetPolicyByIdQuery request, CancellationToken cancellationToken)
     {
-        var policy = await _policyRepository.GetWithAcknowledgmentsAsync(request.Id, ct);
+        var policy = await _policyRepository.GetWithAcknowledgmentsAsync(request.Id, cancellationToken);
         if (policy == null)
         {
             return ApiResponse<PolicyDto>.Fail(ResponseMessage.PolicyNotFound.GetDescription());

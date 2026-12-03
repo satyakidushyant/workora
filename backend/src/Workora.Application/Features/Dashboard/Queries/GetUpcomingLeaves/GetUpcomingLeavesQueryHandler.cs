@@ -26,7 +26,7 @@ public class GetUpcomingLeavesQueryHandler : IRequestHandler<GetUpcomingLeavesQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> Handle(GetUpcomingLeavesQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> Handle(GetUpcomingLeavesQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
@@ -36,7 +36,7 @@ public class GetUpcomingLeavesQueryHandler : IRequestHandler<GetUpcomingLeavesQu
             return ApiResponse<IReadOnlyList<UpcomingLeaveDto>>.Success(Array.Empty<UpcomingLeaveDto>());
         }
 
-        var leaves = await _analyticsRepository.GetUpcomingLeavesAsync(effectiveCompanyId, request.DaysAhead, ct);
+        var leaves = await _analyticsRepository.GetUpcomingLeavesAsync(effectiveCompanyId, request.DaysAhead, cancellationToken);
 
         var dtos = leaves.Select(l => new UpcomingLeaveDto(
             l.Id,

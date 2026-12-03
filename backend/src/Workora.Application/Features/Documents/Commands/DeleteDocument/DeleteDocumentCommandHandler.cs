@@ -25,16 +25,16 @@ public class DeleteDocumentCommandHandler : IRequestHandler<DeleteDocumentComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteDocumentCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteDocumentCommand request, CancellationToken cancellationToken)
     {
-        var doc = await _documentRepository.GetByIdAsync(request.Id, ct);
+        var doc = await _documentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (doc == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.DocumentNotFound.GetDescription());
         }
 
         _documentRepository.Remove(doc);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.DocumentDeleted.GetDescription());
     }

@@ -22,14 +22,14 @@ public static class SessionTenantClaims
     /// <param name="snapshots">The tenant snapshot provider.</param>
     /// <param name="preferredCompanyUuid">The company asked for (refresh or switch-company), if any.</param>
     /// <param name="requirePreferred">Whether the preferred company must be used (switch-company).</param>
-    /// <param name="ct">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     public static async Task<TokenTenantClaims?> ResolveAsync(
         User user,
         IEnumerable<string> roles,
         ITenantSnapshotProvider snapshots,
         Guid? preferredCompanyUuid,
         bool requirePreferred,
-        CancellationToken ct)
+        CancellationToken cancellationToken)
     {
         if (user.TenantId is null)
         {
@@ -42,13 +42,13 @@ public static class SessionTenantClaims
             return null;
         }
 
-        var tenant = await snapshots.GetByIdAsync(user.TenantId.Value, ct)
+        var tenant = await snapshots.GetByIdAsync(user.TenantId.Value, cancellationToken)
                      ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, "Your organization was not found.");
 
         var isTenantAdmin = roles.Contains(CompanyAccessResolver.TenantAdminRole, StringComparer.OrdinalIgnoreCase);
         EnsureSignInAllowed(tenant, isTenantAdmin);
 
-        var access = await snapshots.GetUserAccessAsync(user.Uuid, ct);
+        var access = await snapshots.GetUserAccessAsync(user.Uuid, cancellationToken);
         var companies = CompanyAccessResolver.Resolve(tenant, access, isTenantAdmin);
 
         TenantCompanyInfo? company = null;

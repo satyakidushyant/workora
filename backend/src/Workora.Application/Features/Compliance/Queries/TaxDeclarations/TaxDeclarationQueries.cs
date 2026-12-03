@@ -37,13 +37,13 @@ public record GetTaxDeclarationsListQuery : PagedQueryBase, IRequest<ApiResponse
 public class GetMyTaxDeclarationQueryHandler : IRequestHandler<GetMyTaxDeclarationQuery, ApiResponse<MyTaxDeclarationDto>>
 {
     private readonly ITaxDeclarationRepository _declarations;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
 
     /// <summary>
     /// Initializes a new instance of the handler.
     /// </summary>
-    public GetMyTaxDeclarationQueryHandler(ITaxDeclarationRepository declarations, SelfServiceEmployeeResolver self, IDateTimeProvider clock)
+    public GetMyTaxDeclarationQueryHandler(ITaxDeclarationRepository declarations, ISelfServiceEmployeeResolver self, IDateTimeProvider clock)
     {
         _declarations = declarations;
         _self = self;
@@ -51,9 +51,9 @@ public class GetMyTaxDeclarationQueryHandler : IRequestHandler<GetMyTaxDeclarati
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<MyTaxDeclarationDto>> Handle(GetMyTaxDeclarationQuery request, CancellationToken ct)
+    public async Task<ApiResponse<MyTaxDeclarationDto>> Handle(GetMyTaxDeclarationQuery request, CancellationToken cancellationToken)
     {
-        var (employee, error) = await _self.ResolveAsync(ct);
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
             return ApiResponse<MyTaxDeclarationDto>.Fail(error!.Value.GetDescription());
@@ -61,7 +61,7 @@ public class GetMyTaxDeclarationQueryHandler : IRequestHandler<GetMyTaxDeclarati
 
         var current = TaxYear.Current(_clock.UtcNow);
         var year = request.FinancialYear ?? current;
-        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, year, ct);
+        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, year, cancellationToken);
         var inWindow = year >= current && year <= current + 1;
         var canEdit = inWindow && declaration?.Status != TaxDeclarationStatus.Verified;
         return ApiResponse<MyTaxDeclarationDto>.Success(new MyTaxDeclarationDto(
@@ -89,12 +89,12 @@ public class GetTaxDeclarationsListQueryHandler : IRequestHandler<GetTaxDeclarat
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<TaxDeclarationDto>>> Handle(GetTaxDeclarationsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<TaxDeclarationDto>>> Handle(GetTaxDeclarationsListQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
         var year = request.FinancialYear ?? TaxYear.Current(_clock.UtcNow);
         var (items, total) = await _declarations.GetPagedAsync(companyId, year, request.Status, request.SearchTerm,
-            request.PageNumber, request.PageSize, ct);
+            request.PageNumber, request.PageSize, cancellationToken);
         var dtos = items.Select(TaxDeclarationMapper.ToDto).ToList();
         return ApiResponse<PagedResponse<TaxDeclarationDto>>.Success(
             new PagedResponse<TaxDeclarationDto>(dtos, total, request.PageNumber, request.PageSize));

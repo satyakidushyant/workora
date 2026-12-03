@@ -16,22 +16,22 @@ public class PermissionRepository : GenericRepository<Permission>, IPermissionRe
     public PermissionRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public override async Task<IReadOnlyList<Permission>> GetAllAsync(CancellationToken ct = default)
+    public override async Task<IReadOnlyList<Permission>> GetAllAsync(CancellationToken cancellationToken = default)
 
     {
         return await _dbContext.Permissions
             .AsNoTracking()
             .OrderBy(p => p.Module)
             .ThenBy(p => p.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Permission>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Permission>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken cancellationToken = default)
     {
         var idList = ids.Distinct().ToList();
         return await _dbContext.Permissions
             .Where(p => idList.Contains(p.Id))
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 }

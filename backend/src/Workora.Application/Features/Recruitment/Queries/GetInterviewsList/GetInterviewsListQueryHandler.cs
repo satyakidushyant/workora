@@ -27,9 +27,9 @@ public class GetInterviewsListQueryHandler : IRequestHandler<GetInterviewsListQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<InterviewDto>>> Handle(GetInterviewsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<InterviewDto>>> Handle(GetInterviewsListQuery request, CancellationToken cancellationToken)
     {
-        var interviews = await _recruitmentRepository.GetInterviewsListAsync(request.InterviewerId, request.CandidateId, request.Status, ct);
+        var interviews = await _recruitmentRepository.GetInterviewsListAsync(request.InterviewerId, request.CandidateId, request.Status, cancellationToken);
         var filtered = interviews
             .Where(i => string.IsNullOrWhiteSpace(request.SearchTerm) ||
                         (i.LocationOrLink != null && i.LocationOrLink.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase)) ||

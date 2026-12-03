@@ -30,7 +30,7 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetLeaveRequestsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetLeaveRequestsListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -43,7 +43,7 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
             request.FromDate,
             request.ToDate,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var totalCount = await _leaveRequestRepository.GetCountAsync(
             request.EmployeeId,
@@ -52,7 +52,7 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
             request.FromDate,
             request.ToDate,
             targetCompanyId,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<LeaveRequestDto>>(requests);
         var paged = new PagedResponse<LeaveRequestDto>(dtos, totalCount, request.PageNumber, request.PageSize);

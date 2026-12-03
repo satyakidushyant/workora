@@ -26,9 +26,9 @@ public class GetPayslipByIdQueryHandler : IRequestHandler<GetPayslipByIdQuery, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayslipDto>> Handle(GetPayslipByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PayslipDto>> Handle(GetPayslipByIdQuery request, CancellationToken cancellationToken)
     {
-        var payslip = await _payrollRepository.GetPayslipByIdAsync(request.Id, ct);
+        var payslip = await _payrollRepository.GetPayslipByIdAsync(request.Id, cancellationToken);
         if (payslip == null)
         {
             return ApiResponse<PayslipDto>.Fail(ResponseMessage.PayslipNotFound.GetDescription());

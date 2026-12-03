@@ -17,46 +17,46 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     public UserRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public override async Task<User?> GetByIdAsync(int id, CancellationToken ct = default)
+    public override async Task<User?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users
             .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
                     .ThenInclude(r => r.RolePermissions)
                         .ThenInclude(rp => rp.Permission)
-            .FirstOrDefaultAsync(u => u.Id == id, ct);
+            .FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public override async Task<User?> GetByUuidAsync(Guid uuid, CancellationToken ct = default)
+    public override async Task<User?> GetByUuidAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users
             .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
                     .ThenInclude(r => r.RolePermissions)
                         .ThenInclude(rp => rp.Permission)
-            .FirstOrDefaultAsync(u => u.Uuid == uuid, ct);
+            .FirstOrDefaultAsync(u => u.Uuid == uuid, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken ct = default)
+    public async Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users
             .Include(u => u.UserRoles)
                 .ThenInclude(ur => ur.Role)
                     .ThenInclude(r => r.RolePermissions)
                         .ThenInclude(rp => rp.Permission)
-            .FirstOrDefaultAsync(u => u.Email == email, ct);
+            .FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsEmailUniqueAsync(EmailAddress email, CancellationToken ct = default)
+    public async Task<bool> IsEmailUniqueAsync(EmailAddress email, CancellationToken cancellationToken = default)
     {
-        return !await _dbContext.Users.AnyAsync(u => u.Email == email, ct);
+        return !await _dbContext.Users.AnyAsync(u => u.Email == email, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<User>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<User>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Users
             .Include(u => u.UserRoles)
@@ -72,7 +72,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             var tenantId = await _dbContext.Companies
                 .Where(c => c.Id == cid)
                 .Select(c => (int?)c.TenantId)
-                .FirstOrDefaultAsync(ct);
+                .FirstOrDefaultAsync(cancellationToken);
 
             query = query.Where(u => tenantId != null && u.TenantId == tenantId);
         }
@@ -94,11 +94,11 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             .OrderBy(u => u.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Users.AsNoTracking().AsQueryable();
 
@@ -110,7 +110,7 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             var tenantId = await _dbContext.Companies
                 .Where(c => c.Id == cid)
                 .Select(c => (int?)c.TenantId)
-                .FirstOrDefaultAsync(ct);
+                .FirstOrDefaultAsync(cancellationToken);
 
             query = query.Where(u => tenantId != null && u.TenantId == tenantId);
         }
@@ -128,53 +128,53 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             query = query.Where(u => u.IsActive == isActive.Value);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasOtherSuperAdminAsync(int excludeUserId, CancellationToken ct = default)
+    public async Task<bool> HasOtherSuperAdminAsync(int excludeUserId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Users.AnyAsync(u => u.Id != excludeUserId && u.IsActive, ct);
+        return await _dbContext.Users.AnyAsync(u => u.Id != excludeUserId && u.IsActive, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AssignUserRolesAsync(int userId, IEnumerable<int> roleIds, CancellationToken ct = default)
+    public async Task AssignUserRolesAsync(int userId, IEnumerable<int> roleIds, CancellationToken cancellationToken = default)
     {
         var existingUserRoles = await _dbContext.UserRoles
             .Where(ur => ur.UserId == userId)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         _dbContext.UserRoles.RemoveRange(existingUserRoles);
 
         var validRoleIds = await _dbContext.Roles
             .Where(r => roleIds.Contains(r.Id))
             .Select(r => r.Id)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var newUserRoles = validRoleIds
             .Select(rId => UserRole.Create(userId, rId))
             .ToList();
 
-        await _dbContext.UserRoles.AddRangeAsync(newUserRoles, ct);
+        await _dbContext.UserRoles.AddRangeAsync(newUserRoles, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken ct = default)
+    public async Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users.AnyAsync(u =>
             u.Id != excludeUserId &&
             u.IsActive &&
             u.TenantId == tenantId &&
-            u.UserRoles.Any(ur => ur.Role.Name == roleName), ct);
+            u.UserRoles.Any(ur => ur.Role.Name == roleName), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken ct = default)
+    public async Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken cancellationToken = default)
     {
         var users = await _dbContext.Users
             .IgnoreQueryFilters([QueryFilters.Tenant])
             .Where(u => u.TenantId == tenantId)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         foreach (var user in users)
         {
@@ -185,11 +185,11 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     }
 
     /// <inheritdoc />
-    public async Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken ct = default)
+    public async Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken cancellationToken = default)
     {
         var users = await _dbContext.Users
             .Where(u => u.UserRoles.Any(ur => ur.RoleId == roleId))
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         foreach (var user in users)
         {

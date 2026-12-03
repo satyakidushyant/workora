@@ -33,9 +33,9 @@ public class CreateJobOfferCommandHandler : IRequestHandler<CreateJobOfferComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobOfferDto>> Handle(CreateJobOfferCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobOfferDto>> Handle(CreateJobOfferCommand request, CancellationToken cancellationToken)
     {
-        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.CandidateId, ct);
+        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.CandidateId, cancellationToken);
         if (candidate == null)
         {
             return ApiResponse<JobOfferDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());
@@ -48,14 +48,14 @@ public class CreateJobOfferCommandHandler : IRequestHandler<CreateJobOfferComman
             request.ExpiryDate,
             request.Notes);
 
-        await _recruitmentRepository.AddOfferAsync(offer, ct);
+        await _recruitmentRepository.AddOfferAsync(offer, cancellationToken);
 
         candidate.MoveStage(CandidateStage.Offered);
         _recruitmentRepository.UpdateCandidate(candidate);
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _recruitmentRepository.GetOfferByIdAsync(offer.Id, ct);
+        var loaded = await _recruitmentRepository.GetOfferByIdAsync(offer.Id, cancellationToken);
         var dto = _mapper.Map<JobOfferDto>(loaded ?? offer);
         return ApiResponse<JobOfferDto>.Success(dto, ResponseMessage.JobOfferCreated.GetDescription());
     }

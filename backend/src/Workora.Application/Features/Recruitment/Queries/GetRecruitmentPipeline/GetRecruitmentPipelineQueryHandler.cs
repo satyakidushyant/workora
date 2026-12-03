@@ -21,9 +21,9 @@ public class GetRecruitmentPipelineQueryHandler : IRequestHandler<GetRecruitment
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<RecruitmentPipelineDto>> Handle(GetRecruitmentPipelineQuery request, CancellationToken ct)
+    public async Task<ApiResponse<RecruitmentPipelineDto>> Handle(GetRecruitmentPipelineQuery request, CancellationToken cancellationToken)
     {
-        var metrics = await _recruitmentRepository.GetPipelineStageMetricsAsync(request.JobPostingId, request.CompanyId, ct);
+        var metrics = await _recruitmentRepository.GetPipelineStageMetricsAsync(request.JobPostingId, request.CompanyId, cancellationToken);
 
         var stageList = metrics.Select(kv => new PipelineStageMetricsDto(kv.Key, kv.Value)).ToList();
         var total = stageList.Sum(s => s.Count);

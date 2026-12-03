@@ -16,7 +16,7 @@ public class TrainingRepository : GenericRepository<TrainingProgram>, ITrainingR
     public TrainingRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<TrainingProgram>> GetProgramsPagedAsync(int pageNumber, int pageSize, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<TrainingProgram>> GetProgramsPagedAsync(int pageNumber, int pageSize, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<TrainingProgram>()
             .AsNoTracking()
@@ -32,11 +32,11 @@ public class TrainingRepository : GenericRepository<TrainingProgram>, ITrainingR
             .OrderByDescending(t => t.StartDate)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetProgramsCountAsync(int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetProgramsCountAsync(int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<TrainingProgram>().AsNoTracking().AsQueryable();
 
@@ -45,31 +45,31 @@ public class TrainingRepository : GenericRepository<TrainingProgram>, ITrainingR
             query = query.Where(t => t.CompanyId == companyId.Value);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<TrainingProgram?> GetWithEnrollmentsAsync(int id, CancellationToken ct = default)
+    public async Task<TrainingProgram?> GetWithEnrollmentsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<TrainingProgram>()
             .Include(t => t.Enrollments)
             .ThenInclude(e => e.Employee)
-            .FirstOrDefaultAsync(t => t.Id == id, ct);
+            .FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddEnrollmentAsync(TrainingEnrollment enrollment, CancellationToken ct = default)
+    public async Task AddEnrollmentAsync(TrainingEnrollment enrollment, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<TrainingEnrollment>().AddAsync(enrollment, ct);
+        await _dbContext.Set<TrainingEnrollment>().AddAsync(enrollment, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<TrainingEnrollment?> GetEnrollmentByIdAsync(int id, CancellationToken ct = default)
+    public async Task<TrainingEnrollment?> GetEnrollmentByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<TrainingEnrollment>()
             .Include(e => e.TrainingProgram)
             .Include(e => e.Employee)
-            .FirstOrDefaultAsync(e => e.Id == id, ct);
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />

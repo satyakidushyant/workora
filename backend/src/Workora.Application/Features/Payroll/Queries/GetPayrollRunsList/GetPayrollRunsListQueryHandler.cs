@@ -27,12 +27,12 @@ public class GetPayrollRunsListQueryHandler : IRequestHandler<GetPayrollRunsList
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> Handle(GetPayrollRunsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<PayrollRunDto>>> Handle(GetPayrollRunsListQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
-        var runs = await _payrollRepository.GetPagedRunsAsync(request.PageNumber, request.PageSize, companyId, request.Status, ct);
-        var totalCount = await _payrollRepository.GetRunsCountAsync(companyId, request.Status, ct);
-        var counts = await _payrollRepository.GetPayslipCountsAsync(runs.Select(r => r.Id).ToList(), ct);
+        var runs = await _payrollRepository.GetPagedRunsAsync(request.PageNumber, request.PageSize, companyId, request.Status, cancellationToken);
+        var totalCount = await _payrollRepository.GetRunsCountAsync(companyId, request.Status, cancellationToken);
+        var counts = await _payrollRepository.GetPayslipCountsAsync(runs.Select(r => r.Id).ToList(), cancellationToken);
 
         var dtos = runs
             .Select(r => _mapper.Map<PayrollRunDto>(r) with { TotalEmployees = counts.GetValueOrDefault(r.Id) })

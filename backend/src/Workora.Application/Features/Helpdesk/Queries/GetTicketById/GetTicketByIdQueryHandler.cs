@@ -26,9 +26,9 @@ public class GetTicketByIdQueryHandler : IRequestHandler<GetTicketByIdQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(GetTicketByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(GetTicketByIdQuery request, CancellationToken cancellationToken)
     {
-        var ticket = await _ticketRepository.GetWithCommentsAsync(request.TicketId, ct);
+        var ticket = await _ticketRepository.GetWithCommentsAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
             return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());

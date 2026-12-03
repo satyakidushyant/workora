@@ -21,44 +21,44 @@ public sealed class SubscriptionRepository : ISubscriptionRepository
     }
 
     /// <inheritdoc />
-    public Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken ct = default) =>
-        _db.SubscriptionPlans.Include(p => p.Modules).FirstOrDefaultAsync(p => p.Id == planId, ct);
+    public Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken cancellationToken = default) =>
+        _db.SubscriptionPlans.Include(p => p.Modules).FirstOrDefaultAsync(p => p.Id == planId, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken ct = default) =>
-        await _db.SubscriptionPlans.AsNoTracking().Include(p => p.Modules).OrderBy(p => p.Price).ThenBy(p => p.Id).ToListAsync(ct);
+    public async Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken cancellationToken = default) =>
+        await _db.SubscriptionPlans.AsNoTracking().Include(p => p.Modules).OrderBy(p => p.Price).ThenBy(p => p.Id).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task<bool> IsPlanInUseAsync(int planId, CancellationToken ct = default) =>
-        _db.TenantSubscriptions.IgnoreQueryFilters([QueryFilters.Tenant]).AnyAsync(s => s.PlanId == planId && s.IsCurrent, ct);
+    public Task<bool> IsPlanInUseAsync(int planId, CancellationToken cancellationToken = default) =>
+        _db.TenantSubscriptions.IgnoreQueryFilters([QueryFilters.Tenant]).AnyAsync(s => s.PlanId == planId && s.IsCurrent, cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken ct = default) =>
+    public async Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken cancellationToken = default) =>
         await _db.TenantSubscriptions
             .IgnoreQueryFilters([QueryFilters.Tenant])
             .Where(s => s.PlanId == planId && s.IsCurrent)
             .Join(_db.Tenants, s => s.TenantId, t => t.Id, (s, t) => t.Uuid)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task<TenantSubscription?> GetCurrentAsync(int tenantId, CancellationToken ct = default) =>
+    public Task<TenantSubscription?> GetCurrentAsync(int tenantId, CancellationToken cancellationToken = default) =>
         _db.TenantSubscriptions
             .Include(s => s.Plan)
             .Where(s => s.TenantId == tenantId && s.IsCurrent)
             .OrderByDescending(s => s.Id)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task AddAsync(TenantSubscription subscription, CancellationToken ct = default) =>
-        await _db.TenantSubscriptions.AddAsync(subscription, ct);
+    public async Task AddAsync(TenantSubscription subscription, CancellationToken cancellationToken = default) =>
+        await _db.TenantSubscriptions.AddAsync(subscription, cancellationToken);
 
     /// <inheritdoc />
-    public Task<List<TenantModuleOverride>> GetOverridesAsync(int tenantId, CancellationToken ct = default) =>
-        _db.TenantModuleOverrides.Where(o => o.TenantId == tenantId).OrderBy(o => o.ModuleCode).ToListAsync(ct);
+    public Task<List<TenantModuleOverride>> GetOverridesAsync(int tenantId, CancellationToken cancellationToken = default) =>
+        _db.TenantModuleOverrides.Where(o => o.TenantId == tenantId).OrderBy(o => o.ModuleCode).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task AddOverrideAsync(TenantModuleOverride moduleOverride, CancellationToken ct = default) =>
-        await _db.TenantModuleOverrides.AddAsync(moduleOverride, ct);
+    public async Task AddOverrideAsync(TenantModuleOverride moduleOverride, CancellationToken cancellationToken = default) =>
+        await _db.TenantModuleOverrides.AddAsync(moduleOverride, cancellationToken);
 
     /// <inheritdoc />
     public void RemoveOverride(TenantModuleOverride moduleOverride) => _db.TenantModuleOverrides.Remove(moduleOverride);

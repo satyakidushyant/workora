@@ -26,16 +26,16 @@ public class UnassignShiftCommandHandler : IRequestHandler<UnassignShiftCommand,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(UnassignShiftCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(UnassignShiftCommand request, CancellationToken cancellationToken)
     {
-        var activeAssignment = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId, request.EffectiveTo, ct);
+        var activeAssignment = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId, request.EffectiveTo, cancellationToken);
         if (activeAssignment == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.ShiftNoActiveAssignment.GetDescription());
         }
 
         activeAssignment.EndAssignment(request.EffectiveTo);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.ShiftUnassigned.GetDescription());
     }

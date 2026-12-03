@@ -38,24 +38,24 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(RequestAttendanceCorrectionCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(RequestAttendanceCorrectionCommand request, CancellationToken cancellationToken)
     {
         var user = _currentUserService.UserId.HasValue
-            ? await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct)
+            ? await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken)
             : null;
-        var employee = user != null ? await _employeeRepository.GetByUserIdAsync(user.Id, ct) : null;
+        var employee = user != null ? await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken) : null;
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
-        var found = await _attendanceRepository.GetByIdAsync(request.AttendanceRecordId, ct);
+        var found = await _attendanceRepository.GetByIdAsync(request.AttendanceRecordId, cancellationToken);
         if (found == null || found.EmployeeId != employee.Id)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.AttendanceNotFound.GetDescription());
         }
 
-        var record = await _attendanceRepository.GetByDateAsync(found.EmployeeId, found.AttendanceDate, ct);
+        var record = await _attendanceRepository.GetByDateAsync(found.EmployeeId, found.AttendanceDate, cancellationToken);
         if (record != null && record.Corrections.Any(c => c.Status == CorrectionStatus.Pending))
         {
             return ApiResponse<bool>.Fail("A correction for this day is already waiting for a decision.");
@@ -67,8 +67,8 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
             request.RequestedCheckOutTime,
             request.Reason);
 
-        await _attendanceRepository.AddCorrectionAsync(correction, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _attendanceRepository.AddCorrectionAsync(correction, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.AttendanceCorrectionRequested.GetDescription());
     }

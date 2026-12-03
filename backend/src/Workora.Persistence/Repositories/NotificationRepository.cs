@@ -16,7 +16,7 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
     public NotificationRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool? unreadOnly = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool? unreadOnly = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Notification>()
             .AsNoTracking()
@@ -31,11 +31,11 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
             .OrderByDescending(n => n.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetUserNotificationsCountAsync(int userId, bool? unreadOnly = null, CancellationToken ct = default)
+    public async Task<int> GetUserNotificationsCountAsync(int userId, bool? unreadOnly = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Notification>()
             .AsNoTracking()
@@ -46,24 +46,24 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
             query = query.Where(n => !n.IsRead);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetUnreadCountAsync(int userId, CancellationToken ct = default)
+    public async Task<int> GetUnreadCountAsync(int userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Notification>()
             .AsNoTracking()
-            .CountAsync(n => n.UserId == userId && !n.IsRead, ct);
+            .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task MarkAllAsReadAsync(int userId, CancellationToken ct = default)
+    public async Task MarkAllAsReadAsync(int userId, CancellationToken cancellationToken = default)
     {
         await _dbContext.Set<Notification>()
             .Where(n => n.UserId == userId && !n.IsRead)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(n => n.IsRead, true)
-                .SetProperty(n => n.ReadAt, DateTimeOffset.UtcNow), ct);
+                .SetProperty(n => n.ReadAt, DateTimeOffset.UtcNow), cancellationToken);
     }
 }

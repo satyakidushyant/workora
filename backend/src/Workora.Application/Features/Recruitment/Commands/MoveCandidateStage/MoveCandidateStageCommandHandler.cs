@@ -31,9 +31,9 @@ public class MoveCandidateStageCommandHandler : IRequestHandler<MoveCandidateSta
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CandidateDto>> Handle(MoveCandidateStageCommand request, CancellationToken ct)
+    public async Task<ApiResponse<CandidateDto>> Handle(MoveCandidateStageCommand request, CancellationToken cancellationToken)
     {
-        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.Id, ct);
+        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.Id, cancellationToken);
         if (candidate == null)
         {
             return ApiResponse<CandidateDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class MoveCandidateStageCommandHandler : IRequestHandler<MoveCandidateSta
 
         candidate.MoveStage(request.Stage);
         _recruitmentRepository.UpdateCandidate(candidate);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<CandidateDto>(candidate);
         return ApiResponse<CandidateDto>.Success(dto, ResponseMessage.CandidateStageUpdated.GetDescription());

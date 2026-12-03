@@ -22,52 +22,52 @@ public class AnalyticsRepository : IAnalyticsRepository
     }
 
     /// <inheritdoc />
-    public async Task<(int TotalEmployees, int ActiveEmployees, int OnLeaveToday, int PresentToday, decimal MonthlyPayrollCost)> GetDashboardSummaryAsync(int companyId, CancellationToken ct = default)
+    public async Task<(int TotalEmployees, int ActiveEmployees, int OnLeaveToday, int PresentToday, decimal MonthlyPayrollCost)> GetDashboardSummaryAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var total = await _dbContext.Set<Employee>()
             .Include(e => e.Department)
-            .CountAsync(e => e.Department != null && e.Department.CompanyId == companyId, ct);
+            .CountAsync(e => e.Department != null && e.Department.CompanyId == companyId, cancellationToken);
 
         var active = await _dbContext.Set<Employee>()
             .Include(e => e.Department)
-            .CountAsync(e => e.Department != null && e.Department.CompanyId == companyId && e.EmploymentStatus == EmploymentStatus.Active, ct);
+            .CountAsync(e => e.Department != null && e.Department.CompanyId == companyId && e.EmploymentStatus == EmploymentStatus.Active, cancellationToken);
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var onLeave = await _dbContext.Set<LeaveRequest>()
             .Include(l => l.Employee)
             .ThenInclude(e => e.Department)
-            .CountAsync(l => l.Employee.Department != null && l.Employee.Department.CompanyId == companyId && l.Status == LeaveRequestStatus.Approved && l.StartDate <= today && l.EndDate >= today, ct);
+            .CountAsync(l => l.Employee.Department != null && l.Employee.Department.CompanyId == companyId && l.Status == LeaveRequestStatus.Approved && l.StartDate <= today && l.EndDate >= today, cancellationToken);
 
         var present = await _dbContext.Set<AttendanceRecord>()
             .Include(a => a.Employee)
             .ThenInclude(e => e.Department)
-            .CountAsync(a => a.Employee.Department != null && a.Employee.Department.CompanyId == companyId && a.AttendanceDate == today && a.Status != AttendanceStatus.Absent, ct);
+            .CountAsync(a => a.Employee.Department != null && a.Employee.Department.CompanyId == companyId && a.AttendanceDate == today && a.Status != AttendanceStatus.Absent, cancellationToken);
 
         var currentMonth = DateTime.UtcNow.Month;
         var currentYear = DateTime.UtcNow.Year;
         var payrollCost = await _dbContext.Set<PayrollRun>()
             .Where(p => p.CompanyId == companyId && p.PeriodMonth == currentMonth && p.PeriodYear == currentYear && p.Status != PayrollStatus.Draft)
             .Select(p => p.TotalGrossPay)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
         return (total, active, onLeave, present, payrollCost);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, int>> GetHeadcountByDepartmentAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyDictionary<string, int>> GetHeadcountByDepartmentAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var counts = await _dbContext.Set<Employee>()
             .Include(e => e.Department)
             .Where(e => e.Department != null && e.Department.CompanyId == companyId && e.EmploymentStatus == EmploymentStatus.Active)
             .GroupBy(e => e.Department!.Name)
             .Select(g => new { Department = g.Key, Count = g.Count() })
-            .ToDictionaryAsync(g => g.Department, g => g.Count, ct);
+            .ToDictionaryAsync(g => g.Department, g => g.Count, cancellationToken);
 
         return counts;
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<LeaveRequest>> GetUpcomingLeavesAsync(int companyId, int daysAhead = 7, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LeaveRequest>> GetUpcomingLeavesAsync(int companyId, int daysAhead = 7, CancellationToken cancellationToken = default)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var targetDate = today.AddDays(daysAhead);
@@ -78,11 +78,12 @@ public class AnalyticsRepository : IAnalyticsRepository
             .Include(l => l.LeaveType)
             .Where(l => l.Employee.Department != null && l.Employee.Department.CompanyId == companyId && l.Status == LeaveRequestStatus.Approved && l.StartDate >= today && l.StartDate <= targetDate)
             .OrderBy(l => l.StartDate)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<(int TotalPresent, int OnTime, int Late, int CheckedOut)> GetTodayAttendanceMetricsAsync(int companyId, CancellationToken ct = default)
+    public async Task<(int TotalPresent, int OnTime, int Late, int CheckedOut)> GetTodayAttendanceMetricsAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -90,7 +91,7 @@ public class AnalyticsRepository : IAnalyticsRepository
             .Include(a => a.Employee)
             .ThenInclude(e => e.Department)
             .Where(a => a.Employee.Department != null && a.Employee.Department.CompanyId == companyId && a.AttendanceDate == today)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var present = records.Count(r => r.Status != AttendanceStatus.Absent);
         var onTime = records.Count(r => r.Status == AttendanceStatus.Present);
@@ -101,7 +102,7 @@ public class AnalyticsRepository : IAnalyticsRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<(string MonthYear, int Headcount, int Joiners, int Leavers)>> GetHeadcountTrendAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<(string MonthYear, int Headcount, int Joiners, int Leavers)>> GetHeadcountTrendAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var result = new List<(string MonthYear, int Headcount, int Joiners, int Leavers)>();
         var now = DateTime.UtcNow;
@@ -110,7 +111,7 @@ public class AnalyticsRepository : IAnalyticsRepository
             .AsNoTracking()
             .Include(e => e.Department)
             .Where(e => e.Department != null && e.Department.CompanyId == companyId)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         for (int i = 11; i >= 0; i--)
         {
@@ -130,7 +131,7 @@ public class AnalyticsRepository : IAnalyticsRepository
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, int>> GetLeaveUtilizationAsync(int companyId, int year, CancellationToken ct = default)
+    public async Task<IReadOnlyDictionary<string, int>> GetLeaveUtilizationAsync(int companyId, int year, CancellationToken cancellationToken = default)
     {
         var leaves = await _dbContext.Set<LeaveRequest>()
             .Include(l => l.Employee)
@@ -139,20 +140,20 @@ public class AnalyticsRepository : IAnalyticsRepository
             .Where(l => l.Employee.Department != null && l.Employee.Department.CompanyId == companyId && l.Status == LeaveRequestStatus.Approved && l.StartDate.Year == year)
             .GroupBy(l => l.LeaveType.Name)
             .Select(g => new { LeaveType = g.Key, Days = g.Sum(x => x.DaysCount) })
-            .ToDictionaryAsync(g => g.LeaveType, g => (int)g.Days, ct);
+            .ToDictionaryAsync(g => g.LeaveType, g => (int)g.Days, cancellationToken);
 
         return leaves;
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<(string Period, decimal GrossTotal, decimal DeductionsTotal, decimal NetTotal)>> GetPayrollExpenseTrendAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<(string Period, decimal GrossTotal, decimal DeductionsTotal, decimal NetTotal)>> GetPayrollExpenseTrendAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var runs = await _dbContext.Set<PayrollRun>()
             .Where(p => p.CompanyId == companyId && p.Status != PayrollStatus.Draft)
             .OrderByDescending(p => p.PeriodYear)
             .ThenByDescending(p => p.PeriodMonth)
             .Take(12)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         return runs.Select(r => ($"{r.PeriodMonth:D2}/{r.PeriodYear}", r.TotalGrossPay, r.TotalDeductions, r.TotalNetPay)).ToList();
     }

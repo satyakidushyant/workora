@@ -24,9 +24,9 @@ public class GetFinancialYearsListQueryHandler : IRequestHandler<GetFinancialYea
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<FinancialYearDto>>> Handle(GetFinancialYearsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<FinancialYearDto>>> Handle(GetFinancialYearsListQuery request, CancellationToken cancellationToken)
     {
-        var years = await _financialYearRepository.GetByCompanyIdAsync(0, ct);
+        var years = await _financialYearRepository.GetByCompanyIdAsync(0, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<FinancialYearDto>>(years);
         return ApiResponse<IReadOnlyList<FinancialYearDto>>.Success(dtos);
     }

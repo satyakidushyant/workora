@@ -16,36 +16,36 @@ public class DepartmentRepository : GenericRepository<Department>, IDepartmentRe
     public DepartmentRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Department>> GetByCompanyIdAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Department>> GetByCompanyIdAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Departments
             .AsNoTracking()
             .Where(d => d.CompanyId == companyId)
             .OrderBy(d => d.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalizedCode = code.Trim().ToUpperInvariant();
         return !await _dbContext.Departments
-            .AnyAsync(d => d.CompanyId == companyId && d.Code == normalizedCode && (!excludeId.HasValue || d.Id != excludeId.Value), ct);
+            .AnyAsync(d => d.CompanyId == companyId && d.Code == normalizedCode && (!excludeId.HasValue || d.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Department?> GetWithDetailsAsync(int id, CancellationToken ct = default)
+    public async Task<Department?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Departments
             .Include(d => d.Company)
             .Include(d => d.ParentDepartment)
             .Include(d => d.SubDepartments)
             .Include(d => d.Designations)
-            .FirstOrDefaultAsync(d => d.Id == id, ct);
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Department>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Department>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Departments
             .AsNoTracking()
@@ -69,11 +69,11 @@ public class DepartmentRepository : GenericRepository<Department>, IDepartmentRe
             .OrderBy(d => d.Name)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountAsync(string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCountAsync(string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Departments.AsNoTracking().AsQueryable();
 
@@ -88,6 +88,6 @@ public class DepartmentRepository : GenericRepository<Department>, IDepartmentRe
             query = query.Where(d => d.Name.ToLower().Contains(term) || d.Code.ToLower().Contains(term));
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 }

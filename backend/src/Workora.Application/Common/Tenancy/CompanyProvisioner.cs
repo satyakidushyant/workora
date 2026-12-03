@@ -10,7 +10,7 @@ namespace Workora.Application.Common.Tenancy;
 /// The company must already be saved (it needs an id). Every row is stamped with <paramref name="tenantId"/>
 /// explicitly, so this also works in the platform scope used by organization registration.
 /// </summary>
-public sealed class CompanyProvisioner
+public sealed class CompanyProvisioner : ICompanyProvisioner
 {
     private static readonly (string Code, string Name, decimal Quota, bool AllowNegative)[] DefaultLeaveTypes =
     {
@@ -54,8 +54,8 @@ public sealed class CompanyProvisioner
     /// <param name="tenantId">The company's tenant.</param>
     /// <param name="today">The current date.</param>
     /// <param name="tenantIsNew">True for a brand-new tenant (skips the lookup for an existing financial year).</param>
-    /// <param name="ct">The cancellation token.</param>
-    public async Task SeedAsync(Company company, int tenantId, DateOnly today, bool tenantIsNew, CancellationToken ct)
+    /// <param name="cancellationToken">The cancellation token.</param>
+    public async Task SeedAsync(Company company, int tenantId, DateOnly today, bool tenantIsNew, CancellationToken cancellationToken)
     {
         if (company.Id <= 0)
         {
@@ -63,33 +63,33 @@ public sealed class CompanyProvisioner
         }
 
         var hasCurrentYear = !tenantIsNew &&
-                             await _financialYears.GetFirstOrDefaultAsync(f => f.IsCurrent, ct) != null;
+                             await _financialYears.GetFirstOrDefaultAsync(f => f.IsCurrent, cancellationToken) != null;
         if (!hasCurrentYear)
         {
             var (start, end) = FinancialYearFor(today, company.FiscalYearStartMonth);
             var name = start.Year == end.Year ? $"FY {start.Year}" : $"FY {start.Year}-{end.Year % 100:D2}";
             var year = FinancialYear.Create(name, start, end, isCurrent: true);
             year.AssignTenant(tenantId);
-            await _financialYears.AddAsync(year, ct);
+            await _financialYears.AddAsync(year, cancellationToken);
         }
 
         var shift = Shift.Create(company.Id, "General", "GEN", new TimeOnly(9, 0), new TimeOnly(18, 0),
             description: "Default day shift");
         shift.AssignTenant(tenantId);
-        await _shifts.AddAsync(shift, ct);
+        await _shifts.AddAsync(shift, cancellationToken);
 
         foreach (var (code, name, quota, allowNegative) in DefaultLeaveTypes)
         {
             var leaveType = LeaveType.Create(company.Id, name, code, quota, allowNegativeBalance: allowNegative);
             leaveType.AssignTenant(tenantId);
-            await _leaveTypes.AddAsync(leaveType, ct);
+            await _leaveTypes.AddAsync(leaveType, cancellationToken);
         }
 
         foreach (var (month, day, name) in NationalHolidays)
         {
             var holiday = Holiday.Create(company.Id, name, new DateOnly(today.Year, month, day), HolidayType.Public);
             holiday.AssignTenant(tenantId);
-            await _holidays.AddAsync(holiday, ct);
+            await _holidays.AddAsync(holiday, cancellationToken);
         }
     }
 

@@ -38,26 +38,26 @@ public class ListMyTicketsQueryHandler : IRequestHandler<ListMyTicketsQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<List<HelpdeskTicketDto>>> Handle(ListMyTicketsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<List<HelpdeskTicketDto>>> Handle(ListMyTicketsQuery request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<List<HelpdeskTicketDto>>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
-        var tickets = await _ticketRepository.GetTicketsByEmployeeAsync(employee.Id, ct);
+        var tickets = await _ticketRepository.GetTicketsByEmployeeAsync(employee.Id, cancellationToken);
         var dtos = _mapper.Map<List<HelpdeskTicketDto>>(tickets);
         return ApiResponse<List<HelpdeskTicketDto>>.Success(dtos);
     }

@@ -18,33 +18,33 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     public EmployeeRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<Employee?> GetByNationalIdAsync(string nationalId, CancellationToken ct = default)
+    public async Task<Employee?> GetByNationalIdAsync(string nationalId, CancellationToken cancellationToken = default)
     {
         var norm = nationalId.Trim().ToUpperInvariant();
         return await _dbContext.Employees
             .Include(e => e.Department)
             .Include(e => e.Designation)
             .Include(e => e.Branch)
-            .FirstOrDefaultAsync(e => e.NationalId == norm, ct);
+            .FirstOrDefaultAsync(e => e.NationalId == norm, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsNationalIdUniqueAsync(string nationalId, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsNationalIdUniqueAsync(string nationalId, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var norm = nationalId.Trim().ToUpperInvariant();
         return !await _dbContext.Employees
-            .AnyAsync(e => e.NationalId == norm && (!excludeId.HasValue || e.Id != excludeId.Value), ct);
+            .AnyAsync(e => e.NationalId == norm && (!excludeId.HasValue || e.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsEmailUniqueAsync(EmailAddress email, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsEmailUniqueAsync(EmailAddress email, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         return !await _dbContext.Employees
-            .AnyAsync(e => e.Email == email && (!excludeId.HasValue || e.Id != excludeId.Value), ct);
+            .AnyAsync(e => e.Email == email && (!excludeId.HasValue || e.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Employee?> GetByUserIdAsync(int userId, CancellationToken ct = default)
+    public async Task<Employee?> GetByUserIdAsync(int userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Employees
             .Include(e => e.Department)
@@ -53,11 +53,11 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
             .Include(e => e.Manager)
             .Include(e => e.EmergencyContacts)
             .Include(e => e.BankDetails)
-            .FirstOrDefaultAsync(e => e.UserId == userId, ct);
+            .FirstOrDefaultAsync(e => e.UserId == userId, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken ct = default)
+    public async Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Employees
             .Include(e => e.Department)
@@ -68,11 +68,11 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
             .Include(e => e.EmergencyContacts)
             .Include(e => e.BankDetails)
             .Include(e => e.EmploymentHistory)
-            .FirstOrDefaultAsync(e => e.Id == id, ct);
+            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Employees
             .AsNoTracking()
@@ -82,13 +82,13 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
             .Where(e => e.ManagerId == managerId)
             .OrderBy(e => e.FirstName)
             .ThenBy(e => e.LastName)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountForCodeGenerationAsync(int year, CancellationToken ct = default)
+    public async Task<int> GetCountForCodeGenerationAsync(int year, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Employees.CountAsync(ct);
+        return await _dbContext.Employees.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -101,7 +101,7 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildFilteredQuery(searchTerm, departmentId, designationId, branchId, status, companyId);
 
@@ -110,7 +110,8 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
             .ThenBy(e => e.LastName)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -121,10 +122,10 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildFilteredQuery(searchTerm, departmentId, designationId, branchId, status, companyId);
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -135,27 +136,28 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildFilteredQuery(searchTerm, departmentId, designationId, branchId, status, companyId);
         return await query
             .OrderBy(e => e.FirstName)
             .ThenBy(e => e.LastName)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddEmergencyContactAsync(EmployeeEmergencyContact contact, CancellationToken ct = default)
+    public async Task AddEmergencyContactAsync(EmployeeEmergencyContact contact, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<EmployeeEmergencyContact>().AddAsync(contact, ct);
+        await _dbContext.Set<EmployeeEmergencyContact>().AddAsync(contact, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task UpsertBankDetailAsync(EmployeeBankDetail bankDetail, CancellationToken ct = default)
+    public async Task UpsertBankDetailAsync(EmployeeBankDetail bankDetail, CancellationToken cancellationToken = default)
     {
         if (bankDetail.Id == 0)
         {
-            await _dbContext.Set<EmployeeBankDetail>().AddAsync(bankDetail, ct);
+            await _dbContext.Set<EmployeeBankDetail>().AddAsync(bankDetail, cancellationToken);
         }
         else
         {
@@ -164,20 +166,20 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
-    public async Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken ct = default)
+    public async Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken cancellationToken = default)
     {
         var code = employeeCode.Trim().ToUpper();
-        return await _dbContext.Employees.FirstOrDefaultAsync(e => e.EmployeeCode.ToUpper() == code, ct);
+        return await _dbContext.Employees.FirstOrDefaultAsync(e => e.EmployeeCode.ToUpper() == code, cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<(bool Pan, bool Uan, bool EsicNumber)> GetStatutoryIdClashesAsync(
-        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken ct = default)
+        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken cancellationToken = default)
     {
         var others = _dbContext.Employees.AsNoTracking().Where(e => e.Id != excludeEmployeeId);
-        var panTaken = pan != null && await others.AnyAsync(e => e.Pan == pan, ct);
-        var uanTaken = uan != null && await others.AnyAsync(e => e.Uan == uan, ct);
-        var esicTaken = esicNumber != null && await others.AnyAsync(e => e.EsicNumber == esicNumber, ct);
+        var panTaken = pan != null && await others.AnyAsync(e => e.Pan == pan, cancellationToken);
+        var uanTaken = uan != null && await others.AnyAsync(e => e.Uan == uan, cancellationToken);
+        var esicTaken = esicNumber != null && await others.AnyAsync(e => e.EsicNumber == esicNumber, cancellationToken);
         return (panTaken, uanTaken, esicTaken);
     }
 
@@ -189,20 +191,21 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         int? departmentId,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildFilteredQuery(searchTerm, departmentId, null, null, null, null)
             .Where(e => e.CompanyId == companyId &&
                         e.HireDate <= date &&
                         (!e.TerminationDate.HasValue || e.TerminationDate.Value >= date));
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         var items = await query
             .OrderBy(e => e.FirstName)
             .ThenBy(e => e.LastName)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
         return (items, total);
     }
 

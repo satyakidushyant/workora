@@ -37,9 +37,9 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(ApproveAttendanceCorrectionCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(ApproveAttendanceCorrectionCommand request, CancellationToken cancellationToken)
     {
-        var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, ct);
+        var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
         if (correction == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.AttendanceCorrectionNotFound.GetDescription());
@@ -53,10 +53,10 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         int? approverEmployeeId = null;
         if (_currentUserService.UserId.HasValue)
         {
-            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
             if (user != null)
             {
-                var approverEmp = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+                var approverEmp = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
                 if (approverEmp != null)
                 {
                     approverEmployeeId = approverEmp.Id;
@@ -84,7 +84,7 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
             _attendanceRepository.Update(correction.AttendanceRecord);
         }
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, ResponseMessage.AttendanceCorrectionApproved.GetDescription());
     }
 }

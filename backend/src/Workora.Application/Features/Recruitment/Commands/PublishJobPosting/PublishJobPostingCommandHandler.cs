@@ -31,9 +31,9 @@ public class PublishJobPostingCommandHandler : IRequestHandler<PublishJobPosting
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobPostingDto>> Handle(PublishJobPostingCommand request, CancellationToken ct)
+    public async Task<ApiResponse<JobPostingDto>> Handle(PublishJobPostingCommand request, CancellationToken cancellationToken)
     {
-        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, ct);
+        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, cancellationToken);
         if (job == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());
@@ -41,7 +41,7 @@ public class PublishJobPostingCommandHandler : IRequestHandler<PublishJobPosting
 
         job.Publish();
         _recruitmentRepository.Update(job);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<JobPostingDto>(job);
         return ApiResponse<JobPostingDto>.Success(dto, ResponseMessage.JobPostingPublished.GetDescription());

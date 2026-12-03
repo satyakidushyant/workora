@@ -36,15 +36,15 @@ public class ScheduleInterviewCommandHandler : IRequestHandler<ScheduleInterview
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<InterviewDto>> Handle(ScheduleInterviewCommand request, CancellationToken ct)
+    public async Task<ApiResponse<InterviewDto>> Handle(ScheduleInterviewCommand request, CancellationToken cancellationToken)
     {
-        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.CandidateId, ct);
+        var candidate = await _recruitmentRepository.GetCandidateByIdAsync(request.CandidateId, cancellationToken);
         if (candidate == null)
         {
             return ApiResponse<InterviewDto>.Fail(ResponseMessage.CandidateNotFound.GetDescription());
         }
 
-        var interviewer = await _employeeRepository.GetByIdAsync(request.InterviewerEmployeeId, ct);
+        var interviewer = await _employeeRepository.GetByIdAsync(request.InterviewerEmployeeId, cancellationToken);
         if (interviewer == null)
         {
             return ApiResponse<InterviewDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -56,14 +56,14 @@ public class ScheduleInterviewCommandHandler : IRequestHandler<ScheduleInterview
             request.ScheduledAt,
             request.LocationOrLink);
 
-        await _recruitmentRepository.AddInterviewAsync(interview, ct);
+        await _recruitmentRepository.AddInterviewAsync(interview, cancellationToken);
 
         candidate.MoveStage(CandidateStage.Interview);
         _recruitmentRepository.UpdateCandidate(candidate);
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _recruitmentRepository.GetInterviewByIdAsync(interview.Id, ct);
+        var loaded = await _recruitmentRepository.GetInterviewByIdAsync(interview.Id, cancellationToken);
         var dto = _mapper.Map<InterviewDto>(loaded ?? interview);
         return ApiResponse<InterviewDto>.Success(dto, ResponseMessage.InterviewScheduled.GetDescription());
     }

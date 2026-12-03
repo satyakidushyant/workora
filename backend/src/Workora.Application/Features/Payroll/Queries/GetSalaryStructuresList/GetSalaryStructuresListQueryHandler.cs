@@ -27,9 +27,9 @@ public class GetSalaryStructuresListQueryHandler : IRequestHandler<GetSalaryStru
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> Handle(GetSalaryStructuresListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> Handle(GetSalaryStructuresListQuery request, CancellationToken cancellationToken)
     {
-        var structures = await _salaryStructureRepository.GetByCompanyIdAsync(_tenantContext.ResolveCompanyId(request.CompanyId) ?? -1, ct);
+        var structures = await _salaryStructureRepository.GetByCompanyIdAsync(_tenantContext.ResolveCompanyId(request.CompanyId) ?? -1, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<SalaryStructureDto>>(structures);
         return ApiResponse<IReadOnlyList<SalaryStructureDto>>.Success(dtos);
     }

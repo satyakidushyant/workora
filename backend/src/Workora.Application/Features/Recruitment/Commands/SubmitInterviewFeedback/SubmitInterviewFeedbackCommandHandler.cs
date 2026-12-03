@@ -32,16 +32,16 @@ public class SubmitInterviewFeedbackCommandHandler : IRequestHandler<SubmitInter
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<InterviewDto>> Handle(SubmitInterviewFeedbackCommand request, CancellationToken ct)
+    public async Task<ApiResponse<InterviewDto>> Handle(SubmitInterviewFeedbackCommand request, CancellationToken cancellationToken)
     {
-        var interview = await _recruitmentRepository.GetInterviewByIdAsync(request.Id, ct);
+        var interview = await _recruitmentRepository.GetInterviewByIdAsync(request.Id, cancellationToken);
         if (interview == null)
         {
             return ApiResponse<InterviewDto>.Fail(ResponseMessage.InterviewNotFound.GetDescription());
         }
 
         interview.SubmitFeedback(request.Feedback, request.Rating);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<InterviewDto>(interview);
         return ApiResponse<InterviewDto>.Success(dto, ResponseMessage.InterviewFeedbackSubmitted.GetDescription());

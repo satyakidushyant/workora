@@ -39,23 +39,23 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
     }
 
     /// <inheritdoc />
-    public async Task<TenantLifecycleResult> RunAsync(DateOnly today, CancellationToken ct = default)
+    public async Task<TenantLifecycleResult> RunAsync(DateOnly today, CancellationToken cancellationToken = default)
     {
         await using var db = new AppDbContext(_options, SystemTenantContext.Instance);
 
         var due = await db.TenantSubscriptions
             .Where(s => s.IsCurrent && s.EndDate != null && s.EndDate < today &&
                         (s.Status == SubscriptionStatus.Trial || s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.PastDue))
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
-        var purged = await PurgeDueTenantsAsync(db, today, ct);
+        var purged = await PurgeDueTenantsAsync(db, today, cancellationToken);
         if (due.Count == 0)
         {
             return new TenantLifecycleResult(0, 0, 0, purged);
         }
 
         var tenantIds = due.Select(s => s.TenantId).Distinct().ToList();
-        var tenants = await db.Tenants.Where(t => tenantIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, ct);
+        var tenants = await db.Tenants.Where(t => tenantIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id, cancellationToken);
 
         int expired = 0, pastDue = 0, suspended = 0;
         var changed = new List<Guid>();
@@ -97,11 +97,11 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
             }
         }
 
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(cancellationToken);
 
         foreach (var uuid in changed.Distinct())
         {
-            await _snapshots.InvalidateAsync(uuid, ct);
+            await _snapshots.InvalidateAsync(uuid, cancellationToken);
         }
 
         if (expired + pastDue + suspended > 0)
@@ -118,7 +118,7 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
     /// Purges tenants cancelled at least <see cref="Tenant.PurgeAfterDays"/> days before <paramref name="today"/>
     /// (MultiTenancy_Architecture.md §9.3). Disabled with <c>Tenancy:AutoPurge = false</c>. One failure does not stop the others.
     /// </summary>
-    private async Task<int> PurgeDueTenantsAsync(AppDbContext db, DateOnly today, CancellationToken ct)
+    private async Task<int> PurgeDueTenantsAsync(AppDbContext db, DateOnly today, CancellationToken cancellationToken)
     {
         if (!_autoPurge)
         {
@@ -129,14 +129,14 @@ public sealed class TenantLifecycleRunner : ITenantLifecycleRunner
         var dueIds = await db.Tenants
             .Where(t => t.Status == TenantStatus.Cancelled && t.DataPurgedAt == null && t.CancelledAt != null && t.CancelledAt <= cutoff)
             .Select(t => t.Id)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var purged = 0;
         foreach (var tenantId in dueIds)
         {
             try
             {
-                await _purger.PurgeAsync(tenantId, ct);
+                await _purger.PurgeAsync(tenantId, cancellationToken);
                 purged++;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

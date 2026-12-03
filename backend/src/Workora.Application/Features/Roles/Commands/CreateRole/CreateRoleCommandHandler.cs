@@ -16,7 +16,7 @@ namespace Workora.Application.Features.Roles.Commands.CreateRole;
 public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiResponse<RoleDto>>
 {
     private readonly IRoleRepository _roleRepository;
-    private readonly RoleGuard _roleGuard;
+    private readonly IRoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -24,7 +24,7 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
     /// Initializes a new instance of the <see cref="CreateRoleCommandHandler"/> class.
     /// </summary>
     public CreateRoleCommandHandler(
-        IRoleRepository roleRepository, RoleGuard roleGuard,
+        IRoleRepository roleRepository, IRoleGuard roleGuard,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
@@ -35,27 +35,27 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<RoleDto>> Handle(CreateRoleCommand request, CancellationToken ct)
+    public async Task<ApiResponse<RoleDto>> Handle(CreateRoleCommand request, CancellationToken cancellationToken)
     {
-        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, ct: ct);
+        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, cancellationToken: cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<RoleDto>.Fail(ResponseMessage.RoleNameAlreadyExists.GetDescription());
         }
 
-        await _roleGuard.EnsureAssignableAsync(false, request.PermissionIds ?? Enumerable.Empty<int>(), ct);
+        await _roleGuard.EnsureAssignableAsync(false, request.PermissionIds ?? Enumerable.Empty<int>(), cancellationToken);
 
         var role = Role.Create(request.Name, request.Description);
-        await _roleRepository.AddAsync(role, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _roleRepository.AddAsync(role, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         if (request.PermissionIds != null && request.PermissionIds.Any())
         {
-            await _roleRepository.SetRolePermissionsAsync(role.Id, request.PermissionIds, ct);
-            await _unitOfWork.SaveChangesAsync(ct);
+            await _roleRepository.SetRolePermissionsAsync(role.Id, request.PermissionIds, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 
-        var createdRole = await _roleRepository.GetByIdWithPermissionsAsync(role.Id, ct) ?? role;
+        var createdRole = await _roleRepository.GetByIdWithPermissionsAsync(role.Id, cancellationToken) ?? role;
         var dto = _mapper.Map<RoleDto>(createdRole);
         return ApiResponse<RoleDto>.Success(dto, ResponseMessage.RoleCreated.GetDescription());
     }

@@ -26,7 +26,7 @@ public class GetHeadcountByDepartmentQueryHandler : IRequestHandler<GetHeadcount
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> Handle(GetHeadcountByDepartmentQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> Handle(GetHeadcountByDepartmentQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
@@ -36,7 +36,7 @@ public class GetHeadcountByDepartmentQueryHandler : IRequestHandler<GetHeadcount
             return ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>.Success(Array.Empty<DepartmentHeadcountDto>());
         }
 
-        var dict = await _analyticsRepository.GetHeadcountByDepartmentAsync(effectiveCompanyId, ct);
+        var dict = await _analyticsRepository.GetHeadcountByDepartmentAsync(effectiveCompanyId, cancellationToken);
         var list = dict.Select(kv => new DepartmentHeadcountDto(kv.Key, kv.Value)).ToList();
         return ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>.Success(list);
     }

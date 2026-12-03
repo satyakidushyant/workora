@@ -26,9 +26,9 @@ public class GetHolidayByIdQueryHandler : IRequestHandler<GetHolidayByIdQuery, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HolidayDto>> Handle(GetHolidayByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<HolidayDto>> Handle(GetHolidayByIdQuery request, CancellationToken cancellationToken)
     {
-        var holiday = await _holidayRepository.GetByIdAsync(request.Id, ct);
+        var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
             return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayNotFound.GetDescription());

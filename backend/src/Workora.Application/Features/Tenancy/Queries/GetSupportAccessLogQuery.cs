@@ -37,14 +37,14 @@ public class GetSupportAccessLogQueryHandler : IRequestHandler<GetSupportAccessL
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> Handle(GetSupportAccessLogQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<SupportAccessLogDto>>> Handle(GetSupportAccessLogQuery request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
 
         var pageNumber = Math.Max(1, request.PageNumber);
         var pageSize = Math.Clamp(request.PageSize, 1, 100);
-        var (items, total) = await _auditLogs.GetByActionsPagedAsync(tenantId, SupportActions, pageNumber, pageSize, ct);
+        var (items, total) = await _auditLogs.GetByActionsPagedAsync(tenantId, SupportActions, pageNumber, pageSize, cancellationToken);
 
         var rows = items
             .Select(a => new SupportAccessLogDto(a.Action, a.ActorEmail, a.NewValues, a.IpAddress, a.Timestamp))

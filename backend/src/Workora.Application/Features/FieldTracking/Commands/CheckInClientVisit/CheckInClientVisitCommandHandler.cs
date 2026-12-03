@@ -37,9 +37,9 @@ public class CheckInClientVisitCommandHandler : IRequestHandler<CheckInClientVis
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<FieldVisitDto>> Handle(CheckInClientVisitCommand request, CancellationToken ct)
+    public async Task<ApiResponse<FieldVisitDto>> Handle(CheckInClientVisitCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<FieldVisitDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -53,8 +53,8 @@ public class CheckInClientVisitCommandHandler : IRequestHandler<CheckInClientVis
             request.Longitude,
             request.Address);
 
-        await _fieldVisitRepository.AddAsync(visit, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _fieldVisitRepository.AddAsync(visit, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FieldVisitDto>(visit);
         return ApiResponse<FieldVisitDto>.Success(dto, ResponseMessage.FieldVisitCheckedIn.GetDescription());

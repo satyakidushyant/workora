@@ -46,9 +46,9 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PayrollRunDto>> Handle(CancelPayrollRunCommand request, CancellationToken ct)
+    public async Task<ApiResponse<PayrollRunDto>> Handle(CancelPayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, ct);
+        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollRunDto>.Fail(ResponseMessage.PayrollRunNotFound.GetDescription());
@@ -67,18 +67,18 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         if (run.Status == PayrollStatus.Approved)
         {
             // Give back what the approval settled: instalments become due again, claims and overtime payable again.
-            foreach (var instalment in await _loanRepository.GetEmisPaidByRunAsync(run.Id, ct))
+            foreach (var instalment in await _loanRepository.GetEmisPaidByRunAsync(run.Id, cancellationToken))
             {
                 instalment.MarkAsUnpaid();
                 instalment.LoanRecord.ReverseRepayment(instalment.EmiAmount);
             }
 
-            foreach (var claim in await _expenseClaimRepository.GetPaidByRunAsync(run.Id, ct))
+            foreach (var claim in await _expenseClaimRepository.GetPaidByRunAsync(run.Id, cancellationToken))
             {
                 claim.UndoReimbursement();
             }
 
-            foreach (var overtime in await _overtimeRepository.GetPaidByRunAsync(run.Id, ct))
+            foreach (var overtime in await _overtimeRepository.GetPaidByRunAsync(run.Id, cancellationToken))
             {
                 overtime.UndoPayment();
             }
@@ -86,7 +86,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
 
         run.Cancel();
         _payrollRepository.Update(run);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), "Payroll run cancelled.");
     }
 }

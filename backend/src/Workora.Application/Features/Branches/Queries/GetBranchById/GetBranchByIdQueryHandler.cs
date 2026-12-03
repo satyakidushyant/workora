@@ -26,9 +26,9 @@ public class GetBranchByIdQueryHandler : IRequestHandler<GetBranchByIdQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<BranchDto>> Handle(GetBranchByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<BranchDto>> Handle(GetBranchByIdQuery request, CancellationToken cancellationToken)
     {
-        var branch = await _branchRepository.GetByIdAsync(request.Id, ct);
+        var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<BranchDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());

@@ -28,7 +28,7 @@ public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSumma
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DashboardSummaryDto>> Handle(GetDashboardSummaryQuery request, CancellationToken ct)
+    public async Task<ApiResponse<DashboardSummaryDto>> Handle(GetDashboardSummaryQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 0;
@@ -38,7 +38,7 @@ public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSumma
             return ApiResponse<DashboardSummaryDto>.Success(new DashboardSummaryDto(0, 0, 0, 0, 0));
         }
 
-        var summary = await _analyticsRepository.GetDashboardSummaryAsync(effectiveCompanyId, ct);
+        var summary = await _analyticsRepository.GetDashboardSummaryAsync(effectiveCompanyId, cancellationToken);
         var dto = new DashboardSummaryDto(
             summary.TotalEmployees,
             summary.ActiveEmployees,

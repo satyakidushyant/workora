@@ -37,16 +37,16 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(CreateTicketCommand request, CancellationToken ct)
+    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(CreateTicketCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.RaisedByEmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.RaisedByEmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
         var year = DateTimeOffset.UtcNow.Year;
-        var seq = await _ticketRepository.GetCountForYearAsync(year, ct) + 1;
+        var seq = await _ticketRepository.GetCountForYearAsync(year, cancellationToken) + 1;
         var ticketNumber = $"TKT-{year}-{seq:D4}";
 
         var ticket = HelpdeskTicket.Create(
@@ -58,8 +58,8 @@ public class CreateTicketCommandHandler : IRequestHandler<CreateTicketCommand, A
             request.Description,
             request.Priority);
 
-        await _ticketRepository.AddAsync(ticket, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _ticketRepository.AddAsync(ticket, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<HelpdeskTicketDto>(ticket);
         return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketCreated.GetDescription());

@@ -31,20 +31,20 @@ public sealed class PlanLimitService : IPlanLimitService
     }
 
     /// <inheritdoc />
-    public async Task EnsureSeatsAvailableAsync(int requested, CancellationToken ct = default)
+    public async Task EnsureSeatsAvailableAsync(int requested, CancellationToken cancellationToken = default)
     {
         if (requested <= 0 || _tenant.TenantId is not { } tenantId)
         {
             return;
         }
 
-        var limits = await LockCurrentSubscriptionAsync(tenantId, ct);
+        var limits = await LockCurrentSubscriptionAsync(tenantId, cancellationToken);
         if (limits == null)
         {
             return;
         }
 
-        var active = await CountActiveSeatsAsync(tenantId, ct);
+        var active = await CountActiveSeatsAsync(tenantId, cancellationToken);
         if (active + requested > limits.Value.SeatLimit)
         {
             throw new TenantAccessException(422, TenancyErrorCodes.PlanSeatCapExceeded,
@@ -54,9 +54,9 @@ public sealed class PlanLimitService : IPlanLimitService
     }
 
     /// <inheritdoc />
-    public async Task EnsureCompanySlotAvailableAsync(int tenantId, CancellationToken ct = default)
+    public async Task EnsureCompanySlotAvailableAsync(int tenantId, CancellationToken cancellationToken = default)
     {
-        var limits = await LockCurrentSubscriptionAsync(tenantId, ct);
+        var limits = await LockCurrentSubscriptionAsync(tenantId, cancellationToken);
         if (limits == null)
         {
             return;
@@ -64,7 +64,7 @@ public sealed class PlanLimitService : IPlanLimitService
 
         var companies = await _db.Companies
             .IgnoreQueryFilters([QueryFilters.Tenant, QueryFilters.Company])
-            .CountAsync(c => c.TenantId == tenantId && !c.IsDeleted, ct);
+            .CountAsync(c => c.TenantId == tenantId && !c.IsDeleted, cancellationToken);
 
         if (companies + 1 > limits.Value.CompanyLimit)
         {
@@ -75,14 +75,14 @@ public sealed class PlanLimitService : IPlanLimitService
     }
 
     /// <inheritdoc />
-    public Task<int> CountActiveSeatsAsync(int tenantId, CancellationToken ct = default) =>
+    public Task<int> CountActiveSeatsAsync(int tenantId, CancellationToken cancellationToken = default) =>
         _db.Employees
             .IgnoreQueryFilters([QueryFilters.Tenant, QueryFilters.Company])
-            .CountAsync(e => e.TenantId == tenantId && !e.IsDeleted && SeatStatuses.Contains(e.EmploymentStatus), ct);
+            .CountAsync(e => e.TenantId == tenantId && !e.IsDeleted && SeatStatuses.Contains(e.EmploymentStatus), cancellationToken);
 
-    private async Task<(int SeatLimit, int CompanyLimit)?> LockCurrentSubscriptionAsync(int tenantId, CancellationToken ct)
+    private async Task<(int SeatLimit, int CompanyLimit)?> LockCurrentSubscriptionAsync(int tenantId, CancellationToken cancellationToken)
     {
-        await _db.EnsureTransactionAsync(ct);
+        await _db.EnsureTransactionAsync(cancellationToken);
 
         var rows = await _db.Database
             .SqlQuery<SubscriptionLimits>($"""
@@ -91,7 +91,7 @@ public sealed class PlanLimitService : IPlanLimitService
                 WHERE tenant_id = {tenantId} AND is_current
                 FOR UPDATE
                 """)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         return rows.Count == 0 ? null : (rows[0].SeatLimit, rows[0].CompanyLimit);
     }

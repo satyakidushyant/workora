@@ -32,7 +32,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> Handle(GetDailyAttendanceQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> Handle(GetDailyAttendanceQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         if (!companyId.HasValue)
@@ -46,12 +46,12 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
         }
 
         var (employees, total) = await _employeeRepository.GetWorkforceOnDateAsync(
-            companyId.Value, request.Date, request.SearchTerm, request.DepartmentId, request.PageNumber, request.PageSize, ct);
+            companyId.Value, request.Date, request.SearchTerm, request.DepartmentId, request.PageNumber, request.PageSize, cancellationToken);
 
         var ids = employees.Select(e => e.Id).ToList();
-        var records = (await _attendanceRepository.GetForEmployeesOnDateAsync(ids, request.Date, ct))
+        var records = (await _attendanceRepository.GetForEmployeesOnDateAsync(ids, request.Date, cancellationToken))
             .ToDictionary(r => r.EmployeeId);
-        var shifts = (await _shiftRepository.GetAssignmentsOnDateAsync(ids, request.Date, ct))
+        var shifts = (await _shiftRepository.GetAssignmentsOnDateAsync(ids, request.Date, cancellationToken))
             .GroupBy(a => a.EmployeeId)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(a => a.EffectiveFrom).First().Shift.Name);
 

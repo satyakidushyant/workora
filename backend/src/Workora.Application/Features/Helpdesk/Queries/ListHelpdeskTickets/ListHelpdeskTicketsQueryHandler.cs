@@ -25,9 +25,9 @@ public class ListHelpdeskTicketsQueryHandler : IRequestHandler<ListHelpdeskTicke
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<HelpdeskTicketDto>>> Handle(ListHelpdeskTicketsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<HelpdeskTicketDto>>> Handle(ListHelpdeskTicketsQuery request, CancellationToken cancellationToken)
     {
-        var tickets = await _ticketRepository.GetCompanyTicketsAsync(request.CompanyId, request.Status, request.Category, request.Priority, ct);
+        var tickets = await _ticketRepository.GetCompanyTicketsAsync(request.CompanyId, request.Status, request.Category, request.Priority, cancellationToken);
         var filtered = tickets
             .Where(t => string.IsNullOrWhiteSpace(request.SearchTerm) ||
                         t.Subject.Contains(request.SearchTerm, StringComparison.OrdinalIgnoreCase) ||

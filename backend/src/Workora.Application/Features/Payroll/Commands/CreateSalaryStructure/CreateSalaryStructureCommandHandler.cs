@@ -36,15 +36,15 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<SalaryStructureDto>> Handle(CreateSalaryStructureCommand request, CancellationToken ct)
+    public async Task<ApiResponse<SalaryStructureDto>> Handle(CreateSalaryStructureCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<SalaryStructureDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        if (await _salaryStructureRepository.IsNameTakenAsync(request.CompanyId, request.Name, null, ct))
+        if (await _salaryStructureRepository.IsNameTakenAsync(request.CompanyId, request.Name, null, cancellationToken))
         {
             const string taken = "Another salary structure already uses this name.";
             return ApiResponse<SalaryStructureDto>.Fail(taken, [new FieldError("Name", taken)]);
@@ -66,10 +66,10 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
             structure.AddComponent(componentEntity);
         }
 
-        await _salaryStructureRepository.AddAsync(structure, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _salaryStructureRepository.AddAsync(structure, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _salaryStructureRepository.GetWithComponentsAsync(structure.Id, ct);
+        var loaded = await _salaryStructureRepository.GetWithComponentsAsync(structure.Id, cancellationToken);
         var dto = _mapper.Map<SalaryStructureDto>(loaded ?? structure);
         return ApiResponse<SalaryStructureDto>.Success(dto, ResponseMessage.SalaryStructureCreated.GetDescription());
     }

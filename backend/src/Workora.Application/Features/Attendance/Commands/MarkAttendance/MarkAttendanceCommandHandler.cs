@@ -38,9 +38,9 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceRecordDto>> Handle(MarkAttendanceCommand request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceRecordDto>> Handle(MarkAttendanceCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -57,12 +57,12 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
         }
 
         var remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim();
-        var assignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, request.Date, ct);
-        var record = await _attendanceRepository.GetByDateAsync(employee.Id, request.Date, ct);
+        var assignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, request.Date, cancellationToken);
+        var record = await _attendanceRepository.GetByDateAsync(employee.Id, request.Date, cancellationToken);
         if (record == null)
         {
             record = AttendanceRecord.Create(employee.Id, request.Date, null, null, request.Status, 0, 0, assignment?.ShiftId, remarks);
-            await _attendanceRepository.AddAsync(record, ct);
+            await _attendanceRepository.AddAsync(record, cancellationToken);
         }
         else
         {
@@ -78,7 +78,7 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
         var expectedHours = (record.Shift ?? assignment?.Shift)?.ExpectedWorkHours ?? 8.0m;
         record.ApplyCorrection(request.CheckInTime, request.CheckOutTime, request.Status, expectedHours);
 
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<AttendanceRecordDto>.Success(_mapper.Map<AttendanceRecordDto>(record), "Attendance saved.");
     }
 }

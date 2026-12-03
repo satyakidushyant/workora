@@ -23,15 +23,15 @@ public class GetEmployeeOrgChartQueryHandler : IRequestHandler<GetEmployeeOrgCha
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OrgChartNodeDto>> Handle(GetEmployeeOrgChartQuery request, CancellationToken ct)
+    public async Task<ApiResponse<OrgChartNodeDto>> Handle(GetEmployeeOrgChartQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<OrgChartNodeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var directReports = await _employeeRepository.GetDirectReportsAsync(employee.Id, ct);
+        var directReports = await _employeeRepository.GetDirectReportsAsync(employee.Id, cancellationToken);
 
         var directReportsNodes = directReports.Select(dr => new OrgChartNodeDto(
             dr.Id,

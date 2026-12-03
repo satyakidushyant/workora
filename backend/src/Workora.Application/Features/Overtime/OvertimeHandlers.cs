@@ -10,22 +10,22 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Overtime;
 
 /// <summary>Works out the signed-in user as an overtime reviewer.</summary>
-public sealed class OvertimeReviewerResolver
+public sealed class OvertimeReviewerResolver : IOvertimeReviewerResolver
 {
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly ICurrentUserService _currentUser;
 
     /// <summary>Initializes a new instance of the <see cref="OvertimeReviewerResolver"/> class.</summary>
-    public OvertimeReviewerResolver(SelfServiceEmployeeResolver self, ICurrentUserService currentUser)
+    public OvertimeReviewerResolver(ISelfServiceEmployeeResolver self, ICurrentUserService currentUser)
     {
         _self = self;
         _currentUser = currentUser;
     }
 
     /// <summary>The signed-in user as a reviewer.</summary>
-    public async Task<OvertimeReviewer> ResolveAsync(CancellationToken ct)
+    public async Task<OvertimeReviewer> ResolveAsync(CancellationToken cancellationToken)
     {
-        var (employee, _) = await _self.ResolveAsync(ct);
+        var (employee, _) = await _self.ResolveAsync(cancellationToken);
         return new OvertimeReviewer(employee?.Id, _currentUser.HasPermission("overtime.manage"), _currentUser.HasPermission("overtime.approve"));
     }
 }
@@ -36,12 +36,12 @@ public class OvertimeQueryHandlers :
     IRequestHandler<GetMyOvertimeQuery, ApiResponse<IReadOnlyList<OvertimeRequestDto>>>
 {
     private readonly IOvertimeRequestRepository _requests;
-    private readonly OvertimeReviewerResolver _reviewers;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly IOvertimeReviewerResolver _reviewers;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly ITenantContext _tenant;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OvertimeQueryHandlers(IOvertimeRequestRepository requests, OvertimeReviewerResolver reviewers, SelfServiceEmployeeResolver self, ITenantContext tenant)
+    public OvertimeQueryHandlers(IOvertimeRequestRepository requests, IOvertimeReviewerResolver reviewers, ISelfServiceEmployeeResolver self, ITenantContext tenant)
     {
         _requests = requests;
         _reviewers = reviewers;
@@ -50,9 +50,9 @@ public class OvertimeQueryHandlers :
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OvertimePageDto>> Handle(GetOvertimeListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<OvertimePageDto>> Handle(GetOvertimeListQuery request, CancellationToken cancellationToken)
     {
-        var reviewer = await _reviewers.ResolveAsync(ct);
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
         if (!reviewer.IsHr && reviewer.EmployeeId == null)
         {
             return ApiResponse<OvertimePageDto>.Success(new OvertimePageDto(new List<OvertimeRequestDto>(), 0, request.PageNumber, request.PageSize, 0));
@@ -60,21 +60,21 @@ public class OvertimeQueryHandlers :
 
         var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
         var (items, total, hours) = await _requests.GetPagedAsync(companyId, request.Status, request.FromDate, request.ToDate,
-            reviewer.IsHr ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, ct);
+            reviewer.IsHr ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<OvertimePageDto>.Success(new OvertimePageDto(
             items.Select(o => OvertimeRequestDto.From(o, reviewer)).ToList(), total, request.PageNumber, request.PageSize, hours));
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> Handle(GetMyOvertimeQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<OvertimeRequestDto>>> Handle(GetMyOvertimeQuery request, CancellationToken cancellationToken)
     {
-        var (employee, error) = await _self.ResolveAsync(ct);
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Fail(error!.Value.GetDescription());
         }
 
-        var items = await _requests.GetByEmployeeIdAsync(employee.Id, ct);
+        var items = await _requests.GetByEmployeeIdAsync(employee.Id, cancellationToken);
         return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Success(items.Select(o => OvertimeRequestDto.From(o, null, own: true)).ToList());
     }
 }
@@ -85,12 +85,12 @@ public class OvertimeSelfServiceHandlers :
     IRequestHandler<CancelOvertimeCommand, ApiResponse<OvertimeRequestDto>>
 {
     private readonly IOvertimeRequestRepository _requests;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OvertimeSelfServiceHandlers(IOvertimeRequestRepository requests, SelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+    public OvertimeSelfServiceHandlers(IOvertimeRequestRepository requests, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork)
     {
         _requests = requests;
         _self = self;
@@ -99,9 +99,9 @@ public class OvertimeSelfServiceHandlers :
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OvertimeRequestDto>> Handle(CreateOvertimeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<OvertimeRequestDto>> Handle(CreateOvertimeCommand request, CancellationToken cancellationToken)
     {
-        var (employee, error) = await _self.ResolveAsync(ct);
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
             return ApiResponse<OvertimeRequestDto>.Fail(error!.Value.GetDescription());
@@ -122,30 +122,30 @@ public class OvertimeSelfServiceHandlers :
             return ApiResponse<OvertimeRequestDto>.Fail("Check the date.", new List<FieldError> { new("overtimeDate", dateProblem) });
         }
 
-        if (await _requests.HasOpenRequestOnAsync(employee.Id, request.OvertimeDate, ct))
+        if (await _requests.HasOpenRequestOnAsync(employee.Id, request.OvertimeDate, cancellationToken))
         {
             return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestAlreadyExists.GetDescription(),
                 new List<FieldError> { new("overtimeDate", "You already have overtime on this day.") });
         }
 
         var overtime = OvertimeRequest.Create(employee.CompanyId, employee.Id, request.OvertimeDate, request.StartTime, request.EndTime, request.Reason);
-        await _requests.AddAsync(overtime, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
-        var saved = await _requests.GetWithEmployeeAsync(overtime.Id, ct);
+        await _requests.AddAsync(overtime, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var saved = await _requests.GetWithEmployeeAsync(overtime.Id, cancellationToken);
         return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(saved!, null, own: true),
             ResponseMessage.OvertimeRequestCreated.GetDescription());
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OvertimeRequestDto>> Handle(CancelOvertimeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<OvertimeRequestDto>> Handle(CancelOvertimeCommand request, CancellationToken cancellationToken)
     {
-        var (employee, error) = await _self.ResolveAsync(ct);
+        var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null)
         {
             return ApiResponse<OvertimeRequestDto>.Fail(error!.Value.GetDescription());
         }
 
-        var overtime = await _requests.GetWithEmployeeAsync(request.Id, ct);
+        var overtime = await _requests.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (overtime == null || overtime.EmployeeId != employee.Id)
         {
             return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestNotFound.GetDescription());
@@ -160,7 +160,7 @@ public class OvertimeSelfServiceHandlers :
 
         overtime.Cancel();
         _requests.Update(overtime);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(overtime, null, own: true),
             ResponseMessage.OvertimeRequestCancelled.GetDescription());
     }
@@ -170,12 +170,12 @@ public class OvertimeSelfServiceHandlers :
 public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeCommand, ApiResponse<OvertimeRequestDto>>
 {
     private readonly IOvertimeRequestRepository _requests;
-    private readonly OvertimeReviewerResolver _reviewers;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly IOvertimeReviewerResolver _reviewers;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public ReviewOvertimeCommandHandler(IOvertimeRequestRepository requests, OvertimeReviewerResolver reviewers, SelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public ReviewOvertimeCommandHandler(IOvertimeRequestRepository requests, IOvertimeReviewerResolver reviewers, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
     {
         _requests = requests;
         _reviewers = reviewers;
@@ -184,10 +184,10 @@ public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OvertimeRequestDto>> Handle(ReviewOvertimeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<OvertimeRequestDto>> Handle(ReviewOvertimeCommand request, CancellationToken cancellationToken)
     {
-        var reviewer = await _reviewers.ResolveAsync(ct);
-        var overtime = await _requests.GetWithEmployeeAsync(request.Id, ct);
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        var overtime = await _requests.GetWithEmployeeAsync(request.Id, cancellationToken);
         if (overtime == null || !reviewer.CanSee(overtime))
         {
             return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestNotFound.GetDescription());
@@ -209,14 +209,14 @@ public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeComman
             return ApiResponse<OvertimeRequestDto>.Fail(ResponseMessage.OvertimeRequestNotFound.GetDescription());
         }
 
-        var userId = await _self.CurrentUserIdAsync(ct);
+        var userId = await _self.CurrentUserIdAsync(cancellationToken);
         if (request.Approve)
             overtime.Approve(userId, request.Comments);
         else
             overtime.Reject(userId, request.Comments!);
 
         _requests.Update(overtime);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(overtime, reviewer),
             (request.Approve ? ResponseMessage.OvertimeRequestApproved : ResponseMessage.OvertimeRequestRejected).GetDescription());
     }

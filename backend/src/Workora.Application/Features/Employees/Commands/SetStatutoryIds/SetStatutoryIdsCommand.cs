@@ -65,9 +65,9 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(SetStatutoryIdsCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(SetStatutoryIdsCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -77,7 +77,7 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
         var uan = SetStatutoryIdsCommand.Normalize(request.Uan);
         var esic = SetStatutoryIdsCommand.Normalize(request.EsicNumber);
 
-        var clashes = await _employeeRepository.GetStatutoryIdClashesAsync(employee.Id, pan, uan, esic, ct);
+        var clashes = await _employeeRepository.GetStatutoryIdClashesAsync(employee.Id, pan, uan, esic, cancellationToken);
         var errors = new List<FieldError>();
         if (clashes.Pan) errors.Add(new FieldError("pan", ResponseMessage.PanAlreadyUsed.GetDescription()));
         if (clashes.Uan) errors.Add(new FieldError("uan", ResponseMessage.UanAlreadyUsed.GetDescription()));
@@ -89,7 +89,7 @@ public class SetStatutoryIdsCommandHandler : IRequestHandler<SetStatutoryIdsComm
 
         employee.SetStatutoryIds(pan, uan, esic);
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, ResponseMessage.StatutoryIdsUpdated.GetDescription());
     }
 }

@@ -26,9 +26,9 @@ public class GetDesignationByIdQueryHandler : IRequestHandler<GetDesignationById
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DesignationDto>> Handle(GetDesignationByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<DesignationDto>> Handle(GetDesignationByIdQuery request, CancellationToken cancellationToken)
     {
-        var designation = await _designationRepository.GetByIdAsync(request.Id, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());

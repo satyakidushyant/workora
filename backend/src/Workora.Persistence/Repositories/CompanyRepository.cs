@@ -16,34 +16,34 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
     public CompanyRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<Company?> GetDefaultCompanyAsync(CancellationToken ct = default)
+    public async Task<Company?> GetDefaultCompanyAsync(CancellationToken cancellationToken = default)
     {
         return await _dbContext.Companies
             .Include(c => c.Branches)
             .Include(c => c.Departments)
             .OrderBy(c => c.Id)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsCodeUniqueAsync(string code, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsCodeUniqueAsync(string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalizedCode = code.Trim().ToUpperInvariant();
         return !await _dbContext.Companies
-            .AnyAsync(c => c.Code == normalizedCode && (!excludeId.HasValue || c.Id != excludeId.Value), ct);
+            .AnyAsync(c => c.Code == normalizedCode && (!excludeId.HasValue || c.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Company>> GetAllCompaniesAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<Company>> GetAllCompaniesAsync(CancellationToken cancellationToken = default)
     {
         return await _dbContext.Companies
             .AsNoTracking()
             .OrderBy(c => c.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Company?> GetByEmailOrDomainAsync(string email, CancellationToken ct = default)
+    public async Task<Company?> GetByEmailOrDomainAsync(string email, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(email)) return null;
         var normEmail = email.Trim().ToLowerInvariant();
@@ -51,7 +51,7 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
         var company = await _dbContext.Companies
             .Include(c => c.Branches)
             .Include(c => c.Departments)
-            .FirstOrDefaultAsync(c => c.Email != null && c.Email.ToLower() == normEmail, ct);
+            .FirstOrDefaultAsync(c => c.Email != null && c.Email.ToLower() == normEmail, cancellationToken);
 
         if (company != null) return company;
 
@@ -66,7 +66,7 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
                     .Include(c => c.Departments)
                     .FirstOrDefaultAsync(c => 
                         (c.Email != null && c.Email.ToLower().EndsWith("@" + domain)) ||
-                        (c.Website != null && c.Website.ToLower().Contains(domain)), ct);
+                        (c.Website != null && c.Website.ToLower().Contains(domain)), cancellationToken);
             }
         }
 

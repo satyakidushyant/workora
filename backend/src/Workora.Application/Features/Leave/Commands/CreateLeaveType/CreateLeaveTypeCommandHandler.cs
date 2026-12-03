@@ -37,15 +37,15 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveTypeDto>> Handle(CreateLeaveTypeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveTypeDto>> Handle(CreateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<LeaveTypeDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
         }
 
-        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(request.CompanyId, request.Code, null, ct))
+        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(request.CompanyId, request.Code, null, cancellationToken))
         {
             return ApiResponse<LeaveTypeDto>.Fail(CodeTaken, [new FieldError("Code", CodeTaken)]);
         }
@@ -59,8 +59,8 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
             request.AllowNegativeBalance,
             request.Description);
 
-        await _leaveRequestRepository.AddLeaveTypeAsync(leaveType, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _leaveRequestRepository.AddLeaveTypeAsync(leaveType, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveTypeDto>(leaveType);
         return ApiResponse<LeaveTypeDto>.Success(dto, ResponseMessage.LeaveTypeCreated.GetDescription());

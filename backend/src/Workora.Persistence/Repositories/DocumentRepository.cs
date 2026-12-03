@@ -17,7 +17,7 @@ public class DocumentRepository : GenericRepository<Document>, IDocumentReposito
     public DocumentRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Document>> GetDocumentsPagedAsync(int pageNumber, int pageSize, int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Document>> GetDocumentsPagedAsync(int pageNumber, int pageSize, int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = BuildDocumentQuery(companyId, employeeId, category, searchTerm);
 
@@ -25,14 +25,15 @@ public class DocumentRepository : GenericRepository<Document>, IDocumentReposito
             .OrderByDescending(d => d.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetDocumentsCountAsync(int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken ct = default)
+    public async Task<int> GetDocumentsCountAsync(int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken cancellationToken = default)
     {
         var query = BuildDocumentQuery(companyId, employeeId, category, searchTerm);
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     private IQueryable<Document> BuildDocumentQuery(int? companyId, int? employeeId, DocumentCategory? category, string? searchTerm)

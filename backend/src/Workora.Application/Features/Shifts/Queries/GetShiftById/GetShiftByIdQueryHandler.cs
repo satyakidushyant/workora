@@ -26,9 +26,9 @@ public class GetShiftByIdQueryHandler : IRequestHandler<GetShiftByIdQuery, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<ShiftDto>> Handle(GetShiftByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<ShiftDto>> Handle(GetShiftByIdQuery request, CancellationToken cancellationToken)
     {
-        var shift = await _shiftRepository.GetByIdAsync(request.Id, ct);
+        var shift = await _shiftRepository.GetByIdAsync(request.Id, cancellationToken);
         if (shift == null)
         {
             return ApiResponse<ShiftDto>.Fail(ResponseMessage.ShiftNotFound.GetDescription());

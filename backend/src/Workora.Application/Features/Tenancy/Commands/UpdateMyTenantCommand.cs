@@ -45,7 +45,7 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
     private readonly ITenantContext _tenantContext;
     private readonly IGenericRepository<Tenant> _tenants;
     private readonly ITenantSnapshotProvider _snapshots;
-    private readonly TenantSubscriptionReader _subscriptionReader;
+    private readonly ITenantSubscriptionReader _subscriptionReader;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -55,7 +55,7 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
         ITenantContext tenantContext,
         IGenericRepository<Tenant> tenants,
         ITenantSnapshotProvider snapshots,
-        TenantSubscriptionReader subscriptionReader,
+        ITenantSubscriptionReader subscriptionReader,
         IUnitOfWork unitOfWork)
     {
         _tenantContext = tenantContext;
@@ -66,19 +66,19 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TenantProfileDto>> Handle(UpdateMyTenantCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TenantProfileDto>> Handle(UpdateMyTenantCommand request, CancellationToken cancellationToken)
     {
         var tenantId = _tenantContext.TenantId
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, "No organization is selected.");
 
-        var tenant = await _tenants.GetByIdAsync(tenantId, ct)
+        var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
                      ?? throw new NotFoundException("Organization", tenantId);
 
         tenant.UpdateProfile(request.Name, request.PrimaryEmail, request.Phone, request.LegalName);
         _tenants.Update(tenant);
-        await _unitOfWork.SaveChangesAsync(ct);
-        await _snapshots.InvalidateAsync(tenant.Uuid, ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
 
-        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, ct), "Organization updated.");
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, cancellationToken), "Organization updated.");
     }
 }

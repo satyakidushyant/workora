@@ -27,9 +27,9 @@ public class GetLeaveTypesListQueryHandler : IRequestHandler<GetLeaveTypesListQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> Handle(GetLeaveTypesListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> Handle(GetLeaveTypesListQuery request, CancellationToken cancellationToken)
     {
-        var types = await _leaveRequestRepository.GetLeaveTypesAsync(_tenantContext.ResolveCompanyId(request.CompanyId), ct);
+        var types = await _leaveRequestRepository.GetLeaveTypesAsync(_tenantContext.ResolveCompanyId(request.CompanyId), cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<LeaveTypeDto>>(types);
         return ApiResponse<IReadOnlyList<LeaveTypeDto>>.Success(dtos);
     }

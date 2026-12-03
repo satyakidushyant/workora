@@ -37,9 +37,9 @@ public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PolicyDto>> Handle(CreatePolicyCommand request, CancellationToken ct)
+    public async Task<ApiResponse<PolicyDto>> Handle(CreatePolicyCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, ct);
+        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<PolicyDto>.Fail(ResponseMessage.CompanyNotFound.GetDescription());
@@ -53,8 +53,8 @@ public class CreatePolicyCommandHandler : IRequestHandler<CreatePolicyCommand, A
             request.EffectiveDate,
             request.RequiresAcknowledgment);
 
-        await _policyRepository.AddAsync(policy, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _policyRepository.AddAsync(policy, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PolicyDto>(policy);
         return ApiResponse<PolicyDto>.Success(dto, ResponseMessage.PolicyCreated.GetDescription());

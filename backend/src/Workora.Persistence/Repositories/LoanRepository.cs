@@ -16,17 +16,17 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
     public LoanRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<LoanRecord?> GetWithSchedulesAsync(int id, CancellationToken ct = default)
+    public async Task<LoanRecord?> GetWithSchedulesAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.LoanRecords
             .Include(l => l.Employee)
             .Include(l => l.EmiSchedules)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(l => l.Id == id, ct);
+            .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<LoanRecord>> GetByEmployeeIdAsync(int employeeId, CancellationToken ct = default)
+    public async Task<List<LoanRecord>> GetByEmployeeIdAsync(int employeeId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.LoanRecords
             .AsNoTracking()
@@ -35,12 +35,12 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
             .AsSplitQuery()
             .Where(l => l.EmployeeId == employeeId)
             .OrderByDescending(l => l.CreatedAt)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<LoanRecord> Items, int TotalCount)> GetPagedAsync(
-        int companyId, LoanStatus? status, string? searchTerm, int pageNumber, int pageSize, CancellationToken ct = default)
+        int companyId, LoanStatus? status, string? searchTerm, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.LoanRecords.AsNoTracking().Include(l => l.Employee).Where(l => l.CompanyId == companyId);
         if (status.HasValue)
@@ -55,7 +55,7 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
                 || EF.Functions.ILike(l.Employee.EmployeeCode, term));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         // The schedule gives the list its next instalment and progress.
         var items = await query
             .Include(l => l.EmiSchedules)
@@ -63,12 +63,12 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
             .ThenByDescending(l => l.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
         return (items, total);
     }
 
     /// <inheritdoc />
-    public async Task<List<LoanEmiSchedule>> GetDueEmisAsync(int companyId, DateOnly upTo, CancellationToken ct = default)
+    public async Task<List<LoanEmiSchedule>> GetDueEmisAsync(int companyId, DateOnly upTo, CancellationToken cancellationToken = default)
     {
         return await _dbContext.LoanEmiSchedules
             .Include(e => e.LoanRecord)
@@ -76,15 +76,15 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
                 && e.LoanRecord.CompanyId == companyId && e.LoanRecord.Status == LoanStatus.Active)
             .OrderBy(e => e.LoanRecordId)
             .ThenBy(e => e.InstallmentNumber)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<List<LoanEmiSchedule>> GetEmisPaidByRunAsync(int payrollRunId, CancellationToken ct = default)
+    public async Task<List<LoanEmiSchedule>> GetEmisPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.LoanEmiSchedules
             .Include(e => e.LoanRecord)
             .Where(e => e.PayrollRunId == payrollRunId)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 }

@@ -75,7 +75,7 @@ public sealed class UserAccessCacheInterceptor : SaveChangesInterceptor
         }
     }
 
-    private async Task FlushAsync(CancellationToken ct)
+    private async Task FlushAsync(CancellationToken cancellationToken)
     {
         if (_pending.Count == 0)
         {
@@ -86,7 +86,7 @@ public sealed class UserAccessCacheInterceptor : SaveChangesInterceptor
         _pending.Clear();
         foreach (var uuid in uuids)
         {
-            await _cache.RemoveAsync(TenantSnapshotProvider.UserAccessCacheKey(uuid), ct);
+            await _cache.RemoveAsync(TenantSnapshotProvider.UserAccessCacheKey(uuid), cancellationToken);
         }
     }
 }

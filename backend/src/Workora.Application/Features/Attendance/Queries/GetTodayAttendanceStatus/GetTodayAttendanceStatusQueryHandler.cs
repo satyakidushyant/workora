@@ -39,31 +39,31 @@ public class GetTodayAttendanceStatusQueryHandler : IRequestHandler<GetTodayAtte
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AttendanceRecordDto?>> Handle(GetTodayAttendanceStatusQuery request, CancellationToken ct)
+    public async Task<ApiResponse<AttendanceRecordDto?>> Handle(GetTodayAttendanceStatusQuery request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
         var (today, _) = AttendanceClock.Local(DateTimeOffset.UtcNow, employee.Branch?.Timezone);
-        var record = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
+        var record = await _attendanceRepository.GetByDateAsync(employee.Id, today, cancellationToken);
         if (record == null)
         {
             // Still on last night's shift: show that record so the employee can check out.
-            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), ct);
+            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), cancellationToken);
             if (yesterday is { CheckInTime: not null, CheckOutTime: null } && yesterday.Shift?.SpansMidnight == true)
             {
                 record = yesterday;

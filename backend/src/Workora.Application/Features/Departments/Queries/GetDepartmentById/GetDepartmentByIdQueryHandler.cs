@@ -26,9 +26,9 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DepartmentDetailDto>> Handle(GetDepartmentByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<DepartmentDetailDto>> Handle(GetDepartmentByIdQuery request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetWithDetailsAsync(request.Id, ct);
+        var department = await _departmentRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (department == null)
         {
             return ApiResponse<DepartmentDetailDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());

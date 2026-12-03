@@ -25,7 +25,7 @@ public class ExportEmployeesQueryHandler : IRequestHandler<ExportEmployeesQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> Handle(ExportEmployeesQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> Handle(ExportEmployeesQuery request, CancellationToken cancellationToken)
     {
         var employees = await _employeeRepository.GetExportListAsync(
             request.SearchTerm,
@@ -34,7 +34,7 @@ public class ExportEmployeesQueryHandler : IRequestHandler<ExportEmployeesQuery,
             request.BranchId,
             request.Status,
             companyId: null,
-            ct: ct);
+            cancellationToken: cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<EmployeeDto>>(employees);
         return ApiResponse<IReadOnlyList<EmployeeDto>>.Success(dtos);

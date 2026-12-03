@@ -32,15 +32,15 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveTypeDto>> Handle(UpdateLeaveTypeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveTypeDto>> Handle(UpdateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.Id, ct);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.Id, cancellationToken);
         if (leaveType == null)
         {
             return ApiResponse<LeaveTypeDto>.Fail(ResponseMessage.LeaveTypeNotFound.GetDescription());
         }
 
-        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(leaveType.CompanyId, request.Code, leaveType.Id, ct))
+        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(leaveType.CompanyId, request.Code, leaveType.Id, cancellationToken))
         {
             const string codeTaken = "Another leave type already uses this code.";
             return ApiResponse<LeaveTypeDto>.Fail(codeTaken, [new FieldError("Code", codeTaken)]);
@@ -56,7 +56,7 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
             request.Description);
 
         _leaveRequestRepository.UpdateLeaveType(leaveType);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveTypeDto>(leaveType);
         return ApiResponse<LeaveTypeDto>.Success(dto, ResponseMessage.LeaveTypeUpdated.GetDescription());

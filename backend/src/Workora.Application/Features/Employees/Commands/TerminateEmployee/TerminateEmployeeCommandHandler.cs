@@ -26,9 +26,9 @@ public class TerminateEmployeeCommandHandler : IRequestHandler<TerminateEmployee
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(TerminateEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(TerminateEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -46,7 +46,7 @@ public class TerminateEmployeeCommandHandler : IRequestHandler<TerminateEmployee
 
         employee.Terminate(request.TerminationDate, request.Reason);
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.EmployeeTerminated.GetDescription());
     }

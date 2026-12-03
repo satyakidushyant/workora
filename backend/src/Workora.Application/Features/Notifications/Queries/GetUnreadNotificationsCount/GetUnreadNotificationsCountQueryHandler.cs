@@ -31,20 +31,20 @@ public class GetUnreadNotificationsCountQueryHandler : IRequestHandler<GetUnread
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<UnreadNotificationCountDto>> Handle(GetUnreadNotificationsCountQuery request, CancellationToken ct)
+    public async Task<ApiResponse<UnreadNotificationCountDto>> Handle(GetUnreadNotificationsCountQuery request, CancellationToken cancellationToken)
     {
         if (!_currentUserService.UserId.HasValue)
         {
             return ApiResponse<UnreadNotificationCountDto>.Fail(ResponseMessage.Unauthorized.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<UnreadNotificationCountDto>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var count = await _notificationRepository.GetUnreadCountAsync(user.Id, ct);
+        var count = await _notificationRepository.GetUnreadCountAsync(user.Id, cancellationToken);
         return ApiResponse<UnreadNotificationCountDto>.Success(new UnreadNotificationCountDto(count));
     }
 }

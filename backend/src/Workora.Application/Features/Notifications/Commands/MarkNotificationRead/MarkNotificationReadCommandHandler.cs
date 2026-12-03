@@ -25,9 +25,9 @@ public class MarkNotificationReadCommandHandler : IRequestHandler<MarkNotificati
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(MarkNotificationReadCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(MarkNotificationReadCommand request, CancellationToken cancellationToken)
     {
-        var notification = await _notificationRepository.GetByIdAsync(request.Id, ct);
+        var notification = await _notificationRepository.GetByIdAsync(request.Id, cancellationToken);
         if (notification == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.NotificationNotFound.GetDescription());
@@ -35,7 +35,7 @@ public class MarkNotificationReadCommandHandler : IRequestHandler<MarkNotificati
 
         notification.MarkAsRead();
         _notificationRepository.Update(notification);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.NotificationMarkedRead.GetDescription());
     }

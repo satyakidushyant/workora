@@ -16,7 +16,7 @@ public class PolicyRepository : GenericRepository<Policy>, IPolicyRepository
     public PolicyRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Policy>> GetPoliciesPagedAsync(int pageNumber, int pageSize, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Policy>> GetPoliciesPagedAsync(int pageNumber, int pageSize, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Policy>()
             .AsNoTracking()
@@ -32,11 +32,11 @@ public class PolicyRepository : GenericRepository<Policy>, IPolicyRepository
             .OrderBy(p => p.Title)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetPoliciesCountAsync(int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetPoliciesCountAsync(int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Policy>().AsNoTracking().AsQueryable();
 
@@ -45,28 +45,28 @@ public class PolicyRepository : GenericRepository<Policy>, IPolicyRepository
             query = query.Where(p => p.CompanyId == companyId.Value);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<Policy?> GetWithAcknowledgmentsAsync(int id, CancellationToken ct = default)
+    public async Task<Policy?> GetWithAcknowledgmentsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Policy>()
             .Include(p => p.Acknowledgments)
             .ThenInclude(a => a.Employee)
-            .FirstOrDefaultAsync(p => p.Id == id, ct);
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasAcknowledgedAsync(int policyId, int employeeId, CancellationToken ct = default)
+    public async Task<bool> HasAcknowledgedAsync(int policyId, int employeeId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<PolicyAcknowledgment>()
-            .AnyAsync(a => a.PolicyId == policyId && a.EmployeeId == employeeId, ct);
+            .AnyAsync(a => a.PolicyId == policyId && a.EmployeeId == employeeId, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddAcknowledgmentAsync(PolicyAcknowledgment acknowledgment, CancellationToken ct = default)
+    public async Task AddAcknowledgmentAsync(PolicyAcknowledgment acknowledgment, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<PolicyAcknowledgment>().AddAsync(acknowledgment, ct);
+        await _dbContext.Set<PolicyAcknowledgment>().AddAsync(acknowledgment, cancellationToken);
     }
 }

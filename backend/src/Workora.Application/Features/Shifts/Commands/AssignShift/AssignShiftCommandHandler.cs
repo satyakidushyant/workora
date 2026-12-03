@@ -31,15 +31,15 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(AssignShiftCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(AssignShiftCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, ct);
+        var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
         if (shift == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
@@ -51,8 +51,8 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
             return ApiResponse<bool>.Fail(problem);
         }
 
-        await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.ShiftAssigned.GetDescription());
     }

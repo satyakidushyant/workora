@@ -13,7 +13,7 @@ namespace Workora.Application.Common.Tenancy;
 /// <item>Platform roles can only be given to platform users, and tenant roles only to users of that tenant.</item>
 /// </list>
 /// </summary>
-public sealed class RoleGuard
+public sealed class RoleGuard : IRoleGuard
 {
     private readonly ITenantContext _tenantContext;
     private readonly IPermissionRepository _permissionRepository;
@@ -47,7 +47,7 @@ public sealed class RoleGuard
     /// <summary>
     /// Throws when <paramref name="permissionIds"/> contains a platform permission and the role is not a platform role.
     /// </summary>
-    public async Task EnsureAssignableAsync(bool isPlatformRole, IEnumerable<int> permissionIds, CancellationToken ct)
+    public async Task EnsureAssignableAsync(bool isPlatformRole, IEnumerable<int> permissionIds, CancellationToken cancellationToken)
     {
         if (isPlatformRole)
         {
@@ -60,7 +60,7 @@ public sealed class RoleGuard
             return;
         }
 
-        var permissions = await _permissionRepository.GetByIdsAsync(ids, ct);
+        var permissions = await _permissionRepository.GetByIdsAsync(ids, cancellationToken);
         var platform = permissions.Where(p => IsPlatformPermission(p.Code)).Select(p => p.Code).ToList();
         if (platform.Count > 0)
         {

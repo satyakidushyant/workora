@@ -53,7 +53,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<UserDto>> Handle(CreateUserCommand request, CancellationToken ct)
+    public async Task<ApiResponse<UserDto>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
         EmailAddress emailObj;
         try
@@ -65,7 +65,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
             return ApiResponse<UserDto>.Fail(ex.Message);
         }
 
-        var isUnique = await _userRepository.IsEmailUniqueAsync(emailObj, ct);
+        var isUnique = await _userRepository.IsEmailUniqueAsync(emailObj, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<UserDto>.Fail(ResponseMessage.UserEmailAlreadyExists.GetDescription());
@@ -74,33 +74,33 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         var hashedPassword = _passwordHasher.HashPassword(request.Password);
         var user = User.Create(emailObj, request.FirstName, request.LastName, hashedPassword, request.EmployeeId);
 
-        await _userRepository.AddAsync(user, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _userRepository.AddAsync(user, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Assign explicit role if requested, otherwise default to Employee role
         if (request.RoleId.HasValue && request.RoleId.Value > 0)
         {
-            await _userRepository.AssignUserRolesAsync(user.Id, new[] { request.RoleId.Value }, ct);
-            await _unitOfWork.SaveChangesAsync(ct);
+            await _userRepository.AssignUserRolesAsync(user.Id, new[] { request.RoleId.Value }, cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         else
         {
-            var defaultRole = await _roleRepository.GetByNameAsync("Employee", ct);
+            var defaultRole = await _roleRepository.GetByNameAsync("Employee", cancellationToken);
             if (defaultRole != null)
             {
-                await _userRepository.AssignUserRolesAsync(user.Id, new[] { defaultRole.Id }, ct);
-                await _unitOfWork.SaveChangesAsync(ct);
+                await _userRepository.AssignUserRolesAsync(user.Id, new[] { defaultRole.Id }, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
         }
 
         // Link Employee back to this User if an Employee was specified
         if (request.EmployeeId.HasValue && request.EmployeeId.Value > 0)
         {
-            var emp = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, ct);
+            var emp = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
             if (emp != null && emp.UserId != user.Id)
             {
                 emp.LinkUser(user.Id);
-                await _unitOfWork.SaveChangesAsync(ct);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
         }
 
@@ -111,7 +111,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
             int? employeeCompanyId = null;
             if (request.EmployeeId is > 0)
             {
-                employeeCompanyId = (await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, ct))?.CompanyId;
+                employeeCompanyId = (await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken))?.CompanyId;
             }
 
             var companyId = employeeCompanyId
@@ -119,18 +119,18 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
                             ?? (_tenantContext.AllowedCompanyIds.Count > 0 ? _tenantContext.AllowedCompanyIds.Min() : null);
             if (companyId is > 0)
             {
-                await _companyAccessRepository.ReplaceAsync(user.Id, new[] { companyId.Value }, companyId.Value, ct);
-                await _unitOfWork.SaveChangesAsync(ct);
+                await _companyAccessRepository.ReplaceAsync(user.Id, new[] { companyId.Value }, companyId.Value, cancellationToken);
+                await _unitOfWork.SaveChangesAsync(cancellationToken);
             }
         }
 
-        var freshUser = await _userRepository.GetByIdAsync(user.Id, ct) ?? user;
+        var freshUser = await _userRepository.GetByIdAsync(user.Id, cancellationToken) ?? user;
         var dto = _mapper.Map<UserDto>(freshUser);
 
         // Enrich DTO with company metadata
         if (request.EmployeeId.HasValue)
         {
-            var emp = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId.Value, ct);
+            var emp = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId.Value, cancellationToken);
             if (emp != null)
             {
                 dto.EmployeeId = emp.Id;
@@ -139,7 +139,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
                 var cid = emp.Department?.CompanyId ?? emp.Branch?.CompanyId;
                 if (cid.HasValue)
                 {
-                    var comp = await _companyRepository.GetByIdAsync(cid.Value, ct);
+                    var comp = await _companyRepository.GetByIdAsync(cid.Value, cancellationToken);
                     if (comp != null)
                     {
                         dto.CompanyId = comp.Id;

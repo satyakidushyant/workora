@@ -47,7 +47,7 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDto>> Handle(CreateEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDto>> Handle(CreateEmployeeCommand request, CancellationToken cancellationToken)
     {
         EmailAddress emailObj;
         try
@@ -59,31 +59,31 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             return ApiResponse<EmployeeDto>.Fail(ex.Message);
         }
 
-        var isEmailUnique = await _employeeRepository.IsEmailUniqueAsync(emailObj, null, ct);
+        var isEmailUnique = await _employeeRepository.IsEmailUniqueAsync(emailObj, null, cancellationToken);
         if (!isEmailUnique)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeEmailAlreadyExists.GetDescription());
         }
 
-        var isNationalIdUnique = await _employeeRepository.IsNationalIdUniqueAsync(request.NationalId, null, ct);
+        var isNationalIdUnique = await _employeeRepository.IsNationalIdUniqueAsync(request.NationalId, null, cancellationToken);
         if (!isNationalIdUnique)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNationalIdAlreadyExists.GetDescription());
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
         }
 
-        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
-        var branch = await _branchRepository.GetByIdAsync(request.BranchId, ct);
+        var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
@@ -94,10 +94,10 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             return ApiResponse<EmployeeDto>.Fail("The branch and the department must belong to the same company.");
         }
 
-        await _planLimits.EnsureSeatsAvailableAsync(1, ct);
+        await _planLimits.EnsureSeatsAvailableAsync(1, cancellationToken);
 
         var year = request.HireDate.Year;
-        var seq = await _employeeRepository.GetCountForCodeGenerationAsync(year, ct) + 1;
+        var seq = await _employeeRepository.GetCountForCodeGenerationAsync(year, cancellationToken) + 1;
         var employeeCode = $"EMP-{year}-{seq:D4}";
 
         var employee = Employee.Create(
@@ -121,10 +121,10 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             request.EmploymentType,
             request.Address);
 
-        await _employeeRepository.AddAsync(employee, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _employeeRepository.AddAsync(employee, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, ct);
+        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
         var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
         return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeCreated.GetDescription());
     }

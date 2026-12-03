@@ -21,12 +21,12 @@ public class GetRecentActivitiesQueryHandler : IRequestHandler<GetRecentActiviti
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<RecentActivityDto>>> Handle(GetRecentActivitiesQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<RecentActivityDto>>> Handle(GetRecentActivitiesQuery request, CancellationToken cancellationToken)
     {
         var logs = await _auditLogRepository.GetAuditLogsPagedAsync(
             pageNumber: 1,
             pageSize: Math.Clamp(request.Limit, 1, 50),
-            ct: ct);
+            cancellationToken: cancellationToken);
 
         var dtos = logs.Select(l => new RecentActivityDto(
             l.Id,

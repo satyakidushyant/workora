@@ -32,9 +32,9 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDto>> Handle(UpdateEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDto>> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -56,9 +56,9 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
             request.Address);
 
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, ct);
+        var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
         var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
         return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeUpdated.GetDescription());
     }

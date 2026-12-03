@@ -32,15 +32,15 @@ public class UpdateHolidayCommandHandler : IRequestHandler<UpdateHolidayCommand,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HolidayDto>> Handle(UpdateHolidayCommand request, CancellationToken ct)
+    public async Task<ApiResponse<HolidayDto>> Handle(UpdateHolidayCommand request, CancellationToken cancellationToken)
     {
-        var holiday = await _holidayRepository.GetByIdAsync(request.Id, ct);
+        var holiday = await _holidayRepository.GetByIdAsync(request.Id, cancellationToken);
         if (holiday == null)
         {
             return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayNotFound.GetDescription());
         }
 
-        var isUnique = await _holidayRepository.IsDateUniqueAsync(holiday.CompanyId, request.Date, request.BranchId, request.Id, ct);
+        var isUnique = await _holidayRepository.IsDateUniqueAsync(holiday.CompanyId, request.Date, request.BranchId, request.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<HolidayDto>.Fail(ResponseMessage.HolidayAlreadyExists.GetDescription());
@@ -48,7 +48,7 @@ public class UpdateHolidayCommandHandler : IRequestHandler<UpdateHolidayCommand,
 
         holiday.Update(request.Name, request.Date, request.Type, request.BranchId, request.Description);
         _holidayRepository.Update(holiday);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<HolidayDto>(holiday);
         return ApiResponse<HolidayDto>.Success(dto, ResponseMessage.HolidayUpdated.GetDescription());

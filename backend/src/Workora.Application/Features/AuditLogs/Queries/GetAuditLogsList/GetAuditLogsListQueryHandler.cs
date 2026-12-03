@@ -24,7 +24,7 @@ public class GetAuditLogsListQueryHandler : IRequestHandler<GetAuditLogsListQuer
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<AuditLogDto>>> Handle(GetAuditLogsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<AuditLogDto>>> Handle(GetAuditLogsListQuery request, CancellationToken cancellationToken)
     {
         var logs = await _auditLogRepository.GetAuditLogsPagedAsync(
             request.PageNumber,
@@ -34,7 +34,7 @@ public class GetAuditLogsListQueryHandler : IRequestHandler<GetAuditLogsListQuer
             request.EntityName,
             request.FromDate,
             request.ToDate,
-            ct);
+            cancellationToken);
 
         var totalCount = await _auditLogRepository.GetAuditLogsCountAsync(
             request.UserId,
@@ -42,7 +42,7 @@ public class GetAuditLogsListQueryHandler : IRequestHandler<GetAuditLogsListQuer
             request.EntityName,
             request.FromDate,
             request.ToDate,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<AuditLogDto>>(logs);
         var paged = new PagedResponse<AuditLogDto>(dtos, totalCount, request.PageNumber, request.PageSize);

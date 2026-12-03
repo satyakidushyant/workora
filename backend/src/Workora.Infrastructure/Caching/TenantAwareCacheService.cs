@@ -28,14 +28,14 @@ public sealed class TenantAwareCacheService : ICacheService
     }
 
     /// <inheritdoc />
-    public Task<T?> GetAsync<T>(string key, CancellationToken ct = default) => _inner.GetAsync<T>(Scope(key), ct);
+    public Task<T?> GetAsync<T>(string key, CancellationToken cancellationToken = default) => _inner.GetAsync<T>(Scope(key), cancellationToken);
 
     /// <inheritdoc />
-    public Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken ct = default) =>
-        _inner.SetAsync(Scope(key), value, expiration, ct);
+    public Task SetAsync<T>(string key, T value, TimeSpan? expiration = null, CancellationToken cancellationToken = default) =>
+        _inner.SetAsync(Scope(key), value, expiration, cancellationToken);
 
     /// <inheritdoc />
-    public Task RemoveAsync(string key, CancellationToken ct = default) => _inner.RemoveAsync(Scope(key), ct);
+    public Task RemoveAsync(string key, CancellationToken cancellationToken = default) => _inner.RemoveAsync(Scope(key), cancellationToken);
 
     /// <summary>Returns the physical key for <paramref name="key"/> in the current scope.</summary>
     /// <param name="key">The logical key.</param>

@@ -35,18 +35,18 @@ public class GetCompanyProfileQueryHandler : IRequestHandler<GetCompanyProfileQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<CompanyDto>> Handle(GetCompanyProfileQuery request, CancellationToken ct)
+    public async Task<ApiResponse<CompanyDto>> Handle(GetCompanyProfileQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
         Domain.Entities.Company? company = null;
         if (targetCompanyId.HasValue && targetCompanyId.Value > 0)
         {
-            company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, ct);
+            company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, cancellationToken);
         }
         else if (_currentUserService.IsInRole("SuperAdmin"))
         {
-            company = await _companyRepository.GetDefaultCompanyAsync(ct);
+            company = await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
         }
 
         if (company == null)

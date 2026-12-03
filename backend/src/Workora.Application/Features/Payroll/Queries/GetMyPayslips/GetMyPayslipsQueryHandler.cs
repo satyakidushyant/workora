@@ -38,26 +38,26 @@ public class GetMyPayslipsQueryHandler : IRequestHandler<GetMyPayslipsQuery, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<PayslipDto>>> Handle(GetMyPayslipsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<PayslipDto>>> Handle(GetMyPayslipsQuery request, CancellationToken cancellationToken)
     {
         if (_currentUserService.UserId == null)
         {
             return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, ct);
+        var employee = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<PayslipDto>>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
-        var payslips = await _payrollRepository.GetEmployeePayslipsAsync(employee.Id, request.Year, ct);
+        var payslips = await _payrollRepository.GetEmployeePayslipsAsync(employee.Id, request.Year, cancellationToken);
         // Employees see a payslip once its payroll is approved.
         var released = payslips
             .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)

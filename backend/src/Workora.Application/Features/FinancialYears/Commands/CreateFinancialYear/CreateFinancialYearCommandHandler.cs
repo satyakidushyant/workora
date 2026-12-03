@@ -33,13 +33,13 @@ public class CreateFinancialYearCommandHandler : IRequestHandler<CreateFinancial
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<FinancialYearDto>> Handle(CreateFinancialYearCommand request, CancellationToken ct)
+    public async Task<ApiResponse<FinancialYearDto>> Handle(CreateFinancialYearCommand request, CancellationToken cancellationToken)
     {
         var financialYear = FinancialYear.Create(request.Name, request.StartDate, request.EndDate, request.IsCurrent);
 
         if (request.IsCurrent)
         {
-            var hasCurrent = await _financialYearRepository.HasCurrentYearAsync(0, ct);
+            var hasCurrent = await _financialYearRepository.HasCurrentYearAsync(0, cancellationToken);
             if (hasCurrent)
             {
                 return ApiResponse<FinancialYearDto>.Fail(ResponseMessage.FinancialYearActiveAlreadyExists.GetDescription());
@@ -47,8 +47,8 @@ public class CreateFinancialYearCommandHandler : IRequestHandler<CreateFinancial
             financialYear.SetAsCurrent();
         }
 
-        await _financialYearRepository.AddAsync(financialYear, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _financialYearRepository.AddAsync(financialYear, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<FinancialYearDto>(financialYear);
         return ApiResponse<FinancialYearDto>.Success(dto, ResponseMessage.Created.GetDescription());

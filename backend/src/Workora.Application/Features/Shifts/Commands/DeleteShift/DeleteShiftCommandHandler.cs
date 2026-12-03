@@ -25,16 +25,16 @@ public class DeleteShiftCommandHandler : IRequestHandler<DeleteShiftCommand, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteShiftCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteShiftCommand request, CancellationToken cancellationToken)
     {
-        var shift = await _shiftRepository.GetByIdAsync(request.Id, ct);
+        var shift = await _shiftRepository.GetByIdAsync(request.Id, cancellationToken);
         if (shift == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.ShiftNotFound.GetDescription());
         }
 
         _shiftRepository.Remove(shift);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.ShiftDeleted.GetDescription());
     }

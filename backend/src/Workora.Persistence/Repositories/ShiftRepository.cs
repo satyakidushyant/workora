@@ -16,25 +16,25 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
     public ShiftRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Shift>> GetByCompanyIdAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Shift>> GetByCompanyIdAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Shift>()
             .AsNoTracking()
             .Where(s => s.CompanyId == companyId)
             .OrderBy(s => s.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var norm = code.Trim().ToUpperInvariant();
         return !await _dbContext.Set<Shift>()
-            .AnyAsync(s => s.CompanyId == companyId && s.Code == norm && (!excludeId.HasValue || s.Id != excludeId.Value), ct);
+            .AnyAsync(s => s.CompanyId == companyId && s.Code == norm && (!excludeId.HasValue || s.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Shift>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Shift>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Shift>().AsNoTracking().AsQueryable();
 
@@ -53,11 +53,11 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
             .OrderBy(s => s.Name)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountAsync(string? searchTerm = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCountAsync(string? searchTerm = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<Shift>().AsNoTracking().AsQueryable();
 
@@ -72,11 +72,11 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
             query = query.Where(s => s.Name.ToLower().Contains(term) || s.Code.ToLower().Contains(term));
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<EmployeeShiftAssignment?> GetActiveAssignmentAsync(int employeeId, DateOnly date, CancellationToken ct = default)
+    public async Task<EmployeeShiftAssignment?> GetActiveAssignmentAsync(int employeeId, DateOnly date, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<EmployeeShiftAssignment>()
             .Include(a => a.Shift)
@@ -85,26 +85,26 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
                         (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= date) &&
                         a.IsActive)
             .OrderByDescending(a => a.EffectiveFrom)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AssignShiftAsync(EmployeeShiftAssignment assignment, CancellationToken ct = default)
+    public async Task AssignShiftAsync(EmployeeShiftAssignment assignment, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<EmployeeShiftAssignment>().AddAsync(assignment, ct);
+        await _dbContext.Set<EmployeeShiftAssignment>().AddAsync(assignment, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetOpenAssignmentsAsync(int employeeId, DateOnly from, CancellationToken ct = default)
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetOpenAssignmentsAsync(int employeeId, DateOnly from, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<EmployeeShiftAssignment>()
             .Where(a => a.EmployeeId == employeeId && a.IsActive && (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= from))
             .OrderBy(a => a.EffectiveFrom)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetRosterAsync(int companyId, DateOnly start, DateOnly end, CancellationToken ct = default)
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetRosterAsync(int companyId, DateOnly start, DateOnly end, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<EmployeeShiftAssignment>()
             .AsNoTracking()
@@ -117,11 +117,11 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
             .OrderBy(a => a.Employee.FirstName)
             .ThenBy(a => a.Employee.LastName)
             .ThenBy(a => a.EffectiveFrom)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetAssignmentsOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken ct = default)
+    public async Task<IReadOnlyList<EmployeeShiftAssignment>> GetAssignmentsOnDateAsync(IReadOnlyCollection<int> employeeIds, DateOnly date, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<EmployeeShiftAssignment>()
             .AsNoTracking()
@@ -130,6 +130,6 @@ public class ShiftRepository : GenericRepository<Shift>, IShiftRepository
                         a.IsActive &&
                         a.EffectiveFrom <= date &&
                         (!a.EffectiveTo.HasValue || a.EffectiveTo.Value >= date))
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 }

@@ -48,9 +48,9 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<LeaveRequestDto>> Handle(CancelLeaveCommand request, CancellationToken ct)
+    public async Task<ApiResponse<LeaveRequestDto>> Handle(CancelLeaveCommand request, CancellationToken cancellationToken)
     {
-        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, ct);
+        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (leaveRequest == null)
         {
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestNotFound.GetDescription());
@@ -61,7 +61,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestAlreadyClosed.GetDescription());
         }
 
-        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
         var isOwner = self != null && self.Id == leaveRequest.EmployeeId;
         var isApprover = _currentUserService.HasPermission("leave.approve") || _currentUserService.HasPermission("leave.manage");
         var wasApproved = leaveRequest.Status == LeaveRequestStatus.Approved;
@@ -78,7 +78,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
 
         leaveRequest.Cancel();
 
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, leaveRequest.StartDate.Year, ct);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, leaveRequest.StartDate.Year, cancellationToken);
         if (balance != null)
         {
             if (wasApproved)
@@ -92,7 +92,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
         }
 
         _leaveRequestRepository.Update(leaveRequest);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
         return ApiResponse<LeaveRequestDto>.Success(dto, ResponseMessage.LeaveCancelled.GetDescription());

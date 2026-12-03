@@ -26,11 +26,11 @@ public class UploadCompanyLogoCommandHandler : IRequestHandler<UploadCompanyLogo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(UploadCompanyLogoCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(UploadCompanyLogoCommand request, CancellationToken cancellationToken)
     {
         var company = request.CompanyId.HasValue
-            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, ct)
-            : await _companyRepository.GetDefaultCompanyAsync(ct);
+            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, cancellationToken)
+            : await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
 
         if (company == null)
         {
@@ -39,7 +39,7 @@ public class UploadCompanyLogoCommandHandler : IRequestHandler<UploadCompanyLogo
 
         company.UpdateLogo(request.LogoUrl);
         _companyRepository.Update(company);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.CompanyUpdated.GetDescription());
     }

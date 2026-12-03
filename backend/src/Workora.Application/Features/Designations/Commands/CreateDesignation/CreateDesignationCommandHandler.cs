@@ -36,15 +36,15 @@ public class CreateDesignationCommandHandler : IRequestHandler<CreateDesignation
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DesignationDto>> Handle(CreateDesignationCommand request, CancellationToken ct)
+    public async Task<ApiResponse<DesignationDto>> Handle(CreateDesignationCommand request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<DesignationDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
         }
 
-        var isUnique = await _designationRepository.IsTitleUniqueAsync(request.DepartmentId, request.Title, null, ct);
+        var isUnique = await _designationRepository.IsTitleUniqueAsync(request.DepartmentId, request.Title, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<DesignationDto>.Fail(ResponseMessage.DesignationTitleAlreadyExists.GetDescription());
@@ -57,8 +57,8 @@ public class CreateDesignationCommandHandler : IRequestHandler<CreateDesignation
             request.Grade,
             request.Description);
 
-        await _designationRepository.AddAsync(designation, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _designationRepository.AddAsync(designation, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<DesignationDto>(designation);
         return ApiResponse<DesignationDto>.Success(dto, ResponseMessage.DesignationCreated.GetDescription());

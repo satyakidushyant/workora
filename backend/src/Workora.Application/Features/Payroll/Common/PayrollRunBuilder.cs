@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Payroll.Common;
 /// a salary structure assigned for it, including approved overtime, approved expense claims and due loan
 /// instalments. Used when a run is created and recalculated, and to check a run is still current before approval.
 /// </summary>
-public sealed class PayrollRunBuilder
+public sealed class PayrollRunBuilder : IPayrollRunBuilder
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ISalaryStructureRepository _salaryStructureRepository;
@@ -67,9 +67,9 @@ public sealed class PayrollRunBuilder
     /// Recalculates every payslip of <paramref name="run"/> (not saved; the caller saves).
     /// </summary>
     /// <returns>The employees employed in the month who have no salary assigned (and so get no payslip).</returns>
-    public async Task<int> BuildAsync(PayrollRun run, CancellationToken ct)
+    public async Task<int> BuildAsync(PayrollRun run, CancellationToken cancellationToken)
     {
-        var calculation = await CalculateAsync(run, ct);
+        var calculation = await CalculateAsync(run, cancellationToken);
         run.SetPayslips(calculation.Payslips.ToList());
         return calculation.WithoutSalary;
     }
@@ -77,14 +77,14 @@ public sealed class PayrollRunBuilder
     /// <summary>
     /// Works out the run's payslips without changing it.
     /// </summary>
-    public async Task<Calculation> CalculateAsync(PayrollRun run, CancellationToken ct)
+    public async Task<Calculation> CalculateAsync(PayrollRun run, CancellationToken cancellationToken)
     {
-        var employees = await _employeeRepository.GetExportListAsync(companyId: run.CompanyId, ct: ct);
+        var employees = await _employeeRepository.GetExportListAsync(companyId: run.CompanyId, cancellationToken: cancellationToken);
         var monthEnd = new DateOnly(run.PeriodYear, run.PeriodMonth, DateTime.DaysInMonth(run.PeriodYear, run.PeriodMonth));
         var open = new Adjustments(
-            await _overtimeRepository.GetPayableAsync(run.CompanyId, monthEnd, ct),
-            await _expenseClaimRepository.GetPayableAsync(run.CompanyId, ct),
-            await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, ct));
+            await _overtimeRepository.GetPayableAsync(run.CompanyId, monthEnd, cancellationToken),
+            await _expenseClaimRepository.GetPayableAsync(run.CompanyId, cancellationToken),
+            await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, cancellationToken));
 
         var payslips = new List<Payslip>();
         var outcomes = new Dictionary<int, PayrollAdjustments.Outcome>();
@@ -105,7 +105,7 @@ public sealed class PayrollRunBuilder
                 lastDay = emp.TerminationDate.Value;
             }
 
-            var assignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(emp.Id, lastDay, ct);
+            var assignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(emp.Id, lastDay, cancellationToken);
             if (assignment?.SalaryStructure == null)
             {
                 withoutSalary++;

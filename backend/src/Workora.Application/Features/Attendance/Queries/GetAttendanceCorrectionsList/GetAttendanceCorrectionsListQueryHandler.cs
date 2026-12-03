@@ -30,7 +30,7 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetAttendanceCorrectionsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetAttendanceCorrectionsListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -39,12 +39,12 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
             request.PageSize,
             request.Status,
             targetCompanyId,
-            ct: ct);
+            cancellationToken: cancellationToken);
 
         var totalCount = await _attendanceRepository.GetCorrectionsCountAsync(
             request.Status,
             targetCompanyId,
-            ct: ct);
+            cancellationToken: cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(corrections);
         var paged = new PagedResponse<AttendanceCorrectionDto>(dtos, totalCount, request.PageNumber, request.PageSize);

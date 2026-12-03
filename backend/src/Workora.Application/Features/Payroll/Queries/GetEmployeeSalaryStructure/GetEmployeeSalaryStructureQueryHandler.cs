@@ -26,9 +26,9 @@ public class GetEmployeeSalaryStructureQueryHandler : IRequestHandler<GetEmploye
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> Handle(GetEmployeeSalaryStructureQuery request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> Handle(GetEmployeeSalaryStructureQuery request, CancellationToken cancellationToken)
     {
-        var assignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(request.EmployeeId, null, ct);
+        var assignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(request.EmployeeId, null, cancellationToken);
         if (assignment == null)
         {
             return ApiResponse<EmployeeSalaryAssignmentDto>.Fail(ResponseMessage.SalaryStructureNotAssigned.GetDescription());

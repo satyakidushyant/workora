@@ -33,11 +33,11 @@ public class CreateOnboardingChecklistCommandHandler : IRequestHandler<CreateOnb
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<OnboardingChecklistDto>> Handle(CreateOnboardingChecklistCommand request, CancellationToken ct)
+    public async Task<ApiResponse<OnboardingChecklistDto>> Handle(CreateOnboardingChecklistCommand request, CancellationToken cancellationToken)
     {
         var checklist = OnboardingChecklist.Create(request.TaskName, request.AssignedRole, request.IsMandatory);
-        await _onboardingRepository.AddAsync(checklist, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _onboardingRepository.AddAsync(checklist, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<OnboardingChecklistDto>(checklist);
         return ApiResponse<OnboardingChecklistDto>.Success(dto, ResponseMessage.Created.GetDescription());

@@ -27,7 +27,7 @@ public class RecordLiveGpsPingCommandHandler : IRequestHandler<RecordLiveGpsPing
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(RecordLiveGpsPingCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(RecordLiveGpsPingCommand request, CancellationToken cancellationToken)
     {
         var ping = FieldGpsPing.Create(
             request.EmployeeId,
@@ -37,8 +37,8 @@ public class RecordLiveGpsPingCommandHandler : IRequestHandler<RecordLiveGpsPing
             request.AccuracyMeters,
             request.BatteryPercentage);
 
-        await _fieldVisitRepository.AddGpsPingAsync(ping, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _fieldVisitRepository.AddGpsPingAsync(ping, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.GpsPingRecorded.GetDescription());
     }

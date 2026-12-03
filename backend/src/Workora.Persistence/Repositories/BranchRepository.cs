@@ -16,25 +16,25 @@ public class BranchRepository : GenericRepository<Branch>, IBranchRepository
     public BranchRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Branch>> GetByCompanyIdAsync(int companyId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Branch>> GetByCompanyIdAsync(int companyId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Branches
             .AsNoTracking()
             .Where(b => b.CompanyId == companyId)
             .OrderBy(b => b.Name)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalizedCode = code.Trim().ToUpperInvariant();
         return !await _dbContext.Branches
-            .AnyAsync(b => b.CompanyId == companyId && b.Code == normalizedCode && (!excludeId.HasValue || b.Id != excludeId.Value), ct);
+            .AnyAsync(b => b.CompanyId == companyId && b.Code == normalizedCode && (!excludeId.HasValue || b.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<Branch>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<Branch>> GetPagedListAsync(int pageNumber, int pageSize, string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Branches.AsNoTracking().Include(b => b.Company).AsQueryable();
 
@@ -60,11 +60,11 @@ public class BranchRepository : GenericRepository<Branch>, IBranchRepository
             .OrderBy(b => b.Name)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCountAsync(string? searchTerm = null, bool? isActive = null, int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Branches.AsNoTracking().AsQueryable();
 
@@ -86,6 +86,6 @@ public class BranchRepository : GenericRepository<Branch>, IBranchRepository
             query = query.Where(b => b.IsActive == isActive.Value);
         }
 
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 }

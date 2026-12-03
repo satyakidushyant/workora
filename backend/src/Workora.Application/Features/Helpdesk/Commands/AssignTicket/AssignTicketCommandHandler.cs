@@ -35,15 +35,15 @@ public class AssignTicketCommandHandler : IRequestHandler<AssignTicketCommand, A
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(AssignTicketCommand request, CancellationToken ct)
+    public async Task<ApiResponse<HelpdeskTicketDto>> Handle(AssignTicketCommand request, CancellationToken cancellationToken)
     {
-        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, ct);
+        var ticket = await _ticketRepository.GetByIdAsync(request.TicketId, cancellationToken);
         if (ticket == null)
         {
             return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.TicketNotFound.GetDescription());
         }
 
-        var assignee = await _employeeRepository.GetByIdAsync(request.AssignedToEmployeeId, ct);
+        var assignee = await _employeeRepository.GetByIdAsync(request.AssignedToEmployeeId, cancellationToken);
         if (assignee == null)
         {
             return ApiResponse<HelpdeskTicketDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -51,9 +51,9 @@ public class AssignTicketCommandHandler : IRequestHandler<AssignTicketCommand, A
 
         ticket.Assign(request.AssignedToEmployeeId);
         _ticketRepository.Update(ticket);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, ct);
+        var fullyLoaded = await _ticketRepository.GetWithCommentsAsync(ticket.Id, cancellationToken);
         var dto = _mapper.Map<HelpdeskTicketDto>(fullyLoaded ?? ticket);
         return ApiResponse<HelpdeskTicketDto>.Success(dto, ResponseMessage.TicketAssigned.GetDescription());
     }

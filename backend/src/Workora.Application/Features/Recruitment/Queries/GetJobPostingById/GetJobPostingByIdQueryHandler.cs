@@ -26,9 +26,9 @@ public class GetJobPostingByIdQueryHandler : IRequestHandler<GetJobPostingByIdQu
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<JobPostingDto>> Handle(GetJobPostingByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<JobPostingDto>> Handle(GetJobPostingByIdQuery request, CancellationToken cancellationToken)
     {
-        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, ct);
+        var job = await _recruitmentRepository.GetJobWithDetailsAsync(request.Id, cancellationToken);
         if (job == null)
         {
             return ApiResponse<JobPostingDto>.Fail(ResponseMessage.JobPostingNotFound.GetDescription());

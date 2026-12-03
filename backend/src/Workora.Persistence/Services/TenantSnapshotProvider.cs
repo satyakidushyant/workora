@@ -27,49 +27,49 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
     }
 
     /// <inheritdoc />
-    public async Task<TenantInfo?> GetByUuidAsync(Guid tenantUuid, CancellationToken ct = default)
+    public async Task<TenantInfo?> GetByUuidAsync(Guid tenantUuid, CancellationToken cancellationToken = default)
     {
-        var cached = await _cache.GetAsync<TenantInfo>(UuidKey(tenantUuid), ct);
+        var cached = await _cache.GetAsync<TenantInfo>(UuidKey(tenantUuid), cancellationToken);
         if (cached != null)
         {
             return cached;
         }
 
         await using var db = CreateContext();
-        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Uuid == tenantUuid), ct);
-        await CacheAsync(tenant, ct);
+        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Uuid == tenantUuid), cancellationToken);
+        await CacheAsync(tenant, cancellationToken);
         return tenant;
     }
 
     /// <inheritdoc />
-    public async Task<TenantInfo?> GetByIdAsync(int tenantId, CancellationToken ct = default)
+    public async Task<TenantInfo?> GetByIdAsync(int tenantId, CancellationToken cancellationToken = default)
     {
-        var uuid = await _cache.GetAsync<Guid?>(IdKey(tenantId), ct);
+        var uuid = await _cache.GetAsync<Guid?>(IdKey(tenantId), cancellationToken);
         if (uuid is { } knownUuid)
         {
-            return await GetByUuidAsync(knownUuid, ct);
+            return await GetByUuidAsync(knownUuid, cancellationToken);
         }
 
         await using var db = CreateContext();
-        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Id == tenantId), ct);
-        await CacheAsync(tenant, ct);
+        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Id == tenantId), cancellationToken);
+        await CacheAsync(tenant, cancellationToken);
         return tenant;
     }
 
     /// <inheritdoc />
-    public async Task<int?> GetTenantIdOfCompanyAsync(int companyId, CancellationToken ct = default)
+    public async Task<int?> GetTenantIdOfCompanyAsync(int companyId, CancellationToken cancellationToken = default)
     {
         await using var db = CreateContext();
         return await db.Companies
             .Where(c => c.Id == companyId)
             .Select(c => (int?)c.TenantId)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken ct = default)
+    public async Task<UserAccessInfo?> GetUserAccessAsync(Guid userUuid, CancellationToken cancellationToken = default)
     {
-        var cached = await _cache.GetAsync<UserAccessInfo>(UserKey(userUuid), ct);
+        var cached = await _cache.GetAsync<UserAccessInfo>(UserKey(userUuid), cancellationToken);
         if (cached != null)
         {
             return cached;
@@ -80,7 +80,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
             .AsNoTracking()
             .Where(u => u.Uuid == userUuid)
             .Select(u => new { u.Id, u.TenantId, u.EmployeeId, u.SecurityVersion, u.IsActive })
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (user == null)
         {
@@ -92,49 +92,49 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
             .Where(e => e.UserId == user.Id || e.Id == user.EmployeeId)
             .OrderByDescending(e => e.IsActive)
             .Select(e => (int?)e.CompanyId)
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
         var grants = await db.UserCompanyAccesses
             .AsNoTracking()
             .Where(a => a.UserId == user.Id)
             .OrderBy(a => a.CompanyId)
             .Select(a => new CompanyGrant(a.CompanyId, a.IsDefault))
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var access = new UserAccessInfo(user.Id, user.TenantId, employeeCompanyId, grants, user.SecurityVersion, user.IsActive);
-        await _cache.SetAsync(UserKey(userUuid), access, CacheDuration, ct);
+        await _cache.SetAsync(UserKey(userUuid), access, CacheDuration, cancellationToken);
         return access;
     }
 
     /// <inheritdoc />
-    public Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken ct = default) =>
-        _cache.RemoveAsync(UserKey(userUuid), ct);
+    public Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken cancellationToken = default) =>
+        _cache.RemoveAsync(UserKey(userUuid), cancellationToken);
 
     /// <inheritdoc />
-    public async Task InvalidateAsync(Guid tenantUuid, CancellationToken ct = default)
+    public async Task InvalidateAsync(Guid tenantUuid, CancellationToken cancellationToken = default)
     {
-        await _cache.RemoveAsync(UuidKey(tenantUuid), ct);
+        await _cache.RemoveAsync(UuidKey(tenantUuid), cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task InvalidateByIdAsync(int tenantId, CancellationToken ct = default)
+    public async Task InvalidateByIdAsync(int tenantId, CancellationToken cancellationToken = default)
     {
-        var uuid = await _cache.GetAsync<Guid?>(IdKey(tenantId), ct);
+        var uuid = await _cache.GetAsync<Guid?>(IdKey(tenantId), cancellationToken);
         if (uuid is null)
         {
             await using var db = CreateContext();
-            uuid = await db.Tenants.Where(t => t.Id == tenantId).Select(t => (Guid?)t.Uuid).FirstOrDefaultAsync(ct);
+            uuid = await db.Tenants.Where(t => t.Id == tenantId).Select(t => (Guid?)t.Uuid).FirstOrDefaultAsync(cancellationToken);
         }
 
         if (uuid is { } known)
         {
-            await _cache.RemoveAsync(UuidKey(known), ct);
+            await _cache.RemoveAsync(UuidKey(known), cancellationToken);
         }
     }
 
     private AppDbContext CreateContext() => new(_options, SystemTenantContext.Instance);
 
-    private static async Task<TenantInfo?> LoadAsync(AppDbContext db, IQueryable<Domain.Entities.Tenant> query, CancellationToken ct)
+    private static async Task<TenantInfo?> LoadAsync(AppDbContext db, IQueryable<Domain.Entities.Tenant> query, CancellationToken cancellationToken)
     {
         var row = await query
             .AsNoTracking()
@@ -150,7 +150,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
                     .Select(c => new TenantCompanyInfo(c.Id, c.Uuid, c.Code, c.Name, c.IsActive))
                     .ToList()
             })
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
         if (row == null)
         {
@@ -167,13 +167,13 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
                     s.PlanId, s.Plan.Code, s.Plan.Name, s.Status, s.StartDate, s.EndDate, s.GraceUntil, s.SeatLimit, s.CompanyLimit),
                 Modules = s.Plan.Modules.Select(m => m.ModuleCode).ToList()
             })
-            .FirstOrDefaultAsync(ct);
+            .FirstOrDefaultAsync(cancellationToken);
 
         var overrides = await db.TenantModuleOverrides
             .AsNoTracking()
             .Where(o => o.TenantId == row.Id)
             .Select(o => new { o.ModuleCode, o.IsEnabled })
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
 
         var modules = new HashSet<string>(ModuleCodes.Core, StringComparer.OrdinalIgnoreCase);
         modules.UnionWith(plan?.Modules ?? new List<string>());
@@ -187,15 +187,15 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
         };
     }
 
-    private async Task CacheAsync(TenantInfo? tenant, CancellationToken ct)
+    private async Task CacheAsync(TenantInfo? tenant, CancellationToken cancellationToken)
     {
         if (tenant == null)
         {
             return;
         }
 
-        await _cache.SetAsync(UuidKey(tenant.Uuid), tenant, CacheDuration, ct);
-        await _cache.SetAsync<Guid?>(IdKey(tenant.Id), tenant.Uuid, CacheDuration, ct);
+        await _cache.SetAsync(UuidKey(tenant.Uuid), tenant, CacheDuration, cancellationToken);
+        await _cache.SetAsync<Guid?>(IdKey(tenant.Id), tenant.Uuid, CacheDuration, cancellationToken);
     }
 
     private static string UuidKey(Guid uuid) => $"p:tenant:{uuid:N}";

@@ -26,9 +26,9 @@ public class GetEmployeeEmploymentHistoryQueryHandler : IRequestHandler<GetEmplo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> Handle(GetEmployeeEmploymentHistoryQuery request, CancellationToken ct)
+    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> Handle(GetEmployeeEmploymentHistoryQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());

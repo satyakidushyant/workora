@@ -12,37 +12,37 @@ public interface IEmployeeRepository : IRepository<Employee>
     /// <summary>
     /// Gets an employee by their unique national identification number.
     /// </summary>
-    Task<Employee?> GetByNationalIdAsync(string nationalId, CancellationToken ct = default);
+    Task<Employee?> GetByNationalIdAsync(string nationalId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks if a national identification number is unique across all employees.
     /// </summary>
-    Task<bool> IsNationalIdUniqueAsync(string nationalId, int? excludeId = null, CancellationToken ct = default);
+    Task<bool> IsNationalIdUniqueAsync(string nationalId, int? excludeId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Checks if an email is unique across all employees.
     /// </summary>
-    Task<bool> IsEmailUniqueAsync(EmailAddress email, int? excludeId = null, CancellationToken ct = default);
+    Task<bool> IsEmailUniqueAsync(EmailAddress email, int? excludeId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets an employee by their linked user ID.
     /// </summary>
-    Task<Employee?> GetByUserIdAsync(int userId, CancellationToken ct = default);
+    Task<Employee?> GetByUserIdAsync(int userId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets an employee with fully loaded relations (Department, Designation, Branch, Manager, Contacts, BankDetails).
     /// </summary>
-    Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken ct = default);
+    Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets direct reporting employees for a given manager ID.
     /// </summary>
-    Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken ct = default);
+    Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the total number of employees for auto-generating employee sequential codes.
     /// </summary>
-    Task<int> GetCountForCodeGenerationAsync(int year, CancellationToken ct = default);
+    Task<int> GetCountForCodeGenerationAsync(int year, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a paginated list of employees with comprehensive filtering.
@@ -56,7 +56,7 @@ public interface IEmployeeRepository : IRepository<Employee>
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the count of employees matching filters.
@@ -68,7 +68,7 @@ public interface IEmployeeRepository : IRepository<Employee>
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets filtered employees for export without pagination caps.
@@ -80,28 +80,28 @@ public interface IEmployeeRepository : IRepository<Employee>
         int? branchId = null,
         EmploymentStatus? status = null,
         int? companyId = null,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds an emergency contact for an employee.
     /// </summary>
-    Task AddEmergencyContactAsync(EmployeeEmergencyContact contact, CancellationToken ct = default);
+    Task AddEmergencyContactAsync(EmployeeEmergencyContact contact, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds or updates bank details for an employee.
     /// </summary>
-    Task UpsertBankDetailAsync(EmployeeBankDetail bankDetail, CancellationToken ct = default);
+    Task UpsertBankDetailAsync(EmployeeBankDetail bankDetail, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets an employee by exact employee code (case-insensitive).
     /// </summary>
-    Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken ct = default);
+    Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Tells which of the given statutory numbers another employee of the tenant already uses.
     /// </summary>
     Task<(bool Pan, bool Uan, bool EsicNumber)> GetStatutoryIdClashesAsync(
-        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken ct = default);
+        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets one page of the company's employees who were employed on <paramref name="date"/>, with the total count.
@@ -113,5 +113,5 @@ public interface IEmployeeRepository : IRepository<Employee>
         int? departmentId,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default);
+        CancellationToken cancellationToken = default);
 }

@@ -31,20 +31,20 @@ public class MarkAllNotificationsReadCommandHandler : IRequestHandler<MarkAllNot
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(MarkAllNotificationsReadCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(MarkAllNotificationsReadCommand request, CancellationToken cancellationToken)
     {
         if (!_currentUserService.UserId.HasValue)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserContextUnavailable.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
         }
 
-        await _notificationRepository.MarkAllAsReadAsync(user.Id, ct);
+        await _notificationRepository.MarkAllAsReadAsync(user.Id, cancellationToken);
         return ApiResponse<bool>.Success(true, ResponseMessage.AllNotificationsMarkedRead.GetDescription());
     }
 }

@@ -17,17 +17,17 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
     public LeaveRequestRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<LeaveRequest?> GetWithDetailsAsync(int id, CancellationToken ct = default)
+    public async Task<LeaveRequest?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<LeaveRequest>()
             .Include(l => l.Employee)
             .Include(l => l.LeaveType)
             .Include(l => l.Approvals)
-            .FirstOrDefaultAsync(l => l.Id == id, ct);
+            .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> HasOverlappingLeaveAsync(int employeeId, DateOnly startDate, DateOnly endDate, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<LeaveRequest>()
             .AnyAsync(l => l.EmployeeId == employeeId &&
@@ -36,7 +36,7 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
                             l.Status == LeaveRequestStatus.PendingHrApproval) &&
                            l.StartDate <= endDate &&
                            l.EndDate >= startDate &&
-                           (!excludeId.HasValue || l.Id != excludeId.Value), ct);
+                           (!excludeId.HasValue || l.Id != excludeId.Value), cancellationToken);
     }
 
     /// <inheritdoc />
@@ -49,7 +49,7 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int? companyId = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildQuery(employeeId, departmentId, status, fromDate, toDate, companyId);
 
@@ -57,7 +57,8 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
             .OrderByDescending(l => l.CreatedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .AsNoTracking()
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -68,14 +69,14 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
         DateOnly? fromDate = null,
         DateOnly? toDate = null,
         int? companyId = null,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = BuildQuery(employeeId, departmentId, status, fromDate, toDate, companyId);
-        return await query.CountAsync(ct);
+        return await query.CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LeaveRequest>> GetCalendarListAsync(DateOnly startDate, DateOnly endDate, int? departmentId = null, int? companyId = null, bool includePending = false, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<LeaveRequest>()
             .AsNoTracking()
@@ -95,11 +96,11 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
             query = query.Where(l => l.Employee.DepartmentId == departmentId.Value);
         }
 
-        return await query.OrderBy(l => l.StartDate).ToListAsync(ct);
+        return await query.OrderBy(l => l.StartDate).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<LeaveType>> GetLeaveTypesAsync(int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<LeaveType>> GetLeaveTypesAsync(int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<LeaveType>().AsNoTracking().AsQueryable();
 
@@ -108,19 +109,19 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
             query = query.Where(t => t.CompanyId == companyId.Value);
         }
 
-        return await query.OrderBy(t => t.Name).ToListAsync(ct);
+        return await query.OrderBy(t => t.Name).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<LeaveType?> GetLeaveTypeByIdAsync(int id, CancellationToken ct = default)
+    public async Task<LeaveType?> GetLeaveTypeByIdAsync(int id, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<LeaveType>().FirstOrDefaultAsync(t => t.Id == id, ct);
+        return await _dbContext.Set<LeaveType>().FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddLeaveTypeAsync(LeaveType leaveType, CancellationToken ct = default)
+    public async Task AddLeaveTypeAsync(LeaveType leaveType, CancellationToken cancellationToken = default)
     {
-        await _dbContext.Set<LeaveType>().AddAsync(leaveType, ct);
+        await _dbContext.Set<LeaveType>().AddAsync(leaveType, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -130,11 +131,11 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken ct = default)
+    public async Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalized = code.Trim().ToUpperInvariant();
         return await _dbContext.Set<LeaveType>()
-            .AnyAsync(t => t.CompanyId == companyId && t.Code == normalized && (!excludeId.HasValue || t.Id != excludeId.Value), ct);
+            .AnyAsync(t => t.CompanyId == companyId && t.Code == normalized && (!excludeId.HasValue || t.Id != excludeId.Value), cancellationToken);
     }
 
     private IQueryable<LeaveRequest> BuildQuery(

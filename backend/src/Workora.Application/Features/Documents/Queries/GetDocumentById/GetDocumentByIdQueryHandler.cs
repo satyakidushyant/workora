@@ -26,9 +26,9 @@ public class GetDocumentByIdQueryHandler : IRequestHandler<GetDocumentByIdQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<DocumentDto>> Handle(GetDocumentByIdQuery request, CancellationToken ct)
+    public async Task<ApiResponse<DocumentDto>> Handle(GetDocumentByIdQuery request, CancellationToken cancellationToken)
     {
-        var doc = await _documentRepository.GetByIdAsync(request.Id, ct);
+        var doc = await _documentRepository.GetByIdAsync(request.Id, cancellationToken);
         if (doc == null)
         {
             return ApiResponse<DocumentDto>.Fail(ResponseMessage.DocumentNotFound.GetDescription());

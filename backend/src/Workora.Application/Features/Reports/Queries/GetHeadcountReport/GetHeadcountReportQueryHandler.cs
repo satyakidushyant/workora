@@ -26,13 +26,13 @@ public class GetHeadcountReportQueryHandler : IRequestHandler<GetHeadcountReport
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<HeadcountReportDto>> Handle(GetHeadcountReportQuery request, CancellationToken ct)
+    public async Task<ApiResponse<HeadcountReportDto>> Handle(GetHeadcountReportQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
         var effectiveCompanyId = targetCompanyId ?? 1;
 
-        var summary = await _analyticsRepository.GetDashboardSummaryAsync(effectiveCompanyId, ct);
-        var trend = await _analyticsRepository.GetHeadcountTrendAsync(effectiveCompanyId, ct);
+        var summary = await _analyticsRepository.GetDashboardSummaryAsync(effectiveCompanyId, cancellationToken);
+        var trend = await _analyticsRepository.GetHeadcountTrendAsync(effectiveCompanyId, cancellationToken);
 
         var trendDtos = trend.Select(t => new HeadcountTrendItemDto(t.MonthYear, t.Headcount, t.Joiners, t.Leavers)).ToList();
         var report = new HeadcountReportDto(summary.TotalEmployees, summary.ActiveEmployees, trendDtos);

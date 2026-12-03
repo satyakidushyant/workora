@@ -25,7 +25,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
     private readonly IPayrollRepository _payroll;
     private readonly ITaxDeclarationRepository _declarations;
     private readonly ICompanyRepository _companies;
-    private readonly SelfServiceEmployeeResolver _self;
+    private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
 
     /// <summary>
@@ -36,7 +36,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
         IPayrollRepository payroll,
         ITaxDeclarationRepository declarations,
         ICompanyRepository companies,
-        SelfServiceEmployeeResolver self,
+        ISelfServiceEmployeeResolver self,
         IDateTimeProvider clock)
     {
         _employees = employees;
@@ -48,12 +48,12 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TdsStatementDto>> Handle(GetTdsStatementQuery request, CancellationToken ct)
+    public async Task<ApiResponse<TdsStatementDto>> Handle(GetTdsStatementQuery request, CancellationToken cancellationToken)
     {
         Employee? employee;
         if (request.EmployeeId.HasValue)
         {
-            employee = await _employees.GetByIdAsync(request.EmployeeId.Value, ct);
+            employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
                 return ApiResponse<TdsStatementDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
@@ -61,7 +61,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
         }
         else
         {
-            var (self, error) = await _self.ResolveAsync(ct);
+            var (self, error) = await _self.ResolveAsync(cancellationToken);
             if (self == null)
             {
                 return ApiResponse<TdsStatementDto>.Fail(error!.Value.GetDescription());
@@ -72,7 +72,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
 
         var year = request.FinancialYear ?? TaxYear.Current(_clock.UtcNow);
         var (from, to) = TaxYear.PeriodRange(year);
-        var payslips = (await _payroll.GetEmployeePayslipsForPeriodAsync(employee.Id, from, to, ct))
+        var payslips = (await _payroll.GetEmployeePayslipsForPeriodAsync(employee.Id, from, to, cancellationToken))
             .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
             .ToList();
 
@@ -84,8 +84,8 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
                 slips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)));
         }).ToList();
 
-        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, year, ct);
-        var company = await _companies.GetByIdAsync(employee.CompanyId, ct);
+        var declaration = await _declarations.GetForEmployeeAsync(employee.Id, year, cancellationToken);
+        var company = await _companies.GetByIdAsync(employee.CompanyId, cancellationToken);
 
         return ApiResponse<TdsStatementDto>.Success(new TdsStatementDto(
             employee.Id,

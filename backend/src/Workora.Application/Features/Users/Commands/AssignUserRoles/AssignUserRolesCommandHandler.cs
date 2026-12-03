@@ -38,9 +38,9 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(AssignUserRolesCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(AssignUserRolesCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, ct);
+        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.UserNotFound.GetDescription());
@@ -60,18 +60,18 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         var keepsTenantAdmin = roles.Any(r => string.Equals(r.Name, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
         if (!keepsTenantAdmin)
         {
-            await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, ct);
+            await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);
         }
 
-        await _userRepository.AssignUserRolesAsync(request.UserId, roles.Select(r => r.Id).ToList(), ct);
+        await _userRepository.AssignUserRolesAsync(request.UserId, roles.Select(r => r.Id).ToList(), cancellationToken);
 
         // Old access tokens carry the old roles and permissions: end them.
         user.BumpSecurityVersion();
         _userRepository.Update(user);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Roles decide company access (TenantAdmin has every company).
-        await _tenantSnapshots.InvalidateUserAccessAsync(user.Uuid, ct);
+        await _tenantSnapshots.InvalidateUserAccessAsync(user.Uuid, cancellationToken);
 
         return ApiResponse<bool>.Success(true);
     }

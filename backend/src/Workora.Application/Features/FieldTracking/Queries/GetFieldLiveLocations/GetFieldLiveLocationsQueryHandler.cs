@@ -24,9 +24,9 @@ public class GetFieldLiveLocationsQueryHandler : IRequestHandler<GetFieldLiveLoc
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<List<LiveLocationDto>>> Handle(GetFieldLiveLocationsQuery request, CancellationToken ct)
+    public async Task<ApiResponse<List<LiveLocationDto>>> Handle(GetFieldLiveLocationsQuery request, CancellationToken cancellationToken)
     {
-        var pings = await _fieldVisitRepository.GetLatestGpsLocationsAsync(ct);
+        var pings = await _fieldVisitRepository.GetLatestGpsLocationsAsync(cancellationToken);
         var dtos = _mapper.Map<List<LiveLocationDto>>(pings);
         return ApiResponse<List<LiveLocationDto>>.Success(dtos);
     }

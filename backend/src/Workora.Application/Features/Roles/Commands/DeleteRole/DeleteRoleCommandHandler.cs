@@ -14,13 +14,13 @@ namespace Workora.Application.Features.Roles.Commands.DeleteRole;
 public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiResponse<bool>>
 {
     private readonly IRoleRepository _roleRepository;
-    private readonly RoleGuard _roleGuard;
+    private readonly IRoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteRoleCommandHandler"/> class.
     /// </summary>
-    public DeleteRoleCommandHandler(IRoleRepository roleRepository, RoleGuard roleGuard, IUnitOfWork unitOfWork)
+    public DeleteRoleCommandHandler(IRoleRepository roleRepository, IRoleGuard roleGuard, IUnitOfWork unitOfWork)
     {
         _roleRepository = roleRepository;
         _roleGuard = roleGuard;
@@ -28,9 +28,9 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<bool>> Handle(DeleteRoleCommand request, CancellationToken ct)
+    public async Task<ApiResponse<bool>> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdAsync(request.Id, ct);
+        var role = await _roleRepository.GetByIdAsync(request.Id, cancellationToken);
         if (role == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.RoleNotFound.GetDescription());
@@ -43,14 +43,14 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
             return ApiResponse<bool>.Fail(ResponseMessage.SystemRoleImmutable.GetDescription());
         }
 
-        var inUse = await _roleRepository.IsInUseAsync(request.Id, ct);
+        var inUse = await _roleRepository.IsInUseAsync(request.Id, cancellationToken);
         if (inUse)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.RoleInUseCannotBeDeleted.GetDescription());
         }
 
         _roleRepository.Remove(role);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.RoleDeleted.GetDescription());
     }

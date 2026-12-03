@@ -45,27 +45,27 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<EmployeeDto>> Handle(ReactivateEmployeeCommand request, CancellationToken ct)
+    public async Task<ApiResponse<EmployeeDto>> Handle(ReactivateEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, ct);
+        var employee = await _employeeRepository.GetWithFullDetailsAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, ct);
+        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DepartmentNotFound.GetDescription());
         }
 
-        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, ct);
+        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.DesignationNotFound.GetDescription());
         }
 
-        var branch = await _branchRepository.GetByIdAsync(request.BranchId, ct);
+        var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(ResponseMessage.BranchNotFound.GetDescription());
@@ -80,12 +80,12 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         // Only an employee who does not hold a seat now takes a new one.
         if (employee.EmploymentStatus is not (Domain.Enums.EmploymentStatus.Active or Domain.Enums.EmploymentStatus.Probation or Domain.Enums.EmploymentStatus.OnLeave))
         {
-            await _planLimits.EnsureSeatsAvailableAsync(1, ct);
+            await _planLimits.EnsureSeatsAvailableAsync(1, cancellationToken);
         }
 
         employee.Reactivate(request.DepartmentId, request.DesignationId, request.BranchId, request.ManagerId, request.Notes);
         _employeeRepository.Update(employee);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<EmployeeDto>(employee);
         return ApiResponse<EmployeeDto>.Success(dto, ResponseMessage.EmployeeReactivated.GetDescription());

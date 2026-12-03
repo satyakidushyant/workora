@@ -30,7 +30,7 @@ public class GetJobPostingsListQueryHandler : IRequestHandler<GetJobPostingsList
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<PagedResponse<JobPostingDto>>> Handle(GetJobPostingsListQuery request, CancellationToken ct)
+    public async Task<ApiResponse<PagedResponse<JobPostingDto>>> Handle(GetJobPostingsListQuery request, CancellationToken cancellationToken)
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
@@ -41,14 +41,14 @@ public class GetJobPostingsListQueryHandler : IRequestHandler<GetJobPostingsList
             request.DepartmentId,
             request.Status,
             request.SearchTerm,
-            ct);
+            cancellationToken);
 
         var totalCount = await _recruitmentRepository.GetJobsCountAsync(
             targetCompanyId,
             request.DepartmentId,
             request.Status,
             request.SearchTerm,
-            ct);
+            cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<JobPostingDto>>(jobs);
         var paged = new PagedResponse<JobPostingDto>(dtos, totalCount, request.PageNumber, request.PageSize);

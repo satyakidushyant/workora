@@ -36,9 +36,9 @@ public class EnrollInTrainingCommandHandler : IRequestHandler<EnrollInTrainingCo
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<TrainingEnrollmentDto>> Handle(EnrollInTrainingCommand request, CancellationToken ct)
+    public async Task<ApiResponse<TrainingEnrollmentDto>> Handle(EnrollInTrainingCommand request, CancellationToken cancellationToken)
     {
-        var program = await _trainingRepository.GetWithEnrollmentsAsync(request.TrainingProgramId, ct);
+        var program = await _trainingRepository.GetWithEnrollmentsAsync(request.TrainingProgramId, cancellationToken);
         if (program == null)
         {
             return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingProgramNotFound.GetDescription());
@@ -49,17 +49,17 @@ public class EnrollInTrainingCommandHandler : IRequestHandler<EnrollInTrainingCo
             return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.TrainingProgramFull.GetDescription());
         }
 
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, ct);
+        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<TrainingEnrollmentDto>.Fail(ResponseMessage.EmployeeNotFound.GetDescription());
         }
 
         var enrollment = TrainingEnrollment.Create(request.TrainingProgramId, request.EmployeeId);
-        await _trainingRepository.AddEnrollmentAsync(enrollment, ct);
-        await _unitOfWork.SaveChangesAsync(ct);
+        await _trainingRepository.AddEnrollmentAsync(enrollment, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var loaded = await _trainingRepository.GetEnrollmentByIdAsync(enrollment.Id, ct);
+        var loaded = await _trainingRepository.GetEnrollmentByIdAsync(enrollment.Id, cancellationToken);
         var dto = _mapper.Map<TrainingEnrollmentDto>(loaded ?? enrollment);
         return ApiResponse<TrainingEnrollmentDto>.Success(dto, ResponseMessage.EmployeeEnrolledInTraining.GetDescription());
     }

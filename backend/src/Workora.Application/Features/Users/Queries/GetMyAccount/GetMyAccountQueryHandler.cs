@@ -35,7 +35,7 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<UserDetailDto>> Handle(GetMyAccountQuery request, CancellationToken ct)
+    public async Task<ApiResponse<UserDetailDto>> Handle(GetMyAccountQuery request, CancellationToken cancellationToken)
     {
         var userUuid = _currentUserService.UserId;
         if (!userUuid.HasValue)
@@ -43,7 +43,7 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
             return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserIdentityUnresolved.GetDescription());
         }
 
-        var user = await _userRepository.GetByUuidAsync(userUuid.Value, ct);
+        var user = await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);
         if (user == null)
         {
             return ApiResponse<UserDetailDto>.Fail(ResponseMessage.UserNotFound.GetDescription());

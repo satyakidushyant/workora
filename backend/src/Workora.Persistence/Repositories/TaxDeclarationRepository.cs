@@ -16,19 +16,19 @@ public class TaxDeclarationRepository : GenericRepository<TaxDeclaration>, ITaxD
     public TaxDeclarationRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<TaxDeclaration?> GetForEmployeeAsync(int employeeId, int financialYearStart, CancellationToken ct = default)
+    public async Task<TaxDeclaration?> GetForEmployeeAsync(int employeeId, int financialYearStart, CancellationToken cancellationToken = default)
     {
         return await _dbContext.TaxDeclarations
             .Include(d => d.Employee)
-            .FirstOrDefaultAsync(d => d.EmployeeId == employeeId && d.FinancialYearStart == financialYearStart, ct);
+            .FirstOrDefaultAsync(d => d.EmployeeId == employeeId && d.FinancialYearStart == financialYearStart, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<TaxDeclaration?> GetWithEmployeeAsync(int id, CancellationToken ct = default)
+    public async Task<TaxDeclaration?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.TaxDeclarations
             .Include(d => d.Employee)
-            .FirstOrDefaultAsync(d => d.Id == id, ct);
+            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -39,7 +39,7 @@ public class TaxDeclarationRepository : GenericRepository<TaxDeclaration>, ITaxD
         string? searchTerm,
         int pageNumber,
         int pageSize,
-        CancellationToken ct = default)
+        CancellationToken cancellationToken = default)
     {
         var query = _dbContext.TaxDeclarations
             .AsNoTracking()
@@ -60,13 +60,13 @@ public class TaxDeclarationRepository : GenericRepository<TaxDeclaration>, ITaxD
                 EF.Functions.ILike(d.Employee.EmployeeCode, term));
         }
 
-        var total = await query.CountAsync(ct);
+        var total = await query.CountAsync(cancellationToken);
         var items = await query
             .OrderBy(d => d.Status)
             .ThenByDescending(d => d.SubmittedAt)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
-            .ToListAsync(ct);
+            .ToListAsync(cancellationToken);
         return (items, total);
     }
 }

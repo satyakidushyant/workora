@@ -20,7 +20,7 @@ public class SmtpEmailService : IEmailService
     }
 
     /// <inheritdoc />
-    public Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken ct = default)
+    public Task SendPasswordResetEmailAsync(string toEmail, string resetLink, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Sending password reset email to {Email}. Link: {Link}", toEmail, resetLink);
         // Implement real SMTP sending logic here (e.g. using MailKit)
@@ -28,7 +28,7 @@ public class SmtpEmailService : IEmailService
     }
 
     /// <inheritdoc />
-    public Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken ct = default)
+    public Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken cancellationToken = default)
     {
         _logger.LogInformation("Sending welcome email to {Email}", toEmail);
         return Task.CompletedTask;

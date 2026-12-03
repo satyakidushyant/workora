@@ -26,7 +26,7 @@ public class PublishDomainEventsInterceptor : SaveChangesInterceptor
     /// </summary>
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        PublishDomainEvents(eventData.Context).GetAwaiter().GetResult();
+        PublishDomainEventsAsync(eventData.Context, CancellationToken.None).GetAwaiter().GetResult();
         return base.SavingChanges(eventData, result);
     }
 
@@ -35,11 +35,11 @@ public class PublishDomainEventsInterceptor : SaveChangesInterceptor
     /// </summary>
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
     {
-        await PublishDomainEvents(eventData.Context);
+        await PublishDomainEventsAsync(eventData.Context, cancellationToken);
         return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-    private async Task PublishDomainEvents(DbContext? dbContext)
+    private async Task PublishDomainEventsAsync(DbContext? dbContext, CancellationToken cancellationToken)
     {
         if (dbContext == null) return;
 
@@ -60,7 +60,7 @@ public class PublishDomainEventsInterceptor : SaveChangesInterceptor
         // Publish all events
         foreach (var domainEvent in domainEvents)
         {
-            await _publisher.Publish(domainEvent);
+            await _publisher.Publish(domainEvent, cancellationToken);
         }
     }
 }
