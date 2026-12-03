@@ -6,8 +6,10 @@ import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { useEmployees } from '../hooks/useEmployees';
 
 /** Pick one current employee of the active company (searchable, 20 results at a time). */
-export function EmployeePicker({ id, value, onChange, invalid, onLabel }: {
+export function EmployeePicker({ id, value, onChange, invalid, onLabel, includeLeft }: {
   id: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean;
+  /** Also offer people who have left (for statements and history). */
+  includeLeft?: boolean;
   /** Called with the chosen option's text, e.g. "Asha Rao (EMP001)". */
   onLabel?: (label: string | null) => void;
 }) {
@@ -16,7 +18,7 @@ export function EmployeePicker({ id, value, onChange, invalid, onLabel }: {
   const searchTerm = useDebounce(search.trim());
   const { data, isLoading } = useEmployees({ pageNumber: 1, pageSize: 20, searchTerm: searchTerm || undefined });
   // Resigned (4) and terminated (5) employees cannot be scheduled.
-  const options = (data?.items ?? []).filter((e) => e.employmentStatus <= 3);
+  const options = (data?.items ?? []).filter((e) => includeLeft || e.employmentStatus <= 3);
   // Keep the chosen employee visible after the search changes.
   const missing = value != null && !options.some((e) => e.id === value);
 

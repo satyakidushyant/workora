@@ -145,6 +145,21 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public string? Address { get; private set; }
 
+    /// <summary>
+    /// Income-tax PAN (India), e.g. ABCDE1234F.
+    /// </summary>
+    public string? Pan { get; private set; }
+
+    /// <summary>
+    /// EPF Universal Account Number (12 digits).
+    /// </summary>
+    public string? Uan { get; private set; }
+
+    /// <summary>
+    /// ESIC insurance (IP) number (10 or 17 digits).
+    /// </summary>
+    public string? EsicNumber { get; private set; }
+
     private readonly List<Employee> _directReports = new();
     /// <summary>
     /// Navigation collection of direct reporting subordinates.
@@ -244,6 +259,16 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
         MaritalStatus = maritalStatus;
         ManagerId = managerId;
         Address = address;
+    }
+
+    /// <summary>
+    /// Sets the statutory numbers used by the PF, ESI and TDS returns. Blank values are stored as null; PAN is upper-cased.
+    /// </summary>
+    public void SetStatutoryIds(string? pan, string? uan, string? esicNumber)
+    {
+        Pan = string.IsNullOrWhiteSpace(pan) ? null : pan.Trim().ToUpperInvariant();
+        Uan = string.IsNullOrWhiteSpace(uan) ? null : uan.Trim();
+        EsicNumber = string.IsNullOrWhiteSpace(esicNumber) ? null : esicNumber.Trim();
     }
 
     /// <summary>

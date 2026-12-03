@@ -221,6 +221,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<PayslipItem> PayslipItems { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the TaxDeclarations table.
+    /// </summary>
+    public DbSet<TaxDeclaration> TaxDeclarations { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the JobPostings table.
     /// </summary>
     public DbSet<JobPosting> JobPostings { get; set; } = null!;

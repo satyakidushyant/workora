@@ -91,6 +91,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
           <Field label="Description" htmlFor="ss-desc" error={errors.description?.message}><Textarea id="ss-desc" rows={1} {...register('description')} /></Field>
         </div>
 
+        <p className="text-xs text-slate-500">Give statutory deductions the codes PF, ESI, PT and TDS. Compliance returns read those lines.</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead>

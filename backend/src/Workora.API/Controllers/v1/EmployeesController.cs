@@ -7,6 +7,7 @@ using Workora.Application.Features.Employees.Commands.TerminateEmployee;
 using Workora.Application.Features.Employees.Commands.TransferEmployee;
 using Workora.Application.Features.Employees.Commands.UpdateEmployee;
 using Workora.Application.Features.Employees.Commands.UpdateMyEmployeeProfile;
+using Workora.Application.Features.Employees.Commands.SetStatutoryIds;
 using Workora.Application.Features.Employees.Commands.UpsertBankDetails;
 using Workora.Application.Features.Employees.Commands.UpsertEmergencyContact;
 using Workora.Application.Features.Employees.DTOs;
@@ -198,6 +199,17 @@ public class EmployeesController : ControllerBase
     [HttpPut("{id:int}/bank-details")]
     [Authorize(Policy = "employees.update")]
     public async Task<ApiResponse<bool>> UpsertBankDetails(int id, [FromBody] UpsertBankDetailsCommand command)
+        => await _mediator.Send(command with { EmployeeId = id });
+
+    /// <summary>
+    /// Sets an employee's PAN, UAN and ESIC number.
+    /// </summary>
+    /// <param name="id">The employee ID.</param>
+    /// <param name="command">The statutory numbers.</param>
+    /// <returns>A confirmation response.</returns>
+    [HttpPut("{id:int}/statutory-ids")]
+    [Authorize(Policy = "employees.update")]
+    public async Task<ApiResponse<bool>> SetStatutoryIds(int id, [FromBody] SetStatutoryIdsCommand command)
         => await _mediator.Send(command with { EmployeeId = id });
 
     /// <summary>

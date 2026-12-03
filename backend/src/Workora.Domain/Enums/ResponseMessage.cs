@@ -762,8 +762,47 @@ public enum ResponseMessage
     [Description("PT monthly return generated successfully.")]
     PtReturnGenerated,
 
-    [Description("Form 16 tax certificate generated successfully.")]
-    Form16Generated,
+    [Description("Tax declaration not found.")]
+    TaxDeclarationNotFound,
+
+    [Description("This declaration has been verified and can no longer be changed.")]
+    TaxDeclarationLocked,
+
+    [Description("Tax declaration verified.")]
+    TaxDeclarationVerified,
+
+    [Description("Tax declaration sent back to the employee.")]
+    TaxDeclarationRejected,
+
+    [Description("Only submitted declarations can be reviewed.")]
+    TaxDeclarationNotPendingReview,
+
+    [Description("Add a comment explaining what the employee needs to fix.")]
+    TaxDeclarationRejectionNeedsComment,
+
+    [Description("Approve the payroll for this month before generating returns.")]
+    StatutoryPayrollNotApproved,
+
+    [Description("Nobody in this month's payroll has this contribution.")]
+    StatutoryNothingToFile,
+
+    [Description("Some employees have no UAN. Add it on their profile first.")]
+    StatutoryMissingUan,
+
+    [Description("Some employees have no ESIC number. Add it on their profile first.")]
+    StatutoryMissingEsicNumber,
+
+    [Description("Statutory numbers saved.")]
+    StatutoryIdsUpdated,
+
+    [Description("Another employee already has this PAN.")]
+    PanAlreadyUsed,
+
+    [Description("Another employee already has this UAN.")]
+    UanAlreadyUsed,
+
+    [Description("Another employee already has this ESIC number.")]
+    EsicNumberAlreadyUsed,
 
     // Reports & Audit
     [Description("Audit log CSV export generated successfully.")]

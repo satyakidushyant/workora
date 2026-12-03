@@ -24,6 +24,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<IDateTimeProvider, Workora.Infrastructure.Services.SystemDateTimeProvider>();
         services.AddScoped<IEmailService, SmtpEmailService>();
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());

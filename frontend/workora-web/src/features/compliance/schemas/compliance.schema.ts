@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+const clean = (v: string | undefined) => (v ?? '').replace(/\s+/g, '').toUpperCase();
+const optionalId = (pattern: RegExp, message: string) =>
+  z.string().optional().refine((v) => !clean(v) || pattern.test(clean(v)), message);
+
+export const statutoryIdsSchema = z.object({
+  pan: optionalId(/^[A-Z]{5}[0-9]{4}[A-Z]$/, 'PAN is 10 characters, like ABCDE1234F'),
+  uan: optionalId(/^[0-9]{12}$/, 'UAN is 12 digits'),
+  esicNumber: optionalId(/^([0-9]{10}|[0-9]{17})$/, 'ESIC number is 10 digits (or 17)'),
+});
+export type StatutoryIdsForm = z.infer<typeof statutoryIdsSchema>;
+
+/** Blank becomes null; spaces are removed and letters upper-cased, like the server does. */
+export function toStatutoryIds(v: StatutoryIdsForm) {
+  const n = (s: string | undefined) => clean(s) || null;
+  return { pan: n(v.pan), uan: n(v.uan), esicNumber: n(v.esicNumber) };
+}
+
+const amount = (max: number, label: string) =>
+  z.number({ error: 'Enter an amount (0 if none)' }).min(0, 'Cannot be negative').max(max, `${label} is at most ${max.toLocaleString('en-IN')}`);
+
+export const declarationSchema = z.object({
+  regime: z.union([z.literal(1), z.literal(2)]),
+  section80C: amount(150000, 'Section 80C'),
+  section80D: amount(100000, 'Section 80D'),
+  rentPaidAnnual: amount(10000000, 'Rent'),
+  homeLoanInterest: amount(200000, 'Home loan interest'),
+  otherDeductions: amount(10000000, 'Other deductions'),
+});
+export type DeclarationForm = z.infer<typeof declarationSchema>;
+
+export const rejectSchema = z.object({
+  comments: z.string().trim().min(1, 'Say what the employee needs to fix').max(500),
+});
+export type RejectForm = z.infer<typeof rejectSchema>;

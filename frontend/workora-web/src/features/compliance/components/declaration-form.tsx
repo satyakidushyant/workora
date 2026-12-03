@@ -1,0 +1,101 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { Button } from '@workora/shared/components/ui/button';
+import { Card, CardBody, CardHeader } from '@workora/shared/components/ui/card';
+import { Alert } from '@workora/shared/components/ui/feedback';
+import { Field, Input, Select } from '@workora/shared/components/ui/input';
+import { applyServerErrors } from '@workora/shared/lib/form-errors';
+import { toast } from '@workora/shared/store/toast.store';
+import { formatDate } from '@workora/shared/lib/utils';
+import { financialYearLabel } from '../format';
+import { useRefreshCompliance } from '../hooks/useCompliance';
+import { declarationSchema, type DeclarationForm as Form } from '../schemas/compliance.schema';
+import { complianceService as svc } from '../services/compliance.service';
+import type { MyTaxDeclaration } from '../types';
+import { DeclarationStatusBadge } from './declaration-status';
+
+const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
+const fields = ['regime', 'section80C', 'section80D', 'rentPaidAnnual', 'homeLoanInterest', 'otherDeductions'];
+
+/** The employee's own declaration for a tax year. */
+export function DeclarationFormCard({ data }: { data: MyTaxDeclaration }) {
+  const refresh = useRefreshCompliance();
+  const d = data.declaration;
+  const [formError, setFormError] = useState<string | null>(null);
+  const { register, handleSubmit, reset, watch, setError, formState: { errors, isSubmitting, isDirty } } = useForm<Form>({ resolver: zodResolver(declarationSchema) });
+
+  useEffect(() => {
+    setFormError(null);
+    reset({
+      regime: d?.regime ?? 2,
+      section80C: d?.section80C ?? 0,
+      section80D: d?.section80D ?? 0,
+      rentPaidAnnual: d?.rentPaidAnnual ?? 0,
+      homeLoanInterest: d?.homeLoanInterest ?? 0,
+      otherDeductions: d?.otherDeductions ?? 0,
+    });
+  }, [d, reset]);
+
+  const oldRegime = Number(watch('regime')) === 1;
+  const locked = !data.canEdit;
+
+  const onSubmit = async (v: Form) => {
+    setFormError(null);
+    try {
+      await svc.submitMyDeclaration({ financialYearStart: data.financialYearStart, ...v, regime: Number(v.regime) as 1 | 2 });
+      toast.success(d ? 'Declaration updated' : 'Declaration submitted', 'HR will verify it.');
+      await refresh();
+    } catch (err) {
+      setFormError(applyServerErrors(err, setError, fields));
+    }
+  };
+
+  const amount = (name: keyof Form, label: string, hint?: string) => (
+    <Field label={label} htmlFor={`dc-${name}`} error={errors[name]?.message} hint={hint}>
+      <Input id={`dc-${name}`} type="number" min={0} step="1" disabled={locked} aria-invalid={!!errors[name]} {...register(name, num)} />
+    </Field>
+  );
+
+  return (
+    <Card>
+      <CardHeader
+        title={`Investment declaration ${financialYearLabel(data.financialYearStart)}`}
+        description={d ? `Submitted ${formatDate(d.submittedAt)}` : 'Tell HR how you plan to save tax this year, so less tax is deducted each month.'}
+        actions={d && <DeclarationStatusBadge status={d.status} />}
+      />
+      <CardBody>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+          {formError && <Alert tone="danger" title={formError} />}
+          {d?.status === 3 && <Alert tone="warning" title="HR sent this back">{d.reviewerComments ?? 'Please check the amounts and submit again.'}</Alert>}
+          {d?.status === 2 && <Alert tone="info" title="Verified by HR">It can no longer be changed for this year.</Alert>}
+          {locked && d?.status !== 2 && <Alert tone="info" title="This year is closed">Declarations can be made for the current and next financial year.</Alert>}
+          <Field label="Tax regime" htmlFor="dc-regime" error={errors.regime?.message} hint="The new regime has lower rates but allows almost no deductions.">
+            <Select id="dc-regime" className="sm:w-64" disabled={locked} {...register('regime', { valueAsNumber: true })}>
+              <option value={2}>New regime</option>
+              <option value={1}>Old regime</option>
+            </Select>
+          </Field>
+          {oldRegime ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {amount('section80C', 'Section 80C', 'PF, PPF, ELSS, life insurance, tuition fees. Up to 1,50,000.')}
+              {amount('section80D', 'Section 80D', 'Health insurance premiums. Up to 1,00,000.')}
+              {amount('rentPaidAnnual', 'Rent paid in the year', 'For house rent allowance exemption.')}
+              {amount('homeLoanInterest', 'Home loan interest', 'Self-occupied house. Up to 2,00,000.')}
+              {amount('otherDeductions', 'Other deductions', 'For example 80E education loan interest or 80G donations.')}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">Nothing else to fill in for the new regime.</p>
+          )}
+          {!locked && (
+            <div className="flex justify-end">
+              <Button type="submit" loading={isSubmitting} disabled={!!d && d.status === 1 && !isDirty}>{d ? 'Submit again' : 'Submit'}</Button>
+            </div>
+          )}
+        </form>
+      </CardBody>
+    </Card>
+  );
+}

@@ -14,6 +14,16 @@ public class EmployeeDetailDto : EmployeeDto
     /// <summary>Residential address.</summary>
     public string? Address { get; set; }
 
+    /// <summary>Permanent account number (income tax).</summary>
+    [Workora.Application.Common.Security.SensitiveData]
+    public string? Pan { get; set; }
+
+    /// <summary>Universal account number (provident fund).</summary>
+    public string? Uan { get; set; }
+
+    /// <summary>ESIC insurance number.</summary>
+    public string? EsicNumber { get; set; }
+
     /// <summary>Emergency contacts collection.</summary>
     public List<EmergencyContactDto> EmergencyContacts { get; set; } = new();
 

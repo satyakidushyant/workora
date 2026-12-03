@@ -1,0 +1,56 @@
+import type { BadgeTone } from '@workora/shared/components/ui/badge';
+import type { DeclarationStatusCode, StatutoryFile } from './types';
+
+/** "2026-27" for the tax year that starts in April 2026. */
+export function financialYearLabel(start: number): string {
+  return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
+}
+
+/** The tax year (April to March) that a yyyy-MM-dd date falls in. */
+export function financialYearOf(date: string): number {
+  const y = Number(date.slice(0, 4));
+  const m = Number(date.slice(5, 7));
+  return m >= 4 ? y : y - 1;
+}
+
+/** The month before a yyyy-MM value. */
+export function previousMonth(value: string): string {
+  const y = Number(value.slice(0, 4));
+  const m = Number(value.slice(5, 7));
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+/** Tax years to offer in a picker: next year, this year and a few before, newest first. */
+export function financialYearOptions(current: number, back = 4): number[] {
+  return Array.from({ length: back + 2 }, (_, i) => current + 1 - i);
+}
+
+export function declarationTone(status: DeclarationStatusCode): BadgeTone {
+  return status === 2 ? 'success' : status === 3 ? 'danger' : 'warning';
+}
+
+/** Decodes a base64 file from the API into its text. */
+export function decodeFile(file: StatutoryFile): string {
+  const bytes = Uint8Array.from(atob(file.fileContentBase64), (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/** Saves an API file in the browser. */
+export function saveFile(file: StatutoryFile) {
+  const url = URL.createObjectURL(new Blob([decodeFile(file)], { type: `${file.contentType};charset=utf-8` }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** "PF 3, ESI 1" style list of missing numbers, or null when nothing is missing. */
+export function missingIdsSummary(r: { missingUan: number; missingEsicNumber: number; missingPan: number }): string | null {
+  const parts = [
+    r.missingUan ? `${r.missingUan} without a UAN (PF)` : null,
+    r.missingEsicNumber ? `${r.missingEsicNumber} without an ESIC number` : null,
+    r.missingPan ? `${r.missingPan} without a PAN (TDS)` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+}

@@ -1,22 +1,19 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Workora.Application.Features.Compliance.Commands.DeclareTaxInvestment;
-using Workora.Application.Features.Compliance.DTOs;
-using Workora.Application.Features.Compliance.Queries.ExportEpfEcr;
-using Workora.Application.Features.Compliance.Queries.ExportEsicMonthlyReturn;
-using Workora.Application.Features.Compliance.Queries.ExportPtReturn;
-using Workora.Application.Features.Compliance.Queries.GetStatutorySummary;
-using Workora.Application.Features.Compliance.Queries.GenerateForm16;
-using Workora.Shared.Responses;
-
 using Workora.API.Filters;
+using Workora.Application.Features.Compliance.Commands.TaxDeclarations;
+using Workora.Application.Features.Compliance.DTOs;
+using Workora.Application.Features.Compliance.Queries.StatutoryReturns;
+using Workora.Application.Features.Compliance.Queries.TaxDeclarations;
+using Workora.Application.Features.Compliance.Queries.TdsStatement;
 using Workora.Shared.Constants;
+using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for statutory compliance, Indian tax declarations, and government portal export filings (EPF ECR, ESIC, PT).
+/// Statutory returns (EPF, ESIC, PT), investment declarations and TDS statements.
 /// </summary>
 [ApiController]
 [Route("api/v1/compliance")]
@@ -34,53 +31,90 @@ public class ComplianceController : ControllerBase
     }
 
     /// <summary>
-    /// Gets aggregated statutory deduction summary (PF, ESIC, PT, TDS) for a given month.
+    /// Gets the month's statutory dues (PF, ESI, PT, TDS) from the approved payroll, per employee and in total.
     /// </summary>
     [HttpGet("summary")]
     [Authorize(Policy = "compliance.view")]
-    public async Task<ApiResponse<StatutorySummaryDto>> GetStatutorySummary([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId)
-        => await _mediator.Send(new GetStatutorySummaryQuery(month, year, companyId));
+    public async Task<ApiResponse<StatutoryReportDto>> GetStatutoryReport([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId)
+        => await _mediator.Send(new GetStatutoryReportQuery(month, year, companyId));
 
     /// <summary>
-    /// Generates EPF Unified Portal ECR formatted text file.
+    /// Generates the EPF ECR text file for the month.
     /// </summary>
     [HttpGet("epf/ecr")]
     [Authorize(Policy = "compliance.export")]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportEpfEcr([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId)
-        => await _mediator.Send(new ExportEpfEcrQuery(month, year, companyId));
+        => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.EpfEcr, month, year, companyId));
 
     /// <summary>
-    /// Generates ESIC monthly contribution return CSV file.
+    /// Generates the ESIC monthly contribution file for the month.
     /// </summary>
     [HttpGet("esic/monthly-return")]
     [Authorize(Policy = "compliance.export")]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportEsicReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId)
-        => await _mediator.Send(new ExportEsicMonthlyReturnQuery(month, year, companyId));
+        => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.EsicMonthly, month, year, companyId));
 
     /// <summary>
-    /// Generates State Professional Tax (PT) return CSV file.
+    /// Generates the professional tax register for the month.
     /// </summary>
     [HttpGet("pt/return")]
     [Authorize(Policy = "compliance.export")]
     public async Task<ApiResponse<StatutoryExportFileDto>> ExportPtReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId)
-        => await _mediator.Send(new ExportPtReturnQuery(month, year, companyId));
+        => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.ProfessionalTax, month, year, companyId));
 
     /// <summary>
-    /// Submits employee tax investment declarations (80C, 80D, HRA rent paid).
+    /// Lists the company's investment declarations for a tax year.
     /// </summary>
-    [HttpPost("tax-declaration")]
-    [Authorize]
-    public async Task<ApiResponse<TaxDeclarationDto>> DeclareTaxInvestment([FromBody] DeclareTaxInvestmentCommand command)
+    [HttpGet("declarations")]
+    [Authorize(Policy = "compliance.view")]
+    public async Task<ApiResponse<PagedResponse<TaxDeclarationDto>>> GetDeclarations([FromQuery] GetTaxDeclarationsListQuery query)
+        => await _mediator.Send(query);
+
+    /// <summary>
+    /// Verifies a submitted declaration.
+    /// </summary>
+    [HttpPost("declarations/{id:int}/verify")]
+    [Authorize(Policy = "compliance.manage")]
+    public async Task<ApiResponse<TaxDeclarationDto>> VerifyDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body)
+        => await _mediator.Send(new ReviewTaxDeclarationCommand(id, true, body?.Comments));
+
+    /// <summary>
+    /// Sends a submitted declaration back to the employee with a comment.
+    /// </summary>
+    [HttpPost("declarations/{id:int}/reject")]
+    [Authorize(Policy = "compliance.manage")]
+    public async Task<ApiResponse<TaxDeclarationDto>> RejectDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body)
+        => await _mediator.Send(new ReviewTaxDeclarationCommand(id, false, body?.Comments));
+
+    /// <summary>
+    /// Gets the signed-in employee's declaration for a tax year.
+    /// </summary>
+    [HttpGet("declarations/mine")]
+    [Authorize(Policy = "payroll.self")]
+    public async Task<ApiResponse<MyTaxDeclarationDto>> GetMyDeclaration([FromQuery] int? financialYear)
+        => await _mediator.Send(new GetMyTaxDeclarationQuery(financialYear));
+
+    /// <summary>
+    /// Submits or updates the signed-in employee's declaration.
+    /// </summary>
+    [HttpPut("declarations/mine")]
+    [Authorize(Policy = "payroll.self")]
+    public async Task<ApiResponse<TaxDeclarationDto>> SubmitMyDeclaration([FromBody] SubmitMyTaxDeclarationCommand command)
         => await _mediator.Send(command);
 
     /// <summary>
-    /// Generates Form 16 Part A/B PDF for an employee.
+    /// Gets the signed-in employee's yearly salary and TDS statement.
     /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="financialYear">Optional financial year (defaults to current FY).</param>
-    /// <returns>Form 16 file details.</returns>
-    [HttpGet("tds/form16/{employeeId:int}")]
+    [HttpGet("tds-statement/mine")]
+    [Authorize(Policy = "payroll.self")]
+    public async Task<ApiResponse<TdsStatementDto>> GetMyTdsStatement([FromQuery] int? financialYear)
+        => await _mediator.Send(new GetTdsStatementQuery(null, financialYear));
+
+    /// <summary>
+    /// Gets an employee's yearly salary and TDS statement.
+    /// </summary>
+    [HttpGet("tds-statement/{employeeId:int}")]
     [Authorize(Policy = "compliance.view")]
-    public async Task<ApiResponse<StatutoryExportFileDto>> GenerateForm16(int employeeId, [FromQuery] string financialYear = "2025-2026")
-        => await _mediator.Send(new GenerateForm16Query(employeeId, financialYear));
+    public async Task<ApiResponse<TdsStatementDto>> GetTdsStatement(int employeeId, [FromQuery] int? financialYear)
+        => await _mediator.Send(new GetTdsStatementQuery(employeeId, financialYear));
 }

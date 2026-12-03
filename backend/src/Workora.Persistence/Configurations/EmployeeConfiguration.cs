@@ -52,6 +52,9 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(x => x.TerminationReason).HasMaxLength(500);
         builder.Property(x => x.Address).HasMaxLength(500);
+        builder.Property(x => x.Pan).HasMaxLength(10);
+        builder.Property(x => x.Uan).HasMaxLength(12);
+        builder.Property(x => x.EsicNumber).HasMaxLength(17);
 
         builder.HasOne(x => x.Company)
             .WithMany()

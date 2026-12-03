@@ -17,6 +17,7 @@ import {
   BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
 } from '@/features/employees/components/employee-dialogs';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
+import { StatutoryIdsCard } from '@/features/compliance/components/statutory-ids-card';
 import { SalaryCard } from '@/features/payroll/components/salary-card';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
@@ -44,6 +45,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const hasPayroll = useHasModule(ModuleCodes.Payroll);
   const canViewPay = useHasPermission(Permissions.PayrollView);
   const showSalary = hasPayroll && canViewPay;
+  const hasCompliance = useHasModule(ModuleCodes.Compliance);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
@@ -165,6 +167,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
           </CardBody>
         </Card>
         {showSalary && <SalaryCard employeeId={e.id} hireDate={e.hireDate} canChange={!left} />}
+        {(hasPayroll || hasCompliance) && <StatutoryIdsCard employeeId={e.id} pan={e.pan} uan={e.uan} esicNumber={e.esicNumber} canEdit={canUpdate} />}
         <Card>
           <CardHeader title="Employment history" />
           <CardBody>

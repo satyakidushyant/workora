@@ -98,6 +98,12 @@ public interface IEmployeeRepository : IRepository<Employee>
     Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken ct = default);
 
     /// <summary>
+    /// Tells which of the given statutory numbers another employee of the tenant already uses.
+    /// </summary>
+    Task<(bool Pan, bool Uan, bool EsicNumber)> GetStatutoryIdClashesAsync(
+        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken ct = default);
+
+    /// <summary>
     /// Gets one page of the company's employees who were employed on <paramref name="date"/>, with the total count.
     /// </summary>
     Task<(IReadOnlyList<Employee> Items, int TotalCount)> GetWorkforceOnDateAsync(

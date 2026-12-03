@@ -66,6 +66,9 @@ export interface EmploymentHistory {
 export interface EmployeeDetail extends Employee {
   address: string | null;
   terminationReason: string | null;
+  pan: string | null;
+  uan: string | null;
+  esicNumber: string | null;
   emergencyContacts: EmergencyContact[];
   bankDetails: BankDetail[];
   employmentHistory: EmploymentHistory[];

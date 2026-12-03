@@ -171,6 +171,17 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
+    public async Task<(bool Pan, bool Uan, bool EsicNumber)> GetStatutoryIdClashesAsync(
+        int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken ct = default)
+    {
+        var others = _dbContext.Employees.AsNoTracking().Where(e => e.Id != excludeEmployeeId);
+        var panTaken = pan != null && await others.AnyAsync(e => e.Pan == pan, ct);
+        var uanTaken = uan != null && await others.AnyAsync(e => e.Uan == uan, ct);
+        var esicTaken = esicNumber != null && await others.AnyAsync(e => e.EsicNumber == esicNumber, ct);
+        return (panTaken, uanTaken, esicTaken);
+    }
+
+    /// <inheritdoc />
     public async Task<(IReadOnlyList<Employee> Items, int TotalCount)> GetWorkforceOnDateAsync(
         int companyId,
         DateOnly date,

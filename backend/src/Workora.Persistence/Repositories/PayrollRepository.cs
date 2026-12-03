@@ -106,6 +106,32 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
     }
 
     /// <inheritdoc />
+    public async Task<PayrollRun?> GetForStatutoryAsync(int companyId, int month, int year, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<PayrollRun>()
+            .AsNoTracking()
+            .Include(r => r.Payslips).ThenInclude(p => p.Items)
+            .Include(r => r.Payslips).ThenInclude(p => p.Employee)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year, ct);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Payslip>> GetEmployeePayslipsForPeriodAsync(int employeeId, int fromPeriodIndex, int toPeriodIndex, CancellationToken ct = default)
+    {
+        return await _dbContext.Set<Payslip>()
+            .AsNoTracking()
+            .Include(p => p.Items)
+            .Include(p => p.PayrollRun)
+            .Where(p => p.EmployeeId == employeeId)
+            .Where(p => p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth >= fromPeriodIndex
+                && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth <= toPeriodIndex)
+            .OrderBy(p => p.PayrollRun.PeriodYear)
+            .ThenBy(p => p.PayrollRun.PeriodMonth)
+            .ToListAsync(ct);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyDictionary<int, int>> GetPayslipCountsAsync(IReadOnlyCollection<int> runIds, CancellationToken ct = default)
     {
         if (runIds.Count == 0)

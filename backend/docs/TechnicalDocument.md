@@ -1454,10 +1454,10 @@ Domain-specific columns are detailed below:
 - `official_email` (varchar(150), NOT NULL) -- unique per tenant
 - `personal_email` (varchar(150), NULL)
 - `phone_number` (varchar(20), NOT NULL)
-- `pan_encrypted` (varchar(255), NULL)
+- `pan` (varchar(10), NULL) -- implemented 2026-12-03: upper-cased, unique per tenant (checked in the handler), masked when the viewer cannot see sensitive data
 - `aadhaar_encrypted` (varchar(255), NULL)
-- `uan_number` (varchar(50), NULL)
-- `esic_number` (varchar(50), NULL)
+- `uan` (varchar(12), NULL) -- 12 digits, unique per tenant
+- `esic_number` (varchar(17), NULL) -- 10-digit IP number (or 17-digit), unique per tenant
 - `avatar_url` (varchar(500), NULL)
 - `probation_period_months` (int, NOT NULL DEFAULT 6)
 - `notice_period_days` (int, NOT NULL DEFAULT 30)
@@ -1700,6 +1700,19 @@ Domain-specific columns are detailed below:
 - `deductions_json` (jsonb, NOT NULL)
 - `payslip_pdf_url` (varchar(500), NULL)
 - `disbursement_status` (varchar(30), NOT NULL DEFAULT 'Pending')
+
+#### `tax_declarations` (implemented 2026-12-03)
+- `tenant_id` (int, NOT NULL) -- RLS `tenant_isolation`; composite same-tenant FKs to `employees` and `companies`
+- `company_id` (int, FK to `companies`, NOT NULL)
+- `employee_id` (int, FK to `employees`, NOT NULL, ON DELETE RESTRICT)
+- `financial_year_start` (int, NOT NULL) -- the April it starts in; unique with `employee_id`
+- `regime` (int, NOT NULL) -- 1 Old, 2 New (new regime stores zero deductions)
+- `section80c`, `section80d`, `rent_paid_annual`, `home_loan_interest`, `other_deductions` (numeric(18,2), NOT NULL) -- caps 1,50,000 / 1,00,000 / — / 2,00,000 / —
+- `status` (int, NOT NULL) -- 1 Submitted, 2 Verified (locked), 3 Rejected (sent back with a comment)
+- `reviewer_comments` (varchar(500), NULL), `submitted_at` (timestamptz), `reviewed_at` (timestamptz, NULL), `reviewed_by_user_id` (int, NULL)
+- Index `(company_id, financial_year_start, status)`
+
+**Statutory lines (implemented 2026-12-03).** Salary structure lines with the codes `PF`, `ESI`, `PT` and `TDS` are the employee's statutory deductions; returns read them from payslips of approved or paid runs only. EPF wages are the `BASIC` line. Employer PF = 12% of EPF wages, split into EPS = 8.33% of min(EPF wages, 15,000) and the rest to EPF; employer ESI = 3.25% of gross when the employee has an ESI line. Amounts in files are whole rupees, halves away from zero.
 
 ### 11.9 Loans, Advances & Expense Tables
 #### `loan_records`
@@ -2089,8 +2102,9 @@ Workora.Application/Features/{Module}/
 ### 12.29 Statutory & Compliance Engine (PF, ESIC, PT, TDS, Gratuity, Bonus) [FR-29]
 - **Primary Actor**: Finance / Compliance Officer
 - **Traceability**: `FR-29.1` to `FR-29.7`
-- **Commands**: `ConfigureStatutorySettingsCommand`, `DeclareTaxInvestmentCommand`, `VerifyTaxDeclarationsCommand`
-- **Queries**: `GetStatutorySummaryQuery`, `ExportEpfEcrQuery`, `ExportEsicMonthlyReturnQuery`, `ExportPtReturnQuery`, `GetTdsComputationSheetQuery`, `GenerateForm16Query`
+- **Commands (implemented 2026-12-03)**: `SetStatutoryIdsCommand` (PAN/UAN/ESIC on the employee), `SubmitMyTaxDeclarationCommand` (current or next tax year; locked once verified), `ReviewTaxDeclarationCommand` (verify, or send back with a comment)
+- **Queries (implemented 2026-12-03)**: `GetStatutoryReportQuery` (per-employee PF/ESI/PT/TDS with employer shares and missing-number counts), `ExportStatutoryReturnQuery` (EPF ECR 2.0 text, ESIC monthly CSV, PT register CSV; refused until payroll is approved, and when a member lacks a UAN/ESIC number), `GetMyTaxDeclarationQuery`, `GetTaxDeclarationsListQuery`, `GetTdsStatementQuery` (April–March salary and TDS by month, with the declaration)
+- **Not built yet**: statutory settings per state (PT slabs), TDS computation, Form 16 (issued from TRACES; the old placeholder endpoint was removed), gratuity and bonus.
 
 ### 12.30 Asset Management & Allocation Lifecycle [FR-30]
 - **Primary Actor**: HR Admin / Employee
@@ -2435,10 +2449,14 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/payroll/my-payslips?year=` | GET | `payroll.self` | The caller's payslips of approved and paid runs |
 | **Statutory Compliance**| `/api/v1/compliance/summary` | GET | `compliance.view` | Monthly statutory summary |
 | | `/api/v1/compliance/epf/ecr` | GET | `compliance.export` | Export EPF ECR text file |
-| | `/api/v1/compliance/esic/monthly` | GET | `compliance.export` | Export ESIC monthly return |
-| | `/api/v1/compliance/pt/return` | GET | `compliance.export` | Export PT state statement |
-| | `/api/v1/compliance/tds/form16/{id}` | GET | `compliance.view` | Generate Form 16 Part A/B |
-| | `/api/v1/compliance/tax-declaration` | POST | Authenticated | Submit tax exemption proofs |
+| | `/api/v1/compliance/esic/monthly-return` | GET | `compliance.export` | Export ESIC monthly return |
+| | `/api/v1/compliance/pt/return` | GET | `compliance.export` | Export PT register |
+| | `/api/v1/compliance/declarations` | GET | `compliance.view` | List investment declarations (tax year, status, search) |
+| | `/api/v1/compliance/declarations/{id}/verify` · `/reject` | POST | `compliance.manage` | Verify or send back a declaration |
+| | `/api/v1/compliance/declarations/mine` | GET, PUT | `payroll.self` | Own declaration |
+| | `/api/v1/compliance/tds-statement/{employeeId}` | GET | `compliance.view` | Yearly salary and TDS statement |
+| | `/api/v1/compliance/tds-statement/mine` | GET | `payroll.self` | Own TDS statement |
+| | `/api/v1/employees/{id}/statutory-ids` | PUT | `employees.update` | Set PAN, UAN, ESIC number |
 | **Assets Management** | `/api/v1/assets` | GET | `assets.view` | List hardware/office assets |
 | | `/api/v1/assets/{id}` | GET | `assets.view` | Get asset & assignment log |
 | | `/api/v1/assets` | POST | `assets.manage` | Register asset |

@@ -23,6 +23,7 @@ public static class DependencyInjection
         services.AddScoped<Workora.Application.Common.Tenancy.RoleGuard>();
         services.AddScoped<Workora.Application.Common.Tenancy.CompanyProvisioner>();
         services.AddScoped<Workora.Application.Features.Payroll.Common.PayrollRunBuilder>();
+        services.AddScoped<Workora.Application.Features.Compliance.Common.SelfServiceEmployeeResolver>();
         services.AddScoped<Workora.Application.Common.Tenancy.TenantSubscriptionReader>();
 
         services.AddMediatR(cfg => {
