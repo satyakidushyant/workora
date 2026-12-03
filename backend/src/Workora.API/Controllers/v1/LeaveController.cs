@@ -15,6 +15,9 @@ using Workora.Application.Features.Leave.Queries.GetLeaveTypesList;
 using Workora.Application.Features.Leave.Queries.GetMyLeaveBalances;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -22,6 +25,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/leave")]
+[RequiresModule(ModuleCodes.LeaveManagement)]
 public class LeaveController : ControllerBase
 {
     private readonly IMediator _mediator;

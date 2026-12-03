@@ -66,4 +66,15 @@ public interface IUserRepository : IRepository<User>
     /// Returns true when another active user of <paramref name="tenantId"/> holds the role <paramref name="roleName"/>.
     /// </summary>
     Task<bool> HasOtherActiveUserInRoleAsync(int tenantId, string roleName, int excludeUserId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Raises the security version of every user holding <paramref name="roleId"/> (tracked; saved by the caller),
+    /// so their access tokens with the old permissions stop working.
+    /// </summary>
+    Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Raises the security version of every user of tenant <paramref name="tenantId"/> (tracked; saved by the caller).
+    /// </summary>
+    Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken ct = default);
 }

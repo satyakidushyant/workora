@@ -11,6 +11,9 @@ using Workora.Application.Features.Expenses.Queries.ListMyExpenses;
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -18,6 +21,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/expenses")]
+[RequiresModule(ModuleCodes.Expenses)]
 public class ExpensesController : ControllerBase
 {
     private readonly IMediator _mediator;

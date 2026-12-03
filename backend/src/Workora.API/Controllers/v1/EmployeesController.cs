@@ -21,6 +21,9 @@ using Workora.Application.Features.Employees.Commands.BulkImportEmployees;
 using Workora.Application.Features.Employees.Commands.PromoteEmployee;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -28,6 +31,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/employees")]
+[RequiresModule(ModuleCodes.Employee)]
 public class EmployeesController : ControllerBase
 {
     private readonly IMediator _mediator;

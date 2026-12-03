@@ -1,12 +1,16 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Workora.Application.Features.Companies.Commands.CreateCompany;
 using Workora.Application.Features.Companies.Commands.UpdateCompanyProfile;
 using Workora.Application.Features.Companies.Commands.UploadCompanyLogo;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Queries.GetCompaniesList;
 using Workora.Application.Features.Companies.Queries.GetCompanyProfile;
 using Workora.Shared.Responses;
+
+using Workora.API.Filters;
+using Workora.Shared.Constants;
 
 namespace Workora.API.Controllers.v1;
 
@@ -15,6 +19,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1")]
+[RequiresModule(ModuleCodes.Company)]
 public class CompaniesController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -63,6 +68,11 @@ public class CompaniesController : ControllerBase
     /// Lists all companies visible to the user (multi-tenant SuperAdmin accounts).
     /// </summary>
     /// <returns>A list of company summaries.</returns>
+    [HttpPost("companies")]
+    [Authorize(Policy = "company.create")]
+    public async Task<ApiResponse<CompanyDto>> CreateCompany([FromBody] CreateCompanyCommand command)
+        => await _mediator.Send(command);
+
     [HttpGet("companies")]
     [Authorize(Policy = "company.view")]
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList()

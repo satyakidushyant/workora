@@ -11,6 +11,9 @@ using Workora.Application.Features.Roles.Queries.GetRoleById;
 using Workora.Application.Features.Roles.Queries.GetRolesList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -18,6 +21,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/roles")]
+[RequiresModule(ModuleCodes.Roles)]
 public class RolesController : ControllerBase
 {
     private readonly IMediator _mediator;

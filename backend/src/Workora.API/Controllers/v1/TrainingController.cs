@@ -9,6 +9,9 @@ using Workora.Application.Features.Training.Queries.GetTrainingProgramById;
 using Workora.Application.Features.Training.Queries.GetTrainingProgramsList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -16,6 +19,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/training")]
+[RequiresModule(ModuleCodes.Performance)]
 public class TrainingController : ControllerBase
 {
     private readonly IMediator _mediator;

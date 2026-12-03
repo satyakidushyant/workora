@@ -16,7 +16,16 @@ using Workora.Application.Features.SuperAdmin.Queries.GetSubscriptionPlans;
 using Workora.Application.Features.SuperAdmin.Queries.GetSuperAdminMetrics;
 using Workora.Shared.Responses;
 
+using Workora.Application.Features.SuperAdmin.Tenants;
+using Workora.Application.Features.Tenancy.DTOs;
+
 namespace Workora.API.Controllers.v1;
+
+/// <summary>
+/// Optional body of an organization status change.
+/// </summary>
+/// <param name="Reason">The reason.</param>
+public sealed record TenantStatusRequest(string? Reason);
 
 /// <summary>
 /// Handles SaaS platform administration endpoints for plans, tenant organization lifecycle, and global metrics.
@@ -142,6 +151,51 @@ public class SuperAdminController : ControllerBase
     {
         return await _mediator.Send(new ReactivateOrganizationCommand(id));
     }
+
+    /// <summary>Gets an organization's profile, subscription, usage and modules by tenant uuid.</summary>
+    [HttpGet("organizations/{uuid:guid}")]
+    public async Task<ApiResponse<TenantProfileDto>> GetOrganizationDetails(Guid uuid)
+        => await _mediator.Send(new GetTenantDetailsQuery(uuid));
+
+    /// <summary>Gets an organization's subscription.</summary>
+    [HttpGet("organizations/{uuid:guid}/subscription")]
+    public async Task<ApiResponse<TenantProfileDto>> GetOrganizationSubscription(Guid uuid)
+        => await _mediator.Send(new GetTenantDetailsQuery(uuid));
+
+    /// <summary>Changes an organization's plan, period and limits.</summary>
+    [HttpPut("organizations/{uuid:guid}/subscription")]
+    public async Task<ApiResponse<TenantProfileDto>> ChangeOrganizationSubscription(Guid uuid, [FromBody] ChangeTenantSubscriptionCommand command)
+        => await _mediator.Send(command with { TenantUuid = uuid });
+
+    /// <summary>Gets an organization's effective modules and overrides.</summary>
+    [HttpGet("organizations/{uuid:guid}/modules")]
+    public async Task<ApiResponse<TenantProfileDto>> GetOrganizationModules(Guid uuid)
+        => await _mediator.Send(new GetTenantDetailsQuery(uuid));
+
+    /// <summary>Replaces an organization's module overrides.</summary>
+    [HttpPut("organizations/{uuid:guid}/modules")]
+    public async Task<ApiResponse<TenantProfileDto>> SetOrganizationModules(Guid uuid, [FromBody] List<ModuleOverrideDto> overrides)
+        => await _mediator.Send(new SetTenantModuleOverridesCommand(uuid, overrides));
+
+    /// <summary>Suspends an organization.</summary>
+    [HttpPatch("organizations/{uuid:guid}/suspend")]
+    public async Task<ApiResponse<TenantProfileDto>> SuspendOrganizationByUuid(Guid uuid, [FromBody] TenantStatusRequest? request = null)
+        => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Suspend, request?.Reason));
+
+    /// <summary>Reactivates an organization.</summary>
+    [HttpPatch("organizations/{uuid:guid}/reactivate")]
+    public async Task<ApiResponse<TenantProfileDto>> ReactivateOrganizationByUuid(Guid uuid)
+        => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Reactivate));
+
+    /// <summary>Cancels an organization: nobody can sign in and every session ends.</summary>
+    [HttpPatch("organizations/{uuid:guid}/cancel")]
+    public async Task<ApiResponse<TenantProfileDto>> CancelOrganization(Guid uuid, [FromBody] TenantStatusRequest? request = null)
+        => await _mediator.Send(new ChangeTenantStatusCommand(uuid, TenantStatusAction.Cancel, request?.Reason));
+
+    /// <summary>Runs the subscription lifecycle rules now (normally hourly).</summary>
+    [HttpPost("lifecycle/run")]
+    public async Task<ApiResponse<Workora.Application.Common.Interfaces.TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null)
+        => await _mediator.Send(new RunTenantLifecycleCommand(today));
 
     /// <summary>
     /// Retrieves platform global metrics.

@@ -10,6 +10,9 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.Assets.Queries.GetAssetById;
 using Workora.Application.Features.Assets.Commands.UpdateAsset;
 using Workora.Application.Features.Assets.Queries.GetMyAssignedAssets;
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -17,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/assets")]
+[RequiresModule(ModuleCodes.Assets)]
 public class AssetsController : ControllerBase
 {
     private readonly IMediator _mediator;

@@ -9,6 +9,9 @@ using Workora.Application.Features.Dashboard.Queries.GetTodayAttendanceDashboard
 using Workora.Application.Features.Dashboard.Queries.GetUpcomingLeaves;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -16,6 +19,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/dashboard")]
+[RequiresModule(ModuleCodes.Reports)]
 public class DashboardController : ControllerBase
 {
     private readonly IMediator _mediator;

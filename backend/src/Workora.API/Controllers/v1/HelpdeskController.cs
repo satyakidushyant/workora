@@ -13,6 +13,9 @@ using Workora.Application.Features.Helpdesk.Queries.ListMyTickets;
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -20,6 +23,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/helpdesk")]
+[RequiresModule(ModuleCodes.Helpdesk)]
 public class HelpdeskController : ControllerBase
 {
     private readonly IMediator _mediator;

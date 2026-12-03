@@ -12,6 +12,9 @@ using Workora.Application.Features.Holidays.Queries.GetWeeklyOffPolicy;
 using Workora.Application.Features.Holidays.Commands.UpdateWeeklyOffPolicy;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -19,6 +22,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/holidays")]
+[RequiresModule(ModuleCodes.Holidays)]
 public class HolidaysController : ControllerBase
 {
     private readonly IMediator _mediator;

@@ -14,34 +14,25 @@ namespace Workora.Application.Features.SuperAdmin.Queries.GetSubscriptionPlans;
 /// </summary>
 public class GetSubscriptionPlansQueryHandler : IRequestHandler<GetSubscriptionPlansQuery, ApiResponse<IReadOnlyList<SubscriptionPlanDto>>>
 {
-    private readonly IGenericRepository<SubscriptionPlan> _planRepository;
+    private readonly ISubscriptionRepository _subscriptions;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetSubscriptionPlansQueryHandler"/> class.
     /// </summary>
-    public GetSubscriptionPlansQueryHandler(IGenericRepository<SubscriptionPlan> planRepository)
+    public GetSubscriptionPlansQueryHandler(ISubscriptionRepository subscriptions)
     {
-        _planRepository = planRepository;
+        _subscriptions = subscriptions;
     }
 
     /// <summary>
     /// Handles fetching subscription plans list.
     /// </summary>
-    public Task<ApiResponse<IReadOnlyList<SubscriptionPlanDto>>> Handle(GetSubscriptionPlansQuery request, CancellationToken cancellationToken)
+    public async Task<ApiResponse<IReadOnlyList<SubscriptionPlanDto>>> Handle(GetSubscriptionPlansQuery request, CancellationToken cancellationToken)
     {
-        var plans = _planRepository.GetQueryable().ToList()
-            .Select(p => new SubscriptionPlanDto
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description ?? string.Empty,
-                Price = p.Price,
-                MaxEmployees = p.MaxEmployees,
-                BillingCycle = p.BillingCycle,
-                IsActive = p.IsActive
-            })
+        var plans = (await _subscriptions.GetPlansWithModulesAsync(cancellationToken))
+            .Select(SubscriptionPlanDto.From)
             .ToList();
 
-        return Task.FromResult(ApiResponse<IReadOnlyList<SubscriptionPlanDto>>.Success(plans, ResponseMessage.SubscriptionPlansRetrieved.GetDescription()));
+        return ApiResponse<IReadOnlyList<SubscriptionPlanDto>>.Success(plans, ResponseMessage.SubscriptionPlansRetrieved.GetDescription());
     }
 }

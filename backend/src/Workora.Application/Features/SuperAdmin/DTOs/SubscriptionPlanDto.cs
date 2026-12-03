@@ -1,44 +1,63 @@
-﻿using Workora.Domain.Enums;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.SuperAdmin.DTOs;
 
 /// <summary>
-/// Data Transfer Object representing a platform subscription plan.
+/// A subscription plan.
 /// </summary>
 public class SubscriptionPlanDto
 {
-    /// <summary>
-    /// Gets or sets the unique plan ID.
-    /// </summary>
+    /// <summary>Gets or sets the id.</summary>
     public int Id { get; set; }
 
-    /// <summary>
-    /// Gets or sets the plan name.
-    /// </summary>
+    /// <summary>Gets or sets the unique code.</summary>
+    public string Code { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the name.</summary>
     public string Name { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the plan description.
-    /// </summary>
+    /// <summary>Gets or sets the description.</summary>
     public string Description { get; set; } = string.Empty;
 
-    /// <summary>
-    /// Gets or sets the price per user.
-    /// </summary>
+    /// <summary>Gets or sets the price per cycle.</summary>
     public decimal Price { get; set; }
 
-    /// <summary>
-    /// Gets or sets max allowed employees under the plan.
-    /// </summary>
+    /// <summary>Gets or sets the seat limit (active employees).</summary>
     public int MaxEmployees { get; set; }
 
-    /// <summary>
-    /// Gets or sets the billing cycle.
-    /// </summary>
+    /// <summary>Gets or sets the company limit.</summary>
+    public int MaxCompanies { get; set; }
+
+    /// <summary>Gets or sets the trial length in days.</summary>
+    public int TrialDays { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the plan is offered publicly.</summary>
+    public bool IsPublic { get; set; }
+
+    /// <summary>Gets or sets the billing cycle.</summary>
     public SubscriptionBillingCycle BillingCycle { get; set; }
 
-    /// <summary>
-    /// Gets or sets a value indicating whether the plan is active.
-    /// </summary>
+    /// <summary>Gets or sets a value indicating whether the plan is active.</summary>
     public bool IsActive { get; set; }
+
+    /// <summary>Gets or sets the included module codes.</summary>
+    public List<string> Modules { get; set; } = new();
+
+    /// <summary>Maps a plan (with its modules loaded).</summary>
+    public static SubscriptionPlanDto From(SubscriptionPlan plan) => new()
+    {
+        Id = plan.Id,
+        Code = plan.Code,
+        Name = plan.Name,
+        Description = plan.Description ?? string.Empty,
+        Price = plan.Price,
+        MaxEmployees = plan.MaxEmployees,
+        MaxCompanies = plan.MaxCompanies,
+        TrialDays = plan.TrialDays,
+        IsPublic = plan.IsPublic,
+        BillingCycle = plan.BillingCycle,
+        IsActive = plan.IsActive,
+        Modules = plan.Modules.Select(m => m.ModuleCode).OrderBy(m => m, StringComparer.Ordinal).ToList()
+    };
 }

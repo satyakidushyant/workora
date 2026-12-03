@@ -17,6 +17,21 @@ public static class TenancyErrorCodes
     public const string RoleNotEditable = "ROLE_NOT_EDITABLE";
     public const string RoleNotAssignable = "ROLE_NOT_ASSIGNABLE";
     public const string LastTenantAdmin = "LAST_TENANT_ADMIN";
+
+    /// <summary>The trial expired or the grace period is over: the organization is read-only (402).</summary>
+    public const string SubscriptionExpired = "SUBSCRIPTION_EXPIRED";
+
+    /// <summary>The module is not in the organization's plan (403).</summary>
+    public const string ModuleNotLicensed = "MODULE_NOT_LICENSED";
+
+    /// <summary>Active employees would exceed the plan's seat limit (422).</summary>
+    public const string PlanSeatCapExceeded = "PLAN_SEAT_CAP_EXCEEDED";
+
+    /// <summary>Companies would exceed the plan's company limit (422).</summary>
+    public const string PlanCompanyCapExceeded = "PLAN_COMPANY_CAP_EXCEEDED";
+
+    /// <summary>The access token was issued before a security change (roles, access, password) (401).</summary>
+    public const string SessionRevoked = "SESSION_REVOKED";
 }
 
 /// <summary>
@@ -39,6 +54,9 @@ public static class TenancyClaims
     public const string UserType = "utype";
     public const string UserTypePlatform = "platform";
     public const string UserTypeTenant = "tenant";
+
+    /// <summary>The user's security version when the token was issued.</summary>
+    public const string SecurityVersion = "sv";
 }
 
 /// <summary>

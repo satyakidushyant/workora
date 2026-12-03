@@ -32,5 +32,22 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.Property(sp => sp.BillingCycle)
             .HasConversion<string>()
             .HasMaxLength(20);
+
+        builder.Property(sp => sp.Code)
+            .IsRequired()
+            .HasMaxLength(30);
+
+        builder.HasIndex(sp => sp.Code).IsUnique();
+
+        builder.Property(sp => sp.MaxCompanies).HasDefaultValue(1);
+        builder.Property(sp => sp.TrialDays).HasDefaultValue(14);
+        builder.Property(sp => sp.IsPublic).HasDefaultValue(true);
+
+        builder.HasMany(sp => sp.Modules)
+            .WithOne()
+            .HasForeignKey(m => m.PlanId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(sp => sp.Modules).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

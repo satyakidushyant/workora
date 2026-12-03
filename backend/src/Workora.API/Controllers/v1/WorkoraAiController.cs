@@ -5,6 +5,9 @@ using Workora.Application.Features.WorkoraAI.Commands.AskWorkoraAiAssistant;
 using Workora.Application.Features.WorkoraAI.DTOs;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -12,6 +15,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/ai")]
+[RequiresModule(ModuleCodes.WorkoraAi)]
 public class WorkoraAiController : ControllerBase
 {
     private readonly IMediator _mediator;

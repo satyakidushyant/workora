@@ -69,6 +69,7 @@
         });
 
     builder.Services.AddWorkoraAuthorization();
+    builder.Services.AddHostedService<Workora.API.Services.TenantLifecycleHostedService>();
 
 
 

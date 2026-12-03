@@ -25,8 +25,11 @@ public interface ITenantSnapshotProvider
     /// <summary>Removes the cached access data of one user.</summary>
     Task InvalidateUserAccessAsync(Guid userUuid, CancellationToken ct = default);
 
-    /// <summary>Removes the cached snapshot of a tenant (call after status or company changes).</summary>
+    /// <summary>Removes the cached snapshot of a tenant (call after status, plan, module or company changes).</summary>
     Task InvalidateAsync(Guid tenantUuid, CancellationToken ct = default);
+
+    /// <summary>Removes the cached snapshot of a tenant by internal id.</summary>
+    Task InvalidateByIdAsync(int tenantId, CancellationToken ct = default);
 }
 
 /// <summary>Cached tenancy facts of one tenant.</summary>
@@ -34,7 +37,42 @@ public sealed record TenantInfo(int Id, Guid Uuid, string Code, string Name, Ten
 {
     /// <summary>Gets a value indicating whether tenant users may sign in.</summary>
     public bool AllowsSignIn => Status is TenantStatus.Trial or TenantStatus.Active or TenantStatus.PastDue or TenantStatus.Expired;
+
+    /// <summary>Gets the current subscription, or <c>null</c> when the tenant has none.</summary>
+    public TenantPlanInfo? Plan { get; init; }
+
+    /// <summary>
+    /// Gets the effective module codes: plan modules plus enabled overrides minus disabled overrides,
+    /// always including the core modules.
+    /// </summary>
+    public IReadOnlyList<string> Modules { get; init; } = Array.Empty<string>();
+
+    /// <summary>Returns whether <paramref name="moduleCode"/> is licensed to this tenant.</summary>
+    public bool HasModule(string moduleCode) => Modules.Contains(moduleCode, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Gets a value indicating whether the tenant is read-only on <paramref name="today"/>:
+    /// trial expired, or the grace period after a missed renewal is over.
+    /// </summary>
+    public bool IsReadOnly(DateOnly today) =>
+        Status == TenantStatus.Expired ||
+        (Plan != null && (Plan.Status == SubscriptionStatus.Expired ||
+                          (Plan.Status == SubscriptionStatus.PastDue && Plan.GraceUntil is { } grace && today > grace)));
 }
+
+/// <summary>
+/// Cached facts of a tenant's current subscription.
+/// </summary>
+public sealed record TenantPlanInfo(
+    int PlanId,
+    string PlanCode,
+    string PlanName,
+    SubscriptionStatus Status,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    DateOnly? GraceUntil,
+    int SeatLimit,
+    int CompanyLimit);
 
 /// <summary>Cached facts of one company inside a tenant.</summary>
 public sealed record TenantCompanyInfo(int Id, Guid Uuid, string Code, string Name, bool IsActive);
@@ -46,7 +84,15 @@ public sealed record TenantCompanyInfo(int Id, Guid Uuid, string Code, string Na
 /// <param name="TenantId">The user's tenant, or null for platform users.</param>
 /// <param name="EmployeeCompanyId">The company of the user's employee record, if any.</param>
 /// <param name="Grants">The user's company access rows.</param>
-public sealed record UserAccessInfo(int UserId, int? TenantId, int? EmployeeCompanyId, IReadOnlyList<CompanyGrant> Grants);
+/// <param name="SecurityVersion">The user's security version (claim <c>sv</c>).</param>
+/// <param name="IsActive">Whether the user account is active.</param>
+public sealed record UserAccessInfo(
+    int UserId,
+    int? TenantId,
+    int? EmployeeCompanyId,
+    IReadOnlyList<CompanyGrant> Grants,
+    int SecurityVersion = 1,
+    bool IsActive = true);
 
 /// <summary>
 /// One company access row of a user.

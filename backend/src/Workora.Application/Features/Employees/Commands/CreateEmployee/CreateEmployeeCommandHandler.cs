@@ -1,4 +1,5 @@
 using AutoMapper;
+using Workora.Application.Common.Interfaces;
 using FluentValidation;
 using MediatR;
 using Workora.Application.Features.Employees.DTOs;
@@ -22,6 +23,7 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
     private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPlanLimitService _planLimits;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateEmployeeCommandHandler"/> class.
@@ -32,8 +34,10 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
         IDesignationRepository designationRepository,
         IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPlanLimitService planLimits)
     {
+        _planLimits = planLimits;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
         _designationRepository = designationRepository;
@@ -89,6 +93,8 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
         {
             return ApiResponse<EmployeeDto>.Fail("The branch and the department must belong to the same company.");
         }
+
+        await _planLimits.EnsureSeatsAvailableAsync(1, ct);
 
         var year = request.HireDate.Year;
         var seq = await _employeeRepository.GetCountForCodeGenerationAsync(year, ct) + 1;

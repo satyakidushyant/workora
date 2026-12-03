@@ -27,6 +27,9 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.Recruitment.Queries.GetOfferLetterPdf;
 using Workora.Application.Features.Recruitment.Commands.ResendOfferLetter;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -34,6 +37,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/recruitment")]
+[RequiresModule(ModuleCodes.Recruitment)]
 public class RecruitmentController : ControllerBase
 {
     private readonly IMediator _mediator;

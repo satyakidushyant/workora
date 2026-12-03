@@ -1,10 +1,4 @@
-﻿using FluentValidation;
-using MediatR;
-using Workora.Application.Common.Models;
-using Workora.Application.Features.SuperAdmin.DTOs;
-using Workora.Domain.Entities;
-using Workora.Domain.Interfaces;
-using Workora.Shared.Responses;
+using FluentValidation;
 
 namespace Workora.Application.Features.SuperAdmin.Commands.RegisterOrganization;
 
@@ -24,9 +18,24 @@ public class RegisterOrganizationCommandValidator : AbstractValidator<RegisterOr
 
         RuleFor(x => x.Code)
             .NotEmpty().WithMessage("Organization code is required.")
-            .MaximumLength(20).WithMessage("Organization code must not exceed 20 characters.");
+            .MaximumLength(20).WithMessage("Organization code must not exceed 20 characters.")
+            .Matches("^[A-Za-z0-9_-]+$").WithMessage("Organization code may contain only letters, digits, '-' and '_'.");
+
+        RuleFor(x => x.Email)
+            .NotEmpty().WithMessage("Organization email is required.")
+            .EmailAddress().WithMessage("Organization email is not valid.");
+
+        RuleFor(x => x.OwnerEmail)
+            .EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.OwnerEmail))
+            .WithMessage("Owner email is not valid.");
+
+        RuleFor(x => x.OwnerFirstName).MaximumLength(100);
+        RuleFor(x => x.OwnerLastName).MaximumLength(100);
 
         RuleFor(x => x.FiscalYearStartMonth)
             .InclusiveBetween(1, 12).WithMessage("Fiscal year start month must be between 1 and 12.");
+
+        RuleFor(x => x.PlanId)
+            .GreaterThan(0).When(x => x.PlanId.HasValue);
     }
 }

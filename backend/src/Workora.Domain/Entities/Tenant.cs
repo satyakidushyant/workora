@@ -87,6 +87,12 @@ public class Tenant : AuditableEntity
         IsActive = true;
     }
 
+    /// <summary>Marks the tenant as past due (renewal missed, inside the grace period).</summary>
+    public void MarkPastDue() => Status = TenantStatus.PastDue;
+
+    /// <summary>Marks the trial as expired: users can still sign in and read, but not write.</summary>
+    public void Expire() => Status = TenantStatus.Expired;
+
     /// <summary>Suspends the tenant; users other than platform staff can no longer use it.</summary>
     public void Suspend(string? reason)
     {

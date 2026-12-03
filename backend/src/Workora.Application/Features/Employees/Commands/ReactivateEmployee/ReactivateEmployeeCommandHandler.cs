@@ -1,3 +1,4 @@
+using Workora.Application.Common.Interfaces;
 using AutoMapper;
 using FluentValidation;
 using MediatR;
@@ -20,6 +21,7 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
     private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPlanLimitService _planLimits;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ReactivateEmployeeCommandHandler"/> class.
@@ -30,8 +32,10 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         IDesignationRepository designationRepository,
         IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPlanLimitService planLimits)
     {
+        _planLimits = planLimits;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
         _designationRepository = designationRepository;
@@ -71,6 +75,12 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
         if (department.CompanyId != employee.CompanyId || branch.CompanyId != employee.CompanyId)
         {
             return ApiResponse<EmployeeDto>.Fail("The department and branch must belong to the employee's company.");
+        }
+
+        // Only an employee who does not hold a seat now takes a new one.
+        if (employee.EmploymentStatus is not (Domain.Enums.EmploymentStatus.Active or Domain.Enums.EmploymentStatus.Probation or Domain.Enums.EmploymentStatus.OnLeave))
+        {
+            await _planLimits.EnsureSeatsAvailableAsync(1, ct);
         }
 
         employee.Reactivate(request.DepartmentId, request.DesignationId, request.BranchId, request.ManagerId, request.Notes);

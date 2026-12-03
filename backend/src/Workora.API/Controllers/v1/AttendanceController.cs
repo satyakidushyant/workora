@@ -17,6 +17,9 @@ using Workora.Application.Features.Attendance.Commands.PushBiometricDevicePunche
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -24,6 +27,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/attendance")]
+[RequiresModule(ModuleCodes.Attendance)]
 public class AttendanceController : ControllerBase
 {
     private readonly IMediator _mediator;

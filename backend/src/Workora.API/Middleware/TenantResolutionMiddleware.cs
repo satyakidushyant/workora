@@ -20,6 +20,7 @@ public sealed class TenantResolutionMiddleware
 {
     private const string PermissionClaim = "permission";
     private static readonly PathString AuthPath = new("/api/v1/auth");
+    private static readonly PathString TenantPath = new("/api/v1/tenant");
 
     private readonly RequestDelegate _next;
     private readonly ILogger<TenantResolutionMiddleware> _logger;
@@ -39,7 +40,8 @@ public sealed class TenantResolutionMiddleware
     public async Task InvokeAsync(
         HttpContext context,
         ITenantContextSetter tenantContext,
-        ITenantSnapshotProvider snapshots)
+        ITenantSnapshotProvider snapshots,
+        ISupportAccessAuditor supportAuditor)
     {
         var user = context.User;
         if (user.Identity?.IsAuthenticated != true)
@@ -53,7 +55,8 @@ public sealed class TenantResolutionMiddleware
 
         if (userType == TenancyClaims.UserTypePlatform)
         {
-            tenantLabel = await ResolvePlatformAsync(context, tenantContext, snapshots);
+            await EnsureSessionCurrentAsync(context, snapshots);
+            tenantLabel = await ResolvePlatformAsync(context, tenantContext, snapshots, supportAuditor);
         }
         else if (userType == TenancyClaims.UserTypeTenant)
         {
@@ -92,20 +95,8 @@ public sealed class TenantResolutionMiddleware
         var tenant = await snapshots.GetByUuidAsync(tenantUuid, context.RequestAborted)
                      ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, "Your organization was not found.");
 
-        // Auth endpoints (logout, me, change password) stay open so the user can see why access stopped.
-        if (!context.Request.Path.StartsWithSegments(AuthPath))
-        {
-            SessionTenantClaims.EnsureSignInAllowed(tenant);
-        }
-
-        if (!Guid.TryParse(FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
-        {
-            throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
-                "Your session has expired. Please sign in again.");
-        }
-
-        var access = await snapshots.GetUserAccessAsync(userUuid, context.RequestAborted);
-        if (access == null || access.TenantId != tenant.Id)
+        var access = await EnsureSessionCurrentAsync(context, snapshots);
+        if (access.TenantId != tenant.Id)
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
                 "Your session has expired. Please sign in again.");
@@ -114,6 +105,9 @@ public sealed class TenantResolutionMiddleware
         var isTenantAdmin = context.User.HasClaim(c =>
             (c.Type == ClaimTypes.Role || c.Type == "role") &&
             string.Equals(c.Value, CompanyAccessResolver.TenantAdminRole, StringComparison.OrdinalIgnoreCase));
+
+        EnsureTenantStatusAllows(context, tenant, isTenantAdmin);
+
         var companies = CompanyAccessResolver.Resolve(tenant, access, isTenantAdmin);
 
         TenantCompanyInfo? company = null;
@@ -135,10 +129,76 @@ public sealed class TenantResolutionMiddleware
         return tenant.Code;
     }
 
+    /// <summary>
+    /// Blocks requests the tenant's lifecycle status does not allow (MultiTenancy_Architecture.md §9.1).
+    /// Auth endpoints (logout, me, change password) stay open so the user can see why access stopped.
+    /// </summary>
+    private static void EnsureTenantStatusAllows(HttpContext context, TenantInfo tenant, bool isTenantAdmin)
+    {
+        var path = context.Request.Path;
+        if (path.StartsWithSegments(AuthPath))
+        {
+            return;
+        }
+
+        if (tenant.Status == Domain.Enums.TenantStatus.Suspended && isTenantAdmin)
+        {
+            // A TenantAdmin of a suspended tenant may only read the organization (plan and billing) page.
+            if (path.StartsWithSegments(TenantPath) && HttpMethods.IsGet(context.Request.Method))
+            {
+                return;
+            }
+
+            throw new TenantAccessException(403, TenancyErrorCodes.TenantSuspended,
+                "Your organization's account is suspended. Please contact support.");
+        }
+
+        SessionTenantClaims.EnsureSignInAllowed(tenant);
+
+        if (IsWrite(context.Request.Method) && tenant.IsReadOnly(DateOnly.FromDateTime(DateTime.UtcNow)))
+        {
+            throw new TenantAccessException(402, TenancyErrorCodes.SubscriptionExpired,
+                "Your organization's subscription has expired. Data is read-only until the plan is renewed.");
+        }
+    }
+
+    /// <summary>
+    /// Checks that the user still exists, is active and that the token's security version (claim <c>sv</c>)
+    /// is the current one. Role, company access and password changes raise the version.
+    /// </summary>
+    private static async Task<UserAccessInfo> EnsureSessionCurrentAsync(HttpContext context, ITenantSnapshotProvider snapshots)
+    {
+        if (!Guid.TryParse(FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
+        {
+            throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
+                "Your session has expired. Please sign in again.");
+        }
+
+        var access = await snapshots.GetUserAccessAsync(userUuid, context.RequestAborted);
+        if (access == null || !access.IsActive)
+        {
+            throw new TenantAccessException(401, TenancyErrorCodes.SessionRevoked,
+                "Your session has ended. Please sign in again.");
+        }
+
+        if (!int.TryParse(FindClaim(context, TenancyClaims.SecurityVersion), out var tokenVersion) ||
+            tokenVersion != access.SecurityVersion)
+        {
+            throw new TenantAccessException(401, TenancyErrorCodes.SessionRevoked,
+                "Your access has changed. Please refresh your session.");
+        }
+
+        return access;
+    }
+
+    private static bool IsWrite(string method) =>
+        !(HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method));
+
     private async Task<string> ResolvePlatformAsync(
         HttpContext context,
         ITenantContextSetter tenantContext,
-        ITenantSnapshotProvider snapshots)
+        ITenantSnapshotProvider snapshots,
+        ISupportAccessAuditor supportAuditor)
     {
         var tenantHeader = context.Request.Headers[TenancyHeaders.TenantId].ToString();
         if (string.IsNullOrWhiteSpace(tenantHeader))
@@ -192,6 +252,17 @@ public sealed class TenantResolutionMiddleware
             context.Request.Method,
             context.Request.Path,
             reason);
+
+        await supportAuditor.RecordAsync(new SupportAccessEntry(
+            tenant.Id,
+            FindClaim(context, "sub") ?? FindClaim(context, ClaimTypes.NameIdentifier),
+            context.User.FindFirst("email")?.Value ?? context.User.FindFirst(ClaimTypes.Email)?.Value,
+            context.Request.Method,
+            context.Request.Path.Value ?? string.Empty,
+            reason,
+            writeAllowed,
+            context.Connection.RemoteIpAddress?.ToString(),
+            context.Request.Headers.UserAgent.ToString()), context.RequestAborted);
 
         tenantContext.SetTenant(new TenantContextSnapshot(
             tenant.Id,

@@ -9,6 +9,9 @@ using Workora.Application.Features.Branches.Queries.GetBranchById;
 using Workora.Application.Features.Branches.Queries.GetBranchesList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -16,6 +19,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/branches")]
+[RequiresModule(ModuleCodes.Branches)]
 public class BranchesController : ControllerBase
 {
     private readonly IMediator _mediator;

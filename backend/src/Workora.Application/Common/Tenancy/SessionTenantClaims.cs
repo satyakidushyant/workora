@@ -45,10 +45,10 @@ public static class SessionTenantClaims
         var tenant = await snapshots.GetByIdAsync(user.TenantId.Value, ct)
                      ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, "Your organization was not found.");
 
-        EnsureSignInAllowed(tenant);
+        var isTenantAdmin = roles.Contains(CompanyAccessResolver.TenantAdminRole, StringComparer.OrdinalIgnoreCase);
+        EnsureSignInAllowed(tenant, isTenantAdmin);
 
         var access = await snapshots.GetUserAccessAsync(user.Uuid, ct);
-        var isTenantAdmin = roles.Contains(CompanyAccessResolver.TenantAdminRole, StringComparer.OrdinalIgnoreCase);
         var companies = CompanyAccessResolver.Resolve(tenant, access, isTenantAdmin);
 
         TenantCompanyInfo? company = null;
@@ -69,10 +69,12 @@ public static class SessionTenantClaims
 
     /// <summary>
     /// Throws when the tenant's status does not allow its users to sign in or use the API.
+    /// A TenantAdmin of a suspended tenant may still sign in (to reach the billing page); the API middleware
+    /// limits what they can call.
     /// </summary>
-    public static void EnsureSignInAllowed(TenantInfo tenant)
+    public static void EnsureSignInAllowed(TenantInfo tenant, bool isTenantAdmin = false)
     {
-        if (tenant.AllowsSignIn)
+        if (tenant.AllowsSignIn || (isTenantAdmin && tenant.Status == TenantStatus.Suspended))
         {
             return;
         }

@@ -21,6 +21,8 @@ public static class DependencyInjection
         services.AddAutoMapper(config => { }, Assembly.GetExecutingAssembly());
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
         services.AddScoped<Workora.Application.Common.Tenancy.RoleGuard>();
+        services.AddScoped<Workora.Application.Common.Tenancy.CompanyProvisioner>();
+        services.AddScoped<Workora.Application.Common.Tenancy.TenantSubscriptionReader>();
 
         services.AddMediatR(cfg => {
             cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly());

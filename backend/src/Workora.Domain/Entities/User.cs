@@ -43,6 +43,12 @@ public class User : TenantOptionalAuditableEntity
     /// </summary>
     public DateTimeOffset? LockoutEnd { get; private set; }
 
+    /// <summary>
+    /// Gets the security version (claim <c>sv</c>). Raising it ends every access token issued before:
+    /// the next request fails with <c>SESSION_REVOKED</c> and the client must refresh or sign in again.
+    /// </summary>
+    public int SecurityVersion { get; private set; } = 1;
+
     private readonly List<UserRole> _userRoles = new();
 
     /// <summary>
@@ -84,6 +90,15 @@ public class User : TenantOptionalAuditableEntity
     public void UpdatePassword(string newPasswordHash)
     {
         PasswordHash = newPasswordHash;
+        BumpSecurityVersion();
+    }
+
+    /// <summary>
+    /// Ends the user's current access tokens (role, company access or password changed, account deactivated).
+    /// </summary>
+    public void BumpSecurityVersion()
+    {
+        SecurityVersion++;
     }
 
     /// <summary>
@@ -126,6 +141,7 @@ public class User : TenantOptionalAuditableEntity
     public void Deactivate()
     {
         IsActive = false;
+        BumpSecurityVersion();
     }
 
     /// <summary>

@@ -16,14 +16,17 @@ public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissio
     private readonly IRoleRepository _roleRepository;
     private readonly RoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IUserRepository _userRepository;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SetRolePermissionsCommandHandler"/> class.
     /// </summary>
     public SetRolePermissionsCommandHandler(
         IRoleRepository roleRepository, RoleGuard roleGuard,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IUserRepository userRepository)
     {
+        _userRepository = userRepository;
         _roleRepository = roleRepository;
         _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
@@ -42,6 +45,9 @@ public class SetRolePermissionsCommandHandler : IRequestHandler<SetRolePermissio
         await _roleGuard.EnsureAssignableAsync(role.IsPlatformRole, request.PermissionIds, ct);
 
         await _roleRepository.SetRolePermissionsAsync(request.RoleId, request.PermissionIds, ct);
+
+        // Tokens of the role's users carry the old permission list: end them.
+        await _userRepository.BumpSecurityVersionForRoleAsync(request.RoleId, ct);
         await _unitOfWork.SaveChangesAsync(ct);
 
         return ApiResponse<bool>.Success(true, ResponseMessage.RolePermissionsUpdated.GetDescription());

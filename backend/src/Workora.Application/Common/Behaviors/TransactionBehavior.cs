@@ -30,11 +30,22 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
     /// <returns>The response.</returns>
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
     {
-        var response = await next();
+        TResponse response;
+        try
+        {
+            response = await next();
 
-        // Save changes to the database
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+            // Save changes to the database
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch
+        {
+            // A handler may have opened a transaction (for example to lock the subscription row for the seat cap).
+            await _unitOfWork.RollbackTransactionAsync(CancellationToken.None);
+            throw;
+        }
 
+        await _unitOfWork.CommitTransactionAsync(cancellationToken);
         return response;
     }
 }

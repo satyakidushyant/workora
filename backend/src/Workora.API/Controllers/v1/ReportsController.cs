@@ -10,6 +10,9 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.Reports.Queries.GetAttritionReport;
 using Workora.Application.Features.Reports.Commands.ExportCustomReport;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -17,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/reports")]
+[RequiresModule(ModuleCodes.Reports)]
 public class ReportsController : ControllerBase
 {
     private readonly IMediator _mediator;

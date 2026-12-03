@@ -10,6 +10,9 @@ using Workora.Application.Features.Departments.Queries.GetDepartmentById;
 using Workora.Application.Features.Departments.Queries.GetDepartmentsList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -17,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/departments")]
+[RequiresModule(ModuleCodes.Departments)]
 public class DepartmentsController : ControllerBase
 {
     private readonly IMediator _mediator;

@@ -96,6 +96,21 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the PlanModules table.
+    /// </summary>
+    public DbSet<PlanModule> PlanModules { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the TenantSubscriptions table.
+    /// </summary>
+    public DbSet<TenantSubscription> TenantSubscriptions { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the TenantModuleOverrides table.
+    /// </summary>
+    public DbSet<TenantModuleOverride> TenantModuleOverrides { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the Branches table.
     /// </summary>
     public DbSet<Branch> Branches { get; set; } = null!;
@@ -344,6 +359,35 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     /// Gets or sets the FinancialYears table.
     /// </summary>
     public DbSet<FinancialYear> FinancialYears { get; set; } = null!;
+
+    /// <inheritdoc />
+    public async Task EnsureTransactionAsync(CancellationToken ct = default)
+    {
+        if (Database.CurrentTransaction == null)
+        {
+            await Database.BeginTransactionAsync(ct);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task CommitTransactionAsync(CancellationToken ct = default)
+    {
+        if (Database.CurrentTransaction is { } transaction)
+        {
+            await transaction.CommitAsync(ct);
+            await transaction.DisposeAsync();
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task RollbackTransactionAsync(CancellationToken ct = default)
+    {
+        if (Database.CurrentTransaction is { } transaction)
+        {
+            await transaction.RollbackAsync(ct);
+            await transaction.DisposeAsync();
+        }
+    }
 
     /// <summary>
     /// Saves all changes made in this context to the database, populating CreatedAt/UpdatedAt timestamps.

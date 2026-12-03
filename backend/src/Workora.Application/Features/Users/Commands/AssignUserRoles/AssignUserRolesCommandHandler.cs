@@ -64,6 +64,10 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         }
 
         await _userRepository.AssignUserRolesAsync(request.UserId, roles.Select(r => r.Id).ToList(), ct);
+
+        // Old access tokens carry the old roles and permissions: end them.
+        user.BumpSecurityVersion();
+        _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(ct);
 
         // Roles decide company access (TenantAdmin has every company).

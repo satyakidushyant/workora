@@ -8,6 +8,8 @@ using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 
+using Workora.Shared.Constants;
+
 namespace Workora.Application.Features.SuperAdmin.Commands.CreateSubscriptionPlan;
 
 /// <summary>
@@ -34,26 +36,29 @@ public class CreateSubscriptionPlanCommandHandler : IRequestHandler<CreateSubscr
     /// </summary>
     public async Task<ApiResponse<SubscriptionPlanDto>> Handle(CreateSubscriptionPlanCommand request, CancellationToken cancellationToken)
     {
+        var code = string.IsNullOrWhiteSpace(request.Code) ? request.Name : request.Code;
         var plan = SubscriptionPlan.Create(
             request.Name,
             request.Description,
             request.Price,
             request.MaxEmployees,
-            request.BillingCycle);
+            request.BillingCycle,
+            code,
+            request.MaxCompanies,
+            request.TrialDays);
+        plan.UpdateLimits(request.MaxCompanies, request.TrialDays, request.IsPublic);
+
+        if (await _planRepository.GetFirstOrDefaultAsync(p => p.Code == plan.Code, cancellationToken) != null)
+        {
+            return ApiResponse<SubscriptionPlanDto>.Fail($"A plan with code {plan.Code} already exists.");
+        }
+
+        plan.SetModules(ModuleCodes.Core.Concat(request.Modules ?? new List<string>()));
 
         await _planRepository.AddAsync(plan, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = new SubscriptionPlanDto
-        {
-            Id = plan.Id,
-            Name = plan.Name,
-            Description = plan.Description,
-            Price = plan.Price,
-            MaxEmployees = plan.MaxEmployees,
-            BillingCycle = plan.BillingCycle,
-            IsActive = plan.IsActive
-        };
+        var dto = SubscriptionPlanDto.From(plan);
 
         return ApiResponse<SubscriptionPlanDto>.Success(dto, ResponseMessage.SubscriptionPlanCreated.GetDescription());
     }

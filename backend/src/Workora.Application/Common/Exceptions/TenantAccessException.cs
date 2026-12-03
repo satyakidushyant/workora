@@ -12,11 +12,16 @@ public class TenantAccessException : Exception
     /// <param name="statusCode">HTTP status code to return.</param>
     /// <param name="errorCode">Machine-readable error code.</param>
     /// <param name="message">User-facing message.</param>
-    public TenantAccessException(int statusCode, string errorCode, string message) : base(message)
+    /// <param name="details">Optional machine-readable details returned as the response data.</param>
+    public TenantAccessException(int statusCode, string errorCode, string message, object? details = null) : base(message)
     {
         StatusCode = statusCode;
         ErrorCode = errorCode;
+        Details = details;
     }
+
+    /// <summary>Gets optional details returned as the response <c>data</c> (for example seat counts).</summary>
+    public object? Details { get; }
 
     /// <summary>Gets the HTTP status code.</summary>
     public int StatusCode { get; }

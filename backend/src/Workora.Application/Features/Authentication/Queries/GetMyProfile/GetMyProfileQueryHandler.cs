@@ -155,6 +155,8 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         TenantSummaryDto? tenantDto = null;
         CompanySummaryDto? activeCompany = null;
         var companyList = new List<CompanySummaryDto>();
+        IReadOnlyList<string> modules = Array.Empty<string>();
+        SubscriptionSummaryDto? subscription = null;
 
         if (_tenantContext.TenantUuid is { } tenantUuid)
         {
@@ -162,6 +164,19 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             if (tenant != null)
             {
                 tenantDto = new TenantSummaryDto(tenant.Uuid, tenant.Code, tenant.Name, tenant.Status.ToString());
+                modules = tenant.Modules;
+                if (tenant.Plan is { } plan)
+                {
+                    subscription = new SubscriptionSummaryDto(
+                        plan.PlanCode,
+                        plan.PlanName,
+                        plan.Status.ToString(),
+                        plan.EndDate,
+                        plan.GraceUntil,
+                        plan.SeatLimit,
+                        plan.CompanyLimit,
+                        tenant.IsReadOnly(DateOnly.FromDateTime(DateTime.UtcNow)));
+                }
 
                 var access = user.TenantId == tenant.Id ? await _tenantSnapshots.GetUserAccessAsync(user.Uuid, cancellationToken) : null;
                 var defaultId = access?.Grants.FirstOrDefault(g => g.IsDefault)?.CompanyId;
@@ -207,7 +222,9 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             ActiveCompany = activeCompany,
             Companies = companyList,
             SupportMode = _tenantContext.IsSupportMode,
-            SupportWriteAllowed = _tenantContext.IsSupportWriteAllowed
+            SupportWriteAllowed = _tenantContext.IsSupportWriteAllowed,
+            Modules = modules,
+            Subscription = subscription
         };
 
         return ApiResponse<UserProfileDto>.Success(profileDto);

@@ -18,6 +18,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.HasKey(x => x.Id);
         
+        builder.Property(x => x.SecurityVersion).HasDefaultValue(1).IsConcurrencyToken(false);
+
         builder.Property(x => x.Email)
             .HasConversion(
                 v => v.Value,

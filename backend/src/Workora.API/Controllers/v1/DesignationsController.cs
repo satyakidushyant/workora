@@ -9,6 +9,9 @@ using Workora.Application.Features.Designations.Queries.GetDesignationById;
 using Workora.Application.Features.Designations.Queries.GetDesignationsList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -16,6 +19,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/designations")]
+[RequiresModule(ModuleCodes.Designations)]
 public class DesignationsController : ControllerBase
 {
     private readonly IMediator _mediator;

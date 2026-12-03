@@ -167,4 +167,35 @@ public class UserRepository : GenericRepository<User>, IUserRepository
             u.TenantId == tenantId &&
             u.UserRoles.Any(ur => ur.Role.Name == roleName), ct);
     }
+
+    /// <inheritdoc />
+    public async Task<int> BumpSecurityVersionForTenantAsync(int tenantId, CancellationToken ct = default)
+    {
+        var users = await _dbContext.Users
+            .IgnoreQueryFilters([QueryFilters.Tenant])
+            .Where(u => u.TenantId == tenantId)
+            .ToListAsync(ct);
+
+        foreach (var user in users)
+        {
+            user.BumpSecurityVersion();
+        }
+
+        return users.Count;
+    }
+
+    /// <inheritdoc />
+    public async Task<int> BumpSecurityVersionForRoleAsync(int roleId, CancellationToken ct = default)
+    {
+        var users = await _dbContext.Users
+            .Where(u => u.UserRoles.Any(ur => ur.RoleId == roleId))
+            .ToListAsync(ct);
+
+        foreach (var user in users)
+        {
+            user.BumpSecurityVersion();
+        }
+
+        return users.Count;
+    }
 }

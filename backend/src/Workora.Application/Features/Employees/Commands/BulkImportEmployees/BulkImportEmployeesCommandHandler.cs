@@ -1,3 +1,4 @@
+using Workora.Application.Common.Interfaces;
 using FluentValidation;
 using MediatR;
 using Workora.Application.Common.Models;
@@ -19,6 +20,7 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     private readonly IGenericRepository<Employee> _employeeRepository;
     private readonly IGenericRepository<Department> _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPlanLimitService _planLimits;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BulkImportEmployeesCommandHandler"/> class.
@@ -26,8 +28,10 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     public BulkImportEmployeesCommandHandler(
         IGenericRepository<Employee> employeeRepository,
         IGenericRepository<Department> departmentRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IPlanLimitService planLimits)
     {
+        _planLimits = planLimits;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
         _unitOfWork = unitOfWork;
@@ -38,6 +42,9 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     /// </summary>
     public async Task<ApiResponse<int>> Handle(BulkImportEmployeesCommand request, CancellationToken cancellationToken)
     {
+        // The whole batch is checked before any row is added.
+        await _planLimits.EnsureSeatsAvailableAsync(request.Employees.Count, cancellationToken);
+
         int count = 0;
         var companyByDepartment = new Dictionary<int, int>();
         foreach (var item in request.Employees)

@@ -14,6 +14,9 @@ using Workora.Application.Features.Shifts.Commands.AssignRotationalRoster;
 using Workora.Application.Features.Shifts.Commands.SwapEmployeeShifts;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -21,6 +24,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/shifts")]
+[RequiresModule(ModuleCodes.Shifts)]
 public class ShiftsController : ControllerBase
 {
     private readonly IMediator _mediator;

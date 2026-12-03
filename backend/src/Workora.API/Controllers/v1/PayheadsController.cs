@@ -8,6 +8,9 @@ using Workora.Application.Features.Payroll.Commands.UpdatePayhead;
 using Workora.Shared.Responses;
 using Workora.Application.Features.Payroll.DTOs;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -15,6 +18,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/payheads")]
+[RequiresModule(ModuleCodes.SalaryStructure)]
 public class PayheadsController : ControllerBase
 {
     private readonly IMediator _mediator;

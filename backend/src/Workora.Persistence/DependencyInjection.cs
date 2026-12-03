@@ -25,6 +25,7 @@ public static class DependencyInjection
     {
         services.AddScoped<PublishDomainEventsInterceptor>();
         services.AddScoped<TenantStampingInterceptor>();
+        services.AddScoped<UserAccessCacheInterceptor>();
 
         // Domain events are published first, so rows their handlers add are stamped and checked too.
         services.AddDbContext<AppDbContext>((provider, options) =>
@@ -32,9 +33,13 @@ public static class DependencyInjection
                    .UseSnakeCaseNamingConvention()
                    .AddInterceptors(
                        provider.GetRequiredService<PublishDomainEventsInterceptor>(),
-                       provider.GetRequiredService<TenantStampingInterceptor>()));
+                       provider.GetRequiredService<TenantStampingInterceptor>(),
+                       provider.GetRequiredService<UserAccessCacheInterceptor>()));
 
         services.AddScoped<ITenantSnapshotProvider, TenantSnapshotProvider>();
+        services.AddScoped<ISupportAccessAuditor, SupportAccessAuditor>();
+        services.AddScoped<IPlanLimitService, PlanLimitService>();
+        services.AddScoped<ITenantLifecycleRunner, TenantLifecycleRunner>();
 
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
 
@@ -42,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IUserCompanyAccessRepository, UserCompanyAccessRepository>();
+        services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
         services.AddScoped<ILoginAuditLogRepository, LoginAuditLogRepository>();

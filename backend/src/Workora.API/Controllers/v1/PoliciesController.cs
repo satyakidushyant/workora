@@ -10,6 +10,9 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.Policies.Commands.CreatePolicyVersion;
 using Workora.Application.Features.Policies.Queries.GetPolicyComplianceReport;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -17,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/policies")]
+[RequiresModule(ModuleCodes.Policies)]
 public class PoliciesController : ControllerBase
 {
     private readonly IMediator _mediator;

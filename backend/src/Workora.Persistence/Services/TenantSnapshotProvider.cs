@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Application.Common.Interfaces;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants;
 
 namespace Workora.Persistence.Services;
 
@@ -35,7 +36,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
         }
 
         await using var db = CreateContext();
-        var tenant = await LoadAsync(db.Tenants.Where(t => t.Uuid == tenantUuid), ct);
+        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Uuid == tenantUuid), ct);
         await CacheAsync(tenant, ct);
         return tenant;
     }
@@ -50,7 +51,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
         }
 
         await using var db = CreateContext();
-        var tenant = await LoadAsync(db.Tenants.Where(t => t.Id == tenantId), ct);
+        var tenant = await LoadAsync(db, db.Tenants.Where(t => t.Id == tenantId), ct);
         await CacheAsync(tenant, ct);
         return tenant;
     }
@@ -78,7 +79,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
         var user = await db.Users
             .AsNoTracking()
             .Where(u => u.Uuid == userUuid)
-            .Select(u => new { u.Id, u.TenantId, u.EmployeeId })
+            .Select(u => new { u.Id, u.TenantId, u.EmployeeId, u.SecurityVersion, u.IsActive })
             .FirstOrDefaultAsync(ct);
 
         if (user == null)
@@ -100,7 +101,7 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
             .Select(a => new CompanyGrant(a.CompanyId, a.IsDefault))
             .ToListAsync(ct);
 
-        var access = new UserAccessInfo(user.Id, user.TenantId, employeeCompanyId, grants);
+        var access = new UserAccessInfo(user.Id, user.TenantId, employeeCompanyId, grants, user.SecurityVersion, user.IsActive);
         await _cache.SetAsync(UserKey(userUuid), access, CacheDuration, ct);
         return access;
     }
@@ -115,9 +116,25 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
         await _cache.RemoveAsync(UuidKey(tenantUuid), ct);
     }
 
+    /// <inheritdoc />
+    public async Task InvalidateByIdAsync(int tenantId, CancellationToken ct = default)
+    {
+        var uuid = await _cache.GetAsync<Guid?>(IdKey(tenantId), ct);
+        if (uuid is null)
+        {
+            await using var db = CreateContext();
+            uuid = await db.Tenants.Where(t => t.Id == tenantId).Select(t => (Guid?)t.Uuid).FirstOrDefaultAsync(ct);
+        }
+
+        if (uuid is { } known)
+        {
+            await _cache.RemoveAsync(UuidKey(known), ct);
+        }
+    }
+
     private AppDbContext CreateContext() => new(_options, SystemTenantContext.Instance);
 
-    private static async Task<TenantInfo?> LoadAsync(IQueryable<Domain.Entities.Tenant> query, CancellationToken ct)
+    private static async Task<TenantInfo?> LoadAsync(AppDbContext db, IQueryable<Domain.Entities.Tenant> query, CancellationToken ct)
     {
         var row = await query
             .AsNoTracking()
@@ -135,7 +152,39 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
             })
             .FirstOrDefaultAsync(ct);
 
-        return row == null ? null : new TenantInfo(row.Id, row.Uuid, row.Code, row.Name, row.Status, row.Companies);
+        if (row == null)
+        {
+            return null;
+        }
+
+        var plan = await db.TenantSubscriptions
+            .AsNoTracking()
+            .Where(s => s.TenantId == row.Id && s.IsCurrent)
+            .OrderByDescending(s => s.Id)
+            .Select(s => new
+            {
+                Info = new TenantPlanInfo(
+                    s.PlanId, s.Plan.Code, s.Plan.Name, s.Status, s.StartDate, s.EndDate, s.GraceUntil, s.SeatLimit, s.CompanyLimit),
+                Modules = s.Plan.Modules.Select(m => m.ModuleCode).ToList()
+            })
+            .FirstOrDefaultAsync(ct);
+
+        var overrides = await db.TenantModuleOverrides
+            .AsNoTracking()
+            .Where(o => o.TenantId == row.Id)
+            .Select(o => new { o.ModuleCode, o.IsEnabled })
+            .ToListAsync(ct);
+
+        var modules = new HashSet<string>(ModuleCodes.Core, StringComparer.OrdinalIgnoreCase);
+        modules.UnionWith(plan?.Modules ?? new List<string>());
+        modules.UnionWith(overrides.Where(o => o.IsEnabled).Select(o => o.ModuleCode));
+        modules.ExceptWith(overrides.Where(o => !o.IsEnabled && !ModuleCodes.Core.Contains(o.ModuleCode)).Select(o => o.ModuleCode));
+
+        return new TenantInfo(row.Id, row.Uuid, row.Code, row.Name, row.Status, row.Companies)
+        {
+            Plan = plan?.Info,
+            Modules = modules.OrderBy(m => m, StringComparer.Ordinal).ToList()
+        };
     }
 
     private async Task CacheAsync(TenantInfo? tenant, CancellationToken ct)
@@ -153,26 +202,8 @@ public sealed class TenantSnapshotProvider : ITenantSnapshotProvider
 
     private static string IdKey(int id) => $"p:tenant-id:{id}";
 
-    private static string UserKey(Guid uuid) => $"p:user-access:{uuid:N}";
+    private static string UserKey(Guid uuid) => UserAccessCacheKey(uuid);
 
-    /// <summary>
-    /// A fixed system scope: every tenant filter is bypassed and nothing is stamped.
-    /// </summary>
-    private sealed class SystemTenantContext : ITenantContext
-    {
-        public static readonly SystemTenantContext Instance = new();
-
-        public int? TenantId => null;
-        public Guid? TenantUuid => null;
-        public TenantStatus? TenantStatus => null;
-        public int? CompanyId => null;
-        public Guid? CompanyUuid => null;
-        public IReadOnlyCollection<int> AllowedCompanyIds { get; } = Array.Empty<int>();
-        public bool IsPlatformUser => false;
-        public bool IsSupportMode => false;
-        public bool IsSupportWriteAllowed => false;
-        public bool IsSystem => true;
-        public bool BypassTenantFilter => true;
-        public bool HasTenant => false;
-    }
+    /// <summary>Gets the cache key of a user's access data.</summary>
+    public static string UserAccessCacheKey(Guid userUuid) => $"p:user-access:{userUuid:N}";
 }

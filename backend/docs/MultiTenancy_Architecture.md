@@ -707,7 +707,8 @@ Headers:
 | `TENANT_CONTEXT_MISSING` | 500 | Tenant entity saved with no tenant context (bug). |
 | `CROSS_TENANT_WRITE` | 500 | Attempt to write another tenant's id (bug / attack) — security alert. |
 | `PERMISSION_NOT_ASSIGNABLE` | 422 | Platform permission added to a tenant role. |
-| `LAST_TENANT_ADMIN` | 422 | Removing the last TenantAdmin. |
+| `LAST_TENANT_ADMIN` | 409 | Removing the last TenantAdmin. |
+| `SESSION_REVOKED` | 401 | Token `sv` is older than the user's security version (roles, access or password changed; tenant cancelled). Refresh or sign in again. |
 
 All are returned in the standard `ApiResponse<T>` envelope with `errorCode`.
 
@@ -854,15 +855,33 @@ Copy into every PR that touches data access:
 | Login | Permissions come from the user's own role rows (names are per tenant); no role guessing from the email address; `employees.view` no longer granted to everyone |
 | Backfill | Existing tenant users get their employee's company, or every tenant company if they have no employee record |
 
+### P4 — done (2026-12-03, migration `AddSubscriptionsAndModuleLicensing`)
+
+| Area | What is in the code |
+|---|---|
+| Plans | `subscription_plans` gains `code` (unique), `max_companies`, `trial_days`, `is_public`; `plan_modules (plan_id, module_code)`. Seeded STARTER (1 company), GROWTH (3), ENTERPRISE (10, all modules); core modules are always included. Plan CRUD accepts modules and limits; a plan used by a current subscription cannot be deleted; changing modules clears the cache of every tenant on the plan |
+| Subscriptions | `tenant_subscriptions` (one `is_current` row per tenant, filtered unique index; old rows kept as history) with status, dates, `grace_until`, `seat_limit`, `company_limit`; `tenant_module_overrides` (add-ons / removals) |
+| Modules | `ModuleCodes` (Workora.Shared); effective modules cached in the tenant snapshot; `[RequiresModule]` on every tenant controller → `403 MODULE_NOT_LICENSED`; platform scope is not module-gated; `/auth/me` returns `modules` and a `subscription` summary (plan, status, end, grace, limits, `isReadOnly`) |
+| Caps | `IPlanLimitService` locks the current subscription row (`FOR UPDATE`) inside the command transaction; seat cap on create / reactivate / bulk import → `422 PLAN_SEAT_CAP_EXCEEDED` with `{ seatLimit, activeSeats, requested }`; company cap on `POST /companies` → `422 PLAN_COMPANY_CAP_EXCEEDED`. `TransactionBehavior` commits or rolls back a transaction a handler opened |
+| Lifecycle | Hourly `TenantLifecycleHostedService` (and `POST /superadmin/lifecycle/run?today=`): trial over → Expired; paid period over → PastDue (7 grace days); grace over → Suspended. Expired or grace-over tenants are read-only (`402 SUBSCRIPTION_EXPIRED` on writes). A suspended tenant's TenantAdmin can sign in and read `GET /tenant` only |
+| Provisioning | `POST /superadmin/organizations` creates tenant → trial subscription (chosen or STARTER plan) → first company (INR, April fiscal year by default) → masters (current financial year, General shift, CL/SL/EL/LOP leave types, national holidays) → owner user with TenantAdmin and default company → Trial; the owner gets a 7-day set-password invitation (no password chosen by the platform). One transaction |
+| Tenant API | `GET /tenant` (profile, plan, seats and companies used, modules; `billing.view`), `PUT /tenant` (`tenant.manage`), `GET /tenant/support-access-log` (`tenant.manage`), `POST /companies` (`company.create`, seeds masters, creator gets access) |
+| Platform API | By tenant uuid: `GET /superadmin/organizations/{uuid}`, `GET`/`PUT …/subscription`, `GET`/`PUT …/modules`, `PATCH …/suspend` · `/reactivate` · `/cancel`. Cancel ends every session of the tenant |
+| Support audit | Every support-mode request writes `audit_logs` in the tenant: `SupportAccess` once per platform user and tenant per 30 minutes, `SupportWrite` for every write request |
+| Security stamp | `users.security_version` → claim `sv`; checked on every request (`401 SESSION_REVOKED`, the client refreshes). Raised by role assignment, role permission changes (all holders), company access changes, password change/reset, deactivation and tenant cancellation; the user-access cache is cleared on save |
+| Backfill | Existing plans get codes from their names; existing tenants get a current subscription on a non-public LEGACY plan with every module and high limits (Trial tenants keep a 30-day trial), so nothing they use is taken away |
+
 ### Not done yet (differs from the target above)
 
 | Item | Now | Target phase |
 |---|---|---|
-| Security stamp (`sv` claim) | Not built; role or company changes apply at the next refresh | P4 |
-| Route ids | Users and organizations still use `int` ids in routes, not uuids | P4 |
-| `POST /companies`, tenant profile endpoints, provisioning (first TenantAdmin user) | Not built; a SuperAdmin assigns TenantAdmin in support mode | P4 |
+| Route ids | Users and the legacy organization routes still take `int` ids; new organization routes take the tenant uuid | P5 cleanup |
 | Child tables | Carry `tenant_id` only, no denormalized `company_id` | P5 |
-| Subscriptions, module licensing, seat and company caps, TenantAdmin login on suspended tenant | Not built | P4 |
+| Plan masters | Weekly-off policy and default payheads are not seeded (their entities do not exist yet) | With those modules |
+| Billing | No payment gateway or invoices: the platform records payments by setting the subscription (`PUT …/subscription`). `superadmin/metrics` has no MRR / seats-sold yet | Later |
+| Invitation link | Uses the existing reset-password email with a fixed `https://app.workora.com/auth/set-password` URL; not configurable yet | P5 |
+| Data export and purge | `TenantDataExportJob`, `TenantPurgeJob` (90 days after cancel) not built | P5 |
+| Sensitive data in support mode | `superadmin.tenant.sensitive` (MT-P-03) not enforced | P5 |
 | PostgreSQL RLS | Not enabled | P5 |
 | Legacy handlers | ~30 list/dashboard handlers still use `ITenantResolutionService` (an adapter over `ITenantContext`) | P5 cleanup |
 | HRAdmin authorization bypass | HRAdmin/CompanyAdmin still pass every non-platform, non-owner permission check | Review |

@@ -34,7 +34,8 @@ public class TokenService : ITokenService
             new Claim(JwtRegisteredClaimNames.Sub, user.Uuid.ToString()),
             new Claim(ClaimTypes.NameIdentifier, user.Uuid.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email.Value),
-            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new Claim(TenancyClaims.SecurityVersion, user.SecurityVersion.ToString(System.Globalization.CultureInfo.InvariantCulture))
         };
 
         if (tenant is null)

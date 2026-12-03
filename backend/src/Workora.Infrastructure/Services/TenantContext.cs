@@ -65,6 +65,15 @@ public sealed class TenantContext : ITenantContext, ITenantContextSetter
     }
 
     /// <inheritdoc />
+    public void AddAllowedCompany(int companyId)
+    {
+        if (TenantId.HasValue && companyId > 0 && !AllowedCompanyIds.Contains(companyId))
+        {
+            AllowedCompanyIds = AllowedCompanyIds.Append(companyId).ToArray();
+        }
+    }
+
+    /// <inheritdoc />
     public void SetPlatform()
     {
         Reset();

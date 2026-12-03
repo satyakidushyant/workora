@@ -17,14 +17,17 @@ public class DeleteSubscriptionPlanCommandHandler : IRequestHandler<DeleteSubscr
 {
     private readonly IGenericRepository<SubscriptionPlan> _planRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ISubscriptionRepository _subscriptions;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteSubscriptionPlanCommandHandler"/> class.
     /// </summary>
     public DeleteSubscriptionPlanCommandHandler(
         IGenericRepository<SubscriptionPlan> planRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        ISubscriptionRepository subscriptions)
     {
+        _subscriptions = subscriptions;
         _planRepository = planRepository;
         _unitOfWork = unitOfWork;
     }
@@ -38,6 +41,11 @@ public class DeleteSubscriptionPlanCommandHandler : IRequestHandler<DeleteSubscr
         if (plan == null)
         {
             return ApiResponse<bool>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
+        }
+
+        if (await _subscriptions.IsPlanInUseAsync(plan.Id, cancellationToken))
+        {
+            return ApiResponse<bool>.Fail("This plan is used by at least one organization and cannot be deleted. Deactivate it instead.");
         }
 
         _planRepository.Remove(plan);

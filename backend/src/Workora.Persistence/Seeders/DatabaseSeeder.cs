@@ -700,17 +700,27 @@ public sealed class DatabaseSeeder
 
         foreach (var planDefinition in subscriptionPlans)
         {
+            var code = planDefinition.Name.ToUpperInvariant();
+            var (modules, maxCompanies, trialDays) = PlanCatalog.For(code);
+
             var existingPlan =
                 await _context.SubscriptionPlans
+                    .Include(plan => plan.Modules)
                     .FirstOrDefaultAsync(
                         plan =>
-                            plan.Name == planDefinition.Name);
+                            plan.Code == code || plan.Name == planDefinition.Name);
 
             if (existingPlan != null)
             {
-                _logger.LogInformation(
-                    "Subscription plan already exists: {PlanName}",
-                    planDefinition.Name);
+                // Plans created before module licensing get their default modules once.
+                if (existingPlan.Modules.Count == 0)
+                {
+                    existingPlan.SetModules(modules);
+                    existingPlan.UpdateLimits(maxCompanies, trialDays, existingPlan.IsPublic);
+                    _logger.LogInformation(
+                        "Added default modules to subscription plan: {PlanName}",
+                        planDefinition.Name);
+                }
 
                 continue;
             }
@@ -721,7 +731,11 @@ public sealed class DatabaseSeeder
                     planDefinition.Description,
                     planDefinition.Price,
                     planDefinition.EmployeeLimit,
-                    planDefinition.BillingCycle);
+                    planDefinition.BillingCycle,
+                    code,
+                    maxCompanies,
+                    trialDays);
+            plan.SetModules(modules);
 
             await _context.SubscriptionPlans
                 .AddAsync(plan);
@@ -730,6 +744,8 @@ public sealed class DatabaseSeeder
                 "Created subscription plan: {PlanName}",
                 planDefinition.Name);
         }
+
+        await _context.SaveChangesAsync();
     }
 
     /// <summary>

@@ -10,6 +10,9 @@ using Workora.Application.Features.Compliance.Queries.GetStatutorySummary;
 using Workora.Application.Features.Compliance.Queries.GenerateForm16;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -17,6 +20,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/compliance")]
+[RequiresModule(ModuleCodes.Compliance)]
 public class ComplianceController : ControllerBase
 {
     private readonly IMediator _mediator;

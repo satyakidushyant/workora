@@ -16,6 +16,9 @@ using Workora.Shared.Responses;
 using Workora.Application.Features.Performance.Queries.GetPerformanceCycles;
 using Workora.Application.Features.Performance.Commands.CreatePerformanceCycle;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -23,6 +26,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/performance")]
+[RequiresModule(ModuleCodes.Performance)]
 public class PerformanceController : ControllerBase
 {
     private readonly IMediator _mediator;

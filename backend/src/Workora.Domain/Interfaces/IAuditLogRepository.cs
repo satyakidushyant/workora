@@ -30,4 +30,15 @@ public interface IAuditLogRepository : IRepository<AuditLog>
         DateTimeOffset? fromDate = null,
         DateTimeOffset? toDate = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets a page of the current tenant's audit rows whose action is one of <paramref name="actions"/>, newest first,
+    /// with the total count.
+    /// </summary>
+    Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetByActionsPagedAsync(
+        int tenantId,
+        IReadOnlyCollection<string> actions,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default);
 }

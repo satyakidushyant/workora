@@ -19,4 +19,8 @@ public record UpdateSubscriptionPlanCommand(
     decimal Price,
     int MaxEmployees,
     SubscriptionBillingCycle BillingCycle,
-    bool IsActive = true) : IRequest<ApiResponse<SubscriptionPlanDto>>;
+    bool IsActive = true,
+    int? MaxCompanies = null,
+    int? TrialDays = null,
+    bool? IsPublic = null,
+    List<string>? Modules = null) : IRequest<ApiResponse<SubscriptionPlanDto>>;

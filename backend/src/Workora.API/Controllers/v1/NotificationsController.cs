@@ -8,6 +8,9 @@ using Workora.Application.Features.Notifications.Queries.GetNotificationsList;
 using Workora.Application.Features.Notifications.Queries.GetUnreadNotificationsCount;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -15,6 +18,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/notifications")]
+[RequiresModule(ModuleCodes.Notifications)]
 [Authorize]
 public class NotificationsController : ControllerBase
 {

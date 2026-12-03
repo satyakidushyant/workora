@@ -48,6 +48,28 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         return await query.CountAsync(ct);
     }
 
+    /// <inheritdoc />
+    public async Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetByActionsPagedAsync(
+        int tenantId,
+        IReadOnlyCollection<string> actions,
+        int pageNumber,
+        int pageSize,
+        CancellationToken ct = default)
+    {
+        var query = _dbContext.Set<AuditLog>()
+            .AsNoTracking()
+            .Where(a => a.TenantId == tenantId && actions.Contains(a.Action));
+
+        var total = await query.CountAsync(ct);
+        var items = await query
+            .OrderByDescending(a => a.Timestamp)
+            .Skip((Math.Max(1, pageNumber) - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(ct);
+
+        return (items, total);
+    }
+
     private IQueryable<AuditLog> BuildQuery(
         int? userId,
         string? action,

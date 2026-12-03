@@ -1,11 +1,11 @@
-using FluentValidation;
-using Workora.Domain.Enums;
-using Workora.Domain.Extensions;
+using System.Security.Cryptography;
 using MediatR;
 using Workora.Application.Common.Interfaces;
-using Workora.Application.Common.Models;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+using Workora.Domain.Extensions;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
 using Workora.Shared.Responses;
@@ -13,13 +13,25 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.SuperAdmin.Commands.RegisterOrganization;
 
 /// <summary>
-/// Handler for <see cref="RegisterOrganizationCommand"/>.
-/// Registers a new tenant organization cleanly without auto-provisioning dummy branches or departments.
+/// Handler for <see cref="RegisterOrganizationCommand"/>: provisioning as in MultiTenancy_Architecture.md §9.2.
+/// Runs in the platform scope, so every tenant row is stamped explicitly.
 /// </summary>
 public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrganizationCommand, ApiResponse<OrganizationDto>>
 {
+    /// <summary>How long the owner's set-password invitation stays valid.</summary>
+    public static readonly TimeSpan InvitationLifetime = TimeSpan.FromDays(7);
+
     private readonly IGenericRepository<Company> _companyRepository;
     private readonly IGenericRepository<Tenant> _tenantRepository;
+    private readonly IGenericRepository<SubscriptionPlan> _planRepository;
+    private readonly IGenericRepository<TenantSubscription> _subscriptionRepository;
+    private readonly IGenericRepository<UserCompanyAccess> _accessRepository;
+    private readonly IUserRepository _userRepository;
+    private readonly IRoleRepository _roleRepository;
+    private readonly IPasswordResetTokenRepository _resetTokenRepository;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly ITokenService _tokenService;
+    private readonly CompanyProvisioner _companyProvisioner;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -28,46 +40,93 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
     public RegisterOrganizationCommandHandler(
         IGenericRepository<Company> companyRepository,
         IGenericRepository<Tenant> tenantRepository,
+        IGenericRepository<SubscriptionPlan> planRepository,
+        IGenericRepository<TenantSubscription> subscriptionRepository,
+        IGenericRepository<UserCompanyAccess> accessRepository,
+        IUserRepository userRepository,
+        IRoleRepository roleRepository,
+        IPasswordResetTokenRepository resetTokenRepository,
+        IPasswordHasher passwordHasher,
+        ITokenService tokenService,
+        CompanyProvisioner companyProvisioner,
         IUnitOfWork unitOfWork)
     {
         _companyRepository = companyRepository;
         _tenantRepository = tenantRepository;
+        _planRepository = planRepository;
+        _subscriptionRepository = subscriptionRepository;
+        _accessRepository = accessRepository;
+        _userRepository = userRepository;
+        _roleRepository = roleRepository;
+        _resetTokenRepository = resetTokenRepository;
+        _passwordHasher = passwordHasher;
+        _tokenService = tokenService;
+        _companyProvisioner = companyProvisioner;
         _unitOfWork = unitOfWork;
     }
 
     /// <summary>
-    /// Executes registration of a new organization.
+    /// Provisions the organization in one transaction.
     /// </summary>
     public async Task<ApiResponse<OrganizationDto>> Handle(RegisterOrganizationCommand request, CancellationToken cancellationToken)
     {
-        var existing = await _companyRepository.GetFirstOrDefaultAsync(
-            c => c.Code == request.Code.ToUpperInvariant(), cancellationToken);
+        var ct = cancellationToken;
+        var code = request.Code.Trim().ToUpperInvariant();
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
-        if (existing != null)
+        if (await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == code, ct) != null ||
+            await _companyRepository.GetFirstOrDefaultAsync(c => c.Code == code, ct) != null)
         {
             return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
         }
 
-        if (string.IsNullOrWhiteSpace(request.Email))
+        EmailAddress ownerEmail;
+        try
         {
-            return ApiResponse<OrganizationDto>.Fail("Email is required to register an organization.");
+            ownerEmail = EmailAddress.Create((string.IsNullOrWhiteSpace(request.OwnerEmail) ? request.Email : request.OwnerEmail)!);
+        }
+        catch (ArgumentException ex)
+        {
+            return ApiResponse<OrganizationDto>.Fail(ex.Message);
         }
 
-        var tenantCode = request.Code.Trim().ToUpperInvariant();
-        var existingTenant = await _tenantRepository.GetFirstOrDefaultAsync(t => t.Code == tenantCode, cancellationToken);
-        if (existingTenant != null)
+        if (!await _userRepository.IsEmailUniqueAsync(ownerEmail, ct))
         {
-            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.OrganizationCodeAlreadyExists.GetDescription());
+            return ApiResponse<OrganizationDto>.Fail("A user with the owner's email already exists.");
         }
 
-        // Each registered organization is a new tenant that owns its first company (legal entity).
-        var tenant = Tenant.Create(tenantCode, request.Name, request.Email, request.Phone);
-        await _tenantRepository.AddAsync(tenant, cancellationToken);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var plan = request.PlanId is { } planId
+            ? await _planRepository.GetFirstOrDefaultAsync(p => p.Id == planId && p.IsActive, ct)
+            : await _planRepository.GetFirstOrDefaultAsync(p => p.Code == DefaultPlanCode && p.IsActive, ct)
+              ?? await _planRepository.GetFirstOrDefaultAsync(p => p.IsActive && p.IsPublic, ct);
+        if (plan == null)
+        {
+            return ApiResponse<OrganizationDto>.Fail(ResponseMessage.SubscriptionPlanNotFound.GetDescription());
+        }
 
+        var ownerRole = await _roleRepository.GetByNameAsync(CompanyAccessResolver.TenantAdminRole, ct);
+        if (ownerRole == null || ownerRole.TenantId != null)
+        {
+            return ApiResponse<OrganizationDto>.Fail("The TenantAdmin role is missing. Run the database seeder.");
+        }
+
+        // Everything below is one transaction: a failure leaves no half-created organization.
+        await _unitOfWork.EnsureTransactionAsync(ct);
+
+        // 1. Tenant (Provisioning).
+        var tenant = Tenant.Create(code, request.Name, request.Email!, request.Phone);
+        await _tenantRepository.AddAsync(tenant, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        // 2. Trial subscription.
+        var subscription = TenantSubscription.StartTrial(plan, today);
+        subscription.AssignTenant(tenant.Id);
+        await _subscriptionRepository.AddAsync(subscription, ct);
+
+        // 3. First company.
         var company = Company.Create(
             request.Name,
-            request.Code,
+            code,
             request.RegistrationNumber,
             request.TaxId,
             request.Email,
@@ -76,13 +135,47 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             request.FiscalYearStartMonth,
             request.Currency,
             request.Address);
-
         company.AssignTenant(tenant.Id);
-        tenant.StartTrial();
+        await _companyRepository.AddAsync(company, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
 
-        await _companyRepository.AddAsync(company, cancellationToken);
+        // 4. Default masters of the company.
+        await _companyProvisioner.SeedAsync(company, tenant.Id, today, tenantIsNew: true, ct);
+
+        // 5. Owner user: TenantAdmin with the company as default. The password is random and never shown;
+        //    the owner sets their own through the invitation link.
+        var owner = User.Create(
+            ownerEmail,
+            string.IsNullOrWhiteSpace(request.OwnerFirstName) ? request.Name.Trim() : request.OwnerFirstName.Trim(),
+            string.IsNullOrWhiteSpace(request.OwnerLastName) ? "Admin" : request.OwnerLastName.Trim(),
+            _passwordHasher.HashPassword(Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))));
+        owner.AssignTenant(tenant.Id);
+        await _userRepository.AddAsync(owner, ct);
+        await _unitOfWork.SaveChangesAsync(ct);
+
+        await _userRepository.AssignUserRolesAsync(owner.Id, new[] { ownerRole.Id }, ct);
+
+        var access = UserCompanyAccess.Create(owner.Id, company.Id, isDefault: true);
+        access.AssignTenant(tenant.Id);
+        await _accessRepository.AddAsync(access, ct);
+
+        // 6. Ready: start the trial.
+        tenant.StartTrial();
         _tenantRepository.Update(tenant);
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // 7. Invitation (sent by the PasswordResetRequested event handler after the save).
+        var rawToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        var link = $"https://app.workora.com/auth/set-password?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(owner.Email.Value)}";
+        var invitation = PasswordResetToken.Create(
+            owner.Id,
+            _tokenService.HashToken(rawToken),
+            DateTimeOffset.UtcNow.Add(InvitationLifetime),
+            owner.Email.Value,
+            link);
+        invitation.AssignTenant(tenant.Id);
+        await _resetTokenRepository.AddAsync(invitation, ct);
+
+        await _unitOfWork.SaveChangesAsync(ct);
 
         var dto = new OrganizationDto
         {
@@ -96,11 +189,19 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             Phone = company.Phone,
             Website = company.Website,
             LogoUrl = company.LogoUrl,
+            Address = company.Address,
+            FiscalYearStartMonth = company.FiscalYearStartMonth,
             Currency = company.Currency,
+            SubscriptionPlan = plan.Name,
+            Status = tenant.Status.ToString(),
+            OwnerEmail = owner.Email.Value,
             IsActive = company.IsActive,
             CreatedAt = company.CreatedAt
         };
 
         return ApiResponse<OrganizationDto>.Success(dto, ResponseMessage.OrganizationRegistered.GetDescription());
     }
+
+    /// <summary>The plan used when none is chosen.</summary>
+    public const string DefaultPlanCode = "STARTER";
 }

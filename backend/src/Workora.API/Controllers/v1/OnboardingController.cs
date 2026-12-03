@@ -8,6 +8,9 @@ using Workora.Application.Features.Onboarding.Queries.GetEmployeeOnboardingState
 using Workora.Application.Features.Onboarding.Queries.GetOnboardingChecklists;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -15,6 +18,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/onboarding")]
+[RequiresModule(ModuleCodes.Onboarding)]
 public class OnboardingController : ControllerBase
 {
     private readonly IMediator _mediator;

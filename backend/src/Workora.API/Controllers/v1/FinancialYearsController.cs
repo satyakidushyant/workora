@@ -7,6 +7,9 @@ using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Application.Features.FinancialYears.Queries.GetFinancialYearsList;
 using Workora.Shared.Responses;
 
+using Workora.API.Filters;
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -14,6 +17,7 @@ namespace Workora.API.Controllers.v1;
 /// </summary>
 [ApiController]
 [Route("api/v1/financial-years")]
+[RequiresModule(ModuleCodes.FinancialYear)]
 public class FinancialYearsController : ControllerBase
 {
     private readonly IMediator _mediator;

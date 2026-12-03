@@ -4130,6 +4130,47 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("permissions", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.PlanModule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("ModuleCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("module_code");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("integer")
+                        .HasColumnName("plan_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_plan_modules");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_plan_modules_uuid");
+
+                    b.HasIndex("PlanId", "ModuleCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_plan_modules_plan_id_module_code");
+
+                    b.ToTable("plan_modules", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Policy", b =>
                 {
                     b.Property<int>("Id")
@@ -4729,6 +4770,12 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("billing_cycle");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("code");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -4759,6 +4806,18 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsPublic")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_public");
+
+                    b.Property<int>("MaxCompanies")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("max_companies");
+
                     b.Property<int>("MaxEmployees")
                         .HasColumnType("integer")
                         .HasColumnName("max_employees");
@@ -4774,6 +4833,12 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("price");
 
+                    b.Property<int>("TrialDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(14)
+                        .HasColumnName("trial_days");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -4788,6 +4853,10 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_subscription_plans");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_plans_code");
 
                     b.ToTable("subscription_plans", (string)null);
                 });
@@ -5070,6 +5139,155 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("tenants", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.TenantModuleOverride", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<string>("ModuleCode")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("module_code");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tenant_module_overrides");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_tenant_module_overrides_tenant_id");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_module_overrides_uuid");
+
+                    b.HasIndex("TenantId", "ModuleCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_module_overrides_tenant_id_module_code");
+
+                    b.ToTable("tenant_module_overrides", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TenantSubscription", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_limit");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<DateOnly?>("GraceUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("grace_until");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsCurrent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_current");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int>("PlanId")
+                        .HasColumnType("integer")
+                        .HasColumnName("plan_id");
+
+                    b.Property<int>("SeatLimit")
+                        .HasColumnType("integer")
+                        .HasColumnName("seat_limit");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tenant_subscriptions");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("ix_tenant_subscriptions_plan_id");
+
+                    b.HasIndex("TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_subscriptions_tenant_id_current")
+                        .HasFilter("is_current");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_subscriptions_uuid");
+
+                    b.ToTable("tenant_subscriptions", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.TrainingEnrollment", b =>
                 {
                     b.Property<int>("Id")
@@ -5280,6 +5498,12 @@ namespace Workora.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("password_hash");
+
+                    b.Property<int>("SecurityVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("security_version");
 
                     b.Property<int?>("TenantId")
                         .HasColumnType("integer")
@@ -5992,6 +6216,16 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Payslip");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.PlanModule", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.SubscriptionPlan", null)
+                        .WithMany("Modules")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_plan_modules_subscription_plans_plan_id");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.PolicyAcknowledgment", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
@@ -6075,6 +6309,35 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("AssignedToEmployee");
 
                     b.Navigation("CreatedByEmployee");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TenantModuleOverride", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tenant_module_overrides_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TenantSubscription", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.SubscriptionPlan", "Plan")
+                        .WithMany()
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_tenant_subscriptions_subscription_plans_plan_id");
+
+                    b.HasOne("Workora.Domain.Entities.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tenant_subscriptions_tenants_tenant_id");
+
+                    b.Navigation("Plan");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TrainingEnrollment", b =>
@@ -6232,6 +6495,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.SalaryStructure", b =>
                 {
                     b.Navigation("Components");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.SubscriptionPlan", b =>
+                {
+                    b.Navigation("Modules");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>

@@ -72,7 +72,7 @@ public class GlobalExceptionMiddleware
                 break;
             case TenantAccessException ex:
                 context.Response.StatusCode = ex.StatusCode;
-                response = ApiResponse<object>.Fail(ex.Message, errorCode: ex.ErrorCode);
+                response = new ApiResponse<object> { IsSuccess = false, Message = ex.Message, ErrorCode = ex.ErrorCode, Data = ex.Details };
                 if (ex.StatusCode >= 500)
                 {
                     _logger.LogError(ex, "Tenancy violation {ErrorCode}: {Message}", ex.ErrorCode, ex.Message);

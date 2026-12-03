@@ -104,4 +104,14 @@ public class OrganizationDto
     /// Gets or sets creation timestamp.
     /// </summary>
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>
+    /// Gets or sets the organization (tenant) lifecycle status.
+    /// </summary>
+    public string? Status { get; set; }
+
+    /// <summary>
+    /// Gets or sets the owner's email (only returned when the organization is registered).
+    /// </summary>
+    public string? OwnerEmail { get; set; }
 }
