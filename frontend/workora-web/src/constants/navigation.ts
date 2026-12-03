@@ -1,26 +1,9 @@
 import {
-  Building2, CalendarCheck, KeyRound, UserCog, CalendarDays, CreditCard, FileBarChart, LayoutDashboard, Layers, Users, Wallet,
-  type LucideIcon,
+  Building2, BriefcaseBusiness, CalendarCheck, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, LayoutDashboard, Users, Wallet,
 } from 'lucide-react';
-import { ModuleCodes, type ModuleCode } from '@/constants/modules';
-import { Permissions } from '@/constants/permissions';
-
-export interface NavItem {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  /** Hidden unless the tenant licenses this module. */
-  module?: ModuleCode;
-  /** Hidden unless the user has this permission. */
-  permission?: string;
-  /** Shown but marked as not built yet in the new app. */
-  comingSoon?: boolean;
-}
-
-export interface NavGroup {
-  title: string;
-  items: NavItem[];
-}
+import type { NavGroup } from '@workora/shared/components/layout/nav-types';
+import { ModuleCodes } from '@workora/shared/constants/modules';
+import { Permissions } from '@workora/shared/constants/permissions';
 
 /** Tenant app sidebar (Comprehensive Docs §7.2). Items are filtered by module and permission. */
 export const tenantNavigation: NavGroup[] = [
@@ -37,6 +20,14 @@ export const tenantNavigation: NavGroup[] = [
     ],
   },
   {
+    title: 'Company setup',
+    items: [
+      { label: 'Departments', href: '/app/departments', icon: Network, module: ModuleCodes.Departments, permission: Permissions.DepartmentsView },
+      { label: 'Designations', href: '/app/designations', icon: BriefcaseBusiness, module: ModuleCodes.Designations, permission: Permissions.DesignationsView },
+      { label: 'Branches', href: '/app/branches', icon: MapPin, module: ModuleCodes.Branches, permission: Permissions.BranchesView },
+    ],
+  },
+  {
     title: 'Finance',
     items: [
       { label: 'Payroll', href: '/app/payroll', icon: Wallet, module: ModuleCodes.Payroll, permission: Permissions.PayrollView, comingSoon: true },
@@ -49,19 +40,6 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Organization', href: '/app/organization', icon: Building2, permission: Permissions.BillingView },
       { label: 'Users', href: '/app/users', icon: UserCog, module: ModuleCodes.Users, permission: Permissions.UsersView },
       { label: 'Roles', href: '/app/roles', icon: KeyRound, module: ModuleCodes.Roles, permission: Permissions.RolesView },
-    ],
-  },
-];
-
-/** Platform console sidebar. */
-export const platformNavigation: NavGroup[] = [
-  {
-    title: 'Platform',
-    items: [
-      { label: 'Dashboard', href: '/platform/dashboard', icon: LayoutDashboard },
-      { label: 'Organizations', href: '/platform/organizations', icon: Building2 },
-      { label: 'Plans', href: '/platform/plans', icon: Layers },
-      { label: 'Billing', href: '/platform/billing', icon: CreditCard, comingSoon: true },
     ],
   },
 ];

@@ -6,53 +6,24 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import useSWR from 'swr';
 import { z } from 'zod';
-import { Can, RequirePermission } from '@/components/access/access';
-import { Badge, statusTone } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@/components/ui/card';
-import { DataTable, Pagination, type Column } from '@/components/ui/data-table';
-import { ErrorState, Skeleton } from '@/components/ui/feedback';
-import { Field, Input, Select } from '@/components/ui/input';
-import { Modal } from '@/components/ui/modal';
-import { Permissions } from '@/constants/permissions';
+import { Can, RequirePermission } from '@workora/shared/components/access/access';
+import { Badge, statusTone } from '@workora/shared/components/ui/badge';
+import { Button } from '@workora/shared/components/ui/button';
+import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
+import { DataTable, Pagination } from '@workora/shared/components/ui/data-table';
+import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { Field, Input, Select } from '@workora/shared/components/ui/input';
+import { Modal } from '@workora/shared/components/ui/modal';
+import { Permissions } from '@workora/shared/constants/permissions';
+import { supportLogColumns } from '@workora/shared/components/support/support-log-columns';
 import { organizationService } from '@/features/organization/services/organization.service';
-import type { SupportAccessLog } from '@/features/organization/types';
-import { applyServerErrors } from '@/lib/form-errors';
+import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { keys } from '@/lib/swr-keys';
-import { formatDate, formatNumber } from '@/lib/utils';
-import { reloadMe } from '@/services/session';
-import { useSessionStore } from '@/store/session.store';
-import { toast } from '@/store/toast.store';
+import { formatDate, formatNumber } from '@workora/shared/lib/utils';
+import { reloadMe } from '@workora/shared/services/session';
+import { useSessionStore } from '@workora/shared/store/session.store';
+import { toast } from '@workora/shared/store/toast.store';
 
-/** Support log details are JSON ({ Method, Path, Reason, WriteAllowed }); older rows may be plain text. */
-function parseDetails(details: string | null): { request?: string; reason?: string; write?: boolean; text?: string } {
-  if (!details) return {};
-  try {
-    const d = JSON.parse(details) as { Method?: string; Path?: string; Reason?: string; WriteAllowed?: boolean };
-    return { request: [d.Method, d.Path].filter(Boolean).join(' ') || undefined, reason: d.Reason, write: d.WriteAllowed };
-  } catch {
-    return { text: details };
-  }
-}
-
-const logColumns: Column<SupportAccessLog>[] = [
-  { key: 'when', header: 'When', cell: (l) => formatDate(l.timestamp, 'dd MMM yyyy, HH:mm') },
-  { key: 'who', header: 'Platform user', cell: (l) => l.actorEmail ?? '—' },
-  { key: 'reason', header: 'Reason', cell: (l) => { const d = parseDetails(l.details); return d.reason ?? d.text ?? '—'; } },
-  {
-    key: 'request',
-    header: 'Request',
-    cell: (l) => {
-      const d = parseDetails(l.details);
-      return (
-        <span className="flex items-center gap-2">
-          <code className="text-xs">{d.request ?? l.action}</code>
-          {d.write && <Badge tone="warning">Write access</Badge>}
-        </span>
-      );
-    },
-  },
-];
 
 function SupportLog({ tenantUuid }: { tenantUuid: string }) {
   const [page, setPage] = useState(1);
@@ -60,7 +31,7 @@ function SupportLog({ tenantUuid }: { tenantUuid: string }) {
   return (
     <Card className="mt-6">
       <CardHeader title="Support access log" description="Every time Workora support opened your organization, and why." />
-      <DataTable columns={logColumns} rows={data?.items} rowKey={(l) => `${l.timestamp}-${l.action}`} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+      <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => `${l.timestamp}-${l.action}`} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={10} total={data.totalCount} onPage={setPage} />}
     </Card>
   );

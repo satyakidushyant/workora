@@ -1,9 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { RequireModule, RequirePermission } from '@/components/access/access';
-import { ModuleCodes } from '@/constants/modules';
-import { Permissions } from '@/constants/permissions';
+import { RequireModule, RequirePermission } from '@workora/shared/components/access/access';
+import { ModuleCodes } from '@workora/shared/constants/modules';
+import { Permissions } from '@workora/shared/constants/permissions';
 
 export default function EmployeesLayout({ children }: { children: ReactNode }) {
   return (

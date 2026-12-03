@@ -1,12 +1,6 @@
-export type { TenantProfile } from '@/features/platform/types';
+export type { TenantProfile } from '@workora/shared/types/tenant';
 
-export interface SupportAccessLog {
-  action: string;
-  actorEmail: string | null;
-  details: string | null;
-  ipAddress: string | null;
-  timestamp: string;
-}
+export type { SupportAccessLog } from '@workora/shared/components/support/support-log-columns';
 
 export interface Company {
   id: number;

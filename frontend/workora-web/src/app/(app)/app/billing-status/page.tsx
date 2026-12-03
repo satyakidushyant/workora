@@ -1,8 +1,8 @@
 'use client';
 
-import { Alert } from '@/components/ui/feedback';
-import { PageHeader } from '@/components/ui/card';
-import { useSessionStore } from '@/store/session.store';
+import { Alert } from '@workora/shared/components/ui/feedback';
+import { PageHeader } from '@workora/shared/components/ui/card';
+import { useSessionStore } from '@workora/shared/store/session.store';
 
 /** Where a TenantAdmin lands when the organization is suspended. */
 export default function BillingStatusPage() {

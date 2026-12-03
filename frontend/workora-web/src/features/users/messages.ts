@@ -1,5 +1,5 @@
-import { ApiError } from '@/lib/api-error';
-import { ErrorCodes } from '@/constants/error-codes';
+import { ApiError } from '@workora/shared/lib/api-error';
+import { ErrorCodes } from '@workora/shared/constants/error-codes';
 
 /** Readable messages for the user-management errors the API returns. */
 export function userErrorMessage(error: unknown): string {

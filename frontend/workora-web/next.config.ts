@@ -17,6 +17,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // UI, session and HTTP code shared with the other app (frontend/packages/shared).
+  transpilePackages: ['@workora/shared'],
   reactStrictMode: true,
   poweredByHeader: false,
   async headers() {

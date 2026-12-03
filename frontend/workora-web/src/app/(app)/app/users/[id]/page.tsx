@@ -3,9 +3,9 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { use } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { PageHeader } from '@/components/ui/card';
-import { ErrorState, Skeleton } from '@/components/ui/feedback';
+import { Badge } from '@workora/shared/components/ui/badge';
+import { PageHeader } from '@workora/shared/components/ui/card';
+import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { UserAccountCard, UserCompanyAccessCard, UserProfileCard, UserRolesCard } from '@/features/users/components/user-sections';
 import { useUser } from '@/features/users/hooks/useUsers';
 

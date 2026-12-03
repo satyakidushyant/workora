@@ -1,6 +1,6 @@
-import { api } from '@/lib/axios';
-import { unwrap } from '@/lib/api-error';
-import type { ApiResponse } from '@/types/api';
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse } from '@workora/shared/types/api';
 
 export interface DashboardSummary {
   totalEmployees: number;

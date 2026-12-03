@@ -4,18 +4,18 @@ import { Plus, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Can } from '@/components/access/access';
-import { Button } from '@/components/ui/button';
-import { Card, PageHeader } from '@/components/ui/card';
-import { DataTable, Pagination, type Column } from '@/components/ui/data-table';
-import { EmptyState } from '@/components/ui/feedback';
-import { Input, Select } from '@/components/ui/input';
-import { Permissions } from '@/constants/permissions';
+import { Can } from '@workora/shared/components/access/access';
+import { Button } from '@workora/shared/components/ui/button';
+import { Card, PageHeader } from '@workora/shared/components/ui/card';
+import { DataTable, Pagination, type Column } from '@workora/shared/components/ui/data-table';
+import { EmptyState } from '@workora/shared/components/ui/feedback';
+import { Input, Select } from '@workora/shared/components/ui/input';
+import { Permissions } from '@workora/shared/constants/permissions';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
 import { useEmployees, useLookup } from '@/features/employees/hooks/useEmployees';
 import type { Employee } from '@/features/employees/types';
-import { useDebounce } from '@/hooks/useDebounce';
-import { formatDate, initials } from '@/lib/utils';
+import { useDebounce } from '@workora/shared/hooks/useDebounce';
+import { formatDate, initials } from '@workora/shared/lib/utils';
 
 const PAGE_SIZE = 20;
 

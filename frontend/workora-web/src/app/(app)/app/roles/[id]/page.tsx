@@ -5,22 +5,22 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { use, useEffect, useMemo, useState } from 'react';
 import { useSWRConfig } from 'swr';
-import { Can } from '@/components/access/access';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardBody, CardHeader, PageHeader } from '@/components/ui/card';
-import { ConfirmModal } from '@/components/ui/confirm-modal';
-import { Alert, ErrorState, Skeleton } from '@/components/ui/feedback';
-import { Permissions } from '@/constants/permissions';
+import { Can } from '@workora/shared/components/access/access';
+import { Badge } from '@workora/shared/components/ui/badge';
+import { Button } from '@workora/shared/components/ui/button';
+import { Card, CardBody, CardHeader, PageHeader } from '@workora/shared/components/ui/card';
+import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
+import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { Permissions } from '@workora/shared/constants/permissions';
 import { PermissionMatrix } from '@/features/roles/components/permission-matrix';
 import { RoleFormModal } from '@/features/roles/components/role-form-modal';
 import { usePermissionCatalog, useRole } from '@/features/roles/hooks/useRoles';
 import { roleErrorMessage } from '@/features/roles/messages';
 import { rolesService } from '@/features/roles/services/roles.service';
 import type { ModulePermissions, Permission } from '@/features/roles/types';
-import { useHasPermission } from '@/hooks/usePermission';
+import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { useTenantUuid } from '@/hooks/useTenantUuid';
-import { toast } from '@/store/toast.store';
+import { toast } from '@workora/shared/store/toast.store';
 
 /** Groups a role's own permissions when the user may not read the full catalog. */
 function groupByModule(perms: Permission[]): ModulePermissions[] {

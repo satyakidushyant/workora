@@ -8,12 +8,12 @@ const eslintConfig = [
   ...compat.extends('next/core-web-vitals', 'next/typescript'),
   {
     rules: {
-      // All HTTP goes through src/lib/axios.ts (Comprehensive Docs §2.2).
-      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use a service over src/lib/axios.ts.' }],
+      // All HTTP goes through @workora/shared/lib/axios (Comprehensive Docs §2.2).
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Use a service over @workora/shared/lib/axios.' }],
     },
   },
   {
-    files: ['src/app/api/**/*.ts', 'src/lib/server/**/*.ts'],
+    files: ['src/app/api/**/*.ts'],
     rules: { 'no-restricted-globals': 'off' },
   },
   { ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'] },

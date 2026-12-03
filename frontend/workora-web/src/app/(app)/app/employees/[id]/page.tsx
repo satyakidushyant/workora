@@ -3,12 +3,12 @@
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { use } from 'react';
-import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@/components/ui/card';
-import { ErrorState, Skeleton } from '@/components/ui/feedback';
+import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
+import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
 import { useEmployee } from '@/features/employees/hooks/useEmployees';
 import { EmploymentType, Gender, MaritalStatus } from '@/features/employees/types';
-import { formatDate } from '@/lib/utils';
+import { formatDate } from '@workora/shared/lib/utils';
 
 export default function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);

@@ -1,0 +1,16 @@
+{
+  "name": "@workora/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "UI, session, HTTP and access code shared by the Workora tenant portal and admin panel.",
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

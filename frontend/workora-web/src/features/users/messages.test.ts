@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '@/lib/api-error';
+import { ApiError } from '@workora/shared/lib/api-error';
 import { roleErrorMessage } from '@/features/roles/messages';
 import { userErrorMessage } from './messages';
 

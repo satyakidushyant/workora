@@ -1,0 +1,33 @@
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
+import type { Branch, BranchInput, CompanyRecord, Department, DepartmentInput, Designation, DesignationInput, MasterQuery } from '../types';
+
+const list = async <T>(path: string, q: MasterQuery) => unwrap(await api.get<ApiResponse<PagedResult<T>>>(path, { params: q }));
+const silent = { silent: true };
+
+/** Departments, designations and branches of the active company. Writes are checked against the company server-side. */
+export const companySetupService = {
+  activeCompany: async () => unwrap(await api.get<ApiResponse<CompanyRecord>>('/api/v1/company')),
+
+  departments: (q: MasterQuery) => list<Department>('/api/v1/departments', q),
+  createDepartment: async (companyId: number, input: DepartmentInput) =>
+    unwrap(await api.post<ApiResponse<Department>>('/api/v1/departments', { companyId, ...input }, silent)),
+  updateDepartment: async (id: number, input: DepartmentInput) =>
+    unwrap(await api.put<ApiResponse<Department>>(`/api/v1/departments/${id}`, { id, ...input }, silent)),
+  deleteDepartment: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/departments/${id}`, silent)),
+
+  designations: (q: MasterQuery) => list<Designation>('/api/v1/designations', q),
+  createDesignation: async (input: DesignationInput) =>
+    unwrap(await api.post<ApiResponse<Designation>>('/api/v1/designations', input, silent)),
+  updateDesignation: async (id: number, input: DesignationInput) =>
+    unwrap(await api.put<ApiResponse<Designation>>(`/api/v1/designations/${id}`, { id, ...input }, silent)),
+  deleteDesignation: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/designations/${id}`, silent)),
+
+  branches: (q: MasterQuery) => list<Branch>('/api/v1/branches', q),
+  createBranch: async (companyId: number, input: BranchInput) =>
+    unwrap(await api.post<ApiResponse<Branch>>('/api/v1/branches', { companyId, ...input }, silent)),
+  updateBranch: async (id: number, input: BranchInput) =>
+    unwrap(await api.put<ApiResponse<Branch>>(`/api/v1/branches/${id}`, { id, ...input }, silent)),
+  deleteBranch: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/branches/${id}`, silent)),
+};

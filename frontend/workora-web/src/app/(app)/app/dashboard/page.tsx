@@ -1,16 +1,16 @@
 'use client';
 
 import useSWR from 'swr';
-import { Can } from '@/components/access/access';
-import { PageHeader, Stat } from '@/components/ui/card';
-import { ErrorState, Skeleton } from '@/components/ui/feedback';
-import { Permissions } from '@/constants/permissions';
+import { Can } from '@workora/shared/components/access/access';
+import { PageHeader, Stat } from '@workora/shared/components/ui/card';
+import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { Permissions } from '@workora/shared/constants/permissions';
 import { dashboardService } from '@/features/dashboard/services/dashboard.service';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
-import { useHasPermission } from '@/hooks/usePermission';
+import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { keys } from '@/lib/swr-keys';
-import { formatNumber } from '@/lib/utils';
-import { useSessionStore } from '@/store/session.store';
+import { formatNumber } from '@workora/shared/lib/utils';
+import { useSessionStore } from '@workora/shared/store/session.store';
 
 function Summary() {
   const company = useActiveCompanyUuid();

@@ -1,6 +1,6 @@
-import { api } from '@/lib/axios';
-import { unwrap } from '@/lib/api-error';
-import type { ApiResponse, PagedResult } from '@/types/api';
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { CreateUserInput, User, UserCompanyAccess, UserDetail, UserQuery } from '../types';
 
 const base = '/api/v1/users';

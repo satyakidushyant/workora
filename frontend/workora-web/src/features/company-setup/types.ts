@@ -1,0 +1,63 @@
+export type MasterKind = 'departments' | 'designations' | 'branches';
+
+export interface Department {
+  id: number;
+  uuid: string;
+  companyId: number;
+  companyName: string | null;
+  code: string;
+  name: string;
+  headEmployeeId: number | null;
+  parentDepartmentId: number | null;
+  parentDepartmentName: string | null;
+  designationsCount: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Designation {
+  id: number;
+  uuid: string;
+  departmentId: number;
+  departmentName: string | null;
+  title: string;
+  level: number;
+  grade: string | null;
+  description: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface Branch {
+  id: number;
+  uuid: string;
+  companyId: number;
+  companyName: string | null;
+  name: string;
+  code: string;
+  location: string;
+  address: string | null;
+  timezone: string;
+  isHeadOffice: boolean;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface MasterQuery {
+  pageNumber: number;
+  pageSize: number;
+  searchTerm?: string;
+  companyId?: number;
+  departmentId?: number;
+}
+
+export interface CompanyRecord {
+  id: number;
+  uuid: string;
+  name: string;
+  code: string;
+}
+
+export interface DepartmentInput { code: string; name: string; parentDepartmentId: number | null; headEmployeeId: number | null }
+export interface DesignationInput { departmentId: number; title: string; level: number; grade?: string | null; description?: string | null }
+export interface BranchInput { name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean }

@@ -1,48 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { clearDataCache } from '@/lib/navigation';
-import { daysUntil, formatDate } from '@/lib/utils';
-import { bootstrapSession } from '@/services/session';
-import { useSessionStore } from '@/store/session.store';
-import { useSupportModeStore } from '@/store/support-mode.store';
-
-/** Always visible while a platform user acts inside an organization (Comprehensive Docs §6.3). */
-export function SupportModeBanner() {
-  const router = useRouter();
-  const { active, target, exit } = useSupportModeStore();
-  const writeAllowed = useSessionStore((s) => s.me?.supportWriteAllowed);
-  if (!active || !target) return null;
-
-  const onExit = async () => {
-    const tenantUuid = target.tenantUuid;
-    exit();
-    clearDataCache();
-    // The platform token is unchanged; only /auth/me must be read again without the support headers.
-    useSessionStore.setState({ me: null, status: 'idle' });
-    await bootstrapSession().catch(() => undefined);
-    router.push(`/platform/organizations/${tenantUuid}`);
-  };
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-500 px-4 py-2 text-sm text-amber-950">
-      <p>
-        <strong>Support mode:</strong> viewing <strong>{target.tenantName}</strong>
-        {writeAllowed ? ' with write access' : ' (read-only)'}. Reason: {target.reason}
-      </p>
-      <Button size="sm" variant="secondary" onClick={onExit}>Exit support mode</Button>
-    </div>
-  );
-}
+import { daysUntil, formatDate } from '@workora/shared/lib/utils';
+import { useSessionStore } from '@workora/shared/store/session.store';
 
 /** Trial, grace period and read-only notices for the organization. */
 export function SubscriptionBanner() {
   const me = useSessionStore((s) => s.me);
   const readOnlyNotice = useSessionStore((s) => s.readOnlyNotice);
   const sub = me?.subscription;
-  if (!sub || me?.userType === 'platform') return null;
+  if (!sub) return null;
 
   const isAdmin = me.roles.includes('TenantAdmin');
   let text: string | null = null;

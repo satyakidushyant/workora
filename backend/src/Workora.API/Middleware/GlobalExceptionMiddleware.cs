@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Microsoft.Extensions.Logging;
 using System.Net;
 using System.Text.Json;
@@ -85,6 +87,17 @@ public class GlobalExceptionMiddleware
             case ForbiddenException ex:
                 context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                 response = ApiResponse<object>.Fail(ex.Message);
+                break;
+            case DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation } }:
+                // Deleting a record that other records still point to (e.g. a department with employees).
+                context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                response = new ApiResponse<object> { IsSuccess = false, Message = "This record is still in use by other records. Remove or reassign those first.", ErrorCode = "RECORD_IN_USE" };
+                _logger.LogWarning("Write refused by a foreign key: {Constraint}", (exception.InnerException as PostgresException)?.ConstraintName);
+                break;
+            case DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } }:
+                context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                response = new ApiResponse<object> { IsSuccess = false, Message = "A record with the same code or name already exists.", ErrorCode = "DUPLICATE_RECORD" };
+                _logger.LogWarning("Write refused by a unique index: {Constraint}", (exception.InnerException as PostgresException)?.ConstraintName);
                 break;
             case ArgumentException ex:
                 context.Response.StatusCode = (int)HttpStatusCode.BadRequest;

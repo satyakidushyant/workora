@@ -1,4 +1,4 @@
-import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Badge, type BadgeTone } from '@workora/shared/components/ui/badge';
 import { EmploymentStatus, type Employee } from '../types';
 
 const tones: Record<keyof typeof EmploymentStatus, BadgeTone> = { 1: 'success', 2: 'info', 3: 'warning', 4: 'neutral', 5: 'danger' };

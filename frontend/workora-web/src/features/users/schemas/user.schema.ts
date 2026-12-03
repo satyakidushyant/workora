@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { passwordRule } from '@/validations/password';
+import { passwordRule } from '@workora/shared/validations/password';
 
 export const createUserSchema = z.object({
   firstName: z.string().trim().min(1, 'Required').max(100),

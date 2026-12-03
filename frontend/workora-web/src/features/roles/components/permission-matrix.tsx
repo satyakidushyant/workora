@@ -2,8 +2,8 @@
 
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { Checkbox } from '@workora/shared/components/ui/checkbox';
+import { Input } from '@workora/shared/components/ui/input';
 import type { ModulePermissions } from '../types';
 
 /** Permission checkboxes grouped by module, with a per-module "all" toggle and a search box. */

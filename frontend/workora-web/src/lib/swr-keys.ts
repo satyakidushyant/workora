@@ -7,6 +7,9 @@ export const keys = {
   employees: (companyUuid: string, q: object) => ['c', companyUuid, 'employees', q] as const,
   employee: (companyUuid: string, id: string) => ['c', companyUuid, 'employee', id] as const,
   lookups: (companyUuid: string, kind: 'departments' | 'designations' | 'branches') => ['c', companyUuid, 'lookup', kind] as const,
+  /** The active company's own record (its numeric id is needed by some create commands). */
+  company: (companyUuid: string) => ['c', companyUuid, 'company'] as const,
+  masters: (companyUuid: string, kind: 'departments' | 'designations' | 'branches', q: object) => ['c', companyUuid, 'masters', kind, q] as const,
   dashboard: (companyUuid: string) => ['c', companyUuid, 'dashboard'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
@@ -17,10 +20,4 @@ export const keys = {
   roles: (tenantUuid: string) => ['t', tenantUuid, 'roles'] as const,
   role: (tenantUuid: string, id: number) => ['t', tenantUuid, 'role', id] as const,
   permissions: (tenantUuid: string) => ['t', tenantUuid, 'permissions'] as const,
-  platform: {
-    metrics: () => ['p', 'metrics'] as const,
-    organizations: (q: object) => ['p', 'organizations', q] as const,
-    organization: (uuid: string) => ['p', 'organization', uuid] as const,
-    plans: () => ['p', 'plans'] as const,
-  },
 };

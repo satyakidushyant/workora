@@ -1,6 +1,6 @@
-import { api } from '@/lib/axios';
-import { unwrap } from '@/lib/api-error';
-import type { ApiResponse, PagedResult } from '@/types/api';
+import { api } from '@workora/shared/lib/axios';
+import { unwrap } from '@workora/shared/lib/api-error';
+import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { CreateEmployeeInput, Employee, EmployeeDetail, EmployeeQuery, Lookup } from '../types';
 
 type Raw = { id: number; uuid: string; name?: string; title?: string; departmentId?: number };

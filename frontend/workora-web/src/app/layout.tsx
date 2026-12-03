@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { Providers } from '@/components/providers/providers';
+import { Providers } from '@workora/shared/components/providers/providers';
 import './globals.css';
 
 export const metadata: Metadata = {

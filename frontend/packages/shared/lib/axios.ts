@@ -1,0 +1,168 @@
+import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestConfig } from 'axios';
+import { ApiError } from './api-error';
+import { clearDataCache } from './navigation';
+import { ErrorCodes } from '../constants/error-codes';
+import { useSessionStore } from '../store/session.store';
+import { toast } from '../store/toast.store';
+import type { ApiResponse } from '../types/api';
+
+/** Tenant context for one request made by platform staff (support access, MultiTenancy_Architecture §8). */
+export interface SupportTarget {
+  tenantUuid: string;
+  reason: string;
+  companyUuid?: string;
+}
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Do not try a token refresh on 401 (session endpoints). */
+    skipAuthRefresh?: boolean;
+    /** Do not show the generic error toast; the caller handles the error. */
+    silent?: boolean;
+    /** Send an Idempotency-Key header (payroll run, bulk import, loan disbursal). */
+    idempotent?: boolean;
+    /** Admin panel only: act inside this organization (sends X-Tenant-Id and X-Support-Reason). */
+    support?: SupportTarget;
+    _retried?: boolean;
+  }
+}
+
+/** App-specific reactions to some errors. Each app calls `configureApi` once at start-up. */
+interface ApiHooks {
+  /** 403 MODULE_NOT_LICENSED. Default: a warning toast. */
+  onModuleNotLicensed: () => void;
+  /** 403 TENANT_SUSPENDED. Default: sign out with the server message. */
+  onTenantSuspended: (message: string) => void;
+}
+
+const hooks: ApiHooks = {
+  onModuleNotLicensed: () => toast.warning('This module is not part of the plan'),
+  onTenantSuspended: (message) => void signOut(message),
+};
+
+export function configureApi(overrides: Partial<ApiHooks>) {
+  Object.assign(hooks, overrides);
+}
+
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5199';
+
+/** The only HTTP client of both apps (Comprehensive Docs §8.2). Backend calls use `/api/v1/...` paths. */
+export const api = axios.create({ baseURL: API_BASE_URL, timeout: 30_000 });
+
+/** Options for calls to the app's own session route handlers (`/api/session/*`, same origin). */
+export const sessionCall: AxiosRequestConfig = { baseURL: '', skipAuthRefresh: true, silent: true };
+
+api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
+  const token = useSessionStore.getState().accessToken;
+  if (token) config.headers.set('Authorization', `Bearer ${token}`);
+
+  // Tenant headers only on explicit support requests, and never on the session route handlers.
+  if (config.support && config.baseURL !== '') {
+    config.headers.set('X-Tenant-Id', config.support.tenantUuid);
+    config.headers.set('X-Support-Reason', config.support.reason);
+    if (config.support.companyUuid) config.headers.set('X-Company-Id', config.support.companyUuid);
+  }
+
+  if (config.idempotent) config.headers.set('Idempotency-Key', crypto.randomUUID());
+  return config;
+});
+
+let refreshInFlight: Promise<string> | null = null;
+
+/** Gets a new access token from the session cookie. Concurrent callers share one request. */
+export function refreshAccessToken(): Promise<string> {
+  refreshInFlight ??= api
+    .post<ApiResponse<{ accessToken: string }>>('/api/session/refresh', undefined, sessionCall)
+    .then((res) => {
+      const token = res.data.data?.accessToken;
+      if (!res.data.isSuccess || !token) throw new ApiError(res.data.message ?? 'Session expired.', 401);
+      useSessionStore.getState().setToken(token);
+      return token;
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    });
+  return refreshInFlight;
+}
+
+/** Clears the session everywhere and goes to the login page. */
+export async function signOut(reason?: string) {
+  useSessionStore.getState().clear();
+  clearDataCache();
+  try {
+    await api.post('/api/session/logout', undefined, sessionCall);
+  } catch {
+    // Cookies are cleared by the route handler even when the backend call fails.
+  }
+  const query = reason ? `?reason=${encodeURIComponent(reason)}` : '';
+  if (typeof window !== 'undefined') window.location.assign(`/login${query}`);
+}
+
+api.interceptors.response.use(
+  (response) => response,
+  async (error: AxiosError<ApiResponse<unknown>>) => {
+    const config = error.config;
+    const status = error.response?.status ?? 0;
+    const code = error.response?.data?.errorCode ?? null;
+    const apiError = ApiError.from(error);
+
+    if (status === 401 && config && !config.skipAuthRefresh) {
+      if (code === ErrorCodes.TenantCancelled || code === ErrorCodes.TenantNotFound) {
+        if (!config.support) await signOut(apiError.message);
+        throw apiError;
+      }
+      if (!config._retried) {
+        config._retried = true;
+        try {
+          await refreshAccessToken();
+          return api(config);
+        } catch {
+          await signOut('Your session has expired. Please sign in again.');
+          throw apiError;
+        }
+      }
+      await signOut('Your session has expired. Please sign in again.');
+      throw apiError;
+    }
+
+    if (config?.silent) throw apiError;
+
+    switch (true) {
+      case status === 402:
+        useSessionStore.getState().setReadOnlyNotice(true);
+        toast.warning('The subscription has ended', 'The organization is read-only until the subscription is renewed.');
+        break;
+      case status === 403 && code === ErrorCodes.TenantSuspended:
+        if (config?.support) toast.warning('This organization is suspended');
+        else hooks.onTenantSuspended(apiError.message);
+        break;
+      case status === 403 && code === ErrorCodes.ModuleNotLicensed:
+        hooks.onModuleNotLicensed();
+        break;
+      case status === 403 && code === ErrorCodes.SupportModeReadOnly:
+        toast.warning('Support access is read-only');
+        break;
+      case status === 403 && code === ErrorCodes.SensitiveDataRestricted:
+        toast.warning('Sensitive data is hidden in support access');
+        break;
+      case status === 403 && code === ErrorCodes.CompanyAccessDenied:
+        if (config?.support) toast.error('That company is not part of this organization');
+        else await signOut('You no longer have access to this company. Please sign in again.');
+        break;
+      case status === 403:
+        toast.error("You don't have access to this action");
+        break;
+      case status === 429:
+        toast.warning('Too many requests', 'Please wait a moment and try again.');
+        break;
+      case status >= 500:
+        toast.error('Something went wrong on our side', apiError.correlationId ? `Reference: ${apiError.correlationId}` : undefined);
+        break;
+      case status === 0:
+        toast.error('Cannot reach the server', 'Check your connection and try again.');
+        break;
+    }
+
+    throw apiError;
+  },
+);

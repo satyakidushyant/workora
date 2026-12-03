@@ -3,10 +3,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Button } from '@/components/ui/button';
-import { Field, Input, Textarea } from '@/components/ui/input';
-import { Modal } from '@/components/ui/modal';
-import { applyServerErrors } from '@/lib/form-errors';
+import { Button } from '@workora/shared/components/ui/button';
+import { Field, Input, Textarea } from '@workora/shared/components/ui/input';
+import { Modal } from '@workora/shared/components/ui/modal';
+import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { roleErrorMessage } from '../messages';
 import { roleSchema, type RoleForm } from '../schemas/role.schema';
 

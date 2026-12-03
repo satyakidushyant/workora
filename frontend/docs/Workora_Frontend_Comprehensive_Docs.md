@@ -12,8 +12,8 @@
 | **Document** | Frontend Architecture & Development Guide |
 | **Version** | 2.0 |
 | **Date** | 2026-12-03 |
-| **Status** | Approved target architecture — app in progress (F1–F3) |
-| **Applies to** | `frontend/workora-web` (Next.js app). The Angular 19 app (`frontend/workora-ui`) has been removed. |
+| **Status** | Approved target architecture — apps in progress (F1–F4) |
+| **Applies to** | `frontend/workora-web` (tenant portal), `frontend/workora-admin` (admin panel) and `frontend/packages/shared` (`@workora/shared`). The Angular 19 app (`frontend/workora-ui`) has been removed. |
 | **Related** | `backend/docs/MultiTenancy_Architecture.md` (tenancy authority), `backend/docs/Workora_Full_Frontend_Backend_Logic.md` (flows), `backend/docs/TechnicalDocument.md` (API catalog) |
 | **Reference implementation** | JaXmart frontend (`jaxmart_monorepo/frontend`) — same stack and conventions |
 
@@ -23,6 +23,7 @@
 |---|---|---|
 | 1.0 | 2026-08 | Angular Clean Architecture guide (NgRx, Angular Material). |
 | 2.0 | 2026-12-03 | **Rewritten for React.** Next.js 15 App Router + React 19, same stack as JaXmart. Added multi-tenancy: session snapshot from `/auth/me`, company switcher, platform support mode, module licensing, tenant error handling. |
+| 2.1 | 2026-12-03 | Split into two apps: tenant portal (`workora-web`, port 3000) and admin panel (`workora-admin`, port 3001), with common code in `@workora/shared`. Support mode replaced by a read-only support view in the admin panel. Added departments, designations and branches. |
 
 ---
 
@@ -89,87 +90,65 @@
 
 ## 3. Folder Structure
 
+The frontend is an **npm workspace** with two Next.js apps and one shared package. Organization users and Workora staff never use the same app.
+
+| Package | Port | Users | Session cookies |
+|---|---|---|---|
+| `workora-web` — tenant portal | 3000 | organization users (`utype = tenant`) | `wk_session`, `wk_company` |
+| `workora-admin` — admin panel | 3001 | Workora staff (`utype = platform`) | `wka_session` |
+| `packages/shared` — `@workora/shared` | — | code used by both apps | — |
+
 ```text
-frontend/workora-web/
-├── public/
-├── src/
-│   ├── app/                              # Next.js App Router
-│   │   ├── (auth)/                       # no session required
-│   │   │   ├── login/page.tsx
-│   │   │   ├── forgot-password/page.tsx
-│   │   │   ├── reset-password/page.tsx
-│   │   │   └── set-password/page.tsx     # invite link for new TenantAdmin / users
-│   │   ├── (platform)/platform/          # platform users only (SuperAdmin, Support, Billing)
-│   │   │   ├── layout.tsx                # <PlatformOnly> + platform sidebar
-│   │   │   ├── dashboard/
-│   │   │   ├── organizations/            # tenants: list, create (provisioning), detail, subscription, modules
-│   │   │   ├── plans/
-│   │   │   ├── audit/
-│   │   │   └── settings/
-│   │   ├── (app)/app/                    # tenant users (and platform users in support mode)
-│   │   │   ├── layout.tsx                # <RequireTenantSession> + topbar (company switcher) + sidebar
-│   │   │   ├── dashboard/
-│   │   │   ├── organization/             # TenantAdmin: org profile, companies, billing status, support-access log
-│   │   │   ├── company/                  # active company profile, branches, departments, designations
-│   │   │   ├── employees/
-│   │   │   ├── attendance/
-│   │   │   ├── shifts/
-│   │   │   ├── leave/
-│   │   │   ├── payroll/
-│   │   │   ├── compliance/
-│   │   │   ├── loans/ expenses/ overtime/ assets/ tasks/ performance/ helpdesk/
-│   │   │   ├── recruitment/ onboarding/ training/ documents/ policies/ reports/
-│   │   │   ├── users/ roles/             # users, company access, custom roles
-│   │   │   ├── my/                       # Employee Self-Service (attendance, leave, payslips, expenses…)
+frontend/
+├── package.json                          # workspaces: packages/*, workora-web, workora-admin
+├── packages/shared/                      # @workora/shared (no build step; apps use transpilePackages)
+│   ├── components/
+│   │   ├── ui/                           # Button, Input, Select, Modal, DataTable, Badge, Card, Checkbox, ConfirmModal, Toaster
+│   │   ├── layout/                       # AppShell, Sidebar, UserMenu, nav-types
+│   │   ├── access/                       # Can, Require*, RequireSession (checks the account type of the app)
+│   │   ├── auth/                         # AuthFrame, LoginForm, ForgotPasswordForm, ResetPasswordForm
+│   │   ├── support/                      # support access log columns (portal and admin)
+│   │   └── providers/                    # Providers (SWRConfig, navigator and cache bridges, Toaster)
+│   ├── lib/
+│   │   ├── axios.ts                      # the only axios instance; configureApi() hooks; per-request `support` option
+│   │   ├── api-error.ts  form-errors.ts  navigation.ts  utils.ts
+│   │   └── server/                       # session route handler factory, middleware helper (server only)
+│   ├── services/                         # auth.service.ts, session.ts (bootstrapSession, reloadMe)
+│   ├── store/                            # session, toast, ui (Zustand)
+│   ├── hooks/                            # useDebounce, usePermission, useModule
+│   ├── constants/                        # module codes, permission codes, error codes
+│   ├── types/                            # ApiResponse<T>, PagedResult<T>, Me, TenantProfile
+│   └── validations/                      # shared zod rules (password)
+├── workora-web/src/                      # tenant portal
+│   ├── app/
+│   │   ├── (auth)/                       # login, forgot/reset/set password (shared forms)
+│   │   ├── (app)/app/                    # layout: RequireSession userType="tenant" + company switcher
+│   │   │   ├── dashboard/ organization/ users/ roles/
+│   │   │   ├── employees/ departments/ designations/ branches/
+│   │   │   ├── my/                       # Employee Self-Service (planned)
 │   │   │   ├── billing-status/           # shown for PastDue / Expired / Suspended
 │   │   │   └── not-licensed/             # "not in your plan" page
-│   │   ├── api/session/                  # Route Handlers (BFF) for session cookies
-│   │   │   ├── login/route.ts
-│   │   │   ├── refresh/route.ts
-│   │   │   ├── switch-company/route.ts
-│   │   │   └── logout/route.ts
-│   │   ├── layout.tsx                    # root: <Providers> (SWR, toasts, theme)
-│   │   ├── not-found.tsx
-│   │   └── error.tsx
-│   ├── middleware.ts                     # edge redirect for missing session / wrong area
-│   ├── components/
-│   │   ├── ui/                           # Button, Input, Select, Modal, Table, Badge, Card, Skeleton, Toast
-│   │   ├── layout/                       # AppShell, Sidebar, Topbar, CompanySwitcher, SupportModeBanner, SubscriptionBanner
-│   │   ├── access/                       # Can, HasRole, HasModule, PlatformOnly, Require* guards
-│   │   └── providers/                    # Providers.tsx (SWRConfig, ThemeProvider, Toaster)
-│   ├── features/
-│   │   ├── auth/                         # LoginForm, useLogin, session bootstrap
-│   │   ├── platform-organizations/
-│   │   ├── platform-plans/
-│   │   ├── organization/                 # tenant profile, companies, support-access log
-│   │   ├── employees/
-│   │   │   ├── components/               # EmployeeTable, EmployeeForm, EmployeeCard
-│   │   │   ├── hooks/                    # useEmployees, useEmployee, useCreateEmployee
-│   │   │   ├── services/employees.service.ts
-│   │   │   ├── schemas/employee.schema.ts
-│   │   │   └── types.ts
-│   │   └── attendance/ leave/ payroll/ … # same shape per module
-│   ├── services/                         # cross-feature services (auth.service.ts, me.service.ts)
-│   ├── lib/
-│   │   ├── axios.ts                      # the only axios instance + interceptors
-│   │   ├── api-error.ts                  # ApiResponse/ApiError types, error-code helpers
-│   │   ├── swr-keys.ts                   # key builders (include company uuid)
-│   │   ├── idempotency.ts
-│   │   └── utils.ts                      # cn(), formatters
-│   ├── store/
-│   │   ├── session.store.ts              # useSessionStore (/auth/me snapshot + access token)
-│   │   ├── support-mode.store.ts         # useSupportModeStore (platform users)
-│   │   └── ui.store.ts                   # sidebar, theme
-│   ├── hooks/                            # useDebounce, usePermission, useModule, usePagination
-│   ├── constants/                        # module codes, permission codes, error codes, navigation
-│   ├── types/                            # ApiResponse<T>, PagedResult<T>, Me, shared DTOs
-│   └── validations/                      # shared zod schemas (PAN, IFSC, phone, email)
-├── tailwind.config.ts
-├── next.config.ts
-├── tsconfig.json
-├── .env.example
-└── Dockerfile
+│   │   └── api/session/                  # login, refresh, switch-company, logout (cookie prefix wk)
+│   ├── middleware.ts                     # routeBySession(request, 'wk_session', '/app/dashboard')
+│   ├── components/layout/                # CompanySwitcher, SubscriptionBanner
+│   ├── features/                         # employees/, company-setup/, users/, roles/, organization/, dashboard/
+│   ├── services/company.ts               # switchCompany
+│   ├── hooks/  lib/swr-keys.ts  constants/navigation.ts
+├── workora-admin/src/                    # admin panel
+│   ├── app/
+│   │   ├── (auth)/                       # login, forgot/reset/set password (shared forms)
+│   │   ├── (admin)/                      # layout: RequireSession userType="platform"
+│   │   │   ├── dashboard/ plans/ billing/
+│   │   │   └── organizations/            # list, new, [uuid] (subscription, modules, status), [uuid]/support
+│   │   └── api/session/                  # login, refresh, logout (cookie prefix wka)
+│   ├── middleware.ts                     # routeBySession(request, 'wka_session', '/dashboard')
+│   ├── features/platform/                # organizations, plans, metrics
+│   ├── features/support/                 # read-only support view: reasons store, support.service
+│   └── lib/swr-keys.ts  constants/navigation.ts
+└── docs/
 ```
+
+Imports: apps use `@/…` for their own files and `@workora/shared/<path>` for shared code. Files inside `packages/shared` use relative imports only. Each app's `tailwind.config.ts` scans `../packages/shared/**` too.
 
 Naming:
 
@@ -186,42 +165,29 @@ Naming:
 
 ## 4. Routing & Route Groups
 
-| Area | URL prefix | Who | Layout guard |
-|---|---|---|---|
-| Auth | `/login`, `/forgot-password`, `/reset-password`, `/set-password` | anyone | none (redirects home if already signed in) |
-| Platform console | `/platform/*` | platform users (`utype = platform`) | `<PlatformOnly>` |
-| Tenant app | `/app/*` | tenant users; platform users only in support mode | `<RequireTenantSession>` |
-| Self-service | `/app/my/*` | any tenant user linked to an employee | `<RequireEmployee>` |
+| App | Area | URL | Who | Guard |
+|---|---|---|---|---|
+| both | Auth | `/login`, `/forgot-password`, `/reset-password`, `/set-password` | anyone | none (signed-in users go home) |
+| tenant portal | Tenant app | `/app/*` | organization users | `<RequireSession userType="tenant">` |
+| tenant portal | Self-service | `/app/my/*` | users linked to an employee | `<RequireEmployee>` (planned) |
+| admin panel | Platform | `/dashboard`, `/organizations/*`, `/plans`, `/billing` | Workora staff | `<RequireSession userType="platform">` |
+
+An account of the wrong type is refused twice: the app's `/api/session/login` refuses it (403 `WRONG_APP`, and the issued refresh token is revoked), and `RequireSession` signs it out if it ever gets a session.
 
 ### 4.1 `middleware.ts`
 
-Runs at the edge before every non-static request. It only checks the **presence and area** of the session; it does no permission checks.
+Runs at the edge before every non-static request. It only checks that the app's own session cookie exists; it does no permission checks. Both apps use the shared helper:
 
 ```ts
-// src/middleware.ts
-import { NextResponse, type NextRequest } from 'next/server';
+// workora-web/src/middleware.ts
+import { routeBySession } from '@workora/shared/lib/server/middleware';
 
-const AUTH_PAGES = ['/login', '/forgot-password', '/reset-password', '/set-password'];
-
-export function middleware(req: NextRequest) {
-  const session = req.cookies.get('wk_session')?.value;   // httpOnly, set by /api/session/*
-  const area = req.cookies.get('wk_area')?.value;         // "platform" | "tenant"
-  const { pathname, search } = req.nextUrl;
-  const isAuthPage = AUTH_PAGES.some(p => pathname.startsWith(p));
-
-  if (!session && !isAuthPage) {
-    return NextResponse.redirect(new URL(`/login?redirect=${encodeURIComponent(pathname + search)}`, req.url));
-  }
-  if (session && pathname.startsWith('/platform') && area !== 'platform') {
-    return NextResponse.redirect(new URL('/app/dashboard', req.url));
-  }
-  return NextResponse.next();
+export function middleware(request: NextRequest) {
+  return routeBySession(request, 'wk_session', '/app/dashboard');   // admin: 'wka_session', '/dashboard'
 }
-
-export const config = { matcher: ['/((?!_next|favicon.ico|images|api/session).*)'] };
 ```
 
-Platform users may open `/app/*` only while support mode is active; `<RequireTenantSession>` checks that on the client.
+No session → `/login?redirect=<path>`; signed in on `/` or `/login` → home.
 
 ### 4.2 Layout guards
 
@@ -247,16 +213,16 @@ A failed check redirects to `/app/dashboard` (permission) or `/app/not-licensed`
 | Token | Where | Why |
 |---|---|---|
 | Access token (JWT, short-lived) | Memory only (`useSessionStore`) | Sent as `Authorization: Bearer`; gone on reload, re-obtained by refresh. |
-| Refresh token (rotating) | **httpOnly, Secure, SameSite=Strict cookie** `wk_session`, set by the Next.js route handlers in `app/api/session/*` | JavaScript can never read it. |
-| Area hint | cookie `wk_area` (`platform`/`tenant`, not httpOnly) | Lets `middleware.ts` route without decoding tokens. |
+| Refresh token (rotating) | **httpOnly, Secure, SameSite=Strict cookie** `wk_session` (portal) or `wka_session` (admin), set by the app's route handlers in `app/api/session/*` | JavaScript can never read it. Different names because cookies are per host, not per port. |
+| Active company (portal) | httpOnly cookie `wk_company` | Sent on every refresh so the session stays in the switched company. |
 
-The route handlers proxy to the backend:
+Both apps build their handlers with `createSessionHandlers({ cookiePrefix, userType, wrongAppMessage })` from `@workora/shared/lib/server/session`. They proxy to the backend:
 
 | Route handler | Backend call | Cookie effect |
 |---|---|---|
-| `POST /api/session/login` | `POST /api/v1/auth/login` | sets `wk_session`, `wk_area`; returns access token + `/auth/me` payload |
+| `POST /api/session/login` | `POST /api/v1/auth/login` | refuses the other account type (403 `WRONG_APP`); sets the session cookie; returns the access token |
 | `POST /api/session/refresh` | `POST /api/v1/auth/refresh` | rotates `wk_session`; returns new access token |
-| `POST /api/session/switch-company` | `POST /api/v1/auth/switch-company` | rotates `wk_session`; returns new access token |
+| `POST /api/session/switch-company` (portal only) | `POST /api/v1/auth/switch-company` | rotates `wk_session`, sets `wk_company`; returns new access token |
 | `POST /api/session/logout` | `POST /api/v1/auth/logout` | clears cookies |
 
 All other API calls go **directly** from the browser to the backend (`NEXT_PUBLIC_API_BASE_URL`) with the in-memory access token.
@@ -320,11 +286,11 @@ The frontend **never decides** which tenant it is in. It shows what `/auth/me` s
 | Active company comes from the JWT (`cid`) | Never send `companyId` to "switch" data; use the company switcher. |
 | Only `uuid`s leave the API | Routes like `/app/employees/[uuid]`. |
 | Cross-tenant access returns 404 | Treat 404 as plain "not found" — nothing that hints at another tenant. |
-| `X-Tenant-Id` is for platform users only | The axios interceptor adds it only when `useSupportModeStore.active`. |
+| `X-Tenant-Id` is for the admin panel only | Sent only on requests made with the `support` option (§6.3). The tenant portal never sends it. |
 
 ### 6.1 Topbar
 
-Shows organization name, active company name + code, role badge (Super Admin / Tenant Admin / HR Admin / Finance Manager / Manager / Employee), notifications and user menu. In support mode a **red banner** shows "Viewing as <Organization> — read-only" (or "write enabled") with an **Exit** button.
+Shows organization name, active company name + code, role badge (Super Admin / Tenant Admin / HR Admin / Finance Manager / Manager / Employee), notifications and user menu.
 
 ### 6.2 Company switcher
 
@@ -351,17 +317,15 @@ sequenceDiagram
 - Open forms with unsaved changes show a "discard changes?" confirm before switching.
 - `TenantAdmin` additionally sees an "All companies" consolidated view on the organization dashboard (read-only aggregates from the API). It is a page, not a switcher option.
 
-### 6.3 Platform support mode
+### 6.3 Support view (admin panel)
 
-Platform users with `superadmin.tenant.support` open an organization from `/platform/organizations/[uuid]` and choose **"View as organization"**:
+Staff with `superadmin.tenant.support` look into an organization from the admin panel, never from the tenant portal:
 
-1. Enter a reason (required when write mode is chosen).
-2. `useSupportModeStore.enter({ tenantUuid, tenantName, companyUuid?, write, reason })`.
-3. The app navigates to `/app/dashboard`; the interceptor adds `X-Tenant-Id`, optional `X-Company-Id`, and `X-Support-Reason` on non-GET requests.
-4. `GET /auth/me` is re-fetched so the shell shows the tenant's modules and companies.
-5. **Exit** clears the store and the SWR cache and returns to `/platform/organizations`.
-
-Support-mode state lives in `sessionStorage` only (gone when the tab closes), never `localStorage`.
+1. On `/organizations/[uuid]` choose **Support view** and enter a reason (at least 10 characters).
+2. The reason is kept per organization in `useSupportTargets` (Zustand + `sessionStorage`, gone when the tab closes).
+3. `/organizations/[uuid]/support` shows read-only tabs: **Employees** (with a company picker), **Users**, **Companies**, **Support log**.
+4. Each call passes `{ support: { tenantUuid, reason, companyUuid? } }` to axios, which adds `X-Tenant-Id`, `X-Support-Reason` and optional `X-Company-Id`. The staff token and `/auth/me` never change.
+5. **End support view** forgets the reason. Every request is in the organization's support access log, which the organization's admins also see.
 
 ### 6.4 Subscription and tenant status
 
@@ -441,12 +405,12 @@ export interface PagedResult<T> {
 }
 ```
 
-### 8.2 The axios instance (`src/lib/axios.ts`)
+### 8.2 The axios instance (`@workora/shared/lib/axios`)
 
 Request interceptor:
 
 1. `Authorization: Bearer <accessToken>` from `useSessionStore`.
-2. If `useSupportModeStore.active`: `X-Tenant-Id`, optional `X-Company-Id`, and `X-Support-Reason` on non-GET requests.
+2. If the request has the `support` option (admin panel only): `X-Tenant-Id`, `X-Support-Reason` and optional `X-Company-Id`.
 3. `Idempotency-Key` when the caller passes `{ idempotent: true }` (payroll run, bulk import, loan disbursal).
 4. Never adds tenant headers for tenant users.
 
@@ -457,9 +421,10 @@ Response interceptor:
 | `401` (no tenant code) | One refresh via `/api/session/refresh` (a single in-flight promise shared by concurrent requests), then replay; on failure `clear()` and go to `/login?session_expired=true`. |
 | `401 TENANT_CANCELLED`, `TENANT_NOT_FOUND` | Sign out with message. |
 | `402 SUBSCRIPTION_EXPIRED` | Set subscription banner state; reject. |
-| `403 TENANT_SUSPENDED` | See §6.4. |
-| `403 MODULE_NOT_LICENSED` | `router.push('/app/not-licensed')`. |
-| `403 SUPPORT_MODE_READ_ONLY` | Toast "Support mode is read-only". |
+| `403 TENANT_SUSPENDED` | App hook `onTenantSuspended` (portal: TenantAdmin → `/app/billing-status`, others signed out). Toast only on support requests. |
+| `403 MODULE_NOT_LICENSED` | App hook `onModuleNotLicensed` (portal: `/app/not-licensed`). Each app sets its hooks with `configureApi()`. |
+| `403 SUPPORT_MODE_READ_ONLY` | Toast "Support access is read-only". |
+| `409 RECORD_IN_USE` | The record is still referenced (e.g. a department with designations); pages show the reason. |
 | `403` other | Toast "You don't have access to this action". |
 | `404` | Reject; pages show their not-found state. |
 | `400` / `422` with `errors[]` | Reject with a typed `ApiError`; forms map `errors[]` onto fields. |
@@ -498,7 +463,7 @@ export function useEmployees(q: EmployeeListQuery) {
 |---|---|
 | Server data (lists, details, dashboards) | SWR |
 | Identity, tenant, company, permissions, modules | `useSessionStore` (Zustand) |
-| Support mode | `useSupportModeStore` (Zustand + `sessionStorage`) |
+| Support reasons (admin panel) | `useSupportTargets` (Zustand + `sessionStorage`) |
 | UI preferences (sidebar, theme, table density) | `useUiStore` (Zustand + `localStorage`, wrapped in try/catch) |
 | Form state | react-hook-form |
 | Local widget state | `useState` / `useReducer` |
@@ -591,23 +556,24 @@ Tenancy E2E (mirrors backend AC-MT): sign in as Tenant A, open a Tenant B employ
 | `SESSION_COOKIE_DOMAIN` | `.workora.app` | |
 | `NEXT_PUBLIC_SIGNALR_URL` | `https://api.workora.app/hubs/notifications` | |
 
-Backend CORS (`Cors:AllowedOrigins`) must list the web origin (`http://localhost:3000` in development).
+Both apps use the same variables. Backend CORS must list both origins (`http://localhost:3000` and `http://localhost:3001` in development).
 
 ### 16.2 Docker
 
-Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalone'`) → run `node server.js` as a non-root user on port 3000. One image for all environments; route handlers read configuration from environment variables at runtime.
+Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalone'`) → run `node server.js` as a non-root user. One image per app (portal on 3000, admin on 3001) for all environments; route handlers read configuration from environment variables at runtime.
 
 ### 16.3 Scripts
 
+Run `npm install` once in `frontend/`. From there:
+
 | Script | Purpose |
 |---|---|
-| `npm run dev` | `next dev -p 3000` |
-| `npm run build` | `next build` |
-| `npm run start` | `next start -p 3000` |
-| `npm run lint` | ESLint (`next/core-web-vitals` + TypeScript) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest |
-| `npm run e2e` | Playwright |
+| `npm run dev:web` / `npm run dev:admin` | Tenant portal on 3000 / admin panel on 3001 |
+| `npm run build` | Builds both apps |
+| `npm run lint` / `npm run typecheck` / `npm test` | Runs in every workspace |
+| `npm run e2e` | Playwright (planned) |
+
+Each app also has `dev`, `build`, `start`, `lint`, `typecheck` and `test` (`npm run dev -w workora-admin`).
 
 ---
 
@@ -617,8 +583,9 @@ Multi-stage: `node:20-alpine` → `npm ci` → `next build` (`output: 'standalon
 |---|---|---|
 | F0 | This document. | Merged. |
 | F1 | Create `frontend/workora-web` (Next.js 15, Tailwind, lint, Docker), app shell, `/api/session/*`, `middleware.ts`, session store, axios instance, access components. | **Done 2026-12-03** (Docker file still to add). The switched company is kept in the httpOnly `wk_company` cookie and sent on every refresh. |
-| F2 | Platform console (organizations, plans, metrics, support mode). | **Done 2026-12-03**: metrics, organizations (list, create, detail, subscription, module overrides, suspend/reactivate/cancel), plans (read-only), support-mode entry. Plan editing still to do. |
+| F2 | Platform console (organizations, plans, metrics, support mode). | **Done 2026-12-03**: metrics, organizations (list, create, detail, subscription, module overrides, suspend/reactivate/cancel), plans (read-only). Moved to its own app `workora-admin` with a read-only support view (employees, users, companies, support log). Plan editing still to do. |
 | F3 | Organization & company setup, users, roles, company switcher. | **Done 2026-12-03**: organization page, add company, company switcher, users (list, create, profile, activate/deactivate, set password), user roles and company access, roles (list, create, rename, clone, delete, permission matrix). |
+| F3b | Company setup: departments, designations, branches. | **Done 2026-12-03**: list, search, create, edit, delete for each; designations filter by department; branch time zone and head office. |
 | F4 | Employees, attendance, shifts, leave, ESS. | **Started**: employee list, create and detail. |
 | F5 | Payroll, compliance, loans, expenses, overtime. | Payroll cycle ported. |
 | F6 | Remaining modules (assets, tasks, performance, helpdesk, recruitment, onboarding, training, documents, policies, reports, AI assistant). | Feature parity. |
@@ -630,11 +597,11 @@ The order follows the backend tenancy phases: F3 needs backend P3 (`/auth/switch
 
 ## 18. Rules for AI Coding Agents
 
-When editing anything in `frontend/workora-web`:
+When editing anything in `frontend/` (`workora-web`, `workora-admin`, `packages/shared`):
 
-1. Use the folder structure in §3; one feature = one folder in `src/features/`.
-2. All HTTP through `src/lib/axios.ts` via a service. No `fetch`, no new axios instances.
-3. Never send `tenantId`; never add `X-Tenant-Id` / `X-Company-Id` outside the support-mode path in the interceptor.
+1. Use the folder structure in §3; one feature = one folder in the app's `src/features/`. Code both apps need goes in `packages/shared` with relative imports.
+2. All HTTP through `@workora/shared/lib/axios` via a service. No `fetch`, no new axios instances.
+3. Never send `tenantId`; tenant headers only through the `support` request option, and only in the admin panel.
 4. Use `uuid` in routes and requests; never show GUIDs or internal ids in text.
 5. Identity, roles, permissions, modules and company only from `useSessionStore` (`/auth/me`).
 6. Wrap new pages in the right layout guards; wrap action buttons in `<Can>`.

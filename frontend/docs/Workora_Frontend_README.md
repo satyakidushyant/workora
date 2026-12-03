@@ -1,25 +1,27 @@
 # Workora Frontend
 
-> Next.js + React web app for the Workora multi-tenant HRMS & Payroll platform.
+> Next.js + React apps for the Workora multi-tenant HRMS & Payroll platform: a tenant portal and a separate admin panel.
 
 | | |
 |---|---|
-| **Version** | 2.0 (2026-12-03) — React rewrite, multi-tenant (Angular app removed) |
-| **App** | `frontend/workora-web` (Next.js 15) |
+| **Version** | 2.1 (2026-12-03) — two apps + shared package |
+| **Apps** | `frontend/workora-web` (tenant portal, port 3000) · `frontend/workora-admin` (admin panel, port 3001) |
+| **Shared code** | `frontend/packages/shared` (`@workora/shared`) |
 | **Full guide** | [Workora_Frontend_Comprehensive_Docs.md](./Workora_Frontend_Comprehensive_Docs.md) |
 | **Tenancy rules** | [../../backend/docs/MultiTenancy_Architecture.md](../../backend/docs/MultiTenancy_Architecture.md) |
 
 ## Overview
 
-One web app serves three audiences:
+Organization users and Workora staff use **different apps**, each with its own sign-in and session cookies:
 
-| Area | URL | Users |
-|---|---|---|
-| Platform console | `/platform/*` | Workora platform users (SuperAdmin, Support, Billing) |
-| Tenant app | `/app/*` | Organization users: TenantAdmin, HR, Finance, Managers |
-| Self-service | `/app/my/*` | Every employee |
+| App | URL (dev) | Users | Areas |
+|---|---|---|---|
+| Tenant portal (`workora-web`) | `http://localhost:3000` | Organization users: TenantAdmin, HR, Finance, Managers, employees | `/app/*`, self-service `/app/my/*` |
+| Admin panel (`workora-admin`) | `http://localhost:3001` | Workora staff (SuperAdmin, Support, Billing) | `/dashboard`, `/organizations`, `/plans`, `/billing` |
 
-Each **Organization (tenant)** can own several **Companies (legal entities)**. The user works in one *active company* at a time and switches with the company switcher in the top bar. The app never sends a tenant id. The backend reads the tenant and company from the login token.
+Each app's login refuses the other kind of account. Staff look into an organization through a **read-only support view** in the admin panel; every request carries their reason and is recorded in the organization's support access log.
+
+Each **Organization (tenant)** can own several **Companies (legal entities)**. In the tenant portal the user works in one *active company* at a time and switches with the company switcher in the top bar. The portal never sends a tenant id. The backend reads the tenant and company from the login token.
 
 ## Technology Stack
 
@@ -42,22 +44,22 @@ Same stack as the JaXmart frontend.
 ## Project Structure
 
 ```text
-workora-web/src/
-├── app/
-│   ├── (auth)/                 # login, forgot/reset/set password
-│   ├── (platform)/platform/    # platform console
-│   ├── (app)/app/              # tenant app + my/ (self-service)
-│   └── api/session/            # login / refresh / switch-company / logout route handlers
-├── middleware.ts               # redirects for missing session / wrong area
-├── components/                 # ui/, layout/, access/, providers/
-├── features/                   # one folder per module: components, hooks, services, schemas, types
-├── services/                   # cross-feature services (auth, me)
-├── lib/                        # axios.ts, api-error.ts, swr-keys.ts, utils.ts
-├── store/                      # session, support-mode, ui (Zustand)
-├── hooks/                      # useDebounce, usePermission, useModule…
-├── constants/                  # module, permission, error codes, navigation
-├── types/                      # ApiResponse<T>, PagedResult<T>, Me
-└── validations/                # shared zod rules (PAN, IFSC, phone…)
+frontend/
+├── package.json            # npm workspaces: packages/*, workora-web, workora-admin
+├── packages/shared/        # @workora/shared: ui, layout, access, auth forms, axios, session handlers, stores, types
+├── workora-web/src/        # tenant portal
+│   ├── app/(auth)/         # login, forgot/reset/set password
+│   ├── app/(app)/app/      # tenant app (+ my/ self-service)
+│   ├── app/api/session/    # login / refresh / switch-company / logout (cookies wk_*)
+│   ├── middleware.ts
+│   ├── features/           # employees, company-setup, users, roles, organization, dashboard
+│   └── components/ hooks/ lib/ services/ constants/
+└── workora-admin/src/      # admin panel
+    ├── app/(auth)/         # login, forgot/reset/set password
+    ├── app/(admin)/        # dashboard, organizations (+ support view), plans, billing
+    ├── app/api/session/    # login / refresh / logout (cookie wka_session)
+    ├── middleware.ts
+    └── features/           # platform, support
 ```
 
 ## Feature Folder
@@ -71,13 +73,13 @@ features/employees/
 └── types.ts
 ```
 
-Pages in `app/(app)/app/employees/` only compose these pieces.
+Pages in `app/(app)/app/employees/` only compose these pieces. Code that both apps need goes in `packages/shared` (relative imports inside the package; apps import `@workora/shared/...`).
 
 ## Key Rules
 
-- All API calls go through `src/lib/axios.ts` via a service. No raw `fetch`.
+- All API calls go through `@workora/shared/lib/axios` via a service. No raw `fetch`.
 - Identity, tenant, active company, roles, permissions and licensed modules come only from `GET /api/v1/auth/me` (`useSessionStore`).
-- Never send `tenantId`. Only platform users in support mode send `X-Tenant-Id`.
+- Never send `tenantId`. Only the admin panel's support view sends `X-Tenant-Id`, through the per-request `support` option.
 - Use `uuid`s in routes and requests. Never show internal ids.
 - Protect pages with layout guards (`<RequireModule>`, `<RequirePermission>`) and buttons with `<Can>`.
 - Every SWR key includes the active company uuid. Switching company clears the SWR cache.
@@ -86,8 +88,10 @@ Pages in `app/(app)/app/employees/` only compose these pieces.
 
 ## Getting Started
 
+Install once for all three packages:
+
 ```powershell
-cd frontend/workora-web
+cd frontend
 ```
 
 ```powershell
@@ -95,27 +99,34 @@ npm install
 ```
 
 ```powershell
-Copy-Item .env.example .env.local
+Copy-Item workora-web/.env.example workora-web/.env.local
 ```
 
 ```powershell
-npm run dev
+Copy-Item workora-admin/.env.example workora-admin/.env.local
 ```
 
-The app runs at `http://localhost:3000`. The backend must allow this origin in `Cors:AllowedOrigins`.
+```powershell
+npm run dev:web
+```
 
-| Script | Purpose |
+```powershell
+npm run dev:admin
+```
+
+The tenant portal runs at `http://localhost:3000` and the admin panel at `http://localhost:3001`. The backend allows both origins in development (`Program.cs`, CORS policy `AllowWorkoraUI`).
+
+| Script (in `frontend/`) | Purpose |
 |---|---|
-| `npm run dev` | Development server |
-| `npm run build` / `npm run start` | Production build / serve |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | Unit and integration tests |
-| `npm run e2e` | Playwright |
+| `npm run dev:web` / `npm run dev:admin` | Development servers |
+| `npm run build` | Production build of both apps |
+| `npm run lint` | ESLint in every package |
+| `npm run typecheck` | TypeScript check in every package |
+| `npm test` | Unit tests in every package |
 
 ## Core Features
 
-Platform console (organizations, plans, metrics, support mode) · Organization & companies · Users, roles & company access · Dashboard · Employees · Attendance & shifts · Leave · Payroll & compliance · Loans, expenses, overtime · Recruitment & onboarding · Performance & training · Assets, tasks, helpdesk · Documents & policies · Reports · Notifications · Workora AI · Employee self-service.
+Admin panel (organizations, plans, metrics, read-only support view) · Organization & companies · Users, roles & company access · Departments, designations & branches · Dashboard · Employees · Attendance & shifts · Leave · Payroll & compliance · Loans, expenses, overtime · Recruitment & onboarding · Performance & training · Assets, tasks, helpdesk · Documents & policies · Reports · Notifications · Workora AI · Employee self-service.
 
 ## Repository Structure
 
@@ -129,9 +140,11 @@ workora/
     ├── docs/
     │   ├── Workora_Frontend_Comprehensive_Docs.md
     │   └── Workora_Frontend_README.md
-    └── workora-web/   # Next.js app
+    ├── packages/shared/  # @workora/shared
+    ├── workora-web/      # tenant portal (Next.js)
+    └── workora-admin/    # admin panel (Next.js)
 ```
 
 ## Goal
 
-Build a scalable, multi-tenant Next.js + React app that follows the same conventions as the JaXmart frontend and the Workora backend architecture.
+Build scalable, multi-tenant Next.js + React apps that follows the same conventions as the JaXmart frontend and the Workora backend architecture.

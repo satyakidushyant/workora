@@ -1,9 +1,6 @@
-import { useSessionStore } from '@/store/session.store';
-import { useSupportModeStore } from '@/store/support-mode.store';
+import { useSessionStore } from '@workora/shared/store/session.store';
 
-/** Uuid of the company the data belongs to: the token's company, or the support-mode company. */
+/** Uuid of the company the data belongs to (the token's company). */
 export function useActiveCompanyUuid(): string {
-  const me = useSessionStore((s) => s.me);
-  const support = useSupportModeStore((s) => s.target);
-  return me?.activeCompany?.uuid ?? support?.companyUuid ?? support?.tenantUuid ?? 'none';
+  return useSessionStore((s) => s.me?.activeCompany?.uuid ?? 'none');
 }

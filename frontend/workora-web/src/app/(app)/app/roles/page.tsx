@@ -3,18 +3,18 @@
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Can } from '@/components/access/access';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, PageHeader } from '@/components/ui/card';
-import { DataTable, type Column } from '@/components/ui/data-table';
-import { Permissions } from '@/constants/permissions';
+import { Can } from '@workora/shared/components/access/access';
+import { Badge } from '@workora/shared/components/ui/badge';
+import { Button } from '@workora/shared/components/ui/button';
+import { Card, PageHeader } from '@workora/shared/components/ui/card';
+import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
+import { Permissions } from '@workora/shared/constants/permissions';
 import { RoleFormModal } from '@/features/roles/components/role-form-modal';
 import { useRoles } from '@/features/roles/hooks/useRoles';
 import { rolesService } from '@/features/roles/services/roles.service';
 import type { Role } from '@/features/roles/types';
-import { formatNumber } from '@/lib/utils';
-import { toast } from '@/store/toast.store';
+import { formatNumber } from '@workora/shared/lib/utils';
+import { toast } from '@workora/shared/store/toast.store';
 
 const columns: Column<Role>[] = [
   {

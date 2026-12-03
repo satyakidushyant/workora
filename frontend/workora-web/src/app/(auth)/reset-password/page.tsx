@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { ResetPasswordForm } from './reset-form';
+import { ResetPasswordForm } from '@workora/shared/components/auth/reset-password-form';
 
 export const metadata = { title: 'Set a new password' };
 

@@ -3,10 +3,10 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { Building, Check, ChevronsUpDown } from 'lucide-react';
 import { useState } from 'react';
-import { Spinner } from '@/components/ui/feedback';
-import { switchCompany } from '@/services/session';
-import { useSessionStore } from '@/store/session.store';
-import { toast } from '@/store/toast.store';
+import { Spinner } from '@workora/shared/components/ui/feedback';
+import { switchCompany } from '@/services/company';
+import { useSessionStore } from '@workora/shared/store/session.store';
+import { toast } from '@workora/shared/store/toast.store';
 
 /** Top-bar company switcher (Comprehensive Docs §6.2). Hidden when the user has one company. */
 export function CompanySwitcher() {
