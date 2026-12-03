@@ -1,0 +1,20 @@
+using Workora.API.Services;
+
+namespace Workora.API.Extensions.Startup;
+
+/// <summary>
+/// Hosted background services.
+/// </summary>
+public static class BackgroundJobExtensions
+{
+    /// <summary>
+    /// Registers the tenant lifecycle job.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same service collection.</returns>
+    public static IServiceCollection AddBackgroundJobs(this IServiceCollection services)
+    {
+        services.AddHostedService<TenantLifecycleHostedService>();
+        return services;
+    }
+}

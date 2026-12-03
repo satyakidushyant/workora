@@ -17,6 +17,8 @@ using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using Workora.Shared.Responses;
 
+using Workora.Shared.Constants;
+
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
@@ -45,7 +47,7 @@ public class AuthController : ControllerBase
     /// <returns>An API response with the authentication result.</returns>
     [HttpPost("login")]
     [AllowAnonymous]
-    [EnableRateLimiting("LoginPolicy")]
+    [EnableRateLimiting(ApiPolicyNames.LoginRateLimit)]
     public async Task<ApiResponse<AuthResultDto>> Login([FromBody] LoginCommand command)
         => await _mediator.Send(command);
 

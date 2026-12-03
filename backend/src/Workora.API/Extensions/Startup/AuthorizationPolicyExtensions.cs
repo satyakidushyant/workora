@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.Extensions.DependencyInjection;
 using Workora.API.Policies;
 
-namespace Workora.API.Extensions;
+namespace Workora.API.Extensions.Startup;
 
 /// <summary>
 /// Extension methods for configuring application authorization policies and providers.
