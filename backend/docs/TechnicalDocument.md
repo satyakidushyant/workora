@@ -2277,7 +2277,7 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/auth/logout-all` | POST | Authenticated | Revoke all user sessions |
 | | `/api/v1/auth/forgot-password` | POST | Anonymous | Issue password reset link |
 | | `/api/v1/auth/reset-password` | POST | Anonymous | Reset password with token |
-| | `/api/v1/auth/change-password` | POST | Authenticated | Change active password |
+| | `/api/v1/auth/change-password` | POST | Authenticated | Change the signed-in user's password (no user id in the body; a wrong current password is a field error, not 401) |
 | | `/api/v1/auth/me` | GET | Authenticated | User, tenant, active company, companies, roles, permissions (§9.2) |
 | | `/api/v1/auth/switch-company` | POST | Authenticated | Re-issue tokens for another allowed company *(new)* |
 | | `/api/v1/auth/sessions` | GET | Authenticated | List active login devices |
@@ -2358,9 +2358,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/onboarding/checklists` | POST | `onboarding.manage`| Create onboarding checklist |
 | | `/api/v1/onboarding/employee/{id}` | GET | `onboarding.view` | Get employee onboarding state |
 | | `/api/v1/onboarding/verify-item` | PATCH | `onboarding.manage`| Verify onboarding item |
-| **Attendance Engine** | `/api/v1/attendance/check-in` | POST | `attendance.self` | Self clock-in (GPS/Selfie/Web)|
-| | `/api/v1/attendance/check-out` | POST | `attendance.self` | Self clock-out (GPS/Web) |
-| | `/api/v1/attendance/today` | GET | `attendance.self` | Get today's punch status |
+| **Attendance Engine** | `/api/v1/attendance/check-in` | POST | `attendance.self` | Self clock-in (GPS/Selfie/Web). "Today" and lateness use the branch timezone; refused before the joining date or after employment ends |
+| | `/api/v1/attendance/check-out` | POST | `attendance.self` | Self clock-out (GPS/Web). Closes yesterday's open night-shift record the next morning |
+| | `/api/v1/attendance/today` | GET | `attendance.self` | Get today's punch status (branch timezone) |
+| | `/api/v1/attendance/me` | GET | `attendance.self` | My records for a date range (up to 366 days) *(new)* |
+| | `/api/v1/attendance/me/summary` | GET | `attendance.self` | My monthly summary *(new)* |
+| | `/api/v1/attendance/corrections/mine` | GET | `attendance.self` | My correction requests, paged *(new)* |
 | | `/api/v1/attendance/history/{id}` | GET | `attendance.view` | Get employee punch history |
 | | `/api/v1/attendance/summary` | GET | `attendance.view` | Monthly attendance report |
 | | `/api/v1/attendance/live-status` | GET | `attendance.view` | Real-time presence dashboard |

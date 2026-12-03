@@ -10,6 +10,7 @@ using Workora.Application.Features.Attendance.Commands.RejectAttendanceCorrectio
 using Workora.Application.Features.Attendance.Commands.RequestAttendanceCorrection;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceCorrectionsList;
+using Workora.Application.Features.Attendance.Queries.GetMyAttendance;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceHistory;
 using Workora.Application.Features.Attendance.Queries.GetAttendanceSummary;
 using Workora.Application.Features.Attendance.Queries.GetDailyAttendance;
@@ -71,6 +72,38 @@ public class AttendanceController : ControllerBase
     [Authorize(Policy = "attendance.self")]
     public async Task<ApiResponse<AttendanceRecordDto?>> GetTodayStatus()
         => await _mediator.Send(new GetTodayAttendanceStatusQuery());
+
+    /// <summary>
+    /// Gets the caller's own attendance records in a date range.
+    /// </summary>
+    /// <param name="startDate">First day.</param>
+    /// <param name="endDate">Last day.</param>
+    /// <returns>The caller's records, newest first.</returns>
+    [HttpGet("me")]
+    [Authorize(Policy = "attendance.self")]
+    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetMyAttendance([FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate)
+        => await _mediator.Send(new GetMyAttendanceQuery(startDate, endDate));
+
+    /// <summary>
+    /// Gets the caller's own month summary.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month (1-12).</param>
+    /// <returns>Counts of present, late, absent and other days.</returns>
+    [HttpGet("me/summary")]
+    [Authorize(Policy = "attendance.self")]
+    public async Task<ApiResponse<AttendanceSummaryDto>> GetMyAttendanceSummary([FromQuery] int year, [FromQuery] int month)
+        => await _mediator.Send(new GetMyAttendanceSummaryQuery(year, month));
+
+    /// <summary>
+    /// Gets the caller's own correction requests.
+    /// </summary>
+    /// <param name="query">Paging and status filter.</param>
+    /// <returns>A paginated list of the caller's correction requests.</returns>
+    [HttpGet("corrections/mine")]
+    [Authorize(Policy = "attendance.self")]
+    public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> GetMyCorrections([FromQuery] GetMyCorrectionsQuery query)
+        => await _mediator.Send(query);
 
     /// <summary>
     /// Gets the daily register: every employee of the company on a date with their attendance that day.

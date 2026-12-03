@@ -10,4 +10,4 @@ namespace Workora.Application.Features.Authentication.Commands.ChangePassword;
 /// <param name="UserId">The ID of the user.</param>
 /// <param name="OldPassword">The user's current password.</param>
 /// <param name="NewPassword">The new password to set.</param>
-public record ChangePasswordCommand(int UserId, string OldPassword, string NewPassword) : IRequest<ApiResponse<ChangePasswordResponseDto>>;
+public record ChangePasswordCommand(string OldPassword, string NewPassword) : IRequest<ApiResponse<ChangePasswordResponseDto>>;

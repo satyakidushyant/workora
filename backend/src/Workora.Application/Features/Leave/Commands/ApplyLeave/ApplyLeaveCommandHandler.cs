@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Entities;
@@ -54,7 +55,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveRequestDto>> Handle(ApplyLeaveCommand request, CancellationToken ct)
     {
-        var self = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
 
         Employee? employee;
         if (request.EmployeeId.HasValue && request.EmployeeId.Value != self?.Id)

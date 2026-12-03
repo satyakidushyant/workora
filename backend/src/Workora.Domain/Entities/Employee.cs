@@ -251,8 +251,8 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public void UpdateSelfProfile(string? phone, string? address)
     {
-        Phone = phone;
-        Address = address;
+        Phone = string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        Address = string.IsNullOrWhiteSpace(address) ? null : address.Trim();
     }
 
     /// <summary>

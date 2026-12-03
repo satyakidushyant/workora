@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
@@ -60,7 +61,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveRequestAlreadyClosed.GetDescription());
         }
 
-        var self = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
         var isOwner = self != null && self.Id == leaveRequest.EmployeeId;
         var isApprover = _currentUserService.HasPermission("leave.approve") || _currentUserService.HasPermission("leave.manage");
         var wasApproved = leaveRequest.Status == LeaveRequestStatus.Approved;

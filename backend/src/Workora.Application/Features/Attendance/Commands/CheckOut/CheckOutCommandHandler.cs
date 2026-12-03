@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
@@ -61,12 +62,20 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         }
 
         var now = DateTimeOffset.UtcNow;
-        var today = DateOnly.FromDateTime(now.DateTime);
-
+        var (today, _) = AttendanceClock.Local(now, employee.Branch?.Timezone);
         var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
         if (existing == null || !existing.CheckInTime.HasValue)
         {
-            return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceMustCheckInFirst.GetDescription());
+            // A night shift that started yesterday is checked out the next morning.
+            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), ct);
+            if (yesterday is { CheckInTime: not null, CheckOutTime: null } && yesterday.Shift?.SpansMidnight == true)
+            {
+                existing = yesterday;
+            }
+            else
+            {
+                return ApiResponse<AttendanceRecordDto>.Fail(ResponseMessage.AttendanceMustCheckInFirst.GetDescription());
+            }
         }
 
         existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);

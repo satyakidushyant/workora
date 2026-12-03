@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
@@ -59,7 +60,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(ResponseMessage.LeaveOnlyPendingCanBeRejected.GetDescription());
         }
 
-        var approver = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var approver = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
         if (approver != null && approver.Id == leaveRequest.EmployeeId)
         {
             return ApiResponse<LeaveRequestDto>.Fail("You cannot approve or reject your own leave request.");

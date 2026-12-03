@@ -13,5 +13,10 @@ public class UpdateMyEmployeeProfileCommandValidator : AbstractValidator<UpdateM
     /// </summary>
     public UpdateMyEmployeeProfileCommandValidator()
     {
+        RuleFor(x => x.Phone)
+            .MaximumLength(20).WithMessage("Phone must be 20 characters or fewer.")
+            .Matches(@"^\+?[0-9 ()-]{6,20}$").WithMessage("Enter a valid phone number.")
+            .When(x => !string.IsNullOrWhiteSpace(x.Phone));
+        RuleFor(x => x.Address).MaximumLength(500).WithMessage("Address must be 500 characters or fewer.");
     }
 }

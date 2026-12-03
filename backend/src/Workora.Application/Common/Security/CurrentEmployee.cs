@@ -2,17 +2,17 @@ using Workora.Application.Common.Interfaces;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
-namespace Workora.Application.Features.Leave.Common;
+namespace Workora.Application.Common.Security;
 
 /// <summary>
 /// Finds the employee record of the signed-in user.
 /// </summary>
-public static class LeaveActor
+public static class CurrentEmployee
 {
     /// <summary>
-    /// Returns the caller's employee record, or null when the user has none.
+    /// Returns the caller's employee record (with department, designation and branch), or null when the user has none.
     /// </summary>
-    public static async Task<Employee?> GetCurrentEmployeeAsync(
+    public static async Task<Employee?> GetAsync(
         ICurrentUserService currentUser,
         IUserRepository users,
         IEmployeeRepository employees,

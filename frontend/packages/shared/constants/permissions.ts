@@ -36,6 +36,7 @@ export const Permissions = {
   DesignationsDelete: 'designations.delete',
   BranchesView: 'branches.view',
   BranchesManage: 'branches.manage',
+  AttendanceSelf: 'attendance.self',
   AttendanceView: 'attendance.view',
   AttendanceManage: 'attendance.manage',
   AttendanceApprove: 'attendance.approve',

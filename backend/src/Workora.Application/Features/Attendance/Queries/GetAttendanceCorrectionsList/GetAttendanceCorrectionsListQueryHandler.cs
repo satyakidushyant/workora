@@ -39,12 +39,12 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
             request.PageSize,
             request.Status,
             targetCompanyId,
-            ct);
+            ct: ct);
 
         var totalCount = await _attendanceRepository.GetCorrectionsCountAsync(
             request.Status,
             targetCompanyId,
-            ct);
+            ct: ct);
 
         var dtos = _mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(corrections);
         var paged = new PagedResponse<AttendanceCorrectionDto>(dtos, totalCount, request.PageNumber, request.PageSize);

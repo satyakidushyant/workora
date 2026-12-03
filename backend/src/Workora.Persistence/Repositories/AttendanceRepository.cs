@@ -37,7 +37,7 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken ct = default)
     {
         var query = _dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
@@ -48,9 +48,12 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
         if (companyId.HasValue)
         {
             var cid = companyId.Value;
-            query = query.Where(c => c.AttendanceRecord.Employee != null &&
-                ((c.AttendanceRecord.Employee.Department != null && c.AttendanceRecord.Employee.Department.CompanyId == cid) ||
-                 (c.AttendanceRecord.Employee.Branch != null && c.AttendanceRecord.Employee.Branch.CompanyId == cid)));
+            query = query.Where(c => c.AttendanceRecord.Employee.CompanyId == cid);
+        }
+
+        if (employeeId.HasValue)
+        {
+            query = query.Where(c => c.AttendanceRecord.EmployeeId == employeeId.Value);
         }
 
         if (status.HasValue)
@@ -66,7 +69,7 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, CancellationToken ct = default)
+    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken ct = default)
     {
         var query = _dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
@@ -77,9 +80,12 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
         if (companyId.HasValue)
         {
             var cid = companyId.Value;
-            query = query.Where(c => c.AttendanceRecord.Employee != null &&
-                ((c.AttendanceRecord.Employee.Department != null && c.AttendanceRecord.Employee.Department.CompanyId == cid) ||
-                 (c.AttendanceRecord.Employee.Branch != null && c.AttendanceRecord.Employee.Branch.CompanyId == cid)));
+            query = query.Where(c => c.AttendanceRecord.Employee.CompanyId == cid);
+        }
+
+        if (employeeId.HasValue)
+        {
+            query = query.Where(c => c.AttendanceRecord.EmployeeId == employeeId.Value);
         }
 
         if (status.HasValue)

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -65,7 +66,16 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
         }
 
         var now = DateTimeOffset.UtcNow;
-        var today = DateOnly.FromDateTime(now.DateTime);
+        var (today, localTime) = AttendanceClock.Local(now, employee.Branch?.Timezone);
+        if (today < employee.HireDate)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail($"You can check in from your joining date ({employee.HireDate:yyyy-MM-dd}).");
+        }
+
+        if (employee.TerminationDate.HasValue && today > employee.TerminationDate.Value)
+        {
+            return ApiResponse<AttendanceRecordDto>.Fail("Your employment has ended.");
+        }
 
         var existing = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
         if (existing != null && existing.CheckInTime.HasValue)
@@ -78,11 +88,8 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
 
         if (shiftAssignment?.Shift != null)
         {
-            var shiftStart = shiftAssignment.Shift.StartTime;
-            var currentTimeOnly = TimeOnly.FromTimeSpan(now.TimeOfDay);
-            var graceThreshold = shiftStart.AddMinutes(shiftAssignment.Shift.GracePeriodMinutes);
-
-            if (currentTimeOnly > graceThreshold)
+            // Lateness is judged on the branch's wall clock, not UTC.
+            if (AttendanceClock.IsLate(localTime, shiftAssignment.Shift.StartTime, shiftAssignment.Shift.GracePeriodMinutes))
             {
                 status = AttendanceStatus.Late;
             }

@@ -3,6 +3,7 @@ using Workora.Domain.Enums;
 using Workora.Domain.Extensions;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
@@ -57,8 +58,17 @@ public class GetTodayAttendanceStatusQueryHandler : IRequestHandler<GetTodayAtte
             return ApiResponse<AttendanceRecordDto?>.Fail(ResponseMessage.NoEmployeeLinkedToUser.GetDescription());
         }
 
-        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var (today, _) = AttendanceClock.Local(DateTimeOffset.UtcNow, employee.Branch?.Timezone);
         var record = await _attendanceRepository.GetByDateAsync(employee.Id, today, ct);
+        if (record == null)
+        {
+            // Still on last night's shift: show that record so the employee can check out.
+            var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), ct);
+            if (yesterday is { CheckInTime: not null, CheckOutTime: null } && yesterday.Shift?.SpansMidnight == true)
+            {
+                record = yesterday;
+            }
+        }
         var dto = record != null ? _mapper.Map<AttendanceRecordDto>(record) : null;
 
         return ApiResponse<AttendanceRecordDto?>.Success(dto);

@@ -13,8 +13,8 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
     /// </summary>
     public ChangePasswordCommandValidator()
     {
-        RuleFor(v => v.UserId).NotEmpty();
-        RuleFor(v => v.OldPassword).NotEmpty();
+        RuleFor(v => v.OldPassword).NotEmpty().WithMessage("Enter your current password.");
+        RuleFor(v => v.NewPassword).NotEqual(v => v.OldPassword).WithMessage("Choose a password different from the current one.");
         RuleFor(v => v.NewPassword)
             .NotEmpty()
             .MinimumLength(8)

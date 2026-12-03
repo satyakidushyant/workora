@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Enums;
@@ -40,7 +41,7 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetMyLeaveBalancesQuery request, CancellationToken ct)
     {
-        var employee = await LeaveActor.GetCurrentEmployeeAsync(_currentUserService, _userRepository, _employeeRepository, ct);
+        var employee = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, ct);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success([], "Your user account is not linked to an employee record.");
