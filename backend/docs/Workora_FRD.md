@@ -944,6 +944,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-37.4 | **New (3.0)** Emails shall use the issuing company's display name and HR reply-to address; templates may be overridden per tenant. | Should |
 | FR-37.5 | **New (3.0)** Platform users shall be able to send a broadcast (e.g., maintenance notice) to TenantAdmins of selected or all tenants. | Could |
 
+**As built (2026-12-04), in-app notifications (FR-37.1 in part, FR-37.3):** A bell in the top bar shows how many notifications the person has not read and the latest ones; the Notifications page lists them all or only the unread ones, and opening one marks it read and goes to the page it is about. People are told when they need to act: a leave request to review (the employee's manager if they can approve leave, otherwise everyone who can), a leave request waiting for HR approval, a task or helpdesk ticket given to them. And when something of theirs changes: leave approved (or approved by the manager and now with HR) or not approved with the reason, salary paid and the payslip ready, an expense claim approved by the manager, approved by finance or rejected with the reason, a ticket resolved, a document verified or sent back with the reason. Nobody is told about their own action, nothing is sent when the action fails, and everyone sees only their own notifications. Not built yet: email, push and SMS (FR-37.2), the missed-punch and document-expiry reminders (FR-37.1), per-company email templates (FR-37.4) and platform broadcasts (FR-37.5).
+
 ---
 
 ## 4. Functional Requirements — Access Control, Tenancy & Navigation

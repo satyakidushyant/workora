@@ -3,6 +3,7 @@ using Workora.Application.Common;
 using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -17,14 +18,17 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
     private readonly IExpenseReviewerResolver _reviewers;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public ReviewExpenseClaimCommandHandler(IExpenseClaimRepository claims, IExpenseReviewerResolver reviewers, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public ReviewExpenseClaimCommandHandler(IExpenseClaimRepository claims, IExpenseReviewerResolver reviewers, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork,
+        INotifier notifier)
     {
         _claims = claims;
         _reviewers = reviewers;
         _self = self;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
     }
 
     /// <inheritdoc />
@@ -67,6 +71,14 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
                 claim.Reject(request.Reason!.Trim());
                 break;
         }
+
+        var content = request.Action switch
+        {
+            ExpenseReviewAction.ManagerApprove => NotificationTexts.ExpenseManagerApproved(claim.Amount, claim.ExpenseDate),
+            ExpenseReviewAction.FinanceApprove => NotificationTexts.ExpenseApproved(claim.Amount, claim.ExpenseDate),
+            _ => NotificationTexts.ExpenseRejected(claim.Amount, claim.ExpenseDate, request.Reason!)
+        };
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(claim.EmployeeId), content, cancellationToken);
 
         _claims.Update(claim);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

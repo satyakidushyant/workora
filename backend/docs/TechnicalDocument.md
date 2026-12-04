@@ -1972,10 +1972,11 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 - `user_id` (int, FK to `users`, NOT NULL)
 - `title` (varchar(200), NOT NULL)
 - `message` (varchar(1000), NOT NULL)
-- `type` (varchar(50), NOT NULL) -- LeaveUpdate, PayrollFinalized, TaskAssigned, TicketResponse, ExpiryAlert
+- `type` (int, NOT NULL) -- 1 Info, 2 Warning, 3 Success, 4 Alert (decides the icon; what happened is in the title)
 - `is_read` (bool, NOT NULL DEFAULT false)
 - `read_at` (timestamptz, NULL)
-- `action_url` (varchar(500), NULL)
+- `action_url` (varchar(500), NULL) -- a portal path such as `/app/leave/my`; the web app follows only `/app/...` links
+- `created_at` (timestamptz, NOT NULL); index (`user_id`, `is_read`)
 
 ### 11.14 Training & Development Tables
 #### `training_programs`
@@ -2267,7 +2268,8 @@ Workora.Application/Features/{Module}/
 - **Primary Actor**: System / All Users
 - **Traceability**: `FR-37.1` to `FR-37.3`
 - **Commands**: `MarkNotificationReadCommand`, `MarkAllNotificationsReadCommand`
-- **Queries**: `ListMyNotificationsQuery`, `GetUnreadNotificationsCountQuery`
+- **Queries**: `GetNotificationsQuery`, `GetUnreadNotificationCountQuery`
+- **As built (2026-12-04)**: in-app notifications only. `INotifier` (`Notifier`) is called by a module's handler before its own `SaveChanges`, so a notification is stored only with the action it tells about and a refused action tells nobody; recipients are resolved from `NotificationRecipients` (employees' sign-ins through `users.employee_id` or `employees.user_id`; users whose roles grant a permission in the company, where a user with no `user_company_access` rows counts for every company; or, for approvals, the employee's manager when the manager holds the permission, otherwise every holder). The person acting is never notified of their own action, and a failure finding recipients is logged and never fails the action. Text comes from `NotificationTexts` (words in `NotificationMessages`, links and lengths in `NotificationLimits`; over-long text is cut). Sent on: leave applied (to the approvers, `leave.approve`), approved by the manager (to the employee, and to the approvers when HR approval follows), approved or rejected with the reason (to the employee); payroll run paid (`DisbursePayrollRunCommand`, to each employee in it); expense claim approved by the manager, approved by finance, rejected with the reason (to the claimant); task given or reassigned (to the assignee); helpdesk ticket assigned (to the agent) and resolved (to the raiser); document verified or sent back with the reason (to the employee). `NotificationHandlers`: a page (at most 50, newest first) with the unread count, the unread count, mark one read (another user's notification is not found; the first read time is kept), mark all read; every user sees only their own, whatever their role. The old handlers, AutoMapper profile and the mark-read that did not check the owner were removed. Not built: email, push and SMS (`FR-37.2`), missed-punch and document-expiry reminders (no scheduler yet), per-tenant email templates (`FR-37.4`) and platform broadcasts (`FR-37.5`).
 
 ---
 
@@ -2639,10 +2641,10 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/policies/{id}/versions` · `/versions/{versionId}` | POST · GET | `policies.manage` · `policies.view` | Start a new version; read one version |
 | | `/api/v1/policies/{id}/draft` · `/draft/file` | PUT · DELETE · POST | `policies.manage` | Save or discard the draft; attach (multipart `file`) or remove the draft's file |
 | | `/api/v1/policies/versions/{versionId}/file` | GET | `policies.view` | Download a version's file (streamed through the API) |
-| **Notifications Hub** | `/api/v1/notifications` | GET | Authenticated | List user notifications |
-| | `/api/v1/notifications/unread-count` | GET | Authenticated | Get unread count badge |
-| | `/api/v1/notifications/{id}/read` | PATCH | Authenticated | Mark notification read |
-| | `/api/v1/notifications/read-all` | PATCH | Authenticated | Mark all notifications read |
+| **Notifications** (module `NOTIFICATIONS`, every plan) | `/api/v1/notifications` | GET | Authenticated | The caller's own notifications, newest first: `unreadOnly`, `pageNumber`, `pageSize` (≤ 50); returns the page and `unreadCount` |
+| | `/api/v1/notifications/unread-count` | GET | Authenticated | The caller's unread count, for the bell |
+| | `/api/v1/notifications/{id}/read` | PATCH | Authenticated | Mark one of the caller's notifications read (anyone else's is not found) |
+| | `/api/v1/notifications/read-all` | PATCH | Authenticated | Mark all of the caller's notifications read |
 | **Workora AI** (module `WORKORA_AI`, Enterprise plan) | `/api/v1/ai/options` | GET | Authenticated | Topics the caller may ask about (plan + the matching API permission) and whether Claude answers |
 | | `/api/v1/ai/ask` | POST | Authenticated | Answer a question from the caller's own data: `question` (≤ 1,000 characters) and, for Claude, up to 10 earlier messages (`history`) |
 | **Reports** (module `REPORTS`, every plan) | `/api/v1/reports/options` | GET | `reports.view` | What the caller sees: team only, payroll, export, all companies |

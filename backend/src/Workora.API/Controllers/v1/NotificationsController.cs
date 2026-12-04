@@ -11,7 +11,8 @@ using Workora.Shared.Responses;
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for user inbox notifications and unread counters.
+/// The signed-in user's in-app notifications: what happened to their leave, payslips, claims, tasks, tickets and documents,
+/// and what is waiting for them to act on. Every user sees only their own.
 /// </summary>
 [ApiController]
 [Route("api/v1/notifications")]
@@ -31,40 +32,41 @@ public class NotificationsController : ControllerBase
     }
 
     #region Notifications
+
     /// <summary>
-    /// Gets a paginated list of notifications for the authenticated user.
+    /// Gets a page of the signed-in user's notifications, newest first, with the unread count.
     /// </summary>
-    /// <param name="query">Pagination and read status filter.</param>
+    /// <param name="query">Page number, page size (at most 50) and whether to list only unread ones.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A paginated list of notifications.</returns>
+    /// <returns>The page of notifications and the unread count.</returns>
     [HttpGet]
-    public async Task<ApiResponse<PagedResponse<NotificationDto>>> GetNotifications([FromQuery] GetNotificationsListQuery query, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<NotificationPageDto>> GetNotifications([FromQuery] GetNotificationsQuery query, CancellationToken cancellationToken = default)
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
-    /// Gets the count of unread notifications for the user's top-bar badge.
+    /// Gets how many notifications the signed-in user has not read, for the top-bar badge.
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The unread count.</returns>
     [HttpGet("unread-count")]
     public async Task<ApiResponse<UnreadNotificationCountDto>> GetUnreadCount(CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetUnreadNotificationsCountQuery(), cancellationToken);
+        => await _mediator.Send(new GetUnreadNotificationCountQuery(), cancellationToken);
 
     /// <summary>
-    /// Marks a specific notification as read.
+    /// Marks one of the signed-in user's notifications as read. Another user's notification is reported as not found.
     /// </summary>
-    /// <param name="id">The notification ID.</param>
+    /// <param name="id">The notification id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A confirmation response.</returns>
+    /// <returns>True when it is marked read.</returns>
     [HttpPatch("{id:int}/read")]
     public async Task<ApiResponse<bool>> MarkRead(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkNotificationReadCommand(id), cancellationToken);
 
     /// <summary>
-    /// Marks all notifications as read for the authenticated user.
+    /// Marks all of the signed-in user's notifications as read.
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A confirmation response.</returns>
+    /// <returns>True when they are marked read.</returns>
     [HttpPatch("read-all")]
     public async Task<ApiResponse<bool>> MarkAllRead(CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);

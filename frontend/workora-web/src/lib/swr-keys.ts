@@ -94,6 +94,9 @@ export const keys = {
   // Reports are read-only; every key starts with 'rep'.
   reportOptions: (companyUuid: string) => ['c', companyUuid, 'rep-options'] as const,
   assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
+  // Every notification key starts with 'notif' so reading one refreshes the bell and the page.
+  notifications: (companyUuid: string, q: object) => ['c', companyUuid, 'notif-list', q] as const,
+  notificationCount: (companyUuid: string) => ['c', companyUuid, 'notif-count'] as const,
   report: (companyUuid: string, kind: string, q: object) => ['c', companyUuid, 'rep', kind, q] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,

@@ -3,6 +3,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Tasks.Commands;
 using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -23,11 +24,12 @@ public class TaskCommandHandlers :
     private readonly ITaskActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public TaskCommandHandlers(ITaskItemRepository tasks, IEmployeeRepository employees, ITaskActorResolver actors,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
     {
         _tenant = tenant;
         _tasks = tasks;
@@ -35,6 +37,7 @@ public class TaskCommandHandlers :
         _actors = actors;
         _clock = clock;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
     }
 
     private DateOnly Today => DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);
@@ -85,6 +88,8 @@ public class TaskCommandHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name,
             employee.Id == actor.EmployeeId ? TaskMessages.CreatedTask : string.Format(TaskMessages.CreatedTaskForFormat, NameOf(employee)), _clock.UtcNow);
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id),
+            NotificationTexts.TaskAssigned(actor.Name, task.Title, task.DueDate, task.Id), cancellationToken);
         return await SavedAsync(task, actor, TaskMessages.Created, cancellationToken);
     }
 
@@ -110,6 +115,8 @@ public class TaskCommandHandlers :
             if (employee == null) return error!;
             task.Reassign(employee.Id);
             changes.Add($"gave it to {NameOf(employee)}");
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id),
+                NotificationTexts.TaskAssigned(actor.Name, request.Title.Trim(), request.DueDate, task.Id), cancellationToken);
         }
 
         if (request.DueDate != task.DueDate) changes.Add($"moved the due date to {request.DueDate:dd MMM yyyy}");

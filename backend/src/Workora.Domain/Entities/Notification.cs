@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Domain.Entities;
 
@@ -59,34 +60,32 @@ public class Notification : TenantOptionalEntity
     private Notification() { }
 
     /// <summary>
-    /// Creates a new Notification instance.
+    /// Creates a notification for a user. Text longer than the column is cut so a notification never fails the save it rides on.
     /// </summary>
-    public static Notification Create(
-        int userId,
-        string title,
-        string message,
-        NotificationType type = NotificationType.Info,
-        string? actionUrl = null)
+    public static Notification Create(int userId, string title, string message, NotificationType type, string? actionUrl, DateTimeOffset createdAt)
     {
         return new Notification
         {
             UserId = userId,
-            Title = title,
-            Message = message,
+            Title = Cut(title.Trim(), NotificationLimits.TitleMaxLength),
+            Message = Cut(message.Trim(), NotificationLimits.MessageMaxLength),
             Type = type,
-            ActionUrl = actionUrl,
+            ActionUrl = string.IsNullOrWhiteSpace(actionUrl) || actionUrl.Length > NotificationLimits.ActionUrlMaxLength ? null : actionUrl,
             IsRead = false,
-            CreatedAt = DateTimeOffset.UtcNow,
+            CreatedAt = createdAt,
             IsActive = true
         };
     }
 
     /// <summary>
-    /// Marks the notification as read.
+    /// Marks the notification as read; reading it again keeps the first time.
     /// </summary>
-    public void MarkAsRead()
+    public void MarkAsRead(DateTimeOffset at)
     {
+        if (IsRead) return;
         IsRead = true;
-        ReadAt = DateTimeOffset.UtcNow;
+        ReadAt = at;
     }
+
+    private static string Cut(string text, int max) => text.Length <= max ? text : text[..(max - 1)] + "\u2026";
 }

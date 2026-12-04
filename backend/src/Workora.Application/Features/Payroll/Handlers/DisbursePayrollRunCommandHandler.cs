@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -16,6 +17,7 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -24,10 +26,12 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
     public DisbursePayrollRunCommandHandler(
         IPayrollRepository payrollRepository,
         IUnitOfWork unitOfWork,
+        INotifier notifier,
         IMapper mapper)
     {
         _payrollRepository = payrollRepository;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _mapper = mapper;
     }
 
@@ -46,6 +50,8 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
         }
 
         run.Disburse();
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(run.Payslips.Select(p => p.EmployeeId).ToArray()),
+            NotificationTexts.PayslipReady(run.PeriodMonth, run.PeriodYear), cancellationToken);
         _payrollRepository.Update(run);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

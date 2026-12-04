@@ -4,6 +4,7 @@ using Workora.Application.Common.Models;
 using Workora.Application.Features.Documents.Commands;
 using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Documents.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Exceptions;
 using Workora.Domain.Interfaces;
@@ -27,11 +28,12 @@ public class DocumentCommandHandlers :
     private readonly IFileStorageService _storage;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public DocumentCommandHandlers(IDocumentRepository documents, IEmployeeRepository employees, IDocumentActorResolver actors, IFileStorageService storage,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
     {
         _documents = documents;
         _employees = employees;
@@ -39,6 +41,7 @@ public class DocumentCommandHandlers :
         _storage = storage;
         _clock = clock;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _tenant = tenant;
     }
 
@@ -146,6 +149,13 @@ public class DocumentCommandHandlers :
         catch (DomainException e)
         {
             return ApiResponse<DocumentDto>.Fail(e.Message);
+        }
+
+        if (document.EmployeeId.HasValue)
+        {
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(document.EmployeeId.Value),
+                request.Verify ? NotificationTexts.DocumentVerified(document.Title) : NotificationTexts.DocumentRejected(document.Title, request.Reason!),
+                cancellationToken);
         }
         return await SavedAsync(document, actor, request.Verify ? DocumentMessages.Verified : DocumentMessages.Rejected, cancellationToken);
     }

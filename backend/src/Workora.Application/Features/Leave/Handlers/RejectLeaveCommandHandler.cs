@@ -4,6 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -23,6 +24,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     private readonly IUserRepository _userRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -35,6 +37,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
+        INotifier notifier,
         IMapper mapper)
     {
         _leaveRequestRepository = leaveRequestRepository;
@@ -43,6 +46,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         _userRepository = userRepository;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _mapper = mapper;
     }
 
@@ -79,6 +83,9 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         {
             balance.ReleaseDays(leaveRequest.DaysCount);
         }
+
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(leaveRequest.EmployeeId),
+            NotificationTexts.LeaveRejected(leaveRequest.LeaveType?.Name, leaveRequest.StartDate, leaveRequest.EndDate, request.Comments), cancellationToken);
 
         _leaveRequestRepository.Update(leaveRequest);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

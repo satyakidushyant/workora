@@ -1,0 +1,87 @@
+using System.Globalization;
+using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
+using M = Workora.Shared.Constants.Messages.NotificationMessages;
+
+namespace Workora.Application.Features.Notifications.Common;
+
+/// <summary>The notifications other modules send: their words, kind and link.</summary>
+public static class NotificationTexts
+{
+    private static readonly CultureInfo Invariant = CultureInfo.InvariantCulture;
+
+    private static string Day(DateOnly d) => d.ToString(NotificationLimits.DateFormat, Invariant);
+
+    private static string Money(decimal amount) => amount.ToString("N2", Invariant);
+
+    private static string LeaveName(string? leaveType) => string.IsNullOrWhiteSpace(leaveType) ? M.LeaveFallbackName : leaveType.Trim();
+
+    /// <summary>To the approvers: an employee asked for leave.</summary>
+    public static NotificationContent LeaveApplied(string employee, string? leaveType, DateOnly start, DateOnly end, decimal days) =>
+        new(M.LeaveAppliedTitle, string.Format(Invariant, M.LeaveAppliedFormat, employee, LeaveName(leaveType), Day(start), Day(end), days.ToString("0.#", Invariant)),
+            NotificationType.Info, NotificationLimits.LeaveApprovalsUrl);
+
+    /// <summary>To HR: the manager approved and the leave type needs HR as well.</summary>
+    public static NotificationContent LeaveWaitingHr(string employee, string? leaveType, DateOnly start, DateOnly end) =>
+        new(M.LeaveWaitingHrTitle, string.Format(Invariant, M.LeaveWaitingHrFormat, employee, LeaveName(leaveType), Day(start), Day(end)),
+            NotificationType.Info, NotificationLimits.LeaveApprovalsUrl);
+
+    /// <summary>To the employee: the leave is approved, or the manager approved and HR is next.</summary>
+    public static NotificationContent LeaveApproved(string? leaveType, DateOnly start, DateOnly end, bool final) => final
+        ? new(M.LeaveApprovedTitle, string.Format(Invariant, M.LeaveApprovedFormat, LeaveName(leaveType), Day(start), Day(end)),
+            NotificationType.Success, NotificationLimits.MyLeaveUrl)
+        : new(M.LeaveManagerApprovedTitle, string.Format(Invariant, M.LeaveManagerApprovedFormat, LeaveName(leaveType), Day(start), Day(end)),
+            NotificationType.Info, NotificationLimits.MyLeaveUrl);
+
+    /// <summary>To the employee: the leave was not approved.</summary>
+    public static NotificationContent LeaveRejected(string? leaveType, DateOnly start, DateOnly end, string? reason) =>
+        new(M.LeaveRejectedTitle, string.IsNullOrWhiteSpace(reason)
+                ? string.Format(Invariant, M.LeaveRejectedFormat, LeaveName(leaveType), Day(start), Day(end))
+                : string.Format(Invariant, M.LeaveRejectedWithReasonFormat, LeaveName(leaveType), Day(start), Day(end), reason.Trim()),
+            NotificationType.Warning, NotificationLimits.MyLeaveUrl);
+
+    /// <summary>To each employee paid in a run.</summary>
+    public static NotificationContent PayslipReady(int month, int year) =>
+        new(M.PayslipReadyTitle, string.Format(Invariant, M.PayslipReadyFormat, new DateOnly(year, month, 1).ToString(NotificationLimits.MonthFormat, Invariant)),
+            NotificationType.Success, NotificationLimits.MyPayslipsUrl);
+
+    /// <summary>To the claimant: the manager approved and finance is next.</summary>
+    public static NotificationContent ExpenseManagerApproved(decimal amount, DateOnly date) =>
+        new(M.ExpenseManagerApprovedTitle, string.Format(Invariant, M.ExpenseManagerApprovedFormat, Money(amount), Day(date)),
+            NotificationType.Info, NotificationLimits.MyExpensesUrl);
+
+    /// <summary>To the claimant: finance approved the claim.</summary>
+    public static NotificationContent ExpenseApproved(decimal amount, DateOnly date) =>
+        new(M.ExpenseApprovedTitle, string.Format(Invariant, M.ExpenseApprovedFormat, Money(amount), Day(date)),
+            NotificationType.Success, NotificationLimits.MyExpensesUrl);
+
+    /// <summary>To the claimant: the claim was rejected.</summary>
+    public static NotificationContent ExpenseRejected(decimal amount, DateOnly date, string reason) =>
+        new(M.ExpenseRejectedTitle, string.Format(Invariant, M.ExpenseRejectedFormat, Money(amount), Day(date), reason.Trim()),
+            NotificationType.Warning, NotificationLimits.MyExpensesUrl);
+
+    /// <summary>To the assignee of a new or reassigned task.</summary>
+    public static NotificationContent TaskAssigned(string by, string title, DateOnly due, int taskId) =>
+        new(M.TaskAssignedTitle, string.Format(Invariant, M.TaskAssignedFormat, by, title, Day(due)),
+            NotificationType.Info, string.Format(Invariant, NotificationLimits.TaskUrlFormat, taskId));
+
+    /// <summary>To the agent a ticket was given to.</summary>
+    public static NotificationContent TicketAssigned(string number, string subject, int ticketId) =>
+        new(M.TicketAssignedTitle, string.Format(Invariant, M.TicketAssignedFormat, number, subject),
+            NotificationType.Info, string.Format(Invariant, NotificationLimits.TicketUrlFormat, ticketId));
+
+    /// <summary>To the employee who raised a ticket that is now resolved.</summary>
+    public static NotificationContent TicketResolved(string number, string subject) =>
+        new(M.TicketResolvedTitle, string.Format(Invariant, M.TicketResolvedFormat, number, subject),
+            NotificationType.Success, NotificationLimits.MyTicketsUrl);
+
+    /// <summary>To the employee whose document HR verified.</summary>
+    public static NotificationContent DocumentVerified(string title) =>
+        new(M.DocumentVerifiedTitle, string.Format(Invariant, M.DocumentVerifiedFormat, title),
+            NotificationType.Success, NotificationLimits.MyDocumentsUrl);
+
+    /// <summary>To the employee whose document HR did not accept.</summary>
+    public static NotificationContent DocumentRejected(string title, string reason) =>
+        new(M.DocumentRejectedTitle, string.Format(Invariant, M.DocumentRejectedFormat, title, reason.Trim()),
+            NotificationType.Warning, NotificationLimits.MyDocumentsUrl);
+}

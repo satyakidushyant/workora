@@ -10,9 +10,10 @@ import { UserMenu } from './user-menu';
 /**
  * Page frame used by both apps: sidebar, optional banners, top bar and content.
  * `contentKey` remounts the page when it changes (the tenant portal passes the active company).
+ * `headerEnd` sits before the account menu (the tenant portal puts the notification bell there).
  */
-export function AppShell({ navigation, homeLabel, banners, headerStart, contentKey, children }: {
-  navigation: NavGroup[]; homeLabel: string; banners?: ReactNode; headerStart?: ReactNode; contentKey?: string; children: ReactNode;
+export function AppShell({ navigation, homeLabel, banners, headerStart, headerEnd, contentKey, children }: {
+  navigation: NavGroup[]; homeLabel: string; banners?: ReactNode; headerStart?: ReactNode; headerEnd?: ReactNode; contentKey?: string; children: ReactNode;
 }) {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   return (
@@ -25,7 +26,7 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, contentK
             <Menu className="h-5 w-5" />
           </button>
           {headerStart}
-          <div className="ml-auto"><UserMenu /></div>
+          <div className="ml-auto flex items-center gap-2">{headerEnd}<UserMenu /></div>
         </header>
         <main key={contentKey} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       </div>

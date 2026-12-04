@@ -5,6 +5,7 @@ using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
@@ -26,6 +27,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     private readonly IGenericRepository<SystemSetting> _settingRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -40,6 +42,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         IGenericRepository<SystemSetting> settingRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
+        INotifier notifier,
         IMapper mapper)
     {
         _leaveRequestRepository = leaveRequestRepository;
@@ -50,6 +53,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         _settingRepository = settingRepository;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _mapper = mapper;
     }
 
@@ -146,6 +150,9 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             request.Reason.Trim());
 
         await _leaveRequestRepository.AddAsync(leaveRequest, cancellationToken);
+        await _notifier.NotifyAsync(NotificationRecipients.Approvers(PolicyNames.Leave.Approve, employee.CompanyId, employee.ManagerId),
+            NotificationTexts.LeaveApplied($"{employee.FirstName} {employee.LastName}".Trim(), leaveType.Name, request.StartDate, request.EndDate, days),
+            cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _leaveRequestRepository.GetWithDetailsAsync(leaveRequest.Id, cancellationToken);

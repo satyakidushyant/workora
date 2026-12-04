@@ -1,7 +1,4 @@
 namespace Workora.Application.Features.Notifications.DTOs;
 
-/// <summary>
-/// DTO representing unread notification count.
-/// </summary>
-public record UnreadNotificationCountDto(
-    int UnreadCount);
+/// <summary>How many notifications the signed-in user has not read.</summary>
+public record UnreadNotificationCountDto(int UnreadCount);

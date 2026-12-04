@@ -1,0 +1,23 @@
+/** User-facing notification texts. */
+export const NotificationMessages = {
+  Title: 'Notifications',
+  Description: 'What happened to your leave, payslips, claims, tasks, tickets and documents, and what is waiting for you.',
+  Open: 'Notifications',
+  OpenWithUnread: (n: number) => `Notifications, ${n} unread`,
+  All: 'All',
+  Unread: 'Unread',
+  MarkAllRead: 'Mark all read',
+  MarkRead: 'Mark read',
+  SeeAll: 'See all notifications',
+  Empty: 'No notifications yet',
+  EmptyHint: 'You will be told here when something needs you or something of yours changes.',
+  EmptyUnread: 'You are all caught up',
+  Previous: 'Previous',
+  Next: 'Next',
+  PageOf: (page: number, pages: number) => `Page ${page} of ${pages}`,
+  JustNow: 'just now',
+  MinutesAgo: (n: number) => `${n} min ago`,
+  HoursAgo: (n: number) => (n === 1 ? '1 hour ago' : `${n} hours ago`),
+  DaysAgo: (n: number) => (n === 1 ? 'yesterday' : `${n} days ago`),
+  LoadFailed: 'Notifications could not be loaded.',
+} as const;

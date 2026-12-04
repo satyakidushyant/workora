@@ -4,9 +4,11 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -23,6 +25,7 @@ public class ApproveLeaveCommandHandler : IRequestHandler<ApproveLeaveCommand, A
     private readonly IUserRepository _userRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly IMapper _mapper;
 
     /// <summary>
@@ -35,6 +38,7 @@ public class ApproveLeaveCommandHandler : IRequestHandler<ApproveLeaveCommand, A
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
+        INotifier notifier,
         IMapper mapper)
     {
         _leaveRequestRepository = leaveRequestRepository;
@@ -43,6 +47,7 @@ public class ApproveLeaveCommandHandler : IRequestHandler<ApproveLeaveCommand, A
         _userRepository = userRepository;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _mapper = mapper;
     }
 
@@ -82,6 +87,17 @@ public class ApproveLeaveCommandHandler : IRequestHandler<ApproveLeaveCommand, A
             {
                 balance.ApplyApproval(leaveRequest.DaysCount);
             }
+        }
+
+        var typeName = leaveRequest.LeaveType?.Name;
+        var final = leaveRequest.Status == LeaveRequestStatus.Approved;
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(leaveRequest.EmployeeId),
+            NotificationTexts.LeaveApproved(typeName, leaveRequest.StartDate, leaveRequest.EndDate, final), cancellationToken);
+        if (!final && leaveRequest.Employee != null)
+        {
+            await _notifier.NotifyAsync(NotificationRecipients.PermissionHolders(PolicyNames.Leave.Approve, leaveRequest.Employee.CompanyId),
+                NotificationTexts.LeaveWaitingHr($"{leaveRequest.Employee.FirstName} {leaveRequest.Employee.LastName}".Trim(), typeName,
+                    leaveRequest.StartDate, leaveRequest.EndDate), cancellationToken);
         }
 
         _leaveRequestRepository.Update(leaveRequest);

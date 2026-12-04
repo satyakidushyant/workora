@@ -1,0 +1,52 @@
+namespace Workora.Shared.Constants.Domain;
+
+/// <summary>
+/// Limits and links of the notifications module.
+/// </summary>
+public static class NotificationLimits
+{
+    /// <summary>Longest title kept; a longer one is cut.</summary>
+    public const int TitleMaxLength = 200;
+
+    /// <summary>Longest message kept; a longer one is cut.</summary>
+    public const int MessageMaxLength = 1000;
+
+    /// <summary>Longest link kept.</summary>
+    public const int ActionUrlMaxLength = 500;
+
+    /// <summary>Page size when none is asked for.</summary>
+    public const int DefaultPageSize = 20;
+
+    /// <summary>Largest page of notifications.</summary>
+    public const int MaxPageSize = 50;
+
+    /// <summary>How dates are written in notifications.</summary>
+    public const string DateFormat = "dd MMM yyyy";
+
+    /// <summary>How months are written in notifications.</summary>
+    public const string MonthFormat = "MMMM yyyy";
+
+    /// <summary>Leave requests waiting for a decision.</summary>
+    public const string LeaveApprovalsUrl = "/app/leave";
+
+    /// <summary>The employee's own leave.</summary>
+    public const string MyLeaveUrl = "/app/leave/my";
+
+    /// <summary>The employee's payslips.</summary>
+    public const string MyPayslipsUrl = "/app/my/payslips";
+
+    /// <summary>The employee's expense claims.</summary>
+    public const string MyExpensesUrl = "/app/my/expenses";
+
+    /// <summary>One task; {0} is its id.</summary>
+    public const string TaskUrlFormat = "/app/tasks/{0}";
+
+    /// <summary>One helpdesk ticket for the people working on it; {0} is its id.</summary>
+    public const string TicketUrlFormat = "/app/helpdesk/{0}";
+
+    /// <summary>The employee's own helpdesk tickets.</summary>
+    public const string MyTicketsUrl = "/app/my/helpdesk";
+
+    /// <summary>The employee's documents.</summary>
+    public const string MyDocumentsUrl = "/app/my/documents";
+}

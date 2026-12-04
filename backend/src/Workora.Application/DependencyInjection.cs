@@ -18,6 +18,7 @@ using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Performance.Common;
 using Workora.Application.Features.Tasks.Common;
+using Workora.Application.Features.Notifications.Common;
 
 namespace Workora.Application;
 
@@ -53,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<IAssistantTools, AssistantTools>();
         services.AddScoped<IReportScopeResolver, ReportScopeResolver>();
         services.AddScoped<IDocumentActorResolver, DocumentActorResolver>();
+        services.AddScoped<INotifier, Notifier>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
         services.AddMediatR(cfg =>

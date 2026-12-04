@@ -3,6 +3,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Helpdesk.DTOs;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -24,17 +25,19 @@ public class HelpdeskCommandHandlers :
     private readonly IHelpdeskActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public HelpdeskCommandHandlers(IHelpdeskTicketRepository tickets, IEmployeeRepository employees, IHelpdeskActorResolver actors,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
     {
         _tickets = tickets;
         _employees = employees;
         _actors = actors;
         _clock = clock;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
         _tenant = tenant;
     }
 
@@ -118,6 +121,8 @@ public class HelpdeskCommandHandlers :
             return FieldFail("assigneeId", HelpdeskMessages.AgentHasLeft);
 
         ticket.Assign(agent.Id);
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(agent.Id),
+            NotificationTexts.TicketAssigned(ticket.TicketNumber, ticket.Subject, ticket.Id), cancellationToken);
         ticket.AddComment(TicketCommentKind.Activity, actor.UserId, actor.Name,
             taking ? HelpdeskMessages.TookTicket : string.Format(HelpdeskMessages.AssignedToFormat, NameOf(agent)));
         return await SavedAsync(ticket, actor, HelpdeskMessages.TicketAssigned, cancellationToken);
@@ -142,6 +147,12 @@ public class HelpdeskCommandHandlers :
         if (!allowed) return NotAllowed();
 
         apply();
+        if (request.Move == TicketMove.Resolve)
+        {
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(ticket.RaisedByEmployeeId),
+                NotificationTexts.TicketResolved(ticket.TicketNumber, ticket.Subject), cancellationToken);
+        }
+
         // The resolution, the reopen reason or a closing word goes on the thread as a reply everyone sees.
         ticket.AddComment(TicketCommentKind.Activity, actor.UserId, actor.Name, line);
         if (!string.IsNullOrWhiteSpace(request.Comment))

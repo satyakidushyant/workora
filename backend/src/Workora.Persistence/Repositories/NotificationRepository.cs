@@ -15,55 +15,70 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
     /// <param name="dbContext">The database context.</param>
     public NotificationRepository(AppDbContext dbContext) : base(dbContext) { }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool? unreadOnly = null, CancellationToken cancellationToken = default)
+    private IQueryable<Notification> OfUser(int userId, bool unreadOnly)
     {
-        var query = _dbContext.Set<Notification>()
-            .AsNoTracking()
-            .Where(n => n.UserId == userId);
+        var query = _dbContext.Set<Notification>().AsNoTracking().Where(n => n.UserId == userId);
+        return unreadOnly ? query.Where(n => !n.IsRead) : query;
+    }
 
-        if (unreadOnly.HasValue && unreadOnly.Value)
-        {
-            query = query.Where(n => !n.IsRead);
-        }
-
-        return await query
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool unreadOnly, CancellationToken cancellationToken = default)
+    {
+        return await OfUser(userId, unreadOnly)
             .OrderByDescending(n => n.CreatedAt)
+            .ThenByDescending(n => n.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetUserNotificationsCountAsync(int userId, bool? unreadOnly = null, CancellationToken cancellationToken = default)
+    public async Task<int> GetUserNotificationsCountAsync(int userId, bool unreadOnly, CancellationToken cancellationToken = default)
     {
-        var query = _dbContext.Set<Notification>()
-            .AsNoTracking()
-            .Where(n => n.UserId == userId);
-
-        if (unreadOnly.HasValue && unreadOnly.Value)
-        {
-            query = query.Where(n => !n.IsRead);
-        }
-
-        return await query.CountAsync(cancellationToken);
+        return await OfUser(userId, unreadOnly).CountAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<int> GetUnreadCountAsync(int userId, CancellationToken cancellationToken = default)
+    public async Task<Notification?> GetForUserAsync(int id, int userId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<Notification>()
-            .AsNoTracking()
-            .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
+        return await _dbContext.Set<Notification>().FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId, cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task MarkAllAsReadAsync(int userId, CancellationToken cancellationToken = default)
+    public async Task MarkAllAsReadAsync(int userId, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         await _dbContext.Set<Notification>()
             .Where(n => n.UserId == userId && !n.IsRead)
             .ExecuteUpdateAsync(s => s
                 .SetProperty(n => n.IsRead, true)
-                .SetProperty(n => n.ReadAt, DateTimeOffset.UtcNow), cancellationToken);
+                .SetProperty(n => n.ReadAt, at), cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<int>> GetUserIdsOfEmployeesAsync(IReadOnlyCollection<int> employeeIds, CancellationToken cancellationToken = default)
+    {
+        if (employeeIds.Count == 0) return Array.Empty<int>();
+
+        // The link is kept on both sides; either one is enough.
+        var fromUsers = _dbContext.Set<User>()
+            .Where(u => u.IsActive && u.EmployeeId != null && employeeIds.Contains(u.EmployeeId.Value))
+            .Select(u => u.Id);
+        var fromEmployees = _dbContext.Set<Employee>()
+            .Where(e => employeeIds.Contains(e.Id) && e.UserId != null)
+            .Select(e => e.UserId!.Value)
+            .Where(id => _dbContext.Set<User>().Any(u => u.Id == id && u.IsActive));
+        return await fromUsers.Union(fromEmployees).ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<int>> GetUserIdsWithPermissionAsync(string permission, int companyId, CancellationToken cancellationToken = default)
+    {
+        var access = _dbContext.Set<UserCompanyAccess>();
+        return await _dbContext.Set<User>()
+            .Where(u => u.IsActive
+                        && u.UserRoles.Any(ur => ur.Role.RolePermissions.Any(rp => rp.Permission.Code == permission))
+                        && (!access.Any(a => a.UserId == u.Id) || access.Any(a => a.UserId == u.Id && a.CompanyId == companyId)))
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
     }
 }

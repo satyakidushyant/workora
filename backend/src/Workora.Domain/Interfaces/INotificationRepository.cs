@@ -8,22 +8,33 @@ namespace Workora.Domain.Interfaces;
 public interface INotificationRepository : IRepository<Notification>
 {
     /// <summary>
-    /// Gets a paginated list of notifications for a user.
+    /// Gets a page of a user's notifications, newest first.
     /// </summary>
-    Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool? unreadOnly = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Notification>> GetUserNotificationsPagedAsync(int userId, int pageNumber, int pageSize, bool unreadOnly, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets total count of notifications for a user.
+    /// Counts a user's notifications.
     /// </summary>
-    Task<int> GetUserNotificationsCountAsync(int userId, bool? unreadOnly = null, CancellationToken cancellationToken = default);
+    Task<int> GetUserNotificationsCountAsync(int userId, bool unreadOnly, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets unread notification count for a user.
+    /// Gets one notification when it belongs to the user.
     /// </summary>
-    Task<int> GetUnreadCountAsync(int userId, CancellationToken cancellationToken = default);
+    Task<Notification?> GetForUserAsync(int id, int userId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Marks all notifications as read for a user.
+    /// Marks all of a user's notifications as read.
     /// </summary>
-    Task MarkAllAsReadAsync(int userId, CancellationToken cancellationToken = default);
+    Task MarkAllAsReadAsync(int userId, DateTimeOffset at, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the active sign-ins of the given employees (an employee without one is skipped).
+    /// </summary>
+    Task<IReadOnlyList<int>> GetUserIdsOfEmployeesAsync(IReadOnlyCollection<int> employeeIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the active users whose roles grant <paramref name="permission"/> and who may work in the company
+    /// (a user with no company access rows works in every company of the tenant).
+    /// </summary>
+    Task<IReadOnlyList<int>> GetUserIdsWithPermissionAsync(string permission, int companyId, CancellationToken cancellationToken = default);
 }
