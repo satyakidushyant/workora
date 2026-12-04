@@ -1581,7 +1581,7 @@ Every module follows §23. Columns: module licence code (gate), tenancy scope of
 | FinancialYears / Holidays | `FinancialYearsController`, `HolidaysController` | `FINANCIAL_YEAR`, `HOLIDAYS` | Company | yes |
 | Employees | `EmployeesController` | `EMPLOYEE` | Company | create in active |
 | Onboarding / Recruitment | `OnboardingController`, `RecruitmentController` | `ONBOARDING`, `RECRUITMENT` | Company | create in active |
-| Training / Performance | `TrainingController`, `PerformanceController` | `TRAINING`*, `PERFORMANCE` | Company | — |
+| Training / Performance | `TrainingController`, `PerformanceController` | `PERFORMANCE`* | Company | — |
 | Attendance / Overtime | `AttendanceController`, `OvertimeController` | `ATTENDANCE`, `OVERTIME` | Company | — |
 | Shifts | `ShiftsController` | `SHIFTS` | Company | create in active |
 | Leave | `LeaveController` | `LEAVE_MGMT`, `LEAVE_TYPES` | Company | — |
@@ -1597,7 +1597,7 @@ Every module follows §23. Columns: module licence code (gate), tenancy scope of
 | SystemSettings | `SystemSettingsController` | — | Platform-or-Tenant | — |
 | WorkoraAI | `WorkoraAiController` | `WORKORA_AI` | read-only | AI tools execute queries inside the caller's `ITenantContext` only |
 
-\* `TRAINING` is not yet in the TechnicalDocument §6.2 module matrix; add it there when the matrix is next revised.
+\* There is no `TRAINING` module code: training is gated by `PERFORMANCE`. A separate code would need adding to every plan in the §6.2 module matrix first.
 
 Command/query naming for any endpoint not listed: `Verb+Noun+Command`, `Get{Noun}ById|List` / `Export{Noun}` + `Query`.
 

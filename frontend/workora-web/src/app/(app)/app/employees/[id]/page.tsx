@@ -21,6 +21,7 @@ import { StatutoryIdsCard } from '@/features/compliance/components/statutory-ids
 import { SalaryCard } from '@/features/payroll/components/salary-card';
 import { EmployeeAssetsCard } from '@/features/assets/components/employee-assets-card';
 import { EmployeeOnboardingCard } from '@/features/onboarding/components/employee-onboarding-card';
+import { EmployeeTrainingCard } from '@/features/training/components/employee-training-card';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
 import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
@@ -53,6 +54,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const showAssets = hasAssets && canViewAssets;
   const hasOnboarding = useHasModule(ModuleCodes.Onboarding);
   const canViewOnboarding = useHasPermission(Permissions.OnboardingView);
+  const hasPerformance = useHasModule(ModuleCodes.Performance);
+  const canManageTraining = useHasPermission(Permissions.TrainingManage);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
@@ -175,6 +178,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         </Card>
         {showSalary && <SalaryCard employeeId={e.id} hireDate={e.hireDate} canChange={!left} />}
         {hasOnboarding && canViewOnboarding && <EmployeeOnboardingCard employeeId={e.id} firstName={e.firstName} fullName={e.fullName} />}
+        {hasPerformance && canManageTraining && <EmployeeTrainingCard employeeId={e.id} firstName={e.firstName} />}
         {showAssets && <EmployeeAssetsCard employeeId={e.id} firstName={e.firstName} />}
         {(hasPayroll || hasCompliance) && <StatutoryIdsCard employeeId={e.id} pan={e.pan} uan={e.uan} esicNumber={e.esicNumber} canEdit={canUpdate} />}
         <Card>

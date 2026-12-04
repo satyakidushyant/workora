@@ -166,8 +166,8 @@ public static class PermissionCatalog
         new("performance.self", "Self-Service Performance", "Performance", "Allows own goals and self reviews"),
 
         // Training Module
-        new("training.view", "View Training", "Training", "Allows viewing corporate training programs"),
-        new("training.manage", "Manage Training", "Training", "Allows creating programs and enrolling employees"),
+        new("training.view", "View Training", "Training", "Allows seeing every training program, who is enrolled and the outcomes"),
+        new("training.manage", "Manage Training", "Training", "Allows running training programs, nominating anyone and recording outcomes"),
 
         // Helpdesk Module
         new("helpdesk.view", "Use Helpdesk", "Helpdesk", "Allows following own tickets, and handling tickets assigned to oneself"),

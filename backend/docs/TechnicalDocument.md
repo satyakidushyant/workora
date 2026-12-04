@@ -1974,20 +1974,25 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 
 ### 11.14 Training & Development Tables
 #### `training_programs`
-- `company_id` (int, FK to `companies`, NOT NULL)
-- `title` (varchar(200), NOT NULL)
-- `description` (varchar(1000), NULL)
-- `trainer_name` (varchar(150), NOT NULL)
-- `start_date` (date, NOT NULL)
-- `end_date` (date, NOT NULL)
-- `max_participants` (int, NOT NULL DEFAULT 30)
+- `company_id` (int, FK to `companies`, NOT NULL; same-tenant composite FK)
+- `title` (varchar(200), NOT NULL), `description` (varchar(2000), NULL)
+- `category` (int, NOT NULL) -- 1 Technical, 2 Soft skills, 3 Compliance, 4 Safety, 5 Induction, 6 Leadership, 7 Other
+- `mode` (int, NOT NULL) -- 1 Classroom, 2 Online, 3 External
+- `trainer_name` (varchar(150), NOT NULL), `location` (varchar(300), NULL) -- room, address or meeting link
+- `start_date`, `end_date` (date, NOT NULL) -- at most 366 days
+- `capacity` (int, NULL) -- seats, 1–1000; NULL is no limit; never below the people enrolled
+- `allow_self_enrol` (bool, NOT NULL) -- employees may sign up until the first day
+- `status` (int, NOT NULL) -- 1 Draft, 2 Open, 3 Completed, 4 Cancelled; index (`company_id`, `status`, `start_date`)
+- `completed_at` (timestamptz, NULL), `cancel_reason` (varchar(500), NULL)
+- RLS on `tenant_id`
 
 #### `training_enrollments`
-- `training_program_id` (int, FK to `training_programs`, NOT NULL)
-- `employee_id` (int, FK to `employees`, NOT NULL)
-- `status` (varchar(30), NOT NULL DEFAULT 'Enrolled') -- Enrolled, InProgress, Completed, Dropped
-- `completion_date` (date, NULL)
-- `score` (numeric(5,2), NULL)
+- `company_id`, `training_program_id` (cascade), `employee_id` (restrict) (int, NOT NULL; same-tenant composite FKs); unique (`training_program_id`, `employee_id`), index (`company_id`, `employee_id`)
+- `status` (int, NOT NULL) -- 1 Enrolled, 2 Completed, 3 Not completed, 4 Withdrawn (a withdrawn row is reused when the person joins again)
+- `nominated_by_name` (varchar(200), NULL) -- NULL when the employee signed up themselves; `enrolled_at` (timestamptz, NOT NULL)
+- `completed_at` (timestamptz, NULL), `score` (int, NULL) -- 0–100, only when completed
+- `rating` (int, NULL) -- 1–5, given once by the employee after completing; `feedback` (varchar(1000), NULL), `feedback_at` (timestamptz, NULL)
+- RLS on `tenant_id`
 
 ---
 
@@ -2217,6 +2222,11 @@ Workora.Application/Features/{Module}/
 - **Commands**: `CreateReviewCycleCommand`, `SetEmployeeGoalsCommand`, `SubmitSelfReviewCommand`, `SubmitManagerReviewCommand`, `FinalizeAppraisalCommand`
 - **Queries**: `ListReviewCyclesQuery`, `GetMyPerformanceReviewsQuery`, `GetTeamReviewListQuery`
 - **As built (2026-12-03)**: `CreateCycleCommand`, `UpdateCycleCommand`, `AddParticipantsCommand` (everyone or chosen employees), `CloseCycleCommand`; `RateAppraisalCommand` (self review, manager review, sign-off), `MoveAppraisalCommand` (skip self review, return to manager), `ChangeReviewerCommand`, `RemoveAppraisalCommand`; `CreateGoalCommand`, `UpdateGoalCommand`, `UpdateGoalProgressCommand`, `CancelGoalCommand`; `GetCyclesQuery` and `GetCycleQuery` (with counts by step), `GetAppraisalsQuery`, `GetMyAppraisalsQuery`, `GetAppraisalQuery`, `GetGoalsQuery`, `GetMyGoalsQuery`. Every review and goal carries the actions the caller may take (`PerformanceActor`); review outcomes are hidden from the employee until final. See `performance_cycles`, `appraisals` and `goals` in §11.11.
+
+#### Training (no FR section; ships with Performance)
+- **Primary Actor**: HR Admin / Manager / Employee
+- **Gate**: `[RequiresModule(PERFORMANCE)]`; there is no `TRAINING` module code, so training comes with the plans that have Performance.
+- **As built (2026-12-04)**: programs — `CreateTrainingProgramCommand` (a draft), `UpdateTrainingProgramCommand` (draft or open; seats never below the people enrolled), `MoveTrainingProgramCommand` (publish a draft; complete once it has started, which marks everyone still enrolled as completed; cancel a draft or open program with a reason); enrolments — `NominateForTrainingCommand` (HR: chosen employees and/or a whole department; a manager: their own reports only; people who left and people already enrolled are skipped; seats are checked), `EnrolInTrainingCommand` (self sign-up while open, before the first day, when the program allows it), `WithdrawFromTrainingCommand` (HR any time while open; the employee or their manager before the first day), `RecordTrainingOutcomeCommand` (HR: completed with an optional 0–100 score, or not completed, which clears the score and feedback), `GiveTrainingFeedbackCommand` (the employee rates a completed program 1–5 once, with an optional comment); queries `GetTrainingProgramsQuery` (status, category, `upcomingOnly`, search; counts not started, running today, drafts, held this year), `GetTrainingProgramQuery`, `GetTrainingNomineesQuery` (whom the caller may nominate), `GetMyTrainingQuery` (own records and programs open for sign-up), `GetEmployeeTrainingQuery`. Permissions: `training.manage` sees and does everything, including drafts and every seat; `training.view` (held by every Employee) lists and opens announced programs and sees only their own seat; managers nominate and withdraw their reports and see only their reports' seats; comments on feedback are shown only to HR and the author. Every program and enrolment carries the actions the caller may take (`TrainingActor`). See §11.14.
 
 ### 12.33 Helpdesk & Employee Ticketing [FR-33]
 - **Primary Actor**: Employee / Support Agent
@@ -2629,10 +2639,16 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | **Audit Logs** | `/api/v1/audit-logs` | GET | `audit.view` | Search system audit trail |
 | | `/api/v1/audit-logs/{entity}/{id}` | GET | `audit.view` | Entity-specific change logs |
 | | `/api/v1/audit-logs/export` | GET | `audit.view` | Export audit logs (CSV) |
-| **Training & Development**| `/api/v1/training/programs` | GET | `training.view` | List training programs |
-| | `/api/v1/training/programs` | POST | `training.manage` | Create training program |
-| | `/api/v1/training/enroll` | POST | `training.enroll` | Enroll employee in program |
-| | `/api/v1/training/my-courses` | GET | Authenticated | List caller's enrolled courses |
+| **Training** (module `PERFORMANCE`) | `/api/v1/training/programs` | GET · POST | `training.view` · `training.manage` | Programs (`status`, `category`, `upcomingOnly`, `searchTerm`, with counts; drafts only for `training.manage`); create a draft (`title`, `description`, `category`, `mode`, `trainerName`, `location`, `startDate`, `endDate`, `capacity`, `allowSelfEnrol`) |
+| | `/api/v1/training/programs/{id}` | GET · PUT | Signed in (actor decides) · `training.manage` | One program with the seats the caller may see and their actions; change a draft or open program |
+| | `/api/v1/training/programs/{id}/publish` · `/complete` · `/cancel` | POST | `training.manage` | Announce; mark as held (once started); cancel with a `reason` |
+| | `/api/v1/training/programs/{id}/nominees` | GET | Signed in (actor decides) | Whom the caller may nominate (`search`; anyone for HR, their reports for a manager) |
+| | `/api/v1/training/programs/{id}/nominate` | POST | Signed in (actor decides) | Nominate `employeeIds` and/or a `departmentId` (department for HR only) |
+| | `/api/v1/training/programs/{id}/enrol` | POST | Signed in (actor decides) | Sign the caller up |
+| | `/api/v1/training/enrollments/{enrollmentId}/withdraw` | POST | Signed in (actor decides) | Give up a seat |
+| | `/api/v1/training/enrollments/{enrollmentId}/outcome` | POST | `training.manage` | `completed` and an optional `score` 0–100 |
+| | `/api/v1/training/enrollments/{enrollmentId}/feedback` | POST | Signed in (actor decides) | The employee's `rating` 1–5 and optional `comment`, once |
+| | `/api/v1/training/me` · `/employee/{employeeId}` | GET | Signed in (actor decides) | The caller's records and open sign-ups; an employee's history (HR, their manager, themselves) |
 
 ---
 

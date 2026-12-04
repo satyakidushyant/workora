@@ -5,7 +5,7 @@ using Workora.Domain.Entities;
 namespace Workora.Persistence.Configurations;
 
 /// <summary>
-/// Entity Framework configuration for the <see cref="TrainingEnrollment"/> entity.
+/// EF Core configuration for the <see cref="TrainingEnrollment"/> entity.
 /// </summary>
 public class TrainingEnrollmentConfiguration : IEntityTypeConfiguration<TrainingEnrollment>
 {
@@ -17,12 +17,15 @@ public class TrainingEnrollmentConfiguration : IEntityTypeConfiguration<Training
     {
         builder.ToTable("training_enrollments");
         builder.HasKey(x => x.Id);
-
+        builder.Property(x => x.NominatedByName).HasMaxLength(200);
+        builder.Property(x => x.Feedback).HasMaxLength(1000);
+        // One row per employee and program; withdrawing and rejoining reuse it.
         builder.HasIndex(x => new { x.TrainingProgramId, x.EmployeeId }).IsUnique();
+        builder.HasIndex(x => new { x.CompanyId, x.EmployeeId });
 
         builder.HasOne(x => x.Employee)
             .WithMany()
             .HasForeignKey(x => x.EmployeeId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -193,7 +193,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `PolicyAcknowledgment` | Company | Copies from `Policy`. |
 | `BiometricDevice` | Company | Carries `BranchId`; `api_key` resolves tenant context for device push (§10). |
 | `PerformanceCycle`, `EmployeeGoal` | Company | |
-| `TrainingEnrollment` | Company | Copies from `TrainingProgram`. |
+| `TrainingEnrollment` | Company | Copies `tenant_id`, `company_id` from `TrainingProgram`; same-tenant FKs to the program and the employee. |
 | `SalaryRevision` | Company | Copies from employee. |
 
 **Rule MT-S-02 — every new entity must be added to this table** and to the allow-list in the architecture test (§14.2). An entity with no scope fails the build.

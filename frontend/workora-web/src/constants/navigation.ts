@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, ClipboardCheck, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BriefcaseBusiness, ClipboardCheck, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -28,6 +28,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My tickets', href: '/app/my/helpdesk', icon: LifeBuoy, module: ModuleCodes.Helpdesk, permission: Permissions.HelpdeskView },
       { label: 'My interviews', href: '/app/my/interviews', icon: MessagesSquare, module: ModuleCodes.Recruitment, permission: Permissions.RecruitmentInterview },
       { label: 'My onboarding', href: '/app/my/onboarding', icon: ClipboardCheck, module: ModuleCodes.Onboarding },
+      { label: 'My training', href: '/app/my/training', icon: GraduationCap, module: ModuleCodes.Performance },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
@@ -44,6 +45,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Assets', href: '/app/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsView },
       { label: 'Tasks', href: '/app/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksCreate },
       { label: 'Performance', href: '/app/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceView },
+      { label: 'Training', href: '/app/training', icon: GraduationCap, module: ModuleCodes.Performance, permission: Permissions.TrainingManage },
       { label: 'Helpdesk', href: '/app/helpdesk', icon: LifeBuoy, module: ModuleCodes.Helpdesk, permission: Permissions.HelpdeskManage },
     ],
   },

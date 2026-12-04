@@ -76,6 +76,12 @@ export const keys = {
   onboarding: (companyUuid: string, id: number) => ['c', companyUuid, 'onb', id] as const,
   employeeOnboarding: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'onb-employee', employeeId] as const,
   myOnboarding: (companyUuid: string) => ['c', companyUuid, 'onb-mine'] as const,
+  // Every training key starts with 'trn' so one change refreshes them all.
+  trainingPrograms: (companyUuid: string, q: object) => ['c', companyUuid, 'trn-list', q] as const,
+  trainingProgram: (companyUuid: string, id: number) => ['c', companyUuid, 'trn', id] as const,
+  trainingNominees: (companyUuid: string, id: number, search: string) => ['c', companyUuid, 'trn-nominees', id, search] as const,
+  employeeTraining: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'trn-employee', employeeId] as const,
+  myTraining: (companyUuid: string) => ['c', companyUuid, 'trn-mine'] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,

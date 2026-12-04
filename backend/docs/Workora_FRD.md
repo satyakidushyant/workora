@@ -862,6 +862,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-32.2 | Employees submit self-reviews and managers submit reviews against the same goals. | Must |
 | FR-32.3 | HR/management finalize the rating, closing the cycle for that employee. | Must |
 
+**As built (2026-12-04), Training:** there is no separate FR section for training; it ships with this module and needs the `PERFORMANCE` module. HR creates programs (category, classroom, online or external, trainer, place or link, dates, optional seat limit, whether employees may sign up themselves) as drafts and announces them. HR nominates anyone or a whole department, managers nominate their own reports, and employees sign up for open programs before the first day; people can withdraw before the first day. HR marks a program as held, which completes everyone still enrolled, and records single outcomes (completed with an optional 0–100 score, or not completed); the employee rates a completed program 1–5 once. HR sees Training under People and a Training card on the employee profile; employees see My training (their programs and the ones open for sign-up).
+
 ---
 
 ### 3.33 Helpdesk & Employee Ticketing
