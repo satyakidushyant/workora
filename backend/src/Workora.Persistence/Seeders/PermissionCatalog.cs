@@ -93,6 +93,10 @@ public static class PermissionCatalog
         new("shifts.view", "View Shifts", "Attendance", "Allows viewing shift configurations and monthly rosters"),
         new("shifts.manage", "Manage Shifts", "Attendance", "Allows creating, updating, assigning, and swapping shifts"),
 
+        // Financial years
+        new("financialyears.view", "View Financial Years", "Company", "Allows viewing the company's financial years"),
+        new("financialyears.manage", "Manage Financial Years", "Company", "Allows adding, changing, closing and reopening financial years"),
+
         // Holidays Module
         new("holidays.view", "View Holidays", "Attendance", "Allows viewing company holiday calendar"),
         new("holidays.manage", "Manage Holidays", "Attendance", "Allows creating, updating, and importing holidays"),

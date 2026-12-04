@@ -213,6 +213,16 @@ public static class PolicyNames
         public const string View = "helpdesk.view";
     }
 
+    /// <summary>Policies of the <c>financialyears</c> permissions.</summary>
+    public static class FinancialYears
+    {
+        /// <summary><c>financialyears.manage</c></summary>
+        public const string Manage = "financialyears.manage";
+
+        /// <summary><c>financialyears.view</c></summary>
+        public const string View = "financialyears.view";
+    }
+
     /// <summary>Policies of the <c>holidays</c> permissions.</summary>
     public static class Holidays
     {

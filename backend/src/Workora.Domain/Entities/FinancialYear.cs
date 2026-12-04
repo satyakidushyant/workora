@@ -3,78 +3,63 @@ using Workora.Domain.Common;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a financial year configuration for a company.
+/// A company's financial year (e.g. 1 Apr 2026 – 31 Mar 2027). One year per company is the current one; years are closed in order
+/// once they have ended.
 /// </summary>
-public class FinancialYear : TenantAuditableEntity
+public class FinancialYear : TenantAuditableEntity, ICompanyScoped
 {
-    /// <summary>
-    /// The display name (e.g., "FY 2026-2027").
-    /// </summary>
+    /// <summary>Gets the company the year belongs to.</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Gets the name, e.g. FY 2026-27; unique within the company.</summary>
     public string Name { get; private set; } = null!;
 
-    /// <summary>
-    /// The start date of the financial year.
-    /// </summary>
+    /// <summary>Gets the first day.</summary>
     public DateOnly StartDate { get; private set; }
 
-    /// <summary>
-    /// The end date of the financial year (inclusive).
-    /// </summary>
+    /// <summary>Gets the last day.</summary>
     public DateOnly EndDate { get; private set; }
 
-    /// <summary>
-    /// Whether this is the currently active financial year.
-    /// </summary>
-    public bool IsCurrent { get; private set; } = false;
+    /// <summary>Gets whether this is the company's current year.</summary>
+    public bool IsCurrent { get; private set; }
 
-    /// <summary>
-    /// Whether this financial year has been closed for edits.
-    /// </summary>
-    public bool IsClosed { get; private set; } = false;
+    /// <summary>Gets whether the year is closed.</summary>
+    public bool IsClosed { get; private set; }
 
-    /// <summary>
-    /// Parameterless constructor for EF Core.
-    /// </summary>
     private FinancialYear() { }
 
-    /// <summary>
-    /// Creates a new FinancialYear instance.
-    /// </summary>
-    public static FinancialYear Create(string name, DateOnly startDate, DateOnly endDate, bool isCurrent = false)
+    /// <summary>Creates an open financial year.</summary>
+    public static FinancialYear Create(int companyId, string name, DateOnly startDate, DateOnly endDate, bool isCurrent = false) => new()
     {
-        return new FinancialYear
-        {
-            Name = name,
-            StartDate = startDate,
-            EndDate = endDate,
-            IsCurrent = isCurrent,
-            IsClosed = false,
-            IsActive = true
-        };
+        CompanyId = companyId,
+        Name = name,
+        StartDate = startDate,
+        EndDate = endDate,
+        IsCurrent = isCurrent,
+        IsActive = true,
+    };
+
+    /// <summary>Changes the name and dates.</summary>
+    public void Update(string name, DateOnly startDate, DateOnly endDate)
+    {
+        Name = name;
+        StartDate = startDate;
+        EndDate = endDate;
     }
 
-    /// <summary>
-    /// Marks this financial year as the active one.
-    /// </summary>
-    public void SetAsCurrent()
-    {
-        IsCurrent = true;
-    }
+    /// <summary>Makes this the current year.</summary>
+    public void SetAsCurrent() => IsCurrent = true;
 
-    /// <summary>
-    /// Unmarks this financial year as current.
-    /// </summary>
-    public void UnsetCurrent()
-    {
-        IsCurrent = false;
-    }
+    /// <summary>Makes this no longer the current year.</summary>
+    public void UnsetCurrent() => IsCurrent = false;
 
-    /// <summary>
-    /// Closes the financial year, preventing further edits.
-    /// </summary>
+    /// <summary>Closes the year; a closed year is never current.</summary>
     public void Close()
     {
         IsClosed = true;
         IsCurrent = false;
     }
+
+    /// <summary>Reopens a closed year.</summary>
+    public void Reopen() => IsClosed = false;
 }

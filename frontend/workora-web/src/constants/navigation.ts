@@ -62,6 +62,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Departments', href: '/app/departments', icon: Network, module: ModuleCodes.Departments, permission: Permissions.DepartmentsView },
       { label: 'Designations', href: '/app/designations', icon: BriefcaseBusiness, module: ModuleCodes.Designations, permission: Permissions.DesignationsView },
       { label: 'Branches', href: '/app/branches', icon: MapPin, module: ModuleCodes.Branches, permission: Permissions.BranchesView },
+      { label: 'Financial years', href: '/app/financial-years', icon: CalendarRange, module: ModuleCodes.FinancialYear, permission: Permissions.FinancialYearsView },
     ],
   },
   {

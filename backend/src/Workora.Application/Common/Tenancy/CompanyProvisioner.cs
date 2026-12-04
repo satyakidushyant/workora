@@ -63,16 +63,12 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
             throw new InvalidOperationException(TenancyMessages.SaveCompanyBeforeSeedingItsMasters);
         }
 
-        var hasCurrentYear = !tenantIsNew &&
-                             await _financialYears.GetFirstOrDefaultAsync(f => f.IsCurrent, cancellationToken) != null;
-        if (!hasCurrentYear)
-        {
-            var (start, end) = FinancialYearFor(today, company.FiscalYearStartMonth);
-            var name = start.Year == end.Year ? $"FY {start.Year}" : $"FY {start.Year}-{end.Year % 100:D2}";
-            var year = FinancialYear.Create(name, start, end, isCurrent: true);
-            year.AssignTenant(tenantId);
-            await _financialYears.AddAsync(year, cancellationToken);
-        }
+        // Every company has its own fiscal calendar; a new company starts with the year containing today as its current year.
+        var (start, end) = FinancialYearFor(today, company.FiscalYearStartMonth);
+        var yearName = start.Year == end.Year ? $"FY {start.Year}" : $"FY {start.Year}-{end.Year % 100:D2}";
+        var year = FinancialYear.Create(company.Id, yearName, start, end, isCurrent: true);
+        year.AssignTenant(tenantId);
+        await _financialYears.AddAsync(year, cancellationToken);
 
         var shift = Shift.Create(company.Id, "General", "GEN", new TimeOnly(9, 0), new TimeOnly(18, 0),
             description: "Default day shift");

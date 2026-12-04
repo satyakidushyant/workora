@@ -540,6 +540,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-10.2 | The system shall expose the active financial year **of the employee's company** to all payroll and leave computations. | Must |
 | FR-10.3 | **New (3.0)** Financial-year names shall be unique within a company; provisioning and company creation seed the current year. | Must |
 
+**As built (2026-12-04):** HR and Finance see the company's financial years on the Financial years page (Company setup), newest first, each with its months and status (current, open, upcoming, ended, closed). They add a year (prefilled with the next one), change or remove an open year, make a year current, close a year once it has ended (oldest first; closing the current year moves current to the next year) and reopen the newest closed year. Each company has its own years and names; a new company starts with the year containing today. Payroll and leave do not yet use the company's financial year (FR-10.2 not built); income tax keeps the April–March year set by law.
+
 ---
 
 ### 3.11 Holiday Calendars

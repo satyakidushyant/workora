@@ -1,0 +1,55 @@
+import type { FinancialYearStatus } from './types';
+
+/** User-facing financial year texts. */
+export const FinancialYearMessages = {
+  Title: 'Financial years',
+  Description: 'The company\'s accounting years. One year is current at a time; close a year once its books are final.',
+  Add: 'Add year',
+  Edit: 'Edit',
+  Save: 'Save',
+  Cancel: 'Cancel',
+  Remove: 'Remove',
+  MakeCurrent: 'Make current',
+  Close: 'Close year',
+  Reopen: 'Reopen',
+  Name: 'Name',
+  NameHint: 'Leave empty for the usual name, like FY 2026-27.',
+  StartDate: 'Starts on',
+  EndDate: 'Ends on',
+  MakeCurrentLabel: 'Make this the current year',
+  AddTitle: 'Add a financial year',
+  EditTitle: 'Edit financial year',
+  Added: 'Financial year added.',
+  Saved: 'Financial year saved.',
+  Removed: 'Financial year removed.',
+  MadeCurrent: (name: string) => `${name} is now the current year.`,
+  Closed: (name: string) => `${name} is closed.`,
+  Reopened: (name: string) => `${name} is open again.`,
+  RemoveTitle: (name: string) => `Remove ${name}?`,
+  RemoveText: 'The year is removed from the list. Its name can be used again.',
+  CloseTitle: (name: string) => `Close ${name}?`,
+  CloseText: 'A closed year cannot be changed. You can reopen it later if nothing after it is closed.',
+  Empty: 'No financial years yet.',
+  LoadFailed: 'The financial years could not be loaded.',
+  Current: 'Current year',
+  NoCurrent: 'No year is current.',
+  StartsIn: 'The year starts in',
+  Today: 'Today',
+  Months: (n: number) => (n === 1 ? '1 month' : `${n} months`),
+  Required: 'Choose a date.',
+  StartFirst: 'The year starts on the 1st of a month.',
+  EndLast: 'The year ends on the last day of a month.',
+  EndAfterStart: 'The end comes after the start.',
+  TooLong: 'A year is at most 15 months.',
+  NameTooLong: 'Use at most 50 characters.',
+} as const;
+
+export const FinancialYearStatusLabels: Record<FinancialYearStatus, string> = {
+  Current: 'Current',
+  Open: 'Open',
+  Upcoming: 'Upcoming',
+  Ended: 'Ended',
+  Closed: 'Closed',
+};
+
+export const MonthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

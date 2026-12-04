@@ -98,6 +98,8 @@ export const Permissions = {
   SettingsView: 'settings.view',
   HolidaysView: 'holidays.view',
   HolidaysManage: 'holidays.manage',
+  FinancialYearsView: 'financialyears.view',
+  FinancialYearsManage: 'financialyears.manage',
   FieldTrack: 'field.track',
   FieldView: 'field.view',
   FieldManage: 'field.manage',

@@ -267,6 +267,9 @@ public sealed class DatabaseSeeder
                     // Holidays
                     code.StartsWith("holidays.") ||
 
+                    // Financial years
+                    code.StartsWith("financialyears.") ||
+
                     // Field tracking
                     code.StartsWith("field.") ||
 
@@ -338,6 +341,9 @@ public sealed class DatabaseSeeder
 
                     // Payroll
                     code.StartsWith("payroll.") ||
+
+                    // Financial years
+                    code.StartsWith("financialyears.") ||
 
                     // Compliance
                     code.StartsWith("compliance.") ||

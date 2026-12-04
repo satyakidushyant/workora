@@ -2297,6 +2297,10 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -2362,8 +2366,21 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_financial_years");
 
+                    b.HasIndex("CompanyId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_financial_years_company_id_current")
+                        .HasFilter("is_current = true AND is_deleted = false");
+
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_financial_years_tenant_id");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_financial_years_company_id_name")
+                        .HasFilter("is_deleted = false");
+
+                    b.HasIndex("CompanyId", "StartDate")
+                        .HasDatabaseName("ix_financial_years_company_id_start_date");
 
                     b.ToTable("financial_years", (string)null);
                 });

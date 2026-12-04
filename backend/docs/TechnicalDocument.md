@@ -1424,6 +1424,8 @@ As built (2026-12-04). Columns are `email`, `is_success`, `ip_address` varchar(5
 - `is_current` (bool, NOT NULL DEFAULT false)
 - `is_closed` (bool, NOT NULL DEFAULT false)
 
+As built (2026-12-04). Company-scoped (`company_id`, same-tenant FK `fk_financial_years_company_id_same_tenant`); before this the table was tenant-wide. Indexes: `(company_id, name)` UNIQUE where not deleted, `company_id` UNIQUE where `is_current` and not deleted (`ix_financial_years_company_id_current`: at most one current year per company), `(company_id, start_date)`. Names are like `FY 2026-27` (`FY 2026` for a calendar year). Migration `MakeFinancialYearsCompanyScoped` moved each tenant's years to its first company, copied them to its other companies, dropped the rows of tenants with no company, and fixed duplicate current years and names. Provisioning and company creation seed the year containing today, from the company's `financial_year_start_month`, as current.
+
 #### `holidays`
 - `company_id` (int, FK to `companies`, NOT NULL)
 - `branch_id` (int, FK to `branches`, NULL) -- NULL indicates company-wide
@@ -2096,6 +2098,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-10.1`, `FR-10.2`
 - **Commands**: `ConfigureFinancialYearCommand`, `CloseFinancialYearCommand`
 - **Queries**: `GetCurrentFinancialYearQuery`, `ListFinancialYearsQuery`
+- **As built (2026-12-04)**: `CreateFinancialYearCommand` (name optional, the usual name is used when empty; `makeCurrent`), `UpdateFinancialYearCommand`, `MakeFinancialYearCurrentCommand`, `CloseFinancialYearCommand`, `ReopenFinancialYearCommand`, `DeleteFinancialYearCommand`; queries `GetFinancialYearsQuery` (the years with their status and allowed actions, the current year, a suggested next year, the start month and `canManage`) and `GetCurrentFinancialYearQuery` (the current year and the one containing today). The company is always the active one. Rules (`FinancialYearRules`): a year starts on the 1st and ends on the last day of a month, at most 15 months, never overlaps another, and its name is unique in the company (case ignored); one year is current at a time (the old one is unset and saved first); the first year added becomes current; a year closes only after its last day and after every earlier year is closed, and closing the current year needs the next year added (it becomes current); a year reopens only when no later year is closed; a closed year cannot be changed, and the current or a closed year cannot be removed. Permissions `financialyears.view` and `financialyears.manage` (HR Admin and Finance). Payroll and leave do not read the company's financial year yet (FR-10.2); income tax keeps the statutory April–March year. The old handlers and AutoMapper profile were removed.
 
 ### 12.11 Holiday Calendars (Company & Branch-wise) [FR-11]
 - **Primary Actor**: HR Admin (Level 2)
@@ -2465,6 +2468,14 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/designations` | POST | `designations.create` | Create designation |
 | | `/api/v1/designations/{id}` | PUT | `designations.update` | Update designation |
 | | `/api/v1/designations/{id}` | DELETE | `designations.delete` | Delete designation |
+| **Financial Years** | `/api/v1/financial-years` | GET | `financialyears.view` | The active company's years with status and actions, the current year and a suggested next year |
+| | `/api/v1/financial-years/current` | GET | `financialyears.view` | The current year and the year containing today |
+| | `/api/v1/financial-years` | POST | `financialyears.manage` | Add a year (`makeCurrent` optional) |
+| | `/api/v1/financial-years/{id}` | PUT | `financialyears.manage` | Change an open year's name and dates |
+| | `/api/v1/financial-years/{id}/current` | PATCH | `financialyears.manage` | Make a year current |
+| | `/api/v1/financial-years/{id}/close` | PATCH | `financialyears.manage` | Close a year that has ended, oldest first |
+| | `/api/v1/financial-years/{id}/reopen` | PATCH | `financialyears.manage` | Reopen the newest closed year |
+| | `/api/v1/financial-years/{id}` | DELETE | `financialyears.manage` | Remove a year that is neither current nor closed |
 | **Holidays & Weekly Offs** | `/api/v1/holidays` | GET | `holidays.view` | The year's holidays (`year`, `branchId`) with the weekly days off; without `holidays.manage` company-wide and own branch only |
 | | `/api/v1/holidays/{id}` | GET | `holidays.view` | Get holiday details |
 | | `/api/v1/holidays` | POST | `holidays.manage` | Create holiday |

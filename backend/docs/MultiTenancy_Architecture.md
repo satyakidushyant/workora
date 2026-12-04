@@ -144,7 +144,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `Branch` | Company | |
 | `Department` | Company | |
 | `Employee` | Company | **Gains `CompanyId`** (today derived via department/branch). |
-| `FinancialYear` | Company | Fiscal settings are per legal entity. |
+| `FinancialYear` | Company | Fiscal settings are per legal entity. As built (2026-12-04): `company_id` with a same-tenant FK; names unique and at most one current year per company; existing tenant-wide years were moved to the first company and copied to the others. |
 | `Holiday` | Company | Optional `BranchId` narrows further. |
 | `LeaveType` | Company | |
 | `Shift` | Company | |
