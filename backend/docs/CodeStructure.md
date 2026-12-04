@@ -1,6 +1,6 @@
 # Workora
 ## Backend Code Structure Documentation
-### Version 2.0 — Multi-Tenant Edition
+### Version 2.1 — Multi-Tenant Edition
 
 ---
 
@@ -10,10 +10,10 @@
 |---|---|
 | **Project Name** | Workora — 360° HRMS & Payroll SaaS |
 | **Document Title** | Backend Code Structure Documentation |
-| **Version** | 2.0 |
+| **Version** | 2.1 |
 | **Author** | Principal .NET Architecture Team |
 | **Created Date** | July 2, 2026 |
-| **Last Updated** | December 3, 2026 |
+| **Last Updated** | December 4, 2026 |
 | **Audience** | Backend developers, new team members, code reviewers, AI coding agents |
 | **Companion documents** | `MultiTenancy_Architecture.md` (tenancy — **authoritative**), `TechnicalDocument.md`, `Workora_FRD.md`, `Workora_Full_Frontend_Backend_Logic.md` |
 
@@ -24,6 +24,7 @@
 | 1.0 | 2026-07-02 | Baseline release, companion to Technical Documentation v1.0 |
 | 1.1 | 2026-07-15 | Sections 22–23 synced with the ~202-endpoint API audit |
 | 2.0 | 2026-12-03 | **Multi-tenant edition.** Folder trees re-verified against `backend/src` (commit `8494df4`) and drift fixed (NLog not Serilog, Cloudinary not local storage, `Workora.slnx`, real test project names, `ApiResponse.IsSuccess`, `int Id` + `Guid Uuid`, `CurrentUserService` in API). Added tenancy components (Tenant → Companies, `ITenantContext`, named EF Core query filters, `TenantStampingInterceptor`, `TenantResolutionMiddleware`, module licensing). New §16 *Multi-Tenancy (Code-Level)*. All templates made tenant-aware. Standards adopted from the JaXmart backend rules (anti-IDOR, `AsNoTracking` + projection, page-size clamp, rate-limit policies, file upload magic-byte checks, async 202 jobs, idempotency). New §40 *Rules for AI Coding Agents*. |
+| 2.1 | 2026-12-04 | §40 rewritten as the authoritative module code standard (AuthController-style controllers, grouped handlers, actor pattern, DTO `From` mappers, `{Module}Messages`/`{Module}Limits`, hand-edited migrations with same-tenant keys and RLS). §4.2 module layout corrected to the real `Commands/Queries/Validators/DTOs/Handlers/Common` folders. |
 
 ### How to read file markers in this document
 
@@ -77,7 +78,7 @@
 37. Pull Request Checklist
 38. Deployment Checklist
 39. Drift Register (Doc vs Code)
-40. Rules for AI Coding Agents
+40. **Module Code Standard and Rules for AI Coding Agents** (authoritative)
 41. Appendix
 
 ---
@@ -284,23 +285,20 @@ Workora.Application/
     └── Platform/                     (planned — MT P4)  ProvisionTenant, ChangeSubscription, SetModuleOverrides, CancelTenant, PurgeTenant
 ```
 
-Inside each module folder (vertical slices):
+Inside each module folder (see §40 for the full standard):
 
 ```
 Features/{Module}/
-├── Commands/{Action}/
-│   ├── {Action}Command.cs
-│   ├── {Action}CommandHandler.cs
-│   └── {Action}CommandValidator.cs
-├── Queries/{Action}/
-│   ├── {Action}Query.cs
-│   └── {Action}QueryHandler.cs
-├── DTOs/
-│   ├── {Entity}Dto.cs
-│   └── {Action}RequestDto.cs
-├── EventHandlers/                    # optional: INotificationHandler<TEvent>
-└── Mappings/
-    └── {Module}MappingProfile.cs
+├── Commands/{Verb}{Thing}Command.cs          # one record per file
+├── Queries/Get{Thing}Query.cs
+├── Validators/{Command}Validator.cs
+├── DTOs/{Thing}Dto.cs, {Thing}Request.cs, {Thing}ActionsDto.cs
+├── Handlers/{Module}CommandHandlers.cs       # grouped IRequestHandler classes
+│           {Module}QueryHandlers.cs
+├── Common/{Module}Actor.cs                   # who may do what (modules with per-record rules)
+│         I{Module}ActorResolver.cs, {Module}ActorResolver.cs
+├── EventHandlers/                            # optional: INotificationHandler<TEvent>
+└── Mappings/{Module}MappingProfile.cs        # older modules only; new modules use static DTO.From(...)
 ```
 
 | Folder | Explanation |
@@ -308,11 +306,10 @@ Features/{Module}/
 | `Common/Behaviors/` | MediatR `IPipelineBehavior<,>` applied to every request. |
 | `Common/Interfaces/` | Contracts implemented by Infrastructure/Persistence/API. `ITenantContext` is the **only** source of tenant/company scope in a handler. |
 | `Common/Models/` | Paging base record and result shapes. All list queries inherit `PagedQueryBase` (gives the page-size clamp for free). |
-| `Features/{Module}/Commands|Queries/{Action}/` | One folder per use case — Command/Query + Handler + Validator together. |
-| `Features/{Module}/Mappings/` | One AutoMapper profile per module (not a single global profile). |
+| `Features/{Module}/Commands`, `Queries`, `Validators` | One public type per file; a validator for every command that takes input. |
+| `Features/{Module}/Handlers/` | Handlers grouped by module (commands, queries); each resolves the actor, loads, checks the allowed action, calls the entity, saves once. |
+| `Features/{Module}/Common/` | The module's actor record and its resolver. |
 | `Features/SuperAdmin`, `Features/Platform` | The **only** folders allowed to call `IgnoreQueryFilters([QueryFilters.Tenant])` (enforced by architecture test). |
-
-> **Best practice:** vertical slices keep everything for one use case in one folder. Never create top-level `Handlers/` or `Validators/` folders.
 
 ### 4.3 `Workora.Infrastructure`
 
@@ -676,6 +673,8 @@ sequenceDiagram
 ---
 
 ## 10. CQRS (Commands, Queries, Handlers, Pipeline)
+
+> The handler sample below shows the pipeline and tenancy checks. For the file layout, grouped handlers, the actor pattern and DTO mapping used in all modules today, follow **§40**.
 
 ```mermaid
 flowchart TB
@@ -2159,26 +2158,141 @@ Tenancy (spec §17):
 
 ---
 
-## 40. Rules for AI Coding Agents
+## 40. Module Code Standard and Rules for AI Coding Agents
 
-Short rules for any AI agent (Claude, Copilot, etc.) editing `backend/`. They mirror the JaXmart `AGENTS.md` style; on conflict, `MultiTenancy_Architecture.md` wins.
+**This section is authoritative for how backend code is written today** (in force since December 2026; reference modules: Tasks, Performance, Helpdesk, Recruitment, Onboarding). Where an older section of this document shows a different shape (one folder per action, AutoMapper in handlers, `Uuid` routes), follow this section. On tenancy rules, `MultiTenancy_Architecture.md` still wins. The `backend-standards` agent in `.claude/agents/` and `.agents/AGENTS.md` apply these rules.
 
-1. **Layers:** `API → Application → Domain`; `Infrastructure`/`Persistence` implement Application/Domain interfaces. Never add a reference from Application to Infrastructure/Persistence. Never inject `AppDbContext` into a controller.
-2. **Vertical slices:** new use case = `Features/{Module}/{Commands|Queries}/{Action}/` with Command/Query + Handler + Validator. Handlers return `ApiResponse<T>`.
-3. **Tenancy is not optional:**
-   - Classify every new entity (spec §3.1) and implement `ITenantEntity` (+ `ICompanyScoped`) or `ITenantOptional`.
-   - Read tenant/company only from `ITenantContext`. Never add `TenantId` to a request; never trust `CompanyId` from input without checking `AllowedCompanyIds`.
-   - Do not call `ITenantResolutionService` in new code (legacy).
-   - Do not write `HasQueryFilter` in configurations; do not use `IgnoreQueryFilters` outside `Features/SuperAdmin`, `Features/Platform`, login/refresh handlers and seeders.
-   - Foreign/other-tenant records → `NotFoundException` (404).
-4. **Ids:** expose `Uuid` only; routes `{uuid:guid}`; no int ids or GUIDs of other records in messages.
-5. **Reads:** `AsNoTracking()` + projection; inherit `PagedQueryBase`; never return unbounded lists.
-6. **Writes:** load referenced entities through repositories before use; one `SaveChangesAsync` per command; let `TransactionBehavior` own the transaction.
-7. **Licensing & auth:** controller has `[RequiresModule(ModuleCodes.X)]` and each action `[Authorize(Policy = "module.action")]`.
-8. **Uploads:** magic-byte check, size cap, private tenant folder, signed-URL download.
-9. **Heavy work:** return 202 + job id and run via `TenantJobRunner`; never loop over all tenants in one query.
-10. **Docs:** XML comments on public members; update this document and the spec when adding a tenancy-relevant component.
-11. **Tests:** add an isolation test for every new list/get/update endpoint; run `dotnet build` and `dotnet test` before declaring work done.
+### 40.1 Where a module's code lives
+
+```
+Workora.Domain/
+├── Entities/{Entity}.cs                  # rich entity: private setters, static Create(...), behaviour methods, DomainException on rule breaks
+├── Enums/{Name}.cs                       # every enum, explicit values starting at 1
+└── Interfaces/I{Module}Repository.cs     # repository contract (Async suffix, CancellationToken last)
+Workora.Shared/Constants/
+├── Messages/{Module}Messages.cs          # every user-facing text; values via "...Format" + string.Format
+├── Domain/{Module}Limits.cs              # numeric limits, file types, storage folder names
+└── Authorization/PolicyNames.cs, ModuleCodes.cs
+Workora.Application/Features/{Module}/
+├── Commands/{Verb}{Thing}Command.cs      # record : IRequest<ApiResponse<TDto>>
+├── Queries/Get{Thing}Query.cs            # record; list queries inherit PagedQueryBase
+├── Validators/{Command}Validator.cs      # FluentValidation, messages from {Module}Messages
+├── DTOs/{Thing}Dto.cs, {Thing}Request.cs, {Thing}ActionsDto.cs   # one public type per file; static From(...) mappers
+├── Handlers/{Module}CommandHandlers.cs, {Module}QueryHandlers.cs # grouped IRequestHandler classes
+└── Common/{Module}Actor.cs, I{Module}ActorResolver.cs, {Module}ActorResolver.cs
+Workora.Persistence/
+├── Configurations/{Entity}Configuration.cs
+├── Repositories/{Module}Repository.cs    # : GenericRepository<TRoot>, I{Module}Repository
+└── Migrations/                           # generated, then hand-edited (see 40.6); never edit an existing migration
+Workora.API/
+├── Controllers/v1/{Module}Controller.cs  # AuthController style (40.2)
+└── Models/{Thing}Form.cs                 # multipart forms only
+```
+
+Older modules still have a `Mappings/` folder with an AutoMapper profile; new modules map with static `From(...)` methods on the DTO instead.
+
+### 40.2 Controllers (AuthController style)
+
+```csharp
+/// <summary>
+/// Onboarding: the company checklist, each new joiner's onboarding, and the documents they hand in.
+/// </summary>
+[ApiController]
+[Route("api/v1/onboarding")]
+[RequiresModule(ModuleCodes.Onboarding)]
+public class OnboardingController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OnboardingController"/> class.
+    /// </summary>
+    /// <param name="mediator">The mediator instance.</param>
+    public OnboardingController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    #region Onboardings
+    /// <summary>
+    /// Gets an onboarding with its items. Open to HR, the employee and their manager.
+    /// </summary>
+    /// <param name="id">The onboarding ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the onboarding and its items.</returns>
+    [HttpGet("{id:int}")]
+    [Authorize]
+    public async Task<ApiResponse<OnboardingDetailDto>> GetOnboarding(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetOnboardingQuery(id), cancellationToken);
+
+    #endregion
+}
+```
+
+Rules:
+- Only `IMediator` is injected. No repositories, `DbContext` or services.
+- Route prefix `api/v1/<resource>`; ids are `{id:int}`; state changes are `POST <resource>/{id}/<verb>` (`publish`, `cancel`, `complete`, ...).
+- `[RequiresModule(...)]` on the class; `[Authorize(Policy = PolicyNames.X.Y)]` on each action. Use plain `[Authorize]` only when the handler itself decides (self-service, "my manager", the owner) — the actor then checks.
+- Multi-line `/// <summary>`, a `<param>` for **every** parameter (`cancellationToken` = "Cancels the request."), a `<returns>` on every action.
+- Signature on one line; `=> await _mediator.Send(..., cancellationToken);` on the next line, for every action.
+- Actions grouped in `#region <Resource>` blocks; private helpers in `#region Helpers`.
+- Commands are built from a `...Request` body record plus route values: `new UpdateThingCommand(id, body.A, body.B)`.
+- File upload: `[Consumes("multipart/form-data")]`, `[RequestSizeLimit]` and `[RequestFormLimits]` from `{Module}Limits`, and the form model in `API/Models/{Thing}Form.cs`. No logic in actions, file actions included: an upload passes `form.File.ToUploadedFile()` (or `ToOptionalUploadedFile()` when the file may be left out) from `Workora.API.Extensions`; a download is `=> this.ToFileResult(await _mediator.Send(..., cancellationToken));` (file on success, the `ApiResponse` on failure; the result DTO implements `IFileContent`). No `try`/`finally`, `if` or stream handling in a controller. The upload is `UploadedFile` (`Application/Common/Models`); ASP.NET Core disposes the request stream at the end of the request.
+
+### 40.3 Commands, queries, validators and handlers
+
+- Commands/queries are `record`s returning `ApiResponse<T>`; they never carry `TenantId`. Company comes from `ITenantContext.ResolveCompanyId()`.
+- Every command with input has a validator; every message comes from `{Module}Messages`. Field errors use the command property name.
+- Handlers are grouped per module (`{Module}CommandHandlers`, `{Module}QueryHandlers`, optionally one more for a sub-area) and implement several `IRequestHandler<,>`.
+- Handler shape: resolve the actor → load through the repository → `actor.Actions(entity).X` must be true (else `ActionNotAllowed`) → call the entity method → `SavedAsync(...)` saves once and reloads the detail DTO.
+- Not found and not allowed-to-see both return `{Thing}NotFound` (no existence leak across users or tenants).
+- Input problems tied to a field: `FieldFail<T>("field", message)`; rule breaks inside the entity throw `DomainException` (mapped to a failed `ApiResponse` by the middleware).
+- "Today" for business dates is India time: `DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime)`.
+
+### 40.4 Actor and allowed actions
+
+Every module with per-record rules has an actor record built once per request by `I{Module}ActorResolver` (registered in `Application/DependencyInjection.cs`) from `ISelfServiceEmployeeResolver`, `ICurrentUserService.HasPermission(...)` and `IUserRepository`:
+
+```csharp
+public record OnboardingActor(int? EmployeeId, string Name, bool CanView, bool CanManage)
+{
+    public bool CanSee(Onboarding o) => SeesAll || IsSelf(o) || IsManagerOf(o.Employee);
+    public OnboardingActionsDto Actions(Onboarding o) => new(Cancel: CanManage && o.Status == OnboardingStatus.InProgress, AddItem: CanManage && o.IsOpen);
+}
+```
+
+The `...ActionsDto` goes out with each DTO so the frontend shows only allowed buttons, and the same object guards the handler. Never repeat a permission rule in two places.
+
+### 40.5 Domain, enums and repositories
+
+- Entities: `TenantAuditableEntity` (+ `ICompanyScoped` when company-owned), private setters, private parameterless constructor for EF, `static Create(...)`, behaviour methods that guard state (`DomainException` with a `{Module}Messages` text). Child collections are a private `List<>` exposed as `IReadOnlyCollection<>` (`UsePropertyAccessMode(Field)` in the configuration).
+- Enums: only in `Workora.Domain/Enums`, explicit values from 1, one per file. Moves on a record are an enum too (`OnboardingItemMove`).
+- Repositories: interface in `Domain/Interfaces`, implementation in `Persistence/Repositories`; every method `...Async(..., CancellationToken cancellationToken = default)`; reads `AsNoTracking()` unless the caller will change the result ("tracked" in the XML comment); paging returns `(IReadOnlyList<T> Items, int TotalCount)`. No `tenantId` parameters — the named query filters scope every query.
+
+### 40.6 Migrations
+
+Generate with `dotnet ef migrations add <Name>`, then hand-edit:
+- data conversions (`UPDATE ... CASE`) before dropping old columns, and the reverse in `Down`;
+- same-tenant composite keys: `ALTER TABLE t ADD CONSTRAINT ak_t_tenant_id_id UNIQUE (tenant_id, id)` and `FOREIGN KEY (tenant_id, col) REFERENCES other (tenant_id, id)`;
+- row-level security on every new table (`tenant_isolation` policy, see `AddOnboardingWorkflow`);
+- `Down` drops those constraints first and restores what `Up` removed.
+Check with `dotnet ef migrations has-pending-model-changes` and a down/up round-trip on a scratch database. Never edit an existing migration.
+
+### 40.7 Checklist before work is done
+
+1. `dotnet build Workora.slnx --no-incremental` with no new warnings.
+2. `dotnet test` for `tests/Workora.Application.UnitTests` and `tests/Workora.ArchitectureTests`; new domain rules and actor permissions get unit tests.
+3. `dotnet ef migrations has-pending-model-changes` reports no changes.
+4. XML comments on every public member; no inline user-facing strings; no enum outside `Domain/Enums`; one public type per file; usings sorted (System, Microsoft, third-party, Workora).
+5. Docs: `TechnicalDocument.md` (tables, endpoints) and `Workora_FRD.md` when behaviour changes.
+
+### 40.8 Short rules (tenancy and safety)
+
+1. **Layers:** `API → Application → Domain`; `Infrastructure`/`Persistence` implement Application/Domain interfaces.
+2. **Tenancy:** classify every new entity and implement `ITenantEntity` (+ `ICompanyScoped`) or `ITenantOptional`; read tenant/company only from `ITenantContext`; no `HasQueryFilter` in configurations; `IgnoreQueryFilters` only in `Features/SuperAdmin`, `Features/Platform`, login/refresh handlers and seeders.
+3. **Reads:** inherit `PagedQueryBase`; never return unbounded lists.
+4. **Writes:** load referenced entities through repositories and check they belong to the active company; one `SaveChangesAsync` per command.
+5. **Uploads:** size cap and extension allow-list from `{Module}Limits`; stored through `IFileStorageService` under the tenant folder; downloads go through a permission-checked query.
 
 ---
 
@@ -2206,4 +2320,4 @@ Short rules for any AI agent (Claude, Copilot, etc.) editing `backend/`. They mi
 
 ---
 
-*End of Workora — Backend Code Structure Documentation v2.0*
+*End of Workora — Backend Code Structure Documentation v2.1*

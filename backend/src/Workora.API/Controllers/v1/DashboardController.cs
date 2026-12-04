@@ -63,11 +63,12 @@ public class DashboardController : ControllerBase
     /// <summary>
     /// Gets upcoming approved leaves for the next 7 days.
     /// </summary>
+    /// <param name="companyId">Company (defaults to the active one).</param>
+    /// <param name="daysAhead">How many days ahead to look (default: 7).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Upcoming leaves list.</returns>
     [HttpGet("upcoming-leaves")]
-    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves(
-        [FromQuery] int? companyId = null,
-        [FromQuery] int daysAhead = 7, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves([FromQuery] int? companyId = null, [FromQuery] int daysAhead = 7, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetUpcomingLeavesQuery(companyId, daysAhead), cancellationToken);
 
     /// <summary>

@@ -30,7 +30,7 @@ public class SuperAdminController : ControllerBase
     /// <summary>
     /// Initializes a new instance of the <see cref="SuperAdminController"/> class.
     /// </summary>
-    /// <param name="mediator">The MediatR instance.</param>
+    /// <param name="mediator">The mediator instance.</param>
     public SuperAdminController(IMediator mediator)
     {
         _mediator = mediator;

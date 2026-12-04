@@ -31,12 +31,13 @@ public class SystemSettingsController : ControllerBase
     /// <summary>
     /// Lists all system configuration parameters for a company.
     /// </summary>
+    /// <param name="companyId">The company ID.</param>
+    /// <param name="group">Only settings of this group.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of system settings.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Settings.View)]
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> GetSettings(
-        [FromQuery] int companyId,
-        [FromQuery] string? group = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> GetSettings([FromQuery] int companyId, [FromQuery] string? group = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompanySettingsQuery(companyId, group), cancellationToken);
 
     /// <summary>

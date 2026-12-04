@@ -24,8 +24,10 @@ public class PerformanceController : ControllerBase
     /// Initializes a new instance of the <see cref="PerformanceController"/> class.
     /// </summary>
     /// <param name="mediator">The mediator instance.</param>
-    public PerformanceController(IMediator mediator) => _mediator = mediator;
-    // ------------------------------------------------------------ cycles (HR)
+    public PerformanceController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
 
     #region Review cycles
     /// <summary>
@@ -94,7 +96,7 @@ public class PerformanceController : ControllerBase
     [HttpPost("cycles/{id:int}/close")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
     public async Task<ApiResponse<CycleDetailDto>> CloseCycle(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new CloseCycleCommand(id), cancellationToken); // ------------------------------------------------------------ reviews
+        => await _mediator.Send(new CloseCycleCommand(id), cancellationToken);
 
     #endregion
 
@@ -206,7 +208,7 @@ public class PerformanceController : ControllerBase
     [HttpDelete("appraisals/{id:int}")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
     public async Task<ApiResponse<bool>> RemoveAppraisal(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new RemoveAppraisalCommand(id), cancellationToken); // ------------------------------------------------------------ goals
+        => await _mediator.Send(new RemoveAppraisalCommand(id), cancellationToken);
 
     #endregion
 

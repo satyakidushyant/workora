@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Models;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;

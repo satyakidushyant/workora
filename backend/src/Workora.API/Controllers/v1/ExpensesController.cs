@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
 using Workora.API.Models;
 using Workora.Application.Features.Expenses.Commands;
@@ -79,26 +80,8 @@ public class ExpensesController : ControllerBase
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<ApiResponse<ExpenseClaimDto>> Submit([FromForm] SubmitExpenseClaimForm form, CancellationToken cancellationToken)
-    {
-        UploadedFile? receipt = null;
-        if (form.Receipt is { Length: > 0 } file)
-        {
-            receipt = new UploadedFile(file.OpenReadStream(), file.FileName, file.ContentType ?? string.Empty, file.Length);
-        }
-        try
-        {
-            return await _mediator.Send(new SubmitExpenseClaimCommand(
-                form.Category, form.ExpenseDate, form.Amount, form.MerchantName, form.Description ?? string.Empty, receipt), cancellationToken);
-        }
-        finally
-        {
-            if (receipt != null)
-            {
-                await receipt.Content.DisposeAsync();
-            }
-        }
-    }
+    public async Task<ApiResponse<ExpenseClaimDto>> Submit([FromForm] SubmitExpenseClaimForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SubmitExpenseClaimCommand(form.Category, form.ExpenseDate, form.Amount, form.MerchantName, form.Description ?? string.Empty, form.Receipt.ToOptionalUploadedFile()), cancellationToken);
 
     /// <summary>
     /// Downloads a claim's receipt. Open to the claimant and to anyone who can see the claim.
@@ -109,15 +92,8 @@ public class ExpensesController : ControllerBase
     [HttpGet("{id:int}/receipt")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
-    public async Task<IActionResult> GetReceipt(int id, CancellationToken cancellationToken)
-    {
-        var result = await _mediator.Send(new GetExpenseReceiptQuery(id), cancellationToken);
-        if (!result.IsSuccess || result.Data == null)
-        {
-            return Ok(result);
-        }
-        return File(result.Data.Content, result.Data.ContentType, result.Data.FileName);
-    }
+    public async Task<IActionResult> GetReceipt(int id, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetExpenseReceiptQuery(id), cancellationToken));
 
     /// <summary>
     /// The reporting manager approves a submitted claim.

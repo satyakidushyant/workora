@@ -55,12 +55,13 @@ public class ReportsController : ControllerBase
     /// <summary>
     /// Generates leave type utilization breakdown analytics.
     /// </summary>
+    /// <param name="companyId">Company (defaults to the active one).</param>
+    /// <param name="year">The year (defaults to the current one).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Leave utilization statistics.</returns>
     [HttpGet("leave")]
     [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<LeaveReportDto>> GetLeaveReport(
-        [FromQuery] int? companyId = null,
-        [FromQuery] int? year = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveReportDto>> GetLeaveReport([FromQuery] int? companyId = null, [FromQuery] int? year = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLeaveReportQuery(companyId, year), cancellationToken);
 
     /// <summary>
