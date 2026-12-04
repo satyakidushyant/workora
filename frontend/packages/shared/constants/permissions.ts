@@ -96,6 +96,8 @@ export const Permissions = {
   ReportsExport: 'reports.export',
   AuditView: 'audit.view',
   SettingsView: 'settings.view',
+  HolidaysView: 'holidays.view',
+  HolidaysManage: 'holidays.manage',
 } as const;
 
 export type PermissionCode = (typeof Permissions)[keyof typeof Permissions];

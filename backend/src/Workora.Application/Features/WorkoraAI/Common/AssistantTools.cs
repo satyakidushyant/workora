@@ -97,9 +97,9 @@ public class AssistantTools : IAssistantTools
                 var holidays = new List<HolidayDto>();
                 foreach (var year in new[] { today.Year, today.Year + 1 })
                 {
-                    var response = await _sender.Send(new GetHolidaysListQuery(year), cancellationToken);
+                    var response = await _sender.Send(new GetHolidaysQuery(year), cancellationToken);
                     if (!response.IsSuccess) return Read(topic, response, _ => null!);
-                    holidays.AddRange(response.Data ?? []);
+                    holidays.AddRange(response.Data?.Holidays ?? []);
                 }
                 return AssistantAnswers.Holidays(holidays, today);
         }

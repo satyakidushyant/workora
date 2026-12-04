@@ -1436,6 +1436,8 @@ Domain-specific columns are detailed below:
 - `policy_type` (varchar(50), NOT NULL) -- FiveDayWeek, SixDayWeek, AlternateSaturdays
 - `rules_json` (jsonb, NOT NULL) -- Configured day array and Saturday pattern
 
+As built (2026-12-04). `holidays`: company-scoped, optional `branch_id` (SET NULL when the branch goes), `name` varchar(150), date, type (1 Public, 2 Optional, 3 Company), `description` varchar(500). No unique index: the handler refuses a clash (same date and the same people: a company-wide holiday clashes with any holiday that day, a branch holiday with a company-wide one or one of the same branch). There is no `weekly_off_policies` table: the company's weekly days off are the `system_settings` value `WeeklyOffPolicy`, e.g. `Sunday` or `Saturday,Sunday` or `Sunday,AlternateSaturday` (2nd and 4th Saturday), written and read by `WeeklyOff`; one policy per company, no per-branch policy yet.
+
 ### 11.4 Employee Master & Lifecycle Tables
 #### `employees`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2094,12 +2096,14 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-11.1`
 - **Commands**: `CreateHolidayCommand`, `UpdateHolidayCommand`, `DeleteHolidayCommand`, `ImportHolidayCalendarCommand`
 - **Queries**: `GetHolidayByIdQuery`, `ListHolidaysQuery`
+- **As built (2026-12-04)**: `CreateHolidayCommand`, `UpdateHolidayCommand`, `DeleteHolidayCommand`, `ImportHolidaysCommand` (1–100 at a time; a branch not of the company fails the whole import; clashes and lines listed twice are skipped and returned with the reason); queries `GetHolidaysQuery` (`year`, `branchId`; returns the holidays, the weekly days off and `canManage`), `GetHolidayQuery`. The company is always the active one (`ITenantContext`), never taken from the request; a branch must belong to it. Without `holidays.manage` a person sees the company-wide holidays and their own branch's only. Holidays and weekly offs are skipped when leave days are counted. The old handlers, AutoMapper profile and the list that took a company id from the query were removed.
 
 ### 12.12 Weekly-Off Configurations [FR-12]
 - **Primary Actor**: HR Admin (Level 2)
 - **Traceability**: `FR-12.1`
 - **Commands**: `ConfigureWeeklyOffPolicyCommand`, `AssignWeeklyOffToBranchCommand`
 - **Queries**: `GetWeeklyOffPolicyQuery`
+- **As built (2026-12-04)**: `GetWeeklyOffQuery` and `UpdateWeeklyOffCommand` (1–6 distinct days, 0 Sunday to 6 Saturday, and `alternateSaturdays` for the 2nd and 4th Saturday, not together with Saturday). One policy for the whole company (see `holidays` in §11); assigning policies to branches is not built.
 
 ### 12.13 Employee Master & 360° Profile [FR-13]
 - **Primary Actor**: HR Admin / Employee (Level 2/3)
@@ -2262,7 +2266,7 @@ Workora.Application/Features/{Module}/
 - **Queries**: `ExecuteDynamicReportQuery`, `ExportReportToExcelQuery`, `GetHeadcountReportQuery`, `GetAttritionReportQuery`, `GetPayrollCostSummaryQuery`
 - **Invariants**: AI retrieval strictly respects tenant-scoping and permission policies (`FR-36.4`).
 - **As built (2026-12-04), reports**: `GetReportOptionsQuery`, `GetHeadcountReportQuery`, `GetAttritionReportQuery` (`year`), `GetLeaveReportQuery` (`year`), `GetAttendanceReportQuery` (`year`, `month`), `GetPayrollReportQuery` (`months`), each with `allCompanies`, and `ExportReportQuery` (the same report as an Excel file, written by `XlsxWriter` with no third-party library; text is written as inline strings, never formulas). Who sees what is `ReportActor` and `ReportScopeResolver`: with `employees.update` or `payroll.view` the active company, or with `allCompanies` every company the caller may use (only when they have more than one); otherwise (a manager) their direct reports in the active company. Payroll cost needs `payroll.view`, is never shown for a team, and is refused in support mode without sensitive-data access; leavers' reasons are hidden there. The figures are worked out by `ReportCalculator` (pure) from rows `IReportRepository` reads: someone is in the headcount at the end of a day when they joined on or before it and have not left by it; a leaver's exit date is their termination date, or the day their record last changed. Attrition is leavers over the average of opening and closing headcount; leave allocated counts stored balances, else the active type's annual quota, for people in place; the attendance rate is days attended (a half day counts half) over days to be worked; only approved or disbursed payroll counts. The old report handlers (which fell back to company 1) and the stub custom export were removed. The dynamic report builder is not built yet.
-- **As built (2026-12-04), AI assistant**: `GetAssistantOptionsQuery` and `AskAssistantCommand` (`AssistantHandlers`). Eight topics (`AssistantTopic`): leave balance, attendance today, attendance this month, latest payslip, published policies (with a search), my documents, my open tasks and the next holidays. Each topic is an `AssistantToolInfo` naming the module and the permission of the matching API call; `AssistantTools` checks the tenant's plan (as `RequiresModule` does) and the permission (as the controller's policy does), then sends the same query the API sends (`GetMyLeaveBalancesQuery`, `GetMyAttendanceQuery`, `GetMyAttendanceSummaryQuery`, `GetMyPayslipsQuery`, `GetPoliciesQuery` with published only, `GetMyDocumentsQuery`, `GetMyTasksQuery`, `GetHolidaysListQuery`), so the handlers' own tenant, company and employee checks apply too (`FR-36.4`). `AssistantAnswers` (pure) turns the result into a reply and figures. Built-in matching (`AssistantIntentMatcher`, pure, words in `AssistantKeywords`) always works and sends nothing anywhere. When `Ai:Anthropic:ApiKey` is set, `ClaudeAssistantModel` (Infrastructure, official `Anthropic` SDK, Messages API with tool use, server-side refusal fallback) offers Claude only the caller's topics as tools and runs each tool call through `AssistantTools` as the caller, up to five rounds; Claude sees the question, the earlier messages and what those lookups return, nothing else, so only the caller's tenant data leaves Workora (`FR-36.6`). A refusal, an empty answer, an error or too many rounds falls back to built-in matching. Settings: `Ai:Anthropic` `ApiKey` (empty = off), `Model` (`claude-opus-5-5`), `MaxTokens` (8000), `Effort` (`low`), `BaseUrl`, `TimeoutSeconds` (60). The old stub, which returned made-up balances and policy text, was removed.
+- **As built (2026-12-04), AI assistant**: `GetAssistantOptionsQuery` and `AskAssistantCommand` (`AssistantHandlers`). Eight topics (`AssistantTopic`): leave balance, attendance today, attendance this month, latest payslip, published policies (with a search), my documents, my open tasks and the next holidays. Each topic is an `AssistantToolInfo` naming the module and the permission of the matching API call; `AssistantTools` checks the tenant's plan (as `RequiresModule` does) and the permission (as the controller's policy does), then sends the same query the API sends (`GetMyLeaveBalancesQuery`, `GetMyAttendanceQuery`, `GetMyAttendanceSummaryQuery`, `GetMyPayslipsQuery`, `GetPoliciesQuery` with published only, `GetMyDocumentsQuery`, `GetMyTasksQuery`, `GetHolidaysQuery`), so the handlers' own tenant, company and employee checks apply too (`FR-36.4`). `AssistantAnswers` (pure) turns the result into a reply and figures. Built-in matching (`AssistantIntentMatcher`, pure, words in `AssistantKeywords`) always works and sends nothing anywhere. When `Ai:Anthropic:ApiKey` is set, `ClaudeAssistantModel` (Infrastructure, official `Anthropic` SDK, Messages API with tool use, server-side refusal fallback) offers Claude only the caller's topics as tools and runs each tool call through `AssistantTools` as the caller, up to five rounds; Claude sees the question, the earlier messages and what those lookups return, nothing else, so only the caller's tenant data leaves Workora (`FR-36.6`). A refusal, an empty answer, an error or too many rounds falls back to built-in matching. Settings: `Ai:Anthropic` `ApiKey` (empty = off), `Model` (`claude-opus-5-5`), `MaxTokens` (8000), `Effort` (`low`), `BaseUrl`, `TimeoutSeconds` (60). The old stub, which returned made-up balances and policy text, was removed.
 
 ### 12.37 Notifications & Communication Engine [FR-37]
 - **Primary Actor**: System / All Users
@@ -2449,14 +2453,14 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/designations` | POST | `designations.create` | Create designation |
 | | `/api/v1/designations/{id}` | PUT | `designations.update` | Update designation |
 | | `/api/v1/designations/{id}` | DELETE | `designations.delete` | Delete designation |
-| **Holidays & Weekly Offs** | `/api/v1/holidays` | GET | `holidays.view` | List annual holidays |
+| **Holidays & Weekly Offs** | `/api/v1/holidays` | GET | `holidays.view` | The year's holidays (`year`, `branchId`) with the weekly days off; without `holidays.manage` company-wide and own branch only |
 | | `/api/v1/holidays/{id}` | GET | `holidays.view` | Get holiday details |
 | | `/api/v1/holidays` | POST | `holidays.manage` | Create holiday |
 | | `/api/v1/holidays/{id}` | PUT | `holidays.manage` | Update holiday |
 | | `/api/v1/holidays/{id}` | DELETE | `holidays.manage` | Delete holiday |
-| | `/api/v1/holidays/import` | POST | `holidays.manage` | Bulk import holidays |
-| | `/api/v1/weekly-offs` | GET | `settings.view` | Get weekly-off policy |
-| | `/api/v1/weekly-offs` | PUT | `settings.manage` | Update weekly-off policy |
+| | `/api/v1/holidays/import` | POST | `holidays.manage` | Import up to 100 holidays; clashes are skipped and listed |
+| | `/api/v1/weekly-offs` | GET | `holidays.view` | Get the weekly days off |
+| | `/api/v1/weekly-offs` | PUT | `holidays.manage` | Set the weekly days off |
 | **Employees Master** | `/api/v1/employees` | GET | `employees.view` | List employees (forced `companyId`)|
 | | `/api/v1/employees/{id}` | GET | `employees.view` | Get employee 360° detail |
 | | `/api/v1/employees` | POST | `employees.create` | Onboard new employee |

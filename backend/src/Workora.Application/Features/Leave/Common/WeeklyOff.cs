@@ -1,3 +1,5 @@
+using Workora.Shared.Constants.Domain;
+
 namespace Workora.Application.Features.Leave.Common;
 
 /// <summary>
@@ -15,6 +17,22 @@ public sealed class WeeklyOff
         _alternateSaturday = alternateSaturday;
     }
 
+    /// <summary>The days off every week, Sunday first.</summary>
+    public IReadOnlyList<DayOfWeek> Days => _days.OrderBy(d => d).ToList();
+
+    /// <summary>Whether the 2nd and 4th Saturday of each month are off too.</summary>
+    public bool AlternateSaturdays => _alternateSaturday;
+
+    /// <summary>
+    /// The setting value for these days, for example "Saturday,Sunday" or "Sunday,AlternateSaturday".
+    /// </summary>
+    public static string Format(IEnumerable<DayOfWeek> days, bool alternateSaturdays)
+    {
+        var parts = days.Distinct().OrderBy(d => ((int)d + 6) % 7).Select(d => d.ToString()).ToList();
+        if (alternateSaturdays) parts.Add(HolidayLimits.AlternateSaturdayToken);
+        return string.Join(",", parts);
+    }
+
     /// <summary>
     /// Sunday only, the default when nothing is set.
     /// </summary>
@@ -29,7 +47,7 @@ public sealed class WeeklyOff
         var alternateSaturday = false;
         foreach (var part in (value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            if (part.Equals("AlternateSaturday", StringComparison.OrdinalIgnoreCase))
+            if (part.Equals(HolidayLimits.AlternateSaturdayToken, StringComparison.OrdinalIgnoreCase))
             {
                 alternateSaturday = true;
             }
@@ -44,7 +62,7 @@ public sealed class WeeklyOff
             days.Add(DayOfWeek.Sunday);
         }
 
-        return new WeeklyOff(days, alternateSaturday);
+        return new WeeklyOff(days, alternateSaturday && !days.Contains(DayOfWeek.Saturday));
     }
 
     /// <summary>

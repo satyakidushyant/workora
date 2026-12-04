@@ -9,6 +9,7 @@ using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -110,7 +111,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken);
         var policy = await _settingRepository.GetFirstOrDefaultAsync(
-            s => s.CompanyId == employee.CompanyId && s.Key == "WeeklyOffPolicy", cancellationToken);
+            s => s.CompanyId == employee.CompanyId && s.Key == HolidayLimits.WeeklyOffSettingKey, cancellationToken);
         var weeklyOff = WeeklyOff.Parse(policy?.Value);
         var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
         if (days <= 0)

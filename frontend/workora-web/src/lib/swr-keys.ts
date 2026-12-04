@@ -94,6 +94,8 @@ export const keys = {
   // Reports are read-only; every key starts with 'rep'.
   reportOptions: (companyUuid: string) => ['c', companyUuid, 'rep-options'] as const,
   assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
+  // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.
+  holidays: (companyUuid: string, year: number, branchId: number | null) => ['c', companyUuid, 'hol-list', year, branchId] as const,
   // Every notification key starts with 'notif' so reading one refreshes the bell and the page.
   notifications: (companyUuid: string, q: object) => ['c', companyUuid, 'notif-list', q] as const,
   notificationCount: (companyUuid: string) => ['c', companyUuid, 'notif-count'] as const,

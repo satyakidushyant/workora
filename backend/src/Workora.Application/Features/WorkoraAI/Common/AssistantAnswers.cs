@@ -146,7 +146,7 @@ public static class AssistantAnswers
     /// <summary>The next holidays from today.</summary>
     public static AssistantToolResult Holidays(IEnumerable<HolidayDto> holidays, DateOnly today)
     {
-        var next = holidays.Where(h => h.IsActive && h.Date >= today)
+        var next = holidays.Where(h => h.Date >= today)
             .GroupBy(h => (h.Date, h.Name)).Select(g => g.First())
             .OrderBy(h => h.Date)
             .Take(AssistantLimits.MaxHolidays)

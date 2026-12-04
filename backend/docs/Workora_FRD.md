@@ -550,6 +550,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-11.1 | The system shall support CRUD and bulk import of holiday entries, scoped to a company or a specific branch of that company. | Must |
 | FR-11.2 | **New (3.0)** Provisioning and company creation shall seed the national holidays of the current year for the new company. | Should |
 
+**As built (2026-12-04):** HR adds, changes and removes holidays (public, optional or company) for the whole company or one branch, and imports a pasted list of up to 100 (date and name per line); a holiday that clashes with one already there for the same people is refused, or skipped and listed in an import. Everyone sees the year's calendar by month with the next holiday; employees see the company-wide holidays and their own branch's only. Holidays are not counted when leave days are worked out.
+
 ---
 
 ### 3.12 Weekly-Off Configurations
@@ -561,6 +563,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 |---|---|---|
 | FR-12.1 | The system shall allow configuration of a weekly-off policy and its assignment to one or more branches of the same company. | Must |
 | FR-12.2 | **New (3.0)** Provisioning and company creation shall seed a default weekly-off policy. | Should |
+
+**As built (2026-12-04):** HR chooses the company's weekly days off (any days, at least one working day) and whether the 2nd and 4th Saturday are off too; leave does not count them. New companies start with Sunday. One policy covers the whole company; a policy per branch (FR-12.1 assignment) is not built.
 
 ---
 

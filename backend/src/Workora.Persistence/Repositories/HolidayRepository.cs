@@ -5,7 +5,7 @@ using Workora.Domain.Interfaces;
 namespace Workora.Persistence.Repositories;
 
 /// <summary>
-/// Repository implementation for <see cref="Holiday"/> entities.
+/// Repository implementation for holidays.
 /// </summary>
 public class HolidayRepository : GenericRepository<Holiday>, IHolidayRepository
 {
@@ -36,16 +36,23 @@ public class HolidayRepository : GenericRepository<Holiday>, IHolidayRepository
             query = query.Where(h => h.BranchId == null || h.BranchId == branchId.Value);
         }
 
-        return await query.OrderBy(h => h.Date).ToListAsync(cancellationToken);
+        return await query.OrderBy(h => h.Date).ThenBy(h => h.Name).ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task<bool> IsDateUniqueAsync(int companyId, DateOnly date, int? branchId = null, int? excludeId = null, CancellationToken cancellationToken = default)
+    public async Task<Holiday?> GetDetailAsync(int id, CancellationToken cancellationToken = default)
     {
-        return !await _dbContext.Set<Holiday>()
-            .AnyAsync(h => h.CompanyId == companyId &&
-                           h.Date == date &&
-                           h.BranchId == branchId &&
-                           (!excludeId.HasValue || h.Id != excludeId.Value), cancellationToken);
+        return await _dbContext.Set<Holiday>().Include(h => h.Branch).FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<Holiday?> FindClashAsync(int companyId, DateOnly date, int? branchId, int? excludeId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<Holiday>()
+            .AsNoTracking()
+            .Where(h => h.CompanyId == companyId && h.Date == date && (excludeId == null || h.Id != excludeId.Value))
+            .Where(h => branchId == null || h.BranchId == null || h.BranchId == branchId)
+            .OrderBy(h => h.Id)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }
