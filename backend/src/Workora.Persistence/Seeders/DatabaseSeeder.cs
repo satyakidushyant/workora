@@ -304,7 +304,10 @@ public sealed class DatabaseSeeder
                     code.StartsWith("dashboard.") ||
 
                     // Settings View Only
-                    code == PolicyNames.Settings.View)
+                    code == PolicyNames.Settings.View ||
+
+                    // Audit log and sign-in history (read only)
+                    code == PolicyNames.Audit.View)
                 .ToList();
 
 
