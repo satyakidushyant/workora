@@ -70,6 +70,12 @@ export const keys = {
   candidate: (companyUuid: string, id: number) => ['c', companyUuid, 'rec-candidate', id] as const,
   offers: (companyUuid: string, q: object) => ['c', companyUuid, 'rec-offers', q] as const,
   myInterviews: (companyUuid: string) => ['c', companyUuid, 'rec-my-interviews'] as const,
+  // Every onboarding key starts with 'onb' so one change refreshes them all.
+  onboardingChecklist: (companyUuid: string) => ['c', companyUuid, 'onb-checklist'] as const,
+  onboardings: (companyUuid: string, q: object) => ['c', companyUuid, 'onb-list', q] as const,
+  onboarding: (companyUuid: string, id: number) => ['c', companyUuid, 'onb', id] as const,
+  employeeOnboarding: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'onb-employee', employeeId] as const,
+  myOnboarding: (companyUuid: string) => ['c', companyUuid, 'onb-mine'] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,

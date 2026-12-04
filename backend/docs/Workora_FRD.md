@@ -600,17 +600,21 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-03):** FR-14.2, FR-14.3 and FR-14.5 are in place, with job postings, the candidate pipeline and interview rounds with interviewer feedback in front of them. FR-14.1 delivers the 7-day link; the letter is a print-friendly web page (the candidate can print or save it as PDF) until a PDF generator exists. FR-14.4 moves to Onboarding.
 
+**As built (2026-12-04):** FR-14.4 is delivered by Onboarding (§3.15): checklist items can ask for a document (Aadhaar, PAN, photo, education certificates, bank proof or another), the joiner hands it in, and HR accepts it or sends it back with a reason.
+
 ---
 
 ### 3.15 Onboarding Checklists & Document Verification
 
 **Primary Actor(s):** HR Admin
-**Tenancy scope:** Company-scoped (`onboarding_checklists`, `employee_onboardings`).
+**Tenancy scope:** Company-scoped (`onboarding_checklists`, `onboardings`, `onboarding_items`).
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
 | FR-15.1 | The system shall allow HR to define onboarding checklists per company and verify each item (ID card, email, laptop, document checks, policy acceptance, attendance setup). | Must |
 | FR-15.2 | The system shall expose per-employee onboarding status and a list of pending onboardings for the active company. | Should |
+
+**As built (2026-12-04):** FR-15.1 and FR-15.2 are in place. HR keeps one checklist per company (owner HR, IT, Admin, Manager or the employee; due days from joining; must-do or optional; an optional document to hand in), can start from the usual Indian joining items, and starts onboarding for a new joiner, which copies the checklist with due dates. Items are marked done, documents accepted or sent back, optional items waived, and extra items added for one joiner; the onboarding completes by itself and can be cancelled with a reason. HR sees the list with in-progress, late, to-check and completed-this-month counts, and an Onboarding card on the employee profile; the joiner works their own items under My onboarding.
 
 ---
 

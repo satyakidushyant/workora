@@ -20,6 +20,7 @@ import { EmployeeStatusBadge } from '@/features/employees/components/employee-st
 import { StatutoryIdsCard } from '@/features/compliance/components/statutory-ids-card';
 import { SalaryCard } from '@/features/payroll/components/salary-card';
 import { EmployeeAssetsCard } from '@/features/assets/components/employee-assets-card';
+import { EmployeeOnboardingCard } from '@/features/onboarding/components/employee-onboarding-card';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
 import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
@@ -50,6 +51,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const hasAssets = useHasModule(ModuleCodes.Assets);
   const canViewAssets = useHasPermission(Permissions.AssetsView);
   const showAssets = hasAssets && canViewAssets;
+  const hasOnboarding = useHasModule(ModuleCodes.Onboarding);
+  const canViewOnboarding = useHasPermission(Permissions.OnboardingView);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
@@ -171,6 +174,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
           </CardBody>
         </Card>
         {showSalary && <SalaryCard employeeId={e.id} hireDate={e.hireDate} canChange={!left} />}
+        {hasOnboarding && canViewOnboarding && <EmployeeOnboardingCard employeeId={e.id} firstName={e.firstName} fullName={e.fullName} />}
         {showAssets && <EmployeeAssetsCard employeeId={e.id} firstName={e.firstName} />}
         {(hasPayroll || hasCompliance) && <StatutoryIdsCard employeeId={e.id} pan={e.pan} uan={e.uan} esicNumber={e.esicNumber} canEdit={canUpdate} />}
         <Card>

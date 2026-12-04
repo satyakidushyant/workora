@@ -190,8 +190,8 @@ public static class PermissionCatalog
         new("recruitment.interview", "Interview Candidates", "Recruitment", "Allows seeing the interview rounds given to oneself and submitting feedback on them"),
 
         // Onboarding Module
-        new("onboarding.view", "View Onboarding", "Onboarding", "Allows viewing onboarding progress and checklists"),
-        new("onboarding.manage", "Manage Onboarding", "Onboarding", "Allows configuring joining checklists and verifying items"),
+        new("onboarding.view", "View Onboarding", "Onboarding", "Allows viewing every new joiner's onboarding, the checklist and handed-in documents"),
+        new("onboarding.manage", "Manage Onboarding", "Onboarding", "Allows setting up the onboarding checklist, starting onboardings and checking documents"),
 
         // Reports & Analytics Module
         new("reports.view", "View Reports", "Reports", "Allows viewing organizational reports and analytics"),

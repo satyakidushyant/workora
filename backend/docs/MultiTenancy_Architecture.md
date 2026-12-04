@@ -167,7 +167,8 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `EmployeeBankDetail` | Company | " |
 | `EmployeeEmergencyContact` | Company | " |
 | `EmployeeEmploymentHistory` | Company | " |
-| `EmployeeOnboarding` | Company | " |
+| `Onboarding` | Company | Copies `tenant_id`, `company_id` from employee. |
+| `OnboardingItem` | Company | Copies from its onboarding. |
 | `EmployeeSalaryAssignment` | Company | " |
 | `EmployeeShiftAssignment` | Company | " |
 | `ExpenseClaim` | Company | " |

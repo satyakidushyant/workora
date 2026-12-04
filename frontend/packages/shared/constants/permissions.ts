@@ -58,6 +58,8 @@ export const Permissions = {
   RecruitmentManage: 'recruitment.manage',
   RecruitmentOffer: 'recruitment.offer',
   RecruitmentInterview: 'recruitment.interview',
+  OnboardingView: 'onboarding.view',
+  OnboardingManage: 'onboarding.manage',
   OvertimeView: 'overtime.view',
   OvertimeApprove: 'overtime.approve',
   OvertimeManage: 'overtime.manage',

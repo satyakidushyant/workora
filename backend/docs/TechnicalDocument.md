@@ -1549,18 +1549,31 @@ Domain-specific columns are detailed below:
 - `author_user_id` (int, NULL), `author_name` (varchar(150), NOT NULL)
 - `body` (varchar(2000), NOT NULL)
 
-#### `onboarding_checklists`
-- `company_id` (int, FK to `companies`, NOT NULL)
-- `task_name` (varchar(150), NOT NULL)
-- `assigned_role` (varchar(50), NOT NULL) -- IT, HR, Admin
+#### `onboarding_checklists` (the company template)
+- `company_id` (int, FK to `companies`, NOT NULL; same-tenant composite FK)
+- `title` (varchar(150), NOT NULL), `description` (varchar(1000), NULL)
+- `owner` (int, NOT NULL) -- 1 HR, 2 IT, 3 Admin, 4 Manager, 5 Employee
 - `is_mandatory` (bool, NOT NULL DEFAULT true)
+- `due_days` (int, NOT NULL) -- days from the joining date, -30 to 90
+- `document_type` (int, NULL) -- 1 Aadhaar, 2 PAN, 3 Photo, 4 Education, 5 Bank proof, 6 Other (FR-14.4)
+- `sort_order` (int, NOT NULL); index (`company_id`, `sort_order`)
 
-#### `employee_onboardings`
-- `employee_id` (int, FK to `employees`, NOT NULL)
-- `checklist_id` (int, FK to `onboarding_checklists`, NOT NULL)
-- `is_completed` (bool, NOT NULL DEFAULT false)
-- `verified_by_employee_id` (int, FK to `employees`, NULL)
-- `verified_at` (timestamptz, NULL)
+#### `onboardings` (one per new joiner)
+- `company_id`, `employee_id` (int, NOT NULL; same-tenant composite FKs)
+- `start_date` (date, NOT NULL) -- joining date; due dates count from it
+- `status` (int, NOT NULL) -- 1 In progress, 2 Completed, 3 Cancelled; unique on `employee_id` where `status <> 3`
+- `completed_at` (timestamptz, NULL), `cancel_reason` (varchar(500), NULL)
+- RLS on `tenant_id`
+
+#### `onboarding_items` (the joiner's copy of the checklist, plus extra items)
+- `onboarding_id` (int, FK to `onboardings`, cascade), `checklist_id` (int, NULL, FK restrict) -- NULL for an extra item
+- `title`, `description`, `owner`, `is_mandatory`, `document_type`, `sort_order` -- copied when the onboarding starts
+- `due_date` (date, NOT NULL)
+- `status` (int, NOT NULL) -- 1 Pending, 2 Submitted (document handed in, to check), 3 Done, 4 Waived
+- `file_key` (varchar(500)), `file_name` (varchar(255)), `content_type` (varchar(100)), `submitted_at` -- the handed-in document, stored privately under the tenant folder
+- `note` (varchar(500), NULL) -- why it was sent back or waived
+- `completed_by_name` (varchar(200)), `completed_at` (timestamptz)
+- RLS on `tenant_id`
 
 ### 11.6 Time, Attendance & Roster Tables
 #### `shifts`
@@ -2096,6 +2109,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-15.1`, `FR-15.2`
 - **Commands**: `CreateOnboardingChecklistCommand`, `VerifyOnboardingItemCommand`, `CompleteOnboardingCommand`
 - **Queries**: `GetEmployeeOnboardingStatusQuery`, `ListPendingOnboardingsQuery`
+- **As built (2026-12-04)**: checklist — `CreateChecklistItemCommand`, `UpdateChecklistItemCommand`, `RemoveChecklistItemCommand`, `AddSuggestedChecklistCommand` (12 usual joining items: Aadhaar, PAN, photo, education certificates and bank proof to hand in, read the policies, work email, laptop, ID card, attendance setup, salary bank details, meet the team; only the missing ones are added); onboardings — `StartOnboardingCommand` (copies the checklist; due dates = joining date + `due_days`; the hire date when no date is given; one live onboarding per employee), `AddOnboardingItemCommand` (an extra item for this joiner only), `CancelOnboardingCommand` (reason; frozen afterwards; a new one may be started); items — `MoveOnboardingItemCommand` (complete, send back with a reason, waive with a reason (optional items only), reopen), `UploadOnboardingDocumentCommand` (the joiner, or HR for them; PDF/JPG/PNG/WEBP by extension, at most 5 MB; stored privately under the tenant folder; goes to Submitted, and a new upload replaces the file); queries `GetChecklistQuery`, `GetOnboardingsQuery` (status, `overdueOnly`, search; counts in progress, overdue, documents to check, completed this month), `GetOnboardingQuery`, `GetEmployeeOnboardingQuery` (with `canStart`), `GetMyOnboardingQuery`, `GetOnboardingDocumentQuery`. The onboarding completes by itself when every item is done or waived and goes back to In progress when one is reopened. Document collection (`FR-14.4`) is the document items: the joiner hands them in, HR accepts or sends back. Permissions: `onboarding.view` (list, checklist, any onboarding), `onboarding.manage` (checklist, start, extra items, cancel, send back, waive, reopen); the joiner sees and works their own onboarding without a permission, and the manager completes Manager items of their reports (`OnboardingActor`). Every onboarding and item carries the actions the caller may take. See §11.5.
 
 ### 12.16 Employee Lifecycle (Transfers, Promotions, Exit & Offboarding) [FR-16]
 - **Primary Actor**: HR Admin / Manager
@@ -2457,10 +2471,16 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/recruitment/offers/{id}/send` · `/resend` · `/withdraw` | POST | `recruitment.offer` | Send (or send a new link): emails the 7-day link and returns it once; withdraw kills the link |
 | | `/api/v1/recruitment/candidates/{id}/hire` | POST | `recruitment.offer` | Accepted offer → employee (`branchId`, `managerId`, `employmentType`, `nationalId`, `dateOfBirth`, `gender`, `maritalStatus`, `address`); seat cap applies |
 | | `/api/v1/offer-letters/view` · `/accept` · `/decline` | POST | Anonymous (token in the body) | The candidate reads the letter, accepts, or declines (`reason`); the offer decides the tenant |
-| **Onboarding** | `/api/v1/onboarding/checklists` | GET | `onboarding.view` | List onboarding checklists |
-| | `/api/v1/onboarding/checklists` | POST | `onboarding.manage`| Create onboarding checklist |
-| | `/api/v1/onboarding/employee/{id}` | GET | `onboarding.view` | Get employee onboarding state |
-| | `/api/v1/onboarding/verify-item` | PATCH | `onboarding.manage`| Verify onboarding item |
+| **Onboarding** | `/api/v1/onboarding/checklist` | GET · POST | `onboarding.view` · `onboarding.manage` | The company checklist; add an item (`title`, `description`, `owner`, `isMandatory`, `dueDays` −30…90, `documentType`) |
+| | `/api/v1/onboarding/checklist/{id}` | PUT · DELETE | `onboarding.manage` | Change or remove a checklist item (running onboardings keep their copy) |
+| | `/api/v1/onboarding/checklist/suggested` | POST | `onboarding.manage` | Add the usual joining items |
+| | `/api/v1/onboarding` | GET · POST | `onboarding.view` · `onboarding.manage` | Onboardings (`status`, `overdueOnly`, `searchTerm`, with counts); start one (`employeeId`, optional `startDate`) |
+| | `/api/v1/onboarding/{id}` | GET | Signed in (actor decides) | One onboarding with its items and the caller's actions |
+| | `/api/v1/onboarding/employee/{employeeId}` · `/me` | GET | Signed in (actor decides) | An employee's latest onboarding with `canStart`; the caller's own |
+| | `/api/v1/onboarding/{id}/items` · `/{id}/cancel` | POST | `onboarding.manage` | Extra item for this joiner (`dueDate`); cancel with a `reason` |
+| | `/api/v1/onboarding/items/{itemId}/complete` | POST | Signed in (actor decides) | Mark done, or accept a handed-in document |
+| | `/api/v1/onboarding/items/{itemId}/send-back` · `/waive` · `/reopen` | POST | `onboarding.manage` | Send a document back or waive an optional item (`note` required); reopen |
+| | `/api/v1/onboarding/items/{itemId}/document` | POST · GET | Signed in (actor decides) | Hand in a document (multipart `file`); download it |
 | **Attendance Engine** | `/api/v1/attendance/check-in` | POST | `attendance.self` | Self clock-in (GPS/Selfie/Web). "Today" and lateness use the branch timezone; refused before the joining date or after employment ends |
 | | `/api/v1/attendance/check-out` | POST | `attendance.self` | Self clock-out (GPS/Web). Closes yesterday's open night-shift record the next morning |
 | | `/api/v1/attendance/today` | GET | `attendance.self` | Get today's punch status (branch timezone) |

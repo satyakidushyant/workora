@@ -360,9 +360,14 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<OnboardingChecklist> OnboardingChecklists { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the EmployeeOnboardings table.
+    /// Gets or sets the Onboardings table.
     /// </summary>
-    public DbSet<EmployeeOnboarding> EmployeeOnboardings { get; set; } = null!;
+    public DbSet<Onboarding> Onboardings { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the OnboardingItems table.
+    /// </summary>
+    public DbSet<OnboardingItem> OnboardingItems { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the FinancialYears table.
