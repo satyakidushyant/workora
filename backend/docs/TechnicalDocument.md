@@ -755,7 +755,7 @@ foreach (var et in modelBuilder.Model.GetEntityTypes())
 | Modified | `TenantId`/`CompanyId` changed | `CrossTenantWriteException`; properties forced unmodified |
 | Any | support mode without write permission | `ForbiddenException(SUPPORT_MODE_READ_ONLY)` |
 
-Interceptor order: `TenantStampingInterceptor` → `AuditableEntityInterceptor` → `PublishDomainEventsInterceptor`.
+Interceptor order: `TenantStampingInterceptor` → `AuditableEntityInterceptor` → `PublishDomainEventsInterceptor`. As built (2026-12-04): `PublishDomainEventsInterceptor` → `TenantStampingInterceptor` → `UserAccessCacheInterceptor` → `AuditTrailInterceptor` (stamps and timestamps are set in `AppDbContext.SaveChangesAsync`).
 
 **L4 — Row-Level Security (Phase P5)**
 
@@ -1362,6 +1362,8 @@ Domain-specific columns are detailed below:
 - `user_agent` (varchar(300), NOT NULL)
 - `is_successful` (bool, NOT NULL)
 - `failure_reason` (varchar(200), NULL)
+
+As built (2026-12-04). Columns are `email`, `is_success`, `ip_address` varchar(50), `user_agent` varchar(500), `details` varchar(200) (the outcome in words: Signed in, Wrong password, No account with this email, Account locked, Organization not active), `user_id` (NULL for an unknown email), `created_at` (the attempt time); indexes `email` and `(tenant_id, created_at)`. Written by `LoginCommandHandler` for every attempt with a well-formed email; an unknown email has no tenant, so only the platform can see it. The refresh token now stores the real client IP and browser (`IClientInfo`) instead of a fixed placeholder.
 
 ### 11.3 Organization Hierarchy & Master Tables
 #### `companies` *(legal entity of a tenant)*
@@ -1971,6 +1973,8 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 - `user_agent` (varchar(300), NOT NULL)
 - `reason` (varchar(500), NULL) -- also holds `X-Support-Reason` for support-mode writes
 
+As built (2026-12-04). Columns are `user_id` and `actor_email` (both NULL for system changes), `action` (Created, Updated, Deleted, Restored, SupportAccess, SupportWrite), `entity_name` (the record's class name), `entity_id` (the key, `a:b` for two-part keys), `old_values` / `new_values` (text holding a JSON object of field → value as text), `ip_address`, `user_agent` varchar(500), `timestamp`, `company_id` (the record's company, else the caller's active one; NULL for organization-wide rows), `via_support` (bool; migration `AddAuditTrail` set it on the existing support rows). There is no `impersonated_by_user_id` or `reason` column: in support mode `user_id` is the platform user and `via_support` is true, and the support reason is in `new_values` of the `SupportAccess`/`SupportWrite` row. Indexes `(tenant_id, timestamp)` and `(tenant_id, entity_name, entity_id)`. Rows are written by `AuditTrailInterceptor` (§12.38) and `SupportAccessAuditor`, never updated.
+
 ### 11.13 AI Assistant, Analytics & Communication Tables
 #### `notifications` *(Tenant scope; platform broadcasts are fanned out per tenant)*
 - `user_id` (int, FK to `users`, NOT NULL)
@@ -2279,6 +2283,11 @@ Workora.Application/Features/{Module}/
 - **As built (2026-12-04)**: in-app notifications only. `INotifier` (`Notifier`) is called by a module's handler before its own `SaveChanges`, so a notification is stored only with the action it tells about and a refused action tells nobody; recipients are resolved from `NotificationRecipients` (employees' sign-ins through `users.employee_id` or `employees.user_id`; users whose roles grant a permission in the company, where a user with no `user_company_access` rows counts for every company; or, for approvals, the employee's manager when the manager holds the permission, otherwise every holder). The person acting is never notified of their own action, and a failure finding recipients is logged and never fails the action. Text comes from `NotificationTexts` (words in `NotificationMessages`, links and lengths in `NotificationLimits`; over-long text is cut). Sent on: leave applied (to the approvers, `leave.approve`), approved by the manager (to the employee, and to the approvers when HR approval follows), approved or rejected with the reason (to the employee); payroll run paid (`DisbursePayrollRunCommand`, to each employee in it); expense claim approved by the manager, approved by finance, rejected with the reason (to the claimant); task given or reassigned (to the assignee); helpdesk ticket assigned (to the agent) and resolved (to the raiser); document verified or sent back with the reason (to the employee). `NotificationHandlers`: a page (at most 50, newest first) with the unread count, the unread count, mark one read (another user's notification is not found; the first read time is kept), mark all read; every user sees only their own, whatever their role. The old handlers, AutoMapper profile and the mark-read that did not check the owner were removed. Not built: email, push and SMS (`FR-37.2`), missed-punch and document-expiry reminders (no scheduler yet), per-tenant email templates (`FR-37.4`) and platform broadcasts (`FR-37.5`).
 
 ---
+
+### 12.38 Audit Trail & Sign-in History [NFR-DATA.3, FR-03.13, FR-AC.5b]
+- **Primary Actor**: Tenant owner (`audit.view`; HR Admin through the role bypass); Platform Support in support mode
+- **Traceability**: `NFR-DATA.3`, `FR-03.13`, `FR-AC.5b`
+- **As built (2026-12-04)**: `AuditTrailInterceptor` (Persistence, after `TenantStampingInterceptor`) records every save made for a person: each record added, changed, deleted or restored (a soft delete is Deleted, undoing one is Restored), by whom (`ICurrentUserService` → user id and email), from where (`IClientInfo`: IP and user agent), in which company and whether in support mode. A change records only the fields that changed, before and after; a new record its values, a deleted one its last values. `AuditRules` (pure) decides what is left out and how values are written: the logs themselves, refresh and reset tokens, notifications, location pings and platform tables (tenants, plans, modules, permissions) are not recorded; keys, `tenant_id`, `uuid` and the created/updated stamps are left out, and so are the sign-in counters on users; passwords, tokens, secrets, keys, hashes, PAN, Aadhaar, bank account numbers and OTPs are stored as `***`; dates are ISO, enums by name, numbers without culture, long values cut at 500 characters. The system scope (sign-in, seeding, background jobs) is not recorded. The rows are saved right after the change; if that fails it is logged and the change stands. Sign-ins: `LoginCommandHandler` writes a `login_audit_logs` row for every attempt (signed in, wrong password, unknown email, locked, organization not active) with the user's tenant. Queries (`AuditLogQueryHandlers`): `GetAuditLogsQuery` (paged, at most 100; India dates, record kind and id, action, person, search in the email, record and values, `currentCompanyOnly` = the active company plus organization-wide rows), `GetAuditLogQuery`, `GetAuditOptionsQuery` (record kinds, actions and people found), `GetRecordHistoryQuery` (one record, at most 200), `ExportAuditLogsQuery` (Excel by `XlsxWriter`, at most 10,000 rows, refused above), `GetSignInsQuery` (paged; dates, success, search in email or IP; with the failed count). Every query reads only the current tenant's rows (`tenant_id = @tid` on top of the query filter) and is refused without a tenant. The old handlers, AutoMapper profile and the dashboard's recent activity (which read every tenant's rows) were replaced; recent activity now reads the current tenant only. Not built: retention or archiving, field-level history inside other pages, and alerts on repeated failed sign-ins.
 
 ## 13. API Standards & Response Contracts
 
@@ -2662,9 +2671,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/reports/attendance` | GET | `reports.view` | Attendance of a `year`/`month` by department (and company) |
 | | `/api/v1/reports/payroll` | GET | `reports.view` + `payroll.view` | Approved payroll of the last `months` (1–24), latest month by department |
 | | `/api/v1/reports/{kind}/export` | GET | `reports.export` | The report as an .xlsx file (`headcount`, `attrition`, `leave`, `attendance`, `payroll`; same choices) |
-| **Audit Logs** | `/api/v1/audit-logs` | GET | `audit.view` | Search system audit trail |
-| | `/api/v1/audit-logs/{entity}/{id}` | GET | `audit.view` | Entity-specific change logs |
-| | `/api/v1/audit-logs/export` | GET | `audit.view` | Export audit logs (CSV) |
+| **Audit Logs** | `/api/v1/audit-logs` | GET | `audit.view` | Page of the organization's audit entries (`from`, `to`, `entityName`, `entityId`, `action`, `userId`, `searchTerm`, `currentCompanyOnly`, page) with the changed fields |
+| | `/api/v1/audit-logs/{id}` | GET | `audit.view` | One entry |
+| | `/api/v1/audit-logs/options` | GET | `audit.view` | Record kinds, actions and people for the filters |
+| | `/api/v1/audit-logs/history/{entityName}/{entityId}` | GET | `audit.view` | One record's history (at most 200) |
+| | `/api/v1/audit-logs/export` | GET | `audit.view` | The matching entries as Excel (at most 10,000) |
+| | `/api/v1/audit-logs/sign-ins` | GET | `audit.view` | Page of sign-in attempts (`from`, `to`, `success`, `searchTerm`) with the failed count |
 | **Training** (module `PERFORMANCE`) | `/api/v1/training/programs` | GET · POST | `training.view` · `training.manage` | Programs (`status`, `category`, `upcomingOnly`, `searchTerm`, with counts; drafts only for `training.manage`); create a draft (`title`, `description`, `category`, `mode`, `trainerName`, `location`, `startDate`, `endDate`, `capacity`, `allowSelfEnrol`) |
 | | `/api/v1/training/programs/{id}` | GET · PUT | Signed in (actor decides) · `training.manage` | One program with the seats the caller may see and their actions; change a draft or open program |
 | | `/api/v1/training/programs/{id}/publish` · `/complete` · `/cancel` | POST | `training.manage` | Announce; mark as held (once started); cancel with a `reason` |

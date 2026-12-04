@@ -27,6 +27,7 @@ public static class ApiPresentationExtensions
         services.AddEndpointsApiExplorer();
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<IClientInfo, ClientInfo>();
         return services;
     }
 

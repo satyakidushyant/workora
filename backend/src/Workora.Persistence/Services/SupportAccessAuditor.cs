@@ -98,7 +98,8 @@ public sealed class SupportAccessAuditor : ISupportAccessAuditor
             entry.UserEmail,
             newValues: details,
             ipAddress: entry.IpAddress,
-            userAgent: entry.UserAgent);
+            userAgent: entry.UserAgent,
+            viaSupport: true);
         row.AssignTenant(entry.TenantId);
         return row;
     }

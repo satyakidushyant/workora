@@ -376,6 +376,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-03.12 | **New (3.0)** The user's security stamp shall increase on password change, role change, company-access change, user deactivation and tenant suspension/cancellation; refresh with a token carrying an older `sv` shall fail and force re-login. | Must | P3 |
 | FR-03.13 | **New (3.0)** Every login attempt shall be written to `login_audit_logs` with the user's `tenant_id` (NULL for platform users), outcome, IP and user agent. | Must | P2 |
 
+**As built (2026-12-04), sign-in history (FR-03.13):** Every sign-in attempt is recorded with the time, email, outcome (signed in, wrong password, no account with this email, account locked, organization not active), IP address and browser. The organization owner sees its own people's attempts on the Audit log page (Sign-ins tab) with the number that failed; attempts with an email that has no account belong to no organization and are not shown to any.
+
 **Acceptance criteria**
 
 | AC | Scenario | Expected result |
@@ -977,6 +979,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 | FR-AC.5c | **New (3.0)** A TenantAdmin shall see the history of platform support access to their tenant (`GET /api/v1/tenant/support-access-log`). | Must |
 | FR-AC.5d | **New (3.0)** Support mode shall not expose employee bank details or document files unless the platform user also holds `superadmin.tenant.sensitive`. | Must |
 | FR-AC.5e | **New (3.0)** The UI shall show a persistent "Viewing as <Organization>" banner during support mode, with an Exit button. | Must |
+
+**As built (2026-12-04), audit trail (NFR-DATA.3, FR-AC.5b):** Every record added, changed, deleted or restored by a person is recorded with who did it, when, from which IP address and browser, in which company, and the fields before and after (only the changed ones for a change). Passwords, tokens, PAN, Aadhaar and bank account numbers are never stored, only `***`. Changes made by Workora support are marked as support, next to the support access entries. The organization owner (and HR Admin) opens the Audit log page: filter by dates, record, action, person, text or the active company, open an entry to see each field before and after, show one record's whole history, and download the list as Excel (up to 10,000 entries). Each organization sees only its own trail. Not built yet: keeping the trail for a set period and archiving it, history inside each record's own page, and alerts on repeated failed sign-ins.
 
 ### 4.3 Route Protection, Navigation & Dashboards
 

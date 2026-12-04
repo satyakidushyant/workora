@@ -57,6 +57,12 @@ public class AuditLog : TenantOptionalEntity
     /// </summary>
     public DateTimeOffset Timestamp { get; private set; }
 
+    /// <summary>Gets the company the changed record belongs to, or the caller's active company; null for organization-wide records.</summary>
+    public int? CompanyId { get; private set; }
+
+    /// <summary>Gets whether the change was made by platform support in support mode.</summary>
+    public bool ViaSupport { get; private set; }
+
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
@@ -74,7 +80,10 @@ public class AuditLog : TenantOptionalEntity
         string? oldValues = null,
         string? newValues = null,
         string? ipAddress = null,
-        string? userAgent = null)
+        string? userAgent = null,
+        int? companyId = null,
+        bool viaSupport = false,
+        DateTimeOffset? at = null)
     {
         return new AuditLog
         {
@@ -87,7 +96,9 @@ public class AuditLog : TenantOptionalEntity
             NewValues = newValues,
             IpAddress = ipAddress,
             UserAgent = userAgent,
-            Timestamp = DateTimeOffset.UtcNow,
+            Timestamp = at ?? DateTimeOffset.UtcNow,
+            CompanyId = companyId,
+            ViaSupport = viaSupport,
             IsActive = true
         };
     }

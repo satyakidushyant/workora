@@ -562,6 +562,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("actor_email");
 
+                    b.Property<int?>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<string>("EntityId")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -611,6 +615,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
 
+                    b.Property<bool>("ViaSupport")
+                        .HasColumnType("boolean")
+                        .HasColumnName("via_support");
+
                     b.HasKey("Id")
                         .HasName("pk_audit_logs");
 
@@ -625,6 +633,12 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_audit_logs_user_id");
+
+                    b.HasIndex("TenantId", "Timestamp")
+                        .HasDatabaseName("ix_audit_logs_tenant_id_timestamp");
+
+                    b.HasIndex("TenantId", "EntityName", "EntityId")
+                        .HasDatabaseName("ix_audit_logs_tenant_id_entity_name_entity_id");
 
                     b.ToTable("audit_logs", (string)null);
                 });
@@ -3685,7 +3699,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("created_at");
 
                     b.Property<string>("Details")
-                        .HasColumnType("text")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
                         .HasColumnName("details");
 
                     b.Property<string>("Email")
@@ -3695,7 +3710,8 @@ namespace Workora.Persistence.Migrations
 
                     b.Property<string>("IpAddress")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("ip_address");
 
                     b.Property<bool>("IsActive")
@@ -3712,8 +3728,13 @@ namespace Workora.Persistence.Migrations
 
                     b.Property<string>("UserAgent")
                         .IsRequired()
-                        .HasColumnType("text")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
                         .HasColumnName("user_agent");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
 
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
@@ -3727,6 +3748,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_login_audit_logs_tenant_id");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_login_audit_logs_tenant_id_created_at");
 
                     b.ToTable("login_audit_logs", (string)null);
                 });

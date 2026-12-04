@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, shown, words } from './format';
+import { AuditMessages } from './messages';
+import type { AuditEntry } from './types';
+
+const entry = (fields: string[]): AuditEntry => ({
+  id: 1, at: '2026-04-01T10:00:00Z', action: 'Updated', entityName: 'Employee', entityId: '5', userId: 2, actorEmail: 'hr@acme.test',
+  viaSupport: false, companyId: 1, ipAddress: '::1', userAgent: null, changes: fields.map((field) => ({ field, old: null, new: 'x' })),
+});
+
+describe('words', () => {
+  it('splits code names into words', () => {
+    expect(words('LeaveRequest')).toBe('Leave request');
+    expect(words('PANNumber')).toBe('PAN number');
+    expect(words('DateOfBirth')).toBe('Date of birth');
+    expect(words('Name')).toBe('Name');
+  });
+});
+
+describe('actions', () => {
+  it('reads actions in words with a tone', () => {
+    expect(actionLabel('Created')).toBe('Added');
+    expect(actionLabel('SupportAccess')).toBe('Support viewed');
+    expect(actionLabel('Disbursed')).toBe('Disbursed');
+    expect(actionTone('Deleted')).toBe('danger');
+    expect(actionTone('SupportWrite')).toBe('neutral');
+  });
+});
+
+describe('changeSummary', () => {
+  it('lists up to three fields', () => {
+    expect(changeSummary(entry(['FirstName', 'City']), AuditMessages.More)).toBe('First name, City');
+    expect(changeSummary(entry(['A', 'B', 'C', 'D', 'E']), AuditMessages.More)).toBe('A, B, C +2 more');
+  });
+});
+
+describe('browserOf', () => {
+  it('names common browsers', () => {
+    expect(browserOf('Mozilla/5.0 (Windows NT 10.0) AppleWebKit/537.36 Chrome/131.0 Safari/537.36 Edg/131.0')).toBe('Edge');
+    expect(browserOf('Mozilla/5.0 AppleWebKit/537.36 Chrome/131.0 Safari/537.36')).toBe('Chrome');
+    expect(browserOf('Mozilla/5.0 Gecko/20100101 Firefox/133.0')).toBe('Firefox');
+    expect(browserOf('unknown')).toBe('—');
+    expect(browserOf('Python-urllib/3.11')).toBe('Python-urllib/3.11');
+  });
+});
+
+describe('helpers', () => {
+  it('shows empty values as a dash and drops empty filters', () => {
+    expect(shown(null)).toBe('—');
+    expect(shown('')).toBe('—');
+    expect(shown('Pune')).toBe('Pune');
+    expect(cleanQuery({ from: '2026-04-01', action: '', userId: undefined, currentCompanyOnly: false, pageNumber: 1 })).toEqual({ from: '2026-04-01', pageNumber: 1 });
+  });
+});

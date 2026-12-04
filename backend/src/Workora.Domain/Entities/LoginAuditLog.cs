@@ -46,7 +46,7 @@ public class LoginAuditLog : TenantOptionalEntity
     /// <param name="userAgent">The user agent of the client.</param>
     /// <param name="details">Optional details about the attempt.</param>
     /// <returns>A new instance of LoginAuditLog.</returns>
-    public static LoginAuditLog Create(string email, bool isSuccess, string ipAddress, string userAgent, string? details = null)
+    public static LoginAuditLog Create(string email, bool isSuccess, string ipAddress, string userAgent, string? details = null, int? userId = null)
     {
         return new LoginAuditLog
         {
@@ -55,6 +55,7 @@ public class LoginAuditLog : TenantOptionalEntity
             IpAddress = ipAddress,
             UserAgent = userAgent,
             Details = details,
+            UserId = userId,
             CreatedAt = DateTimeOffset.UtcNow // Added standard tracking
         };
     }
@@ -64,4 +65,7 @@ public class LoginAuditLog : TenantOptionalEntity
     /// The timestamp when the attempt occurred.
     /// </summary>
     public DateTimeOffset CreatedAt { get; private set; }
+
+    /// <summary>Gets the user who tried to sign in, when the email belongs to one.</summary>
+    public int? UserId { get; private set; }
 }

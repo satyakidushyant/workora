@@ -8,6 +8,7 @@ using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Errors;
 using Workora.Shared.Constants.Messages;
 
@@ -37,6 +38,7 @@ public class LoginCommandHandlerTests
         _unitOfWorkMock = new Mock<IUnitOfWork>();
         _tenantContextMock = new Mock<ITenantContextSetter>();
         _tenantSnapshotsMock = new Mock<ITenantSnapshotProvider>();
+        _auditLogsMock = new Mock<IAuditLogRepository>();
 
         _handler = new LoginCommandHandler(
             _userRepositoryMock.Object,
@@ -47,8 +49,16 @@ public class LoginCommandHandlerTests
             _refreshTokenRepositoryMock.Object,
             _unitOfWorkMock.Object,
             _tenantContextMock.Object,
-            _tenantSnapshotsMock.Object);
+            _tenantSnapshotsMock.Object,
+            _auditLogsMock.Object,
+            Mock.Of<IClientInfo>(c => c.IpAddress == "10.0.0.1" && c.UserAgent == "tests"));
     }
+
+    private readonly Mock<IAuditLogRepository> _auditLogsMock;
+
+    private void VerifySignIn(bool success, string details, int? userId = null) =>
+        _auditLogsMock.Verify(a => a.AddSignInAsync(It.Is<LoginAuditLog>(l => l.IsSuccess == success && l.Details == details && l.UserId == userId
+            && l.IpAddress == "10.0.0.1" && l.UserAgent == "tests"), It.IsAny<CancellationToken>()), Times.Once);
 
     [Fact]
     public async Task Handle_GivenValidCredentials_ReturnsAuthResult()
@@ -104,6 +114,8 @@ public class LoginCommandHandlerTests
         // Assert
         var exception = await act.Should().ThrowAsync<UnauthorizedException>();
         exception.WithMessage(AuthMessages.InvalidCredentials);
+        VerifySignIn(false, AuditLimits.SignInUnknownEmail);
+        _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -129,6 +141,7 @@ public class LoginCommandHandlerTests
         user.FailedLoginAttempts.Should().Be(1);
         _userRepositoryMock.Verify(repo => repo.Update(user), Times.Once);
         _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        VerifySignIn(false, AuditLimits.SignInWrongPassword, user.Id);
     }
 
     [Fact]
@@ -163,13 +176,15 @@ public class LoginCommandHandlerTests
             It.IsAny<IEnumerable<string>>(),
             It.IsAny<IEnumerable<string>>(),
             It.Is<TokenTenantClaims?>(c => c != null && c.TenantUuid == tenantUuid && c.CompanyUuid == employeeCompany.Uuid)), Times.Once);
-        _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.Is<RefreshToken>(t => t.TenantId == 7), It.IsAny<CancellationToken>()), Times.Once);
+        _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.Is<RefreshToken>(t => t.TenantId == 7 && t.CreatedByIp == "10.0.0.1"), It.IsAny<CancellationToken>()), Times.Once);
+        _auditLogsMock.Verify(a => a.AddSignInAsync(It.Is<LoginAuditLog>(l => l.IsSuccess && l.TenantId == 7 && l.Details == AuditLimits.SignInOk),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]
     [InlineData(TenantStatus.Suspended, TenancyErrorCodes.TenantSuspended)]
     [InlineData(TenantStatus.Cancelled, TenancyErrorCodes.TenantCancelled)]
-    public async Task Handle_GivenBlockedTenant_RejectsSignInWithoutSaving(TenantStatus status, string expectedCode)
+    public async Task Handle_GivenBlockedTenant_RejectsSignInAndRecordsOnlyTheAttempt(TenantStatus status, string expectedCode)
     {
         // Arrange
         var command = new LoginCommand("hr@acme.com", "Password123!");
@@ -188,6 +203,8 @@ public class LoginCommandHandlerTests
         var exception = await act.Should().ThrowAsync<TenantAccessException>();
         exception.Which.ErrorCode.Should().Be(expectedCode);
         exception.Which.StatusCode.Should().Be(403);
-        _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        _userRepositoryMock.Verify(repo => repo.Update(user), Times.Never);
+        _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+        VerifySignIn(false, AuditLimits.SignInBlocked, user.Id);
     }
 }

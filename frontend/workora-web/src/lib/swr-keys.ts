@@ -99,6 +99,10 @@ export const keys = {
   fieldBoard: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-board', date] as const,
   fieldDay: (companyUuid: string, employeeId: number, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
   fieldVisits: (companyUuid: string, q: object) => ['c', companyUuid, 'fld-visits', q] as const,
+  // The audit log is read-only; every key starts with 'aud'.
+  auditLogs: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-list', q] as const,
+  auditOptions: (companyUuid: string) => ['c', companyUuid, 'aud-options'] as const,
+  auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.
   holidays: (companyUuid: string, year: number, branchId: number | null) => ['c', companyUuid, 'hol-list', year, branchId] as const,
   // Every notification key starts with 'notif' so reading one refreshes the bell and the page.

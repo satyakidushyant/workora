@@ -1,0 +1,61 @@
+import { format, parseISO } from 'date-fns';
+import type { BadgeTone } from '@workora/shared/components/ui/badge';
+import type { AuditEntry } from './types';
+
+const actionLabels: Record<string, string> = {
+  Created: 'Added',
+  Updated: 'Changed',
+  Deleted: 'Deleted',
+  Restored: 'Restored',
+  SupportAccess: 'Support viewed',
+  SupportWrite: 'Support changed',
+};
+
+const actionTones: Record<string, BadgeTone> = { Created: 'success', Updated: 'info', Deleted: 'danger', Restored: 'warning' };
+
+/** An action in words, e.g. Updated → Changed. */
+export const actionLabel = (action: string) => actionLabels[action] ?? words(action);
+
+export const actionTone = (action: string): BadgeTone => actionTones[action] ?? 'neutral';
+
+/** A code name in words: LeaveRequest → Leave request, PANNumber → PAN number. */
+export function words(name: string): string {
+  const spaced = name
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .trim();
+  if (!spaced) return name;
+  return spaced
+    .split(' ')
+    .map((w, i) => (i === 0 || /^[A-Z0-9]+$/.test(w) ? w : w.toLowerCase()))
+    .join(' ');
+}
+
+/** The changed fields in a line: the first three and how many more. */
+export function changeSummary(entry: AuditEntry, more: (n: number) => string): string {
+  const fields = entry.changes.map((c) => words(c.field));
+  if (fields.length <= 3) return fields.join(', ');
+  return `${fields.slice(0, 3).join(', ')} ${more(fields.length - 3)}`;
+}
+
+/** A browser name from its user agent, or the start of it. */
+export function browserOf(ua: string | null | undefined): string {
+  if (!ua || ua === 'unknown') return '—';
+  if (/Edg\//.test(ua)) return 'Edge';
+  if (/OPR\//.test(ua)) return 'Opera';
+  if (/Chrome\//.test(ua)) return 'Chrome';
+  if (/Firefox\//.test(ua)) return 'Firefox';
+  if (/Safari\//.test(ua)) return 'Safari';
+  return ua.length > 30 ? `${ua.slice(0, 30)}…` : ua;
+}
+
+/** A time in the reader's time zone, e.g. 4 Dec 2026, 16:39. */
+export const when = (iso: string) => format(parseISO(iso), 'd MMM yyyy, HH:mm');
+
+/** A field value for display: empty shows as a dash. */
+export const shown = (value: string | null) => (value == null || value === '' ? '—' : value);
+
+/** Drops empty filters so they are not sent. */
+export function cleanQuery<T extends object>(q: T): Partial<T> {
+  return Object.fromEntries(Object.entries(q).filter(([, v]) => v !== undefined && v !== null && v !== '' && v !== false)) as Partial<T>;
+}

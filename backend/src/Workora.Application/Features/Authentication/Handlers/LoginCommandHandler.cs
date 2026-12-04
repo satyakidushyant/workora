@@ -8,6 +8,7 @@ using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -27,6 +28,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContextSetter _tenantContext;
     private readonly ITenantSnapshotProvider _tenantSnapshots;
+    private readonly IAuditLogRepository _auditLogs;
+    private readonly IClientInfo _client;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoginCommandHandler"/> class.
@@ -40,8 +43,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         IRefreshTokenRepository refreshTokenRepository,
         IUnitOfWork unitOfWork,
         ITenantContextSetter tenantContext,
-        ITenantSnapshotProvider tenantSnapshots)
+        ITenantSnapshotProvider tenantSnapshots,
+        IAuditLogRepository auditLogs,
+        IClientInfo client)
     {
+        _auditLogs = auditLogs;
+        _client = client;
         _tenantContext = tenantContext;
         _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
@@ -78,11 +85,13 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
 
         if (user == null)
         {
+            await RecordAsync(emailAddress.Value, null, AuditLimits.SignInUnknownEmail, cancellationToken);
             throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
         if (user.IsLockedOut)
         {
+            await RecordAsync(emailAddress.Value, user, AuditLimits.SignInLocked, cancellationToken);
             throw new UnauthorizedException(AuthMessages.AccountLocked);
         }
 
@@ -90,13 +99,22 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         {
             user.RecordFailedLogin();
             _userRepository.Update(user);
-            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            await RecordAsync(emailAddress.Value, user, AuditLimits.SignInWrongPassword, cancellationToken);
             throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
         // Blocks users of suspended/cancelled tenants before anything is written.
         var assignedRoles = user.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role.Name).ToList();
-        var tenantClaims = await SessionTenantClaims.ResolveAsync(user, assignedRoles, _tenantSnapshots, null, false, cancellationToken);
+        TokenTenantClaims? tenantClaims;
+        try
+        {
+            tenantClaims = await SessionTenantClaims.ResolveAsync(user, assignedRoles, _tenantSnapshots, null, false, cancellationToken);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            await RecordAsync(emailAddress.Value, user, AuditLimits.SignInBlocked, cancellationToken);
+            throw;
+        }
 
         user.ResetFailedLogin();
         _userRepository.Update(user);
@@ -185,8 +203,8 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             user.Id,
             hashedRefreshToken,
             DateTimeOffset.UtcNow.AddDays(7),
-            "127.0.0.1",
-            "Unknown"
+            _client.IpAddress,
+            _client.UserAgent
         );
 
         if (user.TenantId is { } userTenantId)
@@ -195,8 +213,27 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         }
 
         await _refreshTokenRepository.AddAsync(refreshTokenEntity, cancellationToken);
+        await _auditLogs.AddSignInAsync(SignIn(user.Email.Value, user, true, AuditLimits.SignInOk), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<AuthResultDto>.Success(new AuthResultDto(accessToken, refreshTokenStr, 15 * 60));
+    }
+
+    private LoginAuditLog SignIn(string email, User? user, bool success, string details)
+    {
+        var entry = LoginAuditLog.Create(email, success, _client.IpAddress, _client.UserAgent, details, user?.Id);
+        if (user?.TenantId is { } tenantId)
+        {
+            entry.AssignTenant(tenantId);
+        }
+
+        return entry;
+    }
+
+    /// <summary>Records a failed attempt (with the user's pending changes, such as the failed count) before the error is returned.</summary>
+    private async Task RecordAsync(string email, User? user, string details, CancellationToken cancellationToken)
+    {
+        await _auditLogs.AddSignInAsync(SignIn(email, user, false, details), cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

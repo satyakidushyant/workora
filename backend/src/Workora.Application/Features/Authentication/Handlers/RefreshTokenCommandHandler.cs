@@ -24,6 +24,7 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContextSetter _tenantContext;
     private readonly ITenantSnapshotProvider _tenantSnapshots;
+    private readonly IClientInfo _client;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RefreshTokenCommandHandler"/> class.
@@ -35,8 +36,10 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
         IRefreshTokenRepository refreshTokenRepository,
         IUnitOfWork unitOfWork,
         ITenantContextSetter tenantContext,
-        ITenantSnapshotProvider tenantSnapshots)
+        ITenantSnapshotProvider tenantSnapshots,
+        IClientInfo client)
     {
+        _client = client;
         _tenantContext = tenantContext;
         _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
@@ -117,8 +120,8 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
             user.Id,
             newHashedRefreshToken,
             DateTimeOffset.UtcNow.AddDays(7),
-            "127.0.0.1",
-            "Unknown"
+            _client.IpAddress,
+            _client.UserAgent
         );
 
         if (user.TenantId is { } userTenantId)
