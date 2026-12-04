@@ -1,5 +1,5 @@
 import {
-  Building2, BookOpenCheck, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -15,6 +15,7 @@ export const tenantNavigation: NavGroup[] = [
     title: 'My workspace',
     items: [
       { label: 'My day', href: '/app/my/today', icon: Sun },
+      { label: 'Ask Workora', href: '/app/assistant', icon: MessageCircleQuestion, module: ModuleCodes.WorkoraAi },
       { label: 'My attendance', href: '/app/my/attendance', icon: CalendarClock, module: ModuleCodes.Attendance, permission: Permissions.AttendanceSelf },
       { label: 'My overtime', href: '/app/my/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeSelf },
       { label: 'My leave', href: '/app/leave/my', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveApply },

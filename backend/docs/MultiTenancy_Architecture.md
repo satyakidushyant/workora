@@ -577,6 +577,7 @@ Adding another company later: `POST /api/v1/companies` (TenantAdmin, `company.cr
 | **Email** | From-name = company display name; reply-to = company HR email; templates may be overridden per tenant (`system_settings` with `tenant_id`). |
 | **Rate limiting** | Partition key = `tenantUuid` for authenticated APIs (per-tenant fairness), IP for anonymous endpoints. |
 | **Reports/exports** | Run inside tenant context. `ReportScopeResolver` limits every report to the active company, or to the caller's allowed companies with `allCompanies` (only when they have more than one), or to a manager's direct reports; payroll figures are refused in support mode without sensitive-data access. Excel files are built in memory and never stored. |
+| **AI assistant** | Every lookup is an existing query sent as the caller after the same module and permission checks as its API call, so it runs inside the caller's tenant and company context. With Claude on, only the question, the earlier messages and those lookups' results are sent; nothing of another tenant and no embeddings. Without `Ai:Anthropic:ApiKey` nothing is sent. |
 | **Biometric devices** | `biometric_devices.api_key` maps to `(tenant_id, company_id, branch_id)`; the push endpoint sets context from the device. |
 
 ---

@@ -1,11 +1,14 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.WorkoraAI.Common;
+using Workora.Infrastructure.Ai;
 using Workora.Infrastructure.Authentication;
 using Workora.Infrastructure.Caching;
 using Workora.Infrastructure.Email;
 using Workora.Infrastructure.Services;
 using Workora.Infrastructure.Storage;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Infrastructure;
 
@@ -31,6 +34,10 @@ public static class DependencyInjection
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());
 
         services.AddSingleton<IAppLinkBuilder, AppLinkBuilder>();
+
+        // The assistant's Claude connection stays off until Ai:Anthropic:ApiKey is set.
+        var claude = configuration.GetSection(AssistantLimits.ClaudeSection).Get<ClaudeSettings>() ?? new ClaudeSettings();
+        services.AddSingleton<IAssistantModel>(new ClaudeAssistantModel(claude));
 
         services.Configure<CloudinarySettings>(configuration.GetSection(CloudinarySettings.SectionName));
         // Local disk storage is for development and automated tests; everything else uses Cloudinary.

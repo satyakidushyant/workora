@@ -11,6 +11,7 @@ using Workora.Application.Features.Onboarding.Common;
 using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Policies.Common;
 using Workora.Application.Features.Reports.Common;
+using Workora.Application.Features.WorkoraAI.Common;
 using Workora.Application.Features.Training.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Overtime.Common;
@@ -49,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<IPolicyActorResolver, PolicyActorResolver>();
         services.AddScoped<IPolicyViewBuilder, PolicyViewBuilder>();
         services.AddScoped<IReportActorResolver, ReportActorResolver>();
+        services.AddScoped<IAssistantTools, AssistantTools>();
         services.AddScoped<IReportScopeResolver, ReportScopeResolver>();
         services.AddScoped<IDocumentActorResolver, DocumentActorResolver>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();

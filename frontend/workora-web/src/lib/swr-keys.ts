@@ -93,6 +93,7 @@ export const keys = {
   policyVersion: (companyUuid: string, id: number, versionId: number) => ['c', companyUuid, 'pol-version', id, versionId] as const,
   // Reports are read-only; every key starts with 'rep'.
   reportOptions: (companyUuid: string) => ['c', companyUuid, 'rep-options'] as const,
+  assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
   report: (companyUuid: string, kind: string, q: object) => ['c', companyUuid, 'rep', kind, q] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
