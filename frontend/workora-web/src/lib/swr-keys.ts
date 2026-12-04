@@ -108,6 +108,10 @@ export const keys = {
   // Every salary revision key starts with 'srv-'.
   salaryRevisions: (companyUuid: string, status: number | null) => ['c', companyUuid, 'srv-list', status] as const,
   salaryRevisionOptions: (companyUuid: string) => ['c', companyUuid, 'srv-options'] as const,
+  // Every exit key starts with 'exit-'.
+  exits: (companyUuid: string, status: number | null) => ['c', companyUuid, 'exit-list', status] as const,
+  exitCandidates: (companyUuid: string) => ['c', companyUuid, 'exit-candidates'] as const,
+  myExit: (companyUuid: string) => ['c', companyUuid, 'exit-me'] as const,
   // Every financial year key starts with 'fy-'.
   financialYears: (companyUuid: string) => ['c', companyUuid, 'fy-list'] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.

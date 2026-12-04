@@ -1,0 +1,85 @@
+import type { ExitArea, ExitStatusCode, ExitType } from './types';
+
+/** User-facing resignation and exit texts. */
+export const ExitMessages = {
+  Title: 'Exits',
+  Description: 'Resignations and other exits. Accept a resignation, work through the clearance, collect the assets, then complete the exit on or after the last working day.',
+  Start: 'Start an exit',
+  StartTitle: 'Start an exit',
+  StartDescription: 'For a resignation received another way, or a termination. It goes straight to clearance.',
+  Employee: 'Employee',
+  ChooseEmployee: 'Choose an employee',
+  HasOpen: 'exit in progress',
+  Type: 'Kind',
+  LastDay: 'Last working day',
+  RequestedDay: 'Asked for',
+  Reason: 'Reason',
+  Note: 'Note',
+  NoteOptional: 'Optional',
+  Cancel: 'Cancel',
+  Close: 'Close',
+  Started: 'Exit started.',
+  Accept: 'Accept resignation',
+  Accepted: 'Resignation accepted.',
+  Withdraw: 'Withdraw exit',
+  WithdrawNote: 'Why is it withdrawn?',
+  Withdrawn: 'Exit withdrawn. The employee stays.',
+  Complete: 'Complete exit',
+  Completed: 'Exit completed. The employee has left.',
+  Clearance: 'Clearance',
+  AssetsOut: 'Assets still with the employee',
+  NoAssetsOut: 'Every asset has been returned.',
+  ReturnOnAssets: 'Record returns on the Assets page.',
+  Status: 'Status',
+  All: 'All',
+  WaitingForHr: 'Waiting for HR',
+  InClearance: 'In clearance',
+  Empty: 'No exits',
+  EmptyHint: 'Resignations and exits appear here.',
+  LoadFailed: 'The exits could not be loaded.',
+  SubmittedBy: (name: string, when: string) => `Submitted by ${name} on ${when}`,
+  AcceptedBy: (name: string, when: string) => `Accepted by ${name} on ${when}`,
+  ClosedBy: (status: string, name: string, when: string) => `${status} by ${name} on ${when}`,
+  DoneBy: (name: string, when: string) => `${name}, ${when}`,
+  Steps: (done: number, total: number) => `${done} of ${total} done`,
+  NobodyToStart: 'Nobody to start an exit for.',
+  // The employee's own page.
+  MyTitle: 'Resignation',
+  MyDescription: 'Resign and follow your exit. HR accepts the resignation and agrees your last working day.',
+  Resign: 'Resign',
+  ResignTitle: 'Resign',
+  ResignDescription: 'Ask for your last working day and say why you are leaving. You can withdraw it until HR accepts it.',
+  Resigned: 'Your resignation is sent to HR.',
+  WithdrawMine: 'Withdraw resignation',
+  MineWithdrawn: 'Your resignation is withdrawn.',
+  NoExit: 'You have not resigned',
+  NoExitHint: 'If you decide to leave, resign here and HR will take it from there.',
+  YourLastDay: 'Your last working day',
+  AskedFor: (day: string) => `You asked for ${day}.`,
+  WaitingNote: 'HR has not accepted it yet; you can still withdraw it.',
+  LeftNote: 'You have left the company.',
+  // Validation.
+  EnterReason: 'Give a reason.',
+  EnterNote: 'Say why it is withdrawn.',
+  ChooseDate: 'Choose the last working day.',
+  TooLong: 'At most 500 characters',
+} as const;
+
+export const ExitStatusLabels: Record<ExitStatusCode, string> = {
+  1: 'Waiting for HR',
+  2: 'In clearance',
+  3: 'Completed',
+  4: 'Withdrawn',
+};
+
+export const ExitTypeLabels: Record<ExitType, string> = {
+  1: 'Resignation',
+  2: 'Termination',
+};
+
+export const ExitAreaLabels: Record<ExitArea, string> = {
+  1: 'Manager',
+  2: 'IT',
+  3: 'Finance',
+  4: 'HR',
+};

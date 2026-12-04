@@ -270,6 +270,9 @@ public sealed class DatabaseSeeder
                     // Financial years
                     code.StartsWith("financialyears.") ||
 
+                    // Exits: resign, see, accept, clear and complete
+                    code.StartsWith("exits.") ||
+
                     // Salary revisions: see, propose and review (finance approves)
                     code == PolicyNames.Salary.View ||
                     code == PolicyNames.Salary.Propose ||
@@ -343,6 +346,10 @@ public sealed class DatabaseSeeder
 
                     // Employee Read Access
                     code == PolicyNames.Employees.View ||
+
+                    // Exits: see them and tick the final settlement; resign
+                    code == PolicyNames.Exits.View ||
+                    code == PolicyNames.Exits.Self ||
 
                     // Salary revisions: see, propose and approve (HR reviews before)
                     (code.StartsWith("salary.") && code != PolicyNames.Salary.Review) ||
@@ -421,6 +428,9 @@ public sealed class DatabaseSeeder
                     // Overtime (direct reports only)
                     code == PolicyNames.Overtime.Self ||
 
+                    // Resign
+                    code == PolicyNames.Exits.Self ||
+
                     // Salary revisions (propose for direct reports)
                     code == PolicyNames.Salary.Propose ||
 
@@ -477,6 +487,9 @@ public sealed class DatabaseSeeder
                 .Where(code =>
                     // Authentication
                     code.StartsWith(PermissionPrefixes.Auth) ||
+
+                    // Resign
+                    code == PolicyNames.Exits.Self ||
 
                     // Employee
                     code == "employees.self" ||

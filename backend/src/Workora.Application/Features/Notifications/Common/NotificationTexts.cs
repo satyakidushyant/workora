@@ -60,6 +60,21 @@ public static class NotificationTexts
         new(M.ExpenseRejectedTitle, string.Format(Invariant, M.ExpenseRejectedFormat, Money(amount), Day(date), reason.Trim()),
             NotificationType.Warning, NotificationLimits.MyExpensesUrl);
 
+    /// <summary>To HR and the manager: an employee resigned.</summary>
+    public static NotificationContent ResignationReceived(string employee, DateOnly lastDay) =>
+        new(M.ResignationReceivedTitle, string.Format(Invariant, M.ResignationReceivedFormat, employee, Day(lastDay), string.Empty),
+            NotificationType.Info, NotificationLimits.ExitsUrl);
+
+    /// <summary>To the employee: HR accepted the resignation.</summary>
+    public static NotificationContent ResignationAccepted(string employee, DateOnly lastDay) =>
+        new(M.ResignationAcceptedTitle, string.Format(Invariant, M.ResignationAcceptedFormat, employee, Day(lastDay), string.Empty),
+            NotificationType.Info, NotificationLimits.MyExitUrl);
+
+    /// <summary>To the employee: HR withdrew the exit.</summary>
+    public static NotificationContent ExitWithdrawn(string employee, string note) =>
+        new(M.ExitWithdrawnTitle, string.Format(Invariant, M.ExitWithdrawnFormat, employee, string.Empty, note.Trim()),
+            NotificationType.Info, NotificationLimits.MyExitUrl);
+
     /// <summary>To HR or finance: a salary revision waits for them.</summary>
     public static NotificationContent SalaryRevisionToReview(string employee, decimal current, decimal next, DateOnly from) =>
         new(M.SalaryRevisionToReviewTitle, string.Format(Invariant, M.SalaryRevisionToReviewFormat, employee, Money(current), Money(next), Day(from)),

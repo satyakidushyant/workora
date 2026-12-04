@@ -213,6 +213,19 @@ public static class PolicyNames
         public const string View = "helpdesk.view";
     }
 
+    /// <summary>Policies of the <c>exits</c> permissions.</summary>
+    public static class Exits
+    {
+        /// <summary><c>exits.manage</c>: accepts resignations, starts exits, ticks the clearance and completes them (HR).</summary>
+        public const string Manage = "exits.manage";
+
+        /// <summary><c>exits.self</c>: resigns and follows one's own exit.</summary>
+        public const string Self = "exits.self";
+
+        /// <summary><c>exits.view</c>: sees every exit of the company; finance ticks the settlement step.</summary>
+        public const string View = "exits.view";
+    }
+
     /// <summary>Policies of the <c>financialyears</c> permissions.</summary>
     public static class FinancialYears
     {

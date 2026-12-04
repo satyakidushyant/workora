@@ -94,6 +94,9 @@ public static class PermissionCatalog
         new("shifts.manage", "Manage Shifts", "Attendance", "Allows creating, updating, assigning, and swapping shifts"),
 
         // Financial years
+        new("exits.self", "Resign", "Lifecycle", "Allows an employee to resign and follow their own exit"),
+        new("exits.view", "View Exits", "Lifecycle", "Allows seeing every exit of the company and ticking the settlement step"),
+        new("exits.manage", "Manage Exits", "Lifecycle", "Allows accepting resignations, starting exits, clearance and completing exits"),
         new("financialyears.view", "View Financial Years", "Company", "Allows viewing the company's financial years"),
         new("financialyears.manage", "Manage Financial Years", "Company", "Allows adding, changing, closing and reopening financial years"),
 

@@ -195,6 +195,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `PerformanceCycle`, `EmployeeGoal` | Company | |
 | `TrainingEnrollment` | Company | Copies `tenant_id`, `company_id` from `TrainingProgram`; same-tenant FKs to the program and the employee. |
 | `SalaryRevision` | Company | Copies from employee. As built (2026-12-04): `company_id` with a same-tenant FK; always the active company. |
+| `EmployeeExit` (+ `EmployeeExitItem`) | Company | As built (2026-12-04): `company_id` with a same-tenant FK, copied from the employee; the steps belong to the exit. |
 
 **Rule MT-S-02 — every new entity must be added to this table** and to the allow-list in the architecture test (§14.2). An entity with no scope fails the build.
 

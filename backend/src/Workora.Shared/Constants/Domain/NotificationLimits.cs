@@ -50,6 +50,12 @@ public static class NotificationLimits
     /// <summary>The employee's documents.</summary>
     public const string MyDocumentsUrl = "/app/my/documents";
 
+    /// <summary>Exits for HR.</summary>
+    public const string ExitsUrl = "/app/exits";
+
+    /// <summary>The employee's own resignation.</summary>
+    public const string MyExitUrl = "/app/my/exit";
+
     /// <summary>Salary revisions waiting for a decision.</summary>
     public const string SalaryRevisionsUrl = "/app/salary-revisions";
 }

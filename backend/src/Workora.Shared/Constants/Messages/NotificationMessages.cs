@@ -52,6 +52,14 @@ public static class NotificationMessages
     public const string DocumentRejectedTitle = "Document not accepted";
     public const string DocumentRejectedFormat = "HR did not accept your document \"{0}\": {1}";
 
+    // Exits. {0} employee, {1} last working day, {2} reason or note.
+    public const string ResignationReceivedTitle = "Resignation received";
+    public const string ResignationReceivedFormat = "{0} resigned and asks for {1} as the last working day.";
+    public const string ResignationAcceptedTitle = "Resignation accepted";
+    public const string ResignationAcceptedFormat = "Your last working day is {1}.";
+    public const string ExitWithdrawnTitle = "Exit withdrawn";
+    public const string ExitWithdrawnFormat = "Your exit was withdrawn: {2}";
+
     // Salary revisions. {0} employee, {1} current salary, {2} new salary, {3} date it applies from.
     public const string SalaryRevisionToReviewTitle = "Salary revision to review";
     public const string SalaryRevisionToReviewFormat = "{0}: \u20b9{1} to \u20b9{2} from {3}.";

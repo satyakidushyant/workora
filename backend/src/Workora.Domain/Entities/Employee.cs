@@ -308,6 +308,20 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// <summary>
     /// Terminates the employee's employment.
     /// </summary>
+    /// <summary>
+    /// Ends the employment by resignation on <paramref name="lastWorkingDay"/>.
+    /// </summary>
+    public void Resign(DateOnly lastWorkingDay, string? reason)
+    {
+        EmploymentStatus = EmploymentStatus.Resigned;
+        TerminationDate = lastWorkingDay;
+        TerminationReason = reason;
+        IsActive = false;
+
+        _employmentHistory.Add(EmployeeEmploymentHistory.Create(
+            Id, lastWorkingDay, "Resignation", DepartmentId, DepartmentId, DesignationId, DesignationId, BranchId, BranchId, reason));
+    }
+
     public void Terminate(DateOnly terminationDate, string? reason)
     {
         EmploymentStatus = EmploymentStatus.Terminated;

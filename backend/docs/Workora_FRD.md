@@ -638,6 +638,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-16.3 | Exit clearance shall require asset return acknowledgment before finalization. | Should |
 | FR-16.4 | **New (3.0)** Moving a person to another company of the same tenant shall be performed as **exit + rehire**: the old record is exited, a new employee record with a new employee code is created in the target company and linked through `PreviousEmployeeId`. Statutory joining (PF/ESIC) restarts in the new legal entity. | Must |
 
+**As built (2026-12-04), resignation and exit clearance (FR-16.2, FR-16.3):** An employee resigns from My workspace → Resignation, asking for a last working day (today to 180 days ahead) and giving a reason, and can withdraw it until HR accepts it. HR and the manager are told. In People → Exits, HR accepts it with the agreed last working day, or starts an exit itself for a resignation received another way or a termination. Each exit has five clearance steps (handover, access removed, final settlement, exit interview, relieving letters); HR ticks them and finance can tick the settlement. The assets still with the employee are listed, and the exit can be completed only when every step is done, every asset is returned and the last working day has come; the employee then shows as resigned or terminated from that day. HR can withdraw an exit in progress, and the employee stays. Nobody handles their own exit. Leavers keep their sign-in to see payslips and documents. FR-16.4 (moving to another company as exit and rehire) is not built yet.
+
 ---
 
 ### 3.17 Attendance Core & Multi-Device Synchronization

@@ -389,6 +389,16 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     /// </summary>
     public DbSet<SalaryRevision> SalaryRevisions { get; set; } = null!;
 
+    /// <summary>
+    /// Gets or sets the EmployeeExits table.
+    /// </summary>
+    public DbSet<EmployeeExit> EmployeeExits { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the EmployeeExitItems table.
+    /// </summary>
+    public DbSet<EmployeeExitItem> EmployeeExitItems { get; set; } = null!;
+
     /// <inheritdoc />
     public async Task EnsureTransactionAsync(CancellationToken cancellationToken = default)
     {
