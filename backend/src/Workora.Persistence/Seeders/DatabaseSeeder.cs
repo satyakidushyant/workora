@@ -267,6 +267,9 @@ public sealed class DatabaseSeeder
                     // Holidays
                     code.StartsWith("holidays.") ||
 
+                    // Field tracking
+                    code.StartsWith("field.") ||
+
                     // Recruitment
                     code.StartsWith("recruitment.") ||
 
@@ -398,6 +401,10 @@ public sealed class DatabaseSeeder
                     // Overtime (direct reports only)
                     code == PolicyNames.Overtime.Self ||
 
+                    // Field tracking (own visits; direct reports' locations and visits)
+                    code == PolicyNames.Field.Track ||
+                    code == PolicyNames.Field.View ||
+
                     // Assets (own only)
                     code == PolicyNames.Assets.Self ||
                     code == PolicyNames.Overtime.View ||
@@ -489,6 +496,9 @@ public sealed class DatabaseSeeder
 
                     // Overtime (own requests only)
                     code == PolicyNames.Overtime.Self ||
+
+                    // Field tracking (own visits and location)
+                    code == PolicyNames.Field.Track ||
 
                     // Assets (own only)
                     code == PolicyNames.Assets.Self ||

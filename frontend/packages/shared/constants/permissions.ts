@@ -98,6 +98,9 @@ export const Permissions = {
   SettingsView: 'settings.view',
   HolidaysView: 'holidays.view',
   HolidaysManage: 'holidays.manage',
+  FieldTrack: 'field.track',
+  FieldView: 'field.view',
+  FieldManage: 'field.manage',
 } as const;
 
 export type PermissionCode = (typeof Permissions)[keyof typeof Permissions];

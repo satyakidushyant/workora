@@ -792,6 +792,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-27.3 | The system shall compute distance travelled per visit and provide travel-allowance reports. | Should |
 | FR-27.4 | The system shall provide managers a real-time map of field employees of their allowed companies. | Should |
 
+**As built (2026-12-04):** Field employees check in when they reach a client (client, purpose, optional address; the phone's location is saved) and check out with notes; one visit is open at a time, and nobody can check in or out for someone else. While "share my location" is on and the page is open, the phone's location is sent every 2 minutes; locations that failed to send go with the next one (FR-27.1). Kilometres are worked out by Workora from the day's locations, leaving out inaccurate and impossible jumps, both for the day and for the way to each visit (FR-27.3, without travel-allowance claims yet). HR sees everyone in the company and a manager their direct reports on the Field team page: who is out today, online in the last 15 minutes, on which visit, last seen with a map link, visits, km and battery, each person's day with a route sketch, and a visit list with search and total km (FR-27.4; a live map is not built). Signatures and photos (FR-27.2) are not built.
+
 ---
 
 ### 3.28 Payroll Calculation Core & Disbursement

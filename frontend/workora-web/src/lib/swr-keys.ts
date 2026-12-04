@@ -94,6 +94,11 @@ export const keys = {
   // Reports are read-only; every key starts with 'rep'.
   reportOptions: (companyUuid: string) => ['c', companyUuid, 'rep-options'] as const,
   assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
+  // Every field key starts with 'fld' so a check-in or check-out refreshes the day, the board and the visit list.
+  fieldMe: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-me', date] as const,
+  fieldBoard: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-board', date] as const,
+  fieldDay: (companyUuid: string, employeeId: number, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
+  fieldVisits: (companyUuid: string, q: object) => ['c', companyUuid, 'fld-visits', q] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.
   holidays: (companyUuid: string, year: number, branchId: number | null) => ['c', companyUuid, 'hol-list', year, branchId] as const,
   // Every notification key starts with 'notif' so reading one refreshes the bell and the page.

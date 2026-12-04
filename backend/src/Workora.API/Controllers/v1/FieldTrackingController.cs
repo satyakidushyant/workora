@@ -11,7 +11,9 @@ using Workora.Shared.Responses;
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for managing field employees, live GPS tracking, and client visit logs.
+/// Field work: employees with <c>field.track</c> check in and out of client visits and share their location; <c>field.view</c>
+/// shows a manager their direct reports' locations, routes and visits, and <c>field.manage</c> shows everyone's in the company.
+/// Visits and locations are always the signed-in employee's own; kilometres are worked out by the server.
 /// </summary>
 [ApiController]
 [Route("api/v1/field")]
@@ -29,75 +31,92 @@ public class FieldTrackingController : ControllerBase
         _mediator = mediator;
     }
 
-    #region Field tracking
-    /// <summary>
-    /// Gets real-time GPS locations of all active field agents.
-    /// </summary>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the latest locations.</returns>
-    [HttpGet("locations")]
-    [Authorize(Policy = PolicyNames.Field.View)]
-    public async Task<ApiResponse<List<LiveLocationDto>>> GetLiveLocations(CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetFieldLiveLocationsQuery(), cancellationToken);
+    #region My field work
 
     /// <summary>
-    /// Gets visit history for a specific employee within a date range.
+    /// Gets the signed-in employee's field day: visits, the open visit (even from an earlier day), route and kilometres.
     /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="fromDate">The first day (optional).</param>
-    /// <param name="toDate">The last day (optional).</param>
+    /// <param name="date">The day; today (India time) when empty.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the visits.</returns>
-    [HttpGet("visits/history/{employeeId:int}")]
-    [Authorize(Policy = PolicyNames.Field.View)]
-    public async Task<ApiResponse<List<FieldVisitDto>>> GetVisitHistory(int employeeId, [FromQuery] DateOnly? fromDate, [FromQuery] DateOnly? toDate, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetEmployeeVisitHistoryQuery(employeeId, fromDate, toDate), cancellationToken);
-
-    /// <summary>
-    /// Gets distance traveled metrics for an employee.
-    /// </summary>
-    /// <param name="employeeId">The employee ID.</param>
-    /// <param name="fromDate">The first day (optional).</param>
-    /// <param name="toDate">The last day (optional).</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the distance travelled.</returns>
-    [HttpGet("reports/travel-km/{employeeId:int}")]
-    [Authorize(Policy = PolicyNames.Field.View)]
-    public async Task<ApiResponse<TravelDistanceSummaryDto>> GetTravelDistanceReport(int employeeId, [FromQuery] DateOnly fromDate, [FromQuery] DateOnly toDate, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetTravelDistanceReportQuery(employeeId, fromDate, toDate), cancellationToken);
-
-    /// <summary>
-    /// Records periodic GPS telemetry ping from mobile device.
-    /// </summary>
-    /// <param name="command">The location reading.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response indicating success.</returns>
-    [HttpPost("ping-location")]
+    /// <returns>The day.</returns>
+    [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Field.Track)]
-    public async Task<ApiResponse<bool>> RecordGpsPing([FromBody] RecordLiveGpsPingCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldDayDto>> GetMyDay([FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyFieldDayQuery(date), cancellationToken);
+
+    /// <summary>
+    /// Checks the signed-in employee in at a client, where they are now. Refused while another visit is open.
+    /// </summary>
+    /// <param name="command">Client, purpose, location, its accuracy in metres and an optional address.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The visit, with the kilometres travelled since the last check-out today.</returns>
+    [HttpPost("visits")]
+    [Authorize(Policy = PolicyNames.Field.Track)]
+    public async Task<ApiResponse<FieldVisitDto>> CheckIn([FromBody] CheckInCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
-    /// Checks in at a client location.
+    /// Checks the signed-in employee out of their open visit.
     /// </summary>
-    /// <param name="command">The location reading.</param>
+    /// <param name="id">The visit id.</param>
+    /// <param name="request">Notes and, when the phone gave one, the location.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the visit.</returns>
-    [HttpPost("visits/check-in")]
+    /// <returns>The closed visit.</returns>
+    [HttpPost("visits/{id:int}/check-out")]
     [Authorize(Policy = PolicyNames.Field.Track)]
-    public async Task<ApiResponse<FieldVisitDto>> CheckInVisit([FromBody] CheckInClientVisitCommand command, CancellationToken cancellationToken = default)
-        => await _mediator.Send(command, cancellationToken);
+    public async Task<ApiResponse<FieldVisitDto>> CheckOut(int id, [FromBody] CheckOutRequest request, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CheckOutCommand(id, request.Notes, request.Latitude, request.Longitude), cancellationToken);
 
     /// <summary>
-    /// Checks out from a client location.
+    /// Stores up to 100 locations from the signed-in employee's phone. Locations older than 24 hours or ahead of the server's clock
+    /// are skipped.
     /// </summary>
-    /// <param name="command">The location reading.</param>
+    /// <param name="command">The locations, each with an optional time, accuracy and battery level.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the visit.</returns>
-    [HttpPost("visits/check-out")]
+    /// <returns>How many were stored and skipped.</returns>
+    [HttpPost("pings")]
     [Authorize(Policy = PolicyNames.Field.Track)]
-    public async Task<ApiResponse<FieldVisitDto>> CheckOutVisit([FromBody] CheckOutClientVisitCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldPingResultDto>> RecordPings([FromBody] RecordPingsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
+
+    #region Team field work
+
+    /// <summary>
+    /// Gets everyone the caller may see who checked in or shared a location on a day, with where they were last seen, whether they
+    /// are online (seen in the last 15 minutes), their open visit and kilometres.
+    /// </summary>
+    /// <param name="date">The day; today (India time) when empty.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The board.</returns>
+    [HttpGet("board")]
+    [Authorize(Policy = PolicyNames.Field.View)]
+    public async Task<ApiResponse<FieldBoardDto>> GetBoard([FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetFieldBoardQuery(date), cancellationToken);
+
+    /// <summary>
+    /// Gets one person's field day, when the caller may see them.
+    /// </summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="date">The day; today (India time) when empty.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The day.</returns>
+    [HttpGet("days/{employeeId:int}")]
+    [Authorize(Policy = PolicyNames.Field.View)]
+    public async Task<ApiResponse<FieldDayDto>> GetDay(int employeeId, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetFieldDayQuery(employeeId, date), cancellationToken);
+
+    /// <summary>
+    /// Gets a page of visits checked in between two dates (at most 92 days), newest first, with the kilometres of every match.
+    /// </summary>
+    /// <param name="query">From, to, employee, search (client, purpose, name or code), page and page size (at most 100).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The visits.</returns>
+    [HttpGet("visits")]
+    [Authorize(Policy = PolicyNames.Field.View)]
+    public async Task<ApiResponse<FieldVisitPageDto>> GetVisits([FromQuery] GetFieldVisitsQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
 
     #endregion
 }

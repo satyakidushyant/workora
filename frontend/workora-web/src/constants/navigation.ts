@@ -1,5 +1,5 @@
 import {
-  Building2, BookOpenCheck, CalendarRange, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -23,6 +23,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My tax', href: '/app/my/tax', icon: Landmark, module: ModuleCodes.Compliance, permission: Permissions.PayrollSelf },
       { label: 'My expenses', href: '/app/my/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesSubmit },
       { label: 'My loans', href: '/app/my/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansApply },
+      { label: 'My field visits', href: '/app/my/field', icon: Navigation, module: ModuleCodes.FieldTracking, permission: Permissions.FieldTrack },
       { label: 'My assets', href: '/app/my/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsSelf },
       { label: 'My tasks', href: '/app/my/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksView },
       { label: 'My performance', href: '/app/my/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceSelf },
@@ -46,6 +47,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Overtime', href: '/app/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeView },
       { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView },
+      { label: 'Field team', href: '/app/field', icon: Route, module: ModuleCodes.FieldTracking, permission: Permissions.FieldView },
       { label: 'Assets', href: '/app/assets', icon: Laptop, module: ModuleCodes.Assets, permission: Permissions.AssetsView },
       { label: 'Tasks', href: '/app/tasks', icon: ListTodo, module: ModuleCodes.Tasks, permission: Permissions.TasksCreate },
       { label: 'Performance', href: '/app/performance', icon: Target, module: ModuleCodes.Performance, permission: Permissions.PerformanceView },

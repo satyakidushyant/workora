@@ -3,66 +3,46 @@ using Workora.Domain.Common;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a periodic telemetry GPS ping recorded by an active mobile field agent.
+/// A location sent by an employee's phone while they work in the field.
 /// </summary>
-public class FieldGpsPing : TenantEntity
+public class FieldGpsPing : TenantEntity, ICompanyScoped
 {
-    /// <summary>
-    /// The employee who reported the GPS location.
-    /// </summary>
+    /// <summary>Gets the company the ping belongs to (the employee's).</summary>
+    public int CompanyId { get; private set; }
+
+    /// <summary>Gets the employee whose phone sent it.</summary>
     public int EmployeeId { get; private set; }
 
-    /// <summary>
-    /// Gets the navigation property for the employee.
-    /// </summary>
+    /// <summary>Gets the employee.</summary>
     public Employee Employee { get; private set; } = null!;
 
-    /// <summary>
-    /// Latitude coordinates.
-    /// </summary>
+    /// <summary>Gets the latitude.</summary>
     public decimal Latitude { get; private set; }
 
-    /// <summary>
-    /// Longitude coordinates.
-    /// </summary>
+    /// <summary>Gets the longitude.</summary>
     public decimal Longitude { get; private set; }
 
-    /// <summary>
-    /// Timestamp when ping was recorded on device.
-    /// </summary>
+    /// <summary>Gets when the phone took the location.</summary>
     public DateTimeOffset RecordedAt { get; private set; }
 
-    /// <summary>
-    /// Accuracy radius in meters reported by device.
-    /// </summary>
+    /// <summary>Gets the accuracy radius in metres the phone reported (0 when unknown).</summary>
     public decimal AccuracyMeters { get; private set; }
 
-    /// <summary>
-    /// Battery level percentage on device.
-    /// </summary>
-    public int BatteryPercentage { get; private set; }
+    /// <summary>Gets the phone's battery level, when it reported one.</summary>
+    public int? BatteryPercentage { get; private set; }
 
     private FieldGpsPing() { } // EF Core
 
-    /// <summary>
-    /// Factory method to create a new telemetry ping.
-    /// </summary>
-    public static FieldGpsPing Create(
-        int employeeId,
-        decimal latitude,
-        decimal longitude,
-        DateTimeOffset recordedAt,
-        decimal accuracyMeters,
-        int batteryPercentage)
+    /// <summary>Creates a ping.</summary>
+    public static FieldGpsPing Create(int companyId, int employeeId, decimal latitude, decimal longitude, DateTimeOffset recordedAt,
+        decimal accuracyMeters, int? batteryPercentage) => new()
     {
-        return new FieldGpsPing
-        {
-            EmployeeId = employeeId,
-            Latitude = latitude,
-            Longitude = longitude,
-            RecordedAt = recordedAt,
-            AccuracyMeters = accuracyMeters,
-            BatteryPercentage = batteryPercentage
-        };
-    }
+        CompanyId = companyId,
+        EmployeeId = employeeId,
+        Latitude = latitude,
+        Longitude = longitude,
+        RecordedAt = recordedAt,
+        AccuracyMeters = accuracyMeters,
+        BatteryPercentage = batteryPercentage,
+    };
 }

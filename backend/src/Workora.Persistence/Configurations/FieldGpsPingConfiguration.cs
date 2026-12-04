@@ -14,10 +14,11 @@ public class FieldGpsPingConfiguration : IEntityTypeConfiguration<FieldGpsPing>
     {
         builder.ToTable("field_gps_pings");
         builder.HasKey(x => x.Id);
-
         builder.Property(x => x.Latitude).HasPrecision(10, 8);
         builder.Property(x => x.Longitude).HasPrecision(11, 8);
-        builder.Property(x => x.AccuracyMeters).HasPrecision(6, 2);
+        builder.Property(x => x.AccuracyMeters).HasPrecision(8, 2);
+        builder.HasIndex(x => new { x.CompanyId, x.RecordedAt });
+        builder.HasIndex(x => new { x.EmployeeId, x.RecordedAt });
 
         builder.HasOne(x => x.Employee)
             .WithMany()

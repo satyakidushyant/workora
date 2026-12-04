@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Persistence.Configurations;
 
@@ -14,22 +15,23 @@ public class FieldVisitConfiguration : IEntityTypeConfiguration<FieldVisit>
     {
         builder.ToTable("field_visits");
         builder.HasKey(x => x.Id);
-
-        builder.Property(x => x.ClientName).HasMaxLength(150);
-        builder.Property(x => x.VisitPurpose).HasMaxLength(250);
-        builder.Property(x => x.CheckInAddress).HasMaxLength(300);
+        builder.Property(x => x.ClientName).HasMaxLength(FieldLimits.ClientNameMaxLength);
+        builder.Property(x => x.VisitPurpose).HasMaxLength(FieldLimits.PurposeMaxLength);
+        builder.Property(x => x.CheckInAddress).HasMaxLength(FieldLimits.AddressMaxLength);
         builder.Property(x => x.CheckInLatitude).HasPrecision(10, 8);
         builder.Property(x => x.CheckInLongitude).HasPrecision(11, 8);
         builder.Property(x => x.CheckOutLatitude).HasPrecision(10, 8);
         builder.Property(x => x.CheckOutLongitude).HasPrecision(11, 8);
         builder.Property(x => x.DistanceTraveledKm).HasPrecision(6, 2);
-        builder.Property(x => x.MeetingNotes).HasMaxLength(1000);
+        builder.Property(x => x.MeetingNotes).HasMaxLength(FieldLimits.NotesMaxLength);
         builder.Property(x => x.SignatureUrl).HasMaxLength(500);
+        builder.Ignore(x => x.IsOpen);
+        builder.HasIndex(x => new { x.CompanyId, x.CheckInTime });
+        builder.HasIndex(x => new { x.EmployeeId, x.CheckInTime });
 
         builder.HasOne(x => x.Employee)
             .WithMany()
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
-
     }
 }

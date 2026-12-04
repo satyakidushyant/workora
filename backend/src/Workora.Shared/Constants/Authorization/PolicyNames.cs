@@ -190,6 +190,9 @@ public static class PolicyNames
     /// <summary>Policies of the <c>field</c> permissions.</summary>
     public static class Field
     {
+        /// <summary><c>field.manage</c></summary>
+        public const string Manage = "field.manage";
+
         /// <summary><c>field.track</c></summary>
         public const string Track = "field.track";
 

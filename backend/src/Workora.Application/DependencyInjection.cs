@@ -6,6 +6,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Behaviors;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Expenses.Common;
+using Workora.Application.Features.FieldTracking.Common;
 using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Onboarding.Common;
 using Workora.Application.Features.Documents.Common;
@@ -49,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<IOnboardingActorResolver, OnboardingActorResolver>();
         services.AddScoped<ITrainingActorResolver, TrainingActorResolver>();
         services.AddScoped<IPolicyActorResolver, PolicyActorResolver>();
+        services.AddScoped<IFieldActorResolver, FieldActorResolver>();
         services.AddScoped<IPolicyViewBuilder, PolicyViewBuilder>();
         services.AddScoped<IReportActorResolver, ReportActorResolver>();
         services.AddScoped<IAssistantTools, AssistantTools>();

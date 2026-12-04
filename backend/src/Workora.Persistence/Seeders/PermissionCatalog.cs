@@ -132,8 +132,9 @@ public static class PermissionCatalog
         new("expenses.finance", "Finance Approve Expense Claims", "Expenses", "Allows finance to approve claims for reimbursement"),
 
         // Field Tracking Module
-        new("field.view", "View Field Tracking", "FieldTracking", "Allows viewing live map locations and client visit logs"),
-        new("field.track", "Track Field Visits", "FieldTracking", "Allows sending GPS pings and checking in/out of visits"),
+        new("field.view", "View Field Tracking", "FieldTracking", "Allows viewing where direct reports are and their client visits"),
+        new("field.manage", "Manage Field Tracking", "FieldTracking", "Allows viewing everyone's locations, routes and client visits in the company"),
+        new("field.track", "Track Field Visits", "FieldTracking", "Allows checking in and out of client visits and sharing one's location"),
 
         // Payroll Module
         new("payroll.view", "View Payroll", "Payroll", "Allows viewing payroll runs, breakdowns, and payslips"),

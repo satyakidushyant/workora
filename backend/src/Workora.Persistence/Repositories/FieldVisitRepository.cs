@@ -5,61 +5,68 @@ using Workora.Domain.Interfaces;
 namespace Workora.Persistence.Repositories;
 
 /// <summary>
-/// Repository implementation for <see cref="FieldVisit"/>.
+/// Repository implementation for <see cref="FieldVisit"/> and <see cref="FieldGpsPing"/>.
 /// </summary>
 public class FieldVisitRepository : GenericRepository<FieldVisit>, IFieldVisitRepository
 {
     /// <inheritdoc />
     public FieldVisitRepository(AppDbContext dbContext) : base(dbContext) { }
 
-    /// <inheritdoc />
-    public async Task<List<FieldVisit>> GetVisitsByEmployeeAsync(int employeeId, DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken = default)
+    private IQueryable<FieldVisit> Visits(int companyId, int? managerId, int? employeeId, DateTimeOffset from, DateTimeOffset to)
     {
-        var query = _dbContext.Set<FieldVisit>()
-            .Where(x => x.EmployeeId == employeeId);
+        var query = _dbContext.Set<FieldVisit>().Include(v => v.Employee)
+            .Where(v => v.CompanyId == companyId && v.CheckInTime >= from && v.CheckInTime < to);
+        if (managerId.HasValue) query = query.Where(v => v.Employee.ManagerId == managerId);
+        if (employeeId.HasValue) query = query.Where(v => v.EmployeeId == employeeId);
+        return query;
+    }
 
-        if (fromDate.HasValue)
+    /// <inheritdoc />
+    public async Task<FieldVisit?> GetDetailAsync(int id, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<FieldVisit>().Include(v => v.Employee).FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<FieldVisit?> GetOpenVisitAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<FieldVisit>().Include(v => v.Employee)
+            .Where(v => v.EmployeeId == employeeId && v.CheckOutTime == null)
+            .OrderByDescending(v => v.CheckInTime).FirstOrDefaultAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<List<FieldVisit>> GetVisitsAsync(int companyId, int? managerId, int? employeeId, DateTimeOffset from, DateTimeOffset to,
+        CancellationToken cancellationToken = default) =>
+        await Visits(companyId, managerId, employeeId, from, to).OrderBy(v => v.CheckInTime).AsNoTracking().ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<(List<FieldVisit> Items, int Total, decimal Km)> GetVisitsPagedAsync(int companyId, int? managerId, int? employeeId,
+        DateTimeOffset from, DateTimeOffset to, string? search, int pageNumber, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var query = Visits(companyId, managerId, employeeId, from, to);
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            var fromDto = new DateTimeOffset(fromDate.Value.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
-            query = query.Where(x => x.CheckInTime >= fromDto);
+            var term = $"%{search.Trim()}%";
+            query = query.Where(v => EF.Functions.ILike(v.ClientName, term) || EF.Functions.ILike(v.VisitPurpose, term)
+                || EF.Functions.ILike(v.Employee.FirstName + " " + v.Employee.LastName, term) || EF.Functions.ILike(v.Employee.EmployeeCode, term));
         }
 
-        if (toDate.HasValue)
-        {
-            var toDto = new DateTimeOffset(toDate.Value.ToDateTime(TimeOnly.MaxValue), TimeSpan.Zero);
-            query = query.Where(x => x.CheckInTime <= toDto);
-        }
-
-        return await query.OrderByDescending(x => x.CheckInTime).AsNoTracking().ToListAsync(cancellationToken);
+        var total = await query.CountAsync(cancellationToken);
+        var km = total == 0 ? 0 : await query.SumAsync(v => v.DistanceTraveledKm, cancellationToken);
+        var items = await query.OrderByDescending(v => v.CheckInTime).ThenByDescending(v => v.Id)
+            .Skip((pageNumber - 1) * pageSize).Take(pageSize).AsNoTracking().ToListAsync(cancellationToken);
+        return (items, total, km);
     }
 
     /// <inheritdoc />
-    public async Task<List<FieldVisit>> GetTodayFieldVisitsAsync(CancellationToken cancellationToken = default)
+    public async Task<List<FieldGpsPing>> GetPingsAsync(int companyId, int? managerId, int? employeeId, DateTimeOffset from, DateTimeOffset to,
+        CancellationToken cancellationToken = default)
     {
-        var today = DateTimeOffset.UtcNow.Date;
-        return await _dbContext.Set<FieldVisit>()
-            .Include(x => x.Employee)
-            .Where(x => x.CheckInTime >= today)
-            .OrderByDescending(x => x.CheckInTime)
-            .ToListAsync(cancellationToken);
+        var query = _dbContext.Set<FieldGpsPing>().Include(p => p.Employee)
+            .Where(p => p.CompanyId == companyId && p.RecordedAt >= from && p.RecordedAt < to);
+        if (managerId.HasValue) query = query.Where(p => p.Employee.ManagerId == managerId);
+        if (employeeId.HasValue) query = query.Where(p => p.EmployeeId == employeeId);
+        return await query.OrderBy(p => p.RecordedAt).AsNoTracking().ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public async Task AddGpsPingAsync(FieldGpsPing ping, CancellationToken cancellationToken = default)
-    {
-        await _dbContext.Set<FieldGpsPing>().AddAsync(ping, cancellationToken);
-    }
-
-    /// <inheritdoc />
-    public async Task<List<FieldGpsPing>> GetLatestGpsLocationsAsync(CancellationToken cancellationToken = default)
-    {
-        var latestPings = await _dbContext.Set<FieldGpsPing>()
-            .Include(x => x.Employee)
-            .GroupBy(x => x.EmployeeId)
-            .Select(g => g.OrderByDescending(p => p.RecordedAt).First())
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-
-        return latestPings;
-    }
+    public async Task AddPingsAsync(IEnumerable<FieldGpsPing> pings, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<FieldGpsPing>().AddRangeAsync(pings, cancellationToken);
 }

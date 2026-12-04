@@ -1832,6 +1832,8 @@ Rules: a request is for a date within the last 60 days or the next 30, on or aft
 - `accuracy_meters` (numeric(6,2), NULL)
 - `battery_percentage` (int, NULL)
 
+As built (2026-12-04). Both tables are company-scoped (`company_id`, the employee's company, same-tenant FK to `companies`; migration `AddFieldTrackingCompany` filled it from the employee). `field_visits`: indexes `(company_id, check_in_time)` and `(employee_id, check_in_time)`; `check_in_address` is empty when none was given; `distance_traveled_km` is the kilometres travelled to reach the visit, worked out by the server; `signature_url` is not used yet. `field_gps_pings`: the time column is `recorded_at` (the phone's time), `accuracy_meters` numeric(8,2) NOT NULL (0 when unknown), `battery_percentage` nullable; indexes `(company_id, recorded_at)` and `(employee_id, recorded_at)`. Pings are kept; there is no retention job or partitioning yet.
+
 ### 11.11 Assets, Tasks & Performance Tables
 #### `assets`
 As built (2026-12-03). Company-scoped, same-tenant FK to `companies`; indexes `(company_id, asset_tag)` UNIQUE and `(company_id, status)`.
@@ -2198,6 +2200,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-27.1` to `FR-27.4`
 - **Commands**: `RecordLiveGpsLocationCommand`, `CheckInClientVisitCommand`, `CheckOutClientVisitCommand`
 - **Queries**: `GetFieldEmployeeLiveLocationsQuery`, `GetEmployeeVisitHistoryQuery`, `GetTravelDistanceReportQuery`
+- **As built (2026-12-04)**: `CheckInCommand` (client, purpose, location, accuracy, optional address; refused while the employee has an open visit), `CheckOutCommand` (own open visit only; notes and an optional location), `RecordPingsCommand` (1–100 locations, each with an optional phone time, accuracy and battery; older than 24 hours or more than 5 minutes ahead are skipped and counted); queries `GetMyFieldDayQuery`, `GetFieldDayQuery`, `GetFieldBoardQuery` (everyone with a visit or location on the day: last seen, online within 15 minutes, open visit, visits, km, battery; totals) and `GetFieldVisitsQuery` (paged, at most 92 days, search on client, purpose, name or code, with the km of every match). Visits and locations are always the signed-in employee's own (`ISelfServiceEmployeeResolver`); the client never sends an employee id. Who sees what is `FieldActor`: `field.manage` everyone in the active company, `field.view` the caller's direct reports, everyone their own. Kilometres come from `FieldRoute` (pure, haversine): points in time order, points less accurate than 200 m left out, hops faster than 150 km/h skipped as bad fixes, hops under 25 m treated as jitter; a visit's km is the route from the last check-out that day (or the start of the day) to the check-in. Days run on India time (`FieldDay`). The old handlers (which took the employee id from the request and let anyone check out any visit), the AutoMapper profile and the client-supplied distance were removed. Not built: a live map tile layer (the web shows a route sketch and links to OpenStreetMap), signatures and photos, geofences, travel-allowance claims from the km, and a ping retention job.
 
 ### 12.28 Payroll Calculation Core & Disbursement [FR-28]
 - **Primary Actor**: Payroll Officer / Finance / CFO
@@ -2568,12 +2571,13 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/expenses/{id}/approve` | POST | `expenses.approve` | Reporting manager approves |
 | | `/api/v1/expenses/{id}/finance-approve` | POST | `expenses.finance` | Finance approves for payment in the next payroll |
 | | `/api/v1/expenses/{id}/reject` | POST | `expenses.view` (+ manager or finance rule) | Reject with `reason` |
-| **Field GPS & Visits** | `/api/v1/field/locations` | GET | `field.view` | Real-time map locations |
-| | `/api/v1/field/ping-location` | POST | `field.track` | Send GPS coordinates ping |
-| | `/api/v1/field/visits/check-in` | POST | `field.track` | Check-in at client site |
-| | `/api/v1/field/visits/check-out`| POST | `field.track` | Check-out at client site |
-| | `/api/v1/field/visits/history/{id}`| GET | `field.view` | List employee visit logs |
-| | `/api/v1/field/reports/travel-km` | GET | `field.view` | Distance traveled report |
+| **Field GPS & Visits** | `/api/v1/field/me` | GET | `field.track` | My field day (`date`): visits, open visit, route, km |
+| | `/api/v1/field/visits` | POST | `field.track` | Check in at a client (own; one open visit at a time) |
+| | `/api/v1/field/visits/{id}/check-out` | POST | `field.track` | Check out of own open visit with notes |
+| | `/api/v1/field/pings` | POST | `field.track` | Send up to 100 own locations |
+| | `/api/v1/field/board` | GET | `field.view` | Who is out on a day (`date`); `field.manage` everyone, else direct reports |
+| | `/api/v1/field/days/{employeeId}` | GET | `field.view` | One person's day, when visible to the caller |
+| | `/api/v1/field/visits` | GET | `field.view` | Visits between dates (at most 92 days), search, page, total km |
 | **Payroll Processing**| `/api/v1/payroll/runs` | GET | `payroll.view` | Runs of the active company, newest month first, with payslip counts |
 | | `/api/v1/payroll/runs` | POST | `payroll.manage` | Calculate a month (not a future one). Everyone employed in the month with a salary gets a payslip; basic and fixed earnings are prorated for joining/leaving mid-month. A calculated or cancelled month is recalculated; an approved or paid month is refused. Returns `employeesWithoutSalary` |
 | | `/api/v1/payroll/runs/{id}/process` | POST | `payroll.process` | Calculate a run again (not once approved) |
