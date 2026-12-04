@@ -4,16 +4,12 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Policies.Validators;
 
-/// <summary>
-/// Validator for <see cref="AcknowledgePolicyCommand"/>.
-/// </summary>
+/// <summary>Validates <see cref="AcknowledgePolicyCommand"/>.</summary>
 public class AcknowledgePolicyCommandValidator : AbstractValidator<AcknowledgePolicyCommand>
 {
-    /// <summary>
-    /// Initializes validation rules for <see cref="AcknowledgePolicyCommand"/>.
-    /// </summary>
+    /// <summary>Initializes the rules.</summary>
     public AcknowledgePolicyCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PolicyMessages.ValidIdIsRequired);
+        RuleFor(x => x.VersionNumber).GreaterThan(0).WithMessage(PolicyMessages.VersionNotFound);
     }
 }

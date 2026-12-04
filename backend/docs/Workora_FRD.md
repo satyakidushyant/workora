@@ -907,6 +907,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-35.2 | The system shall record employee digital acknowledgment of a published version. | Must |
 | FR-35.3 | HR shall see an acknowledgment compliance report for the company. | Should |
 
+**As built (2026-12-04):** HR writes a policy as a draft (text, an optional PDF or Word file, or both; a category, a summary, an effective date and a change note) and publishes it; later changes go into a new draft version copied from the one in force, so published versions never change and every version stays readable. Policies can be archived (hidden from employees) and restored; only never-published drafts are deleted. When a policy asks for acknowledgment, each employee confirms the version in force; every new version asks again. HR sees, for the version in force, who acknowledged and who has not, by department. Employees see published policies only, with those waiting for them marked. No IP address is recorded. Existing policies were imported as published version 1, category Other.
+
 ---
 
 ### 3.36 Workora AI Assistant & Dynamic Reports Engine

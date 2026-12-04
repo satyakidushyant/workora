@@ -86,6 +86,11 @@ export const keys = {
   documents: (companyUuid: string, q: object) => ['c', companyUuid, 'doc-list', q] as const,
   employeeDocuments: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'doc-employee', employeeId] as const,
   myDocuments: (companyUuid: string) => ['c', companyUuid, 'doc-mine'] as const,
+  // Every policy key starts with 'pol' so one change refreshes them all.
+  policies: (companyUuid: string, q: object) => ['c', companyUuid, 'pol-list', q] as const,
+  policy: (companyUuid: string, id: number) => ['c', companyUuid, 'pol', id] as const,
+  policyAcknowledgments: (companyUuid: string, id: number, q: object) => ['c', companyUuid, 'pol-acks', id, q] as const,
+  policyVersion: (companyUuid: string, id: number, versionId: number) => ['c', companyUuid, 'pol-version', id, versionId] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,

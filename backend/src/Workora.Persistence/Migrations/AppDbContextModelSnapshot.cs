@@ -4790,14 +4790,13 @@ namespace Workora.Persistence.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("Category")
+                        .HasColumnType("integer")
+                        .HasColumnName("category");
+
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer")
                         .HasColumnName("company_id");
-
-                    b.Property<string>("Content")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("content");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -4807,6 +4806,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<int>("CurrentVersionNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("current_version_number");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -4814,10 +4817,6 @@ namespace Workora.Persistence.Migrations
                     b.Property<Guid?>("DeletedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by");
-
-                    b.Property<DateOnly>("EffectiveDate")
-                        .HasColumnType("date")
-                        .HasColumnName("effective_date");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -4830,6 +4829,15 @@ namespace Workora.Persistence.Migrations
                     b.Property<bool>("RequiresAcknowledgment")
                         .HasColumnType("boolean")
                         .HasColumnName("requires_acknowledgment");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Summary")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("summary");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
@@ -4853,17 +4861,14 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
 
-                    b.Property<string>("Version")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
-                        .HasColumnName("version");
-
                     b.HasKey("Id")
                         .HasName("pk_policies");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_policies_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_policies_company_id_status");
 
                     b.ToTable("policies", (string)null);
                 });
@@ -4881,6 +4886,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("acknowledged_at");
 
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
                     b.Property<int>("EmployeeId")
                         .HasColumnType("integer")
                         .HasColumnName("employee_id");
@@ -4892,6 +4901,10 @@ namespace Workora.Persistence.Migrations
                     b.Property<int>("PolicyId")
                         .HasColumnType("integer")
                         .HasColumnName("policy_id");
+
+                    b.Property<int>("PolicyVersionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_version_id");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
@@ -4911,10 +4924,104 @@ namespace Workora.Persistence.Migrations
                         .HasDatabaseName("ix_policy_acknowledgments_tenant_id");
 
                     b.HasIndex("PolicyId", "EmployeeId")
-                        .IsUnique()
                         .HasDatabaseName("ix_policy_acknowledgments_policy_id_employee_id");
 
+                    b.HasIndex("PolicyVersionId", "EmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_policy_acknowledgments_policy_version_id_employee_id");
+
                     b.ToTable("policy_acknowledgments", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PolicyVersion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChangeNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("change_note");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateOnly>("EffectiveDate")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_date");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<long?>("FileSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("file_size_bytes");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsPublished")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_published");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<int>("PolicyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("policy_id");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("PublishedByName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("published_by_name");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_policy_versions");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_policy_versions_tenant_id");
+
+                    b.HasIndex("PolicyId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_policy_versions_policy_id_number");
+
+                    b.ToTable("policy_versions", (string)null);
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.RefreshToken", b =>
@@ -7136,18 +7243,37 @@ namespace Workora.Persistence.Migrations
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_policy_acknowledgments_employees_employee_id");
 
-                    b.HasOne("Workora.Domain.Entities.Policy", "Policy")
-                        .WithMany("Acknowledgments")
+                    b.HasOne("Workora.Domain.Entities.Policy", null)
+                        .WithMany()
                         .HasForeignKey("PolicyId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_policy_acknowledgments_policies_policy_id");
 
+                    b.HasOne("Workora.Domain.Entities.PolicyVersion", "PolicyVersion")
+                        .WithMany()
+                        .HasForeignKey("PolicyVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_policy_acknowledgments_policy_versions_policy_version_id");
+
                     b.Navigation("Employee");
+
+                    b.Navigation("PolicyVersion");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PolicyVersion", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Policy", "Policy")
+                        .WithMany("Versions")
+                        .HasForeignKey("PolicyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_policy_versions_policies_policy_id");
 
                     b.Navigation("Policy");
                 });
@@ -7415,7 +7541,7 @@ namespace Workora.Persistence.Migrations
 
             modelBuilder.Entity("Workora.Domain.Entities.Policy", b =>
                 {
-                    b.Navigation("Acknowledgments");
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Role", b =>

@@ -64,6 +64,8 @@ export const Permissions = {
   TrainingManage: 'training.manage',
   DocumentsView: 'documents.view',
   DocumentsManage: 'documents.manage',
+  PoliciesView: 'policies.view',
+  PoliciesManage: 'policies.manage',
   OvertimeView: 'overtime.view',
   OvertimeApprove: 'overtime.approve',
   OvertimeManage: 'overtime.manage',

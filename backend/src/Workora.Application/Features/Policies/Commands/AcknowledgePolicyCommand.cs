@@ -1,9 +1,8 @@
 using MediatR;
+using Workora.Application.Features.Policies.DTOs;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Policies.Commands;
 
-/// <summary>
-/// Command for the authenticated employee to acknowledge having read a corporate policy.
-/// </summary>
-public record AcknowledgePolicyCommand(int Id) : IRequest<ApiResponse<bool>>;
+/// <summary>The signed-in employee acknowledges the version in force, which must be the one they read.</summary>
+public record AcknowledgePolicyCommand(int Id, int VersionNumber) : IRequest<ApiResponse<PolicyDetailDto>>;

@@ -1931,24 +1931,26 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 - Soft delete (`is_deleted`, `deleted_at`); the file is kept. RLS on `tenant_id`
 
 #### `policies`
-- `company_id` (int, FK to `companies`, NOT NULL)
-- `title` (varchar(200), NOT NULL)
-- `code` (varchar(50), NOT NULL)
-- `description` (varchar(1000), NULL)
-- `current_version` (varchar(20), NOT NULL DEFAULT '1.0')
+- `company_id` (int, FK to `companies`, NOT NULL; same-tenant composite FK); index (`company_id`, `status`)
+- `title` (varchar(200), NOT NULL), `summary` (varchar(1000), NULL)
+- `category` (int, NOT NULL DEFAULT 8) -- 1 People, 2 Leave and attendance, 3 Conduct, 4 IT and security, 5 Health and safety, 6 Travel and expenses, 7 Pay and benefits, 8 Other
+- `requires_acknowledgment` (bool, NOT NULL) -- every employee confirms each published version
+- `status` (int, NOT NULL DEFAULT 1) -- 1 Draft (never published), 2 Published, 3 Archived (hidden from employees)
+- `current_version_number` (int, NOT NULL) -- the version in force; 0 until first published
+- Soft delete (only a never-published draft). Principal of `ak_policies_tenant_id_id`. RLS on `tenant_id`
 
 #### `policy_versions`
-- `policy_id` (int, FK to `policies`, NOT NULL)
-- `version_number` (varchar(20), NOT NULL)
-- `effective_date` (date, NOT NULL)
-- `document_url` (varchar(500), NOT NULL)
-- `changelog` (varchar(1000), NULL)
+- `company_id` (int, NOT NULL), `policy_id` (int, FK to `policies` (cascade), NOT NULL) -- same-tenant composite FKs; unique (`policy_id`, `number`)
+- `number` (int, NOT NULL) -- 1, 2, 3…; at most one unpublished draft per policy
+- `is_published` (bool, NOT NULL) -- a published version never changes
+- `content` (text, NULL) -- the policy text, at most 100,000 characters
+- `file_key` (varchar(500), NULL), `file_name` (varchar(255)), `content_type` (varchar(100)), `file_size_bytes` (bigint) -- optional PDF or Word file, at most 10 MB, served only through the API; text or a file is required to publish
+- `change_note` (varchar(1000), NULL), `effective_date` (date, NOT NULL)
+- `published_by_name` (varchar(200), NULL), `published_at` (timestamptz, NULL). RLS on `tenant_id`
 
 #### `policy_acknowledgments`
-- `policy_version_id` (int, FK to `policy_versions`, NOT NULL)
-- `employee_id` (int, FK to `employees`, NOT NULL)
-- `acknowledged_at` (timestamptz, NOT NULL)
-- `ip_address` (varchar(50), NOT NULL)
+- `company_id`, `policy_id` (cascade), `policy_version_id` (restrict), `employee_id` (restrict) -- all same-tenant composite FKs; unique (`policy_version_id`, `employee_id`); index (`policy_id`, `employee_id`)
+- `acknowledged_at` (timestamptz, NOT NULL) -- one per employee per version; a new version asks again. No IP address is stored. RLS on `tenant_id`
 
 #### `audit_logs`
 - `tenant_id` (int, FK to `tenants`, NULL) -- NULL = platform event
@@ -2249,6 +2251,8 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-35.1` to `FR-35.3`
 - **Commands**: `CreatePolicyCommand`, `PublishPolicyVersionCommand`, `AcknowledgePolicyCommand`
 - **Queries**: `ListPublishedPoliciesQuery`, `GetPolicyByIdQuery`, `GetPolicyComplianceReportQuery`
+- **Gate**: `[RequiresModule(POLICIES)]`; `policies.view` to read, `policies.manage` to write.
+- **As built (2026-12-04)**: `CreatePolicyCommand` (title, category, summary, whether acknowledgment is asked, first draft text), `UpdatePolicyCommand` (details), `SavePolicyDraftCommand` (draft text, change note, effective date), `StartPolicyVersionCommand` (a new draft copied from the version in force; only when published with no draft), `SetPolicyDraftFileCommand` (attach or remove the draft's PDF or Word file), `MovePolicyCommand` (publish the draft, archive, restore, discard a draft of a published policy), `DeletePolicyCommand` (never-published drafts only), `AcknowledgePolicyCommand` (the caller's linked employee confirms the version in force; refused when a newer one is published or already acknowledged). Queries: `GetPoliciesQuery` (paged; status, category, search, `toAcknowledge`, with counts; without `policies.manage` only published policies), `GetPolicyQuery` (with the version in force, the draft for HR, published history, the caller's acknowledgment and the allowed actions), `GetPolicyVersionQuery`, `GetPolicyFileQuery` (streamed; a draft's file for HR only), `GetPolicyAcknowledgmentsQuery` (HR: current employees with acknowledged or pending for the version in force, by department and search). Rules live in `Policy`, `PolicyVersion` and `PolicyAcknowledgment`; who may do what in `PolicyActor`. Migration `AddPolicyVersions` imports each old policy as published version 1, category Other, with its acknowledgments linked to it; its Down keeps only the version in force.
 
 ### 12.36 Workora AI Assistant & Dynamic Reports Engine [FR-36]
 - **Primary Actor**: All Users / HR Admin
@@ -2625,11 +2629,14 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/documents/{id}/file` | GET · POST | Signed in (actor decides) | Download the file (streamed through the API); upload a new file (multipart `file`) |
 | | `/api/v1/documents/{id}/verify` · `/reject` | POST | `documents.manage` | Verify; send back with a `reason` |
 | | `/api/v1/documents/me` · `/employee/{employeeId}` | GET | Signed in (actor decides) | The caller's documents; an employee's documents (HR or themselves), with whether the caller may upload |
-| **Policies & Governance**| `/api/v1/policies` | GET | Authenticated | List published policies |
-| | `/api/v1/policies` | POST | `policies.manage` | Create company policy |
-| | `/api/v1/policies/{id}/versions` | POST | `policies.manage` | Publish new version |
-| | `/api/v1/policies/versions/{id}/acknowledge`| POST | Authenticated | Digital acknowledgment |
-| | `/api/v1/policies/{id}/compliance`| GET | `policies.manage` | Acknowledgment audit report |
+| **Policies** (module `POLICIES`) | `/api/v1/policies` | GET · POST | `policies.view` · `policies.manage` | Policies (`status`, `category`, `searchTerm`, `toAcknowledge`, with counts; only published ones without `policies.manage`); create a policy with its first draft |
+| | `/api/v1/policies/{id}` | GET · PUT · DELETE | `policies.view` · `policies.manage` | One policy with the version in force, draft, history and the caller's actions; change the details; delete a never-published draft |
+| | `/api/v1/policies/{id}/publish` · `/archive` · `/restore` | POST | `policies.manage` | Publish the draft; archive; restore |
+| | `/api/v1/policies/{id}/acknowledge` | POST | `policies.view` | The caller confirms `versionNumber` (the version in force) |
+| | `/api/v1/policies/{id}/acknowledgments` | GET | `policies.manage` | Who acknowledged the version in force (`filter`, `departmentId`, `searchTerm`, paged) |
+| | `/api/v1/policies/{id}/versions` · `/versions/{versionId}` | POST · GET | `policies.manage` · `policies.view` | Start a new version; read one version |
+| | `/api/v1/policies/{id}/draft` · `/draft/file` | PUT · DELETE · POST | `policies.manage` | Save or discard the draft; attach (multipart `file`) or remove the draft's file |
+| | `/api/v1/policies/versions/{versionId}/file` | GET | `policies.view` | Download a version's file (streamed through the API) |
 | **Notifications Hub** | `/api/v1/notifications` | GET | Authenticated | List user notifications |
 | | `/api/v1/notifications/unread-count` | GET | Authenticated | Get unread count badge |
 | | `/api/v1/notifications/{id}/read` | PATCH | Authenticated | Mark notification read |

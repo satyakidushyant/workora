@@ -152,7 +152,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `PayrollRun` | Company | |
 | `Asset` | Company | |
 | `Document` | Company | Same-tenant FKs to the company and the employee (NULL for a company document). Files are served only through `DocumentsController` after the access check. |
-| `Policy` | Company | |
+| `Policy` | Company | Same-tenant FK to the company; principal of `(tenant_id, id)` for its versions and acknowledgments. Files are served only through `PoliciesController` after the access check. |
 | `HelpdeskTicket` | Company | |
 | `TaskItem` | Company | |
 | `TrainingProgram` | Company | |
@@ -189,8 +189,8 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `Payhead` | Company | Earning/deduction heads; seeded from templates at company provisioning. |
 | `WeeklyOffPolicy` | Company | Optional `BranchId`. |
 | `ShiftRoster` / `RosterAssignment` | Company | Rotating rosters. |
-| `PolicyVersion` | Company | Copies from `Policy`. |
-| `PolicyAcknowledgment` | Company | Copies from `Policy`. |
+| `PolicyVersion` | Company | Same-tenant FKs to the company and the policy; principal of `(tenant_id, id)` for acknowledgments. |
+| `PolicyAcknowledgment` | Company | Same-tenant FKs to the company, the policy, the version and the employee. |
 | `BiometricDevice` | Company | Carries `BranchId`; `api_key` resolves tenant context for device push (§10). |
 | `PerformanceCycle`, `EmployeeGoal` | Company | |
 | `TrainingEnrollment` | Company | Copies `tenant_id`, `company_id` from `TrainingProgram`; same-tenant FKs to the program and the employee. |

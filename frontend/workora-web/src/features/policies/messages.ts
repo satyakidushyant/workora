@@ -1,0 +1,21 @@
+/** User-facing policy messages: toasts and form validation. */
+export const PolicyMessages = {
+  EnterTitle: 'Enter a title',
+  ChooseCategory: 'Choose a category',
+  ChooseFile: 'Choose a file',
+  FileEmpty: 'The file is empty',
+  FileTooLarge: 'A policy file can be at most 10 MB',
+  FileType: 'Use a PDF or Word file',
+  Created: 'Draft policy created',
+  Saved: 'Policy saved',
+  DraftSaved: 'Draft saved',
+  NewVersion: 'New version started as a draft',
+  Discarded: 'Draft discarded',
+  Published: 'Policy published',
+  Archived: 'Policy archived',
+  Restored: 'Policy published again',
+  Deleted: 'Policy deleted',
+  FileAttached: 'File attached',
+  FileRemoved: 'File removed',
+  Acknowledged: 'Thanks. Your acknowledgment is recorded.',
+} as const;

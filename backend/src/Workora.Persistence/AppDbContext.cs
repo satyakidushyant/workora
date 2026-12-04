@@ -295,6 +295,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<PolicyAcknowledgment> PolicyAcknowledgments { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the PolicyVersions table.
+    /// </summary>
+    public DbSet<PolicyVersion> PolicyVersions { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the Notifications table.
     /// </summary>
     public DbSet<Notification> Notifications { get; set; } = null!;

@@ -1,5 +1,5 @@
 import {
-  Building2, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -30,6 +30,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'My onboarding', href: '/app/my/onboarding', icon: ClipboardCheck, module: ModuleCodes.Onboarding },
       { label: 'My training', href: '/app/my/training', icon: GraduationCap, module: ModuleCodes.Performance },
       { label: 'My documents', href: '/app/my/documents', icon: FileText, module: ModuleCodes.Documents },
+      { label: 'Policies', href: '/app/policies', icon: BookOpenCheck, module: ModuleCodes.Policies, permission: Permissions.PoliciesView },
       { label: 'My profile', href: '/app/my/profile', icon: UserRound },
     ],
   },
