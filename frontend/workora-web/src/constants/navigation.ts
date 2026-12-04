@@ -67,7 +67,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Expenses', href: '/app/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesView },
       { label: 'Loans', href: '/app/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansView },
       { label: 'Compliance', href: '/app/compliance', icon: ShieldCheck, module: ModuleCodes.Compliance, permission: Permissions.ComplianceView },
-      { label: 'Reports', href: '/app/reports', icon: FileBarChart, module: ModuleCodes.Reports, permission: Permissions.ReportsView, comingSoon: true },
+      { label: 'Reports', href: '/app/reports', icon: FileBarChart, module: ModuleCodes.Reports, permission: Permissions.ReportsView },
     ],
   },
   {

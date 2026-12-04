@@ -4,7 +4,5 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Reports.Queries;
 
-/// <summary>
-/// Query to generate headcount growth and turnover analytics.
-/// </summary>
-public record GetHeadcountReportQuery(int? CompanyId = null) : IRequest<ApiResponse<HeadcountReportDto>>;
+/// <summary>The headcount report; <paramref name="AllCompanies"/> combines every company of the caller.</summary>
+public sealed record GetHeadcountReportQuery(bool AllCompanies = false) : IRequest<ApiResponse<HeadcountReportDto>>;

@@ -26,19 +26,4 @@ public interface IAnalyticsRepository
     /// Gets real-time attendance check-in metrics for today.
     /// </summary>
     Task<(int TotalPresent, int OnTime, int Late, int CheckedOut)> GetTodayAttendanceMetricsAsync(int companyId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets monthly headcount trend over the last 12 months.
-    /// </summary>
-    Task<IReadOnlyList<(string MonthYear, int Headcount, int Joiners, int Leavers)>> GetHeadcountTrendAsync(int companyId, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets monthly leave utilization breakdown by leave type.
-    /// </summary>
-    Task<IReadOnlyDictionary<string, int>> GetLeaveUtilizationAsync(int companyId, int year, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Gets monthly payroll expense history for the past year.
-    /// </summary>
-    Task<IReadOnlyList<(string Period, decimal GrossTotal, decimal DeductionsTotal, decimal NetTotal)>> GetPayrollExpenseTrendAsync(int companyId, CancellationToken cancellationToken = default);
 }

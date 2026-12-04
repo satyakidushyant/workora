@@ -93,6 +93,7 @@ export const Permissions = {
   ExpensesApprove: 'expenses.approve',
   ExpensesFinance: 'expenses.finance',
   ReportsView: 'reports.view',
+  ReportsExport: 'reports.export',
   AuditView: 'audit.view',
   SettingsView: 'settings.view',
 } as const;

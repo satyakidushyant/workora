@@ -1,32 +1,18 @@
-﻿namespace Workora.Application.Features.Reports.DTOs;
+namespace Workora.Application.Features.Reports.DTOs;
 
-/// <summary>
-/// DTO representing employee attrition & turnover metrics.
-/// </summary>
-public class AttritionReportDto
-{
-    /// <summary>
-    /// Gets or sets total headcount at start of period.
-    /// </summary>
-    public int OpeningHeadcount { get; set; }
-
-    /// <summary>
-    /// Gets or sets total hires during period.
-    /// </summary>
-    public int NewHires { get; set; }
-
-    /// <summary>
-    /// Gets or sets total exits/terminations during period.
-    /// </summary>
-    public int TotalExits { get; set; }
-
-    /// <summary>
-    /// Gets or sets closing headcount.
-    /// </summary>
-    public int ClosingHeadcount { get; set; }
-
-    /// <summary>
-    /// Gets or sets calculated attrition rate percentage.
-    /// </summary>
-    public decimal AttritionRatePercentage { get; set; }
-}
+/// <summary>Leavers of a year against average headcount (up to today for this year).</summary>
+public sealed record AttritionReportDto(
+    ReportScopeDto Scope,
+    int Year,
+    int Opening,
+    int Joiners,
+    int Leavers,
+    int Voluntary,
+    int Involuntary,
+    int Closing,
+    decimal AverageHeadcount,
+    decimal Rate,
+    IReadOnlyList<AttritionMonthDto> Months,
+    IReadOnlyList<AttritionGroupDto> ByDepartment,
+    IReadOnlyList<AttritionGroupDto> ByCompany,
+    IReadOnlyList<LeaverDto> LeaverList);

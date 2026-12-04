@@ -576,7 +576,7 @@ Adding another company later: `POST /api/v1/companies` (TenantAdmin, `company.cr
 | **Audit logs** | `audit_logs.tenant_id`, `company_id`, `impersonated_by_user_id` columns. |
 | **Email** | From-name = company display name; reply-to = company HR email; templates may be overridden per tenant (`system_settings` with `tenant_id`). |
 | **Rate limiting** | Partition key = `tenantUuid` for authenticated APIs (per-tenant fairness), IP for anonymous endpoints. |
-| **Reports/exports** | Run inside tenant context; file name prefixed with company code. |
+| **Reports/exports** | Run inside tenant context. `ReportScopeResolver` limits every report to the active company, or to the caller's allowed companies with `allCompanies` (only when they have more than one), or to a manager's direct reports; payroll figures are refused in support mode without sensitive-data access. Excel files are built in memory and never stored. |
 | **Biometric devices** | `biometric_devices.api_key` maps to `(tenant_id, company_id, branch_id)`; the push endpoint sets context from the device. |
 
 ---

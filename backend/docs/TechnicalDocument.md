@@ -2260,6 +2260,7 @@ Workora.Application/Features/{Module}/
 - **Commands**: `AskWorkoraAiAssistantCommand` (Natural Language Intent Routing)
 - **Queries**: `ExecuteDynamicReportQuery`, `ExportReportToExcelQuery`, `GetHeadcountReportQuery`, `GetAttritionReportQuery`, `GetPayrollCostSummaryQuery`
 - **Invariants**: AI retrieval strictly respects tenant-scoping and permission policies (`FR-36.4`).
+- **As built (2026-12-04), reports**: `GetReportOptionsQuery`, `GetHeadcountReportQuery`, `GetAttritionReportQuery` (`year`), `GetLeaveReportQuery` (`year`), `GetAttendanceReportQuery` (`year`, `month`), `GetPayrollReportQuery` (`months`), each with `allCompanies`, and `ExportReportQuery` (the same report as an Excel file, written by `XlsxWriter` with no third-party library; text is written as inline strings, never formulas). Who sees what is `ReportActor` and `ReportScopeResolver`: with `employees.update` or `payroll.view` the active company, or with `allCompanies` every company the caller may use (only when they have more than one); otherwise (a manager) their direct reports in the active company. Payroll cost needs `payroll.view`, is never shown for a team, and is refused in support mode without sensitive-data access; leavers' reasons are hidden there. The figures are worked out by `ReportCalculator` (pure) from rows `IReportRepository` reads: someone is in the headcount at the end of a day when they joined on or before it and have not left by it; a leaver's exit date is their termination date, or the day their record last changed. Attrition is leavers over the average of opening and closing headcount; leave allocated counts stored balances, else the active type's annual quota, for people in place; the attendance rate is days attended (a half day counts half) over days to be worked; only approved or disbursed payroll counts. The old report handlers (which fell back to company 1) and the stub custom export were removed. The dynamic report builder and the AI assistant are not built yet.
 
 ### 12.37 Notifications & Communication Engine [FR-37]
 - **Primary Actor**: System / All Users
@@ -2642,11 +2643,13 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/notifications/{id}/read` | PATCH | Authenticated | Mark notification read |
 | | `/api/v1/notifications/read-all` | PATCH | Authenticated | Mark all notifications read |
 | **Workora AI & Reports** | `/api/v1/ai/ask` | POST | Authenticated | Natural Language Assistant Q&A |
-| | `/api/v1/reports/headcount` | GET | `reports.view` | Headcount breakdown report |
-| | `/api/v1/reports/attrition` | GET | `reports.view` | Attrition & turnover metrics |
-| | `/api/v1/reports/payroll-cost` | GET | `reports.financial`| Payroll cost trends |
-| | `/api/v1/reports/leave-utilization`| GET | `reports.view` | Leave utilization metrics |
-| | `/api/v1/reports/custom/export` | POST | `reports.export` | Dynamic SQL/Excel export |
+| **Reports** (module `REPORTS`, every plan) | `/api/v1/reports/options` | GET | `reports.view` | What the caller sees: team only, payroll, export, all companies |
+| | `/api/v1/reports/headcount` | GET | `reports.view` | People in place today by status, department, branch, gender, employment type (and company); 12-month trend (`allCompanies`) |
+| | `/api/v1/reports/attrition` | GET | `reports.view` | Leavers of a `year` over average headcount, by month, department (and company), with the leavers |
+| | `/api/v1/reports/leave` | GET | `reports.view` | Approved days against days allocated in a `year`, by leave type, department, month (and company) |
+| | `/api/v1/reports/attendance` | GET | `reports.view` | Attendance of a `year`/`month` by department (and company) |
+| | `/api/v1/reports/payroll` | GET | `reports.view` + `payroll.view` | Approved payroll of the last `months` (1–24), latest month by department |
+| | `/api/v1/reports/{kind}/export` | GET | `reports.export` | The report as an .xlsx file (`headcount`, `attrition`, `leave`, `attendance`, `payroll`; same choices) |
 | **Audit Logs** | `/api/v1/audit-logs` | GET | `audit.view` | Search system audit trail |
 | | `/api/v1/audit-logs/{entity}/{id}` | GET | `audit.view` | Entity-specific change logs |
 | | `/api/v1/audit-logs/export` | GET | `audit.view` | Export audit logs (CSV) |

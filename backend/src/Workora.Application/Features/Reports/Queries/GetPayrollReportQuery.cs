@@ -4,7 +4,5 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Reports.Queries;
 
-/// <summary>
-/// Query to generate payroll expense history analytics.
-/// </summary>
-public record GetPayrollReportQuery(int? CompanyId = null) : IRequest<ApiResponse<PayrollReportDto>>;
+/// <summary>Payroll cost of the last <paramref name="Months"/> months (12 when null).</summary>
+public sealed record GetPayrollReportQuery(int? Months = null, bool AllCompanies = false) : IRequest<ApiResponse<PayrollReportDto>>;

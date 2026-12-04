@@ -1,10 +1,10 @@
 namespace Workora.Application.Features.Reports.DTOs;
 
-/// <summary>
-/// Real-time today attendance analytics report DTO.
-/// </summary>
-public record AttendanceReportDto(
-    int TotalPresent,
-    int OnTime,
-    int Late,
-    int CheckedOut);
+/// <summary>Attendance of a month.</summary>
+public sealed record AttendanceReportDto(
+    ReportScopeDto Scope,
+    int Year,
+    int Month,
+    AttendanceGroupDto Total,
+    IReadOnlyList<AttendanceGroupDto> ByDepartment,
+    IReadOnlyList<AttendanceGroupDto> ByCompany);

@@ -1,17 +1,19 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
-using Workora.Application.Features.Reports.Commands;
 using Workora.Application.Features.Reports.DTOs;
 using Workora.Application.Features.Reports.Queries;
+using Workora.Domain.Enums;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for corporate reporting, headcount trends, leave utilization, and payroll expense analytics.
+/// Controller for the standard reports (headcount, attrition, leave, attendance, payroll cost) and their Excel files.
+/// HR and payroll see the whole company, or every company they have; a manager sees their direct reports.
 /// </summary>
 [ApiController]
 [Route("api/v1/reports")]
@@ -31,72 +33,94 @@ public class ReportsController : ControllerBase
 
     #region Reports
     /// <summary>
-    /// Generates headcount growth, retention, and turnover metrics.
+    /// Gets what the caller may see in Reports.
     /// </summary>
-    /// <param name="companyId">The optional company ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Headcount analytics.</returns>
+    /// <returns>Whether the reports cover only the caller's team, show payroll, can be exported and combine companies.</returns>
+    [HttpGet("options")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<ReportOptionsDto>> GetOptions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetReportOptionsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Gets the people in place today, by group, and the last 12 months.
+    /// </summary>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The headcount report.</returns>
     [HttpGet("headcount")]
     [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<HeadcountReportDto>> GetHeadcountReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetHeadcountReportQuery(companyId), cancellationToken);
+    public async Task<ApiResponse<HeadcountReportDto>> GetHeadcount([FromQuery] bool allCompanies = false, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetHeadcountReportQuery(allCompanies), cancellationToken);
 
     /// <summary>
-    /// Generates attendance and punctuality analytics.
+    /// Gets the leavers of a year against its average headcount.
     /// </summary>
-    /// <param name="companyId">The optional company ID.</param>
+    /// <param name="year">The year (this year when empty).</param>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Attendance analytics.</returns>
-    [HttpGet("attendance")]
-    [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<AttendanceReportDto>> GetAttendanceReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetAttendanceReportQuery(companyId), cancellationToken);
-
-    /// <summary>
-    /// Generates leave type utilization breakdown analytics.
-    /// </summary>
-    /// <param name="companyId">Company (defaults to the active one).</param>
-    /// <param name="year">The year (defaults to the current one).</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Leave utilization statistics.</returns>
-    [HttpGet("leave")]
-    [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<LeaveReportDto>> GetLeaveReport([FromQuery] int? companyId = null, [FromQuery] int? year = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetLeaveReportQuery(companyId, year), cancellationToken);
-
-    /// <summary>
-    /// Generates payroll expenditure history trends.
-    /// </summary>
-    /// <param name="companyId">The optional company ID.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Payroll analytics.</returns>
-    [HttpGet("payroll")]
-    [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<PayrollReportDto>> GetPayrollReport([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetPayrollReportQuery(companyId), cancellationToken);
-
-    /// <summary>
-    /// Generates attrition and turnover rate metrics.
-    /// </summary>
-    /// <param name="companyId">Optional company ID.</param>
-    /// <param name="year">Calendar year filter (defaults to current year).</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Attrition report metrics.</returns>
+    /// <returns>The attrition report.</returns>
     [HttpGet("attrition")]
     [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<AttritionReportDto>> GetAttritionReport([FromQuery] int? companyId = null, [FromQuery] int year = 0, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetAttritionReportQuery(companyId, year == 0 ? DateTime.UtcNow.Year : year), cancellationToken);
+    public async Task<ApiResponse<AttritionReportDto>> GetAttrition([FromQuery] int? year = null, [FromQuery] bool allCompanies = false,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttritionReportQuery(year, allCompanies), cancellationToken);
 
     /// <summary>
-    /// Generates a custom dynamic Excel report export.
+    /// Gets leave taken against leave allocated in a year.
     /// </summary>
-    /// <param name="command">Custom export request payload.</param>
+    /// <param name="year">The year (this year when empty).</param>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Export file metadata.</returns>
-    [HttpPost("custom/export")]
+    /// <returns>The leave report.</returns>
+    [HttpGet("leave")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<LeaveReportDto>> GetLeave([FromQuery] int? year = null, [FromQuery] bool allCompanies = false,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveReportQuery(year, allCompanies), cancellationToken);
+
+    /// <summary>
+    /// Gets the attendance of a month.
+    /// </summary>
+    /// <param name="year">The year (this year when empty).</param>
+    /// <param name="month">The month, 1 to 12 (this month when empty).</param>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The attendance report.</returns>
+    [HttpGet("attendance")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<AttendanceReportDto>> GetAttendance([FromQuery] int? year = null, [FromQuery] int? month = null,
+        [FromQuery] bool allCompanies = false, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAttendanceReportQuery(year, month, allCompanies), cancellationToken);
+
+    /// <summary>
+    /// Gets the payroll cost of recent months (needs payroll access as well).
+    /// </summary>
+    /// <param name="months">How many months, 1 to 24 (12 when empty).</param>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The payroll cost report.</returns>
+    [HttpGet("payroll")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<PayrollReportDto>> GetPayroll([FromQuery] int? months = null, [FromQuery] bool allCompanies = false,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollReportQuery(months, allCompanies), cancellationToken);
+
+    /// <summary>
+    /// Downloads a report as an Excel file.
+    /// </summary>
+    /// <param name="kind">The report: headcount, attrition, leave, attendance or payroll.</param>
+    /// <param name="year">The year, for attrition, leave and attendance.</param>
+    /// <param name="month">The month, for attendance.</param>
+    /// <param name="months">How many months, for payroll.</param>
+    /// <param name="allCompanies">Combine every company of the caller.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The .xlsx file.</returns>
+    [HttpGet("{kind}/export")]
     [Authorize(Policy = PolicyNames.Reports.Export)]
-    public async Task<ApiResponse<CustomReportExportDto>> ExportCustomReport([FromBody] ExportCustomReportCommand command, CancellationToken cancellationToken = default)
-        => await _mediator.Send(command, cancellationToken);
+    public async Task<IActionResult> Export(ReportKind kind, [FromQuery] int? year = null, [FromQuery] int? month = null, [FromQuery] int? months = null,
+        [FromQuery] bool allCompanies = false, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new ExportReportQuery(kind, year, month, months, allCompanies), cancellationToken));
 
     #endregion
 }

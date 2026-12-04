@@ -4,7 +4,5 @@ using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Reports.Queries;
 
-/// <summary>
-/// Query to generate daily attendance analytics.
-/// </summary>
-public record GetAttendanceReportQuery(int? CompanyId = null) : IRequest<ApiResponse<AttendanceReportDto>>;
+/// <summary>The attendance report of a month (this month when null).</summary>
+public sealed record GetAttendanceReportQuery(int? Year = null, int? Month = null, bool AllCompanies = false) : IRequest<ApiResponse<AttendanceReportDto>>;

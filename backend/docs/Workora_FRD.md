@@ -925,6 +925,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-36.5 | The assistant shall support attendance, leave, payroll, policy, document and task queries with role-based access. | Should |
 | FR-36.6 | **New (3.0)** Any context sent to an external AI model shall contain data of the caller's tenant only; no cross-tenant data or embeddings shall be shared. | Must — Critical |
 
+**As built (2026-12-04), reports (FR-36.2, part of FR-36.3):** Reports has headcount (by status, department, branch, gender, employment type, with a 12-month trend), attrition (leavers over average headcount, by month and department, with the leavers), leave (approved days against days allocated, by leave type, department and month), attendance (a month by department) and payroll cost (approved payroll of up to 24 months, the latest month by department). HR and payroll see the active company, and people with more than one company can combine them; managers see their direct reports; payroll cost needs payroll access. Every report downloads as an Excel file. The dynamic report builder (FR-36.3) and the AI assistant (FR-36.1, FR-36.5) are not built yet.
+
 ---
 
 ### 3.37 Notifications & Communication Engine
