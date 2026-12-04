@@ -958,6 +958,16 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-04), in-app notifications (FR-37.1 in part, FR-37.3):** A bell in the top bar shows how many notifications the person has not read and the latest ones; the Notifications page lists them all or only the unread ones, and opening one marks it read and goes to the page it is about. People are told when they need to act: a leave request to review (the employee's manager if they can approve leave, otherwise everyone who can), a leave request waiting for HR approval, a task or helpdesk ticket given to them. And when something of theirs changes: leave approved (or approved by the manager and now with HR) or not approved with the reason, salary paid and the payslip ready, an expense claim approved by the manager, approved by finance or rejected with the reason, a ticket resolved, a document verified or sent back with the reason. Nobody is told about their own action, nothing is sent when the action fails, and everyone sees only their own notifications. Not built yet: email, push and SMS (FR-37.2), the missed-punch and document-expiry reminders (FR-37.1), per-company email templates (FR-37.4) and platform broadcasts (FR-37.5).
 
+### 3.38 Company Settings
+
+| ID | Requirement | Priority |
+|---|---|---|
+| FR-38.1 | **New (3.0)** The owner shall be able to change the company's limits and rates: overtime pay rate, how far back overtime may be asked for, the largest expense claim, the largest loan and longest repayment, and how long an offer link works. | Should |
+| FR-38.2 | **New (3.0)** Each setting shall start at the usual value and shall be able to go back to it; values outside its bounds shall be refused and nothing saved. | Should |
+| FR-38.3 | **New (3.0)** Each company's settings shall apply only to that company. | Must |
+
+**As built (2026-12-04), company settings (FR-38.1 to FR-38.3):** Administration → Settings shows the settings in groups (payroll, overtime, expenses, loans, recruitment), each with what it does, its usual value and the allowed range. The owner changes a value, or puts it back to the usual one, and saves; only changed values are sent, and if one is wrong nothing is saved and the wrong one is marked. HR Admin and Finance Manager see the values but cannot change them; employees cannot open the page. The modules use the company's values at once: an expense or loan over the limit is refused with the company's figure, overtime older than the limit cannot be asked for, payroll pays overtime at the company's rate, and an offer link works for the company's days. The weekly days off stay on the Holidays page. Platform-wide defaults for all tenants are not built.
+
 ---
 
 ## 4. Functional Requirements — Access Control, Tenancy & Navigation

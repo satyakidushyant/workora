@@ -104,6 +104,7 @@ export const keys = {
   auditLogs: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-list', q] as const,
   auditOptions: (companyUuid: string) => ['c', companyUuid, 'aud-options'] as const,
   auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
+  companySettings: (companyUuid: string) => ['c', companyUuid, 'settings'] as const,
   // Every financial year key starts with 'fy-'.
   financialYears: (companyUuid: string) => ['c', companyUuid, 'fy-list'] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.

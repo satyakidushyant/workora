@@ -4,7 +4,7 @@ import { ExpenseMessages } from '@/features/expenses/messages';
 export const submitExpenseSchema = z.object({
   category: z.number({ error: ExpenseMessages.PickCategory }).int().min(1, ExpenseMessages.PickCategory).max(7, ExpenseMessages.PickCategory),
   expenseDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, ExpenseMessages.EnterDateOfExpense),
-  amount: z.number({ error: ExpenseMessages.EnterAmount }).positive(ExpenseMessages.EnterAmount).max(500000, ExpenseMessages.ClaimCanBeAtMost),
+  amount: z.number({ error: ExpenseMessages.EnterAmount }).positive(ExpenseMessages.EnterAmount).max(10000000, ExpenseMessages.ClaimCanBeAtMost),
   merchantName: z.string().trim().max(150).optional(),
   description: z.string().trim().min(1, ExpenseMessages.SayWhatItWasFor).max(500),
 });

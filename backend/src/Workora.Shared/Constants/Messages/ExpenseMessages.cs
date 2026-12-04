@@ -17,7 +17,7 @@ public static class ExpenseMessages
     public const string DateCannotBeInFuture = "The date cannot be in the future.";
     public const string ClaimsMustBeMadeWithinYear = "Claims must be made within a year.";
     public const string EnterAmount = "Enter the amount.";
-    public const string SingleClaimCanBeAtMost = "A single claim can be at most 5,00,000.";
+    public const string SingleClaimCanBeAtMostFormat = "A single claim can be at most {0}.";
     public const string SayWhatItWasFor = "Say what it was for.";
     public const string ReceiptFileIsEmpty = "The receipt file is empty.";
     public const string ReceiptCanBeAtMost5 = "The receipt can be at most 5 MB.";

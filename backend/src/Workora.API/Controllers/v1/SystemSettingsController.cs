@@ -1,6 +1,6 @@
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MediatR;
 using Workora.Application.Features.SystemSettings.Commands;
 using Workora.Application.Features.SystemSettings.DTOs;
 using Workora.Application.Features.SystemSettings.Queries;
@@ -10,7 +10,7 @@ using Workora.Shared.Responses;
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for corporate configuration key-value pairs (currency, locale, notifications, payroll parameters).
+/// The active company's settings: the rules other modules read (overtime pay rate, expense and loan limits, offer link days).
 /// </summary>
 [ApiController]
 [Route("api/v1/settings")]
@@ -27,28 +27,26 @@ public class SystemSettingsController : ControllerBase
         _mediator = mediator;
     }
 
-    #region System settings
+    #region Company settings
     /// <summary>
-    /// Lists all system configuration parameters for a company.
+    /// Gets the active company's settings by group, each with its value, default and bounds.
     /// </summary>
-    /// <param name="companyId">The company ID.</param>
-    /// <param name="group">Only settings of this group.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A list of system settings.</returns>
+    /// <returns>The settings and whether the caller may change them.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Settings.View)]
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> GetSettings([FromQuery] int companyId, [FromQuery] string? group = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetCompanySettingsQuery(companyId, group), cancellationToken);
+    public async Task<ApiResponse<CompanySettingsDto>> GetSettings(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetCompanySettingsQuery(), cancellationToken);
 
     /// <summary>
-    /// Updates batch configuration settings for a company.
+    /// Changes some of the active company's settings; a null value puts a setting back to its default. All are saved or none.
     /// </summary>
-    /// <param name="command">The settings update command payload.</param>
+    /// <param name="command">The new values.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The updated list of settings.</returns>
+    /// <returns>The settings after saving.</returns>
     [HttpPut]
     [Authorize(Policy = PolicyNames.Settings.Manage)]
-    public async Task<ApiResponse<IReadOnlyList<SystemSettingDto>>> UpdateSettings([FromBody] UpdateCompanySettingsCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CompanySettingsDto>> UpdateSettings([FromBody] UpdateCompanySettingsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
     #endregion

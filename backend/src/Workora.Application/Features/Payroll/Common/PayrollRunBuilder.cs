@@ -1,3 +1,5 @@
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
@@ -15,6 +17,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     private readonly ILoanRepository _loanRepository;
     private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IOvertimeRequestRepository _overtimeRepository;
+    private readonly ICompanySettings _settings;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PayrollRunBuilder"/> class.
@@ -24,8 +27,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         ISalaryStructureRepository salaryStructureRepository,
         ILoanRepository loanRepository,
         IExpenseClaimRepository expenseClaimRepository,
-        IOvertimeRequestRepository overtimeRepository)
+        IOvertimeRequestRepository overtimeRepository,
+        ICompanySettings settings)
     {
+        _settings = settings;
         _employeeRepository = employeeRepository;
         _salaryStructureRepository = salaryStructureRepository;
         _loanRepository = loanRepository;
@@ -86,6 +91,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             await _expenseClaimRepository.GetPayableAsync(run.CompanyId, cancellationToken),
             await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, cancellationToken));
 
+        var overtimeRate = await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeRate, cancellationToken);
         var payslips = new List<Payslip>();
         var outcomes = new Dictionary<int, PayrollAdjustments.Outcome>();
         var withoutSalary = 0;
@@ -117,7 +123,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
             var adjusted = PayrollAdjustments.Apply(
                 result.Gross, result.Deductions, result.Net,
-                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id), assignment.BaseSalary);
+                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id), assignment.BaseSalary, overtimeRate);
             outcomes[emp.Id] = adjusted;
             var items = result.Lines.Concat(adjusted.Lines)
                 .Select(l => PayslipItem.Create(0, l.Name, l.Code, l.Type, l.Amount)).ToList();

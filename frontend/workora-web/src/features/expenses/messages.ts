@@ -2,7 +2,7 @@
 export const ExpenseMessages = {
   PickCategory: 'Pick a category',
   EnterDateOfExpense: 'Enter the date of the expense',
-  ClaimCanBeAtMost: 'A claim can be at most 5,00,000',
+  ClaimCanBeAtMost: 'A claim can be at most 1,00,00,000',
   EnterAmount: 'Enter the amount',
   SayWhatItWasFor: 'Say what it was for',
   ClaimSubmitted: 'Claim submitted',

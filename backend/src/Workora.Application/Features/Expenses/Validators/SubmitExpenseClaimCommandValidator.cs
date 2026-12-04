@@ -1,4 +1,5 @@
 using FluentValidation;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.Expenses.Commands;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
@@ -16,7 +17,8 @@ public class SubmitExpenseClaimCommandValidator : AbstractValidator<SubmitExpens
             .Must(d => d <= DateOnly.FromDateTime(DateTime.UtcNow.AddHours(5.5))).WithMessage(ExpenseMessages.DateCannotBeInFuture)
             .Must(d => d >= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-365))).WithMessage(ExpenseMessages.ClaimsMustBeMadeWithinYear);
         RuleFor(x => x.Amount).GreaterThan(0).WithMessage(ExpenseMessages.EnterAmount)
-            .LessThanOrEqualTo(ExpenseLimits.MaxAmount).WithMessage(ExpenseMessages.SingleClaimCanBeAtMost);
+            .LessThanOrEqualTo(CompanySettingCatalog.ExpenseMaxClaim.Max)
+            .WithMessage(string.Format(ExpenseMessages.SingleClaimCanBeAtMostFormat, CompanySettingCatalog.Amount(CompanySettingCatalog.ExpenseMaxClaim.Max)));
         RuleFor(x => x.MerchantName).MaximumLength(150);
         RuleFor(x => x.Description).NotEmpty().WithMessage(ExpenseMessages.SayWhatItWasFor).MaximumLength(500);
         When(x => x.Receipt != null, () =>

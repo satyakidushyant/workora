@@ -96,6 +96,7 @@ export const Permissions = {
   ReportsExport: 'reports.export',
   AuditView: 'audit.view',
   SettingsView: 'settings.view',
+  SettingsManage: 'settings.manage',
   HolidaysView: 'holidays.view',
   HolidaysManage: 'holidays.manage',
   FinancialYearsView: 'financialyears.view',

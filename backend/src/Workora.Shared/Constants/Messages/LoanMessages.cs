@@ -14,8 +14,8 @@ public static class LoanMessages
     public const string PayOutWithinSixMonthsOf = "Pay out within six months of the request.";
     public const string ChooseLoanType = "Choose a loan type.";
     public const string EnterAmountYouNeed = "Enter the amount you need.";
-    public const string MostYouCanAskForIs = "The most you can ask for is 10,00,000.";
-    public const string RepayOver1To60Months = "Repay over 1 to 60 months.";
+    public const string MostYouCanAskForFormat = "The most you can ask for is {0}.";
+    public const string RepayOverMonthsFormat = "Repay over 1 to {0} months.";
     public const string SayWhatLoanIsFor = "Say what the loan is for.";
     public const string ChooseWhenMoneyIsPaidOut = "Choose when the money is paid out.";
     public const string GiveReason = "Give a reason.";

@@ -641,7 +641,7 @@ CREATE UNIQUE INDEX ux_user_company_default ON user_company_access(user_id) WHER
 | `roles`, `role_permissions`, `user_roles` | `tenant_id NULL` | NULL for system roles |
 | `employees` | `tenant_id`, `company_id` | department.company_id |
 | every Company-scoped table in §3.1 | `tenant_id` (+ `company_id` if missing) | parent row |
-| `system_settings` | `tenant_id NULL` (replaces `company_id`) | company → tenant |
+| `system_settings` | `tenant_id NULL` (replaces `company_id`) | company → tenant. As built (2026-12-04): still `company_id`; the settings page writes typed per-company values whose defaults live in code; platform rows not built |
 | `audit_logs`, `login_audit_logs` | `tenant_id NULL`, `company_id NULL`, `impersonated_by_user_id NULL` | user → tenant |
 | `subscription_plans` | `code`, `max_companies`, `trial_days`, `is_public` | defaults |
 

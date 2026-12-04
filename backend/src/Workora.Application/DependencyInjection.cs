@@ -40,6 +40,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleGuard, RoleGuard>();
         services.AddScoped<ICompanyProvisioner, CompanyProvisioner>();
         services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
+        services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();
         services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
         services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();
         services.AddScoped<IOvertimeReviewerResolver, OvertimeReviewerResolver>();

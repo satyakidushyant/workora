@@ -3,6 +3,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Commands;
 using Workora.Application.Features.Overtime.DTOs;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -21,10 +22,13 @@ public class OvertimeSelfServiceHandlers :
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICompanySettings _settings;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OvertimeSelfServiceHandlers(IOvertimeRequestRepository requests, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+    public OvertimeSelfServiceHandlers(IOvertimeRequestRepository requests, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork,
+        ICompanySettings settings)
     {
+        _settings = settings;
         _requests = requests;
         _self = self;
         _clock = clock;
@@ -41,9 +45,11 @@ public class OvertimeSelfServiceHandlers :
         }
 
         var today = DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);
+        // How far back overtime may be asked for is the company's setting.
+        var daysBack = (int)await _settings.GetAsync(employee.CompanyId, CompanySettingCatalog.OvertimeDaysBack, cancellationToken);
         string? dateProblem = null;
-        if (request.OvertimeDate < today.AddDays(-OvertimeLimits.MaxDaysBack))
-            dateProblem = string.Format(OvertimeMessages.AskWithinDaysOfOvertimeFormat, OvertimeLimits.MaxDaysBack);
+        if (request.OvertimeDate < today.AddDays(-daysBack))
+            dateProblem = string.Format(OvertimeMessages.AskWithinDaysOfOvertimeFormat, daysBack);
         else if (request.OvertimeDate > today.AddDays(OvertimeLimits.MaxDaysAhead))
             dateProblem = string.Format(OvertimeMessages.OvertimeCanBePlannedAtMostFormat, OvertimeLimits.MaxDaysAhead);
         else if (request.OvertimeDate < employee.HireDate)

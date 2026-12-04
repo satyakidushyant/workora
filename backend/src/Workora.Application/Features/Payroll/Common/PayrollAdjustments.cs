@@ -83,8 +83,8 @@ public static class PayrollAdjustments
         }
     }
 
-    /// <summary>Overtime pay for <paramref name="hours"/>: twice basic ÷ 26 days ÷ 8 hours, per hour.</summary>
-    public static decimal OvertimeAmount(decimal monthlyBasic, decimal hours)
+    /// <summary>Overtime pay for <paramref name="hours"/>: <paramref name="rate"/> × basic ÷ 26 days ÷ 8 hours, per hour.</summary>
+    public static decimal OvertimeAmount(decimal monthlyBasic, decimal hours, decimal rate = OvertimeMultiplier)
     {
         if (monthlyBasic <= 0 || hours <= 0)
         {
@@ -92,12 +92,12 @@ public static class PayrollAdjustments
         }
 
         var hourly = monthlyBasic / WorkingDaysPerMonth / WorkingHoursPerDay;
-        return Math.Round(hourly * OvertimeMultiplier * hours, 2, MidpointRounding.AwayFromZero);
+        return Math.Round(hourly * rate * hours, 2, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>
     /// Applies overtime, claims and instalments to a payslip's salary totals. <paramref name="monthlyBasic"/> prices
-    /// the overtime.
+    /// the overtime at <paramref name="overtimeRate"/> times the hourly basic (the company's setting).
     /// </summary>
     public static Outcome Apply(
         decimal gross,
@@ -106,12 +106,13 @@ public static class PayrollAdjustments
         IEnumerable<PayableClaim> claims,
         IEnumerable<DueInstalment> instalments,
         IEnumerable<PayableOvertime>? overtime = null,
-        decimal monthlyBasic = 0m)
+        decimal monthlyBasic = 0m,
+        decimal overtimeRate = OvertimeMultiplier)
     {
         var overtimeAmounts = new Dictionary<int, decimal>();
         foreach (var ot in (overtime ?? Array.Empty<PayableOvertime>()).OrderBy(o => o.Id))
         {
-            var amount = OvertimeAmount(monthlyBasic, ot.Hours);
+            var amount = OvertimeAmount(monthlyBasic, ot.Hours, overtimeRate);
             if (amount > 0)
             {
                 overtimeAmounts[ot.Id] = amount;

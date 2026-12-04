@@ -1,8 +1,8 @@
 /** User-facing loan messages: toasts and form validation. */
 export const LoanMessages = {
-  MostYouCanAskFor: 'The most you can ask for is 10,00,000',
+  MostYouCanAskFor: 'The most you can ask for is 1,00,00,000',
   EnterAmountYouNeed: 'Enter the amount you need',
-  RepayOver1To60: 'Repay over 1 to 60 months',
+  RepayOver1To120: 'Repay over 1 to 120 months',
   WholeMonthsOnly: 'Whole months only',
   EnterNumberOfMonths: 'Enter the number of months',
   SayWhatLoanIsFor: 'Say what the loan is for',

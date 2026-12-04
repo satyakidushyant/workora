@@ -3,6 +3,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.DTOs;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -18,10 +19,13 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IFileStorageService _storage;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICompanySettings _settings;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public SubmitExpenseClaimCommandHandler(IExpenseClaimRepository claims, ISelfServiceEmployeeResolver self, IFileStorageService storage, IUnitOfWork unitOfWork)
+    public SubmitExpenseClaimCommandHandler(IExpenseClaimRepository claims, ISelfServiceEmployeeResolver self, IFileStorageService storage, IUnitOfWork unitOfWork,
+        ICompanySettings settings)
     {
+        _settings = settings;
         _claims = claims;
         _self = self;
         _storage = storage;
@@ -41,6 +45,14 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
         {
             return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.CheckDate,
                 new List<FieldError> { new("expenseDate", ExpenseMessages.ExpenseIsFromBeforeYouJoined) });
+        }
+
+        // The largest claim is the company's setting.
+        var maxClaim = await _settings.GetAsync(employee.CompanyId, CompanySettingCatalog.ExpenseMaxClaim, cancellationToken);
+        if (request.Amount > maxClaim)
+        {
+            var message = string.Format(ExpenseMessages.SingleClaimCanBeAtMostFormat, CompanySettingCatalog.Amount(maxClaim));
+            return ApiResponse<ExpenseClaimDto>.Fail(message, new List<FieldError> { new("amount", message) });
         }
 
         var claim = ExpenseClaim.Create(employee.CompanyId, employee.Id, request.Category, request.ExpenseDate,

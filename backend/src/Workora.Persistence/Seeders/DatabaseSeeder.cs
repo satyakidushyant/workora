@@ -270,6 +270,9 @@ public sealed class DatabaseSeeder
                     // Financial years
                     code.StartsWith("financialyears.") ||
 
+                    // Company settings (read; the owner changes them)
+                    code == PolicyNames.Settings.View ||
+
                     // Field tracking
                     code.StartsWith("field.") ||
 
@@ -344,6 +347,9 @@ public sealed class DatabaseSeeder
 
                     // Financial years
                     code.StartsWith("financialyears.") ||
+
+                    // Company settings (read; the owner changes them)
+                    code == PolicyNames.Settings.View ||
 
                     // Compliance
                     code.StartsWith("compliance.") ||

@@ -1,5 +1,5 @@
 import {
-  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, SlidersHorizontal, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -82,6 +82,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Users', href: '/app/users', icon: UserCog, module: ModuleCodes.Users, permission: Permissions.UsersView },
       { label: 'Roles', href: '/app/roles', icon: KeyRound, module: ModuleCodes.Roles, permission: Permissions.RolesView },
       { label: 'Audit log', href: '/app/audit', icon: ScrollText, permission: Permissions.AuditView },
+      { label: 'Settings', href: '/app/settings', icon: SlidersHorizontal, permission: Permissions.SettingsView },
     ],
   },
 ];

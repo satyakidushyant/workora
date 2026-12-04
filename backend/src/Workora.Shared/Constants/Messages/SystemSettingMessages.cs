@@ -1,9 +1,15 @@
 namespace Workora.Shared.Constants.Messages;
 
-/// <summary>User-facing messages for system setting.</summary>
+/// <summary>User-facing messages of company settings.</summary>
 public static class SystemSettingMessages
 {
-    public const string Updated = "System settings updated successfully.";
-    public const string ValidCompanyIDIsRequired = "Valid company ID is required.";
-    public const string AtLeastOneSettingParameterIs = "At least one setting parameter is required.";
+    public const string NoCompany = "Choose a company first.";
+    public const string Listed = "Settings loaded.";
+    public const string Updated = "Settings saved.";
+    public const string NothingToSave = "Change at least one setting.";
+    public const string UnknownFormat = "{0} is not a setting.";
+    public const string ListedTwiceFormat = "{0} is listed twice.";
+    public const string RangeFormat = "Enter a value from {0} to {1}.";
+    public const string WholeNumber = "Enter a whole number.";
+    public const string CheckValues = "Check the values.";
 }

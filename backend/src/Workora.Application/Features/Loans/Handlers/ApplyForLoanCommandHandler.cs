@@ -3,6 +3,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -18,10 +19,13 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICompanySettings _settings;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public ApplyForLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+    public ApplyForLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork,
+        ICompanySettings settings)
     {
+        _settings = settings;
         _loans = loans;
         _self = self;
         _clock = clock;
@@ -46,6 +50,20 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
         if (existing.Any(l => l.Status == LoanStatus.PendingApproval))
         {
             return ApiResponse<LoanDto>.Fail(LoanMessages.RequestAlreadyPending);
+        }
+
+        // The largest loan and the longest repayment are the company's settings.
+        var maxAmount = await _settings.GetAsync(employee.CompanyId, CompanySettingCatalog.LoanMaxAmount, cancellationToken);
+        if (request.PrincipalAmount > maxAmount)
+        {
+            var message = string.Format(LoanMessages.MostYouCanAskForFormat, CompanySettingCatalog.Amount(maxAmount));
+            return ApiResponse<LoanDto>.Fail(message, new List<FieldError> { new("principalAmount", message) });
+        }
+        var maxTenure = (int)await _settings.GetAsync(employee.CompanyId, CompanySettingCatalog.LoanMaxTenure, cancellationToken);
+        if (request.TenureMonths > maxTenure)
+        {
+            var message = string.Format(LoanMessages.RepayOverMonthsFormat, maxTenure);
+            return ApiResponse<LoanDto>.Fail(message, new List<FieldError> { new("tenureMonths", message) });
         }
 
         var today = DateOnly.FromDateTime(_clock.UtcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime);

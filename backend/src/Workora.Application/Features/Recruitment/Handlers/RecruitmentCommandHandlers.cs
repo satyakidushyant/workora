@@ -3,6 +3,7 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Domain.Entities;
@@ -46,12 +47,14 @@ public class RecruitmentCommandHandlers :
     private readonly IAppLinkBuilder _links;
     private readonly IEmailService _email;
     private readonly ISender _sender;
+    private readonly ICompanySettings _settings;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public RecruitmentCommandHandlers(IRecruitmentRepository recruitment, IDepartmentRepository departments, IDesignationRepository designations,
         IEmployeeRepository employees, ICompanyRepository companies, IRecruitmentActorResolver actors, IDateTimeProvider clock, IUnitOfWork unitOfWork,
-        ITenantContext tenant, ITokenService tokens, IAppLinkBuilder links, IEmailService email, ISender sender)
+        ITenantContext tenant, ITokenService tokens, IAppLinkBuilder links, IEmailService email, ISender sender, ICompanySettings settings)
     {
+        _settings = settings;
         _recruitment = recruitment;
         _departments = departments;
         _designations = designations;
@@ -373,7 +376,7 @@ public class RecruitmentCommandHandlers :
                     return FieldFail<OfferLinkDto>("joiningDate", RecruitmentMessages.JoiningDateCannotBeInPast);
                 // Only the hash is kept; the link exists in this response and the candidate's email.
                 var raw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(RecruitmentLimits.OfferTokenBytes)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-                expiresAt = now.AddDays(RecruitmentLimits.OfferLinkDays);
+                expiresAt = now.AddDays((double)await _settings.GetAsync(candidate.CompanyId, CompanySettingCatalog.OfferLinkDays, cancellationToken));
                 if (sending) candidate.SendOffer(offer, _tokens.HashToken(raw), expiresAt.Value, now);
                 else offer.Resend(_tokens.HashToken(raw), expiresAt.Value, now);
                 link = _links.OfferLetter(raw);
