@@ -1918,14 +1918,17 @@ Rules: HR (`performance.manage`) opens a cycle and adds everyone (current employ
 - `body` (varchar(2000), NOT NULL)
 
 #### `documents`
-- `company_id` (int, FK to `companies`, NOT NULL)
-- `employee_id` (int, FK to `employees`, NULL)
+- `company_id` (int, FK to `companies`, NOT NULL; same-tenant composite FK)
+- `employee_id` (int, FK to `employees` (restrict), NULL; same-tenant composite FK) -- NULL for a company document; index (`company_id`, `employee_id`)
 - `title` (varchar(200), NOT NULL)
-- `category` (varchar(50), NOT NULL) -- Aadhaar, PAN, Education, Experience, Contract, Visa, License
-- `file_url` (varchar(500), NOT NULL)
-- `file_size_bytes` (bigint, NOT NULL)
-- `expiry_date` (date, NULL)
-- `is_verified` (bool, NOT NULL DEFAULT false)
+- `category` (int, NOT NULL) -- 1 Aadhaar, 2 PAN, 3 Passport, 4 Photo, 5 Education, 6 Experience, 7 Bank proof, 8 Contract, 9 Visa, 10 Licence, 11 Certificate, 12 Insurance, 13 Other
+- `issue_date` (date, NULL), `expiry_date` (date, NULL) -- expiry never before issue; index (`company_id`, `expiry_date`)
+- `is_shared` (bool, NOT NULL) -- a company document every employee may see; only when `employee_id` is NULL
+- `file_key` (varchar(500), NOT NULL) -- storage key, never a public URL; `file_name` (varchar(255)), `content_type` (varchar(100)), `file_size_bytes` (bigint) -- PDF, JPG, PNG, WEBP, DOC or DOCX, at most 10 MB
+- `status` (int, NOT NULL DEFAULT 2) -- 1 Submitted (waits for HR), 2 Verified, 3 Rejected
+- `uploaded_by_name` (varchar(200), NULL), `uploaded_at` (timestamptz, NOT NULL) -- of the current file
+- `reviewed_by_name` (varchar(200), NULL), `reviewed_at` (timestamptz, NULL), `reject_reason` (varchar(500), NULL)
+- Soft delete (`is_deleted`, `deleted_at`); the file is kept. RLS on `tenant_id`
 
 #### `policies`
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2237,9 +2240,9 @@ Workora.Application/Features/{Module}/
 
 ### 12.34 Documents Hub & Compliance Expiry Engine [FR-34]
 - **Primary Actor**: HR Admin / Employee
-- **Traceability**: `FR-34.1` to `FR-34.3`
-- **Commands**: `UploadDocumentCommand`, `UpdateDocumentMetadataCommand`, `DeleteDocumentCommand`
-- **Queries**: `ListEmployeeDocumentsQuery`, `DownloadDocumentQuery`, `ListExpiringDocumentsQuery` (30-day alert)
+- **Traceability**: `FR-34.1` to `FR-34.4`
+- **Gate**: `[RequiresModule(DOCUMENTS)]` (every plan).
+- **As built (2026-12-04)**: `UploadDocumentCommand` (multipart: an employee's document, or a company document with `employeeId` empty; HR's uploads are verified at once, an employee's own upload waits for HR as Submitted), `UpdateDocumentCommand` (details; an employee's change goes back to Submitted), `ReplaceDocumentFileCommand` (new file; the old one is kept), `ReviewDocumentCommand` (verify, or reject a Submitted document with a reason; HR cannot check their own), `DeleteDocumentCommand` (soft delete; the file is kept). Queries: `GetDocumentsQuery` (paged; `employeeId`, `companyOnly`, `category`, `status`, `expiry` 1 = within 30 days / 2 = expired, `searchTerm`; counts to verify, expiring, expired and total for `documents.manage`), `GetDocumentQuery`, `GetDocumentFileQuery` (streams the file through the API after the access check; refused in support mode without sensitive-data access), `GetEmployeeDocumentsQuery`, `GetMyDocumentsQuery`. Who sees what (`DocumentActor`): `documents.manage` sees everything; an employee sees their own documents and the company documents marked as shared (`documents.view`, held by every role); managers do not see their reports' documents. The employee edits, replaces or deletes their own until it is verified. Old rows were mapped to category Other and status Verified by the `AddDocumentsHub` migration.
 
 ### 12.35 Policies & Versioned Digital Acknowledgments [FR-35]
 - **Primary Actor**: HR Admin / Employee
@@ -2617,10 +2620,11 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/helpdesk/tickets/{id}/assign` | POST | `helpdesk.view` | Give to an employee of the company (`assigneeId`, agents only) or take it (empty body); never to the raiser |
 | | `/api/v1/helpdesk/tickets/{id}/start` · `/resolve` · `/reopen` · `/close` | POST | `helpdesk.view` | Move the ticket (`comment`: required to resolve and reopen); close confirms a resolution or withdraws an open ticket |
 | | `/api/v1/helpdesk/tickets/{id}/comments` | POST | `helpdesk.view` | Reply (`body`), or internal note (`internal: true`, those handling it) |
-| **Documents Hub** | `/api/v1/documents` | POST | `documents.upload` | Upload employee/company doc |
-| | `/api/v1/documents/{empId}` | GET | `documents.view` | List employee documents |
-| | `/api/v1/documents/{id}/download` | GET | `documents.view` | Download secure file |
-| | `/api/v1/documents/expiring` | GET | `documents.view` | List docs expiring in 30 days|
+| **Documents Hub** (module `DOCUMENTS`) | `/api/v1/documents` | GET · POST | `documents.view` · Signed in (actor decides) | Documents (`employeeId`, `companyOnly`, `category`, `status`, `expiry`, `searchTerm`, with counts for `documents.manage`; others get the shared company documents only); upload (multipart: `employeeId`, `title`, `category`, `issueDate`, `expiryDate`, `isShared`, `file`; HR for anyone or the company, an employee for themselves) |
+| | `/api/v1/documents/{id}` | GET · PUT · DELETE | Signed in (actor decides) | One document with the caller's actions; change the details; delete (soft) |
+| | `/api/v1/documents/{id}/file` | GET · POST | Signed in (actor decides) | Download the file (streamed through the API); upload a new file (multipart `file`) |
+| | `/api/v1/documents/{id}/verify` · `/reject` | POST | `documents.manage` | Verify; send back with a `reason` |
+| | `/api/v1/documents/me` · `/employee/{employeeId}` | GET | Signed in (actor decides) | The caller's documents; an employee's documents (HR or themselves), with whether the caller may upload |
 | **Policies & Governance**| `/api/v1/policies` | GET | Authenticated | List published policies |
 | | `/api/v1/policies` | POST | `policies.manage` | Create company policy |
 | | `/api/v1/policies/{id}/versions` | POST | `policies.manage` | Publish new version |

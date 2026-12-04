@@ -1,32 +1,46 @@
 namespace Workora.Domain.Enums;
 
 /// <summary>
-/// Category classification for stored organizational documents.
+/// What a document is (FR-34.3).
 /// </summary>
 public enum DocumentCategory
 {
-    /// <summary>
-    /// Employee identification, contracts, certificates.
-    /// </summary>
-    EmployeeRecord = 1,
+    /// <summary>Aadhaar card.</summary>
+    Aadhaar = 1,
 
-    /// <summary>
-    /// Company handbooks, rules, and guidelines.
-    /// </summary>
-    CompanyPolicy = 2,
+    /// <summary>PAN card.</summary>
+    Pan = 2,
 
-    /// <summary>
-    /// Payroll records, tax forms, compensation letters.
-    /// </summary>
-    Financial = 3,
+    /// <summary>Passport.</summary>
+    Passport = 3,
 
-    /// <summary>
-    /// Training course materials and presentations.
-    /// </summary>
-    TrainingMaterial = 4,
+    /// <summary>Photograph.</summary>
+    Photo = 4,
 
-    /// <summary>
-    /// General internal documents.
-    /// </summary>
-    General = 5
+    /// <summary>Education certificates and mark sheets.</summary>
+    Education = 5,
+
+    /// <summary>Experience and relieving letters from earlier employers.</summary>
+    Experience = 6,
+
+    /// <summary>Cancelled cheque or bank statement.</summary>
+    BankProof = 7,
+
+    /// <summary>Offer letter, appointment letter, agreement.</summary>
+    Contract = 8,
+
+    /// <summary>Visa or work permit.</summary>
+    Visa = 9,
+
+    /// <summary>Driving or other licence, including company licences.</summary>
+    Licence = 10,
+
+    /// <summary>Certificates: professional, registration, compliance.</summary>
+    Certificate = 11,
+
+    /// <summary>Insurance policies.</summary>
+    Insurance = 12,
+
+    /// <summary>Anything else.</summary>
+    Other = 13
 }

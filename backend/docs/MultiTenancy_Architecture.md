@@ -151,7 +151,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `SalaryStructure` | Company | |
 | `PayrollRun` | Company | |
 | `Asset` | Company | |
-| `Document` | Company | |
+| `Document` | Company | Same-tenant FKs to the company and the employee (NULL for a company document). Files are served only through `DocumentsController` after the access check. |
 | `Policy` | Company | |
 | `HelpdeskTicket` | Company | |
 | `TaskItem` | Company | |

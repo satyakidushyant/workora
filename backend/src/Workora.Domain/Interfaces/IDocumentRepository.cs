@@ -4,17 +4,24 @@ using Workora.Domain.Enums;
 namespace Workora.Domain.Interfaces;
 
 /// <summary>
-/// Repository interface for document upload and retrieval.
+/// Repository for documents.
 /// </summary>
 public interface IDocumentRepository : IRepository<Document>
 {
-    /// <summary>
-    /// Gets a paginated list of documents.
-    /// </summary>
-    Task<IReadOnlyList<Document>> GetDocumentsPagedAsync(int pageNumber, int pageSize, int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken cancellationToken = default);
+    /// <summary>A document with its employee, tracked.</summary>
+    Task<Document?> GetDetailAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets total count of documents.
+    /// A page of the company's documents (employees loaded), latest first.
+    /// <paramref name="sharedOnly"/> limits it to company documents shown to everyone; <paramref name="companyOnly"/> to company documents.
     /// </summary>
-    Task<int> GetDocumentsCountAsync(int? companyId = null, int? employeeId = null, DocumentCategory? category = null, string? searchTerm = null, CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<Document> Items, int TotalCount)> GetPagedAsync(int companyId, bool sharedOnly, bool companyOnly, int? employeeId,
+        DocumentCategory? category, DocumentStatus? status, DocumentExpiryFilter? expiry, string? searchTerm, DateOnly today, int soonDays,
+        int pageNumber, int pageSize, CancellationToken cancellationToken = default);
+
+    /// <summary>Headline numbers: waiting for a check, expiring within <paramref name="soonDays"/> days, expired, all.</summary>
+    Task<(int ToVerify, int ExpiringSoon, int Expired, int Total)> CountAsync(int companyId, DateOnly today, int soonDays, CancellationToken cancellationToken = default);
+
+    /// <summary>The employee's documents (employee loaded), by category then title.</summary>
+    Task<IReadOnlyList<Document>> GetForEmployeeAsync(int employeeId, CancellationToken cancellationToken = default);
 }

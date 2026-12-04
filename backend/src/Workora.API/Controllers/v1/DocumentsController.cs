@@ -1,23 +1,29 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.Documents.Commands;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Documents.Queries;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for corporate policies, employee attachments, certificates, and compliance documents.
+/// Documents: employees' documents and company documents, their checks and expiry, and file downloads through the API.
 /// </summary>
 [ApiController]
 [Route("api/v1/documents")]
 [RequiresModule(ModuleCodes.Documents)]
 public class DocumentsController : ControllerBase
 {
+    private const long MaxRequestBytes = DocumentLimits.MaxFileBytes + (1024 * 1024);
+
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -31,70 +37,136 @@ public class DocumentsController : ControllerBase
 
     #region Documents
     /// <summary>
-    /// Gets a paginated list of organizational and employee documents.
+    /// Lists the active company's documents with the headline numbers: everything for HR, the company documents shown to everyone otherwise.
     /// </summary>
-    /// <param name="query">Filter criteria.</param>
+    /// <param name="query">Employee, company only, category, status, expiry, search and paging.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A paginated list of documents.</returns>
+    /// <returns>An API response with a page of documents.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Documents.View)]
-    public async Task<ApiResponse<PagedResponse<DocumentDto>>> GetDocuments([FromQuery] GetDocumentsListQuery query, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentPageDto>> GetDocuments([FromQuery] GetDocumentsQuery query, CancellationToken cancellationToken = default)
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
-    /// Gets details for a document record.
+    /// Uploads a document: HR for anyone or the company (verified), an employee for themselves (waits for HR).
     /// </summary>
-    /// <param name="id">The document ID.</param>
+    /// <param name="form">The details and the file.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The document metadata.</returns>
-    [HttpGet("{id:int}")]
-    [Authorize(Policy = PolicyNames.Documents.View)]
-    public async Task<ApiResponse<DocumentDto>> GetDocumentById(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetDocumentByIdQuery(id), cancellationToken);
-
-    /// <summary>
-    /// Records an uploaded document and its storage path.
-    /// </summary>
-    /// <param name="command">The document creation command payload.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The created document record.</returns>
+    /// <returns>An API response with the document.</returns>
     [HttpPost]
-    [Authorize(Policy = PolicyNames.Documents.Manage)]
-    public async Task<ApiResponse<DocumentDto>> CreateDocument([FromBody] CreateDocumentCommand command, CancellationToken cancellationToken = default)
-        => await _mediator.Send(command, cancellationToken);
+    [Authorize]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    public async Task<ApiResponse<DocumentDto>> Upload([FromForm] UploadDocumentForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new UploadDocumentCommand(form.EmployeeId, form.Title ?? string.Empty, form.Category, form.IssueDate, form.ExpiryDate, form.IsShared,
+            form.File.ToUploadedFile()), cancellationToken);
 
     /// <summary>
-    /// Deletes a document record.
+    /// Gets a document the caller may see, with what they may do.
     /// </summary>
     /// <param name="id">The document ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>A confirmation response.</returns>
+    /// <returns>An API response with the document.</returns>
+    [HttpGet("{id:int}")]
+    [Authorize]
+    public async Task<ApiResponse<DocumentDto>> GetDocument(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDocumentQuery(id), cancellationToken);
+
+    /// <summary>
+    /// Changes a document's details. An employee's change goes back to HR for a check.
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="body">The details.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the document.</returns>
+    [HttpPut("{id:int}")]
+    [Authorize]
+    public async Task<ApiResponse<DocumentDto>> Update(int id, [FromBody] DocumentDetailsRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new UpdateDocumentCommand(id, body.Title, body.Category, body.IssueDate, body.ExpiryDate, body.IsShared), cancellationToken);
+
+    /// <summary>
+    /// Puts a new file in place of a document's file.
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="form">The new file.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the document.</returns>
+    [HttpPost("{id:int}/file")]
+    [Authorize]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
+    public async Task<ApiResponse<DocumentDto>> ReplaceFile(int id, [FromForm] DocumentFileForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReplaceDocumentFileCommand(id, form.File.ToUploadedFile()), cancellationToken);
+
+    /// <summary>
+    /// Downloads a document's file after the caller's access is checked (FR-34.4).
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("{id:int}/file")]
+    [Authorize]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
+    public async Task<IActionResult> Download(int id, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetDocumentFileQuery(id), cancellationToken));
+
+    /// <summary>
+    /// Marks an employee's document as checked.
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the document.</returns>
+    [HttpPost("{id:int}/verify")]
+    [Authorize(Policy = PolicyNames.Documents.Manage)]
+    public async Task<ApiResponse<DocumentDto>> Verify(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewDocumentCommand(id, true), cancellationToken);
+
+    /// <summary>
+    /// Sends a handed-in document back to the employee with a reason.
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="body">The reason.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the document.</returns>
+    [HttpPost("{id:int}/reject")]
+    [Authorize(Policy = PolicyNames.Documents.Manage)]
+    public async Task<ApiResponse<DocumentDto>> Reject(int id, [FromBody] RejectDocumentRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewDocumentCommand(id, false, body.Reason), cancellationToken);
+
+    /// <summary>
+    /// Removes a document: HR any, an employee their own until it is verified.
+    /// </summary>
+    /// <param name="id">The document ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response.</returns>
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = PolicyNames.Documents.Manage)]
-    public async Task<ApiResponse<bool>> DeleteDocument(int id, CancellationToken cancellationToken = default)
+    [Authorize]
+    public async Task<ApiResponse<bool>> Delete(int id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDocumentCommand(id), cancellationToken);
+    #endregion
+
+    #region People
+    /// <summary>
+    /// The caller's own documents.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the documents.</returns>
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<ApiResponse<EmployeeDocumentsDto>> GetMine(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyDocumentsQuery(), cancellationToken);
 
     /// <summary>
-    /// Gets a secure download link for a document.
+    /// An employee's documents, for HR and the employee.
     /// </summary>
-    /// <param name="id">The document ID.</param>
+    /// <param name="employeeId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Secure download payload.</returns>
-    [HttpGet("{id:int}/download")]
-    [Authorize(Policy = PolicyNames.Documents.View)]
-    public async Task<ApiResponse<DocumentDownloadDto>> DownloadDocument(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new DownloadDocumentQuery(id), cancellationToken);
-
-    /// <summary>
-    /// Retrieves documents expiring in the next 30 days.
-    /// </summary>
-    /// <param name="companyId">Company identifier.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>List of expiring documents.</returns>
-    [HttpGet("expiring")]
-    [Authorize(Policy = PolicyNames.Documents.View)]
-    public async Task<ApiResponse<IReadOnlyList<DocumentDto>>> GetExpiringDocuments([FromQuery] int companyId, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetExpiringDocumentsQuery(companyId), cancellationToken);
-
+    /// <returns>An API response with the documents.</returns>
+    [HttpGet("employee/{employeeId:int}")]
+    [Authorize]
+    public async Task<ApiResponse<EmployeeDocumentsDto>> GetForEmployee(int employeeId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetEmployeeDocumentsQuery(employeeId), cancellationToken);
     #endregion
 }

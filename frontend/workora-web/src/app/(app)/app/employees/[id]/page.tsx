@@ -16,6 +16,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import {
   BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
 } from '@/features/employees/components/employee-dialogs';
+import { EmployeeDocumentsCard } from '@/features/documents/components/employee-documents-card';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
 import { StatutoryIdsCard } from '@/features/compliance/components/statutory-ids-card';
 import { SalaryCard } from '@/features/payroll/components/salary-card';
@@ -56,6 +57,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const canViewOnboarding = useHasPermission(Permissions.OnboardingView);
   const hasPerformance = useHasModule(ModuleCodes.Performance);
   const canManageTraining = useHasPermission(Permissions.TrainingManage);
+  const hasDocuments = useHasModule(ModuleCodes.Documents);
+  const canManageDocuments = useHasPermission(Permissions.DocumentsManage);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
@@ -179,6 +182,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         {showSalary && <SalaryCard employeeId={e.id} hireDate={e.hireDate} canChange={!left} />}
         {hasOnboarding && canViewOnboarding && <EmployeeOnboardingCard employeeId={e.id} firstName={e.firstName} fullName={e.fullName} />}
         {hasPerformance && canManageTraining && <EmployeeTrainingCard employeeId={e.id} firstName={e.firstName} />}
+        {hasDocuments && canManageDocuments && <EmployeeDocumentsCard employeeId={e.id} firstName={e.firstName} />}
         {showAssets && <EmployeeAssetsCard employeeId={e.id} firstName={e.firstName} />}
         {(hasPayroll || hasCompliance) && <StatutoryIdsCard employeeId={e.id} pan={e.pan} uan={e.uan} esicNumber={e.esicNumber} canEdit={canUpdate} />}
         <Card>

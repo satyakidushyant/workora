@@ -82,6 +82,10 @@ export const keys = {
   trainingNominees: (companyUuid: string, id: number, search: string) => ['c', companyUuid, 'trn-nominees', id, search] as const,
   employeeTraining: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'trn-employee', employeeId] as const,
   myTraining: (companyUuid: string) => ['c', companyUuid, 'trn-mine'] as const,
+  // Every document key starts with 'doc' so one change refreshes them all.
+  documents: (companyUuid: string, q: object) => ['c', companyUuid, 'doc-list', q] as const,
+  employeeDocuments: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'doc-employee', employeeId] as const,
+  myDocuments: (companyUuid: string) => ['c', companyUuid, 'doc-mine'] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,

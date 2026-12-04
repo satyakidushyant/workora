@@ -892,6 +892,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-34.3 | Employee documents include Aadhaar, PAN, Photo, Education Certificates, Bank Details and others. | Must |
 | FR-34.4 | **New (3.0)** Downloads shall be served only through the API after the document record passes tenant/company filters, via a short-lived signed URL; storage paths are never guessable across tenants. | Must — Critical |
 
+**As built (2026-12-04):** HR uploads employees' documents (verified at once) and company documents, which can be shown to every employee (policies, holiday lists, forms) or kept to HR. Employees hand in their own documents; HR verifies them or sends them back with a reason, and the employee can upload a new file until it is verified. Each document has a category, optional issue and expiry dates; HR filters what expires within 30 days or has expired (FR-34.2). Files (PDF, JPG, PNG, WEBP, Word; at most 10 MB) are stored privately under the tenant/company folder and streamed through the API after the access check, rather than through a signed URL (FR-34.4). Managers do not see their reports' documents. Deleting hides a document; the file is kept.
+
 ---
 
 ### 3.35 Policies & Versioned Digital Acknowledgments

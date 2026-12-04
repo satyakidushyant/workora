@@ -175,8 +175,8 @@ public static class PermissionCatalog
         new("helpdesk.manage", "Work the Helpdesk Queue", "Helpdesk", "Allows seeing every ticket of the company, assigning, prioritising and resolving them"),
 
         // Documents Module
-        new("documents.view", "View Documents", "Documents", "Allows viewing and downloading organizational documents"),
-        new("documents.manage", "Manage Documents", "Documents", "Allows uploading, verifying, and deleting documents"),
+        new("documents.view", "View Documents", "Documents", "Allows viewing and downloading the company documents shown to every employee"),
+        new("documents.manage", "Manage Documents", "Documents", "Allows seeing, uploading, verifying and deleting every employee and company document"),
 
         // Policies Module
         new("policies.view", "View Policies", "Policies", "Allows viewing company policies and acknowledging them"),

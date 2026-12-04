@@ -8,6 +8,7 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Onboarding.Common;
+using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Training.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Overtime.Common;
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IRecruitmentActorResolver, RecruitmentActorResolver>();
         services.AddScoped<IOnboardingActorResolver, OnboardingActorResolver>();
         services.AddScoped<ITrainingActorResolver, TrainingActorResolver>();
+        services.AddScoped<IDocumentActorResolver, DocumentActorResolver>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
         services.AddMediatR(cfg =>

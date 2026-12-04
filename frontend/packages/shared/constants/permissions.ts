@@ -62,6 +62,8 @@ export const Permissions = {
   OnboardingManage: 'onboarding.manage',
   TrainingView: 'training.view',
   TrainingManage: 'training.manage',
+  DocumentsView: 'documents.view',
+  DocumentsManage: 'documents.manage',
   OvertimeView: 'overtime.view',
   OvertimeApprove: 'overtime.approve',
   OvertimeManage: 'overtime.manage',
