@@ -1695,6 +1695,8 @@ As built (2026-12-04). `holidays`: company-scoped, optional `branch_id` (SET NUL
 - `is_part_of_epf` (bool, NOT NULL DEFAULT true)
 - `is_part_of_esic` (bool, NOT NULL DEFAULT true)
 
+As built (2026-12-04). Company-scoped, same-tenant FK `fk_payheads_company_id_same_tenant`. Columns: `code` varchar(20) (capitals, letters, digits and underscores, never `BASIC`), `name` varchar(100), `type` (1 Earning, 2 Deduction), `category` (1 Fixed, 2 Variable, 3 Reimbursement, 4 Statutory), `calculation_type` (1 fixed amount, 2 % of basic, 3 % of gross; no formula), `default_value` numeric(14,2), `is_taxable`, `is_active` (offered for new structures). Index `(company_id, code)` UNIQUE where not deleted. There are no `is_part_of_epf` / `is_part_of_esic` columns and no `salary_structure_items` link table: a structure keeps its own lines in `salary_components` (copied from a payhead when picked), and a payhead's use is counted by its code in the company's structures. Provisioning and company creation seed ten usual payheads (HRA 40% of basic, conveyance 1600, medical 1250, special, bonus, LTA, and the statutory PF 12% of basic, ESI 0.75% of gross, PT 200, TDS); migration `AddPayheads` added them to every existing company.
+
 #### `salary_structures`
 - `employee_id` (int, FK to `employees`, NOT NULL)
 - `effective_from` (date, NOT NULL)
@@ -2183,6 +2185,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-23.1` to `FR-23.3`
 - **Commands**: `CreatePayheadCommand`, `UpdatePayheadCommand`, `CreateSalaryStructureCommand`, `AssignSalaryTemplateCommand`
 - **Queries**: `ListPayheadsQuery`, `GetSalaryStructureByEmployeeQuery`
+- **As built (2026-12-04), payheads**: `CreatePayheadCommand`, `UpdatePayheadCommand`, `SetPayheadActiveCommand`, `DeletePayheadCommand`, `AddDefaultPayheadsCommand` (adds the usual payheads whose code and name are both free) and `GetPayheadsQuery` (the payheads with how many structures use each, `canManage` and the number of usual payheads missing), in `Features/Payheads`. The company is always the active one. Rules (`PayheadRules`): codes and names are unique in the company (case ignored); PF, ESI, PT and TDS, the codes compliance returns read, must be deductions; a reimbursement must be an earning; percentages are at most 100; a code used by a structure cannot change and such a payhead cannot be removed (it can stop being offered). Structures copy a payhead's line, so changing a payhead does not change structures already built. Permission `payroll.manage` (Finance), module `PAYROLL`. The old endpoints, which wrote lines into any structure id with no company check, were removed.
 
 ### 12.24 Salary Revisions & Increment History [FR-24]
 - **Primary Actor**: HR Admin / Finance
@@ -2577,6 +2580,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/payroll/structures/{id}` | PUT | `payroll.manage` | Replace a structure's name and lines (payslips already worked out keep their amounts) |
 | | `/api/v1/payroll/assign-structure` | POST | `payroll.manage` | Set an employee's salary (structure + monthly basic) from a date. The previous salary ends the day before. Refused before joining, after leaving, for another company's structure, or when a salary already starts on/after the date |
 | | `/api/v1/payroll/structures/history/{employeeId}` | GET | `payroll.view` | Every salary of an employee, newest first |
+| **Payheads** | `/api/v1/payheads` | GET | `payroll.manage` | The active company's payheads with how many structures use each and the number of usual payheads missing |
+| | `/api/v1/payheads` | POST | `payroll.manage` | Add a payhead |
+| | `/api/v1/payheads/defaults` | POST | `payroll.manage` | Add the usual payheads the company does not have |
+| | `/api/v1/payheads/{id}` | PUT | `payroll.manage` | Change a payhead (the code only while no structure uses it) |
+| | `/api/v1/payheads/{id}/active` | PATCH | `payroll.manage` | Offer it for new structures, or stop (`isActive`) |
+| | `/api/v1/payheads/{id}` | DELETE | `payroll.manage` | Remove a payhead no structure uses |
 | **Loans & Advances** | `/api/v1/loans` | GET | `loans.view` | List the company's loans (status filter, search) |
 | | `/api/v1/loans/{id}` | GET | `loans.view` | Loan with its repayment schedule |
 | | `/api/v1/loans/me` | GET | `loans.apply` | Caller's loans with schedules |

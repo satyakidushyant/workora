@@ -8,10 +8,6 @@ public static class PayrollMessages
     public const string SalaryStructureAssigned = "Salary structure assigned to employee successfully.";
     public const string SalaryStructureNotFound = "Salary structure not found.";
     public const string SalaryStructureNotAssigned = "No active salary structure assigned to this employee.";
-    public const string PayheadCreated = "Salary payhead created successfully.";
-    public const string PayheadUpdated = "Salary payhead updated successfully.";
-    public const string PayheadNotFound = "Salary payhead not found.";
-    public const string PayheadsRetrieved = "Payheads list retrieved successfully.";
     public const string RunCalculated = "Payroll run computed successfully.";
     public const string RunCreated = "Payroll run generated successfully.";
     public const string RunApproved = "Payroll run approved successfully.";
@@ -41,8 +37,6 @@ public static class PayrollMessages
     public const string EnterMonthlyBasicSalaryAboveZero = "Enter a monthly basic salary above zero.";
     public const string EnterSmallerAmount = "Enter a smaller amount.";
     public const string EndDateMustBeOnOr = "The end date must be on or after the start date.";
-    public const string PayheadNameIsRequired = "Payhead name is required.";
-    public const string PayheadCodeIsRequired = "Payhead code is required.";
     public const string ValidCompanyIDIsRequired = "Valid company ID is required.";
     public const string MonthMustBeBetween1And = "Month must be between 1 and 12.";
     public const string ValidYearIsRequired = "Valid year is required.";
@@ -58,6 +52,5 @@ public static class PayrollMessages
     public const string ChooseHowItIsWorkedOut = "Choose how it is worked out.";
     public const string EnterZeroOrMore = "Enter zero or more.";
     public const string PercentageCannotBeMoreThan100 = "A percentage cannot be more than 100.";
-    public const string ValidPayheadIDIsRequired = "Valid payhead ID is required.";
     public const string ValidStructureIDIsRequired = "Valid structure ID is required.";
 }

@@ -1,3 +1,4 @@
+using Workora.Application.Features.Payheads.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -7,7 +8,7 @@ namespace Workora.Application.Common.Tenancy;
 
 /// <summary>
 /// Seeds the default masters of a new company (MultiTenancy_Architecture.md §9.2 step 4): the tenant's current
-/// financial year (if missing), the General shift, default leave types and the national holidays of this year.
+/// financial year (if missing), the General shift, default leave types, the national holidays of this year and the usual payheads.
 /// The company must already be saved (it needs an id). Every row is stamped with <paramref name="tenantId"/>
 /// explicitly, so this also works in the platform scope used by organization registration.
 /// </summary>
@@ -32,6 +33,7 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
     private readonly IGenericRepository<Shift> _shifts;
     private readonly IGenericRepository<LeaveType> _leaveTypes;
     private readonly IGenericRepository<Holiday> _holidays;
+    private readonly IGenericRepository<Payhead> _payheads;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CompanyProvisioner"/> class.
@@ -40,12 +42,14 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
         IGenericRepository<FinancialYear> financialYears,
         IGenericRepository<Shift> shifts,
         IGenericRepository<LeaveType> leaveTypes,
-        IGenericRepository<Holiday> holidays)
+        IGenericRepository<Holiday> holidays,
+        IGenericRepository<Payhead> payheads)
     {
         _financialYears = financialYears;
         _shifts = shifts;
         _leaveTypes = leaveTypes;
         _holidays = holidays;
+        _payheads = payheads;
     }
 
     /// <summary>
@@ -87,6 +91,13 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
             var holiday = Holiday.Create(company.Id, name, new DateOnly(today.Year, month, day), HolidayType.Public);
             holiday.AssignTenant(tenantId);
             await _holidays.AddAsync(holiday, cancellationToken);
+        }
+
+        foreach (var d in PayheadDefaults.All)
+        {
+            var payhead = Payhead.Create(company.Id, d.Code, d.Name, d.Type, d.Category, d.CalculationType, d.DefaultValue, d.IsTaxable);
+            payhead.AssignTenant(tenantId);
+            await _payheads.AddAsync(payhead, cancellationToken);
         }
     }
 

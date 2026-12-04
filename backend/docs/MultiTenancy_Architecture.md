@@ -186,7 +186,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 
 | Entity | Scope | Notes |
 |---|---|---|
-| `Payhead` | Company | Earning/deduction heads; seeded from templates at company provisioning. |
+| `Payhead` | Company | Earning/deduction heads; seeded from templates at company provisioning. As built (2026-12-04): `company_id` with a same-tenant FK, codes unique per company, ten usual payheads seeded for new companies and added to existing ones by migration. |
 | `WeeklyOffPolicy` | Company | Optional `BranchId`. |
 | `ShiftRoster` / `RosterAssignment` | Company | Rotating rosters. |
 | `PolicyVersion` | Company | Same-tenant FKs to the company and the policy; principal of `(tenant_id, id)` for acknowledgments. |
@@ -913,7 +913,7 @@ Copy into every PR that touches data access:
 |---|---|---|
 | Route ids | Users and the legacy organization routes still take `int` ids; new organization routes take the tenant uuid | Before the Next.js app goes live |
 | Child tables | Carry `tenant_id` only, no denormalized `company_id` | When a module needs company-level filtering on child rows |
-| Plan masters | Weekly-off policy and default payheads are not seeded (their entities do not exist yet) | With those modules |
+| Plan masters | The usual payheads are seeded for each new company (2026-12-04); a new company's weekly days off start as Sunday (see Holidays) | — |
 | Billing | No payment gateway or invoices: the platform records payments by setting the subscription (`PUT …/subscription`). `superadmin/metrics` has no MRR / seats-sold yet | Later |
 | Export files | The export lists document links; it does not copy the files from storage. Export is on demand (no scheduled export at cancellation) | Later |
 | Signed download URLs | `GET /documents/{id}/download` returns the stored link; no short-lived signed URL yet | With the storage upload flow |

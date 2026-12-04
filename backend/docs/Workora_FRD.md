@@ -739,6 +739,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-23.3 | Salary structures shall include Basic, HRA, Conveyance, Special Allowance, Bonus, Incentive and other earnings/deductions. | Must |
 | FR-23.4 | **New (3.0)** Provisioning and company creation shall seed default payheads for the new company. | Should |
 
+**As built (2026-12-04), payheads (FR-23.1, FR-23.4):** Finance keeps the company's payheads on Payroll → Payheads: earnings and deductions with a code, a category (fixed, variable, reimbursement, statutory), a fixed amount or a % of basic or gross, and whether income tax applies. Each shows how many salary structures use it. A used payhead keeps its code and cannot be removed but can stop being offered; PF, ESI, PT and TDS must stay deductions because compliance returns read them. New companies start with ten usual payheads, and missing ones can be added back with one button. The salary structure form offers the payheads to add as lines; structures keep their own copy, so changing a payhead does not change structures already built. Formula payheads and the PF/ESI wage flags are not built.
+
 ---
 
 ### 3.24 Salary Revisions & Increment History

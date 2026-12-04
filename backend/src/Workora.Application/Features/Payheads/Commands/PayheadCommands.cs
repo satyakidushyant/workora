@@ -1,0 +1,48 @@
+using MediatR;
+using Workora.Application.Features.Payheads.DTOs;
+using Workora.Domain.Enums;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Payheads.Commands;
+
+/// <summary>The fields of a payhead.</summary>
+public interface IPayheadFields
+{
+    /// <summary>Code, e.g. HRA; stored in capitals.</summary>
+    string? Code { get; }
+
+    /// <summary>Name, e.g. House rent allowance.</summary>
+    string? Name { get; }
+
+    /// <summary>Earning or deduction.</summary>
+    ComponentType Type { get; }
+
+    /// <summary>Fixed, variable, reimbursement or statutory.</summary>
+    PayheadCategory Category { get; }
+
+    /// <summary>A fixed amount, a % of basic or a % of gross.</summary>
+    CalculationType CalculationType { get; }
+
+    /// <summary>The usual monthly amount, or the percentage.</summary>
+    decimal DefaultValue { get; }
+}
+
+/// <summary>Adds a payhead to the active company.</summary>
+public sealed record CreatePayheadCommand(string? Code, string? Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
+    decimal DefaultValue, bool IsTaxable = true) : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
+
+/// <summary>Changes a payhead; the code only while no salary structure uses it.</summary>
+public sealed record UpdatePayheadCommand(int Id, string? Code, string? Name, ComponentType Type, PayheadCategory Category,
+    CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true) : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
+
+/// <summary>Offers a payhead for new structures again, or stops offering it.</summary>
+public sealed record SetPayheadActiveCommand(int Id, bool IsActive) : IRequest<ApiResponse<PayheadDto>>;
+
+/// <summary>Removes a payhead no salary structure uses.</summary>
+public sealed record DeletePayheadCommand(int Id) : IRequest<ApiResponse<bool>>;
+
+/// <summary>Adds the usual payheads the active company does not have yet.</summary>
+public sealed record AddDefaultPayheadsCommand : IRequest<ApiResponse<PayheadListDto>>;
+
+/// <summary>The body of <c>PATCH /payheads/{id}/active</c>.</summary>
+public sealed record SetPayheadActiveRequest(bool IsActive);

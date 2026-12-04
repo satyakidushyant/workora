@@ -11,6 +11,9 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { toast } from '@workora/shared/store/toast.store';
 import { useActiveCompanyRecord } from '@/features/company-setup/hooks/useCompanySetup';
+import { addable } from '@/features/payheads/format';
+import { usePayheads } from '@/features/payheads/hooks/usePayheads';
+import { PayheadMessages } from '@/features/payheads/messages';
 import { estimatePay, formatMoney } from '../format';
 import { useRefreshPayroll } from '../hooks/usePayroll';
 import { structureSchema, type StructureForm } from '../schemas/payroll.schema';
@@ -26,6 +29,7 @@ const blank = { name: '', code: '', type: 1 as const, calculationType: 1 as cons
 export function StructureModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: SalaryStructure | null }) {
   const refresh = useRefreshPayroll();
   const { data: company } = useActiveCompanyRecord();
+  const { data: payheads } = usePayheads(open);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, control, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } =
     useForm<StructureForm>({ resolver: zodResolver(structureSchema) });
@@ -51,6 +55,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
   }, [open, editing, reset]);
 
   const components = watch('components') ?? [];
+  const offered = addable(payheads?.items ?? [], components.map((c) => c.code ?? ''));
   const example = estimatePay(EXAMPLE_BASIC, components.map((c) => ({
     type: Number(c.type) as 1 | 2, calculationType: Number(c.calculationType) as 1 | 2 | 3, defaultValue: Number.isFinite(c.defaultValue) ? c.defaultValue : 0,
   })));
@@ -144,7 +149,20 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
           </table>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button type="button" variant="secondary" size="sm" onClick={() => append({ ...blank })}><Plus className="h-4 w-4" /> Add line</Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => append({ ...blank })}><Plus className="h-4 w-4" /> Add line</Button>
+            {offered.length > 0 && (
+              <div className="w-56">
+                <Select aria-label={PayheadMessages.PickPayhead} value="" onChange={(e) => {
+                  const p = offered.find((x) => x.id === Number(e.target.value));
+                  if (p) append({ name: p.name, code: p.code, type: p.type, calculationType: p.calculationType, defaultValue: p.defaultValue, isTaxable: p.isTaxable });
+                }}>
+                  <option value="">{PayheadMessages.PickPayhead}</option>
+                  {offered.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
+                </Select>
+              </div>
+            )}
+          </div>
           <p className="text-sm text-slate-500">
             On a basic of {formatMoney(EXAMPLE_BASIC)}: gross {formatMoney(example.gross)}, deductions {formatMoney(example.deductions)},{' '}
             <span className="font-medium text-slate-700 dark:text-slate-200">net {formatMoney(example.net)}</span>

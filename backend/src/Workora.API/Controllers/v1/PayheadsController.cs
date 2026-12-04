@@ -1,21 +1,21 @@
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using MediatR;
 using Workora.API.Filters;
-using Workora.Application.Features.Payroll.Commands;
-using Workora.Application.Features.Payroll.DTOs;
-using Workora.Application.Features.Payroll.Queries;
+using Workora.Application.Features.Payheads.Commands;
+using Workora.Application.Features.Payheads.DTOs;
+using Workora.Application.Features.Payheads.Queries;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
 
 /// <summary>
-/// Controller for managing salary payheads and earning/deduction components.
+/// The active company's payheads: the earnings and deductions salary structures are built from.
 /// </summary>
 [ApiController]
 [Route("api/v1/payheads")]
-[RequiresModule(ModuleCodes.SalaryStructure)]
+[RequiresModule(ModuleCodes.Payroll)]
 public class PayheadsController : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -31,38 +31,70 @@ public class PayheadsController : ControllerBase
 
     #region Payheads
     /// <summary>
-    /// Retrieves list of salary payheads.
+    /// Lists the active company's payheads, in use or not, with how many salary structures use each.
     /// </summary>
-    /// <param name="companyId">Optional company filter.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>List of payhead components.</returns>
+    /// <returns>The payheads, whether the caller may change them and the number of usual payheads not added yet.</returns>
     [HttpGet]
-    [Authorize(Policy = PolicyNames.Salary.View)]
-    public async Task<ApiResponse<IReadOnlyList<PayheadDto>>> GetPayheads([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetPayheadsListQuery(companyId), cancellationToken);
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayheadListDto>> GetPayheads(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayheadsQuery(), cancellationToken);
 
     /// <summary>
-    /// Creates a new salary payhead / component.
+    /// Adds a payhead to the active company.
     /// </summary>
-    /// <param name="command">Payhead creation payload.</param>
+    /// <param name="command">The payhead.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Created payhead component.</returns>
+    /// <returns>The added payhead.</returns>
     [HttpPost]
-    [Authorize(Policy = PolicyNames.Salary.Manage)]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
     public async Task<ApiResponse<PayheadDto>> CreatePayhead([FromBody] CreatePayheadCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
-    /// Updates an existing salary payhead / component.
+    /// Adds the usual payheads (HRA, conveyance, PF, ESI, PT, TDS...) the active company does not have yet.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The payheads after adding.</returns>
+    [HttpPost("defaults")]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayheadListDto>> AddDefaults(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddDefaultPayheadsCommand(), cancellationToken);
+
+    /// <summary>
+    /// Changes a payhead; its code only while no salary structure uses it. Structures already built keep their own lines.
     /// </summary>
     /// <param name="id">The payhead ID.</param>
-    /// <param name="command">Payhead update payload.</param>
+    /// <param name="command">The changed payhead.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Updated payhead component.</returns>
+    /// <returns>The saved payhead.</returns>
     [HttpPut("{id:int}")]
-    [Authorize(Policy = PolicyNames.Salary.Manage)]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
     public async Task<ApiResponse<PayheadDto>> UpdatePayhead(int id, [FromBody] UpdatePayheadCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
+
+    /// <summary>
+    /// Offers a payhead for new salary structures again, or stops offering it.
+    /// </summary>
+    /// <param name="id">The payhead ID.</param>
+    /// <param name="request">Whether it is offered.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The payhead.</returns>
+    [HttpPatch("{id:int}/active")]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayheadDto>> SetActive(int id, [FromBody] SetPayheadActiveRequest request, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetPayheadActiveCommand(id, request.IsActive), cancellationToken);
+
+    /// <summary>
+    /// Removes a payhead no salary structure uses.
+    /// </summary>
+    /// <param name="id">The payhead ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>True when removed.</returns>
+    [HttpDelete("{id:int}")]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<bool>> DeletePayhead(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeletePayheadCommand(id), cancellationToken);
 
     #endregion
 }

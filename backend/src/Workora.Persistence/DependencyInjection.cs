@@ -99,6 +99,7 @@ public static class DependencyInjection
         services.AddScoped<IOvertimeRequestRepository, OvertimeRequestRepository>();
         services.AddScoped<IOnboardingRepository, OnboardingRepository>();
         services.AddScoped<IFinancialYearRepository, FinancialYearRepository>();
+        services.AddScoped<IPayheadRepository, PayheadRepository>();
 
         services.AddScoped<DatabaseSeeder>();
 
