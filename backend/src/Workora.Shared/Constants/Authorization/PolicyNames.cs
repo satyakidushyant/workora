@@ -388,10 +388,16 @@ public static class PolicyNames
     /// <summary>Policies of the <c>salary</c> permissions.</summary>
     public static class Salary
     {
-        /// <summary><c>salary.manage</c></summary>
+        /// <summary><c>salary.manage</c>: approves salary revisions (finance, the last step).</summary>
         public const string Manage = "salary.manage";
 
-        /// <summary><c>salary.view</c></summary>
+        /// <summary><c>salary.propose</c>: proposes salary revisions (managers for their direct reports).</summary>
+        public const string Propose = "salary.propose";
+
+        /// <summary><c>salary.review</c>: reviews salary revisions before finance (HR).</summary>
+        public const string Review = "salary.review";
+
+        /// <summary><c>salary.view</c>: sees every salary revision of the company.</summary>
         public const string View = "salary.view";
     }
 

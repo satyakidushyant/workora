@@ -1,5 +1,5 @@
 import {
-  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, SlidersHorizontal, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, SlidersHorizontal, TrendingUp, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -45,6 +45,7 @@ export const tenantNavigation: NavGroup[] = [
       { label: 'Onboarding', href: '/app/onboarding', icon: ClipboardCheck, module: ModuleCodes.Onboarding, permission: Permissions.OnboardingView },
       { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView },
       { label: 'Overtime', href: '/app/overtime', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.OvertimeView },
+      { label: 'Salary revisions', href: '/app/salary-revisions', icon: TrendingUp, module: ModuleCodes.SalaryRevision, permission: Permissions.SalaryPropose },
       { label: 'Shifts', href: '/app/shifts', icon: Clock, module: ModuleCodes.Shifts, permission: Permissions.ShiftsView },
       { label: 'Leave', href: '/app/leave', icon: CalendarDays, module: ModuleCodes.LeaveManagement, permission: Permissions.LeaveView },
       { label: 'Field team', href: '/app/field', icon: Route, module: ModuleCodes.FieldTracking, permission: Permissions.FieldView },

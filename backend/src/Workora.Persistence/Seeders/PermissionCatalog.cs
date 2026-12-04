@@ -121,8 +121,10 @@ public static class PermissionCatalog
         new("leave.self", "Self-Service Leave", "Leave", "Allows employees to manage own leaves"),
 
         // Salary Structure & Payheads Module
-        new("salary.view", "View Salary Structures", "Payroll", "Allows viewing salary components and employee templates"),
-        new("salary.manage", "Manage Salary Structures", "Payroll", "Allows creating payheads and assigning compensation structures"),
+        new("salary.view", "View Salary Revisions", "Payroll", "Allows seeing every salary revision of the company"),
+        new("salary.propose", "Propose Salary Revisions", "Payroll", "Allows proposing salary revisions (managers: for their direct reports)"),
+        new("salary.review", "Review Salary Revisions", "Payroll", "Allows HR to review salary revisions and send them to finance"),
+        new("salary.manage", "Approve Salary Revisions", "Payroll", "Allows finance to approve salary revisions, which changes the salary"),
 
         // Loans & Advances Module
         new("loans.view", "View Loans", "Loans", "Allows viewing employee loan accounts and EMI schedules"),

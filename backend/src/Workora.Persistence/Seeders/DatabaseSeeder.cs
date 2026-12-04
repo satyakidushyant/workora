@@ -270,6 +270,11 @@ public sealed class DatabaseSeeder
                     // Financial years
                     code.StartsWith("financialyears.") ||
 
+                    // Salary revisions: see, propose and review (finance approves)
+                    code == PolicyNames.Salary.View ||
+                    code == PolicyNames.Salary.Propose ||
+                    code == PolicyNames.Salary.Review ||
+
                     // Company settings (read; the owner changes them)
                     code == PolicyNames.Settings.View ||
 
@@ -339,8 +344,8 @@ public sealed class DatabaseSeeder
                     // Employee Read Access
                     code == PolicyNames.Employees.View ||
 
-                    // Salary
-                    code.StartsWith("salary.") ||
+                    // Salary revisions: see, propose and approve (HR reviews before)
+                    (code.StartsWith("salary.") && code != PolicyNames.Salary.Review) ||
 
                     // Payroll
                     code.StartsWith("payroll.") ||
@@ -415,6 +420,9 @@ public sealed class DatabaseSeeder
 
                     // Overtime (direct reports only)
                     code == PolicyNames.Overtime.Self ||
+
+                    // Salary revisions (propose for direct reports)
+                    code == PolicyNames.Salary.Propose ||
 
                     // Field tracking (own visits; direct reports' locations and visits)
                     code == PolicyNames.Field.Track ||

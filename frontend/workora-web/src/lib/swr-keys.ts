@@ -105,6 +105,9 @@ export const keys = {
   auditOptions: (companyUuid: string) => ['c', companyUuid, 'aud-options'] as const,
   auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
   companySettings: (companyUuid: string) => ['c', companyUuid, 'settings'] as const,
+  // Every salary revision key starts with 'srv-'.
+  salaryRevisions: (companyUuid: string, status: number | null) => ['c', companyUuid, 'srv-list', status] as const,
+  salaryRevisionOptions: (companyUuid: string) => ['c', companyUuid, 'srv-options'] as const,
   // Every financial year key starts with 'fy-'.
   financialYears: (companyUuid: string) => ['c', companyUuid, 'fy-list'] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.

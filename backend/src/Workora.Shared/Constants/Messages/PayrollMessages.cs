@@ -20,7 +20,7 @@ public static class PayrollMessages
     public const string RunMustBeCalculatedToApprove = "Only calculated payroll runs can be approved.";
     public const string RunMustBeApprovedToDisburse = "Only approved payroll runs can be disbursed.";
     public const string ThisPayrollHasNoPayslipsAssign = "This payroll has no payslips. Assign salaries and calculate it again.";
-    public const string OvertimeLoansOrExpenseClaimsChanged = "Overtime, loans or expense claims changed since this payroll was calculated. Calculate it again.";
+    public const string OvertimeLoansOrExpenseClaimsChanged = "Salaries, overtime, loans or expense claims changed since this payroll was calculated. Calculate it again.";
     public const string SalaryCannotStartBeforeJoiningDateFormat = "The salary cannot start before the joining date ({0:dd MMM yyyy}).";
     public const string PaidPayrollCannotBeCancelled = "A paid payroll cannot be cancelled.";
     public const string ThisPayrollIsAlreadyCancelled = "This payroll is already cancelled.";

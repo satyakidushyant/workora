@@ -71,6 +71,15 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         // Settle the overtime, expense claims and loan instalments the payslips include. If any changed since the run
         // was calculated (approved, rejected, or settled by another run), the payslips are stale.
         var calculation = await _builder.CalculateAsync(run, cancellationToken);
+
+        // A salary assigned or revised since the run was calculated changes the payslips too.
+        var fresh = calculation.Payslips.ToDictionary(p => p.EmployeeId);
+        if (fresh.Count != run.Payslips.Count
+            || run.Payslips.Any(s => !fresh.TryGetValue(s.EmployeeId, out var f) || f.GrossSalary != s.GrossSalary || f.TotalDeductions != s.TotalDeductions))
+        {
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.OvertimeLoansOrExpenseClaimsChanged);
+        }
+
         var settled = new List<PayrollAdjustments.Outcome>();
         foreach (var slip in run.Payslips)
         {

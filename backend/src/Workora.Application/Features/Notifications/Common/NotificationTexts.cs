@@ -60,6 +60,26 @@ public static class NotificationTexts
         new(M.ExpenseRejectedTitle, string.Format(Invariant, M.ExpenseRejectedFormat, Money(amount), Day(date), reason.Trim()),
             NotificationType.Warning, NotificationLimits.MyExpensesUrl);
 
+    /// <summary>To HR or finance: a salary revision waits for them.</summary>
+    public static NotificationContent SalaryRevisionToReview(string employee, decimal current, decimal next, DateOnly from) =>
+        new(M.SalaryRevisionToReviewTitle, string.Format(Invariant, M.SalaryRevisionToReviewFormat, employee, Money(current), Money(next), Day(from)),
+            NotificationType.Info, NotificationLimits.SalaryRevisionsUrl);
+
+    /// <summary>To the proposer: finance approved the revision.</summary>
+    public static NotificationContent SalaryRevisionApproved(string employee, decimal current, decimal next, DateOnly from) =>
+        new(M.SalaryRevisionApprovedTitle, string.Format(Invariant, M.SalaryRevisionApprovedFormat, employee, Money(current), Money(next), Day(from)),
+            NotificationType.Success, NotificationLimits.SalaryRevisionsUrl);
+
+    /// <summary>To the employee: their salary is revised.</summary>
+    public static NotificationContent SalaryRevised(decimal next, DateOnly from) =>
+        new(M.SalaryRevisedTitle, string.Format(Invariant, M.SalaryRevisedFormat, Money(next), Day(from)),
+            NotificationType.Success, NotificationLimits.MyPayslipsUrl);
+
+    /// <summary>To the proposer: the revision was rejected.</summary>
+    public static NotificationContent SalaryRevisionRejected(string employee, string reason) =>
+        new(M.SalaryRevisionRejectedTitle, string.Format(Invariant, M.SalaryRevisionRejectedFormat, employee, reason.Trim()),
+            NotificationType.Warning, NotificationLimits.SalaryRevisionsUrl);
+
     /// <summary>To the assignee of a new or reassigned task.</summary>
     public static NotificationContent TaskAssigned(string by, string title, DateOnly due, int taskId) =>
         new(M.TaskAssignedTitle, string.Format(Invariant, M.TaskAssignedFormat, by, title, Day(due)),

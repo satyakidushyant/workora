@@ -5447,6 +5447,171 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("salary_components", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.SalaryRevision", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal>("CurrentSalary")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("current_salary");
+
+                    b.Property<int>("CurrentStructureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("current_structure_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("decided_by_name");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("employee_id");
+
+                    b.Property<string>("HrNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("hr_note");
+
+                    b.Property<DateTimeOffset?>("HrReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hr_reviewed_at");
+
+                    b.Property<string>("HrReviewedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("hr_reviewed_by_name");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal>("NewSalary")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("new_salary");
+
+                    b.Property<int?>("NewStructureId")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_structure_id");
+
+                    b.Property<DateTimeOffset>("ProposedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("proposed_at");
+
+                    b.Property<int?>("ProposedByEmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("proposed_by_employee_id");
+
+                    b.Property<string>("ProposedByName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("proposed_by_name");
+
+                    b.Property<Guid?>("ProposedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposed_by_user_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("numeric(14,2)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_salary_revisions");
+
+                    b.HasIndex("CurrentStructureId")
+                        .HasDatabaseName("ix_salary_revisions_current_structure_id");
+
+                    b.HasIndex("NewStructureId")
+                        .HasDatabaseName("ix_salary_revisions_new_structure_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_salary_revisions_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_salary_revisions_company_id_status");
+
+                    b.HasIndex("EmployeeId", "EffectiveFrom")
+                        .HasDatabaseName("ix_salary_revisions_employee_id_effective_from");
+
+                    b.ToTable("salary_revisions", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.SalaryStructure", b =>
                 {
                     b.Property<int>("Id")
@@ -7474,6 +7639,35 @@ namespace Workora.Persistence.Migrations
                         .HasConstraintName("fk_salary_components_salary_structures_salary_structure_id");
 
                     b.Navigation("SalaryStructure");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.SalaryRevision", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.SalaryStructure", "CurrentStructure")
+                        .WithMany()
+                        .HasForeignKey("CurrentStructureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_salary_revisions_salary_structures_current_structure_id");
+
+                    b.HasOne("Workora.Domain.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_salary_revisions_employees_employee_id");
+
+                    b.HasOne("Workora.Domain.Entities.SalaryStructure", "NewStructure")
+                        .WithMany()
+                        .HasForeignKey("NewStructureId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_salary_revisions_salary_structures_new_structure_id");
+
+                    b.Navigation("CurrentStructure");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("NewStructure");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TaskComment", b =>

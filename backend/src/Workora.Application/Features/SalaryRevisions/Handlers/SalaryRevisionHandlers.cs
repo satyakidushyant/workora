@@ -1,0 +1,330 @@
+using MediatR;
+using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Models;
+using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.SalaryRevisions.Commands;
+using Workora.Application.Features.SalaryRevisions.Common;
+using Workora.Application.Features.SalaryRevisions.DTOs;
+using Workora.Application.Features.SalaryRevisions.Queries;
+using Workora.Application.Features.SystemSettings.Common;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.SalaryRevisions.Handlers;
+
+/// <summary>
+/// Salary revisions of the active company: a manager proposes one for a direct report (HR and finance for anyone), HR reviews it and
+/// finance approves it, which ends the salary in force the day before and starts the new one. Nobody proposes or decides on their own salary.
+/// </summary>
+public class SalaryRevisionHandlers :
+    IRequestHandler<GetSalaryRevisionsQuery, ApiResponse<SalaryRevisionListDto>>,
+    IRequestHandler<GetSalaryRevisionOptionsQuery, ApiResponse<SalaryRevisionOptionsDto>>,
+    IRequestHandler<ProposeSalaryRevisionCommand, ApiResponse<SalaryRevisionDto>>,
+    IRequestHandler<ForwardSalaryRevisionCommand, ApiResponse<SalaryRevisionDto>>,
+    IRequestHandler<ApproveSalaryRevisionCommand, ApiResponse<SalaryRevisionDto>>,
+    IRequestHandler<RejectSalaryRevisionCommand, ApiResponse<SalaryRevisionDto>>,
+    IRequestHandler<CancelSalaryRevisionCommand, ApiResponse<SalaryRevisionDto>>
+{
+    private readonly ISalaryRevisionRepository _revisions;
+    private readonly ISalaryStructureRepository _structures;
+    private readonly IEmployeeRepository _employees;
+    private readonly IUserRepository _users;
+    private readonly ISelfServiceEmployeeResolver _self;
+    private readonly ICurrentUserService _currentUser;
+    private readonly ITenantContext _tenant;
+    private readonly IDateTimeProvider _clock;
+    private readonly INotifier _notifier;
+    private readonly IUnitOfWork _unitOfWork;
+
+    /// <summary>Initializes a new instance of the handler.</summary>
+    public SalaryRevisionHandlers(ISalaryRevisionRepository revisions, ISalaryStructureRepository structures, IEmployeeRepository employees,
+        IUserRepository users, ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock,
+        INotifier notifier, IUnitOfWork unitOfWork)
+    {
+        _revisions = revisions;
+        _structures = structures;
+        _employees = employees;
+        _users = users;
+        _self = self;
+        _currentUser = currentUser;
+        _tenant = tenant;
+        _clock = clock;
+        _notifier = notifier;
+        _unitOfWork = unitOfWork;
+    }
+
+    /// <summary>Who is asking and what they may do.</summary>
+    private sealed record Caller(int? EmployeeId, Guid? UserId, string Name, bool CanSeeAll, bool CanPropose, bool CanReview, bool CanApprove)
+    {
+        public bool CanProposeFor(Employee e) =>
+            e.Id != EmployeeId && (CanReview || CanApprove || (CanPropose && EmployeeId.HasValue && e.ManagerId == EmployeeId));
+
+        public bool CanSee(SalaryRevision r) =>
+            CanSeeAll || (UserId.HasValue && r.ProposedByUserId == UserId) || (EmployeeId.HasValue && r.Employee.ManagerId == EmployeeId);
+
+        public bool IsOwn(SalaryRevision r) => r.EmployeeId == EmployeeId;
+
+        public bool CanForward(SalaryRevision r) => r.Status == SalaryRevisionStatus.PendingHr && CanReview && !IsOwn(r);
+
+        public bool CanApproveIt(SalaryRevision r) => r.Status == SalaryRevisionStatus.PendingFinance && CanApprove && !IsOwn(r);
+
+        public bool CanReject(SalaryRevision r) => !IsOwn(r)
+            && ((r.Status == SalaryRevisionStatus.PendingHr && CanReview) || (r.Status == SalaryRevisionStatus.PendingFinance && CanApprove));
+
+        public bool CanCancel(SalaryRevision r) => r.IsPending && UserId.HasValue && r.ProposedByUserId == UserId;
+    }
+
+    private async Task<Caller> CallerAsync(CancellationToken cancellationToken)
+    {
+        var (employee, _) = await _self.ResolveAsync(cancellationToken);
+        var name = employee != null ? $"{employee.FirstName} {employee.LastName}".Trim() : string.Empty;
+        if (_currentUser.UserId is Guid uid)
+        {
+            var user = await _users.GetByUuidAsync(uid, cancellationToken);
+            if (user != null) name = $"{user.FirstName} {user.LastName}".Trim();
+        }
+        if (name.Length > SalaryRevisionLimits.NameMaxLength) name = name[..SalaryRevisionLimits.NameMaxLength];
+        return new Caller(employee?.Id, _currentUser.UserId, name, _currentUser.HasPermission(PolicyNames.Salary.View),
+            _currentUser.HasPermission(PolicyNames.Salary.Propose), _currentUser.HasPermission(PolicyNames.Salary.Review),
+            _currentUser.HasPermission(PolicyNames.Salary.Manage));
+    }
+
+    /// <summary>The active company, or null when there is none.</summary>
+    private int? ActiveCompanyId() => _tenant.ResolveCompanyId() is int id and > 0 ? id : null;
+
+    private DateOnly Today => DateOnly.FromDateTime(_clock.UtcNow.UtcDateTime);
+
+    private static ApiResponse<T> FieldFail<T>(string field, string message) =>
+        ApiResponse<T>.Fail(message, new List<FieldError> { new(field, message) });
+
+    private static string FullName(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
+
+    private static SalaryRevisionDto ToDto(SalaryRevision r, Caller c) => new(
+        r.Id, r.EmployeeId, r.Employee.EmployeeCode, FullName(r.Employee), r.Employee.Department?.Name,
+        r.Kind, r.Value, r.CurrentSalary, r.NewSalary, r.NewSalary - r.CurrentSalary, SalaryRevisionRules.ChangePercent(r.CurrentSalary, r.NewSalary),
+        r.CurrentStructure.Name, r.NewStructure?.Name, r.EffectiveFrom, r.Reason, r.Status,
+        r.ProposedByName, r.ProposedAt, r.HrReviewedByName, r.HrReviewedAt, r.HrNote, r.DecidedByName, r.DecidedAt, r.DecisionNote,
+        c.CanForward(r), c.CanApproveIt(r), c.CanReject(r), c.CanCancel(r));
+
+    /// <summary>
+    /// The date rules every revision meets when proposed and again when approved: the employee is still employed then, it is not before
+    /// joining, not too far ahead, not in a paid month, and no later salary starts on or after it.
+    /// </summary>
+    private async Task<(string Field, string Message)?> DateProblemAsync(Employee employee, DateOnly from, CancellationToken cancellationToken)
+    {
+        var name = FullName(employee);
+        if (employee.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated
+            || (employee.TerminationDate.HasValue && employee.TerminationDate.Value < from))
+            return ("employeeId", string.Format(SalaryRevisionMessages.HasLeftFormat, name));
+        if (from < employee.HireDate)
+            return ("effectiveFrom", string.Format(SalaryRevisionMessages.BeforeJoiningFormat, name, SalaryRevisionRules.Day(employee.HireDate)));
+        if (from > Today.AddDays(SalaryRevisionLimits.MaxDaysAhead))
+            return ("effectiveFrom", string.Format(SalaryRevisionMessages.TooFarAheadFormat, SalaryRevisionLimits.MaxDaysAhead));
+        var lastPaid = await _revisions.GetLastPaidPeriodAsync(employee.CompanyId, cancellationToken);
+        if (from < SalaryRevisionRules.FirstOpenDay(lastPaid))
+            return ("effectiveFrom", string.Format(SalaryRevisionMessages.PayrollPaidFormat,
+                SalaryRevisionRules.MonthName(lastPaid!.Value), SalaryRevisionRules.Day(SalaryRevisionRules.FirstOpenDay(lastPaid))));
+        if (await _structures.HasAssignmentStartingFromAsync(employee.Id, from, cancellationToken))
+            return ("effectiveFrom", string.Format(SalaryRevisionMessages.LaterSalaryFormat, name, SalaryRevisionRules.Day(from)));
+        return null;
+    }
+
+    #region Queries
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionListDto>> Handle(GetSalaryRevisionsQuery request, CancellationToken cancellationToken)
+    {
+        var companyId = ActiveCompanyId();
+        if (companyId == null) return ApiResponse<SalaryRevisionListDto>.Fail(SalaryRevisionMessages.NoCompany);
+        var caller = await CallerAsync(cancellationToken);
+        var visible = (await _revisions.GetForCompanyAsync(companyId.Value, request.Status, request.EmployeeId, cancellationToken))
+            .Where(caller.CanSee).ToList();
+        var items = visible.Select(r => ToDto(r, caller)).ToList();
+        return ApiResponse<SalaryRevisionListDto>.Success(new SalaryRevisionListDto(items, caller.CanSeeAll, caller.CanReview, caller.CanApprove,
+            visible.Count(r => r.Status == SalaryRevisionStatus.PendingHr), visible.Count(r => r.Status == SalaryRevisionStatus.PendingFinance)),
+            SalaryRevisionMessages.Listed);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionOptionsDto>> Handle(GetSalaryRevisionOptionsQuery request, CancellationToken cancellationToken)
+    {
+        var companyId = ActiveCompanyId();
+        if (companyId == null) return ApiResponse<SalaryRevisionOptionsDto>.Fail(SalaryRevisionMessages.NoCompany);
+        var caller = await CallerAsync(cancellationToken);
+        var employees = (await _revisions.GetEmployeesAsync(companyId.Value, cancellationToken)).Where(caller.CanProposeFor).ToList();
+        var salaries = (await _revisions.GetAssignmentsOnAsync(companyId.Value, Today, cancellationToken))
+            .GroupBy(a => a.EmployeeId).ToDictionary(g => g.Key, g => g.OrderByDescending(a => a.EffectiveFrom).First());
+        var open = await _revisions.GetEmployeesWithOpenRevisionAsync(companyId.Value, cancellationToken);
+        var candidates = employees.Select(e =>
+        {
+            salaries.TryGetValue(e.Id, out var a);
+            return new SalaryRevisionCandidateDto(e.Id, e.EmployeeCode, FullName(e), e.Department?.Name, a?.BaseSalary, a?.SalaryStructureId,
+                a?.SalaryStructure?.Name, open.Contains(e.Id));
+        }).ToList();
+        var structures = (await _structures.GetByCompanyIdAsync(companyId.Value, cancellationToken))
+            .Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => new SalaryStructureOptionDto(s.Id, s.Name)).ToList();
+        var lastPaid = await _revisions.GetLastPaidPeriodAsync(companyId.Value, cancellationToken);
+        return ApiResponse<SalaryRevisionOptionsDto>.Success(new SalaryRevisionOptionsDto(candidates, structures,
+            lastPaid.HasValue ? SalaryRevisionRules.FirstOpenDay(lastPaid) : null,
+            lastPaid.HasValue ? SalaryRevisionRules.MonthName(lastPaid.Value) : null), SalaryRevisionMessages.OptionsListed);
+    }
+    #endregion
+
+    #region Commands
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionDto>> Handle(ProposeSalaryRevisionCommand request, CancellationToken cancellationToken)
+    {
+        var companyId = ActiveCompanyId();
+        if (companyId == null) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NoCompany);
+        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        if (employee == null || employee.CompanyId != companyId)
+            return FieldFail<SalaryRevisionDto>("employeeId", SalaryRevisionMessages.EmployeeNotFound);
+        var caller = await CallerAsync(cancellationToken);
+        if (employee.Id == caller.EmployeeId) return FieldFail<SalaryRevisionDto>("employeeId", SalaryRevisionMessages.NotYourOwn);
+        if (!caller.CanProposeFor(employee)) return FieldFail<SalaryRevisionDto>("employeeId", SalaryRevisionMessages.NotYourReport);
+
+        var problem = await DateProblemAsync(employee, request.EffectiveFrom, cancellationToken);
+        if (problem is { } p) return FieldFail<SalaryRevisionDto>(p.Field, p.Message);
+        if ((await _revisions.GetEmployeesWithOpenRevisionAsync(companyId.Value, cancellationToken)).Contains(employee.Id))
+            return FieldFail<SalaryRevisionDto>("employeeId", string.Format(SalaryRevisionMessages.AlreadyOpenFormat, FullName(employee)));
+
+        var current = await _structures.GetActiveEmployeeAssignmentAsync(employee.Id, request.EffectiveFrom, cancellationToken);
+        if (current == null)
+            return FieldFail<SalaryRevisionDto>("effectiveFrom",
+                string.Format(SalaryRevisionMessages.NoSalaryFormat, FullName(employee), SalaryRevisionRules.Day(request.EffectiveFrom)));
+
+        int? newStructureId = null;
+        if (request.NewStructureId is int sid && sid != current.SalaryStructureId)
+        {
+            var structure = await _structures.GetByIdAsync(sid, cancellationToken);
+            if (structure == null || structure.CompanyId != companyId || !structure.IsActive)
+                return FieldFail<SalaryRevisionDto>("newStructureId", SalaryRevisionMessages.StructureNotFound);
+            newStructureId = sid;
+        }
+
+        var newSalary = SalaryRevisionRules.NewSalary(current.BaseSalary, request.Kind, request.Value);
+        if (newSalary <= 0m || newSalary >= SalaryRevisionLimits.MaxSalary)
+            return FieldFail<SalaryRevisionDto>("value",
+                string.Format(SalaryRevisionMessages.NewSalaryRangeFormat, CompanySettingCatalog.Amount(SalaryRevisionLimits.MaxSalary)));
+        if (newSalary == current.BaseSalary && newStructureId == null) return FieldFail<SalaryRevisionDto>("value", SalaryRevisionMessages.NoChange);
+
+        var revision = SalaryRevision.Propose(companyId.Value, employee.Id, request.Kind, request.Value, current.BaseSalary, newSalary,
+            current.SalaryStructureId, newStructureId, request.EffectiveFrom, request.Reason!.Trim(), caller.UserId, caller.EmployeeId, caller.Name,
+            _clock.UtcNow, reviewedByProposer: caller.CanReview);
+        await _revisions.AddAsync(revision, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var saved = (await _revisions.GetInCompanyAsync(companyId.Value, revision.Id, cancellationToken))!;
+        await NotifyDeciders(saved, cancellationToken);
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(saved, caller),
+            saved.Status == SalaryRevisionStatus.PendingFinance ? SalaryRevisionMessages.ProposedToFinance : SalaryRevisionMessages.Proposed);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionDto>> Handle(ForwardSalaryRevisionCommand request, CancellationToken cancellationToken)
+    {
+        var (revision, caller, error) = await LoadAsync(request.Id, cancellationToken);
+        if (error != null) return ApiResponse<SalaryRevisionDto>.Fail(error);
+        if (revision!.Status != SalaryRevisionStatus.PendingHr) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NotWaitingForHr);
+        if (!caller!.CanForward(revision)) return ApiResponse<SalaryRevisionDto>.Fail(Refusal(revision, caller));
+
+        revision.Forward(caller.Name, Clean(request.Note), _clock.UtcNow);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await NotifyDeciders(revision, cancellationToken);
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Forwarded);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionDto>> Handle(ApproveSalaryRevisionCommand request, CancellationToken cancellationToken)
+    {
+        var (revision, caller, error) = await LoadAsync(request.Id, cancellationToken);
+        if (error != null) return ApiResponse<SalaryRevisionDto>.Fail(error);
+        if (revision!.Status != SalaryRevisionStatus.PendingFinance) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NotWaitingForFinance);
+        if (!caller!.CanApproveIt(revision)) return ApiResponse<SalaryRevisionDto>.Fail(Refusal(revision, caller));
+
+        // The dates are checked again: payroll may have been approved, or another salary assigned, since it was proposed.
+        var problem = await DateProblemAsync(revision.Employee, revision.EffectiveFrom, cancellationToken);
+        if (problem is { } p) return FieldFail<SalaryRevisionDto>(p.Field, p.Message);
+        var current = await _structures.GetActiveEmployeeAssignmentAsync(revision.EmployeeId, revision.EffectiveFrom, cancellationToken);
+        if (current == null || current.BaseSalary != revision.CurrentSalary || current.SalaryStructureId != revision.CurrentStructureId)
+            return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.SalaryChanged);
+
+        var endedOn = current.EffectiveTo;
+        current.EndAssignment(revision.EffectiveFrom.AddDays(-1));
+        await _structures.AssignStructureAsync(EmployeeSalaryAssignment.Create(revision.EmployeeId, revision.NewStructureId ?? current.SalaryStructureId,
+            revision.NewSalary, revision.EffectiveFrom, endedOn), cancellationToken);
+        revision.Approve(caller.Name, Clean(request.Note), _clock.UtcNow);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        var employeeName = FullName(revision.Employee);
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(revision.EmployeeId),
+            NotificationTexts.SalaryRevised(revision.NewSalary, revision.EffectiveFrom), cancellationToken);
+        if (revision.ProposedByEmployeeId is int proposer && proposer != revision.EmployeeId)
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(proposer),
+                NotificationTexts.SalaryRevisionApproved(employeeName, revision.CurrentSalary, revision.NewSalary, revision.EffectiveFrom), cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Approved);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionDto>> Handle(RejectSalaryRevisionCommand request, CancellationToken cancellationToken)
+    {
+        var (revision, caller, error) = await LoadAsync(request.Id, cancellationToken);
+        if (error != null) return ApiResponse<SalaryRevisionDto>.Fail(error);
+        if (!revision!.IsPending) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NotPending);
+        if (!caller!.CanReject(revision)) return ApiResponse<SalaryRevisionDto>.Fail(Refusal(revision, caller));
+
+        var reason = request.Reason!.Trim();
+        revision.Reject(caller.Name, reason, _clock.UtcNow);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (revision.ProposedByEmployeeId is int proposer)
+        {
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(proposer),
+                NotificationTexts.SalaryRevisionRejected(FullName(revision.Employee), reason), cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Rejected);
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<SalaryRevisionDto>> Handle(CancelSalaryRevisionCommand request, CancellationToken cancellationToken)
+    {
+        var (revision, caller, error) = await LoadAsync(request.Id, cancellationToken);
+        if (error != null) return ApiResponse<SalaryRevisionDto>.Fail(error);
+        if (!revision!.IsPending) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NotPending);
+        if (!caller!.CanCancel(revision)) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.OnlyProposer);
+
+        revision.Cancel(_clock.UtcNow);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Cancelled);
+    }
+    #endregion
+
+    /// <summary>A revision of the active company the caller can see; another company's, or one hidden from the caller, is not found.</summary>
+    private async Task<(SalaryRevision? Revision, Caller? Caller, string? Error)> LoadAsync(int id, CancellationToken cancellationToken)
+    {
+        var companyId = ActiveCompanyId();
+        if (companyId == null) return (null, null, SalaryRevisionMessages.NoCompany);
+        var revision = await _revisions.GetInCompanyAsync(companyId.Value, id, cancellationToken);
+        var caller = await CallerAsync(cancellationToken);
+        return revision == null || !caller.CanSee(revision) ? (null, null, SalaryRevisionMessages.NotFound) : (revision, caller, null);
+    }
+
+    private static string Refusal(SalaryRevision r, Caller c) => c.IsOwn(r) ? SalaryRevisionMessages.NotYourOwn : SalaryRevisionMessages.CannotDecide;
+
+    private static string? Clean(string? note) => string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+
+    /// <summary>Tells whoever decides next: HR while it waits for HR, finance once it waits for finance.</summary>
+    private async Task NotifyDeciders(SalaryRevision r, CancellationToken cancellationToken)
+    {
+        var permission = r.Status == SalaryRevisionStatus.PendingHr ? PolicyNames.Salary.Review : PolicyNames.Salary.Manage;
+        await _notifier.NotifyAsync(NotificationRecipients.PermissionHolders(permission, r.CompanyId),
+            NotificationTexts.SalaryRevisionToReview(FullName(r.Employee), r.CurrentSalary, r.NewSalary, r.EffectiveFrom), cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+    }
+}

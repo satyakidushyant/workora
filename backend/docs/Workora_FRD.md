@@ -754,6 +754,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-24.2 | The system shall retain full revision history per employee. | Must |
 | FR-24.3 | Revision workflow shall route Manager → HR → Finance. | Should |
 
+**As built (2026-12-04), salary revisions (FR-24.1 to FR-24.3):** People → Salary revisions. A manager proposes a change to a direct report's monthly basic, as a percentage or an amount, from a date, with a reason and optionally a move to another salary structure; HR and finance can propose for anyone. HR reviews it and sends it to finance (HR's own proposals go straight to finance), and finance approves it; either can reject it with a reason at their step, and the proposer can withdraw it while it waits. On approval the old salary ends the day before and the new one starts, so payroll for that month onwards uses it. The date may be in the past only while that month's payroll is not approved; arrears for months already paid are not built. Nobody proposes or decides on their own salary, and an employee has one revision waiting at a time. Each step is notified. The revisions and the salary history (every salary with its dates) together are the employee's increment history. The module is in the Professional and Enterprise plans.
+
 ---
 
 ### 3.25 Loans, Advances & EMI Recovery Engine

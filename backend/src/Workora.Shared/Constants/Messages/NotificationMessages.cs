@@ -51,4 +51,14 @@ public static class NotificationMessages
     public const string DocumentVerifiedFormat = "HR verified your document \"{0}\".";
     public const string DocumentRejectedTitle = "Document not accepted";
     public const string DocumentRejectedFormat = "HR did not accept your document \"{0}\": {1}";
+
+    // Salary revisions. {0} employee, {1} current salary, {2} new salary, {3} date it applies from.
+    public const string SalaryRevisionToReviewTitle = "Salary revision to review";
+    public const string SalaryRevisionToReviewFormat = "{0}: \u20b9{1} to \u20b9{2} from {3}.";
+    public const string SalaryRevisionApprovedTitle = "Salary revision approved";
+    public const string SalaryRevisionApprovedFormat = "{0}: \u20b9{1} to \u20b9{2} from {3}.";
+    public const string SalaryRevisedTitle = "Your salary is revised";
+    public const string SalaryRevisedFormat = "Your monthly basic salary is \u20b9{0} from {1}.";
+    public const string SalaryRevisionRejectedTitle = "Salary revision not approved";
+    public const string SalaryRevisionRejectedFormat = "{0}: {1}";
 }

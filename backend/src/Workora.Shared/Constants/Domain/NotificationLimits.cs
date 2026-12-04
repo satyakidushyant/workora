@@ -49,4 +49,7 @@ public static class NotificationLimits
 
     /// <summary>The employee's documents.</summary>
     public const string MyDocumentsUrl = "/app/my/documents";
+
+    /// <summary>Salary revisions waiting for a decision.</summary>
+    public const string SalaryRevisionsUrl = "/app/salary-revisions";
 }
