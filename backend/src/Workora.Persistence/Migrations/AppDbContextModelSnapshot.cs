@@ -3764,6 +3764,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(10,2)")
                         .HasColumnName("principal_component");
 
+                    b.Property<DateOnly?>("SettledOn")
+                        .HasColumnType("date")
+                        .HasColumnName("settled_on");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
@@ -3800,6 +3804,23 @@ namespace Workora.Persistence.Migrations
                     b.Property<int?>("ApprovedByUserId")
                         .HasColumnType("integer")
                         .HasColumnName("approved_by_user_id");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("closed_by_user_id");
+
+                    b.Property<DateOnly?>("ClosedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("closed_on");
+
+                    b.Property<int?>("ClosureKind")
+                        .HasColumnType("integer")
+                        .HasColumnName("closure_kind");
+
+                    b.Property<string>("ClosureNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("closure_note");
 
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer")
@@ -3866,6 +3887,13 @@ namespace Workora.Persistence.Migrations
                         .HasPrecision(12, 2)
                         .HasColumnType("numeric(12,2)")
                         .HasColumnName("remaining_balance");
+
+                    b.Property<decimal>("SettledAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("settled_amount");
 
                     b.Property<int>("Status")
                         .HasColumnType("integer")

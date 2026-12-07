@@ -3,7 +3,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import { formatMoney } from '@/features/payroll/format';
 import type { LoanInstalment } from '../types';
 
-/** The instalments of an approved loan, with what payroll has recovered. */
+/** The instalments of an approved loan, with what payroll has recovered and what closing it early settled. */
 export function LoanSchedule({ schedule }: { schedule: LoanInstalment[] }) {
   if (schedule.length === 0) return null;
   return (
@@ -18,7 +18,7 @@ export function LoanSchedule({ schedule }: { schedule: LoanInstalment[] }) {
               <td className="px-3 py-2 tabular-nums text-slate-500">{i.installmentNumber}</td>
               <td className="px-3 py-2">{formatDate(i.dueDate)}</td>
               <td className="px-3 py-2 text-right tabular-nums">{formatMoney(i.amount)}</td>
-              <td className="px-3 py-2">{i.isPaid ? <Badge tone="success">Recovered</Badge> : <Badge>Due</Badge>}</td>
+              <td className="px-3 py-2">{i.isPaid ? <Badge tone="success">Recovered</Badge> : i.settledOn ? <Badge tone="info">Settled</Badge> : <Badge>Due</Badge>}</td>
             </tr>
           ))}
         </tbody>

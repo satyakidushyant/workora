@@ -55,6 +55,21 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     /// <summary>Why it was rejected.</summary>
     public string? RejectionReason { get; private set; }
 
+    /// <summary>What was left when the loan was closed early: paid off in one go or written off.</summary>
+    public decimal SettledAmount { get; private set; }
+
+    /// <summary>How the loan was closed early; null when it ran its course or is still open.</summary>
+    public LoanClosureKind? ClosureKind { get; private set; }
+
+    /// <summary>The day it was closed early.</summary>
+    public DateOnly? ClosedOn { get; private set; }
+
+    /// <summary>User who closed it early.</summary>
+    public int? ClosedByUserId { get; private set; }
+
+    /// <summary>How it was settled (receipt, approval or reason for the write-off).</summary>
+    public string? ClosureNote { get; private set; }
+
     private readonly List<LoanEmiSchedule> _emiSchedules = new();
 
     /// <summary>Repayment schedule, created on approval.</summary>
@@ -139,12 +154,34 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     }
 
     /// <summary>
+    /// Closes an active loan early: what is left is either paid off in one go or written off, and the instalments not
+    /// yet recovered are marked settled so payroll no longer deducts them.
+    /// </summary>
+    public void Settle(LoanClosureKind kind, DateOnly settledOn, int closedByUserId, string note)
+    {
+        if (Status != LoanStatus.Active)
+            throw new DomainException(string.Format(LoanMessages.CannotSettleLoanInStatusFormat, Status));
+
+        SettledAmount += RemainingBalance;
+        RemainingBalance = 0;
+        Status = LoanStatus.Closed;
+        ClosureKind = kind;
+        ClosedOn = settledOn;
+        ClosedByUserId = closedByUserId;
+        ClosureNote = note;
+        foreach (var instalment in _emiSchedules.Where(e => !e.IsPaid && e.SettledOn == null))
+        {
+            instalment.MarkAsSettled(settledOn);
+        }
+    }
+
+    /// <summary>
     /// Records an instalment repaid through payroll. The loan closes when nothing is left.
     /// </summary>
     public void RecordRepayment(decimal amount)
     {
         TotalRepaid += amount;
-        RemainingBalance = Math.Max(0, PrincipalAmount - TotalRepaid);
+        RemainingBalance = Math.Max(0, PrincipalAmount - TotalRepaid - SettledAmount);
         if (RemainingBalance == 0)
         {
             Status = LoanStatus.Closed;
@@ -157,7 +194,7 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     public void ReverseRepayment(decimal amount)
     {
         TotalRepaid = Math.Max(0, TotalRepaid - amount);
-        RemainingBalance = PrincipalAmount - TotalRepaid;
+        RemainingBalance = Math.Max(0, PrincipalAmount - TotalRepaid - SettledAmount);
         if (Status == LoanStatus.Closed && RemainingBalance > 0)
         {
             Status = LoanStatus.Active;

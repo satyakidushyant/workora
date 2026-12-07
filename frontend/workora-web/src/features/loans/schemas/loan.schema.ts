@@ -14,6 +14,18 @@ export const approveLoanSchema = z.object({
 });
 export type ApproveLoanForm = z.infer<typeof approveLoanSchema>;
 
+/** Closing an active loan early: the day is between the payout and today. */
+export function settleLoanSchema(payout: string, today: string) {
+  return z.object({
+    kind: z.union([z.literal(1), z.literal(2)], { error: LoanMessages.ChooseHowClosed }),
+    settledOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, LoanMessages.PickSettledDate)
+      .refine((d) => d >= payout, LoanMessages.NotBeforePayout)
+      .refine((d) => d <= today, LoanMessages.NotAfterToday),
+    note: z.string().trim().min(1, LoanMessages.SayHowSettled).max(500),
+  });
+}
+export type SettleLoanForm = z.infer<ReturnType<typeof settleLoanSchema>>;
+
 export const rejectReasonSchema = z.object({
   reason: z.string().trim().min(1, LoanMessages.GiveReason).max(500),
 });

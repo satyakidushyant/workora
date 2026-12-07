@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
-import type { Loan, LoanApplication, LoanQuery } from '../types';
+import type { Loan, LoanApplication, LoanQuery, LoanSettlement } from '../types';
 
 const base = '/api/v1/loans';
 const silent = { silent: true };
@@ -14,6 +14,9 @@ export const loansService = {
     unwrap(await api.post<ApiResponse<Loan>>(`${base}/${id}/approve`, { disbursementDate }, silent)),
   reject: async (id: number, reason: string) =>
     unwrap(await api.post<ApiResponse<Loan>>(`${base}/${id}/reject`, { reason }, silent)),
+  /** Closes an active loan early, paid off or written off; payroll stops deducting it. */
+  settle: async (id: number, input: LoanSettlement) =>
+    unwrap(await api.post<ApiResponse<Loan>>(`${base}/${id}/settle`, input, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<Loan[]>>(`${base}/me`)),
   apply: async (input: LoanApplication) => unwrap(await api.post<ApiResponse<Loan>>(`${base}/me`, input, silent)),

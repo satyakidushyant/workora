@@ -97,5 +97,18 @@ public class LoansController : ControllerBase
     public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectLoanCommand(id, body.Reason), cancellationToken);
 
+    /// <summary>
+    /// Closes an active loan early: what is left was paid off in one go or is written off, and payroll stops
+    /// deducting its instalments. The loan must be in the active company and not the caller's own.
+    /// </summary>
+    /// <param name="id">The loan ID.</param>
+    /// <param name="body">How and when it was settled, with a note.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the closed loan.</returns>
+    [HttpPost("{id:int}/settle")]
+    [Authorize(Policy = PolicyNames.Loans.Approve)]
+    public async Task<ApiResponse<LoanDto>> Settle(int id, [FromBody] SettleLoanRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SettleLoanCommand(id, body.Kind, body.SettledOn, body.Note), cancellationToken);
+
     #endregion
 }

@@ -23,4 +23,15 @@ public static class LoanMessages
     public const string TenureMonthsMustBeAtLeast = "Tenure months must be at least 1.";
     public const string CannotApproveLoanInStatusFormat = "Cannot approve a loan in {0} status.";
     public const string CannotRejectLoanInStatusFormat = "Cannot reject a loan in {0} status.";
+    public const string CannotSettleLoanInStatusFormat = "Cannot close a loan in {0} status.";
+    public const string PaidOff = "Loan paid off and closed. No more instalments will be deducted.";
+    public const string WrittenOff = "Loan written off and closed. No more instalments will be deducted.";
+    public const string CannotSettleOwn = "You cannot close your own loan.";
+    public const string NotActive = "Only active loans can be closed early.";
+    public const string NotInThisCompany = "Switch to the loan's company to close it.";
+    public const string ChooseHowClosed = "Choose whether the loan was paid off or written off.";
+    public const string ChooseClosingDate = "Choose the day it was settled.";
+    public const string SettleBetweenFormat = "Choose a day from the payout date ({0}) to today.";
+    public const string SayHowSettled = "Say how it was settled.";
+    public const string ClosureNoteTooLongFormat = "Keep the note under {0} characters.";
 }

@@ -50,6 +50,9 @@ public static class NotificationLimits
     /// <summary>The employee's documents.</summary>
     public const string MyDocumentsUrl = "/app/my/documents";
 
+    /// <summary>The employee's own loans and advances.</summary>
+    public const string MyLoansUrl = "/app/my/loans";
+
     /// <summary>The employee's own profile.</summary>
     public const string MyProfileUrl = "/app/my/profile";
 

@@ -8,4 +8,7 @@ public static class LoanLimits
 
     /// <summary>Longest repayment period in months.</summary>
     public const int MaxTenureMonths = 60;
+
+    /// <summary>Longest note on closing a loan early.</summary>
+    public const int ClosureNoteMaxLength = 500;
 }

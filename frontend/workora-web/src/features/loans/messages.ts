@@ -11,4 +11,11 @@ export const LoanMessages = {
   LoanRequestSent: 'Loan request sent',
   LoanApproved: 'Loan approved',
   LoanRequestRejected: 'Loan request rejected',
+  ChooseHowClosed: 'Choose whether it was paid off or written off',
+  PickSettledDate: 'Pick the day it was settled',
+  NotBeforePayout: 'Not before the payout date',
+  NotAfterToday: 'Not after today',
+  SayHowSettled: 'Say how it was settled',
+  LoanPaidOff: 'Loan paid off and closed',
+  LoanWrittenOff: 'Loan written off and closed',
 } as const;

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { estimateInstalments, firstDueMonth, loanTone, repaidPercent } from './format';
+import { closureLabel, estimateInstalments, firstDueMonth, loanTone, repaidPercent } from './format';
 
 describe('loan format', () => {
+  it('names how a loan was closed early, only once it is closed', () => {
+    expect(closureLabel({ status: 3, closureKind: 1 })).toBe('Paid off');
+    expect(closureLabel({ status: 3, closureKind: 2 })).toBe('Written off');
+    expect(closureLabel({ status: 3, closureKind: null })).toBeNull();
+    expect(closureLabel({ status: 2, closureKind: 1 })).toBeNull();
+  });
+
   it('splits a loan into equal instalments with the rounding at the end', () => {
     expect(estimateInstalments(10000, 3)).toEqual({ emi: 3333.33, last: 3333.34 });
     expect(estimateInstalments(5000, 1)).toEqual({ emi: 5000, last: 5000 });

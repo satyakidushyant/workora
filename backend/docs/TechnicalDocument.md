@@ -2200,9 +2200,10 @@ Workora.Application/Features/{Module}/
 
 ### 12.25 Loans, Advances & EMI Recovery Engine [FR-25]
 - **Primary Actor**: Employee / HR / Finance
-- **Traceability**: `FR-25.1` to `FR-25.5`
+- **Traceability**: `FR-25.1` to `FR-25.6`
 - **Commands**: `ApplyForLoanCommand`, `ApproveLoanCommand`, `DisburseLoanCommand`, `ForecloseLoanCommand`
 - **Queries**: `GetLoanDetailsQuery`, `ListMyLoansQuery`, `ListCompanyLoansQuery`, `GetLoanEmiScheduleQuery`
+- **As built (2026-12-07), closing a loan early (FR-25.4, FR-25.6)**: `SettleLoanCommand` (`POST /loans/{id}/settle`, `loans.approve`) closes an active loan as paid off (the employee repaid the balance in one go) or written off (the company waives it). The loan must be in the active company and not the caller's own; the settled day is between the payout date and today, and a note (receipt, reference or reason) is required. `LoanRecord.Settle` moves what is left into `settled_amount`, sets the balance to 0, the status to Closed and `closure_kind` (new enum `LoanClosureKind`: PaidOff 1, WrittenOff 2), `closed_on`, `closed_by_user_id` and `closure_note`; every instalment not yet recovered gets `loan_emi_schedules.settled_on`, and `GetDueEmisAsync` skips those, so payroll stops deducting them. A payroll run already calculated for the month is refused at approval until it is calculated again (the existing staleness check). Repayment and reversal now compute the balance as principal − repaid − settled, so cancelling an earlier payroll after closing reopens the loan for just that instalment. The employee is notified ("Your loan is closed"). A closed loan no longer blocks a move to another company (FR-25.6). Migration `AddLoanSettlement` (new columns only).
 
 ### 12.26 Expense Claims & Reimbursements [FR-26]
 - **Primary Actor**: Employee / Manager / Finance
@@ -2623,6 +2624,7 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/loans/me` | POST | `loans.apply` | Ask for a loan or advance (`loanType`, `principalAmount` ≤ 10,00,000, `tenureMonths` 1–60, `reason`) |
 | | `/api/v1/loans/{id}/approve` | POST | `loans.approve` | Approve with `disbursementDate` (1 month before to 6 months after the request); builds the schedule |
 | | `/api/v1/loans/{id}/reject` | POST | `loans.approve` | Reject with `reason` |
+| | `/api/v1/loans/{id}/settle` | POST | `loans.approve` | Close an active loan early (`kind` 1 paid off / 2 written off, `settledOn` from the payout date to today, `note`); payroll stops deducting it. Not one's own loan; the loan's company must be active |
 | **Expenses** | `/api/v1/expenses` | GET | `expenses.view` | Claims the caller reviews (finance: all; manager: direct reports), with `canManagerApprove` / `canFinanceApprove` / `canReject` |
 | | `/api/v1/expenses/{id}` | GET | `expenses.view` | One claim the caller may see |
 | | `/api/v1/expenses/me` | GET | `expenses.submit` | Caller's claims |

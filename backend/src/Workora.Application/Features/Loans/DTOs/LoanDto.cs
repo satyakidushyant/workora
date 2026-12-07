@@ -26,13 +26,17 @@ public record LoanDto(
     int PaidInstalments,
     DateOnly? NextDueDate,
     decimal? NextDueAmount,
+    decimal SettledAmount,
+    LoanClosureKind? ClosureKind,
+    DateOnly? ClosedOn,
+    string? ClosureNote,
     IReadOnlyList<LoanInstalmentDto> Schedule)
 {
     /// <summary>Maps a loan; the schedule is included when <paramref name="withSchedule"/> is true.</summary>
     public static LoanDto From(LoanRecord l, bool withSchedule)
     {
         var schedule = l.EmiSchedules.OrderBy(e => e.InstallmentNumber).ToList();
-        var next = schedule.FirstOrDefault(e => !e.IsPaid);
+        var next = l.Status == LoanStatus.Active ? schedule.FirstOrDefault(e => !e.IsPaid && e.SettledOn == null) : null;
         return new LoanDto(
             l.Id,
             l.EmployeeId,
@@ -53,8 +57,12 @@ public record LoanDto(
             schedule.Count(e => e.IsPaid),
             next?.DueDate,
             next?.EmiAmount,
+            l.SettledAmount,
+            l.ClosureKind,
+            l.ClosedOn,
+            l.ClosureNote,
             withSchedule
-                ? schedule.Select(e => new LoanInstalmentDto(e.InstallmentNumber, e.DueDate, e.EmiAmount, e.IsPaid, e.PaidAt, e.PayrollRunId)).ToList()
+                ? schedule.Select(e => new LoanInstalmentDto(e.InstallmentNumber, e.DueDate, e.EmiAmount, e.IsPaid, e.PaidAt, e.PayrollRunId, e.SettledOn)).ToList()
                 : Array.Empty<LoanInstalmentDto>());
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Persistence.Configurations;
 
@@ -21,6 +22,8 @@ public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
         builder.Property(x => x.RemainingBalance).HasPrecision(12, 2);
         builder.Property(x => x.Reason).HasMaxLength(500);
         builder.Property(x => x.RejectionReason).HasMaxLength(500);
+        builder.Property(x => x.SettledAmount).HasPrecision(12, 2).HasDefaultValue(0m);
+        builder.Property(x => x.ClosureNote).HasMaxLength(LoanLimits.ClosureNoteMaxLength);
 
         builder.HasIndex(x => new { x.CompanyId, x.Status });
 

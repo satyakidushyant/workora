@@ -60,6 +60,11 @@ public static class NotificationTexts
         new(M.ExpenseRejectedTitle, string.Format(Invariant, M.ExpenseRejectedFormat, Money(amount), Day(date), reason.Trim()),
             NotificationType.Warning, NotificationLimits.MyExpensesUrl);
 
+    /// <summary>To the employee: their loan was closed early.</summary>
+    public static NotificationContent LoanSettled(bool paidOff, decimal amount, DateOnly on) => paidOff
+        ? new(M.LoanPaidOffTitle, string.Format(Invariant, M.LoanPaidOffFormat, Money(amount), Day(on)), NotificationType.Success, NotificationLimits.MyLoansUrl)
+        : new(M.LoanWrittenOffTitle, string.Format(Invariant, M.LoanWrittenOffFormat, Money(amount), Day(on)), NotificationType.Success, NotificationLimits.MyLoansUrl);
+
     /// <summary>To the employee: they now work for another company of the organization.</summary>
     public static NotificationContent CompanyMoved(string company, DateOnly from) =>
         new(M.CompanyMovedTitle, string.Format(Invariant, M.CompanyMovedFormat, company, Day(from)), NotificationType.Info, NotificationLimits.MyProfileUrl);

@@ -72,7 +72,7 @@ public class LoanRepository : GenericRepository<LoanRecord>, ILoanRepository
     {
         return await _dbContext.LoanEmiSchedules
             .Include(e => e.LoanRecord)
-            .Where(e => !e.IsPaid && e.DueDate <= upTo
+            .Where(e => !e.IsPaid && e.SettledOn == null && e.DueDate <= upTo
                 && e.LoanRecord.CompanyId == companyId && e.LoanRecord.Status == LoanStatus.Active)
             .OrderBy(e => e.LoanRecordId)
             .ThenBy(e => e.InstallmentNumber)

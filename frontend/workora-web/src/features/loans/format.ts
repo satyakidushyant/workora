@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
-import type { LoanStatusCode } from './types';
+import { LoanClosureKind, type Loan, type LoanStatusCode } from './types';
 
 export function loanTone(status: LoanStatusCode): BadgeTone {
   return status === 1 ? 'warning' : status === 2 ? 'info' : status === 3 ? 'success' : 'danger';
@@ -18,6 +18,11 @@ export function firstDueMonth(payoutDate: string): string {
   const [y, m] = payoutDate.split('-').map(Number);
   const next = new Date(Date.UTC(y ?? 1970, m ?? 1, 1));
   return next.toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** How a closed-early loan ended, e.g. "Paid off" or "Written off"; null for a loan that ran its course or is open. */
+export function closureLabel(loan: Pick<Loan, 'status' | 'closureKind'>): string | null {
+  return loan.status === 3 && loan.closureKind ? LoanClosureKind[loan.closureKind] : null;
 }
 
 /** Share of the loan repaid, 0–100. */

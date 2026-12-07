@@ -53,6 +53,10 @@ public static class NotificationMessages
     public const string DocumentRejectedFormat = "HR did not accept your document \"{0}\": {1}";
 
     // Company moves. {0} company, {1} date.
+    public const string LoanPaidOffTitle = "Your loan is closed";
+    public const string LoanPaidOffFormat = "The {0} left on your loan was paid off on {1}. No more instalments will be deducted from your salary.";
+    public const string LoanWrittenOffTitle = "Your loan is closed";
+    public const string LoanWrittenOffFormat = "The {0} left on your loan was waived on {1}. No more instalments will be deducted from your salary.";
     public const string CompanyMovedTitle = "You have moved company";
     public const string CompanyMovedFormat = "You work for {0} from {1}. Your new employee code is on your profile.";
 

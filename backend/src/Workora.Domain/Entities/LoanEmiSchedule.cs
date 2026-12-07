@@ -57,6 +57,11 @@ public class LoanEmiSchedule : TenantEntity
     /// </summary>
     public int? PayrollRunId { get; private set; }
 
+    /// <summary>
+    /// The day the loan was closed early, for an instalment that was then no longer recovered through payroll.
+    /// </summary>
+    public DateOnly? SettledOn { get; private set; }
+
     private LoanEmiSchedule() { } // EF Core
 
     /// <summary>
@@ -90,6 +95,14 @@ public class LoanEmiSchedule : TenantEntity
         IsPaid = true;
         PaidAt = DateTimeOffset.UtcNow;
         PayrollRunId = payrollRunId;
+    }
+
+    /// <summary>
+    /// Marks the instalment as covered by closing the loan early.
+    /// </summary>
+    public void MarkAsSettled(DateOnly settledOn)
+    {
+        SettledOn = settledOn;
     }
 
     /// <summary>
