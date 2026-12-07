@@ -21,6 +21,9 @@ public class LeaveBalanceDto
     /// </summary>
     public decimal CarriedForwardDays { get; set; }
 
+    /// <summary>Days paid out instead of taken this year (part of the used days).</summary>
+    public decimal EncashedDays { get; set; }
+
     public LeaveBalanceDto() { }
 
     public LeaveBalanceDto(

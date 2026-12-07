@@ -103,4 +103,13 @@ public static class NotificationMessages
     public const string ShiftSwapRejectedWithReasonFormat = "Your shift swap for {0} was not approved: {1}";
     public const string ShiftSwapCancelledTitle = "Shift swap withdrawn";
     public const string ShiftSwapCancelledFormat = "{0} withdrew the shift swap for {1}.";
+
+    // Leave encashment. {0} employee, {1} days, {2} leave type, {3} note.
+    public const string EncashmentAskedTitle = "Leave encashment to review";
+    public const string EncashmentAskedFormat = "{0} asked to encash {1} day(s) of {2}.";
+    public const string EncashmentApprovedTitle = "Leave encashment approved";
+    public const string EncashmentApprovedFormat = "Your request to encash {1} day(s) of {2} was approved. It will be paid with the next payroll.";
+    public const string EncashmentRejectedTitle = "Leave encashment not approved";
+    public const string EncashmentRejectedFormat = "Your request to encash {1} day(s) of {2} was not approved.";
+    public const string EncashmentRejectedWithReasonFormat = "Your request to encash {1} day(s) of {2} was not approved: {3}";
 }

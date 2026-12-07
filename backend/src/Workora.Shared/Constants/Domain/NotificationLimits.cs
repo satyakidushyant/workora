@@ -73,4 +73,7 @@ public static class NotificationLimits
 
     /// <summary>Shift swap requests.</summary>
     public const string ShiftSwapsUrl = "/app/shifts/swaps";
+
+    /// <summary>Leave encashment requests.</summary>
+    public const string LeaveEncashmentsUrl = "/app/leave/encashments";
 }

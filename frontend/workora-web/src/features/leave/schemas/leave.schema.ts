@@ -15,9 +15,12 @@ export const leaveTypeSchema = z.object({
   isPaid: z.boolean(),
   accrualMethod: z.union([z.literal(1), z.literal(2)], { error: LeaveMessages.ChooseHowCredited }),
   carryForwardLimit: days('the days carried forward'),
+  isEncashable: z.boolean(),
+  encashMaxDaysPerYear: days('the days that can be encashed'),
+  encashMinBalance: days('the days to keep'),
   isActive: z.boolean(),
   description: z.string().trim().max(500).optional(),
-});
+}).refine((v) => !v.isEncashable || v.encashMaxDaysPerYear > 0, { path: ['encashMaxDaysPerYear'], message: LeaveMessages.EnterMaxEncashDays });
 export type LeaveTypeForm = z.infer<typeof leaveTypeSchema>;
 
 export const applyLeaveSchema = z
@@ -42,6 +45,17 @@ export type ApplyLeaveForm = z.infer<typeof applyLeaveSchema>;
 
 export const commentSchema = z.object({ comments: z.string().trim().max(500).optional() });
 export type CommentForm = z.infer<typeof commentSchema>;
+
+export const encashmentSchema = z.object({
+  leaveTypeId: z.number({ error: LeaveMessages.Encashment.ChooseLeave }).int().positive(LeaveMessages.Encashment.ChooseLeave),
+  days: z.number({ error: LeaveMessages.Encashment.EnterDays }).positive(LeaveMessages.Encashment.EnterDays).max(365)
+    .refine((n) => Number.isInteger(n * 2), LeaveMessages.UseWholeOrHalfDays),
+  reason: z.string().trim().max(500).optional(),
+});
+export type EncashmentForm = z.infer<typeof encashmentSchema>;
+
+export const encashmentNoteSchema = z.object({ note: z.string().trim().max(500).optional() });
+export type EncashmentNoteForm = z.infer<typeof encashmentNoteSchema>;
 
 export const allocationSchema = z.object({ allocatedDays: days('the days') });
 export type AllocationForm = z.infer<typeof allocationSchema>;

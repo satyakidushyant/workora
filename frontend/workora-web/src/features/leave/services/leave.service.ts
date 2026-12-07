@@ -2,7 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type {
-  ApplyLeaveInput, LeaveAccrualResult, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
+  ApplyLeaveInput, EncashmentAction, EncashmentStatusCode, LeaveAccrualResult, LeaveEncashment, LeaveEncashmentList, LeaveEncashmentOptions, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
 } from '../types';
 
 const base = '/api/v1/leave';
@@ -30,6 +30,13 @@ export const leaveService = {
   createType: async (companyId: number, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
   updateType: async (id: number, input: LeaveTypeInput & { isActive: boolean }) =>
     unwrap(await api.put<ApiResponse<LeaveType>>(`${base}/types/${id}`, { id, ...input }, silent)),
+  encashments: async (status?: EncashmentStatusCode) =>
+    unwrap(await api.get<ApiResponse<LeaveEncashmentList>>(`${base}/encashments`, { params: { status } })),
+  encashmentOptions: async () => unwrap(await api.get<ApiResponse<LeaveEncashmentOptions>>(`${base}/encashments/options`)),
+  askEncashment: async (v: { leaveTypeId: number; days: number; reason?: string }) =>
+    unwrap(await api.post<ApiResponse<LeaveEncashment>>(`${base}/encashments`, { ...v, reason: v.reason || null }, silent)),
+  actOnEncashment: async (id: number, action: EncashmentAction, note: string | null) =>
+    unwrap(await api.post<ApiResponse<LeaveEncashment>>(`${base}/encashments/${id}/${action}`, action === 'cancel' ? undefined : { note }, silent)),
   runAccrual: async () => unwrap(await api.post<ApiResponse<LeaveAccrualResult>>(`${base}/accrual/run`, undefined, silent)),
 
   calendar: async (startDate: string, endDate: string, includePending: boolean) =>

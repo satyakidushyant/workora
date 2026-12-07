@@ -18,4 +18,7 @@ public record CreateLeaveTypeCommand(
     string? Description,
     bool IsPaid = true,
     LeaveAccrualMethod AccrualMethod = LeaveAccrualMethod.Yearly,
-    decimal CarryForwardLimit = 0) : IRequest<ApiResponse<LeaveTypeDto>>;
+    decimal CarryForwardLimit = 0,
+    bool IsEncashable = false,
+    decimal EncashMaxDaysPerYear = 0,
+    decimal EncashMinBalance = 0) : IRequest<ApiResponse<LeaveTypeDto>>;

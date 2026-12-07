@@ -18,6 +18,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
     private readonly ILoanRepository _loanRepository;
     private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IOvertimeRequestRepository _overtimeRepository;
+    private readonly ILeaveEncashmentRepository _encashments;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -30,8 +31,10 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         IExpenseClaimRepository expenseClaimRepository,
         IOvertimeRequestRepository overtimeRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        ILeaveEncashmentRepository encashments)
     {
+        _encashments = encashments;
         _payrollRepository = payrollRepository;
         _loanRepository = loanRepository;
         _expenseClaimRepository = expenseClaimRepository;
@@ -81,6 +84,11 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             foreach (var overtime in await _overtimeRepository.GetPaidByRunAsync(run.Id, cancellationToken))
             {
                 overtime.UndoPayment();
+            }
+
+            foreach (var encashment in await _encashments.GetPaidByRunAsync(run.Id, cancellationToken))
+            {
+                encashment.UndoPayment();
             }
         }
 

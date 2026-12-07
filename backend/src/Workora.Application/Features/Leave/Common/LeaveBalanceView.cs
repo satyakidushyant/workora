@@ -30,6 +30,7 @@ public static class LeaveBalanceView
                     balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
                 {
                     CarriedForwardDays = balance.CarriedForwardDays ?? 0,
+                    EncashedDays = balance.EncashedDays,
                 });
             }
             else if (type.IsActive)

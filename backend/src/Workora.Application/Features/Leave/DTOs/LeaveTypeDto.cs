@@ -30,6 +30,15 @@ public class LeaveTypeDto
     /// Most unused days carried into the next year (0: none).
     /// </summary>
     public decimal CarryForwardLimit { get; set; }
+
+    /// <summary>Whether unused days can be paid out on request.</summary>
+    public bool IsEncashable { get; set; }
+
+    /// <summary>Most days an employee may encash in a year.</summary>
+    public decimal EncashMaxDaysPerYear { get; set; }
+
+    /// <summary>Days that must stay in the balance after encashing.</summary>
+    public decimal EncashMinBalance { get; set; }
     public string? Description { get; set; }
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

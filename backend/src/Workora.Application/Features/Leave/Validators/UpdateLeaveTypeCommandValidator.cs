@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Leave.Validators;
@@ -22,5 +23,8 @@ public class UpdateLeaveTypeCommandValidator : AbstractValidator<UpdateLeaveType
         RuleFor(x => x.AccrualMethod).IsInEnum().WithMessage(LeaveMessages.ChooseHowLeaveIsCredited);
         RuleFor(x => x.CarryForwardLimit).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.CarryForwardCannotBeNegative)
             .LessThanOrEqualTo(366).WithMessage(LeaveMessages.CarryForwardCannotBeMoreThan);
+        RuleFor(x => x.EncashMaxDaysPerYear).GreaterThan(0).When(x => x.IsEncashable == true).WithMessage(LeaveEncashmentMessages.EnterMaxDays);
+        RuleFor(x => x.EncashMaxDaysPerYear).LessThanOrEqualTo(LeaveEncashmentLimits.MaxDaysPerYear).WithMessage(LeaveEncashmentMessages.MaxDaysTooHigh);
+        RuleFor(x => x.EncashMinBalance).GreaterThanOrEqualTo(0).WithMessage(LeaveEncashmentMessages.MinBalanceCannotBeNegative);
     }
 }

@@ -53,6 +53,15 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public decimal CarryForwardLimit { get; private set; }
 
+    /// <summary>Whether unused days can be paid out on request.</summary>
+    public bool IsEncashable { get; private set; }
+
+    /// <summary>Most days an employee may encash in a year.</summary>
+    public decimal EncashMaxDaysPerYear { get; private set; }
+
+    /// <summary>Days that must stay in the balance after encashing.</summary>
+    public decimal EncashMinBalance { get; private set; }
+
     /// <summary>
     /// Brief description of the leave type policy.
     /// </summary>
@@ -127,5 +136,13 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
     {
         AccrualMethod = accrualMethod;
         CarryForwardLimit = Math.Max(0, carryForwardLimit);
+    }
+
+    /// <summary>Sets whether and how much of this leave can be encashed; switching it off clears the limits.</summary>
+    public void SetEncashmentPolicy(bool isEncashable, decimal maxDaysPerYear, decimal minBalance)
+    {
+        IsEncashable = isEncashable;
+        EncashMaxDaysPerYear = isEncashable ? Math.Max(0, maxDaysPerYear) : 0;
+        EncashMinBalance = isEncashable ? Math.Max(0, minBalance) : 0;
     }
 }

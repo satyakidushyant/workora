@@ -285,6 +285,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<AssetRepair> AssetRepairs { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the LeaveEncashments table.
+    /// </summary>
+    public DbSet<LeaveEncashment> LeaveEncashments { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the Documents table.
     /// </summary>
     public DbSet<Document> Documents { get; set; } = null!;

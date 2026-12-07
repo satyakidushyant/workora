@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
 import { daysBetween } from '@/lib/dates';
-import type { LeaveAccrualMethodCode, LeaveAccrualResult, LeaveStatusCode } from './types';
+import type { EncashmentAction, EncashmentStatusCode, LeaveAccrualMethodCode, LeaveAccrualResult, LeaveEncashment, LeaveStatusCode } from './types';
 
 /** "1 day", "0.5 day", "2.5 days". */
 export function formatDays(n: number): string {
@@ -39,6 +39,26 @@ export function leaveTone(status: LeaveStatusCode): BadgeTone {
 export function creditText(method: LeaveAccrualMethodCode, carryForwardLimit: number): string {
   const credit = method === 2 ? 'Monthly' : 'Yearly';
   return carryForwardLimit > 0 ? `${credit} · carries up to ${formatDays(carryForwardLimit)}` : credit;
+}
+
+/** "Up to 10 days a year, keeping 5" for an encashable type; null when it is not. */
+export function encashText(t: { isEncashable: boolean; encashMaxDaysPerYear: number; encashMinBalance: number }): string | null {
+  if (!t.isEncashable) return null;
+  const keep = t.encashMinBalance > 0 ? `, keeping ${formatDays(t.encashMinBalance)}` : '';
+  return `Encash up to ${formatDays(t.encashMaxDaysPerYear)} a year${keep}`;
+}
+
+/** Badge text and tone of an encashment; an approved one shows "Paid" once payroll paid it. */
+export function encashmentState(e: Pick<LeaveEncashment, 'status' | 'paidAmount'>): { label: string; tone: BadgeTone } {
+  const s: EncashmentStatusCode = e.status;
+  if (s === 2) return e.paidAmount != null ? { label: 'Paid', tone: 'success' } : { label: 'Approved, to be paid', tone: 'info' };
+  if (s === 1) return { label: 'Waiting for HR', tone: 'warning' };
+  return s === 3 ? { label: 'Rejected', tone: 'danger' } : { label: 'Withdrawn', tone: 'neutral' };
+}
+
+/** The actions the viewer has on an encashment, in button order. */
+export function encashmentActions(e: Pick<LeaveEncashment, 'canApprove' | 'canReject' | 'canCancel'>): EncashmentAction[] {
+  return [...(e.canCancel ? ['cancel' as const] : []), ...(e.canReject ? ['reject' as const] : []), ...(e.canApprove ? ['approve' as const] : [])];
 }
 
 /** What an accrual run did, in a sentence. */

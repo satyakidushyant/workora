@@ -19,6 +19,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     private readonly ILoanRepository _loanRepository;
     private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IOvertimeRequestRepository _overtimeRepository;
+    private readonly ILeaveEncashmentRepository _encashments;
     private readonly ICompanySettings _settings;
     private readonly IPayrollRepository _payrollRepository;
     private readonly ITaxDeclarationRepository _declarations;
@@ -36,8 +37,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         ICompanySettings settings,
         IPayrollRepository payrollRepository,
         ITaxDeclarationRepository declarations,
-        ILossOfPayReader lossOfPay)
+        ILossOfPayReader lossOfPay,
+        ILeaveEncashmentRepository encashments)
     {
+        _encashments = encashments;
         _lossOfPay = lossOfPay;
         _settings = settings;
         _payrollRepository = payrollRepository;
@@ -56,8 +59,12 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     public sealed record Adjustments(
         IReadOnlyList<OvertimeRequest> Overtime,
         IReadOnlyList<ExpenseClaim> Claims,
-        IReadOnlyList<LoanEmiSchedule> Instalments)
+        IReadOnlyList<LoanEmiSchedule> Instalments,
+        IReadOnlyList<LeaveEncashment> Encashments)
     {
+        public IEnumerable<PayrollAdjustments.PayableEncashment> EncashmentsFor(int employeeId) =>
+            Encashments.Where(e => e.EmployeeId == employeeId).Select(e => new PayrollAdjustments.PayableEncashment(e.Id, e.Days));
+
         /// <summary>The employee's approved, unpaid overtime.</summary>
         public IEnumerable<PayrollAdjustments.PayableOvertime> OvertimeFor(int employeeId) =>
             Overtime.Where(o => o.EmployeeId == employeeId).Select(o => new PayrollAdjustments.PayableOvertime(o.Id, o.HoursRequested));
@@ -100,7 +107,9 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         var open = new Adjustments(
             await _overtimeRepository.GetPayableAsync(run.CompanyId, monthEnd, cancellationToken),
             await _expenseClaimRepository.GetPayableAsync(run.CompanyId, cancellationToken),
-            await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, cancellationToken));
+            await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, cancellationToken),
+            await _encashments.GetPayableAsync(run.CompanyId,
+                new DateTimeOffset(monthEnd.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(5.5)).ToUniversalTime(), cancellationToken));
 
         var overtimeRate = await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeRate, cancellationToken);
         var inCompany = employees.Where(e => e.CompanyId == run.CompanyId).ToList();
@@ -138,7 +147,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
             var adjusted = PayrollAdjustments.Apply(
                 result.Gross, result.Deductions, result.Net,
-                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id), assignment.BaseSalary, overtimeRate);
+                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id), assignment.BaseSalary, overtimeRate,
+                open.EncashmentsFor(emp.Id));
             outcomes[emp.Id] = adjusted;
             var items = result.Lines.Concat(adjusted.Lines)
                 .Select(l => PayslipItem.Create(0, l.Name, l.Code, l.Type, l.Amount)).ToList();

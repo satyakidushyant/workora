@@ -15,7 +15,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { LeaveTabs } from '@/features/leave/components/leave-tabs';
 import { LeaveTypeModal } from '@/features/leave/components/leave-type-modal';
-import { accrualSummary, creditText, formatDays } from '@/features/leave/format';
+import { accrualSummary, creditText, encashText, formatDays } from '@/features/leave/format';
 import { useLeaveTypes, useRefreshLeave } from '@/features/leave/hooks/useLeave';
 import { leaveService } from '@/features/leave/services/leave.service';
 import type { LeaveType } from '@/features/leave/types';
@@ -52,7 +52,9 @@ function LeaveTypesPage() {
       ),
     },
     { key: 'quota', header: 'Per year', cell: (t) => <span className="tabular-nums">{formatDays(t.annualQuota)}</span> },
-    { key: 'credit', header: 'Credit', cell: (t) => creditText(t.accrualMethod, t.carryForwardLimit) },
+    { key: 'credit', header: 'Credit', cell: (t) => (
+      <span>{creditText(t.accrualMethod, t.carryForwardLimit)}{encashText(t) && <span className="block text-xs text-slate-500">{encashText(t)}</span>}</span>
+    ) },
     { key: 'approval', header: 'Approval', cell: (t) => (t.requiresHrApproval ? 'Manager, then HR' : 'Manager') },
     { key: 'negative', header: 'Beyond balance', cell: (t) => (t.allowNegativeBalance ? 'Allowed' : 'Not allowed') },
     { key: 'pay', header: 'Pay', cell: (t) => (t.isPaid ? 'Paid' : <Badge tone="warning">Loss of pay</Badge>) },

@@ -95,7 +95,8 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
             calculation.Outcomes.TryGetValue(slip.EmployeeId, out var expected);
             if ((expected?.OvertimePay ?? 0m) != LineTotal(slip, PayrollAdjustments.OvertimeCode)
                 || (expected?.Reimbursement ?? 0m) != LineTotal(slip, PayrollAdjustments.ReimbursementCode)
-                || (expected?.LoanRecovery ?? 0m) != LineTotal(slip, PayrollAdjustments.LoanCode))
+                || (expected?.LoanRecovery ?? 0m) != LineTotal(slip, PayrollAdjustments.LoanCode)
+                || (expected?.EncashmentPay ?? 0m) != LineTotal(slip, PayrollAdjustments.EncashmentCode))
             {
                 return ApiResponse<PayrollRunDto>.Fail(
                     PayrollMessages.OvertimeLoansOrExpenseClaimsChanged);
@@ -113,6 +114,12 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         foreach (var overtime in calculation.Open.Overtime.Where(o => overtimeAmounts.ContainsKey(o.Id)))
         {
             overtime.MarkAsPaid(run.Id, overtimeAmounts[overtime.Id]);
+        }
+
+        var encashmentAmounts = settled.Where(o => o.EncashmentAmounts != null).SelectMany(o => o.EncashmentAmounts!).ToDictionary(p => p.Key, p => p.Value);
+        foreach (var encashment in calculation.Open.Encashments.Where(e => encashmentAmounts.ContainsKey(e.Id)))
+        {
+            encashment.MarkAsPaid(run.Id, encashmentAmounts[encashment.Id]);
         }
 
         foreach (var claim in calculation.Open.Claims.Where(c => claimIds.Contains(c.Id)))

@@ -19,4 +19,7 @@ public record UpdateLeaveTypeCommand(
     bool IsActive = true,
     bool? IsPaid = null,
     LeaveAccrualMethod? AccrualMethod = null,
-    decimal? CarryForwardLimit = null) : IRequest<ApiResponse<LeaveTypeDto>>;
+    decimal? CarryForwardLimit = null,
+    bool? IsEncashable = null,
+    decimal? EncashMaxDaysPerYear = null,
+    decimal? EncashMinBalance = null) : IRequest<ApiResponse<LeaveTypeDto>>;

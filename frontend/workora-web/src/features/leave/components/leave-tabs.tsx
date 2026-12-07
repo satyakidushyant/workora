@@ -7,7 +7,7 @@ export function LeaveTabs() {
   const canApply = useHasPermission(Permissions.LeaveApply);
   const tabs = [
     ...(canView ? [{ href: '/app/leave', label: 'Requests' }] : []),
-    ...(canApply ? [{ href: '/app/leave/my', label: 'My leave' }] : []),
+    ...(canApply ? [{ href: '/app/leave/my', label: 'My leave' }, { href: '/app/leave/encashments', label: 'Encashment' }] : []),
     ...(canView
       ? [
           { href: '/app/leave/calendar', label: 'Calendar' },

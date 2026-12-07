@@ -192,4 +192,21 @@ public static class NotificationTexts
     public static NotificationContent ShiftSwapCancelled(string requester, DateOnly day) =>
         new(M.ShiftSwapCancelledTitle, string.Format(Invariant, M.ShiftSwapCancelledFormat, requester, Day(day)),
             NotificationType.Info, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To HR: an employee asked to encash leave.</summary>
+    public static NotificationContent EncashmentAsked(string employee, string days, string leaveType) =>
+        new(M.EncashmentAskedTitle, string.Format(Invariant, M.EncashmentAskedFormat, employee, days, leaveType),
+            NotificationType.Info, NotificationLimits.LeaveEncashmentsUrl);
+
+    /// <summary>To the employee: HR approved their encashment.</summary>
+    public static NotificationContent EncashmentApproved(string days, string leaveType) =>
+        new(M.EncashmentApprovedTitle, string.Format(Invariant, M.EncashmentApprovedFormat, null, days, leaveType),
+            NotificationType.Success, NotificationLimits.LeaveEncashmentsUrl);
+
+    /// <summary>To the employee: HR rejected their encashment.</summary>
+    public static NotificationContent EncashmentRejected(string days, string leaveType, string? note) =>
+        new(M.EncashmentRejectedTitle, string.IsNullOrWhiteSpace(note)
+                ? string.Format(Invariant, M.EncashmentRejectedFormat, null, days, leaveType)
+                : string.Format(Invariant, M.EncashmentRejectedWithReasonFormat, null, days, leaveType, note.Trim()),
+            NotificationType.Warning, NotificationLimits.LeaveEncashmentsUrl);
 }

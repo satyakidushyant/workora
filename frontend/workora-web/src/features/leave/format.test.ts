@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accrualSummary, creditText, estimateDays, formatDays, formatLeaveRange, leaveTone } from './format';
+import { encashText, encashmentActions, encashmentState, accrualSummary, creditText, estimateDays, formatDays, formatLeaveRange, leaveTone } from './format';
 
 describe('leave format', () => {
   it('formats day counts', () => {
@@ -35,5 +35,17 @@ describe('leave format', () => {
     expect(accrualSummary({ year: 2027, balancesCredited: 0, daysCredited: 0, balancesCarried: 0, daysCarried: 0 })).toBe('Everything was already credited; nothing changed.');
     expect(accrualSummary({ year: 2027, balancesCredited: 2, daysCredited: 2, balancesCarried: 1, daysCarried: 4.5 }))
       .toBe('2 days credited to 2 balances; 4.5 days carried into 2027 for 1 balance.');
+  });
+
+  it('describes encashment settings, states and actions', () => {
+    expect(encashText({ isEncashable: false, encashMaxDaysPerYear: 0, encashMinBalance: 0 })).toBeNull();
+    expect(encashText({ isEncashable: true, encashMaxDaysPerYear: 10, encashMinBalance: 5 })).toBe('Encash up to 10 days a year, keeping 5 days');
+    expect(encashText({ isEncashable: true, encashMaxDaysPerYear: 1, encashMinBalance: 0 })).toBe('Encash up to 1 day a year');
+    expect(encashmentState({ status: 2, paidAmount: null })).toEqual({ label: 'Approved, to be paid', tone: 'info' });
+    expect(encashmentState({ status: 2, paidAmount: 6000 })).toEqual({ label: 'Paid', tone: 'success' });
+    expect(encashmentState({ status: 1, paidAmount: null }).tone).toBe('warning');
+    expect(encashmentState({ status: 4, paidAmount: null }).label).toBe('Withdrawn');
+    expect(encashmentActions({ canApprove: true, canReject: true, canCancel: false })).toEqual(['reject', 'approve']);
+    expect(encashmentActions({ canApprove: false, canReject: false, canCancel: true })).toEqual(['cancel']);
   });
 });

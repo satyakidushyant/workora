@@ -57,6 +57,9 @@ public class LeaveBalance : TenantAuditableEntity
     /// </summary>
     public decimal? CarriedForwardDays { get; private set; }
 
+    /// <summary>Days paid out instead of taken this year; already counted in <see cref="UsedDays"/>.</summary>
+    public decimal EncashedDays { get; private set; }
+
     /// <summary>
     /// Gets the net available days remaining.
     /// </summary>
@@ -112,6 +115,13 @@ public class LeaveBalance : TenantAuditableEntity
     /// <summary>
     /// Releases reserved days when a request is rejected or cancelled.
     /// </summary>
+    /// <summary>Encashment approved: the held days become used, and are counted as encashed.</summary>
+    public void ApplyEncashment(decimal days)
+    {
+        ApplyApproval(days);
+        EncashedDays += days;
+    }
+
     public void ReleaseDays(decimal days)
     {
         PendingDays = Math.Max(0, PendingDays - days);

@@ -26,6 +26,8 @@ public class LeaveTypeConfiguration : IEntityTypeConfiguration<LeaveType>
         builder.Property(x => x.IsPaid).HasDefaultValue(true);
         builder.Property(x => x.AccrualMethod).HasDefaultValue(LeaveAccrualMethod.Yearly).HasSentinel(LeaveAccrualMethod.Yearly);
         builder.Property(x => x.CarryForwardLimit).HasPrecision(5, 2).HasDefaultValue(0m);
+        builder.Property(x => x.EncashMaxDaysPerYear).HasPrecision(5, 2);
+        builder.Property(x => x.EncashMinBalance).HasPrecision(5, 2);
 
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 

@@ -60,6 +60,9 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
 
         leaveType.SetAccrualPolicy(request.AccrualMethod ?? leaveType.AccrualMethod, request.CarryForwardLimit ?? leaveType.CarryForwardLimit);
 
+        leaveType.SetEncashmentPolicy(request.IsEncashable ?? leaveType.IsEncashable,
+            request.EncashMaxDaysPerYear ?? leaveType.EncashMaxDaysPerYear, request.EncashMinBalance ?? leaveType.EncashMinBalance);
+
         _leaveRequestRepository.UpdateLeaveType(leaveType);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

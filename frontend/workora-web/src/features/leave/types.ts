@@ -25,6 +25,12 @@ export interface LeaveType {
   accrualMethod: LeaveAccrualMethodCode;
   /** Most unused days carried into the next year (0: none). */
   carryForwardLimit: number;
+  /** Whether unused days can be paid out on request. */
+  isEncashable: boolean;
+  /** Most days an employee may encash in a year. */
+  encashMaxDaysPerYear: number;
+  /** Days that must stay in the balance after encashing. */
+  encashMinBalance: number;
   description: string | null;
   isActive: boolean;
   createdAt: string;
@@ -39,6 +45,9 @@ export interface LeaveTypeInput {
   isPaid: boolean;
   accrualMethod: LeaveAccrualMethodCode;
   carryForwardLimit: number;
+  isEncashable: boolean;
+  encashMaxDaysPerYear: number;
+  encashMinBalance: number;
   description: string | null;
 }
 
@@ -82,6 +91,8 @@ export interface LeaveBalance {
   availableDays: number;
   /** Unused days brought from last year (included in the days given). */
   carriedForwardDays: number;
+  /** Days paid out instead of taken (part of the used days). */
+  encashedDays: number;
 }
 
 export interface LeaveCalendarItem {
@@ -115,6 +126,65 @@ export interface ApplyLeaveInput {
 }
 
 export type LeaveAccrualMethodCode = 1 | 2;
+
+/** Leave encashment statuses (backend LeaveEncashmentStatus). */
+export const EncashmentStatus = { 1: 'Waiting for HR', 2: 'Approved', 3: 'Rejected', 4: 'Withdrawn' } as const;
+export type EncashmentStatusCode = 1 | 2 | 3 | 4;
+export type EncashmentAction = 'approve' | 'reject' | 'cancel';
+
+export interface LeaveEncashment {
+  id: number;
+  employeeId: number;
+  employeeName: string;
+  employeeCode: string;
+  leaveTypeId: number;
+  leaveTypeName: string;
+  leaveTypeCode: string;
+  year: number;
+  days: number;
+  reason: string | null;
+  status: EncashmentStatusCode;
+  requestedAt: string;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  /** The payroll run that paid it, once paid. */
+  payrollRunId: number | null;
+  paidAmount: number | null;
+  canApprove: boolean;
+  canReject: boolean;
+  canCancel: boolean;
+}
+
+export interface LeaveEncashmentList {
+  items: LeaveEncashment[];
+  /** HR: sees and decides the company's requests. */
+  canManage: boolean;
+  /** The caller is an employee of this company. */
+  canAsk: boolean;
+  waitingForMe: number;
+}
+
+export interface EncashableLeave {
+  leaveTypeId: number;
+  name: string;
+  code: string;
+  availableDays: number;
+  minBalance: number;
+  maxDaysPerYear: number;
+  usedThisYear: number;
+  /** Days that can be asked for now. */
+  maxNow: number;
+  hasPending: boolean;
+}
+
+export interface LeaveEncashmentOptions {
+  canAsk: boolean;
+  year: number;
+  /** What one day pays at the current basic salary; null without a salary. */
+  perDay: number | null;
+  types: EncashableLeave[];
+}
 
 /** What a leave accrual run did. */
 export interface LeaveAccrualResult {
