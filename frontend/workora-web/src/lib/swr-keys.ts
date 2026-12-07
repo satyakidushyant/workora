@@ -108,6 +108,9 @@ export const keys = {
   // Every salary revision key starts with 'srv-'.
   salaryRevisions: (companyUuid: string, status: number | null) => ['c', companyUuid, 'srv-list', status] as const,
   salaryRevisionOptions: (companyUuid: string) => ['c', companyUuid, 'srv-options'] as const,
+  // Company moves.
+  moveOptions: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'move-options', employeeId] as const,
+  employeeRecords: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'employee-records', employeeId] as const,
   // Every exit key starts with 'exit-'.
   exits: (companyUuid: string, status: number | null) => ['c', companyUuid, 'exit-list', status] as const,
   exitCandidates: (companyUuid: string) => ['c', companyUuid, 'exit-candidates'] as const,

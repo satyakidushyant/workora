@@ -52,6 +52,10 @@ public static class NotificationMessages
     public const string DocumentRejectedTitle = "Document not accepted";
     public const string DocumentRejectedFormat = "HR did not accept your document \"{0}\": {1}";
 
+    // Company moves. {0} company, {1} date.
+    public const string CompanyMovedTitle = "You have moved company";
+    public const string CompanyMovedFormat = "You work for {0} from {1}. Your new employee code is on your profile.";
+
     // Exits. {0} employee, {1} last working day, {2} reason or note.
     public const string ResignationReceivedTitle = "Resignation received";
     public const string ResignationReceivedFormat = "{0} resigned and asks for {1} as the last working day.";

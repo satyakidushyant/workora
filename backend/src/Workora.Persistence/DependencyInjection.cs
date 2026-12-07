@@ -102,6 +102,7 @@ public static class DependencyInjection
         services.AddScoped<IPayheadRepository, PayheadRepository>();
         services.AddScoped<ISalaryRevisionRepository, SalaryRevisionRepository>();
         services.AddScoped<IEmployeeExitRepository, EmployeeExitRepository>();
+        services.AddScoped<ICompanyMoveRepository, CompanyMoveRepository>();
 
         services.AddScoped<DatabaseSeeder>();
 

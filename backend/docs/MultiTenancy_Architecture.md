@@ -143,7 +143,7 @@ Every entity in `Workora.Domain/Entities` has exactly one scope. The scope decid
 | `Designation` | Tenant | Shared job titles/grades across companies of a tenant. |
 | `Branch` | Company | |
 | `Department` | Company | |
-| `Employee` | Company | **Gains `CompanyId`** (today derived via department/branch). |
+| `Employee` | Company | **Gains `CompanyId`** (today derived via department/branch). As built (2026-12-07): a move to another company ends the record and creates a new one there, linked by `previous_employee_id` (same-tenant FK); email and national ID are unique among people still employed in the tenant. |
 | `FinancialYear` | Company | Fiscal settings are per legal entity. As built (2026-12-04): `company_id` with a same-tenant FK; names unique and at most one current year per company; existing tenant-wide years were moved to the first company and copied to the others. |
 | `Holiday` | Company | Optional `BranchId` narrows further. |
 | `LeaveType` | Company | |

@@ -23,11 +23,13 @@ import { SalaryCard } from '@/features/payroll/components/salary-card';
 import { EmployeeAssetsCard } from '@/features/assets/components/employee-assets-card';
 import { EmployeeOnboardingCard } from '@/features/onboarding/components/employee-onboarding-card';
 import { EmployeeTrainingCard } from '@/features/training/components/employee-training-card';
+import { EmployeeRecordsCard } from '@/features/company-moves/components/employee-records-card';
+import { MoveCompanyDialog } from '@/features/company-moves/components/move-company-dialog';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
 import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
 
-type Dialog = 'edit' | 'transfer' | 'rehire' | 'promote' | 'terminate' | 'contact' | 'bank' | null;
+type Dialog = 'edit' | 'transfer' | 'move' | 'rehire' | 'promote' | 'terminate' | 'contact' | 'bank' | null;
 
 const maskAccount = (n: string) => (n.length > 4 ? `•••• ${n.slice(-4)}` : n);
 
@@ -46,6 +48,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const canUpdate = useHasPermission(Permissions.EmployeesUpdate);
   const canTransfer = useHasPermission(Permissions.EmployeesTransfer);
   const canTerminate = useHasPermission(Permissions.EmployeesTerminate);
+  const hasLifecycle = useHasModule(ModuleCodes.Lifecycle);
   const hasPayroll = useHasModule(ModuleCodes.Payroll);
   const canViewPay = useHasPermission(Permissions.PayrollView);
   const showSalary = hasPayroll && canViewPay;
@@ -87,6 +90,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
                 <Menu.Portal>
                   <Menu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
                     {!left && canTransfer && <Menu.Item className={menuItem} onSelect={() => setDialog('transfer')}>Transfer</Menu.Item>}
+                    {!left && canTransfer && hasLifecycle && <Menu.Item className={menuItem} onSelect={() => setDialog('move')}>Move to another company</Menu.Item>}
                     {!left && canUpdate && <Menu.Item className={menuItem} onSelect={() => setDialog('promote')}>Promote</Menu.Item>}
                     {!left && canTerminate && <Menu.Item className={`${menuItem} text-red-600 dark:text-red-400`} onSelect={() => setDialog('terminate')}>End employment</Menu.Item>}
                     {left && canUpdate && <Menu.Item className={menuItem} onSelect={() => setDialog('rehire')}>Rehire</Menu.Item>}
@@ -184,6 +188,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         {hasPerformance && canManageTraining && <EmployeeTrainingCard employeeId={e.id} firstName={e.firstName} />}
         {hasDocuments && canManageDocuments && <EmployeeDocumentsCard employeeId={e.id} firstName={e.firstName} />}
         {showAssets && <EmployeeAssetsCard employeeId={e.id} firstName={e.firstName} />}
+        {hasLifecycle && <EmployeeRecordsCard employeeId={e.id} />}
         {(hasPayroll || hasCompliance) && <StatutoryIdsCard employeeId={e.id} pan={e.pan} uan={e.uan} esicNumber={e.esicNumber} canEdit={canUpdate} />}
         <Card>
           <CardHeader title="Employment history" />
@@ -210,6 +215,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
       <EditEmployeeDialog employee={e} open={dialog === 'edit'} onOpenChange={close} />
       <PlacementDialog employee={e} mode="transfer" open={dialog === 'transfer'} onOpenChange={close} />
       <PlacementDialog employee={e} mode="rehire" open={dialog === 'rehire'} onOpenChange={close} />
+      {hasLifecycle && canTransfer && <MoveCompanyDialog employeeId={e.id} name={e.fullName} open={dialog === 'move'} onOpenChange={close} />}
       <PromoteDialog employee={e} open={dialog === 'promote'} onOpenChange={close} />
       <TerminateDialog employee={e} open={dialog === 'terminate'} onOpenChange={close} />
       <EmergencyContactDialog employee={e} editing={contact} open={dialog === 'contact'} onOpenChange={close} />

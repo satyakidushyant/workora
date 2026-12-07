@@ -52,6 +52,11 @@ public class ReactivateEmployeeCommandHandler : IRequestHandler<ReactivateEmploy
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
+        if (await _employeeRepository.HasNextRecordAsync(employee.Id, cancellationToken))
+        {
+            return ApiResponse<EmployeeDto>.Fail(CompanyMoveMessages.ContinuedElsewhere);
+        }
+
         var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {

@@ -60,6 +60,10 @@ public static class NotificationTexts
         new(M.ExpenseRejectedTitle, string.Format(Invariant, M.ExpenseRejectedFormat, Money(amount), Day(date), reason.Trim()),
             NotificationType.Warning, NotificationLimits.MyExpensesUrl);
 
+    /// <summary>To the employee: they now work for another company of the organization.</summary>
+    public static NotificationContent CompanyMoved(string company, DateOnly from) =>
+        new(M.CompanyMovedTitle, string.Format(Invariant, M.CompanyMovedFormat, company, Day(from)), NotificationType.Info, NotificationLimits.MyProfileUrl);
+
     /// <summary>To HR and the manager: an employee resigned.</summary>
     public static NotificationContent ResignationReceived(string employee, DateOnly lastDay) =>
         new(M.ResignationReceivedTitle, string.Format(Invariant, M.ResignationReceivedFormat, employee, Day(lastDay), string.Empty),

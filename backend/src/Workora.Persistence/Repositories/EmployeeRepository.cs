@@ -44,6 +44,10 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
+    public Task<bool> HasNextRecordAsync(int employeeId, CancellationToken cancellationToken = default) =>
+        _dbContext.Employees.IgnoreQueryFilters().AnyAsync(e => e.PreviousEmployeeId == employeeId && !e.IsDeleted, cancellationToken);
+
+    /// <inheritdoc />
     public async Task<Employee?> GetByUserIdAsync(int userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Employees

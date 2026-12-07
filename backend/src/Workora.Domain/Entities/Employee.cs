@@ -151,6 +151,11 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     public string? Pan { get; private set; }
 
     /// <summary>
+    /// The record of the same person in another company of the tenant that this record continues, when they moved here.
+    /// </summary>
+    public int? PreviousEmployeeId { get; private set; }
+
+    /// <summary>
     /// EPF Universal Account Number (12 digits).
     /// </summary>
     public string? Uan { get; private set; }
@@ -308,6 +313,36 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// <summary>
     /// Terminates the employee's employment.
     /// </summary>
+    /// <summary>
+    /// Ends this record because the person moves to another company of the tenant; their last day here is <paramref name="lastDay"/>.
+    /// </summary>
+    public void MoveOut(DateOnly lastDay, string reason)
+    {
+        EmploymentStatus = EmploymentStatus.Resigned;
+        TerminationDate = lastDay;
+        TerminationReason = reason;
+        IsActive = false;
+        UserId = null;
+
+        _employmentHistory.Add(EmployeeEmploymentHistory.Create(
+            Id, lastDay, "Moved to another company", DepartmentId, null, DesignationId, null, BranchId, null, reason));
+    }
+
+    /// <summary>
+    /// Marks this new record as continuing <paramref name="previousEmployeeId"/> in another company, with the statutory numbers that
+    /// follow the person (PAN, UAN and ESIC number).
+    /// </summary>
+    public void ContinueFrom(Employee previous, DateOnly joinedOn, string notes)
+    {
+        PreviousEmployeeId = previous.Id;
+        Pan = previous.Pan;
+        Uan = previous.Uan;
+        EsicNumber = previous.EsicNumber;
+
+        _employmentHistory.Add(EmployeeEmploymentHistory.Create(
+            Id, joinedOn, "Joined from another company", null, DepartmentId, null, DesignationId, null, BranchId, notes));
+    }
+
     /// <summary>
     /// Ends the employment by resignation on <paramref name="lastWorkingDay"/>.
     /// </summary>

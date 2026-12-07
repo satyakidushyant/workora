@@ -1527,6 +1527,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(50)")
                         .HasColumnName("phone");
 
+                    b.Property<int?>("PreviousEmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("previous_employee_id");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
@@ -1576,6 +1580,11 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("ManagerId")
                         .HasDatabaseName("ix_employees_manager_id");
 
+                    b.HasIndex("PreviousEmployeeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_employees_previous_employee_id")
+                        .HasFilter("previous_employee_id IS NOT NULL");
+
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_employees_tenant_id");
 
@@ -1589,11 +1598,13 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Email")
                         .IsUnique()
-                        .HasDatabaseName("ix_employees_tenant_id_email");
+                        .HasDatabaseName("ix_employees_tenant_id_email")
+                        .HasFilter("employment_status NOT IN (4, 5) AND is_deleted = false");
 
                     b.HasIndex("TenantId", "NationalId")
                         .IsUnique()
-                        .HasDatabaseName("ix_employees_tenant_id_national_id");
+                        .HasDatabaseName("ix_employees_tenant_id_national_id")
+                        .HasFilter("employment_status NOT IN (4, 5) AND is_deleted = false");
 
                     b.ToTable("employees", (string)null);
                 });
@@ -7333,6 +7344,12 @@ namespace Workora.Persistence.Migrations
                         .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_employees_employees_manager_id");
+
+                    b.HasOne("Workora.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("PreviousEmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_employees_employees_previous_employee_id");
 
                     b.HasOne("Workora.Domain.Entities.User", "User")
                         .WithOne()

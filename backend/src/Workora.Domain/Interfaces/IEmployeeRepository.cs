@@ -25,6 +25,11 @@ public interface IEmployeeRepository : IRepository<Employee>
     Task<bool> IsEmailUniqueAsync(EmailAddress email, int? excludeId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Whether the person moved to another company and this record is continued by a newer one there.
+    /// </summary>
+    Task<bool> HasNextRecordAsync(int employeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets an employee by their linked user ID.
     /// </summary>
     Task<Employee?> GetByUserIdAsync(int userId, CancellationToken cancellationToken = default);

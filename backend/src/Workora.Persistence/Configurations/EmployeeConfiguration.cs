@@ -40,7 +40,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .IsRequired()
             .HasMaxLength(255);
 
-        builder.HasIndex(x => new { x.TenantId, x.Email }).IsUnique();
+        // Unique among the people still employed: a person who moved company keeps their email and national ID on the new record.
+        builder.HasIndex(x => new { x.TenantId, x.Email }).IsUnique().HasFilter("employment_status NOT IN (4, 5) AND is_deleted = false");
 
         builder.Property(x => x.Phone).HasMaxLength(50);
 
@@ -48,7 +49,11 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.HasIndex(x => new { x.TenantId, x.NationalId }).IsUnique();
+        builder.HasIndex(x => new { x.TenantId, x.NationalId }).IsUnique().HasFilter("employment_status NOT IN (4, 5) AND is_deleted = false");
+
+        // A record is continued by at most one record in another company.
+        builder.HasOne<Employee>().WithMany().HasForeignKey(x => x.PreviousEmployeeId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => x.PreviousEmployeeId).IsUnique().HasFilter("previous_employee_id IS NOT NULL");
 
         builder.Property(x => x.TerminationReason).HasMaxLength(500);
         builder.Property(x => x.Address).HasMaxLength(500);
