@@ -849,6 +849,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-07), professional tax by state (FR-29.3):** Each branch can be given its Indian state. Payroll deducts professional tax on every payslip of an employee whose branch is in Maharashtra, Karnataka, Gujarat, Tamil Nadu, West Bengal, Andhra Pradesh or Telangana, from the month's wages (gross less reimbursements) by that state's slabs, including Maharashtra's limit for women and the higher February amount. A salary structure that already has its own PT component keeps it instead, and branches in other states (or with no state) deduct nothing. The amount shows on the payslip as "Professional tax" and in the compliance summary and PT return.
 
+**As built (2026-12-07), TDS computation (FR-29.4):** For employees of a branch in India, payroll works out the month's income tax: it projects the year's income from what was already paid this financial year plus this month's pay for each month left, takes off the deductions of the employee's regime (the standard deduction; under the old regime also professional tax, 80C, 80D, home-loan interest, other deductions and the HRA exemption, from the employee's declaration), applies the current slabs, rebate, surcharge and cess, and deducts the year's tax less what was already deducted, spread over the months left. Without a declaration (or with a rejected one) the new regime applies. A salary structure with its own TDS component keeps it instead. The amount shows on the payslip as "Income tax (TDS)" and in the employee's TDS statement.
+
 ---
 
 ### 3.30 Asset Management & Allocation Lifecycle

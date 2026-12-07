@@ -1,4 +1,5 @@
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Application.Features.Payroll.Common;
 
@@ -10,7 +11,7 @@ namespace Workora.Application.Features.Payroll.Common;
 public static class ProfessionalTax
 {
     /// <summary>The payslip line code (the same code a salary structure's own PT component uses).</summary>
-    public const string Code = "PT";
+    public const string Code = StatutoryCodes.Pt;
 
     /// <summary>The payslip line name.</summary>
     public const string Name = "Professional tax";
@@ -34,6 +35,10 @@ public static class ProfessionalTax
     /// <summary>True for an empty state or a known two-letter code.</summary>
     public static bool IsKnownState(string? state) =>
         string.IsNullOrWhiteSpace(state) || States.ContainsKey(state.Trim().ToUpperInvariant());
+
+    /// <summary>True for a known Indian state code: payroll then also projects income tax (TDS).</summary>
+    public static bool InIndia(string? state) =>
+        !string.IsNullOrWhiteSpace(state) && States.ContainsKey(state.Trim().ToUpperInvariant());
 
     /// <summary>True when payroll deducts professional tax for the state.</summary>
     public static bool HasSlabs(string? state) =>

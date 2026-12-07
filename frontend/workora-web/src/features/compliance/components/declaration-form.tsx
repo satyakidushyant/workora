@@ -73,7 +73,7 @@ export function DeclarationFormCard({ data }: { data: MyTaxDeclaration }) {
           {d?.status === 3 && <Alert tone="warning" title="HR sent this back">{d.reviewerComments ?? 'Please check the amounts and submit again.'}</Alert>}
           {d?.status === 2 && <Alert tone="info" title="Verified by HR">It can no longer be changed for this year.</Alert>}
           {locked && d?.status !== 2 && <Alert tone="info" title="This year is closed">Declarations can be made for the current and next financial year.</Alert>}
-          <Field label="Tax regime" htmlFor="dc-regime" error={errors.regime?.message} hint="The new regime has lower rates but allows almost no deductions.">
+          <Field label="Tax regime" htmlFor="dc-regime" error={errors.regime?.message} hint="The new regime has lower rates but allows almost no deductions. Payroll works out your monthly TDS from the regime and amounts you declare here (a rejected declaration counts as the new regime).">
             <Select id="dc-regime" className="sm:w-64" disabled={locked} {...register('regime', { valueAsNumber: true })}>
               <option value={2}>New regime</option>
               <option value={1}>Old regime</option>

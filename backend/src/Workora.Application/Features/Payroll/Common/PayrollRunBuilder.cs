@@ -1,4 +1,5 @@
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -19,6 +20,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IOvertimeRequestRepository _overtimeRepository;
     private readonly ICompanySettings _settings;
+    private readonly IPayrollRepository _payrollRepository;
+    private readonly ITaxDeclarationRepository _declarations;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PayrollRunBuilder"/> class.
@@ -29,9 +32,13 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         ILoanRepository loanRepository,
         IExpenseClaimRepository expenseClaimRepository,
         IOvertimeRequestRepository overtimeRepository,
-        ICompanySettings settings)
+        ICompanySettings settings,
+        IPayrollRepository payrollRepository,
+        ITaxDeclarationRepository declarations)
     {
         _settings = settings;
+        _payrollRepository = payrollRepository;
+        _declarations = declarations;
         _employeeRepository = employeeRepository;
         _salaryStructureRepository = salaryStructureRepository;
         _loanRepository = loanRepository;
@@ -145,6 +152,23 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 }
             }
 
+            // Income tax by projection for people working in India, unless the salary structure deducts its own.
+            if (ProfessionalTax.InIndia(state)
+                && !assignment.SalaryStructure.Components.Any(c => string.Equals(c.Code, IncomeTax.Code, StringComparison.OrdinalIgnoreCase)))
+            {
+                var tds = await IncomeTaxAsync(run, emp.Id, new IncomeTax.Pay(
+                    adjusted.Gross - adjusted.Reimbursement,
+                    items.Where(i => i.ComponentCode == IncomeTax.BasicCode).Sum(i => i.Amount),
+                    items.Where(i => i.ComponentCode == IncomeTax.HraCode).Sum(i => i.Amount),
+                    items.Where(i => i.ComponentCode == ProfessionalTax.Code).Sum(i => i.Amount)), cancellationToken);
+                if (tds > 0)
+                {
+                    items.Add(PayslipItem.Create(0, IncomeTax.Name, IncomeTax.Code, ComponentType.Deduction, tds));
+                    deductions += tds;
+                    net -= tds;
+                }
+            }
+
             payslips.Add(Payslip.Create(
                 run.Id,
                 emp.Id,
@@ -157,5 +181,30 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         }
 
         return new Calculation(payslips, outcomes, open, withoutSalary);
+    }
+
+    // This month's TDS from the financial year's earlier approved payslips and the employee's declaration.
+    private async Task<decimal> IncomeTaxAsync(PayrollRun run, int employeeId, IncomeTax.Pay thisMonth, CancellationToken cancellationToken)
+    {
+        var year = TaxYear.For(new DateOnly(run.PeriodYear, run.PeriodMonth, 1));
+        var (from, _) = TaxYear.PeriodRange(year);
+        var earlier = (await _payrollRepository.GetEmployeePayslipsForPeriodAsync(
+                employeeId, from, run.PeriodYear * 12 + run.PeriodMonth - 1, cancellationToken))
+            .Where(p => p.PayrollRunId != run.Id && p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
+            .ToList();
+        var paid = earlier.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(new IncomeTax.Pay(
+            StatutoryRules.Wages(p),
+            StatutoryRules.Amount(p, IncomeTax.BasicCode),
+            StatutoryRules.Amount(p, IncomeTax.HraCode),
+            StatutoryRules.Amount(p, ProfessionalTax.Code))));
+        var deducted = earlier.Sum(p => StatutoryRules.Amount(p, IncomeTax.Code));
+
+        var declaration = await _declarations.GetForEmployeeAsync(employeeId, year, cancellationToken);
+        var standing = declaration != null && declaration.Status != TaxDeclarationStatus.Rejected;
+        var regime = standing ? declaration!.Regime : TaxRegime.New;
+        var declared = standing
+            ? new IncomeTax.Declared(declaration!.Section80C, declaration.Section80D, declaration.RentPaidAnnual, declaration.HomeLoanInterest, declaration.OtherDeductions)
+            : null;
+        return IncomeTax.Monthly(regime, paid, thisMonth, run.PeriodMonth, deducted, declared);
     }
 }
