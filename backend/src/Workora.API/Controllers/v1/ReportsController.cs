@@ -123,4 +123,73 @@ public class ReportsController : ControllerBase
         => this.ToFileResult(await _mediator.Send(new ExportReportQuery(kind, year, month, months, allCompanies), cancellationToken));
 
     #endregion
+
+    #region Report builder
+    /// <summary>
+    /// What the report builder offers the caller: data sets with their columns, saved reports and limits.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The options.</returns>
+    [HttpGet("builder/options")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<ReportBuilderOptionsDto>> GetBuilderOptions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetReportBuilderOptionsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Runs a builder report and returns its first rows.
+    /// </summary>
+    /// <param name="query">The definition and whether to combine every company.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The columns, the first rows and the row count.</returns>
+    [HttpPost("builder/run")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<ReportBuilderResultDto>> RunBuilderReport([FromBody] RunReportQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
+
+    /// <summary>
+    /// Downloads a builder report with every row as an Excel file.
+    /// </summary>
+    /// <param name="query">The definition, whether to combine every company and the file's name.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The .xlsx file.</returns>
+    [HttpPost("builder/export")]
+    [Authorize(Policy = PolicyNames.Reports.Export)]
+    public async Task<IActionResult> ExportBuilderReport([FromBody] ExportBuiltReportQuery query, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(query, cancellationToken));
+
+    /// <summary>
+    /// Saves a builder report under a name.
+    /// </summary>
+    /// <param name="command">The name, sharing and definition.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The saved report.</returns>
+    [HttpPost("builder/saved")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<SavedReportDto>> SaveBuilderReport([FromBody] SaveReportCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = null }, cancellationToken);
+
+    /// <summary>
+    /// Changes one of the caller's saved reports.
+    /// </summary>
+    /// <param name="id">The saved report.</param>
+    /// <param name="command">The name, sharing and definition.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The saved report.</returns>
+    [HttpPut("builder/saved/{id:int}")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<SavedReportDto>> UpdateBuilderReport(int id, [FromBody] SaveReportCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { Id = id }, cancellationToken);
+
+    /// <summary>
+    /// Deletes one of the caller's saved reports.
+    /// </summary>
+    /// <param name="id">The saved report.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>True when deleted.</returns>
+    [HttpDelete("builder/saved/{id:int}")]
+    [Authorize(Policy = PolicyNames.Reports.View)]
+    public async Task<ApiResponse<bool>> DeleteBuilderReport(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteSavedReportCommand(id), cancellationToken);
+
+    #endregion
 }

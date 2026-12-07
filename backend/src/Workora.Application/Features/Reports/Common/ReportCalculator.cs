@@ -40,7 +40,8 @@ public static class ReportCalculator
         labels.GroupBy(l => l).Select(g => new CountItemDto(g.Key, g.Count()))
             .OrderByDescending(c => c.Count).ThenBy(c => c.Label, StringComparer.OrdinalIgnoreCase).ToList();
 
-    private static string Label(Gender gender) => gender switch
+    /// <summary>A gender in words.</summary>
+    internal static string Label(Gender gender) => gender switch
     {
         Gender.Male => ReportMessages.Male,
         Gender.Female => ReportMessages.Female,
@@ -48,7 +49,8 @@ public static class ReportCalculator
         _ => ReportMessages.NotSaid
     };
 
-    private static string Label(EmploymentType type) => type switch
+    /// <summary>An employment type in words.</summary>
+    internal static string Label(EmploymentType type) => type switch
     {
         EmploymentType.PartTime => ReportMessages.PartTime,
         EmploymentType.Contract => ReportMessages.Contract,
@@ -56,7 +58,8 @@ public static class ReportCalculator
         _ => ReportMessages.FullTime
     };
 
-    private static string Label(EmploymentStatus status) => status switch
+    /// <summary>An employment status in words.</summary>
+    internal static string Label(EmploymentStatus status) => status switch
     {
         EmploymentStatus.Probation => ReportMessages.Probation,
         EmploymentStatus.OnLeave => ReportMessages.OnLeave,

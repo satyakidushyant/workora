@@ -102,6 +102,7 @@ export const keys = {
   policyVersion: (companyUuid: string, id: number, versionId: number) => ['c', companyUuid, 'pol-version', id, versionId] as const,
   // Reports are read-only; every key starts with 'rep'.
   reportOptions: (companyUuid: string) => ['c', companyUuid, 'rep-options'] as const,
+  reportBuilderOptions: (companyUuid: string) => ['c', companyUuid, 'rep-builder-options'] as const,
   assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
   // Every field key starts with 'fld' so a check-in or check-out refreshes the day, the board and the visit list.
   fieldMe: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-me', date] as const,

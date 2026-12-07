@@ -81,6 +81,7 @@ public static class DependencyInjection
         services.AddScoped<ILeaveBalanceRepository, LeaveBalanceRepository>();
         services.AddScoped<ILeaveEncashmentRepository, LeaveEncashmentRepository>();
         services.AddScoped<ISalaryArrearRepository, SalaryArrearRepository>();
+        services.AddScoped<ISavedReportRepository, SavedReportRepository>();
         services.AddScoped<ISalaryStructureRepository, SalaryStructureRepository>();
         services.AddScoped<IPayrollRepository, PayrollRepository>();
         services.AddScoped<ITaxDeclarationRepository, TaxDeclarationRepository>();

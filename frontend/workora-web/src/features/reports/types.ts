@@ -115,3 +115,75 @@ export interface ReportQuery {
   months?: number;
   allCompanies?: boolean;
 }
+
+/** The kind of values a report builder column holds. */
+export type BuilderColumnType = 'text' | 'number' | 'date';
+
+/** is / is not / contains (text); greater or less than (numbers, dates). */
+export type BuilderFilterOp = 'is' | 'isNot' | 'contains' | 'gt' | 'lt';
+
+export interface BuilderColumn {
+  key: string;
+  label: string;
+  type: BuilderColumnType;
+  /** Chosen when a new report starts. */
+  isDefault?: boolean;
+}
+
+export interface BuilderDataset {
+  key: string;
+  label: string;
+  description: string;
+  /** Read for a period (from–to). */
+  hasDates: boolean;
+  columns: BuilderColumn[];
+}
+
+export interface BuilderFilter {
+  column: string;
+  op: BuilderFilterOp;
+  value: string;
+}
+
+/** A report of the builder; the server checks it and works it out. */
+export interface ReportDefinition {
+  dataset: string;
+  columns: string[];
+  filters: BuilderFilter[];
+  from: string | null;
+  to: string | null;
+  groupBy: string | null;
+  sortBy: string | null;
+  sortDescending: boolean;
+}
+
+export interface SavedReport {
+  id: number;
+  name: string;
+  isShared: boolean;
+  /** Saved by the caller, who alone may change or delete it. */
+  isMine: boolean;
+  ownerName: string;
+  savedAt: string;
+  definition: ReportDefinition;
+}
+
+export interface ReportBuilderOptions {
+  datasets: BuilderDataset[];
+  saved: SavedReport[];
+  canExport: boolean;
+  canCombine: boolean;
+  teamOnly: boolean;
+  scopeLabel: string;
+  previewRows: number;
+  maxRows: number;
+  maxDays: number;
+}
+
+export interface ReportBuilderResult {
+  columns: BuilderColumn[];
+  /** Up to previewRows rows; values follow the columns (dates as yyyy-MM-dd). */
+  rows: (string | number | null)[][];
+  totalRows: number;
+  scopeLabel: string;
+}

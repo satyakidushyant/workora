@@ -118,4 +118,71 @@ public class ReportRepository : IReportRepository
             .ToListAsync(cancellationToken);
         return rows.Select(r => new ReportPayrollEntry(r.CompanyId, r.PeriodYear, r.PeriodMonth, r.Department, r.Employees, r.Gross, r.Deductions, r.Net)).ToList();
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ReportEmployeeRow>> GetEmployeeRowsAsync(IReadOnlyCollection<int> companyIds, int? managerId, int limit,
+        CancellationToken cancellationToken = default) =>
+        await People(companyIds, managerId)
+            .OrderBy(e => e.EmployeeCode)
+            .Select(e => new ReportEmployeeRow(e.CompanyId, e.EmployeeCode, e.FirstName, e.LastName, e.Department.Name, e.Designation.Title, e.Branch.Name,
+                e.Manager != null ? e.Manager.FirstName : null, e.Manager != null ? e.Manager.LastName : null, e.Gender, e.EmploymentType, e.EmploymentStatus,
+                e.HireDate, e.TerminationDate))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ReportLeaveRow>> GetLeaveRowsAsync(IReadOnlyCollection<int> companyIds, int? managerId, DateOnly from, DateOnly to, int limit,
+        CancellationToken cancellationToken = default)
+    {
+        var people = People(companyIds, managerId);
+        return await _dbContext.Set<LeaveRequest>().AsNoTracking()
+            .Where(r => r.StartDate >= from && r.StartDate <= to && people.Any(e => e.Id == r.EmployeeId))
+            .OrderBy(r => r.StartDate).ThenBy(r => r.Id)
+            .Select(r => new ReportLeaveRow(r.Employee.CompanyId, r.Employee.EmployeeCode, r.Employee.FirstName, r.Employee.LastName, r.Employee.Department.Name,
+                r.Employee.Branch.Name, r.LeaveType.Name, r.StartDate, r.EndDate, r.DaysCount, r.Status, r.CreatedAt))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ReportAttendanceRow>> GetAttendanceRowsAsync(IReadOnlyCollection<int> companyIds, int? managerId, DateOnly from, DateOnly to,
+        int limit, CancellationToken cancellationToken = default)
+    {
+        var people = People(companyIds, managerId);
+        return await _dbContext.Set<AttendanceRecord>().AsNoTracking()
+            .Where(a => a.AttendanceDate >= from && a.AttendanceDate <= to && people.Any(e => e.Id == a.EmployeeId))
+            .OrderBy(a => a.AttendanceDate).ThenBy(a => a.Id)
+            .Select(a => new ReportAttendanceRow(a.Employee.CompanyId, a.Employee.EmployeeCode, a.Employee.FirstName, a.Employee.LastName, a.Employee.Department.Name,
+                a.Employee.Branch.Name, a.AttendanceDate, a.Status, a.CheckInTime, a.CheckOutTime, a.WorkingHours, a.OvertimeHours))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ReportOvertimeRow>> GetOvertimeRowsAsync(IReadOnlyCollection<int> companyIds, int? managerId, DateOnly from, DateOnly to,
+        int limit, CancellationToken cancellationToken = default)
+    {
+        var people = People(companyIds, managerId);
+        return await _dbContext.Set<OvertimeRequest>().AsNoTracking()
+            .Where(o => o.OvertimeDate >= from && o.OvertimeDate <= to && people.Any(e => e.Id == o.EmployeeId))
+            .OrderBy(o => o.OvertimeDate).ThenBy(o => o.Id)
+            .Select(o => new ReportOvertimeRow(o.Employee.CompanyId, o.Employee.EmployeeCode, o.Employee.FirstName, o.Employee.LastName, o.Employee.Department.Name,
+                o.Employee.Branch.Name, o.OvertimeDate, o.StartTime, o.EndTime, o.HoursRequested, o.Status, o.PaidAmount))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<ReportPayslipRow>> GetPayslipRowsAsync(IReadOnlyCollection<int> companyIds, int fromPeriod, int toPeriod, int limit,
+        CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<Payslip>().AsNoTracking()
+            .Where(p => companyIds.Contains(p.PayrollRun.CompanyId)
+                && (p.PayrollRun.Status == PayrollStatus.Approved || p.PayrollRun.Status == PayrollStatus.Disbursed)
+                && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth >= fromPeriod
+                && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth <= toPeriod)
+            .OrderBy(p => p.PayrollRun.PeriodYear).ThenBy(p => p.PayrollRun.PeriodMonth).ThenBy(p => p.EmployeeCode).ThenBy(p => p.Id)
+            .Select(p => new ReportPayslipRow(p.PayrollRun.CompanyId, p.EmployeeCode, p.EmployeeName, p.Employee.Department.Name, p.Employee.Branch.Name,
+                p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth, p.PaidDays, p.LopDays, p.GrossSalary, p.TotalDeductions, p.NetSalary))
+            .Take(limit)
+            .ToListAsync(cancellationToken);
 }

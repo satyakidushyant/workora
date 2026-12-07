@@ -20,6 +20,7 @@ function ReportsShell({ children }: { children: ReactNode }) {
     { href: '/app/reports/leave', label: 'Leave' },
     { href: '/app/reports/attendance', label: 'Attendance' },
     ...(options?.canSeePayroll ? [{ href: '/app/reports/payroll', label: 'Payroll cost' }] : []),
+    { href: '/app/reports/builder', label: 'Build your own' },
   ];
   const scope = options && (options.teamOnly ? 'Your direct reports' : allCompanies ? 'All your companies' : options.scopeLabel);
 
