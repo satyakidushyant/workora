@@ -20,4 +20,6 @@ public record PayslipDto(
     PaymentStatus PaymentStatus,
     DateTimeOffset? PaymentDate,
     IReadOnlyList<PayslipItemDto> Items,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    decimal? PaidDays = null,
+    decimal? LopDays = null);

@@ -735,6 +735,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-22.4 | The system shall provide the caller's real-time balance and a team leave calendar for the active company. | Must |
 | FR-22.5 | Unauthorized absences shall automatically be marked LOP for payroll. | Must |
 
+**As built (2026-12-07), loss of pay from absences (FR-22.5):** Days HR marks absent (a half day counts half) become loss-of-pay days in that month's payroll, unless an approved leave covers the day or it is a holiday or weekly day off. Days without any attendance record are not treated as absences, so companies that do not track attendance are not docked.
+
 ---
 
 ### 3.23 Salary Structures, Payheads & Templates
@@ -831,6 +833,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-28.6 | Locked runs shall not be editable; corrections use an off-cycle adjustment run. | Must |
 | FR-28.7 | The engine shall pull data from Employee Master, Salary Structure, Attendance, Leave (LOP), OT, Bonus/Incentive, Loan EMI, Expense Reimbursement and Statutory Deductions **of the same company only**. | Must — Critical |
 | FR-28.8 | **New (3.0)** A TenantAdmin/Finance user with access to several companies shall have a consolidated read-only payroll-cost view across those companies; processing remains per company. | Should |
+
+**As built (2026-12-07), payable and LOP days (FR-28.2):** Each leave type is paid or unpaid; Loss of Pay is unpaid. Every payslip records its paid days and loss-of-pay days: approved unpaid leave (working days only) and absences reduce the days paid, and basic and fixed pay are prorated by them. The run's payslip list shows paid days, and the payslip shows both figures. Leave approved after the payroll was calculated is included when it is calculated again.
 
 ---
 

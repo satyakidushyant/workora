@@ -12,6 +12,7 @@ export const leaveTypeSchema = z.object({
   annualQuota: days('the yearly days'),
   requiresHrApproval: z.boolean(),
   allowNegativeBalance: z.boolean(),
+  isPaid: z.boolean(),
   isActive: z.boolean(),
   description: z.string().trim().max(500).optional(),
 });

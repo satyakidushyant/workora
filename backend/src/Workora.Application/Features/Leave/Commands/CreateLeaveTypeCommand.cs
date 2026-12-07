@@ -14,4 +14,5 @@ public record CreateLeaveTypeCommand(
     decimal AnnualQuota,
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
-    string? Description) : IRequest<ApiResponse<LeaveTypeDto>>;
+    string? Description,
+    bool IsPaid = true) : IRequest<ApiResponse<LeaveTypeDto>>;

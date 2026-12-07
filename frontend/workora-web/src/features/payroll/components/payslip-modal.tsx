@@ -5,7 +5,7 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { formatDate } from '@workora/shared/lib/utils';
-import { formatMoney, periodLabel } from '../format';
+import { formatMoney, payDaysText, periodLabel } from '../format';
 import { PaymentStatus, type Payslip, type PayslipItem } from '../types';
 
 function Lines({ title, items, total }: { title: string; items: PayslipItem[]; total: number }) {
@@ -35,6 +35,7 @@ export function PayslipModal({ payslip, onOpenChange }: { payslip: Payslip | nul
   const p = payslip;
   const earnings = p.items.filter((i) => i.type === 1);
   const deductions = p.items.filter((i) => i.type === 2);
+  const days = payDaysText(p.paidDays, p.lopDays);
   return (
     <Modal
       open
@@ -44,6 +45,7 @@ export function PayslipModal({ payslip, onOpenChange }: { payslip: Payslip | nul
       footer={<Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>}
     >
       <div className="space-y-5">
+        {days && <p className="text-sm text-slate-600 dark:text-slate-300">{days}</p>}
         <div className="grid gap-5 sm:grid-cols-2">
           <Lines title="Earnings" items={earnings} total={p.grossSalary} />
           <Lines title="Deductions" items={deductions} total={p.totalDeductions} />

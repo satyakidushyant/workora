@@ -15,4 +15,5 @@ public record UpdateLeaveTypeCommand(
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
     string? Description,
-    bool IsActive = true) : IRequest<ApiResponse<LeaveTypeDto>>;
+    bool IsActive = true,
+    bool? IsPaid = null) : IRequest<ApiResponse<LeaveTypeDto>>;

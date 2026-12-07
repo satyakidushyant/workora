@@ -93,6 +93,11 @@ public static class StatutoryRules
         var (paidDays, daysInMonth) = employee != null
             ? PayrollCalculator.PaidDays(year, month, employee.HireDate, employee.TerminationDate)
             : (DateTime.DaysInMonth(year, month), DateTime.DaysInMonth(year, month));
+        if (payslip.PaidDays is { } kept)
+        {
+            // Loss-of-pay days are not contribution days; a half day counts as not worked.
+            paidDays = (int)Math.Floor(kept);
+        }
 
         DateOnly? lastWorkingDay = null;
         if (employee?.TerminationDate is { } left && left.Year == year && left.Month == month)

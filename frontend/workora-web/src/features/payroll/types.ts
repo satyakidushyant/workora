@@ -58,6 +58,10 @@ export interface Payslip {
   paymentDate: string | null;
   items: PayslipItem[];
   createdAt: string;
+  /** Days paid (days employed less loss of pay); null on payslips calculated before it was kept. */
+  paidDays?: number | null;
+  /** Loss-of-pay days: unpaid leave and days marked absent (a half day counts 0.5). */
+  lopDays?: number | null;
 }
 
 export interface PayrollRunDetail extends Omit<PayrollRun, 'totalEmployees'> {

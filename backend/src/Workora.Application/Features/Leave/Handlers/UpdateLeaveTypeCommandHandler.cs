@@ -53,6 +53,10 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
             request.RequiresHrApproval,
             request.AllowNegativeBalance,
             request.Description);
+        if (request.IsPaid.HasValue)
+        {
+            leaveType.SetPaid(request.IsPaid.Value);
+        }
 
         _leaveRequestRepository.UpdateLeaveType(leaveType);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentSalary, disbursementCsv, estimatePay, formatMoney, periodLabel } from './format';
+import { currentSalary, disbursementCsv, estimatePay, formatMoney, payDaysText, periodLabel } from './format';
 import type { SalaryAssignment } from './types';
 
 describe('payroll format', () => {
@@ -39,5 +39,13 @@ describe('payroll format', () => {
       ],
     });
     expect(csv.split('\r\n')[1]).toBe('E1,"Rao, Asha",10.00,"A ""R""",HDFC,0012,');
+  });
+
+  it('describes the days paid and lost', () => {
+    expect(payDaysText(28.5, 1.5)).toBe('28.5 days paid · 1.5 days loss of pay');
+    expect(payDaysText(30, 0)).toBe('30 days paid');
+    expect(payDaysText(29, 1)).toBe('29 days paid · 1 day loss of pay');
+    expect(payDaysText(null, null)).toBeNull();
+    expect(payDaysText(undefined, 2)).toBeNull();
   });
 });

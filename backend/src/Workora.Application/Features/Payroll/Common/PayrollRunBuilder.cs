@@ -22,6 +22,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     private readonly ICompanySettings _settings;
     private readonly IPayrollRepository _payrollRepository;
     private readonly ITaxDeclarationRepository _declarations;
+    private readonly ILossOfPayReader _lossOfPay;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PayrollRunBuilder"/> class.
@@ -34,8 +35,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         IOvertimeRequestRepository overtimeRepository,
         ICompanySettings settings,
         IPayrollRepository payrollRepository,
-        ITaxDeclarationRepository declarations)
+        ITaxDeclarationRepository declarations,
+        ILossOfPayReader lossOfPay)
     {
+        _lossOfPay = lossOfPay;
         _settings = settings;
         _payrollRepository = payrollRepository;
         _declarations = declarations;
@@ -100,14 +103,16 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             await _loanRepository.GetDueEmisAsync(run.CompanyId, monthEnd, cancellationToken));
 
         var overtimeRate = await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeRate, cancellationToken);
+        var inCompany = employees.Where(e => e.CompanyId == run.CompanyId).ToList();
+        var lossOfPay = await _lossOfPay.ForMonthAsync(run.CompanyId, run.PeriodYear, run.PeriodMonth, inCompany, cancellationToken);
         var payslips = new List<Payslip>();
         var outcomes = new Dictionary<int, PayrollAdjustments.Outcome>();
         var withoutSalary = 0;
 
-        foreach (var emp in employees.Where(e => e.CompanyId == run.CompanyId).OrderBy(e => e.EmployeeCode))
+        foreach (var emp in inCompany.OrderBy(e => e.EmployeeCode))
         {
-            var (paidDays, daysInMonth) = PayrollCalculator.PaidDays(run.PeriodYear, run.PeriodMonth, emp.HireDate, emp.TerminationDate);
-            if (paidDays == 0)
+            var (employedDays, daysInMonth) = PayrollCalculator.PaidDays(run.PeriodYear, run.PeriodMonth, emp.HireDate, emp.TerminationDate);
+            if (employedDays == 0)
             {
                 continue;
             }
@@ -128,6 +133,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
 
             var components = assignment.SalaryStructure.Components
                 .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue));
+            var lop = Math.Min(lossOfPay.GetValueOrDefault(emp.Id), employedDays);
+            var paidDays = employedDays - lop;
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
             var adjusted = PayrollAdjustments.Apply(
                 result.Gross, result.Deductions, result.Net,
@@ -177,7 +184,9 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 adjusted.Gross,
                 deductions,
                 net,
-                items));
+                items,
+                paidDays,
+                lop));
         }
 
         return new Calculation(payslips, outcomes, open, withoutSalary);

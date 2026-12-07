@@ -17,7 +17,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { PayrollStatusBadge } from '@/features/payroll/components/payroll-status';
 import { PayslipModal } from '@/features/payroll/components/payslip-modal';
-import { disbursementCsv, formatMoney, periodLabel } from '@/features/payroll/format';
+import { disbursementCsv, formatMoney, payDaysText, periodLabel } from '@/features/payroll/format';
 import { usePayrollRun, useRefreshPayroll } from '@/features/payroll/hooks/usePayroll';
 import { payrollService as svc } from '@/features/payroll/services/payroll.service';
 import type { Payslip } from '@/features/payroll/types';
@@ -114,6 +114,10 @@ function RunDetail({ id }: { id: number }) {
     {
       key: 'employee', header: 'Employee',
       cell: (p) => <div className="min-w-0"><p className="truncate font-medium text-slate-900 dark:text-slate-100">{p.employeeName}</p><p className="text-xs text-slate-500">{p.employeeCode}</p></div>,
+    },
+    {
+      key: 'days', header: 'Paid days', className: 'text-right',
+      cell: (p) => (p.paidDays == null ? '—' : <span title={payDaysText(p.paidDays, p.lopDays) ?? undefined} className={p.lopDays ? 'text-amber-700 dark:text-amber-400' : undefined}>{p.paidDays}</span>),
     },
     { key: 'gross', header: 'Gross', className: 'text-right', cell: (p) => money(p.grossSalary) },
     { key: 'deductions', header: 'Deductions', className: 'text-right', cell: (p) => money(p.totalDeductions) },

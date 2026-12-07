@@ -38,6 +38,11 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
     public bool AllowNegativeBalance { get; private set; }
 
     /// <summary>
+    /// False for unpaid leave (loss of pay): payroll deducts its working days from the days paid.
+    /// </summary>
+    public bool IsPaid { get; private set; } = true;
+
+    /// <summary>
     /// Brief description of the leave type policy.
     /// </summary>
     public string? Description { get; private set; }
@@ -57,7 +62,8 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
         decimal annualQuota,
         bool requiresHrApproval = false,
         bool allowNegativeBalance = false,
-        string? description = null)
+        string? description = null,
+        bool isPaid = true)
     {
         return new LeaveType
         {
@@ -68,6 +74,7 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
             RequiresHrApproval = requiresHrApproval,
             AllowNegativeBalance = allowNegativeBalance,
             Description = description,
+            IsPaid = isPaid,
             IsActive = true
         };
     }
@@ -89,5 +96,14 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
         RequiresHrApproval = requiresHrApproval;
         AllowNegativeBalance = allowNegativeBalance;
         Description = description;
+    }
+
+    /// <summary>
+    /// Marks the leave type paid, or unpaid (loss of pay).
+    /// </summary>
+    /// <param name="isPaid">Whether the leave is paid.</param>
+    public void SetPaid(bool isPaid)
+    {
+        IsPaid = isPaid;
     }
 }

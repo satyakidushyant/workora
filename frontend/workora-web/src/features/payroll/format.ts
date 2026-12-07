@@ -69,3 +69,12 @@ export function disbursementCsv(file: DisbursementFile): string {
   const rows = file.rows.map((r) => [r.employeeCode, r.employeeName, r.amount.toFixed(2), r.accountHolderName, r.bankName, r.accountNumber, r.branchCode]);
   return [head, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n');
 }
+
+const dayCount = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} day${n === 1 ? '' : 's'}`;
+
+/** "28.5 days paid · 1.5 days loss of pay", "30 days paid", or null when the payslip did not keep its days. */
+export function payDaysText(paidDays: number | null | undefined, lopDays: number | null | undefined): string | null {
+  if (paidDays == null) return null;
+  const paid = `${dayCount(paidDays)} paid`;
+  return lopDays ? `${paid} · ${dayCount(lopDays)} loss of pay` : paid;
+}

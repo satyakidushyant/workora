@@ -56,7 +56,8 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
             request.AnnualQuota,
             request.RequiresHrApproval,
             request.AllowNegativeBalance,
-            request.Description);
+            request.Description,
+            request.IsPaid);
 
         await _leaveRequestRepository.AddLeaveTypeAsync(leaveType, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

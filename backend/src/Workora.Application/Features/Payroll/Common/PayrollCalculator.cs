@@ -22,7 +22,7 @@ public static class PayrollCalculator
     public sealed record Line(string Name, string Code, ComponentType Type, decimal Amount);
 
     /// <summary>The worked-out payslip.</summary>
-    public sealed record Result(int PaidDays, int DaysInMonth, decimal Gross, decimal Deductions, decimal Net, IReadOnlyList<Line> Lines);
+    public sealed record Result(decimal PaidDays, int DaysInMonth, decimal Gross, decimal Deductions, decimal Net, IReadOnlyList<Line> Lines);
 
     /// <summary>
     /// Returns the days of the month the employee was employed (0 when not employed that month).
@@ -41,10 +41,10 @@ public static class PayrollCalculator
     /// <summary>
     /// Works out the payslip lines for a monthly basic of <paramref name="monthlyBasic"/>.
     /// </summary>
-    public static Result Calculate(decimal monthlyBasic, IEnumerable<ComponentInput> components, int paidDays, int daysInMonth)
+    public static Result Calculate(decimal monthlyBasic, IEnumerable<ComponentInput> components, decimal paidDays, int daysInMonth)
     {
         var list = components.ToList();
-        var fraction = daysInMonth <= 0 ? 0m : Math.Clamp((decimal)paidDays / daysInMonth, 0m, 1m);
+        var fraction = daysInMonth <= 0 ? 0m : Math.Clamp(paidDays / daysInMonth, 0m, 1m);
         var basic = Round(monthlyBasic * fraction);
 
         var earnings = new List<Line> { new("Basic", BasicCode, ComponentType.Earning, basic) };

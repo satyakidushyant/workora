@@ -14,6 +14,11 @@ public interface IAttendanceRepository : IRepository<AttendanceRecord>
     Task<AttendanceRecord?> GetByDateAsync(int employeeId, DateOnly date, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// A company's attendance marked absent or half day between two dates (read only).
+    /// </summary>
+    Task<IReadOnlyList<AttendanceRecord>> GetAbsencesAsync(int companyId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets attendance history for an employee within a date range.
     /// </summary>
     Task<IReadOnlyList<AttendanceRecord>> GetHistoryAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);

@@ -23,6 +23,8 @@ public class PayslipConfiguration : IEntityTypeConfiguration<Payslip>
         builder.Property(x => x.GrossSalary).HasPrecision(18, 2);
         builder.Property(x => x.TotalDeductions).HasPrecision(18, 2);
         builder.Property(x => x.NetSalary).HasPrecision(18, 2);
+        builder.Property(x => x.PaidDays).HasPrecision(5, 2);
+        builder.Property(x => x.LopDays).HasPrecision(5, 2);
 
         builder.HasOne(x => x.Employee)
             .WithMany()

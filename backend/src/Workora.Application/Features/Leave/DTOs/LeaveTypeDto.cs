@@ -13,6 +13,11 @@ public class LeaveTypeDto
     public decimal AnnualQuota { get; set; }
     public bool RequiresHrApproval { get; set; }
     public bool AllowNegativeBalance { get; set; }
+
+    /// <summary>
+    /// False for unpaid leave (loss of pay).
+    /// </summary>
+    public bool IsPaid { get; set; } = true;
     public string? Description { get; set; }
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

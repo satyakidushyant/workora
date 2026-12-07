@@ -26,6 +26,16 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<AttendanceRecord>> GetAbsencesAsync(int companyId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<AttendanceRecord>()
+            .AsNoTracking()
+            .Where(a => a.Employee.CompanyId == companyId && a.AttendanceDate >= startDate && a.AttendanceDate <= endDate
+                && (a.Status == AttendanceStatus.Absent || a.Status == AttendanceStatus.HalfDay))
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<AttendanceRecord>> GetHistoryAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceRecord>()

@@ -72,6 +72,16 @@ public class Payslip : TenantAuditableEntity
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
+    /// <summary>
+    /// Days paid in the month (days employed less loss-of-pay days); null on payslips calculated before it was kept.
+    /// </summary>
+    public decimal? PaidDays { get; private set; }
+
+    /// <summary>
+    /// Loss-of-pay days: working days of unpaid leave and days marked absent (a half day counts 0.5).
+    /// </summary>
+    public decimal? LopDays { get; private set; }
+
     private Payslip() { }
 
     /// <summary>
@@ -85,7 +95,9 @@ public class Payslip : TenantAuditableEntity
         decimal grossSalary,
         decimal totalDeductions,
         decimal netSalary,
-        IEnumerable<PayslipItem> items)
+        IEnumerable<PayslipItem> items,
+        decimal? paidDays = null,
+        decimal? lopDays = null)
     {
         var payslip = new Payslip
         {
@@ -96,6 +108,8 @@ public class Payslip : TenantAuditableEntity
             GrossSalary = grossSalary,
             TotalDeductions = totalDeductions,
             NetSalary = netSalary,
+            PaidDays = paidDays,
+            LopDays = lopDays,
             PaymentStatus = PaymentStatus.Pending,
             IsActive = true
         };

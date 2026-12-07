@@ -22,6 +22,7 @@ public class LeaveTypeConfiguration : IEntityTypeConfiguration<LeaveType>
         builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
         builder.Property(x => x.AnnualQuota).HasPrecision(5, 2);
         builder.Property(x => x.Description).HasMaxLength(500);
+        builder.Property(x => x.IsPaid).HasDefaultValue(true);
 
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 

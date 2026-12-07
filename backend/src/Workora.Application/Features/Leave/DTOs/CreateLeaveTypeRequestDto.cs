@@ -10,4 +10,5 @@ public record CreateLeaveTypeRequestDto(
     decimal AnnualQuota,
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
-    string? Description);
+    string? Description,
+    bool IsPaid = true);

@@ -9,4 +9,5 @@ public record UpdateLeaveTypeRequestDto(
     decimal AnnualQuota,
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
-    string? Description);
+    string? Description,
+    bool? IsPaid = null);

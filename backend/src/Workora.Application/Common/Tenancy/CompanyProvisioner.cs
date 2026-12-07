@@ -81,7 +81,7 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
 
         foreach (var (code, name, quota, allowNegative) in DefaultLeaveTypes)
         {
-            var leaveType = LeaveType.Create(company.Id, name, code, quota, allowNegativeBalance: allowNegative);
+            var leaveType = LeaveType.Create(company.Id, name, code, quota, allowNegativeBalance: allowNegative, isPaid: code != "LOP");
             leaveType.AssignTenant(tenantId);
             await _leaveTypes.AddAsync(leaveType, cancellationToken);
         }

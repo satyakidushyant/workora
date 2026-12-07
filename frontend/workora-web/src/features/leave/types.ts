@@ -19,6 +19,8 @@ export interface LeaveType {
   annualQuota: number;
   requiresHrApproval: boolean;
   allowNegativeBalance: boolean;
+  /** False for unpaid leave (loss of pay): payroll deducts its working days. */
+  isPaid: boolean;
   description: string | null;
   isActive: boolean;
   createdAt: string;
@@ -30,6 +32,7 @@ export interface LeaveTypeInput {
   annualQuota: number;
   requiresHrApproval: boolean;
   allowNegativeBalance: boolean;
+  isPaid: boolean;
   description: string | null;
 }
 

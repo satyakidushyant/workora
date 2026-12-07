@@ -38,6 +38,7 @@ function LeaveTypesPage() {
     { key: 'quota', header: 'Per year', cell: (t) => <span className="tabular-nums">{formatDays(t.annualQuota)}</span> },
     { key: 'approval', header: 'Approval', cell: (t) => (t.requiresHrApproval ? 'Manager, then HR' : 'Manager') },
     { key: 'negative', header: 'Beyond balance', cell: (t) => (t.allowNegativeBalance ? 'Allowed' : 'Not allowed') },
+    { key: 'pay', header: 'Pay', cell: (t) => (t.isPaid ? 'Paid' : <Badge tone="warning">Loss of pay</Badge>) },
     { key: 'status', header: 'Status', cell: (t) => (t.isActive ? <Badge tone="success">In use</Badge> : <Badge>Not in use</Badge>) },
     { key: 'actions', header: '', className: 'w-24 text-right', cell: (t) => (canManage ? <Button size="sm" variant="ghost" onClick={() => edit(t)}>Edit</Button> : null) },
   ];
