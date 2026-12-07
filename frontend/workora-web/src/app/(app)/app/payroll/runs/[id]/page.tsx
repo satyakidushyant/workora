@@ -129,10 +129,11 @@ function RunDetail({ id }: { id: number }) {
     <>
       <Link href="/app/payroll" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Payroll</Link>
       <PageHeader
-        title={`Payroll · ${period}`}
+        title={`${run.runType === 2 ? 'Off-cycle payroll' : 'Payroll'} · ${period}`}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <PayrollStatusBadge status={s} />
+            {run.runType === 2 && run.reason && <span>{run.reason} ·</span>}
             {run.processedAt && <span>Calculated {formatDate(run.processedAt)}</span>}
             {run.approvedAt && <span>· approved {formatDate(run.approvedAt)}</span>}
             {run.disbursedAt && <span>· paid {formatDate(run.disbursedAt)}</span>}
@@ -142,7 +143,7 @@ function RunDetail({ id }: { id: number }) {
           <>
             {canExport && (s === 3 || s === 4) && <Button variant="secondary" loading={busy === 'export'} onClick={exportFile}><Download className="h-4 w-4" /> Bank file</Button>}
             {canManage && s !== 4 && s !== 5 && <Button variant="secondary" onClick={() => setAction('cancel')}><Ban className="h-4 w-4" /> Cancel run</Button>}
-            {canProcess && (s === 1 || s === 2) && <Button variant="secondary" loading={busy === 'recalc'} onClick={recalc}><RefreshCw className="h-4 w-4" /> Calculate again</Button>}
+            {canProcess && run.runType !== 2 && (s === 1 || s === 2) && <Button variant="secondary" loading={busy === 'recalc'} onClick={recalc}><RefreshCw className="h-4 w-4" /> Calculate again</Button>}
             {canApprove && s === 2 && <Button disabled={run.payslips.length === 0} onClick={() => setAction('approve')}><CheckCircle2 className="h-4 w-4" /> Approve</Button>}
             {canDisburse && s === 3 && <Button onClick={() => setAction('disburse')}><Wallet className="h-4 w-4" /> Mark as paid</Button>}
           </>
@@ -150,7 +151,7 @@ function RunDetail({ id }: { id: number }) {
       />
 
       <div className="space-y-6">
-        {s === 5 && <Alert tone="danger" title="This run is cancelled">Employees cannot see these payslips. Run the month again from the payroll list to recalculate it.</Alert>}
+        {s === 5 && <Alert tone="danger" title="This run is cancelled">{run.runType === 2 ? 'Employees cannot see these payslips. Add a new off-cycle run to make the correction.' : 'Employees cannot see these payslips. Run the month again from the payroll list to recalculate it.'}</Alert>}
         {missing != null && missing > 0 && (
           <Alert tone="warning" title={`${missing} ${missing === 1 ? 'employee has' : 'employees have'} no salary`}>
             They were employed this month but have no salary assigned, so they got no payslip. Set their salary on their employee profile, then calculate again.

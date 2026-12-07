@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
-import type { DisbursementFile, PayrollStatusCode, SalaryAssignment, SalaryComponentInput } from './types';
+import type { DisbursementFile, OffCycleLine, PayrollRun, PayrollStatusCode, SalaryAssignment, SalaryComponentInput } from './types';
 
 const money = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -77,4 +77,26 @@ export function payDaysText(paidDays: number | null | undefined, lopDays: number
   if (paidDays == null) return null;
   const paid = `${dayCount(paidDays)} paid`;
   return lopDays ? `${paid} · ${dayCount(lopDays)} loss of pay` : paid;
+}
+
+/** Paid, recovered and net per employee of off-cycle lines, and the employees whose net would be below zero. */
+export function offCycleTotals(lines: Pick<OffCycleLine, 'employeeId' | 'type' | 'amount'>[]) {
+  const byEmployee = new Map<number, number>();
+  let paid = 0;
+  let recovered = 0;
+  for (const l of lines) {
+    const amount = Number.isFinite(l.amount) ? l.amount : 0;
+    if (!l.employeeId) continue;
+    if (l.type === 2) recovered += amount; else paid += amount;
+    byEmployee.set(l.employeeId, (byEmployee.get(l.employeeId) ?? 0) + (l.type === 2 ? -amount : amount));
+  }
+  const belowZero = [...byEmployee].filter(([, net]) => net < -0.004).map(([id]) => id);
+  return { paid, recovered, net: paid - recovered, employees: byEmployee.size, belowZero };
+}
+
+/** Regular runs that are approved or paid (the months an off-cycle run can correct), newest first. */
+export function lockedRuns(runs: PayrollRun[]): PayrollRun[] {
+  return runs
+    .filter((r) => (r.runType ?? 1) === 1 && (r.status === 3 || r.status === 4))
+    .sort((a, b) => b.periodYear - a.periodYear || b.periodMonth - a.periodMonth);
 }

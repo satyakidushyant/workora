@@ -68,6 +68,15 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
             if (user != null) approverUserId = user.Id;
         }
 
+        if (run.IsOffCycle)
+        {
+            // Off-cycle payslips are the adjustments entered; there is nothing to recalculate or settle.
+            run.Approve(approverUserId);
+            _payrollRepository.Update(run);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), PayrollMessages.RunApproved);
+        }
+
         // Settle the overtime, expense claims and loan instalments the payslips include. If any changed since the run
         // was calculated (approved, rejected, or settled by another run), the payslips are stale.
         var calculation = await _builder.CalculateAsync(run, cancellationToken);

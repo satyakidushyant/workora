@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { RequireModule, RequirePermission } from '@workora/shared/components/access/access';
+import { Badge } from '@workora/shared/components/ui/badge';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
 import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState } from '@workora/shared/components/ui/feedback';
@@ -22,7 +23,15 @@ function MyPayslips() {
   const [open, setOpen] = useState<Payslip | null>(null);
 
   const columns: Column<Payslip>[] = [
-    { key: 'month', header: 'Month', cell: (p) => <span className="font-medium text-slate-900 dark:text-slate-100">{periodLabel(p.periodMonth, p.periodYear)}</span> },
+    {
+      key: 'month', header: 'Month',
+      cell: (p) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-slate-900 dark:text-slate-100">{periodLabel(p.periodMonth, p.periodYear)}</span>
+          {p.isOffCycle && <Badge tone="info">Off-cycle</Badge>}
+        </span>
+      ),
+    },
     { key: 'gross', header: 'Gross', className: 'text-right', cell: (p) => <span className="tabular-nums">{formatMoney(p.grossSalary)}</span> },
     { key: 'deductions', header: 'Deductions', className: 'text-right', cell: (p) => <span className="tabular-nums">{formatMoney(p.totalDeductions)}</span> },
     { key: 'net', header: 'Net pay', className: 'text-right', cell: (p) => <span className="font-medium tabular-nums">{formatMoney(p.netSalary)}</span> },

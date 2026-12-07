@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { currentSalary, disbursementCsv, estimatePay, formatMoney, payDaysText, periodLabel } from './format';
-import type { SalaryAssignment } from './types';
+import { currentSalary, disbursementCsv, estimatePay, formatMoney, lockedRuns, offCycleTotals, payDaysText, periodLabel } from './format';
+import type { PayrollRun, SalaryAssignment } from './types';
 
 describe('payroll format', () => {
   it('formats money and periods', () => {
@@ -47,5 +47,21 @@ describe('payroll format', () => {
     expect(payDaysText(29, 1)).toBe('29 days paid · 1 day loss of pay');
     expect(payDaysText(null, null)).toBeNull();
     expect(payDaysText(undefined, 2)).toBeNull();
+  });
+
+  it('totals off-cycle adjustments per employee', () => {
+    const t = offCycleTotals([
+      { employeeId: 1, type: 1, amount: 2000 }, { employeeId: 1, type: 2, amount: 500 },
+      { employeeId: 2, type: 1, amount: 100 }, { employeeId: 2, type: 2, amount: 300 }, { employeeId: 0, type: 1, amount: 9 },
+    ]);
+    expect(t).toEqual({ paid: 2100, recovered: 800, net: 1300, employees: 2, belowZero: [2] });
+    expect(offCycleTotals([{ employeeId: 3, type: 1, amount: Number.NaN }]).net).toBe(0);
+  });
+
+  it('offers approved or paid regular runs to correct, newest first', () => {
+    const run = (id: number, month: number, year: number, status: 1 | 2 | 3 | 4 | 5, runType: 1 | 2 = 1) =>
+      ({ id, periodMonth: month, periodYear: year, status, runType }) as PayrollRun;
+    const out = lockedRuns([run(1, 1, 2027, 3), run(2, 2, 2027, 2), run(3, 12, 2026, 4), run(4, 3, 2027, 3, 2), run(5, 3, 2027, 5)]);
+    expect(out.map((r) => r.id)).toEqual([1, 3]);
   });
 });

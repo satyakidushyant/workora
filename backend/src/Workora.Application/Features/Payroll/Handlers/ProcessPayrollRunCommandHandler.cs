@@ -45,6 +45,11 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
+        if (run.IsOffCycle)
+        {
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.OffCycleIsNotRecalculated);
+        }
+
         if (!run.CanRecalculate)
         {
             return ApiResponse<PayrollRunDto>.Fail(run.Status == PayrollStatus.Disbursed

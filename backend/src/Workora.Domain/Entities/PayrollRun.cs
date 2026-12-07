@@ -29,6 +29,16 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     public PayrollStatus Status { get; private set; } = PayrollStatus.Draft;
 
     /// <summary>
+    /// Regular monthly payroll or off-cycle adjustment.
+    /// </summary>
+    public PayrollRunType RunType { get; private set; } = PayrollRunType.Regular;
+
+    /// <summary>
+    /// Why an off-cycle run was made (null for regular runs).
+    /// </summary>
+    public string? Reason { get; private set; }
+
+    /// <summary>
     /// Total aggregate gross salary across all payslips.
     /// </summary>
     public decimal TotalGrossPay { get; private set; }
@@ -92,6 +102,27 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     /// <summary>
     /// Adds generated payslips and recalculates aggregate totals.
     /// </summary>
+    /// <summary>
+    /// Starts an off-cycle adjustment run for a locked month.
+    /// </summary>
+    /// <param name="companyId">The company.</param>
+    /// <param name="periodMonth">The month corrected.</param>
+    /// <param name="periodYear">The year of that month.</param>
+    /// <param name="reason">Why the correction is made.</param>
+    /// <returns>The new run.</returns>
+    public static PayrollRun CreateOffCycle(int companyId, int periodMonth, int periodYear, string reason)
+    {
+        var run = Create(companyId, periodMonth, periodYear);
+        run.RunType = PayrollRunType.OffCycle;
+        run.Reason = reason;
+        return run;
+    }
+
+    /// <summary>
+    /// True for an off-cycle adjustment run.
+    /// </summary>
+    public bool IsOffCycle => RunType == PayrollRunType.OffCycle;
+
     public void SetPayslips(IEnumerable<Payslip> payslips)
     {
         _payslips.Clear();

@@ -22,7 +22,7 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
         return await _dbContext.Set<PayrollRun>()
             .Include(r => r.Payslips)
             .ThenInclude(p => p.Items)
-            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year, cancellationToken);
+            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year && r.RunType == PayrollRunType.Regular, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -113,7 +113,7 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
             .Include(r => r.Payslips).ThenInclude(p => p.Items)
             .Include(r => r.Payslips).ThenInclude(p => p.Employee)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year, cancellationToken);
+            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year && r.RunType == PayrollRunType.Regular, cancellationToken);
     }
 
     /// <inheritdoc />
@@ -159,5 +159,22 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
             .GroupBy(p => p.PayrollRunId)
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> HasOffCycleRunsAsync(int companyId, int month, int year, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<PayrollRun>()
+            .AnyAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year
+                && r.RunType == PayrollRunType.OffCycle && r.Status != PayrollStatus.Cancelled, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Employee>> GetCompanyEmployeesAsync(int companyId, IReadOnlyCollection<int> employeeIds, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<Employee>()
+            .AsNoTracking()
+            .Where(e => e.CompanyId == companyId && employeeIds.Contains(e.Id))
+            .ToListAsync(cancellationToken);
     }
 }

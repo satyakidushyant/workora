@@ -22,4 +22,5 @@ public record PayslipDto(
     IReadOnlyList<PayslipItemDto> Items,
     DateTimeOffset CreatedAt,
     decimal? PaidDays = null,
-    decimal? LopDays = null);
+    decimal? LopDays = null,
+    bool IsOffCycle = false);

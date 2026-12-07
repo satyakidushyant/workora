@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 
 namespace Workora.Persistence.Configurations;
 
@@ -18,7 +19,10 @@ public class PayrollRunConfiguration : IEntityTypeConfiguration<PayrollRun>
         builder.ToTable("payroll_runs");
         builder.HasKey(x => x.Id);
 
-        builder.HasIndex(x => new { x.CompanyId, x.PeriodMonth, x.PeriodYear }).IsUnique();
+        // One regular run per company and month; off-cycle adjustment runs are not limited.
+        builder.HasIndex(x => new { x.CompanyId, x.PeriodMonth, x.PeriodYear }).IsUnique().HasFilter("run_type = 1");
+        builder.Property(x => x.RunType).HasDefaultValue(PayrollRunType.Regular).HasSentinel(PayrollRunType.Regular);
+        builder.Property(x => x.Reason).HasMaxLength(500);
 
         builder.Property(x => x.TotalGrossPay).HasPrecision(18, 2);
         builder.Property(x => x.TotalDeductions).HasPrecision(18, 2);

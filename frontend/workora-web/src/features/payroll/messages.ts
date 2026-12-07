@@ -2,6 +2,11 @@
 export const PayrollMessages = {
   Enter: (label: string) => `Enter ${label}`,
   ChooseMonth: 'Choose a month',
+  ChooseLockedMonth: 'Choose the approved month to correct',
+  ChooseEmployee: 'Choose the employee',
+  AddAdjustment: 'Add at least one adjustment',
+  NetBelowZero: (who: string) => `Recoveries for ${who} are more than the amounts paid`,
+  OffCycleAdded: (period: string) => `Off-cycle run for ${period} added. Approve it to pay the adjustments.`,
   Required: 'Required',
   BASICIsBasicSalary: 'BASIC is the basic salary',
   LettersDigitsAndOnly: 'Letters, digits and _ only',

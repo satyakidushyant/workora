@@ -59,6 +59,11 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.ThisPayrollIsAlreadyCancelled);
         }
 
+        if (!run.IsOffCycle && await _payrollRepository.HasOffCycleRunsAsync(run.CompanyId, run.PeriodMonth, run.PeriodYear, cancellationToken))
+        {
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.CancelOffCycleRunsFirst);
+        }
+
         if (run.Status == PayrollStatus.Approved)
         {
             // Give back what the approval settled: instalments become due again, claims and overtime payable again.

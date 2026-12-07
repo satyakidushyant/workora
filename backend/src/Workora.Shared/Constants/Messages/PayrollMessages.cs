@@ -53,4 +53,17 @@ public static class PayrollMessages
     public const string EnterZeroOrMore = "Enter zero or more.";
     public const string PercentageCannotBeMoreThan100 = "A percentage cannot be more than 100.";
     public const string ValidStructureIDIsRequired = "Valid structure ID is required.";
+    public const string OffCycleNeedsLockedRun = "An off-cycle run corrects a locked payroll: approve this month's payroll first.";
+    public const string OffCycleRunCreated = "Off-cycle run added. Approve it to pay the adjustments.";
+    public const string OffCycleIsNotRecalculated = "An off-cycle run is not recalculated. Cancel it and add a new one.";
+    public const string CancelOffCycleRunsFirst = "This month has off-cycle runs. Cancel them before cancelling the payroll.";
+    public const string EnterTheReason = "Enter why the correction is made.";
+    public const string AddAtLeastOneAdjustment = "Add at least one adjustment.";
+    public const string TooManyAdjustments = "Add at most 500 adjustments.";
+    public const string ChooseTheEmployee = "Choose the employee.";
+    public const string EnterWhatTheAdjustmentIs = "Enter what the adjustment is.";
+    public const string AmountMustBeMoreThanZero = "The amount must be more than zero.";
+    public const string AmountIsTooLarge = "The amount is too large.";
+    public const string EmployeeNotInCompany = "One of the employees is not in this company.";
+    public const string NetPayBelowZeroFormat = "Recoveries for {0} are more than the amounts paid; net pay cannot be below zero.";
 }

@@ -131,6 +131,17 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
+    /// Adds an off-cycle adjustment run correcting a locked month of the active company.
+    /// </summary>
+    /// <param name="command">The month, the reason and the adjustments.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The off-cycle run with its payslips, ready to approve.</returns>
+    [HttpPost("runs/off-cycle")]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<PayrollRunDetailDto>> CreateOffCycleRun([FromBody] CreateOffCycleRunCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
     /// Approves a calculated payroll run.
     /// </summary>
     /// <param name="id">The payroll run ID.</param>

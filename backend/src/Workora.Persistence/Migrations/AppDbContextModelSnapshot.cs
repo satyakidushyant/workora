@@ -4819,6 +4819,17 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("processed_at");
 
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("RunType")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("run_type");
+
                     b.Property<int>("Status")
                         .HasColumnType("integer")
                         .HasColumnName("status");
@@ -4862,7 +4873,8 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("CompanyId", "PeriodMonth", "PeriodYear")
                         .IsUnique()
-                        .HasDatabaseName("ix_payroll_runs_company_id_period_month_period_year");
+                        .HasDatabaseName("ix_payroll_runs_company_id_period_month_period_year")
+                        .HasFilter("run_type = 1");
 
                     b.ToTable("payroll_runs", (string)null);
                 });

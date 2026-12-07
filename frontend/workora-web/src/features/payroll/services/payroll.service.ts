@@ -1,9 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
-import type {
-  AssignSalaryInput, DisbursementFile, Payslip, PayrollRun, PayrollRunDetail, PayrollRunQuery, SalaryAssignment, SalaryStructure, SalaryStructureInput,
-} from '../types';
+import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryStructure, SalaryStructureInput } from '../types';
 
 const base = '/api/v1/payroll';
 const silent = { silent: true };
@@ -14,6 +12,7 @@ export const payrollService = {
   run: async (id: number) => unwrap(await api.get<ApiResponse<PayrollRunDetail>>(`${base}/runs/${id}`)),
   createRun: async (companyId: number, periodMonth: number, periodYear: number) =>
     unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs`, { companyId, periodMonth, periodYear }, silent)),
+  createOffCycle: async (input: OffCycleInput) => unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs/off-cycle`, input, silent)),
   recalculate: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/process`, undefined, silent)),
   approve: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/approve`, undefined, silent)),
   disburse: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/disburse`, undefined, silent)),

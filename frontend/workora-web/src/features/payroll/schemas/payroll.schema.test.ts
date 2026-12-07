@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { salarySchema, structureSchema } from './payroll.schema';
+import { offCycleSchema, salarySchema, structureSchema } from './payroll.schema';
 
 const comp = (code: string, calculationType: 1 | 2 | 3 = 1, defaultValue = 10) =>
   ({ name: code, code, type: 1 as const, calculationType, defaultValue, isTaxable: true });
@@ -22,5 +22,17 @@ describe('payroll schemas', () => {
     expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 0, effectiveFrom: '2026-12-01' }).success).toBe(false);
     expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 30000, effectiveFrom: '' }).success).toBe(false);
     expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 30000, effectiveFrom: '2026-12-01' }).success).toBe(true);
+  });
+
+  it('checks an off-cycle run: month, reason, lines and net pay', () => {
+    const line = (employeeId: number, type: 1 | 2, amount: number) => ({ employeeId, name: 'Arrears', type, amount });
+    expect(offCycleSchema.safeParse({ runId: 4, reason: 'March arrears', lines: [line(1, 1, 2000), line(1, 2, 500)] }).success).toBe(true);
+    const empty = offCycleSchema.safeParse({ runId: Number.NaN, reason: ' ', lines: [] });
+    expect(empty.success).toBe(false);
+    expect(empty.error!.issues.map((i) => i.path.join('.'))).toEqual(expect.arrayContaining(['runId', 'reason', 'lines']));
+    const below = offCycleSchema.safeParse({ runId: 4, reason: 'Fix', lines: [line(1, 1, 100), line(2, 1, 50), line(1, 2, 300)] });
+    expect(below.error!.issues.map((i) => i.path.join('.'))).toEqual(['lines.2.amount']);
+    const bad = offCycleSchema.safeParse({ runId: 4, reason: 'Fix', lines: [{ employeeId: Number.NaN, name: '', type: 1, amount: 0 }] });
+    expect(bad.error!.issues.map((i) => i.path.join('.'))).toEqual(expect.arrayContaining(['lines.0.employeeId', 'lines.0.name', 'lines.0.amount']));
   });
 });

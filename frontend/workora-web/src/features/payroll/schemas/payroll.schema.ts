@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PayrollMessages } from '@/features/payroll/messages';
+import { offCycleTotals } from '../format';
 
 const amount = (label: string) => z.number({ error: PayrollMessages.Enter(label) });
 
@@ -45,3 +46,22 @@ export const salarySchema = z.object({
   effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, PayrollMessages.ChooseDate),
 });
 export type SalaryForm = z.infer<typeof salarySchema>;
+
+export const offCycleSchema = z
+  .object({
+    runId: z.number({ error: PayrollMessages.ChooseLockedMonth }).int().positive(PayrollMessages.ChooseLockedMonth),
+    reason: z.string().trim().min(1, PayrollMessages.Required).max(500),
+    lines: z.array(z.object({
+      employeeId: z.number({ error: PayrollMessages.ChooseEmployee }).int().positive(PayrollMessages.ChooseEmployee),
+      name: z.string().trim().min(1, PayrollMessages.Required).max(100),
+      type: z.union([z.literal(1), z.literal(2)]),
+      amount: amount('the amount').positive(PayrollMessages.MustBeAboveZero).max(100_000_000, PayrollMessages.TooLarge),
+    })).min(1, PayrollMessages.AddAdjustment).max(500),
+  })
+  .superRefine((v, ctx) => {
+    for (const id of offCycleTotals(v.lines).belowZero) {
+      const i = v.lines.map((l) => l.employeeId).lastIndexOf(id);
+      ctx.addIssue({ code: 'custom', path: ['lines', i, 'amount'], message: PayrollMessages.NetBelowZero('this employee') });
+    }
+  });
+export type OffCycleForm = z.infer<typeof offCycleSchema>;

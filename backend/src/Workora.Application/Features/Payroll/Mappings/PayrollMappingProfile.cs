@@ -1,6 +1,7 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Payroll.Mappings;
 
@@ -26,6 +27,7 @@ public class PayrollMappingProfile : Profile
         CreateMap<Payslip, PayslipDto>()
             .ForCtorParam(nameof(PayslipDto.PeriodMonth), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodMonth : 0))
             .ForCtorParam(nameof(PayslipDto.PeriodYear), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodYear : 0))
+            .ForCtorParam(nameof(PayslipDto.IsOffCycle), opt => opt.MapFrom(s => s.PayrollRun != null && s.PayrollRun.RunType == PayrollRunType.OffCycle))
             .ForMember(d => d.Items, opt => opt.MapFrom(s => s.Items));
 
         CreateMap<PayrollRun, PayrollRunDto>()

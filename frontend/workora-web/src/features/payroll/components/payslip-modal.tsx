@@ -40,7 +40,7 @@ export function PayslipModal({ payslip, onOpenChange }: { payslip: Payslip | nul
     <Modal
       open
       onOpenChange={onOpenChange}
-      title={`Payslip · ${periodLabel(p.periodMonth, p.periodYear)}`}
+      title={`${p.isOffCycle ? 'Off-cycle payslip' : 'Payslip'} · ${periodLabel(p.periodMonth, p.periodYear)}`}
       description={`${p.employeeName} · ${p.employeeCode}`}
       footer={<Button variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>}
     >

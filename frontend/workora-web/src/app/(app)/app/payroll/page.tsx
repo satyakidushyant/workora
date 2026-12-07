@@ -1,9 +1,10 @@
 'use client';
 
-import { Play } from 'lucide-react';
+import { FilePlus2, Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
+import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
 import { DataTable, Pagination, type Column } from '@workora/shared/components/ui/data-table';
@@ -14,6 +15,7 @@ import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { PayrollStatusBadge } from '@/features/payroll/components/payroll-status';
 import { PayrollTabs } from '@/features/payroll/components/payroll-tabs';
+import { OffCycleModal } from '@/features/payroll/components/off-cycle-modal';
 import { RunPayrollModal } from '@/features/payroll/components/run-payroll-modal';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
 import { usePayrollRuns } from '@/features/payroll/hooks/usePayroll';
@@ -31,9 +33,18 @@ function PayrollRunsPage() {
   });
   const canManage = useHasPermission(Permissions.PayrollManage);
   const [runOpen, setRunOpen] = useState(false);
+  const [offCycleOpen, setOffCycleOpen] = useState(false);
 
   const columns: Column<PayrollRun>[] = [
-    { key: 'month', header: 'Month', cell: (r) => <span className="font-medium text-slate-900 dark:text-slate-100">{periodLabel(r.periodMonth, r.periodYear)}</span> },
+    {
+      key: 'month', header: 'Month',
+      cell: (r) => (
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="font-medium text-slate-900 dark:text-slate-100">{periodLabel(r.periodMonth, r.periodYear)}</span>
+          {r.runType === 2 && <span title={r.reason ?? undefined}><Badge tone="info">Off-cycle</Badge></span>}
+        </span>
+      ),
+    },
     { key: 'people', header: 'Payslips', cell: (r) => <span className="tabular-nums">{r.totalEmployees}</span> },
     { key: 'gross', header: 'Gross', className: 'text-right', cell: (r) => money(r.totalGrossPay) },
     { key: 'deductions', header: 'Deductions', className: 'text-right', cell: (r) => money(r.totalDeductions) },
@@ -46,7 +57,12 @@ function PayrollRunsPage() {
       <PageHeader
         title="Payroll"
         description="Monthly payroll runs of the active company. Calculate, check, approve, then mark as paid."
-        actions={canManage && <Button onClick={() => setRunOpen(true)}><Play className="h-4 w-4" /> Run payroll</Button>}
+        actions={canManage && (
+          <>
+            <Button variant="secondary" onClick={() => setOffCycleOpen(true)}><FilePlus2 className="h-4 w-4" /> Off-cycle run</Button>
+            <Button onClick={() => setRunOpen(true)}><Play className="h-4 w-4" /> Run payroll</Button>
+          </>
+        )}
       />
       <PayrollTabs />
       <CompanyNote />
@@ -72,6 +88,7 @@ function PayrollRunsPage() {
         {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
       </Card>
       <RunPayrollModal open={runOpen} onOpenChange={setRunOpen} />
+      {canManage && <OffCycleModal open={offCycleOpen} onOpenChange={setOffCycleOpen} />}
     </>
   );
 }

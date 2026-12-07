@@ -20,7 +20,9 @@ public record PayrollRunDetailDto(
     DateTimeOffset? ApprovedAt,
     DateTimeOffset? DisbursedAt,
     IReadOnlyList<PayslipDto> Payslips,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    PayrollRunType RunType = PayrollRunType.Regular,
+    string? Reason = null)
 {
     /// <summary>
     /// Employees employed in the month who got no payslip because no salary is assigned (only set right after a calculation).

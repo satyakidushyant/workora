@@ -30,6 +30,10 @@ export interface PayrollRun {
   approvedAt: string | null;
   disbursedAt: string | null;
   createdAt: string;
+  /** 1: the month's payroll; 2: an off-cycle adjustment run correcting a locked month. */
+  runType: PayrollRunTypeCode;
+  /** Why an off-cycle run was made. */
+  reason: string | null;
   /** Only set right after a calculation. */
   employeesWithoutSalary?: number | null;
 }
@@ -62,6 +66,8 @@ export interface Payslip {
   paidDays?: number | null;
   /** Loss-of-pay days: unpaid leave and days marked absent (a half day counts 0.5). */
   lopDays?: number | null;
+  /** From an off-cycle adjustment run. */
+  isOffCycle?: boolean;
 }
 
 export interface PayrollRunDetail extends Omit<PayrollRun, 'totalEmployees'> {
@@ -148,4 +154,21 @@ export interface PayrollRunQuery {
   pageNumber: number;
   pageSize: number;
   status?: PayrollStatusCode;
+}
+
+export type PayrollRunTypeCode = 1 | 2;
+
+/** One adjustment of an off-cycle run. */
+export interface OffCycleLine {
+  employeeId: number;
+  name: string;
+  type: ComponentTypeCode;
+  amount: number;
+}
+
+export interface OffCycleInput {
+  periodMonth: number;
+  periodYear: number;
+  reason: string;
+  lines: OffCycleLine[];
 }
