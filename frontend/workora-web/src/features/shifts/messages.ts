@@ -25,4 +25,9 @@ export const ShiftMessages = {
   ThisDepartmentHasNoCurrent: 'This department has no current employees.',
   ShiftAssignedTo: (ids: number, ids2: string) => `Shift assigned to ${ids} ${ids2}`,
   ShiftAssignmentEnded: 'Shift assignment ended',
+  QuarterHours: 'Use steps of a quarter hour',
+  MoreThanZero: 'More than 0 hours',
+  HalfDayShorterThanShift: 'Shorter than the shift',
+  FullDayNoLongerThanShift: 'No longer than the shift',
+  HalfDayBelowFullDay: 'Fewer hours than a full day',
 } as const;

@@ -66,7 +66,9 @@ public class UpdateShiftCommandHandler : IRequestHandler<UpdateShiftCommand, Api
             request.GracePeriodMinutes,
             request.BreakMinutes,
             request.BranchId,
-            request.Description);
+            request.Description,
+            request.HalfDayHours,
+            request.FullDayHours);
 
         _shiftRepository.Update(shift);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

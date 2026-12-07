@@ -1,9 +1,11 @@
+using System.Globalization;
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -79,10 +81,21 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         }
 
         existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
+        var shortDay = existing.ApplyDayThresholds(existing.Shift);
         _attendanceRepository.Update(existing);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(existing);
-        return ApiResponse<AttendanceRecordDto>.Success(dto, AttendanceMessages.CheckedOut);
+        var message = shortDay switch
+        {
+            AttendanceStatus.HalfDay => string.Format(CultureInfo.InvariantCulture, AttendanceMessages.CheckedOutHalfDayFormat,
+                Hours(existing.WorkingHours), Hours(existing.Shift!.FullDayHours!.Value)),
+            AttendanceStatus.Absent => string.Format(CultureInfo.InvariantCulture, AttendanceMessages.CheckedOutAbsentFormat,
+                Hours(existing.WorkingHours), Hours(existing.Shift!.HalfDayHours!.Value)),
+            _ => AttendanceMessages.CheckedOut
+        };
+        return ApiResponse<AttendanceRecordDto>.Success(dto, message);
     }
+
+    private static string Hours(decimal hours) => hours.ToString("0.##", CultureInfo.InvariantCulture);
 }

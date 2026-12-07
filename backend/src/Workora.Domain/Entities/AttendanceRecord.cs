@@ -130,6 +130,27 @@ public class AttendanceRecord : TenantAuditableEntity
     }
 
     /// <summary>
+    /// Applies the shift's half-day and full-day thresholds to a day the employee checked in and out of: a day counted
+    /// as present or late becomes a half day or absent when too few hours were worked. Returns the new status, or null
+    /// when the day stands.
+    /// </summary>
+    public AttendanceStatus? ApplyDayThresholds(Shift? shift)
+    {
+        if (shift == null || !CheckInTime.HasValue || !CheckOutTime.HasValue || Status is not (AttendanceStatus.Present or AttendanceStatus.Late))
+        {
+            return null;
+        }
+
+        var status = shift.ShortDayStatus(WorkingHours);
+        if (status.HasValue)
+        {
+            Status = status.Value;
+        }
+
+        return status;
+    }
+
+    /// <summary>
     /// Applies an approved correction to the attendance record.
     /// </summary>
     public void ApplyCorrection(DateTimeOffset? checkInTime, DateTimeOffset? checkOutTime, AttendanceStatus status, decimal expectedShiftHours = 8.0m)

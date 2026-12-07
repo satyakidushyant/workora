@@ -673,6 +673,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-18.3 | The system shall generate monthly OT pay registers per company from approved OT requests. | Should |
 | FR-18.4 | OT calculation shall feed the payroll engine for OT pay inclusion. | Must |
 
+**As built (2026-12-07), day thresholds per shift (FR-18.1):** Besides the grace period, each shift can have full-day and half-day hours (both optional, in quarter hours). When an employee checks out, a day with fewer hours between check-in and check-out than the full-day hours counts as a half day, and fewer than the half-day hours as absent; the check-out message tells them. The shifts list shows each shift's thresholds. Days marked by HR, corrected or imported are not changed, and shifts without thresholds work as before.
+
 ---
 
 ### 3.19 Attendance Regularization & Corrections

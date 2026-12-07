@@ -3,6 +3,8 @@ import { shiftMinutes } from '../time';
 import { ShiftMessages } from '@/features/shifts/messages';
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, ShiftMessages.EnterTime);
+/** Optional hours in quarter-hour steps; an empty field is null. */
+const hours = z.number().positive(ShiftMessages.MoreThanZero).multipleOf(0.25, ShiftMessages.QuarterHours).nullable();
 const minutes = (max: number, label: string) =>
   z.number({ error: ShiftMessages.Enter(label) }).int(ShiftMessages.WholeMinutes).min(0, ShiftMessages.CannotBeNegative).max(max, ShiftMessages.AtMostMinutes(max));
 
@@ -15,6 +17,8 @@ export const shiftSchema = z
     spansMidnight: z.boolean(),
     gracePeriodMinutes: minutes(240, 'the grace period'),
     breakMinutes: minutes(480, 'the break'),
+    halfDayHours: hours,
+    fullDayHours: hours,
     branchId: z.number().int().positive().nullable(),
     description: z.string().trim().max(500).optional(),
   })
@@ -31,8 +35,18 @@ export const shiftSchema = z
       ctx.addIssue({ code: 'custom', path: ['endTime'], message: ShiftMessages.NextDayShiftMustEnd });
       return;
     }
-    if (v.breakMinutes >= shiftMinutes(v.startTime, v.endTime, v.spansMidnight)) {
+    const length = shiftMinutes(v.startTime, v.endTime, v.spansMidnight);
+    if (v.breakMinutes >= length) {
       ctx.addIssue({ code: 'custom', path: ['breakMinutes'], message: ShiftMessages.BreakMustBeShorterThan });
+    }
+    if (v.halfDayHours != null && v.halfDayHours * 60 >= length) {
+      ctx.addIssue({ code: 'custom', path: ['halfDayHours'], message: ShiftMessages.HalfDayShorterThanShift });
+    }
+    if (v.fullDayHours != null && v.fullDayHours * 60 > length) {
+      ctx.addIssue({ code: 'custom', path: ['fullDayHours'], message: ShiftMessages.FullDayNoLongerThanShift });
+    }
+    if (v.halfDayHours != null && v.fullDayHours != null && v.halfDayHours >= v.fullDayHours) {
+      ctx.addIssue({ code: 'custom', path: ['halfDayHours'], message: ShiftMessages.HalfDayBelowFullDay });
     }
   });
 export type ShiftForm = z.infer<typeof shiftSchema>;

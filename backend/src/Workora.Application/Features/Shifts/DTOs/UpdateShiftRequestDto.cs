@@ -12,4 +12,6 @@ public record UpdateShiftRequestDto(
     int GracePeriodMinutes,
     int BreakMinutes,
     int? BranchId,
-    string? Description);
+    string? Description,
+    decimal? HalfDayHours = null,
+    decimal? FullDayHours = null);

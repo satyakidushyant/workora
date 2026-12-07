@@ -15,6 +15,8 @@ public record ShiftDto(
     bool SpansMidnight,
     int GracePeriodMinutes,
     int BreakMinutes,
+    decimal? HalfDayHours,
+    decimal? FullDayHours,
     string? Description,
     bool IsActive,
     DateTimeOffset CreatedAt);

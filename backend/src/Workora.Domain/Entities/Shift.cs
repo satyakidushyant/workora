@@ -1,5 +1,7 @@
 using Workora.Domain.Common;
 
+using Workora.Domain.Enums;
+
 namespace Workora.Domain.Entities;
 
 /// <summary>
@@ -53,6 +55,16 @@ public class Shift : TenantAuditableEntity, ICompanyScoped
     public int BreakMinutes { get; private set; } = 60;
 
     /// <summary>
+    /// Hours between check-in and check-out below which the day counts as absent; null when not applied.
+    /// </summary>
+    public decimal? HalfDayHours { get; private set; }
+
+    /// <summary>
+    /// Hours between check-in and check-out below which the day counts as a half day; null when not applied.
+    /// </summary>
+    public decimal? FullDayHours { get; private set; }
+
+    /// <summary>
     /// Brief description of the shift.
     /// </summary>
     public string? Description { get; private set; }
@@ -75,10 +87,14 @@ public class Shift : TenantAuditableEntity, ICompanyScoped
         int gracePeriodMinutes = 15,
         int breakMinutes = 60,
         int? branchId = null,
-        string? description = null)
+        string? description = null,
+        decimal? halfDayHours = null,
+        decimal? fullDayHours = null)
     {
         return new Shift
         {
+            HalfDayHours = halfDayHours,
+            FullDayHours = fullDayHours,
             CompanyId = companyId,
             Name = name,
             Code = code.ToUpperInvariant(),
@@ -108,6 +124,25 @@ public class Shift : TenantAuditableEntity, ICompanyScoped
     public decimal ExpectedWorkHours => Math.Max(0, DurationMinutes(StartTime, EndTime, SpansMidnight) - BreakMinutes) / 60m;
 
     /// <summary>
+    /// How a worked day of <paramref name="workedHours"/> counts under this shift's thresholds: absent below the half-day
+    /// hours, a half day below the full-day hours, otherwise null (the day stands as checked in).
+    /// </summary>
+    public AttendanceStatus? ShortDayStatus(decimal workedHours)
+    {
+        if (HalfDayHours is decimal half && workedHours < half)
+        {
+            return AttendanceStatus.Absent;
+        }
+
+        if (FullDayHours is decimal full && workedHours < full)
+        {
+            return AttendanceStatus.HalfDay;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Updates shift details.
     /// </summary>
     public void Update(
@@ -119,8 +154,12 @@ public class Shift : TenantAuditableEntity, ICompanyScoped
         int gracePeriodMinutes,
         int breakMinutes,
         int? branchId,
-        string? description)
+        string? description,
+        decimal? halfDayHours = null,
+        decimal? fullDayHours = null)
     {
+        HalfDayHours = halfDayHours;
+        FullDayHours = fullDayHours;
         Name = name;
         Code = code.ToUpperInvariant();
         StartTime = startTime;

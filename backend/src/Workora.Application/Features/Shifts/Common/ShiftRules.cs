@@ -53,4 +53,43 @@ public static class ShiftRules
             }
         });
     }
+
+    /// <summary>
+    /// Half-day and full-day hours, each optional: more than 0, the half day shorter than the shift, the full day no
+    /// longer than it, and the half day fewer than the full day when both are set.
+    /// </summary>
+    public static void AddDayThresholdRules<T>(
+        AbstractValidator<T> validator,
+        Func<T, TimeOnly> start,
+        Func<T, TimeOnly> end,
+        Func<T, bool> spansMidnight,
+        Func<T, decimal?> halfDayHours,
+        Func<T, decimal?> fullDayHours)
+    {
+        validator.RuleFor(x => x).Custom((x, ctx) =>
+        {
+            if (start(x) == end(x))
+            {
+                return;
+            }
+
+            var length = Shift.DurationMinutes(start(x), end(x), spansMidnight(x)) / 60m;
+            var half = halfDayHours(x);
+            var full = fullDayHours(x);
+            if (half is decimal h && (h <= 0 || h >= length))
+            {
+                ctx.AddFailure("HalfDayHours", ShiftMessages.HalfDayHoursOutOfRange);
+            }
+
+            if (full is decimal f && (f <= 0 || f > length))
+            {
+                ctx.AddFailure("FullDayHours", ShiftMessages.FullDayHoursOutOfRange);
+            }
+
+            if (half is decimal h2 && full is decimal f2 && h2 >= f2)
+            {
+                ctx.AddFailure("HalfDayHours", ShiftMessages.HalfDayMustBeBelowFullDay);
+            }
+        });
+    }
 }

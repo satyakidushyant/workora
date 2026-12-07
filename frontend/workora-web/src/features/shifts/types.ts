@@ -12,6 +12,10 @@ export interface Shift {
   spansMidnight: boolean;
   gracePeriodMinutes: number;
   breakMinutes: number;
+  /** Hours from check-in to check-out below which the day counts as absent; null when not applied. */
+  halfDayHours: number | null;
+  /** Hours from check-in to check-out below which the day counts as a half day; null when not applied. */
+  fullDayHours: number | null;
   description: string | null;
   isActive: boolean;
   createdAt: string;
@@ -25,6 +29,8 @@ export interface ShiftInput {
   spansMidnight: boolean;
   gracePeriodMinutes: number;
   breakMinutes: number;
+  halfDayHours: number | null;
+  fullDayHours: number | null;
   branchId: number | null;
   description: string | null;
 }

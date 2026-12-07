@@ -21,7 +21,7 @@ import { ShiftModal } from '@/features/shifts/components/shift-modal';
 import { ShiftTabs } from '@/features/shifts/components/shift-tabs';
 import { useRefreshShifts, useShifts } from '@/features/shifts/hooks/useShifts';
 import { shiftsService as svc } from '@/features/shifts/services/shifts.service';
-import { formatMinutes, formatShiftTimes, workMinutes } from '@/features/shifts/time';
+import { dayThresholdsLabel, formatMinutes, formatShiftTimes, workMinutes } from '@/features/shifts/time';
 import type { Shift } from '@/features/shifts/types';
 import { ShiftMessages } from '@/features/shifts/messages';
 
@@ -54,6 +54,7 @@ export default function ShiftsPage() {
     { key: 'time', header: 'Timing', cell: (s) => <span className="tabular-nums">{formatShiftTimes(s)}</span> },
     { key: 'work', header: 'Working time', cell: (s) => `${formatMinutes(workMinutes(s))} (break ${formatMinutes(s.breakMinutes)})` },
     { key: 'grace', header: 'Grace', cell: (s) => (s.gracePeriodMinutes ? `${s.gracePeriodMinutes} min` : 'None') },
+    { key: 'short', header: 'Short days', cell: (s) => <span className="text-sm">{dayThresholdsLabel(s) ?? 'Not applied'}</span> },
     { key: 'branch', header: 'Branch', cell: (s) => branchName(s.branchId) },
     {
       key: 'actions',

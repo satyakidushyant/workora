@@ -33,6 +33,14 @@ export function formatShiftTimes(s: { startTime: string; endTime: string; spansM
   return `${toInputTime(s.startTime)} – ${toInputTime(s.endTime)}${s.spansMidnight ? ' (next day)' : ''}`;
 }
 
+/** "Half day under 4 h · absent under 2 h", or null when the shift has no thresholds. */
+export function dayThresholdsLabel(s: { halfDayHours: number | null; fullDayHours: number | null }): string | null {
+  const parts: string[] = [];
+  if (s.fullDayHours != null) parts.push(`Half day under ${formatMinutes(Math.round(s.fullDayHours * 60))}`);
+  if (s.halfDayHours != null) parts.push(`${parts.length ? 'absent' : 'Absent'} under ${formatMinutes(Math.round(s.halfDayHours * 60))}`);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 /** Expected working time of a shift: its length minus the break. */
 export function workMinutes(s: { startTime: string; endTime: string; spansMidnight: boolean; breakMinutes: number }): number {
   return Math.max(0, shiftMinutes(s.startTime, s.endTime, s.spansMidnight) - s.breakMinutes);

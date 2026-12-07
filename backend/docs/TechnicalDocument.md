@@ -2159,6 +2159,7 @@ Workora.Application/Features/{Module}/
 - **Commands**: `ConfigureAttendancePolicyCommand`, `SubmitOTRequestCommand`, `ApproveOTRequestCommand`, `RejectOTRequestCommand`
 - **Queries**: `GetAttendancePolicyQuery`, `ListOTRequestsQuery`, `GetOTReportQuery`
 - **As built (2026-12-03)**: overtime requests only, with `CreateOvertimeCommand`, `CancelOvertimeCommand`, `ReviewOvertimeCommand` (approve or reject), `GetOvertimeListQuery` and `GetMyOvertimeQuery`. Attendance-policy OT slabs and the OT report are not built; pay is a fixed 2× rate through payroll (§7.1). See `overtime_requests` in §11.9.
+- **As built (2026-12-07), day thresholds per shift (FR-18.1)**: the grace period was already per shift. `shifts.half_day_hours` and `shifts.full_day_hours` (nullable `numeric(4,2)`, migration `AddShiftDayThresholds`) are set on `CreateShiftCommand` / `UpdateShiftCommand`: each optional, more than 0, the half day shorter than the shift, the full day no longer than it, the half day fewer than the full day. At check-out (`CheckOutCommandHandler`), `AttendanceRecord.ApplyDayThresholds` compares the hours between check-in and check-out with the record's shift (`Shift.ShortDayStatus`): a day counted Present or Late becomes Absent below the half-day hours and HalfDay below the full-day hours, and the check-out message says so. Shifts without thresholds, days without a check-out, manual marking, corrections and imports are unchanged. The OT pay register (FR-18.3) is not built.
 
 ### 12.19 Attendance Regularization & Corrections [FR-19]
 - **Primary Actor**: Employee / Manager / HR Admin
@@ -2569,8 +2570,8 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/overtime/me/{id}/cancel` | POST | `overtime.self` | Cancel own pending request |
 | **Shifts & Rosters** | `/api/v1/shifts` | GET | `shifts.view` | List shift definitions |
 | | `/api/v1/shifts/{id}` | GET | `shifts.view` | Get shift details |
-| | `/api/v1/shifts` | POST | `shifts.manage` | Create shift definition |
-| | `/api/v1/shifts/{id}` | PUT | `shifts.manage` | Update shift |
+| | `/api/v1/shifts` | POST | `shifts.manage` | Create shift definition (optional `halfDayHours`, `fullDayHours`) |
+| | `/api/v1/shifts/{id}` | PUT | `shifts.manage` | Update shift (optional `halfDayHours`, `fullDayHours`) |
 | | `/api/v1/shifts/{id}` | DELETE | `shifts.manage` | Delete shift |
 | | `/api/v1/shifts/roster` | GET | `shifts.view` | Get monthly shift roster |
 | | `/api/v1/shifts/roster/assign` | POST | `shifts.manage` | Assign rotational roster |

@@ -22,6 +22,8 @@ export const SelfServiceMessages = {
   CheckedInAt: (checkInTime: string) => `Checked in at ${checkInTime}`,
   CheckedOutAt: (checkOutTime: string) => `Checked out at ${checkOutTime}`,
   MarkedLateForYourShift: 'Marked late for your shift.',
+  CountsAsHalfDay: 'Fewer hours than a full day on your shift: today counts as a half day.',
+  CountsAsAbsent: 'Fewer hours than a half day on your shift: today counts as absent.',
   CouldNotCheckIn: 'Could not check in',
   CouldNotCheckOut: 'Could not check out',
 } as const;

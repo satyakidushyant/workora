@@ -5974,9 +5974,19 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("end_time");
 
+                    b.Property<decimal?>("FullDayHours")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("full_day_hours");
+
                     b.Property<int>("GracePeriodMinutes")
                         .HasColumnType("integer")
                         .HasColumnName("grace_period_minutes");
+
+                    b.Property<decimal?>("HalfDayHours")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("half_day_hours");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")

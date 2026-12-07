@@ -19,9 +19,10 @@ import { formatMinutes, shiftMinutes, toApiTime, toInputTime } from '../time';
 import type { Shift } from '../types';
 import { ShiftMessages } from '@/features/shifts/messages';
 
-const fields = ['name', 'code', 'startTime', 'endTime', 'spansMidnight', 'gracePeriodMinutes', 'breakMinutes', 'branchId', 'description'] as const;
+const fields = ['name', 'code', 'startTime', 'endTime', 'spansMidnight', 'gracePeriodMinutes', 'breakMinutes', 'halfDayHours', 'fullDayHours', 'branchId', 'description'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) };
+const optionalHours = optionalId;
 
 export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: Shift | null }) {
   const refresh = useRefreshShifts();
@@ -37,9 +38,9 @@ export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onO
       ? {
           name: editing.name, code: editing.code, startTime: toInputTime(editing.startTime), endTime: toInputTime(editing.endTime),
           spansMidnight: editing.spansMidnight, gracePeriodMinutes: editing.gracePeriodMinutes, breakMinutes: editing.breakMinutes,
-          branchId: editing.branchId, description: editing.description ?? '',
+          halfDayHours: editing.halfDayHours, fullDayHours: editing.fullDayHours, branchId: editing.branchId, description: editing.description ?? '',
         }
-      : { name: '', code: '', startTime: '09:00', endTime: '18:00', spansMidnight: false, gracePeriodMinutes: 15, breakMinutes: 60, branchId: null, description: '' });
+      : { name: '', code: '', startTime: '09:00', endTime: '18:00', spansMidnight: false, gracePeriodMinutes: 15, breakMinutes: 60, halfDayHours: null, fullDayHours: null, branchId: null, description: '' });
   }, [open, editing, reset]);
 
   const [start, end, spans, brk] = watch(['startTime', 'endTime', 'spansMidnight', 'breakMinutes']);
@@ -87,6 +88,14 @@ export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onO
         <div className="flex items-end pb-2 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
           {work > 0 ? <>Working time: <span className="ml-1 font-medium text-slate-900 dark:text-slate-100">{formatMinutes(work)}</span></> : null}
         </div>
+        <Field label="Full day (hours)" htmlFor="s-full" error={errors.fullDayHours?.message} className="sm:col-span-3 sm:col-start-1"
+          hint="Optional. Fewer hours between check-in and check-out make the day a half day.">
+          <Input id="s-full" type="number" min={0.25} step={0.25} className="w-32" placeholder="e.g. 8" aria-invalid={!!errors.fullDayHours} {...register('fullDayHours', optionalHours)} />
+        </Field>
+        <Field label="Half day (hours)" htmlFor="s-half" error={errors.halfDayHours?.message} className="sm:col-span-3"
+          hint="Optional. Fewer hours make the day absent. Days without a check-out are not changed.">
+          <Input id="s-half" type="number" min={0.25} step={0.25} className="w-32" placeholder="e.g. 4" aria-invalid={!!errors.halfDayHours} {...register('halfDayHours', optionalHours)} />
+        </Field>
         <Field label="Branch" htmlFor="s-branch" error={errors.branchId?.message} className="sm:col-span-3" hint="Leave as all branches unless the shift is only used at one office.">
           <Select id="s-branch" {...register('branchId', optionalId)}>
             <option value="">All branches</option>

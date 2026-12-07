@@ -40,4 +40,7 @@ public static class ShiftMessages
     public const string ValidEmployee1IDIsRequired = "Valid Employee 1 ID is required.";
     public const string ValidEmployee2IDIsRequired = "Valid Employee 2 ID is required.";
     public const string ChooseTwoDifferentEmployees = "Choose two different employees.";
+    public const string HalfDayHoursOutOfRange = "Half-day hours must be more than 0 and shorter than the shift.";
+    public const string FullDayHoursOutOfRange = "Full-day hours must be more than 0 and no longer than the shift.";
+    public const string HalfDayMustBeBelowFullDay = "Half-day hours must be fewer than full-day hours.";
 }

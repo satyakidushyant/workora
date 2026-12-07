@@ -26,7 +26,9 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
     try {
       const r = action === 'in' ? await myService.checkIn() : await myService.checkOut();
       toast.success(action === 'in' ? SelfServiceMessages.CheckedInAt(formatTime(r.checkInTime)) : SelfServiceMessages.CheckedOutAt(formatTime(r.checkOutTime)),
-        action === 'in' && r.status === 2 ? SelfServiceMessages.MarkedLateForYourShift : undefined);
+        action === 'in' && r.status === 2 ? SelfServiceMessages.MarkedLateForYourShift
+          : action === 'out' && r.status === 3 ? SelfServiceMessages.CountsAsHalfDay
+            : action === 'out' && r.status === 4 ? SelfServiceMessages.CountsAsAbsent : undefined);
       await refresh();
     } catch (e) {
       toast.error(action === 'in' ? SelfServiceMessages.CouldNotCheckIn : SelfServiceMessages.CouldNotCheckOut, ApiError.from(e).message);

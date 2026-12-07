@@ -5,6 +5,8 @@ public static class AttendanceMessages
 {
     public const string CheckedIn = "Attendance check-in recorded successfully.";
     public const string CheckedOut = "Attendance check-out recorded successfully.";
+    public const string CheckedOutHalfDayFormat = "Checked out after {0} hours, fewer than the {1} hours of a full day: today counts as a half day.";
+    public const string CheckedOutAbsentFormat = "Checked out after {0} hours, fewer than the {1} hours of a half day: today counts as absent.";
     public const string NotFound = "Attendance record not found.";
     public const string CorrectionRequested = "Attendance correction requested successfully.";
     public const string CorrectionApproved = "Attendance correction approved successfully.";

@@ -20,5 +20,6 @@ public class UpdateShiftCommandValidator : AbstractValidator<UpdateShiftCommand>
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(ShiftMessages.ShiftCodeIsRequired);
         RuleFor(x => x.Description).MaximumLength(500);
         ShiftRules.AddTimingRules(this, x => x.StartTime, x => x.EndTime, x => x.SpansMidnight, x => x.GracePeriodMinutes, x => x.BreakMinutes);
+        ShiftRules.AddDayThresholdRules(this, x => x.StartTime, x => x.EndTime, x => x.SpansMidnight, x => x.HalfDayHours, x => x.FullDayHours);
     }
 }

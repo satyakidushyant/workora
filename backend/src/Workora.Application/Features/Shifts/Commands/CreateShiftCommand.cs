@@ -17,4 +17,6 @@ public record CreateShiftCommand(
     int GracePeriodMinutes,
     int BreakMinutes,
     int? BranchId,
-    string? Description) : IRequest<ApiResponse<ShiftDto>>;
+    string? Description,
+    decimal? HalfDayHours = null,
+    decimal? FullDayHours = null) : IRequest<ApiResponse<ShiftDto>>;
