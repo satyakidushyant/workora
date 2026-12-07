@@ -78,7 +78,9 @@ public class CompanySettingHandlers :
             else if (changes.Any(c => c.Setting == setting)) errors.Add(new(setting.Key, string.Format(SystemSettingMessages.ListedTwiceFormat, setting.Label)));
             else if (item.Value is { } v && setting.WholeNumber && v != decimal.Truncate(v)) errors.Add(new(setting.Key, SystemSettingMessages.WholeNumber));
             else if (item.Value is { } w && !setting.Allows(w))
-                errors.Add(new(setting.Key, string.Format(SystemSettingMessages.RangeFormat, CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))));
+                errors.Add(new(setting.Key, setting.ZeroText == null
+                    ? string.Format(SystemSettingMessages.RangeFormat, CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))
+                    : string.Format(SystemSettingMessages.RangeOrZeroFormat, setting.ZeroText.ToLowerInvariant(), CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))));
             else changes.Add((setting, item.Value));
         }
         foreach (var (setting, value) in changes.Where(c => c.Setting == CompanySettingCatalog.LeaveFollowsFinancialYear))

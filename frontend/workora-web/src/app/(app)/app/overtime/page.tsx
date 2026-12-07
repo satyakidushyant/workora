@@ -53,7 +53,7 @@ function Overtime() {
     <>
       <PageHeader title="Overtime"
         actions={canSeeRegister ? <Link href="/app/overtime/register" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Overtime register</Link> : undefined}
-        description={isHr ? 'Overtime requests across the company. Approved hours are paid with the next payroll at twice the hourly rate.'
+        description={isHr ? 'Overtime requests across the company. Approved hours are paid with the next payroll at the overtime rates in Settings.'
           : 'Overtime requests from the people who report to you.'} />
       <CompanyNote />
       <Card>

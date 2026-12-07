@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { amount, changedValues, draftProblem, valueText } from './format';
+import { amount, changedValues, draftProblem, rangeText, valueText } from './format';
 import type { CompanySetting } from './types';
 
 const s = (key: string, value: number, defaultValue: number, extra: Partial<CompanySetting> = {}): CompanySetting => ({
@@ -45,5 +45,17 @@ describe('changedValues', () => {
       { key: 'c', value: 12 },
     ]);
     expect(changedValues(items, {})).toEqual([]);
+  });
+});
+
+describe('a setting where 0 means off', () => {
+  const hours = s('overtime.firstRateHours', 0, 0, { unit: 'hours', min: 0.5, max: 12, wholeNumber: false, zeroText: 'Off' });
+  it('takes 0 or its range', () => {
+    expect(valueText(hours, 0)).toBe('Off');
+    expect(valueText(hours, 2)).toBe('2 hours');
+    expect(draftProblem(hours, '0')).toBeNull();
+    expect(draftProblem(hours, '0.25')).toBe('Enter 0 (off) or a value from 0.5 to 12.');
+    expect(rangeText(hours)).toBe('0 (off), or from 0.5 to 12');
+    expect(rangeText(s('loans.maxTenureMonths', 60, 60))).toBe('From 1 to 365');
   });
 });

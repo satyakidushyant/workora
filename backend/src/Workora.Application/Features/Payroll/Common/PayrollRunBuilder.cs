@@ -73,9 +73,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
         public IEnumerable<PayrollAdjustments.PayableArrear> ArrearsFor(int employeeId) =>
             Arrears.Where(a => a.EmployeeId == employeeId).Select(a => new PayrollAdjustments.PayableArrear(a.Id, a.Amount));
 
-        /// <summary>The employee's approved, unpaid overtime.</summary>
-        public IEnumerable<PayrollAdjustments.PayableOvertime> OvertimeFor(int employeeId) =>
-            Overtime.Where(o => o.EmployeeId == employeeId).Select(o => new PayrollAdjustments.PayableOvertime(o.Id, o.HoursRequested));
+        /// <summary>The employee's approved, unpaid overtime; <paramref name="daysOff"/> holds the days off and holidays it falls on.</summary>
+        public IEnumerable<PayrollAdjustments.PayableOvertime> OvertimeFor(int employeeId, IReadOnlySet<(int EmployeeId, DateOnly Date)>? daysOff = null) =>
+            Overtime.Where(o => o.EmployeeId == employeeId).Select(o => new PayrollAdjustments.PayableOvertime(
+                o.Id, o.HoursRequested, o.OvertimeDate, daysOff?.Contains((employeeId, o.OvertimeDate)) == true));
 
         /// <summary>The employee's payable claims.</summary>
         public IEnumerable<PayrollAdjustments.PayableClaim> ClaimsFor(int employeeId) =>
@@ -121,8 +122,18 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             await _encashments.GetPayableAsync(run.CompanyId, afterMonth, cancellationToken),
             await _arrears.GetPayableAsync(run.CompanyId, run.PeriodYear * 12 + run.PeriodMonth, afterMonth, cancellationToken));
 
-        var overtimeRate = await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeRate, cancellationToken);
+        var overtimeRules = new PayrollAdjustments.OvertimeRules(
+            await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeRate, cancellationToken),
+            await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeFirstRateHours, cancellationToken),
+            await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeHigherRate, cancellationToken),
+            await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeDayOffRate, cancellationToken));
         var inCompany = employees.Where(e => e.CompanyId == run.CompanyId).ToList();
+        // Days off matter only when they have their own overtime rate.
+        var byId = inCompany.ToDictionary(e => e.Id);
+        var daysOff = overtimeRules.DayOffRate > 0
+            ? await _lossOfPay.DaysOffAsync(run.CompanyId,
+                open.Overtime.Where(o => byId.ContainsKey(o.EmployeeId)).Select(o => (byId[o.EmployeeId], o.OvertimeDate)).Distinct().ToList(), cancellationToken)
+            : null;
         var lossOfPay = await _lossOfPay.ForMonthAsync(run.CompanyId, run.PeriodYear, run.PeriodMonth, inCompany, cancellationToken);
         var payslips = new List<Payslip>();
         var outcomes = new Dictionary<int, PayrollAdjustments.Outcome>();
@@ -157,7 +168,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
             var adjusted = PayrollAdjustments.Apply(
                 result.Gross, result.Deductions, result.Net,
-                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id), assignment.BaseSalary, overtimeRate,
+                open.ClaimsFor(emp.Id), open.InstalmentsFor(emp.Id), open.OvertimeFor(emp.Id, daysOff), assignment.BaseSalary, overtimeRules,
                 open.EncashmentsFor(emp.Id), open.ArrearsFor(emp.Id));
             outcomes[emp.Id] = adjusted;
             var items = result.Lines.Concat(adjusted.Lines)

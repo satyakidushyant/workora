@@ -10,6 +10,7 @@ public static class SystemSettingMessages
     public const string UnknownFormat = "{0} is not a setting.";
     public const string ListedTwiceFormat = "{0} is listed twice.";
     public const string RangeFormat = "Enter a value from {0} to {1}.";
+    public const string RangeOrZeroFormat = "Enter 0 ({0}) or a value from {1} to {2}.";
     public const string WholeNumber = "Enter a whole number.";
     public const string CheckValues = "Check the values.";
 

@@ -681,6 +681,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-07), overtime pay register (FR-18.3):** Payroll → Overtime register (for people who can see payroll) shows, for a month, every employee's approved overtime worked in it: the number of requests, hours, what payroll paid and in which month, and hours still waiting for the next payroll, with the month's totals. Clicking an employee lists each request. Requests still waiting for approval are counted in a note, not in the register; rejected and cancelled ones are left out. The register downloads as a CSV file.
 
+**As built (2026-12-07), overtime slabs (FR-18.4):** Settings (Overtime) has three more values. "Hours a day at the overtime pay rate": after that many overtime hours in a day, the rest of the day's overtime is paid at "Rate after those hours" (single and double slabs). "Rate on days off and holidays": overtime on the employee's weekly day off or a company holiday is paid at that rate for every hour. All three start off, so overtime is paid at the overtime pay rate as before until the owner sets them. Payroll uses them when it calculates the month, and each overtime request shows what it was paid.
+
 ---
 
 ### 3.19 Attendance Regularization & Corrections

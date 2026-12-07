@@ -15,6 +15,8 @@ export const SettingMessages = {
   EnterValue: 'Enter a value.',
   WholeNumber: 'Enter a whole number.',
   OutOfRange: (min: string, max: string) => `Enter a value from ${min} to ${max}.`,
+  OutOfRangeOrZero: (zero: string, min: string, max: string) => `Enter 0 (${zero}) or a value from ${min} to ${max}.`,
+  ZeroOr: (zero: string, range: string) => `0 (${zero}), or ${range}`,
   FixErrors: 'Check the values marked below.',
   On: 'On',
   Off: 'Off',

@@ -12,6 +12,8 @@ export interface CompanySetting {
   isDefault: boolean;
   /** On (1) or off (0), shown as a checkbox. */
   isSwitch?: boolean;
+  /** When set, 0 is allowed below the range and means this, e.g. "Off" or "Same as the overtime pay rate". */
+  zeroText?: string | null;
 }
 
 export interface CompanySettingGroup {

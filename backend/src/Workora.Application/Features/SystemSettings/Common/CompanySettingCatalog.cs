@@ -4,10 +4,11 @@ namespace Workora.Application.Features.SystemSettings.Common;
 
 /// <summary>One company setting: what it controls, its default (the rule that applied before settings existed) and its bounds.</summary>
 public sealed record CompanySetting(string Key, string Group, string Label, string Description, string Unit, decimal Default, decimal Min,
-    decimal Max, bool WholeNumber, bool IsSwitch = false)
+    decimal Max, bool WholeNumber, bool IsSwitch = false, string? ZeroText = null)
 {
-    /// <summary>True when <paramref name="value"/> may be saved.</summary>
-    public bool Allows(decimal value) => value >= Min && value <= Max && (!WholeNumber || value == decimal.Truncate(value));
+    /// <summary>True when <paramref name="value"/> may be saved; 0 also when the setting has a <see cref="ZeroText"/>.</summary>
+    public bool Allows(decimal value) =>
+        (ZeroText != null && value == 0m) || (value >= Min && value <= Max && (!WholeNumber || value == decimal.Truncate(value)));
 
     /// <summary>The value as stored in <c>system_settings.value</c>.</summary>
     public static string Store(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
@@ -58,7 +59,22 @@ public static class CompanySettingCatalog
         "When on, leave balances, the monthly credit, carry-forward and encashment run over the company's financial year (for example April to March) instead of January to December. It can be changed only until leave is first applied for.",
         "", 0m, 0m, 1m, true, IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
+    /// <summary>Overtime hours a day paid at <see cref="OvertimeRate"/>; later hours that day are paid at <see cref="OvertimeHigherRate"/>. 0: no slab.</summary>
+    public static readonly CompanySetting OvertimeFirstRateHours = new("overtime.firstRateHours", "Overtime", "Hours a day at the overtime pay rate",
+        "Overtime hours in a day paid at the overtime pay rate. Hours after them that day are paid at the rate below. Off: every hour at the overtime pay rate.",
+        "hours", 0m, 0.5m, 12m, false, ZeroText: "Off");
+
+    /// <summary>The rate for overtime hours after <see cref="OvertimeFirstRateHours"/> in a day. 0: the overtime pay rate.</summary>
+    public static readonly CompanySetting OvertimeHigherRate = new("overtime.higherRate", "Overtime", "Rate after those hours",
+        "Overtime hours in a day after the hours at the overtime pay rate are paid at this many times the hourly basic.",
+        "× hourly basic", 0m, 1m, 4m, false, ZeroText: "Same as the overtime pay rate");
+
+    /// <summary>The rate for every overtime hour on a weekly day off or a holiday. 0: priced like any other day.</summary>
+    public static readonly CompanySetting OvertimeDayOffRate = new("overtime.dayOffRate", "Overtime", "Rate on days off and holidays",
+        "Overtime on the employee's weekly day off or a company holiday is paid at this many times the hourly basic, every hour.",
+        "× hourly basic", 0m, 1m, 4m, false, ZeroText: "Same as other days");
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

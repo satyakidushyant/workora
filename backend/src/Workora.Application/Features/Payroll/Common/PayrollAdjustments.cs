@@ -48,8 +48,22 @@ public static class PayrollAdjustments
     /// <summary>Working hours in a day for the ordinary hourly rate.</summary>
     public const decimal WorkingHoursPerDay = 8m;
 
-    /// <summary>Approved overtime waiting to be paid.</summary>
-    public sealed record PayableOvertime(int Id, decimal Hours);
+    /// <summary>Approved overtime waiting to be paid: its hours, the day it was worked and whether that was a day off or holiday.</summary>
+    public sealed record PayableOvertime(int Id, decimal Hours, DateOnly Date = default, bool DayOff = false);
+
+    /// <summary>
+    /// How overtime is priced, in times the hourly basic: <paramref name="Rate"/>; when <paramref name="FirstRateHours"/> is set, only
+    /// that many hours a day at it and the rest at <paramref name="HigherRate"/>; on a day off or holiday every hour at
+    /// <paramref name="DayOffRate"/>. A 0 rate means <paramref name="Rate"/>; 0 hours means no slab.
+    /// </summary>
+    public sealed record OvertimeRules(decimal Rate, decimal FirstRateHours = 0m, decimal HigherRate = 0m, decimal DayOffRate = 0m)
+    {
+        /// <summary>One rate for every hour.</summary>
+        public static implicit operator OvertimeRules(decimal rate) => new(rate);
+
+        /// <summary>The rate after the first hours of a day.</summary>
+        public decimal RateAfter => HigherRate > 0 ? HigherRate : Rate;
+    }
 
     /// <summary>An approved claim waiting to be paid.</summary>
     public sealed record PayableClaim(int Id, decimal Amount);
@@ -131,6 +145,49 @@ public static class PayrollAdjustments
     /// Applies overtime, claims and instalments to a payslip's salary totals. <paramref name="monthlyBasic"/> prices
     /// the overtime at <paramref name="overtimeRate"/> times the hourly basic (the company's setting).
     /// </summary>
+    /// <summary>
+    /// Pay for each overtime request by <paramref name="rules"/>: the hourly basic (basic ÷ 26 days ÷ 8 hours) times the rate of each hour.
+    /// A day's requests use up its hours at the first rate in date and id order.
+    /// </summary>
+    public static Dictionary<int, decimal> OvertimeAmounts(decimal monthlyBasic, IEnumerable<PayableOvertime> overtime, OvertimeRules rules)
+    {
+        var amounts = new Dictionary<int, decimal>();
+        if (monthlyBasic <= 0)
+        {
+            return amounts;
+        }
+
+        var hourly = monthlyBasic / WorkingDaysPerMonth / WorkingHoursPerDay;
+        var usedByDay = new Dictionary<DateOnly, decimal>();
+        foreach (var ot in overtime.Where(o => o.Hours > 0).OrderBy(o => o.Date).ThenBy(o => o.Id))
+        {
+            decimal pay;
+            if (ot.DayOff && rules.DayOffRate > 0)
+            {
+                pay = hourly * rules.DayOffRate * ot.Hours;
+            }
+            else if (rules.FirstRateHours > 0)
+            {
+                var used = usedByDay.GetValueOrDefault(ot.Date);
+                var first = Math.Min(ot.Hours, Math.Max(0m, rules.FirstRateHours - used));
+                usedByDay[ot.Date] = used + ot.Hours;
+                pay = hourly * (rules.Rate * first + rules.RateAfter * (ot.Hours - first));
+            }
+            else
+            {
+                pay = hourly * rules.Rate * ot.Hours;
+            }
+
+            var amount = Math.Round(pay, 2, MidpointRounding.AwayFromZero);
+            if (amount > 0)
+            {
+                amounts[ot.Id] = amount;
+            }
+        }
+
+        return amounts;
+    }
+
     /// <summary>Pay for <paramref name="days"/> of encashed leave: basic ÷ 26 working days, per day.</summary>
     public static decimal EncashmentAmount(decimal monthlyBasic, decimal days)
     {
@@ -150,7 +207,7 @@ public static class PayrollAdjustments
         IEnumerable<DueInstalment> instalments,
         IEnumerable<PayableOvertime>? overtime = null,
         decimal monthlyBasic = 0m,
-        decimal overtimeRate = OvertimeMultiplier,
+        OvertimeRules? overtimeRate = null,
         IEnumerable<PayableEncashment>? encashments = null,
         IEnumerable<PayableArrear>? arrears = null)
     {
@@ -167,15 +224,7 @@ public static class PayrollAdjustments
         }
 
         var encashmentPay = encashmentAmounts.Values.Sum();
-        var overtimeAmounts = new Dictionary<int, decimal>();
-        foreach (var ot in (overtime ?? Array.Empty<PayableOvertime>()).OrderBy(o => o.Id))
-        {
-            var amount = OvertimeAmount(monthlyBasic, ot.Hours, overtimeRate);
-            if (amount > 0)
-            {
-                overtimeAmounts[ot.Id] = amount;
-            }
-        }
+        var overtimeAmounts = OvertimeAmounts(monthlyBasic, overtime ?? Array.Empty<PayableOvertime>(), overtimeRate ?? new OvertimeRules(OvertimeMultiplier));
 
         var overtimePay = overtimeAmounts.Values.Sum();
         var claimList = claims.Where(c => c.Amount > 0).OrderBy(c => c.Id).ToList();

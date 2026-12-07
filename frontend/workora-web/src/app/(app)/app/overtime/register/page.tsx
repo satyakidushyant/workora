@@ -80,7 +80,7 @@ function Register() {
           {r && r.rows.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-3">
               <Stat label="Approved hours" value={formatHours(r.approvedHours)} hint={`${r.rows.length} employee${r.rows.length === 1 ? '' : 's'}`} />
-              <Stat label="Paid by payroll" value={formatMoney(r.paidAmount)} hint={`${formatHours(r.paidHours)} at twice the hourly rate`} />
+              <Stat label="Paid by payroll" value={formatMoney(r.paidAmount)} hint={`${formatHours(r.paidHours)} at the overtime rates`} />
               <Stat label="Awaiting payroll" value={formatHours(r.awaitingHours)} hint="Paid with the next payroll run" />
             </div>
           )}

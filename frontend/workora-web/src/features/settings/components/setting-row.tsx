@@ -5,7 +5,7 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Checkbox } from '@workora/shared/components/ui/checkbox';
 import { Input } from '@workora/shared/components/ui/input';
-import { amount, valueText } from '../format';
+import { rangeText, valueText } from '../format';
 import { SettingMessages as Msg } from '../messages';
 import type { CompanySetting } from '../types';
 
@@ -23,7 +23,7 @@ export function SettingRow({ setting: s, draft, error, canManage, onChange }: {
           {!s.isDefault && <Badge tone="info">{Msg.Changed}</Badge>}
         </div>
         <p className="text-sm text-slate-500">{s.description}</p>
-        <p className="mt-1 text-xs text-slate-500">{Msg.Usual(valueText(s, s.defaultValue))}{!s.isSwitch && <> · {Msg.Range(amount(s.min), amount(s.max))}</>}</p>
+        <p className="mt-1 text-xs text-slate-500">{Msg.Usual(valueText(s, s.defaultValue))}{!s.isSwitch && <> · {rangeText(s)}</>}</p>
       </div>
       <div>
         {canManage ? (
@@ -34,7 +34,7 @@ export function SettingRow({ setting: s, draft, error, canManage, onChange }: {
               ) : (
                 <>
                   {s.unit === '₹' && <span className="text-sm text-slate-500">₹</span>}
-                  <Input id={id} type="number" inputMode="decimal" min={s.min} max={s.max} step={s.wholeNumber ? 1 : 0.25}
+                  <Input id={id} type="number" inputMode="decimal" min={s.zeroText ? 0 : s.min} max={s.max} step={s.wholeNumber ? 1 : 0.25}
                     value={draft} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
                   {s.unit !== '₹' && <span className="shrink-0 text-sm text-slate-500">{s.unit}</span>}
                 </>

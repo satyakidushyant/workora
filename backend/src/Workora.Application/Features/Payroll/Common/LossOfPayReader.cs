@@ -14,6 +14,9 @@ public interface ILossOfPayReader
     /// Loss-of-pay days by employee for the month, within each employee's days employed.
     /// </summary>
     Task<IReadOnlyDictionary<int, decimal>> ForMonthAsync(int companyId, int year, int month, IReadOnlyCollection<Employee> employees, CancellationToken cancellationToken);
+
+    /// <summary>Which of the given days are weekly days off or holidays of the employee's branch.</summary>
+    Task<IReadOnlySet<(int EmployeeId, DateOnly Date)>> DaysOffAsync(int companyId, IEnumerable<(Employee Employee, DateOnly Date)> days, CancellationToken cancellationToken);
 }
 
 /// <inheritdoc />
@@ -36,6 +39,35 @@ public sealed class LossOfPayReader : ILossOfPayReader
         _holidays = holidays;
         _settings = settings;
         _weeklyOffPolicies = weeklyOffPolicies;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlySet<(int EmployeeId, DateOnly Date)>> DaysOffAsync(int companyId, IEnumerable<(Employee Employee, DateOnly Date)> days, CancellationToken cancellationToken)
+    {
+        var holidays = new Dictionary<(int BranchId, int Year), HashSet<DateOnly>>();
+        var weeklyOffs = new Dictionary<int, WeeklyOff>();
+        var off = new HashSet<(int EmployeeId, DateOnly Date)>();
+        foreach (var (emp, date) in days)
+        {
+            if (!holidays.TryGetValue((emp.BranchId, date.Year), out var dates))
+            {
+                dates = (await _holidays.GetHolidaysAsync(date.Year, emp.BranchId, companyId, cancellationToken)).Select(h => h.Date).ToHashSet();
+                holidays[(emp.BranchId, date.Year)] = dates;
+            }
+
+            if (!weeklyOffs.TryGetValue(emp.BranchId, out var weeklyOff))
+            {
+                (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settings, _weeklyOffPolicies, companyId, emp.BranchId, cancellationToken);
+                weeklyOffs[emp.BranchId] = weeklyOff;
+            }
+
+            if (dates.Contains(date) || weeklyOff.IsOff(date))
+            {
+                off.Add((emp.Id, date));
+            }
+        }
+
+        return off;
     }
 
     /// <inheritdoc />

@@ -52,7 +52,7 @@ export function RequestOvertimeModal({ open, onOpenChange }: { open: boolean; on
 
   return (
     <Modal open={open} onOpenChange={onOpenChange} title="Request overtime"
-      description="Your manager or HR approves it, and it is paid with your salary at twice your hourly rate."
+      description="Your manager or HR approves it, and it is paid with your salary at the company's overtime rates."
       footer={<>
         <Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
         <Button type="submit" form="request-ot" loading={isSubmitting}>Send request</Button>
