@@ -4,7 +4,7 @@ namespace Workora.Application.Features.SystemSettings.Common;
 
 /// <summary>One company setting: what it controls, its default (the rule that applied before settings existed) and its bounds.</summary>
 public sealed record CompanySetting(string Key, string Group, string Label, string Description, string Unit, decimal Default, decimal Min,
-    decimal Max, bool WholeNumber)
+    decimal Max, bool WholeNumber, bool IsSwitch = false)
 {
     /// <summary>True when <paramref name="value"/> may be saved.</summary>
     public bool Allows(decimal value) => value >= Min && value <= Max && (!WholeNumber || value == decimal.Truncate(value));
@@ -48,7 +48,12 @@ public static class CompanySettingCatalog
         "How many days a candidate's offer letter link works after it is sent.", "days", 7m, 1m, 60m, true);
 
     /// <summary>Every setting, in the order the page shows them.</summary>
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
+    /// <summary>On (1): a correction the manager approves also needs HR before the attendance changes (FR-19.2).</summary>
+    public static readonly CompanySetting CorrectionHrApproval = new("attendance.hrConfirmsCorrections", "Attendance", "HR confirms corrections",
+        "When on, an attendance correction approved by the employee's manager also needs HR approval before the attendance changes.", "", 0m, 0m, 1m, true,
+        IsSwitch: true);
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, CorrectionHrApproval, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

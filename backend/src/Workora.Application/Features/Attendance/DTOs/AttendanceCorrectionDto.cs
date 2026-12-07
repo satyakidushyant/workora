@@ -22,5 +22,17 @@ public class AttendanceCorrectionDto
     public CorrectionStatus Status { get; set; }
     public int? ApproverEmployeeId { get; set; }
     public string? ApproverRemarks { get; set; }
+
+    /// <summary>The manager who approved first, when HR confirms corrections.</summary>
+    public int? ManagerEmployeeId { get; set; }
+
+    /// <summary>When the manager approved, when HR confirms corrections.</summary>
+    public DateTimeOffset? ManagerApprovedAt { get; set; }
+
+    /// <summary>The manager's note, when HR confirms corrections.</summary>
+    public string? ManagerRemarks { get; set; }
+
+    /// <summary>Whether the caller can approve or reject the request now.</summary>
+    public bool CanDecide { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
 }

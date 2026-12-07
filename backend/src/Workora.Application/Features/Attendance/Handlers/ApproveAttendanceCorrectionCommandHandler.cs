@@ -1,22 +1,29 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Attendance.Common;
+using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
 
 /// <summary>
-/// Handler for <see cref="ApproveAttendanceCorrectionCommand"/>.
+/// Handler for <see cref="ApproveAttendanceCorrectionCommand"/>. The employee's manager approves a pending request; when the company
+/// has HR confirm corrections the request then waits for HR, otherwise the attendance is corrected. HR approves any open request
+/// and the attendance is corrected (FR-19.2).
 /// </summary>
 public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<ApproveAttendanceCorrectionCommand, ApiResponse<bool>>
 {
     private readonly IAttendanceRepository _attendanceRepository;
-    private readonly IEmployeeRepository _employeeRepository;
-    private readonly IUserRepository _userRepository;
-    private readonly ICurrentUserService _currentUserService;
+    private readonly ICorrectionReviewerResolver _reviewers;
+    private readonly ITenantContext _tenant;
+    private readonly ICompanySettings _settings;
+    private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>
@@ -24,15 +31,17 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
     /// </summary>
     public ApproveAttendanceCorrectionCommandHandler(
         IAttendanceRepository attendanceRepository,
-        IEmployeeRepository employeeRepository,
-        IUserRepository userRepository,
-        ICurrentUserService currentUserService,
+        ICorrectionReviewerResolver reviewers,
+        ITenantContext tenant,
+        ICompanySettings settings,
+        INotifier notifier,
         IUnitOfWork unitOfWork)
     {
         _attendanceRepository = attendanceRepository;
-        _employeeRepository = employeeRepository;
-        _userRepository = userRepository;
-        _currentUserService = currentUserService;
+        _reviewers = reviewers;
+        _tenant = tenant;
+        _settings = settings;
+        _notifier = notifier;
         _unitOfWork = unitOfWork;
     }
 
@@ -40,50 +49,59 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
     public async Task<ApiResponse<bool>> Handle(ApproveAttendanceCorrectionCommand request, CancellationToken cancellationToken)
     {
         var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
-        if (correction == null)
+        var employee = correction?.AttendanceRecord?.Employee;
+        if (correction == null || employee == null || !_tenant.AllowedCompanyIds.Contains(employee.CompanyId))
         {
             return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionNotFound);
         }
 
-        if (correction.Status != CorrectionStatus.Pending)
+        if (!correction.IsOpen)
         {
             return ApiResponse<bool>.Fail(AttendanceMessages.ThisRequestHasAlreadyBeenDecided);
         }
 
-        int? approverEmployeeId = null;
-        if (_currentUserService.UserId.HasValue)
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        if (reviewer.EmployeeId == employee.Id)
         {
-            var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
-            if (user != null)
-            {
-                var approverEmp = await _employeeRepository.GetByUserIdAsync(user.Id, cancellationToken);
-                if (approverEmp != null)
-                {
-                    approverEmployeeId = approverEmp.Id;
-                }
-            }
+            return ApiResponse<bool>.Fail(CommonMessages.CannotReviewOwnRequest);
         }
 
-        correction.Approve(approverEmployeeId, request.Remarks);
-
-        if (correction.AttendanceRecord != null)
+        if (!reviewer.CanDecide(correction))
         {
-            var newIn = correction.RequestedCheckInTime ?? correction.AttendanceRecord.CheckInTime;
-            var newOut = correction.RequestedCheckOutTime ?? correction.AttendanceRecord.CheckOutTime;
-            if (newIn.HasValue && newOut.HasValue && newOut.Value <= newIn.Value)
-            {
-                return ApiResponse<bool>.Fail(AttendanceMessages.CorrectedCheckOutWouldBeBefore);
-            }
-
-            // A corrected day counts as worked; keep Late / Half day when the record already says so.
-            var status = correction.AttendanceRecord.Status is AttendanceStatus.Late or AttendanceStatus.HalfDay
-                ? correction.AttendanceRecord.Status
-                : AttendanceStatus.Present;
-            var expectedHours = correction.AttendanceRecord.Shift?.ExpectedWorkHours ?? 8.0m;
-            correction.AttendanceRecord.ApplyCorrection(newIn, newOut, status, expectedHours);
-            _attendanceRepository.Update(correction.AttendanceRecord);
+            return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionActionNotAllowed);
         }
 
+        var remarks = string.IsNullOrWhiteSpace(request.Remarks) ? null : request.Remarks.Trim();
+        var record = correction.AttendanceRecord;
+        var day = record.AttendanceDate;
+        var newIn = correction.RequestedCheckInTime ?? record.CheckInTime;
+        var newOut = correction.RequestedCheckOutTime ?? record.CheckOutTime;
+        if (newIn.HasValue && newOut.HasValue && newOut.Value <= newIn.Value)
+        {
+            return ApiResponse<bool>.Fail(AttendanceMessages.CorrectedCheckOutWouldBeBefore);
+        }
+
+        var hrConfirms = await _settings.GetAsync(employee.CompanyId, CompanySettingCatalog.CorrectionHrApproval, cancellationToken) == 1m;
+        if (!reviewer.IsHr && hrConfirms)
+        {
+            correction.ApproveByManager(reviewer.EmployeeId!.Value, remarks);
+            var name = $"{employee.FirstName} {employee.LastName}".Trim();
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id), NotificationTexts.CorrectionManagerApproved(day), cancellationToken);
+            await _notifier.NotifyAsync(NotificationRecipients.PermissionHolders(PolicyNames.Attendance.Manage, employee.CompanyId),
+                NotificationTexts.CorrectionWaitingHr(name, day), cancellationToken);
+            await _unitOfWork.SaveChangesAsync(cancellationToken);
+            return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionSentToHr);
+        }
+
+        correction.Approve(reviewer.EmployeeId, remarks);
+
+        // A corrected day counts as worked; keep Late / Half day when the record already says so.
+        var status = record.Status is AttendanceStatus.Late or AttendanceStatus.HalfDay ? record.Status : AttendanceStatus.Present;
+        var expectedHours = record.Shift?.ExpectedWorkHours ?? 8.0m;
+        record.ApplyCorrection(newIn, newOut, status, expectedHours);
+        _attendanceRepository.Update(record);
+
+        await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id), NotificationTexts.CorrectionApproved(day), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionApproved);
     }

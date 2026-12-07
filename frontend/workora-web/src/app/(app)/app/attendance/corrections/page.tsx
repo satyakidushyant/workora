@@ -16,7 +16,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { AttendanceTabs } from '@/features/attendance/components/attendance-tabs';
 import { CorrectionBadge } from '@/features/attendance/components/attendance-status';
-import { formatCheckOut, formatTime } from '@/features/attendance/format';
+import { approveEffect, formatCheckOut, formatTime } from '@/features/attendance/format';
 import { useCorrections, useRefreshAttendance } from '@/features/attendance/hooks/useAttendance';
 import { decisionSchema, type DecisionForm } from '@/features/attendance/schemas/attendance.schema';
 import { attendanceService as svc } from '@/features/attendance/services/attendance.service';
@@ -30,7 +30,7 @@ function Times({ inTime, outTime, date }: { inTime: string | null; outTime: stri
   return <span className="tabular-nums">{formatTime(inTime)} – {formatCheckOut(outTime, date)}</span>;
 }
 
-function DecisionModal({ decision, onOpenChange }: { decision: { correction: Correction; approve: boolean } | null; onOpenChange: (v: boolean) => void }) {
+function DecisionModal({ decision, isHr, onOpenChange }: { decision: { correction: Correction; approve: boolean } | null; isHr: boolean; onOpenChange: (v: boolean) => void }) {
   const refresh = useRefreshAttendance();
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<DecisionForm>({ resolver: zodResolver(decisionSchema) });
@@ -41,9 +41,11 @@ function DecisionModal({ decision, onOpenChange }: { decision: { correction: Cor
   const onSubmit = async (v: DecisionForm) => {
     setFormError(null);
     try {
-      if (approve) await svc.approve(c.id, v.remarks || null);
-      else await svc.reject(c.id, v.remarks || null);
-      toast.success(approve ? AttendanceMessages.CorrectionApproved : AttendanceMessages.CorrectionRejected);
+      if (approve) toast.success((await svc.approve(c.id, v.remarks || null)) || AttendanceMessages.CorrectionApproved);
+      else {
+        await svc.reject(c.id, v.remarks || null);
+        toast.success(AttendanceMessages.CorrectionRejected);
+      }
       await refresh();
       onOpenChange(false);
     } catch (e) {
@@ -56,7 +58,7 @@ function DecisionModal({ decision, onOpenChange }: { decision: { correction: Cor
       open
       onOpenChange={onOpenChange}
       title={`${approve ? 'Approve' : 'Reject'} correction for ${c.employeeName ?? 'employee'}`}
-      description={approve ? 'The attendance record is updated to the requested times.' : 'The attendance record stays as it is.'}
+      description={approve ? approveEffect(c, isHr) : AttendanceMessages.RejectKeeps}
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" form="decision-form" loading={isSubmitting} variant={approve ? 'primary' : 'danger'}>{approve ? 'Approve' : 'Reject'}</Button></>}
     >
       <form id="decision-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
@@ -69,6 +71,12 @@ function DecisionModal({ decision, onOpenChange }: { decision: { correction: Cor
             <dt className="text-xs text-slate-500">Requested</dt>
             <dd><Times inTime={c.requestedCheckInTime ?? c.originalCheckInTime} outTime={c.requestedCheckOutTime ?? c.originalCheckOutTime} date={c.attendanceDate} /></dd>
           </div>
+          {c.status === 4 && (
+            <div className="col-span-2">
+              <dt className="text-xs text-slate-500">Approved by the manager</dt>
+              <dd>{c.managerApprovedAt ? formatDate(c.managerApprovedAt, 'dd MMM yyyy') : '—'}{c.managerRemarks ? ` · ${c.managerRemarks}` : ''}</dd>
+            </div>
+          )}
         </dl>
         <Field label={approve ? 'Note (optional)' : 'Reason for rejecting (optional)'} htmlFor="d-remarks" error={errors.remarks?.message}>
           <Textarea id="d-remarks" rows={2} {...register('remarks')} />
@@ -80,9 +88,16 @@ function DecisionModal({ decision, onOpenChange }: { decision: { correction: Cor
 
 export default function CorrectionsPage() {
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<string>('1');
-  const { data, error, isLoading, mutate } = useCorrections({ pageNumber: page, pageSize: PAGE_SIZE, status: status ? (Number(status) as CorrectionStatusCode) : undefined });
-  const canDecide = useHasPermission(Permissions.AttendanceApprove);
+  // "mine" lists what the viewer can decide now: their direct reports' pending requests, and for HR every open one.
+  const [status, setStatus] = useState<string>('mine');
+  const awaitingMe = status === 'mine';
+  const { data, error, isLoading, mutate } = useCorrections({
+    pageNumber: page,
+    pageSize: PAGE_SIZE,
+    status: status && !awaitingMe ? (Number(status) as CorrectionStatusCode) : undefined,
+    awaitingMe: awaitingMe || undefined,
+  });
+  const isHr = useHasPermission(Permissions.AttendanceManage);
   const [decision, setDecision] = useState<{ correction: Correction; approve: boolean } | null>(null);
 
   const columns: Column<Correction>[] = [
@@ -104,13 +119,13 @@ export default function CorrectionsPage() {
       cell: (c) => <span className="font-medium"><Times inTime={c.requestedCheckInTime ?? c.originalCheckInTime} outTime={c.requestedCheckOutTime ?? c.originalCheckOutTime} date={c.attendanceDate} /></span>,
     },
     { key: 'reason', header: 'Reason', cell: (c) => <span className="line-clamp-2 max-w-xs text-sm">{c.reason}</span> },
-    { key: 'status', header: 'Status', cell: (c) => <div><CorrectionBadge status={c.status} />{c.approverRemarks && <p className="mt-1 max-w-48 truncate text-xs text-slate-500" title={c.approverRemarks}>{c.approverRemarks}</p>}</div> },
+    { key: 'status', header: 'Status', cell: (c) => <div><CorrectionBadge status={c.status} />{c.managerRemarks && c.status === 4 && <p className="mt-1 max-w-48 truncate text-xs text-slate-500" title={c.managerRemarks}>{AttendanceMessages.ManagerNote(c.managerRemarks)}</p>}{c.approverRemarks && <p className="mt-1 max-w-48 truncate text-xs text-slate-500" title={c.approverRemarks}>{c.approverRemarks}</p>}</div> },
     {
       key: 'actions',
       header: '',
       className: 'w-44 text-right',
       cell: (c) =>
-        canDecide && c.status === 1 ? (
+        c.canDecide ? (
           <div className="flex justify-end gap-1">
             <Button size="sm" variant="ghost" onClick={() => setDecision({ correction: c, approve: false })}>Reject</Button>
             <Button size="sm" onClick={() => setDecision({ correction: c, approve: true })}>Approve</Button>
@@ -127,7 +142,8 @@ export default function CorrectionsPage() {
       <Card>
         <div className="border-b border-slate-200 p-4 dark:border-slate-800">
           <Select aria-label="Status" className="w-48" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
-            <option value="">All requests</option>
+            <option value="mine">{AttendanceMessages.WaitingForMe}</option>
+            <option value="">{AttendanceMessages.AllRequests}</option>
             {Object.entries(CorrectionStatus).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </Select>
         </div>
@@ -138,11 +154,11 @@ export default function CorrectionsPage() {
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}
-          empty={<EmptyState title={status === '1' ? 'Nothing waiting for a decision' : 'No correction requests'} />}
+          empty={<EmptyState title={awaitingMe ? AttendanceMessages.NothingForYou : status === '1' || status === '4' ? AttendanceMessages.NothingWaiting : AttendanceMessages.NoRequests} />}
         />
         {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
       </Card>
-      <DecisionModal decision={decision} onOpenChange={(v) => !v && setDecision(null)} />
+      <DecisionModal decision={decision} isHr={isHr} onOpenChange={(v) => !v && setDecision(null)} />
     </>
   );
 }

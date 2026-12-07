@@ -3,7 +3,7 @@ export type AttendanceStatusCode = keyof typeof AttendanceStatus;
 /** Statuses that mean the employee worked and therefore need a check-in time. */
 export const WorkedStatuses: AttendanceStatusCode[] = [1, 2, 3];
 
-export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected' } as const;
+export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected', 4: 'Waiting for HR' } as const;
 export type CorrectionStatusCode = keyof typeof CorrectionStatus;
 
 export interface DailyRow {
@@ -82,6 +82,12 @@ export interface Correction {
   reason: string;
   status: CorrectionStatusCode;
   approverRemarks: string | null;
+  /** The manager who approved first, when HR confirms corrections. */
+  managerEmployeeId: number | null;
+  managerApprovedAt: string | null;
+  managerRemarks: string | null;
+  /** Whether the viewer can approve or reject it now. */
+  canDecide: boolean;
   createdAt: string;
 }
 
@@ -89,6 +95,8 @@ export interface CorrectionQuery {
   pageNumber: number;
   pageSize: number;
   status?: CorrectionStatusCode;
+  /** Only the requests the viewer can decide now. */
+  awaitingMe?: boolean;
 }
 
 export interface MarkInput {

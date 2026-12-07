@@ -5,6 +5,7 @@ using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Behaviors;
 using Workora.Application.Common.Tenancy;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.FieldTracking.Common;
 using Workora.Application.Features.Helpdesk.Common;
@@ -46,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();
         services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
         services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();
+        services.AddScoped<ICorrectionReviewerResolver, CorrectionReviewerResolver>();
         services.AddScoped<IOvertimeReviewerResolver, OvertimeReviewerResolver>();
         services.AddScoped<ITaskActorResolver, TaskActorResolver>();
         services.AddScoped<IPerformanceActorResolver, PerformanceActorResolver>();

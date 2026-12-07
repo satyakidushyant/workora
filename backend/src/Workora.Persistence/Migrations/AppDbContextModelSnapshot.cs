@@ -392,6 +392,19 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<DateTimeOffset?>("ManagerApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("manager_approved_at");
+
+                    b.Property<int?>("ManagerEmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("manager_employee_id");
+
+                    b.Property<string>("ManagerRemarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("manager_remarks");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(500)

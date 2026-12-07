@@ -8,7 +8,7 @@ export function AttendanceBadge({ status }: { status: AttendanceStatusCode | nul
   return <Badge tone={tones[status] ?? 'neutral'}>{AttendanceStatus[status] ?? 'Unknown'}</Badge>;
 }
 
-const correctionTones: Record<CorrectionStatusCode, BadgeTone> = { 1: 'warning', 2: 'success', 3: 'danger' };
+const correctionTones: Record<CorrectionStatusCode, BadgeTone> = { 1: 'warning', 2: 'success', 3: 'danger', 4: 'info' };
 
 export function CorrectionBadge({ status }: { status: CorrectionStatusCode }) {
   return <Badge tone={correctionTones[status] ?? 'neutral'}>{CorrectionStatus[status] ?? 'Unknown'}</Badge>;

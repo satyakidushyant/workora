@@ -18,5 +18,10 @@ public enum CorrectionStatus
     /// <summary>
     /// Correction request rejected.
     /// </summary>
-    Rejected = 3
+    Rejected = 3,
+
+    /// <summary>
+    /// The manager approved; HR still has to (only when the company has HR confirm corrections).
+    /// </summary>
+    ManagerApproved = 4
 }

@@ -6,8 +6,9 @@ export function amount(n: number): string {
   return n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
 }
 
-/** A value with its unit: ₹5,00,000, 60 days, 2 × hourly basic. */
-export function valueText(s: Pick<CompanySetting, 'unit'>, n: number): string {
+/** A value with its unit: ₹5,00,000, 60 days, 2 × hourly basic; a switch is On or Off. */
+export function valueText(s: Pick<CompanySetting, 'unit' | 'isSwitch'>, n: number): string {
+  if (s.isSwitch) return n === 1 ? Msg.On : Msg.Off;
   return s.unit === '₹' ? `₹${amount(n)}` : `${amount(n)} ${s.unit}`;
 }
 

@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Interfaces;
@@ -16,6 +17,7 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
+    private readonly ICorrectionReviewerResolver _reviewers;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAttendanceCorrectionsListQueryHandler"/> class.
@@ -23,11 +25,13 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     public GetAttendanceCorrectionsListQueryHandler(
         IAttendanceRepository attendanceRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IMapper mapper,
+        ICorrectionReviewerResolver reviewers)
     {
         _attendanceRepository = attendanceRepository;
         _tenantContext = tenantContext;
         _mapper = mapper;
+        _reviewers = reviewers;
     }
 
     /// <inheritdoc />
@@ -35,19 +39,29 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     {
         var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
 
+        var reviewer = await _reviewers.ResolveAsync(cancellationToken);
+        var queue = request.AwaitingMe ? reviewer.Queue() : null;
+
         var corrections = await _attendanceRepository.GetCorrectionsPagedAsync(
             request.PageNumber,
             request.PageSize,
             request.Status,
             targetCompanyId,
+            queue: queue,
             cancellationToken: cancellationToken);
 
         var totalCount = await _attendanceRepository.GetCorrectionsCountAsync(
             request.Status,
             targetCompanyId,
+            queue: queue,
             cancellationToken: cancellationToken);
 
         var dtos = _mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(corrections);
+        for (var i = 0; i < dtos.Count; i++)
+        {
+            dtos[i].CanDecide = reviewer.CanDecide(corrections[i]);
+        }
+
         var paged = new PagedResponse<AttendanceCorrectionDto>(dtos, totalCount, request.PageNumber, request.PageSize);
 
         return ApiResponse<PagedResponse<AttendanceCorrectionDto>>.Success(paged);

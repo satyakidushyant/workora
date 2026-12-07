@@ -128,4 +128,31 @@ public static class NotificationTexts
     public static NotificationContent DocumentRejected(string title, string reason) =>
         new(M.DocumentRejectedTitle, string.Format(Invariant, M.DocumentRejectedFormat, title, reason.Trim()),
             NotificationType.Warning, NotificationLimits.MyDocumentsUrl);
+
+    /// <summary>To the manager (or the approvers): an employee asked to correct a day.</summary>
+    public static NotificationContent CorrectionRequested(string employee, DateOnly day) =>
+        new(M.CorrectionRequestedTitle, string.Format(Invariant, M.CorrectionRequestedFormat, employee, Day(day)),
+            NotificationType.Info, NotificationLimits.CorrectionsUrl);
+
+    /// <summary>To HR: the manager approved a correction that HR confirms.</summary>
+    public static NotificationContent CorrectionWaitingHr(string employee, DateOnly day) =>
+        new(M.CorrectionWaitingHrTitle, string.Format(Invariant, M.CorrectionWaitingHrFormat, employee, Day(day)),
+            NotificationType.Info, NotificationLimits.CorrectionsUrl);
+
+    /// <summary>To the employee: the manager approved and HR is next.</summary>
+    public static NotificationContent CorrectionManagerApproved(DateOnly day) =>
+        new(M.CorrectionManagerApprovedTitle, string.Format(Invariant, M.CorrectionManagerApprovedFormat, Day(day)),
+            NotificationType.Info, NotificationLimits.MyAttendanceUrl);
+
+    /// <summary>To the employee: the attendance was corrected.</summary>
+    public static NotificationContent CorrectionApproved(DateOnly day) =>
+        new(M.CorrectionApprovedTitle, string.Format(Invariant, M.CorrectionApprovedFormat, Day(day)),
+            NotificationType.Success, NotificationLimits.MyAttendanceUrl);
+
+    /// <summary>To the employee: the correction was not approved.</summary>
+    public static NotificationContent CorrectionRejected(DateOnly day, string? remarks) =>
+        new(M.CorrectionRejectedTitle, string.IsNullOrWhiteSpace(remarks)
+                ? string.Format(Invariant, M.CorrectionRejectedFormat, Day(day))
+                : string.Format(Invariant, M.CorrectionRejectedWithReasonFormat, Day(day), remarks.Trim()),
+            NotificationType.Warning, NotificationLimits.MyAttendanceUrl);
 }

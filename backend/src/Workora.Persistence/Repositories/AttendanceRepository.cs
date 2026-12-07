@@ -47,13 +47,13 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AttendanceCorrection>> GetCorrectionsPagedAsync(int pageNumber, int pageSize, CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CorrectionQueue? queue = null, CancellationToken cancellationToken = default)
     {
-        var query = _dbContext.Set<AttendanceCorrection>()
+        var query = InQueue(_dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Employee)
-            .AsQueryable();
+            .AsQueryable(), queue);
 
         if (companyId.HasValue)
         {
@@ -79,13 +79,13 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
-    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CancellationToken cancellationToken = default)
+    public async Task<int> GetCorrectionsCountAsync(CorrectionStatus? status = null, int? companyId = null, int? employeeId = null, CorrectionQueue? queue = null, CancellationToken cancellationToken = default)
     {
-        var query = _dbContext.Set<AttendanceCorrection>()
+        var query = InQueue(_dbContext.Set<AttendanceCorrection>()
             .AsNoTracking()
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Employee)
-            .AsQueryable();
+            .AsQueryable(), queue);
 
         if (companyId.HasValue)
         {
@@ -104,6 +104,23 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
         }
 
         return await query.CountAsync(cancellationToken);
+    }
+
+    /// <summary>Only the corrections the reviewer can act on, when a queue is given.</summary>
+    private static IQueryable<AttendanceCorrection> InQueue(IQueryable<AttendanceCorrection> query, CorrectionQueue? queue)
+    {
+        if (queue == null)
+        {
+            return query;
+        }
+
+        var manager = queue.ManagerEmployeeId;
+        var hr = queue.Hr;
+        var self = queue.ReviewerEmployeeId;
+        return query.Where(c =>
+            (self == null || c.AttendanceRecord.EmployeeId != self)
+            && ((hr && (c.Status == CorrectionStatus.Pending || c.Status == CorrectionStatus.ManagerApproved))
+                || (manager != null && c.Status == CorrectionStatus.Pending && c.AttendanceRecord.Employee.ManagerId == manager)));
     }
 
     /// <inheritdoc />

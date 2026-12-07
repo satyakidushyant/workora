@@ -15,5 +15,6 @@ public class RejectAttendanceCorrectionCommandValidator : AbstractValidator<Reje
     public RejectAttendanceCorrectionCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0).WithMessage(AttendanceMessages.ValidIdIsRequired);
+        RuleFor(x => x.Remarks).MaximumLength(500).WithMessage(AttendanceMessages.RemarksTooLong);
     }
 }

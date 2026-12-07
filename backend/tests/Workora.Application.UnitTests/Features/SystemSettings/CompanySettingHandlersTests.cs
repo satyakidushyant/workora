@@ -49,7 +49,7 @@ public class CompanySettingHandlersTests
         var result = await Handler().Handle(new GetCompanySettingsQuery(), default);
 
         result.Data!.CanManage.Should().BeTrue();
-        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Expenses", "Loans", "Recruitment");
+        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Attendance", "Expenses", "Loans", "Recruitment");
         Item(result.Data, "loans.maxAmount").Value.Should().Be(1_000_000m);
         result.Data.Groups.SelectMany(g => g.Items).Should().OnlyContain(i => i.IsDefault);
     }

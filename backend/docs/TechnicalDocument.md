@@ -2168,6 +2168,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-19.1` to `FR-19.3`
 - **Commands**: `RequestAttendanceCorrectionCommand`, `ApproveAttendanceCorrectionCommand`, `RejectAttendanceCorrectionCommand`
 - **Queries**: `ListPendingRegularizationsQuery`, `GetRegularizationByIdQuery`
+- **As built (2026-12-07), manager then optional HR approval (FR-19.2, FR-19.3)**: `CorrectionStatus.ManagerApproved` (4) and `attendance_corrections.manager_employee_id`, `manager_approved_at`, `manager_remarks` (varchar(500)); migration `AddCorrectionManagerApproval`. `CorrectionReviewer` (resolved by `ICorrectionReviewerResolver` from the caller's employee record and permissions): the employee's direct manager with `attendance.approve` decides a pending request; HR (`attendance.manage`, the owner included) decides any open request (pending or approved by the manager); nobody decides their own, and someone with `attendance.approve` who is not the employee's manager is refused (before this, any holder could approve). The company setting `attendance.hrConfirmsCorrections` (a switch, `CompanySetting.IsSwitch`, off by default) decides what a manager's approval does: off, the attendance is corrected at once; on, the request becomes ManagerApproved and the attendance changes only when HR approves. HR may reject after the manager approved. Approve and reject check the correction's company is among the caller's allowed companies and refuse a decided request (the entity throws too). `GetAttendanceCorrectionsListQuery.AwaitingMe` lists only what the caller can decide now (`CorrectionQueue`: pending requests of direct reports for a manager, every open request for HR, never their own), and every row carries `CanDecide`. A second request for a day is refused while one is open. Notifications: the manager (or the approvers when there is none) on a request, HR when a manager's approval waits for them, and the employee at each decision.
 
 ### 12.20 Shifts & Rotating Rosters (Factory & Office) [FR-20]
 - **Primary Actor**: HR Admin (Level 2)
@@ -2565,6 +2566,8 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/attendance/me` | GET | `attendance.self` | My records for a date range (up to 366 days) *(new)* |
 | | `/api/v1/attendance/me/summary` | GET | `attendance.self` | My monthly summary *(new)* |
 | | `/api/v1/attendance/corrections/mine` | GET | `attendance.self` | My correction requests, paged *(new)* |
+| | `/api/v1/attendance/corrections` | GET | `attendance.view` | Correction requests of the active company, paged; `status` filters (4 = approved by the manager, waiting for HR) and `awaitingMe=true` lists only what the caller can decide now; each row has `canDecide` |
+| | `/api/v1/attendance/corrections/{id}/approve` · `/reject` | PATCH | `attendance.approve` | The employee's manager decides a pending request (with the HR step on, approving sends it to HR); HR (`attendance.manage`) decides any open one; optional `remarks` (up to 500) |
 | | `/api/v1/attendance/history/{id}` | GET | `attendance.view` | Get employee punch history |
 | | `/api/v1/attendance/summary` | GET | `attendance.view` | Monthly attendance report |
 | | `/api/v1/attendance/live-status` | GET | `attendance.view` | Real-time presence dashboard |

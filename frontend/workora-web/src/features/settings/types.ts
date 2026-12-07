@@ -10,6 +10,8 @@ export interface CompanySetting {
   max: number;
   wholeNumber: boolean;
   isDefault: boolean;
+  /** On (1) or off (0), shown as a checkbox. */
+  isSwitch?: boolean;
 }
 
 export interface CompanySettingGroup {

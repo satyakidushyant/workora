@@ -159,8 +159,9 @@ public class AttendanceController : ControllerBase
 
     /// <summary>
     /// Gets a paginated list of attendance correction requests for review.
+    /// <c>awaitingMe=true</c> lists only the requests the caller can decide now.
     /// </summary>
-    /// <param name="query">Pagination and status filter.</param>
+    /// <param name="query">Pagination, status filter and the waiting-for-me switch.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A paginated list of correction requests.</returns>
     [HttpGet("corrections")]
@@ -169,7 +170,8 @@ public class AttendanceController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
-    /// Approves an attendance correction request.
+    /// Approves an attendance correction request: the employee's manager approves a pending one (it goes to HR when the company
+    /// has HR confirm corrections), HR approves any open one and the attendance is corrected.
     /// </summary>
     /// <param name="id">The correction ID.</param>
     /// <param name="command">Optional approval command.</param>
@@ -181,7 +183,7 @@ public class AttendanceController : ControllerBase
         => await _mediator.Send((command ?? new ApproveAttendanceCorrectionCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
-    /// Rejects an attendance correction request.
+    /// Rejects an attendance correction request: the employee's manager a pending one, HR any open one.
     /// </summary>
     /// <param name="id">The correction ID.</param>
     /// <param name="command">Optional rejection command.</param>

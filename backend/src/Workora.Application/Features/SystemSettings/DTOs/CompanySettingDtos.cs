@@ -4,13 +4,13 @@ namespace Workora.Application.Features.SystemSettings.DTOs;
 
 /// <summary>One setting with the company's value.</summary>
 public sealed record CompanySettingDto(string Key, string Label, string Description, string Unit, decimal Value, decimal DefaultValue,
-    decimal Min, decimal Max, bool WholeNumber, bool IsDefault)
+    decimal Min, decimal Max, bool WholeNumber, bool IsDefault, bool IsSwitch = false)
 {
     /// <summary>Maps a setting and its stored value (null when none is stored).</summary>
     public static CompanySettingDto From(CompanySetting s, string? stored)
     {
         var value = s.Read(stored);
-        return new(s.Key, s.Label, s.Description, s.Unit, value, s.Default, s.Min, s.Max, s.WholeNumber, stored == null || value == s.Default);
+        return new(s.Key, s.Label, s.Description, s.Unit, value, s.Default, s.Min, s.Max, s.WholeNumber, stored == null || value == s.Default, s.IsSwitch);
     }
 }
 

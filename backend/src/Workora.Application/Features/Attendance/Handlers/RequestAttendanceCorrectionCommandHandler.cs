@@ -1,9 +1,10 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
-using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -20,6 +21,7 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
     private readonly IUserRepository _userRepository;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly INotifier _notifier;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RequestAttendanceCorrectionCommandHandler"/> class.
@@ -29,13 +31,15 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        INotifier notifier)
     {
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
+        _notifier = notifier;
     }
 
     /// <inheritdoc />
@@ -57,7 +61,7 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         }
 
         var record = await _attendanceRepository.GetByDateAsync(found.EmployeeId, found.AttendanceDate, cancellationToken);
-        if (record != null && record.Corrections.Any(c => c.Status == CorrectionStatus.Pending))
+        if (record != null && record.Corrections.Any(c => c.IsOpen))
         {
             return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionForThisDayIsAlready);
         }
@@ -69,6 +73,8 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
             request.Reason);
 
         await _attendanceRepository.AddCorrectionAsync(correction, cancellationToken);
+        await _notifier.NotifyAsync(NotificationRecipients.Approvers(PolicyNames.Attendance.Approve, employee.CompanyId, employee.ManagerId),
+            NotificationTexts.CorrectionRequested($"{employee.FirstName} {employee.LastName}".Trim(), found.AttendanceDate), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, AttendanceMessages.CorrectionRequested);

@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { formatCheckOut, formatHours, formatTime, toInstant, toTimeInput } from './format';
+import { approveEffect, formatCheckOut, formatHours, formatTime, isOpenCorrection, toInstant, toTimeInput } from './format';
+import { AttendanceMessages } from './messages';
+
+describe('correction steps', () => {
+  it('treats pending and waiting-for-HR requests as open', () => {
+    expect(isOpenCorrection({ status: 1 })).toBe(true);
+    expect(isOpenCorrection({ status: 4 })).toBe(true);
+    expect(isOpenCorrection({ status: 2 })).toBe(false);
+    expect(isOpenCorrection({ status: 3 })).toBe(false);
+  });
+
+  it('says what approving does', () => {
+    expect(approveEffect({ status: 1 }, true)).toBe(AttendanceMessages.ApproveUpdates);
+    expect(approveEffect({ status: 4 }, false)).toBe(AttendanceMessages.ApproveUpdates);
+    expect(approveEffect({ status: 1 }, false)).toBe(AttendanceMessages.ApproveMayGoToHr);
+  });
+});
 
 describe('attendance formatting', () => {
   it('formats hours', () => {

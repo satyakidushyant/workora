@@ -20,6 +20,8 @@ public class AttendanceCorrectionConfiguration : IEntityTypeConfiguration<Attend
 
         builder.Property(x => x.Reason).IsRequired().HasMaxLength(500);
         builder.Property(x => x.ApproverRemarks).HasMaxLength(500);
+        builder.Property(x => x.ManagerRemarks).HasMaxLength(500);
+        builder.Ignore(x => x.IsOpen);
 
         builder.HasOne(x => x.AttendanceRecord)
             .WithMany(x => x.Corrections)

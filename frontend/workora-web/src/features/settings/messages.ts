@@ -16,4 +16,6 @@ export const SettingMessages = {
   WholeNumber: 'Enter a whole number.',
   OutOfRange: (min: string, max: string) => `Enter a value from ${min} to ${max}.`,
   FixErrors: 'Check the values marked below.',
+  On: 'On',
+  Off: 'Off',
 } as const;

@@ -43,4 +43,7 @@ public static class AttendanceMessages
     public const string ValidAttendanceRecordIDIsRequired = "Valid attendance record ID is required.";
     public const string ReasonForCorrectionIsRequired = "Reason for correction is required.";
     public const string EnterCorrectCheckInOrCheck = "Enter the correct check-in or check-out time.";
+    public const string CorrectionSentToHr = "Approved. The correction now waits for HR.";
+    public const string CorrectionActionNotAllowed = "Only the employee's manager or HR can decide this correction.";
+    public const string RemarksTooLong = "Keep the note to 500 characters.";
 }

@@ -20,4 +20,7 @@ public record GetAttendanceCorrectionsListQuery : PagedQueryBase, IRequest<ApiRe
     /// Gets or init optional filter for target company ID.
     /// </summary>
     public int? CompanyId { get; init; }
+
+    /// <summary>Only the requests the caller can decide now (FR-19.3).</summary>
+    public bool AwaitingMe { get; init; }
 }

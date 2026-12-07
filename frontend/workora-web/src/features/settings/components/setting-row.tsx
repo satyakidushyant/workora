@@ -3,6 +3,7 @@
 import { RotateCcw } from 'lucide-react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
+import { Checkbox } from '@workora/shared/components/ui/checkbox';
 import { Input } from '@workora/shared/components/ui/input';
 import { amount, valueText } from '../format';
 import { SettingMessages as Msg } from '../messages';
@@ -22,16 +23,22 @@ export function SettingRow({ setting: s, draft, error, canManage, onChange }: {
           {!s.isDefault && <Badge tone="info">{Msg.Changed}</Badge>}
         </div>
         <p className="text-sm text-slate-500">{s.description}</p>
-        <p className="mt-1 text-xs text-slate-500">{Msg.Usual(valueText(s, s.defaultValue))} · {Msg.Range(amount(s.min), amount(s.max))}</p>
+        <p className="mt-1 text-xs text-slate-500">{Msg.Usual(valueText(s, s.defaultValue))}{!s.isSwitch && <> · {Msg.Range(amount(s.min), amount(s.max))}</>}</p>
       </div>
       <div>
         {canManage ? (
           <>
             <div className="flex items-center gap-2">
-              {s.unit === '₹' && <span className="text-sm text-slate-500">₹</span>}
-              <Input id={id} type="number" inputMode="decimal" min={s.min} max={s.max} step={s.wholeNumber ? 1 : 0.25}
-                value={draft} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
-              {s.unit !== '₹' && <span className="shrink-0 text-sm text-slate-500">{s.unit}</span>}
+              {s.isSwitch ? (
+                <Checkbox id={id} label={Msg.On} className="flex-1" checked={draft.trim() === '1'} onChange={(e) => onChange(e.target.checked ? '1' : '0')} />
+              ) : (
+                <>
+                  {s.unit === '₹' && <span className="text-sm text-slate-500">₹</span>}
+                  <Input id={id} type="number" inputMode="decimal" min={s.min} max={s.max} step={s.wholeNumber ? 1 : 0.25}
+                    value={draft} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} />
+                  {s.unit !== '₹' && <span className="shrink-0 text-sm text-slate-500">{s.unit}</span>}
+                </>
+              )}
               <Button variant="ghost" size="icon" aria-label={`${Msg.Reset}: ${s.label}`} title={Msg.Reset} disabled={!differs}
                 onClick={() => onChange(String(s.defaultValue))}>
                 <RotateCcw className="h-4 w-4" aria-hidden />

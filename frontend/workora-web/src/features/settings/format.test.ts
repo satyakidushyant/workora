@@ -7,6 +7,14 @@ const s = (key: string, value: number, defaultValue: number, extra: Partial<Comp
 });
 
 describe('amount and valueText', () => {
+  it('shows a switch as On or Off', () => {
+    const sw = s('attendance.hrConfirmsCorrections', 0, 0, { unit: '', min: 0, max: 1, isSwitch: true });
+    expect(valueText(sw, 1)).toBe('On');
+    expect(valueText(sw, 0)).toBe('Off');
+    expect(draftProblem(sw, '1')).toBeNull();
+    expect(draftProblem(sw, '2')).not.toBeNull();
+  });
+
   it('group digits the Indian way', () => {
     expect(amount(500000)).toBe('5,00,000');
     expect(amount(1500.5)).toBe('1,500.5');

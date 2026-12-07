@@ -90,8 +90,8 @@ public class GetMyAttendanceQueryHandler :
                 EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
-        var items = await _attendanceRepository.GetCorrectionsPagedAsync(request.PageNumber, request.PageSize, request.Status, null, employee.Id, cancellationToken);
-        var total = await _attendanceRepository.GetCorrectionsCountAsync(request.Status, null, employee.Id, cancellationToken);
+        var items = await _attendanceRepository.GetCorrectionsPagedAsync(request.PageNumber, request.PageSize, request.Status, null, employee.Id, cancellationToken: cancellationToken);
+        var total = await _attendanceRepository.GetCorrectionsCountAsync(request.Status, null, employee.Id, cancellationToken: cancellationToken);
         return ApiResponse<PagedResponse<AttendanceCorrectionDto>>.Success(
             new PagedResponse<AttendanceCorrectionDto>(_mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(items), total, request.PageNumber, request.PageSize));
     }

@@ -14,7 +14,12 @@ export const attendanceService = {
   summary: async (employeeId: number, year: number, month: number) =>
     unwrap(await api.get<ApiResponse<AttendanceSummary>>(`${base}/summary`, { params: { employeeId, year, month } })),
   corrections: async (q: CorrectionQuery) => unwrap(await api.get<ApiResponse<PagedResult<Correction>>>(`${base}/corrections`, { params: q })),
-  approve: async (id: number, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/approve`, { id, remarks }, silent)),
+  /** Approves; the message says whether the day was corrected or the request now waits for HR. */
+  approve: async (id: number, remarks: string | null) => {
+    const res = await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/approve`, { id, remarks }, silent);
+    unwrap(res);
+    return res.data.message;
+  },
   reject: async (id: number, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/reject`, { id, remarks }, silent)),
   mark: async (input: MarkInput) => unwrap(await api.post<ApiResponse<AttendanceRecord>>(`${base}/manual`, input, silent)),
 };

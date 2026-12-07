@@ -1,4 +1,16 @@
 import { addDays, format, parseISO } from 'date-fns';
+import { AttendanceMessages } from './messages';
+import type { Correction } from './types';
+
+/** Whether a correction still waits for a decision: pending, or approved by the manager and waiting for HR. */
+export function isOpenCorrection(c: Pick<Correction, 'status'>): boolean {
+  return c.status === 1 || c.status === 4;
+}
+
+/** What approving does, for the decision dialog: HR's approval (or one waiting for HR) corrects the day; a manager's may go to HR first. */
+export function approveEffect(c: Pick<Correction, 'status'>, isHr: boolean): string {
+  return isHr || c.status === 4 ? AttendanceMessages.ApproveUpdates : AttendanceMessages.ApproveMayGoToHr;
+}
 
 /** "09:05" in the viewer's time zone, or "—". */
 export function formatTime(value: string | null | undefined): string {

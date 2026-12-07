@@ -11,7 +11,7 @@ import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { formatDate } from '@workora/shared/lib/utils';
 import { AttendanceBadge, CorrectionBadge } from '@/features/attendance/components/attendance-status';
-import { formatCheckOut, formatHours, formatTime } from '@/features/attendance/format';
+import { formatCheckOut, formatHours, formatTime, isOpenCorrection } from '@/features/attendance/format';
 import type { AttendanceRecord, Correction } from '@/features/attendance/types';
 import { CorrectionModal } from '@/features/my/components/correction-modal';
 import { NotLinked } from '@/features/my/components/not-linked';
@@ -33,7 +33,7 @@ function MyAttendance() {
   const corrections = useMyCorrections(true, { pageNumber: page, pageSize: PAGE_SIZE });
   const [fixing, setFixing] = useState<AttendanceRecord | null>(null);
   // Only the first page is checked; a pending request older than that is rare and the server refuses a second one anyway.
-  const pendingFor = new Set((corrections.data?.items ?? []).filter((c) => c.status === 1).map((c) => c.attendanceRecordId));
+  const pendingFor = new Set((corrections.data?.items ?? []).filter(isOpenCorrection).map((c) => c.attendanceRecordId));
 
   const rows = useMemo<DayRow[] | undefined>(() => {
     if (!records || !profile) return undefined;

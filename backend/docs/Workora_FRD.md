@@ -692,6 +692,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-19.2 | The system shall route regularization requests through Manager, then optional HR, approval, updating the attendance record on approval. | Must |
 | FR-19.3 | The system shall list pending regularizations for the current approver within the approver's allowed companies. | Must |
 
+**As built (2026-12-07), manager then optional HR approval (FR-19.2, FR-19.3):** An employee's correction goes to their manager, who approves or rejects it. Each company chooses in Settings whether HR confirms corrections: when it does, the manager's approval sends the request to HR and the attendance changes only when HR approves; when it does not (the default), the manager's approval corrects the day. HR can decide any open request, also before the manager. Nobody decides their own request, and only the employee's own manager (or HR) can decide it. The Corrections page opens on Waiting for me: the requests the person can decide now. The employee is told at each step, the manager when a request arrives, and HR when one waits for them.
+
 ---
 
 ### 3.20 Shifts & Rotating Rosters

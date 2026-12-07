@@ -64,4 +64,10 @@ public static class NotificationLimits
 
     /// <summary>Salary revisions waiting for a decision.</summary>
     public const string SalaryRevisionsUrl = "/app/salary-revisions";
+
+    /// <summary>Attendance corrections waiting for a decision.</summary>
+    public const string CorrectionsUrl = "/app/attendance/corrections";
+
+    /// <summary>The employee's own attendance.</summary>
+    public const string MyAttendanceUrl = "/app/my/attendance";
 }

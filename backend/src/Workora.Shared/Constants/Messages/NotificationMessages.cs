@@ -77,4 +77,15 @@ public static class NotificationMessages
     public const string SalaryRevisedFormat = "Your monthly basic salary is \u20b9{0} from {1}.";
     public const string SalaryRevisionRejectedTitle = "Salary revision not approved";
     public const string SalaryRevisionRejectedFormat = "{0}: {1}";
+    public const string CorrectionRequestedTitle = "Attendance correction to review";
+    public const string CorrectionRequestedFormat = "{0} asked to correct their attendance for {1}.";
+    public const string CorrectionWaitingHrTitle = "Attendance correction waiting for HR";
+    public const string CorrectionWaitingHrFormat = "{0}'s correction for {1} was approved by their manager and needs HR approval.";
+    public const string CorrectionManagerApprovedTitle = "Correction approved by your manager";
+    public const string CorrectionManagerApprovedFormat = "Your attendance correction for {0} was approved by your manager and is now with HR.";
+    public const string CorrectionApprovedTitle = "Attendance corrected";
+    public const string CorrectionApprovedFormat = "Your attendance for {0} was corrected as you asked.";
+    public const string CorrectionRejectedTitle = "Attendance correction not approved";
+    public const string CorrectionRejectedFormat = "Your attendance correction for {0} was not approved.";
+    public const string CorrectionRejectedWithReasonFormat = "Your attendance correction for {0} was not approved: {1}";
 }
