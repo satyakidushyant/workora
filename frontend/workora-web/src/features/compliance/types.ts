@@ -129,3 +129,46 @@ export interface StatutoryIdsInput {
   uan: string | null;
   esicNumber: string | null;
 }
+
+export interface GratuityRow {
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string | null;
+  hireDate: string;
+  serviceYears: number;
+  serviceMonths: number;
+  /** Years the amount counts: a part year over six months counts as one. */
+  countedYears: number;
+  monthlyBasic: number | null;
+  amount: number;
+  /** Five years completed. */
+  payable: boolean;
+}
+
+export interface GratuityReport {
+  asOf: string;
+  rows: GratuityRow[];
+  totalProvision: number;
+  payableCount: number;
+  withoutSalary: number;
+}
+
+export interface BonusRow {
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  months: number;
+  bonusWages: number;
+  bonus: number;
+}
+
+export interface BonusReport {
+  financialYearStart: number;
+  rate: number;
+  rows: BonusRow[];
+  totalBonusWages: number;
+  totalBonus: number;
+  notEligible: number;
+  payrollMonths: number;
+}

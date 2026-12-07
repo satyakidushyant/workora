@@ -170,4 +170,31 @@ public class ComplianceController : ControllerBase
         => await _mediator.Send(new GetTdsStatementQuery(employeeId, financialYear), cancellationToken);
 
     #endregion
+
+    #region Gratuity and bonus
+    /// <summary>
+    /// Gets the active company's gratuity provision: each employee in service on the date with completed service,
+    /// counted years, monthly basic and gratuity, and whether five years are completed.
+    /// </summary>
+    /// <param name="asOf">The date (defaults to today).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the gratuity report.</returns>
+    [HttpGet("gratuity")]
+    [Authorize(Policy = PolicyNames.Compliance.View)]
+    public async Task<ApiResponse<GratuityReportDto>> GetGratuityReport([FromQuery] DateOnly? asOf, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetGratuityReportQuery(asOf), cancellationToken);
+
+    /// <summary>
+    /// Gets the active company's statutory bonus for a financial year from its approved payslips.
+    /// </summary>
+    /// <param name="financialYear">The year the financial year starts in.</param>
+    /// <param name="rate">The bonus rate in percent, 8.33 to 20.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the bonus report.</returns>
+    [HttpGet("bonus")]
+    [Authorize(Policy = PolicyNames.Compliance.View)]
+    public async Task<ApiResponse<BonusReportDto>> GetBonusReport([FromQuery] int financialYear, [FromQuery] decimal rate, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetBonusReportQuery(financialYear, rate), cancellationToken);
+
+    #endregion
 }

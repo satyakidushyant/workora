@@ -2,7 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type {
-  DeclarationInput, DeclarationQuery, MyTaxDeclaration, ReturnKind, StatutoryFile, StatutoryIdsInput, StatutoryReport, TaxDeclaration, TdsStatement,
+  BonusReport, DeclarationInput, DeclarationQuery, GratuityReport, MyTaxDeclaration, ReturnKind, StatutoryFile, StatutoryIdsInput, StatutoryReport, TaxDeclaration, TdsStatement,
 } from '../types';
 
 const base = '/api/v1/compliance';
@@ -32,6 +32,11 @@ export const complianceService = {
     unwrap(await api.get<ApiResponse<TdsStatement>>(`${base}/tds-statement/${employeeId}`, { params: { financialYear } })),
   myTdsStatement: async (financialYear: number) =>
     unwrap(await api.get<ApiResponse<TdsStatement>>(`${base}/tds-statement/mine`, { params: { financialYear } })),
+
+  gratuity: async (asOf: string) =>
+    unwrap(await api.get<ApiResponse<GratuityReport>>(`${base}/gratuity`, { params: { asOf } })),
+  bonus: async (financialYear: number, rate: number) =>
+    unwrap(await api.get<ApiResponse<BonusReport>>(`${base}/bonus`, { params: { financialYear, rate } })),
 
   saveStatutoryIds: async (employeeId: number, input: StatutoryIdsInput) =>
     unwrap(await api.put<ApiResponse<boolean>>(`/api/v1/employees/${employeeId}/statutory-ids`, { employeeId, ...input }, silent)),

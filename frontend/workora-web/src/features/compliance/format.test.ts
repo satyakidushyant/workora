@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth } from './format';
+import { bonusRate, decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth, serviceLabel } from './format';
 
 describe('financial year helpers', () => {
   it('labels and finds April-to-March years', () => {
@@ -29,5 +29,23 @@ describe('statutory files', () => {
   it('summarises missing numbers', () => {
     expect(missingIdsSummary({ missingUan: 0, missingEsicNumber: 0, missingPan: 0 })).toBeNull();
     expect(missingIdsSummary({ missingUan: 2, missingEsicNumber: 0, missingPan: 1 })).toBe('2 without a UAN (PF), 1 without a PAN (TDS)');
+  });
+});
+
+describe('gratuity and bonus helpers', () => {
+  it('labels service in years and months', () => {
+    expect(serviceLabel(5, 6)).toBe('5 yrs 6 mos');
+    expect(serviceLabel(1, 0)).toBe('1 yr');
+    expect(serviceLabel(0, 1)).toBe('1 mo');
+    expect(serviceLabel(0, 0)).toBe('0 mos');
+  });
+
+  it('accepts a bonus rate from 8.33 to 20 only', () => {
+    expect(bonusRate('8.33')).toBe(8.33);
+    expect(bonusRate('20')).toBe(20);
+    expect(bonusRate('8')).toBeNull();
+    expect(bonusRate('21')).toBeNull();
+    expect(bonusRate('')).toBeNull();
+    expect(bonusRate('abc')).toBeNull();
   });
 });

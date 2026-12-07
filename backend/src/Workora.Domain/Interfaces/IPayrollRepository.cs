@@ -49,6 +49,11 @@ public interface IPayrollRepository : IRepository<PayrollRun>
     Task<IReadOnlyList<Payslip>> GetEmployeePayslipsForPeriodAsync(int employeeId, int fromPeriodIndex, int toPeriodIndex, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a company's payslips of approved or disbursed runs for the given periods (inclusive, by year*12+month), with items and run.
+    /// </summary>
+    Task<IReadOnlyList<Payslip>> GetCompanyPayslipsForPeriodAsync(int companyId, int fromPeriodIndex, int toPeriodIndex, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Counts the payslips of each run in <paramref name="runIds"/>.
     /// </summary>
     Task<IReadOnlyDictionary<int, int>> GetPayslipCountsAsync(IReadOnlyCollection<int> runIds, CancellationToken cancellationToken = default);

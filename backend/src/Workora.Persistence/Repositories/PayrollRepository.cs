@@ -117,6 +117,20 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Payslip>> GetCompanyPayslipsForPeriodAsync(int companyId, int fromPeriodIndex, int toPeriodIndex, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<Payslip>()
+            .AsNoTracking()
+            .Include(p => p.Items)
+            .Include(p => p.PayrollRun)
+            .Where(p => p.PayrollRun.CompanyId == companyId)
+            .Where(p => p.PayrollRun.Status == PayrollStatus.Approved || p.PayrollRun.Status == PayrollStatus.Disbursed)
+            .Where(p => p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth >= fromPeriodIndex
+                && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth <= toPeriodIndex)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Payslip>> GetEmployeePayslipsForPeriodAsync(int employeeId, int fromPeriodIndex, int toPeriodIndex, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<Payslip>()

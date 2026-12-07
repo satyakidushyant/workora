@@ -28,6 +28,17 @@ export function useTdsStatement(employeeId: number | null | 'mine', financialYea
   );
 }
 
+export function useGratuityReport(asOf: string) {
+  const company = useActiveCompanyUuid();
+  return useSWR(asOf ? keys.gratuityReport(company, asOf) : null, () => svc.gratuity(asOf), { keepPreviousData: true });
+}
+
+/** null rate loads nothing (the rate typed is out of range). */
+export function useBonusReport(financialYear: number, rate: number | null) {
+  const company = useActiveCompanyUuid();
+  return useSWR(rate != null ? keys.bonusReport(company, financialYear, rate) : null, () => svc.bonus(financialYear, rate as number), { keepPreviousData: true });
+}
+
 /** After a declaration or statutory number changes. */
 export function useRefreshCompliance() {
   const company = useActiveCompanyUuid();

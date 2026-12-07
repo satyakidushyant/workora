@@ -54,3 +54,16 @@ export function missingIdsSummary(r: { missingUan: number; missingEsicNumber: nu
   ].filter(Boolean);
   return parts.length ? parts.join(', ') : null;
 }
+
+/** "5 yrs 6 mos" of service. */
+export function serviceLabel(years: number, months: number): string {
+  const y = years > 0 ? `${years} yr${years === 1 ? '' : 's'}` : '';
+  const m = months > 0 || years === 0 ? `${months} mo${months === 1 ? '' : 's'}` : '';
+  return [y, m].filter(Boolean).join(' ');
+}
+
+/** The bonus rate typed, or null when it is not 8.33 to 20. */
+export function bonusRate(value: string): number | null {
+  const n = Number(value);
+  return value.trim() !== '' && Number.isFinite(n) && n >= 8.33 && n <= 20 ? n : null;
+}

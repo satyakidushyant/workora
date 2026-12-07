@@ -20,6 +20,8 @@ public static class ComplianceMessages
     public const string YouCanDeclareForThisFinancial = "You can declare for this financial year or the next one.";
     public const string ChooseMonth = "Choose a month.";
     public const string ChooseYear = "Choose a year.";
+    public const string ChooseDate = "Choose a date between 2000 and 2100.";
+    public const string BonusRateRange = "The bonus rate must be from 8.33% to 20%.";
     public const string KeepCommentUnder500Characters = "Keep the comment under 500 characters.";
     public const string AddCommentExplainingWhatEmployeeNeeds = "Add a comment explaining what the employee needs to fix.";
     public const string ChooseTaxRegime = "Choose a tax regime.";

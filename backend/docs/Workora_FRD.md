@@ -851,6 +851,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-07), TDS computation (FR-29.4):** For employees of a branch in India, payroll works out the month's income tax: it projects the year's income from what was already paid this financial year plus this month's pay for each month left, takes off the deductions of the employee's regime (the standard deduction; under the old regime also professional tax, 80C, 80D, home-loan interest, other deductions and the HRA exemption, from the employee's declaration), applies the current slabs, rebate, surcharge and cess, and deducts the year's tax less what was already deducted, spread over the months left. Without a declaration (or with a rejected one) the new regime applies. A salary structure with its own TDS component keeps it instead. The amount shows on the payslip as "Income tax (TDS)" and in the employee's TDS statement.
 
+**As built (2026-12-07), gratuity and statutory bonus (FR-29.7):** Compliance → Gratuity shows, for a chosen date, everyone in service with their service, the years that count (a part year over six months counts as one), monthly basic and gratuity (15 days' basic per year, at most 20,00,000), marking those with five years completed as payable, and the company's total provision. Compliance → Bonus shows the statutory bonus for a financial year at a rate from 8.33% to 20%, from the year's approved payroll: months with basic up to 21,000 count, on basic up to 7,000 a month; people whose basic was above 21,000 all year are counted as not eligible. Both are reports; paying gratuity or bonus is still done outside payroll.
+
 ---
 
 ### 3.30 Asset Management & Allocation Lifecycle

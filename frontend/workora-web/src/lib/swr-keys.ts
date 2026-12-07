@@ -43,6 +43,8 @@ export const keys = {
   myTaxDeclaration: (companyUuid: string, financialYear: number) => ['c', companyUuid, 'compliance-my-declaration', financialYear] as const,
   tdsStatement: (companyUuid: string, employeeId: number | 'mine', financialYear: number) =>
     ['c', companyUuid, 'compliance-tds', employeeId, financialYear] as const,
+  gratuityReport: (companyUuid: string, asOf: string) => ['c', companyUuid, 'compliance-gratuity', asOf] as const,
+  bonusReport: (companyUuid: string, financialYear: number, rate: number) => ['c', companyUuid, 'compliance-bonus', financialYear, rate] as const,
   loans: (companyUuid: string, q: object) => ['c', companyUuid, 'loans-list', q] as const,
   loan: (companyUuid: string, id: number) => ['c', companyUuid, 'loans-one', id] as const,
   myLoans: (companyUuid: string) => ['c', companyUuid, 'loans-mine'] as const,
