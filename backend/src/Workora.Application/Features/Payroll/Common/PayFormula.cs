@@ -31,6 +31,15 @@ public static class PayFormula
     /// <summary>The gross earnings; deductions only.</summary>
     public const string Gross = "GROSS";
 
+    /// <summary>PF (EPF) wages: the basic and the earnings that count towards PF (deductions only).</summary>
+    public const string PfWages = "PF_WAGES";
+
+    /// <summary>ESI wages: the earnings that count towards ESI (deductions only).</summary>
+    public const string EsiWages = "ESI_WAGES";
+
+    /// <summary>What deductions may use besides the lines: the gross and the statutory wages.</summary>
+    public static readonly IReadOnlyList<string> DeductionOnly = new[] { Gross, PfWages, EsiWages };
+
     /// <summary>The names every formula may use.</summary>
     public static readonly IReadOnlyList<string> AlwaysKnown = new[] { Basic, MonthlyBasic, PaidDays, MonthDays };
 
@@ -131,7 +140,7 @@ public static class PayFormula
         }
 
         foreach (var l in lines.Where(l => l.Type == ComponentType.Earning)) known.Add(Code(l));
-        known.Add(Gross);
+        known.UnionWith(DeductionOnly);
         foreach (var l in lines.Where(l => l.Type == ComponentType.Deduction && l.Calculation != CalculationType.Formula)) known.Add(Code(l));
         for (var i = 0; i < lines.Count; i++)
         {

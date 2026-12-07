@@ -51,6 +51,12 @@ public class SalaryComponent : TenantEntity
     /// <summary>The formula, when the line is worked out by one.</summary>
     public string? Formula { get; private set; }
 
+    /// <summary>Whether the earning counts towards PF (EPF) wages; always false for deductions.</summary>
+    public bool IsPfWage { get; private set; }
+
+    /// <summary>Whether the earning counts towards ESI wages; always false for deductions.</summary>
+    public bool IsEsiWage { get; private set; }
+
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
@@ -67,10 +73,14 @@ public class SalaryComponent : TenantEntity
         CalculationType calculationType,
         decimal defaultValue,
         bool isTaxable = true,
-        string? formula = null)
+        string? formula = null,
+        bool isPfWage = false,
+        bool isEsiWage = true)
     {
         return new SalaryComponent
         {
+            IsPfWage = type == ComponentType.Earning && isPfWage,
+            IsEsiWage = type == ComponentType.Earning && isEsiWage,
             SalaryStructureId = salaryStructureId,
             Name = name,
             Code = code.ToUpperInvariant(),
@@ -93,8 +103,12 @@ public class SalaryComponent : TenantEntity
         CalculationType calculationType,
         decimal defaultValue,
         bool isTaxable,
-        string? formula = null)
+        string? formula = null,
+        bool isPfWage = false,
+        bool isEsiWage = true)
     {
+        IsPfWage = type == ComponentType.Earning && isPfWage;
+        IsEsiWage = type == ComponentType.Earning && isEsiWage;
         Name = name;
         Code = code.ToUpperInvariant();
         Type = type;

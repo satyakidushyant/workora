@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { componentErrorPath, componentValueText, currentSalary, disbursementCsv, estimatePay, formatMoney, hasFormula, lockedRuns, offCycleTotals, payDaysText, periodLabel } from './format';
+import { wageText, componentErrorPath, componentValueText, currentSalary, disbursementCsv, estimatePay, formatMoney, hasFormula, lockedRuns, offCycleTotals, payDaysText, periodLabel } from './format';
 import type { PayrollRun, SalaryAssignment } from './types';
 
 describe('payroll format', () => {
@@ -87,5 +87,15 @@ describe('formula lines', () => {
     expect(componentErrorPath('components[0].DefaultValue')).toBe('components.0.defaultValue');
     expect(componentErrorPath('Name')).toBeNull();
     expect(componentErrorPath(null)).toBeNull();
+  });
+});
+
+describe('wageText', () => {
+  it('names the statutory wages an earning counts towards', () => {
+    expect(wageText({ type: 1, isPfWage: true, isEsiWage: true })).toBe('PF and ESI wages');
+    expect(wageText({ type: 1, isPfWage: true, isEsiWage: false })).toBe('PF wages');
+    expect(wageText({ type: 1, isPfWage: false, isEsiWage: true })).toBe('ESI wages');
+    expect(wageText({ type: 1, isPfWage: false, isEsiWage: false })).toBeNull();
+    expect(wageText({ type: 2, isPfWage: true, isEsiWage: true })).toBeNull();
   });
 });

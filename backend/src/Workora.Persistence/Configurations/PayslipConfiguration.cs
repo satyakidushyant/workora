@@ -21,6 +21,8 @@ public class PayslipConfiguration : IEntityTypeConfiguration<Payslip>
         builder.Property(x => x.EmployeeCode).IsRequired().HasMaxLength(50);
         builder.Property(x => x.EmployeeName).IsRequired().HasMaxLength(200);
         builder.Property(x => x.GrossSalary).HasPrecision(18, 2);
+        builder.Property(x => x.PfWages).HasPrecision(18, 2);
+        builder.Property(x => x.EsiWages).HasPrecision(18, 2);
         builder.Property(x => x.TotalDeductions).HasPrecision(18, 2);
         builder.Property(x => x.NetSalary).HasPrecision(18, 2);
         builder.Property(x => x.PaidDays).HasPrecision(5, 2);

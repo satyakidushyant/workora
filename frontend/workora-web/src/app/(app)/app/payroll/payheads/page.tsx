@@ -15,6 +15,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { PayheadModal } from '@/features/payheads/components/payhead-modal';
 import { split, valueText } from '@/features/payheads/format';
+import { wageText } from '@/features/payroll/format';
 import { usePayheads } from '@/features/payheads/hooks/usePayheads';
 import { PayheadMessages as Msg } from '@/features/payheads/messages';
 import { payheadsService as svc } from '@/features/payheads/services/payheads.service';
@@ -71,7 +72,7 @@ function PayheadsPage() {
                   {!p.isActive && <Badge tone="neutral">{Msg.Stopped}</Badge>}
                 </div>
                 <p className="text-sm text-slate-500">
-                  {valueText(p)} · {p.isTaxable ? Msg.Taxable : Msg.NotTaxable} · {Msg.UsedIn(p.usedIn)}
+                  {valueText(p)} · {p.isTaxable ? Msg.Taxable : Msg.NotTaxable}{wageText(p) && <> · {wageText(p)}</>} · {Msg.UsedIn(p.usedIn)}
                   {p.isStatutory && <> · {Msg.Statutory}</>}
                 </p>
               </div>

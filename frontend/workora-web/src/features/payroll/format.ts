@@ -119,3 +119,12 @@ export function componentErrorPath(field: string | null | undefined): string | n
   if (!m?.[1] || !m[2]) return null;
   return `components.${m[1]}.${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}`;
 }
+
+/** Which statutory wages an earning counts towards: "PF and ESI wages", "PF wages", "ESI wages"; null for none or a deduction. */
+export function wageText(c: { type: number; isPfWage?: boolean; isEsiWage?: boolean }): string | null {
+  if (Number(c.type) !== 1) return null;
+  if (c.isPfWage && c.isEsiWage) return 'PF and ESI wages';
+  if (c.isPfWage) return 'PF wages';
+  if (c.isEsiWage) return 'ESI wages';
+  return null;
+}

@@ -29,6 +29,9 @@ public static class PayheadMessages
     public const string PercentTooLarge = "A percentage cannot be more than 100.";
     public const string StatutoryIsDeductionFormat = "{0} is read by compliance returns as a deduction; make it a deduction.";
     public const string ReimbursementIsEarning = "A reimbursement is paid to the employee; make it an earning.";
+
+    /// <summary>A reimbursement is not wages.</summary>
+    public const string ReimbursementNotWages = "A reimbursement is not wages; it cannot count towards PF or ESI.";
     public const string CodeInUseFormat = "The code is used in {0} salary structure(s); it cannot change. Add a new payhead instead.";
     public const string InUseFormat = "{0} is used in {1} salary structure(s). Stop using it instead of removing it.";
     public const string ValidIdRequired = "A valid payhead is required.";

@@ -19,6 +19,8 @@ export const componentSchema = z
     defaultValue: amount('a value').min(0, PayrollMessages.CannotBeNegative),
     isTaxable: z.boolean(),
     formula: z.string().trim().max(300, PayrollMessages.FormulaTooLong).nullish(),
+    isPfWage: z.boolean().optional(),
+    isEsiWage: z.boolean().optional(),
   })
   .superRefine((c, ctx) => {
     if ((c.calculationType === 2 || c.calculationType === 3) && c.defaultValue > 100) ctx.addIssue({ code: 'custom', path: ['defaultValue'], message: PayrollMessages.AtMost100 });

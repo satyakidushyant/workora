@@ -20,6 +20,10 @@ export interface Payhead {
   canDelete: boolean;
   /** The formula, when worked out by one (calculationType 4). */
   formula: string | null;
+  /** Counts towards PF (EPF) wages; earnings only. */
+  isPfWage: boolean;
+  /** Counts towards ESI wages; earnings only. */
+  isEsiWage: boolean;
 }
 
 export interface PayheadList {
@@ -37,4 +41,6 @@ export interface PayheadInput {
   defaultValue: number;
   isTaxable: boolean;
   formula: string | null;
+  isPfWage: boolean;
+  isEsiWage: boolean;
 }

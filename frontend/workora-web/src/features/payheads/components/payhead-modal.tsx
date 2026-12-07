@@ -25,12 +25,13 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<PayheadForm>({ resolver: zodResolver(payheadSchema) });
   const isFormula = Number(watch('calculationType')) === 4;
+  const isEarning = Number(watch('type')) === 1;
   useEffect(() => {
     if (!target) return;
     setFormError(null);
     reset(target === 'new'
-      ? { code: '', name: '', type: 1, category: 1, calculationType: 1, defaultValue: 0, isTaxable: true, formula: '' }
-      : { code: target.code, name: target.name, type: target.type, category: target.category, calculationType: target.calculationType, defaultValue: target.defaultValue, isTaxable: target.isTaxable, formula: target.formula ?? '' });
+      ? { code: '', name: '', type: 1, category: 1, calculationType: 1, defaultValue: 0, isTaxable: true, formula: '', isPfWage: false, isEsiWage: true }
+      : { code: target.code, name: target.name, type: target.type, category: target.category, calculationType: target.calculationType, defaultValue: target.defaultValue, isTaxable: target.isTaxable, formula: target.formula ?? '', isPfWage: target.isPfWage, isEsiWage: target.isEsiWage });
   }, [target, reset]);
   if (!target) return <Modal open={false} onOpenChange={onOpenChange} title="" />;
   const editing = target === 'new' ? null : target;
@@ -42,6 +43,7 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
       code: v.code.trim().toUpperCase(), name: v.name, type: v.type as ComponentTypeCode, category: v.category as PayheadCategoryCode,
       calculationType: v.calculationType as CalculationTypeCode, defaultValue: v.calculationType === 4 ? 0 : v.defaultValue, isTaxable: v.isTaxable,
       formula: v.calculationType === 4 ? v.formula ?? '' : null,
+      isPfWage: v.type === 1 && v.isPfWage, isEsiWage: v.type === 1 && v.isEsiWage,
     };
     try {
       if (editing) await svc.update(editing.id, body);
@@ -50,7 +52,7 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
       await refresh();
       onOpenChange(false);
     } catch (e) {
-      const unmatched = applyServerErrors(e, setError, ['code', 'name', 'type', 'category', 'calculationType', 'defaultValue', 'formula']);
+      const unmatched = applyServerErrors(e, setError, ['code', 'name', 'type', 'category', 'calculationType', 'defaultValue', 'formula', 'isPfWage', 'isEsiWage']);
       setFormError(unmatched ? ApiError.from(e).message : null);
     }
   };
@@ -104,6 +106,22 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
           <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register('isTaxable')} />
           {Msg.Taxable}
         </label>
+        {isEarning && (
+          <div className="space-y-1">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register('isPfWage')} />
+                {Msg.PfWage}
+              </label>
+              <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+                <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register('isEsiWage')} />
+                {Msg.EsiWage}
+              </label>
+            </div>
+            {(errors.isPfWage || errors.isEsiWage) && <p role="alert" className="text-xs text-red-600">{(errors.isPfWage ?? errors.isEsiWage)?.message}</p>}
+            <p className="text-xs text-slate-500">{Msg.WagesHint}</p>
+          </div>
+        )}
         <p className="text-xs text-slate-500">{Msg.StatutoryNote}</p>
       </form>
     </Modal>

@@ -61,7 +61,9 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
                 comp.CalculationType,
                 comp.DefaultValue,
                 comp.IsTaxable,
-                comp.Formula);
+                comp.Formula,
+                comp.IsPfWage ?? false,
+                comp.IsEsiWage ?? true);
 
             structure.AddComponent(componentEntity);
         }

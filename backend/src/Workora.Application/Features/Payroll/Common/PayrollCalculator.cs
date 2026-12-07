@@ -16,13 +16,15 @@ public static class PayrollCalculator
     public const string BasicCode = "BASIC";
 
     /// <summary>One component of a salary structure.</summary>
-    public sealed record ComponentInput(string Name, string Code, ComponentType Type, CalculationType CalculationType, decimal Value, string? Formula = null);
+    public sealed record ComponentInput(string Name, string Code, ComponentType Type, CalculationType CalculationType, decimal Value, string? Formula = null,
+        bool IsPfWage = false, bool IsEsiWage = true);
 
     /// <summary>One line of the payslip.</summary>
     public sealed record Line(string Name, string Code, ComponentType Type, decimal Amount);
 
     /// <summary>The worked-out payslip.</summary>
-    public sealed record Result(decimal PaidDays, int DaysInMonth, decimal Gross, decimal Deductions, decimal Net, IReadOnlyList<Line> Lines);
+    public sealed record Result(decimal PaidDays, int DaysInMonth, decimal Gross, decimal Deductions, decimal Net, IReadOnlyList<Line> Lines,
+        decimal PfWages = 0m, decimal EsiWages = 0m);
 
     /// <summary>
     /// Returns the days of the month the employee was employed (0 when not employed that month).
@@ -82,6 +84,15 @@ public static class PayrollCalculator
 
         var gross = earnings.Sum(l => l.Amount);
         values[PayFormula.Gross] = gross;
+
+        // Statutory wages: the basic and the earnings flagged for each (a code twice counts each line).
+        var flagged = list.Where(c => c.Type == ComponentType.Earning).ToList();
+        decimal Wages(Func<ComponentInput, bool> counts) => basic + earnings.Skip(1)
+            .Zip(EarningOrder(flagged), (line, c) => counts(c) ? line.Amount : 0m).Sum();
+        var pfWages = Wages(c => c.IsPfWage);
+        var esiWages = Wages(c => c.IsEsiWage);
+        values[PayFormula.PfWages] = pfWages;
+        values[PayFormula.EsiWages] = esiWages;
         var deductions = new List<Line>();
         foreach (var c in list.Where(c => c.Type == ComponentType.Deduction && c.CalculationType != CalculationType.Formula))
         {
@@ -104,8 +115,14 @@ public static class PayrollCalculator
 
         var totalDeductions = deductions.Sum(l => l.Amount);
         var net = Math.Max(0m, gross - totalDeductions);
-        return new Result(paidDays, daysInMonth, gross, totalDeductions, net, earnings.Concat(deductions).ToList());
+        return new Result(paidDays, daysInMonth, gross, totalDeductions, net, earnings.Concat(deductions).ToList(), pfWages, esiWages);
     }
+
+    // The earnings in the order Calculate adds their lines after the basic.
+    private static IEnumerable<ComponentInput> EarningOrder(IReadOnlyList<ComponentInput> earnings) =>
+        earnings.Where(c => c.CalculationType is CalculationType.Fixed or CalculationType.PercentageOfBasic)
+            .Concat(earnings.Where(c => c.CalculationType == CalculationType.Formula))
+            .Concat(earnings.Where(c => c.CalculationType == CalculationType.PercentageOfGross));
 
     private static decimal Round(decimal value) => Math.Round(value, 2, MidpointRounding.AwayFromZero);
 }

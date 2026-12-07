@@ -4959,6 +4959,14 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_deleted");
 
+                    b.Property<bool>("IsEsiWage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_esi_wage");
+
+                    b.Property<bool>("IsPfWage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_pf_wage");
+
                     b.Property<bool>("IsTaxable")
                         .HasColumnType("boolean")
                         .HasColumnName("is_taxable");
@@ -5165,6 +5173,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("employee_name");
 
+                    b.Property<decimal?>("EsiWages")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("esi_wages");
+
                     b.Property<decimal>("GrossSalary")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -5204,6 +5217,11 @@ namespace Workora.Persistence.Migrations
                     b.Property<int>("PayrollRunId")
                         .HasColumnType("integer")
                         .HasColumnName("payroll_run_id");
+
+                    b.Property<decimal?>("PfWages")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("pf_wages");
 
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
@@ -6080,6 +6098,14 @@ namespace Workora.Persistence.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("IsEsiWage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_esi_wage");
+
+                    b.Property<bool>("IsPfWage")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_pf_wage");
 
                     b.Property<bool>("IsTaxable")
                         .HasColumnType("boolean")

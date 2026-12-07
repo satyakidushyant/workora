@@ -56,6 +56,9 @@ function MonthlyReturns() {
       </Link>
     ) },
     { key: 'gross', header: 'Gross', className: 'text-right', cell: (x) => money(x.grossWages) },
+    { key: 'wages', header: 'PF / ESI wages', className: 'text-right', cell: (x) => (
+      <span className="text-xs text-slate-600 dark:text-slate-300">{x.pfEmployee > 0 ? money(x.epfWages) : '—'} / {x.esiEmployee > 0 ? money(x.esiWages) : '—'}</span>
+    ) },
     { key: 'pf', header: 'PF (employee)', className: 'text-right', cell: (x) => (
       <span>{money(x.pfEmployee)}{x.pfEmployee > 0 && !x.uan && <span className="block text-xs text-amber-700 dark:text-amber-400">No UAN</span>}</span>
     ) },

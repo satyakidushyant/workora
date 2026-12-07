@@ -151,7 +151,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             }
 
             var components = assignment.SalaryStructure.Components
-                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula));
+                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula, c.IsPfWage, c.IsEsiWage));
             var lop = Math.Min(lossOfPay.GetValueOrDefault(emp.Id), employedDays);
             var paidDays = employedDays - lop;
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
@@ -206,7 +206,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 net,
                 items,
                 paidDays,
-                lop));
+                lop,
+                result.PfWages,
+                // Overtime, arrears, encashment and the like are ESI wages too; reimbursements are not.
+                result.EsiWages + Math.Max(0m, adjusted.Gross - result.Gross - adjusted.Reimbursement)));
         }
 
         return new Calculation(payslips, outcomes, open, withoutSalary);

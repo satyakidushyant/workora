@@ -14,4 +14,6 @@ public record CreateSalaryComponentDto(
     CalculationType CalculationType,
     decimal DefaultValue,
     bool IsTaxable,
-    [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null);
+    [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null,
+    bool? IsPfWage = null,
+    bool? IsEsiWage = null);

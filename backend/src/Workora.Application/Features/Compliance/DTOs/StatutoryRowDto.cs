@@ -25,4 +25,5 @@ public record StatutoryRowDto(
     decimal EsiEmployee,
     decimal EsiEmployer,
     decimal ProfessionalTax,
-    decimal Tds);
+    decimal Tds,
+    decimal EsiWages);

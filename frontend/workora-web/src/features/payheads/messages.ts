@@ -49,7 +49,11 @@ export const PayheadMessages = {
   StatutoryIsDeduction: (code: string) => `${code} is read by compliance returns as a deduction; make it a deduction.`,
   PickPayhead: 'Add a payhead…',
   Formula: 'Formula',
-  FormulaHelp: 'Use BASIC, PAID_DAYS, MONTH_DAYS, the codes of other payheads, and GROSS in deductions; + - * / ( ), comparisons and MIN, MAX, ROUND, FLOOR, CEIL, ABS, IF(condition, then, else). In a structure a formula may use only lines worked out before it.',
+  PfWage: 'Counts towards PF wages',
+  EsiWage: 'Counts towards ESI wages',
+  WagesHint: 'PF wages are the basic and the earnings ticked here; ESI wages the earnings ticked. Structures copy this when the payhead is picked.',
+  ReimbursementNotWages: 'A reimbursement is not wages; it cannot count towards PF or ESI.',
+  FormulaHelp: 'Use BASIC, PAID_DAYS, MONTH_DAYS, the codes of other payheads, and GROSS, PF_WAGES and ESI_WAGES in deductions; + - * / ( ), comparisons and MIN, MAX, ROUND, FLOOR, CEIL, ABS, IF(condition, then, else). In a structure a formula may use only lines worked out before it.',
 } as const;
 
 /** The statutory codes compliance returns read. */

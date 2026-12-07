@@ -50,7 +50,9 @@ public class PayheadHandlers :
 
     private static PayheadFields Fields(IPayheadFields c, bool isTaxable) =>
         new(PayheadRules.Normalize(c.Code), (c.Name ?? string.Empty).Trim(), c.Type, c.Category, c.CalculationType,
-            c.CalculationType == CalculationType.Formula ? 0m : c.DefaultValue, isTaxable, c.CalculationType == CalculationType.Formula ? c.Formula?.Trim() : null);
+            c.CalculationType == CalculationType.Formula ? 0m : c.DefaultValue, isTaxable, c.CalculationType == CalculationType.Formula ? c.Formula?.Trim() : null,
+            c.Type == ComponentType.Earning && (c.IsPfWage ?? false),
+            c.Type == ComponentType.Earning && (c.IsEsiWage ?? Payhead.UsualEsiWage(c.Type, c.Category)));
 
     private PayheadListDto List(int companyId, List<Payhead> all, IReadOnlyDictionary<string, int> usage) =>
         new(all.OrderBy(p => p.Type).ThenBy(p => p.Category).ThenBy(p => p.Name)
@@ -88,7 +90,7 @@ public class PayheadHandlers :
         var problem = PayheadRules.Check(all, f, null);
         if (problem != null) return FieldFail<PayheadDto>(problem.Field, problem.Message);
 
-        var payhead = Payhead.Create(ActiveCompanyId()!.Value, f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula);
+        var payhead = Payhead.Create(ActiveCompanyId()!.Value, f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula, f.IsPfWage, f.IsEsiWage);
         await _payheads.AddAsync(payhead, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<PayheadDto>.Success(PayheadDto.From(payhead, 0, CanManage), PayheadMessages.Created);
@@ -105,7 +107,7 @@ public class PayheadHandlers :
         var problem = PayheadRules.Check(all, f, payhead.Id);
         if (problem != null) return FieldFail<PayheadDto>(problem.Field, problem.Message);
 
-        payhead.Update(f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula);
+        payhead.Update(f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula, f.IsPfWage, f.IsEsiWage);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<PayheadDto>.Success(PayheadDto.From(payhead, usedIn, CanManage), PayheadMessages.Updated);
     }
@@ -145,7 +147,7 @@ public class PayheadHandlers :
         foreach (var d in PayheadDefaults.All)
         {
             if (PayheadRules.Check(all, d, null) != null) continue;
-            var payhead = Payhead.Create(companyId, d.Code, d.Name, d.Type, d.Category, d.CalculationType, d.DefaultValue, d.IsTaxable);
+            var payhead = Payhead.Create(companyId, d.Code, d.Name, d.Type, d.Category, d.CalculationType, d.DefaultValue, d.IsTaxable, d.Formula, d.IsPfWage, d.IsEsiWage);
             await _payheads.AddAsync(payhead, cancellationToken);
             all.Add(payhead);
             added++;

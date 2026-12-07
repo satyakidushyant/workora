@@ -12,7 +12,7 @@ public sealed record PayheadProblem(string Field, string Message);
 
 /// <summary>The fields of a payhead being added or changed.</summary>
 public sealed record PayheadFields(string Code, string Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
-    decimal DefaultValue, bool IsTaxable, string? Formula = null);
+    decimal DefaultValue, bool IsTaxable, string? Formula = null, bool IsPfWage = false, bool IsEsiWage = false);
 
 /// <summary>
 /// Rules of payheads. Codes are kept in capitals; PF, ESI, PT and TDS are the statutory codes compliance returns read, so they
@@ -55,11 +55,13 @@ public static class PayheadRules
             return new("type", string.Format(PayheadMessages.StatutoryIsDeductionFormat, code));
         if (f.Category == PayheadCategory.Reimbursement && f.Type != ComponentType.Earning)
             return new("type", PayheadMessages.ReimbursementIsEarning);
+        if (f.Category == PayheadCategory.Reimbursement && (f.IsPfWage || f.IsEsiWage))
+            return new(f.IsPfWage ? "isPfWage" : "isEsiWage", PayheadMessages.ReimbursementNotWages);
         if (f.CalculationType == CalculationType.Formula)
         {
             // A payhead's formula may use the usual names and the company's other payheads; the structure checks the order.
             var known = PayFormula.AlwaysKnown.Concat(others.Select(p => p.Code));
-            if (f.Type == ComponentType.Deduction) known = known.Append(PayFormula.Gross);
+            if (f.Type == ComponentType.Deduction) known = known.Concat(PayFormula.DeductionOnly);
             var formula = PayFormula.Problem(f.Formula, known, f.Type == ComponentType.Deduction, code);
             if (formula != null) return new("formula", formula);
         }

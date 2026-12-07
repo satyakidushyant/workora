@@ -36,12 +36,24 @@ public class Payhead : TenantAuditableEntity, ICompanyScoped
     /// <summary>The formula, when the payhead is worked out by one.</summary>
     public string? Formula { get; private set; }
 
+    /// <summary>Gets whether the earning counts towards PF (EPF) wages; always false for deductions.</summary>
+    public bool IsPfWage { get; private set; }
+
+    /// <summary>Gets whether the earning counts towards ESI wages; always false for deductions.</summary>
+    public bool IsEsiWage { get; private set; }
+
     private Payhead() { }
+
+    /// <summary>Whether an earning of this category usually counts towards ESI wages: every earning but a reimbursement.</summary>
+    public static bool UsualEsiWage(ComponentType type, PayheadCategory category) =>
+        type == ComponentType.Earning && category != PayheadCategory.Reimbursement;
 
     /// <summary>Creates a payhead in use.</summary>
     public static Payhead Create(int companyId, string code, string name, ComponentType type, PayheadCategory category,
-        CalculationType calculationType, decimal defaultValue, bool isTaxable, string? formula = null) => new()
+        CalculationType calculationType, decimal defaultValue, bool isTaxable, string? formula = null, bool isPfWage = false, bool? isEsiWage = null) => new()
     {
+        IsPfWage = type == ComponentType.Earning && isPfWage,
+        IsEsiWage = type == ComponentType.Earning && (isEsiWage ?? UsualEsiWage(type, category)),
         CompanyId = companyId,
         Code = code.Trim().ToUpperInvariant(),
         Name = name.Trim(),
@@ -56,8 +68,10 @@ public class Payhead : TenantAuditableEntity, ICompanyScoped
 
     /// <summary>Changes the payhead.</summary>
     public void Update(string code, string name, ComponentType type, PayheadCategory category, CalculationType calculationType,
-        decimal defaultValue, bool isTaxable, string? formula = null)
+        decimal defaultValue, bool isTaxable, string? formula = null, bool isPfWage = false, bool? isEsiWage = null)
     {
+        IsPfWage = type == ComponentType.Earning && isPfWage;
+        IsEsiWage = type == ComponentType.Earning && (isEsiWage ?? UsualEsiWage(type, category));
         Code = code.Trim().ToUpperInvariant();
         Name = name.Trim();
         Type = type;

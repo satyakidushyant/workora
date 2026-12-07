@@ -95,7 +95,7 @@ public sealed class CompanyProvisioner : ICompanyProvisioner
 
         foreach (var d in PayheadDefaults.All)
         {
-            var payhead = Payhead.Create(company.Id, d.Code, d.Name, d.Type, d.Category, d.CalculationType, d.DefaultValue, d.IsTaxable);
+            var payhead = Payhead.Create(company.Id, d.Code, d.Name, d.Type, d.Category, d.CalculationType, d.DefaultValue, d.IsTaxable, d.Formula, d.IsPfWage, d.IsEsiWage);
             payhead.AssignTenant(tenantId);
             await _payheads.AddAsync(payhead, cancellationToken);
         }

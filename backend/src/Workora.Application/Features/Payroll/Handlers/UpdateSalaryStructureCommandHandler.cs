@@ -56,7 +56,9 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
             comp.CalculationType,
             comp.DefaultValue,
             comp.IsTaxable,
-            comp.Formula
+            comp.Formula,
+            comp.IsPfWage ?? false,
+            comp.IsEsiWage ?? true
         )).ToList();
 
         structure.SetComponents(newComponents);

@@ -107,7 +107,8 @@ public static class StatutoryRules
 
         var pfEmployee = Amount(payslip, StatutoryCodes.Pf);
         var esiEmployee = Amount(payslip, StatutoryCodes.Esi);
-        var epfWages = pfEmployee > 0 ? Rupees(Amount(payslip, PayrollCalculator.BasicCode)) : 0m;
+        var epfWages = pfEmployee > 0 ? Rupees(PfWages(payslip)) : 0m;
+        var esiWages = EsiWages(payslip);
         var (epsWages, eps, difference) = pfEmployee > 0 ? EmployerPf(epfWages) : (0m, 0m, 0m);
 
         return new StatutoryRowDto(
@@ -128,14 +129,21 @@ public static class StatutoryRules
             eps,
             difference,
             esiEmployee,
-            esiEmployee > 0 ? EmployerEsi(Wages(payslip)) : 0m,
+            esiEmployee > 0 ? EmployerEsi(esiWages) : 0m,
             Amount(payslip, StatutoryCodes.Pt),
-            Amount(payslip, StatutoryCodes.Tds));
+            Amount(payslip, StatutoryCodes.Tds),
+            esiEmployee > 0 ? Rupees(esiWages) : 0m);
     }
 
     /// <summary>A payslip's salary for statutory and tax purposes: its gross without expense reimbursements.</summary>
     public static decimal Wages(Payslip payslip) =>
         payslip.GrossSalary - Amount(payslip, PayrollAdjustments.ReimbursementCode);
+
+    /// <summary>PF (EPF) wages kept when the payslip was calculated; the basic on payslips from before they were kept.</summary>
+    public static decimal PfWages(Payslip payslip) => payslip.PfWages ?? Amount(payslip, PayrollCalculator.BasicCode);
+
+    /// <summary>ESI wages kept when the payslip was calculated; gross less reimbursements on payslips from before they were kept.</summary>
+    public static decimal EsiWages(Payslip payslip) => payslip.EsiWages ?? Wages(payslip);
 
     /// <summary>Sums a payslip's lines with the given code.</summary>
     public static decimal Amount(Payslip payslip, string code) =>

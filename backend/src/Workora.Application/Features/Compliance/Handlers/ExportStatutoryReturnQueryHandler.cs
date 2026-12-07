@@ -115,7 +115,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
             var reason = r.LastWorkingDay.HasValue ? "2" : "0";
             var lastDay = r.LastWorkingDay?.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) ?? string.Empty;
             sb.Append(string.Join(",", Csv(r.EsicNumber!), Csv(CleanName(r.EmployeeName, allowDot: false)),
-                r.PaidDays.ToString(CultureInfo.InvariantCulture), Whole(r.GrossWages), reason, lastDay)).Append('\n');
+                r.PaidDays.ToString(CultureInfo.InvariantCulture), Whole(r.EsiWages), reason, lastDay)).Append('\n');
         }
 
         return File($"ESIC_{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.EsicReturnGenerated);

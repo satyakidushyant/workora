@@ -30,16 +30,24 @@ public interface IPayheadFields
 
     /// <summary>The formula, when worked out by one.</summary>
     string? Formula { get; }
+
+    /// <summary>Whether the earning counts towards PF wages; null is no.</summary>
+    bool? IsPfWage { get; }
+
+    /// <summary>Whether the earning counts towards ESI wages; null is the usual (every earning but a reimbursement).</summary>
+    bool? IsEsiWage { get; }
 }
 
 /// <summary>Adds a payhead to the active company.</summary>
 public sealed record CreatePayheadCommand(string? Code, string? Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
-    decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null)
+    decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null,
+    bool? IsPfWage = null, bool? IsEsiWage = null)
     : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Changes a payhead; the code only while no salary structure uses it.</summary>
 public sealed record UpdatePayheadCommand(int Id, string? Code, string? Name, ComponentType Type, PayheadCategory Category,
-    CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null)
+    CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null,
+    bool? IsPfWage = null, bool? IsEsiWage = null)
     : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Offers a payhead for new structures again, or stops offering it.</summary>

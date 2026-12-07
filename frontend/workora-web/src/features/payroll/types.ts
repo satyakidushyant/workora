@@ -85,6 +85,10 @@ export interface SalaryComponent {
   isTaxable: boolean;
   /** The formula, when worked out by one (calculationType 4). */
   formula: string | null;
+  /** Counts towards PF (EPF) wages; earnings only. */
+  isPfWage: boolean;
+  /** Counts towards ESI wages; earnings only. */
+  isEsiWage: boolean;
 }
 
 export interface SalaryStructure {
@@ -106,6 +110,8 @@ export interface SalaryComponentInput {
   defaultValue: number;
   isTaxable: boolean;
   formula?: string | null;
+  isPfWage?: boolean;
+  isEsiWage?: boolean;
 }
 
 /** A structure worked out for one monthly basic over a full month (POST /payroll/structures/preview). */
@@ -114,6 +120,10 @@ export interface SalaryPreview {
   gross: number;
   deductions: number;
   net: number;
+  /** The basic and the earnings that count towards PF. */
+  pfWages: number;
+  /** The earnings that count towards ESI. */
+  esiWages: number;
 }
 
 export interface SalaryStructureInput {

@@ -82,6 +82,16 @@ public class Payslip : TenantAuditableEntity
     /// </summary>
     public decimal? LopDays { get; private set; }
 
+    /// <summary>
+    /// PF (EPF) wages: the basic and the earnings that count towards PF; null on payslips calculated before it was kept (then the basic).
+    /// </summary>
+    public decimal? PfWages { get; private set; }
+
+    /// <summary>
+    /// ESI wages: the earnings that count towards ESI; null on payslips calculated before it was kept (then gross less reimbursements).
+    /// </summary>
+    public decimal? EsiWages { get; private set; }
+
     private Payslip() { }
 
     /// <summary>
@@ -97,7 +107,9 @@ public class Payslip : TenantAuditableEntity
         decimal netSalary,
         IEnumerable<PayslipItem> items,
         decimal? paidDays = null,
-        decimal? lopDays = null)
+        decimal? lopDays = null,
+        decimal? pfWages = null,
+        decimal? esiWages = null)
     {
         var payslip = new Payslip
         {
@@ -110,6 +122,8 @@ public class Payslip : TenantAuditableEntity
             NetSalary = netSalary,
             PaidDays = paidDays,
             LopDays = lopDays,
+            PfWages = pfWages,
+            EsiWages = esiWages,
             PaymentStatus = PaymentStatus.Pending,
             IsActive = true
         };

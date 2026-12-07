@@ -21,6 +21,8 @@ export interface StatutoryRow {
   esiEmployer: number;
   professionalTax: number;
   tds: number;
+  /** ESI wages, when ESI was deducted. */
+  esiWages: number;
 }
 
 export interface StatutoryReport {
