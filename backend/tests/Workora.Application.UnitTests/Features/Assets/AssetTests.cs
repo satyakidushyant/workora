@@ -31,8 +31,8 @@ public class AssetTests
         a.Status.Should().Be(AssetStatus.Assigned);
         a.CurrentAssignment!.EmployeeId.Should().Be(5);
         a.Invoking(x => x.AssignTo(6, new DateOnly(2026, 2, 2), null, 9)).Should().Throw<DomainException>();
-        a.Invoking(x => x.Retire()).Should().Throw<DomainException>();
-        a.Invoking(x => x.SendToRepair()).Should().Throw<DomainException>();
+        a.Invoking(x => x.Retire(new DateOnly(2026, 2, 5), 9)).Should().Throw<DomainException>();
+        a.Invoking(x => x.SendToRepair(new DateOnly(2026, 2, 5), "Fan noise", null, 9)).Should().Throw<DomainException>();
 
         a.TakeBack(new DateOnly(2026, 3, 1), "Fine", false, 9);
         a.Status.Should().Be(AssetStatus.Available);
@@ -50,14 +50,14 @@ public class AssetTests
     public void Repair_and_retire_follow_the_status()
     {
         var a = Laptop();
-        a.Invoking(x => x.BackFromRepair()).Should().Throw<DomainException>();
-        a.SendToRepair();
+        a.Invoking(x => x.BackFromRepair(new DateOnly(2026, 5, 1), null, null, null, 9)).Should().Throw<DomainException>();
+        a.SendToRepair(new DateOnly(2026, 5, 1), "Fan noise", null, 9);
         a.Status.Should().Be(AssetStatus.InRepair);
-        a.BackFromRepair();
+        a.BackFromRepair(new DateOnly(2026, 5, 3), null, null, null, 9);
         a.Status.Should().Be(AssetStatus.Available);
-        a.Retire();
+        a.Retire(new DateOnly(2026, 5, 4), 9);
         a.Status.Should().Be(AssetStatus.Retired);
-        a.Invoking(x => x.Retire()).Should().Throw<DomainException>();
+        a.Invoking(x => x.Retire(new DateOnly(2026, 5, 4), 9)).Should().Throw<DomainException>();
         a.Invoking(x => x.AssignTo(5, new DateOnly(2026, 5, 1), null, 9)).Should().Throw<DomainException>();
     }
 

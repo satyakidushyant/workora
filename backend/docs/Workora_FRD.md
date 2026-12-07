@@ -881,6 +881,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-30.3 | An employee shall see their own assigned assets. | Must |
 | FR-30.4 | Asset types shall include Laptop, Mobile, Monitor, Vehicle, ID Card and other equipment. | Should |
 
+**As built (2026-12-07), asset maintenance log (FR-30.1):** Sending an asset for repair asks for the day, what is wrong and, optionally, who repairs it; an asset taken back from an employee as needing repair starts a repair with the condition noted. When it comes back, HR enters the day, the cost, what was done and the repairer if not given before, and the asset returns to stock. Retiring an asset that is in repair records the repair as written off. Each asset's page lists its repairs with how long each took and the total spent, and Assets → Repair log lists the company's repairs, either those still open or those of a year, with how many are in repair now and what the listed ones cost.
+
 ---
 
 ### 3.31 Task Management & Operational SLAs

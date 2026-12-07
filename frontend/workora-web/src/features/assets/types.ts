@@ -33,9 +33,57 @@ export interface AssetAssignment {
   returnCondition: string | null;
 }
 
+/** 1 fixed and back in stock, 2 written off when the asset was retired. */
+export type AssetRepairOutcome = 1 | 2;
+
+export interface AssetRepair {
+  id: number;
+  sentDate: string;
+  issue: string;
+  vendor: string | null;
+  returnedDate: string | null;
+  cost: number | null;
+  outcome: AssetRepairOutcome | null;
+  returnNotes: string | null;
+}
+
 export interface AssetDetail {
   asset: Asset;
   history: AssetAssignment[];
+  repairs: AssetRepair[];
+  repairCost: number;
+}
+
+export interface AssetRepairLogItem {
+  assetId: number;
+  assetTag: string;
+  assetName: string;
+  category: string;
+  repair: AssetRepair;
+}
+
+export interface AssetRepairLog {
+  items: AssetRepairLogItem[];
+  openCount: number;
+  totalCost: number;
+}
+
+export interface AssetRepairQuery {
+  openOnly?: boolean;
+  year?: number;
+}
+
+export interface SendToRepairInput {
+  sentDate: string;
+  issue: string;
+  vendor?: string;
+}
+
+export interface RepairedInput {
+  returnedDate: string;
+  vendor?: string;
+  cost?: number;
+  notes?: string;
 }
 
 export interface AssetCounts {

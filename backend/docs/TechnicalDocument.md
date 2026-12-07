@@ -1862,6 +1862,14 @@ One row per hand-over; the open one (`returned_date` NULL) is who has the asset 
 
 Rules: only an Available asset is assigned, to an employee of the asset's company who has not left, on a day that is not in the future, not before they joined and not before the asset last came back. Taking it back (on or after the hand-over day, not in the future) makes it Available, or InRepair when it needs repair (a note is then required). Available assets can go to repair; InRepair comes back to Available; Available or InRepair assets can be retired, which is final.
 
+#### `asset_repairs`
+As built (2026-12-07). One row per trip of an asset to repair or maintenance; the open one (`returned_date` NULL) is the repair it is in now. FK to `assets` (cascade); indexes `(asset_id, returned_date)` and `(tenant_id, sent_date)`.
+- `asset_id` (int, FK to `assets`, NOT NULL)
+- `sent_date` (date, NOT NULL), `issue` (varchar(500), NOT NULL), `vendor` (varchar(150), NULL), `sent_by_user_id` (int, NULL)
+- `returned_date` (date, NULL), `cost` (numeric(18,2), NULL), `outcome` (int, NULL) -- 1 Fixed, 2 WrittenOff; `return_notes` (varchar(500), NULL), `closed_by_user_id` (int, NULL)
+
+Rules: sending opens a repair (an Available asset, a day not in the future and not before it last came back from an employee or from repair); taking an asset back with "needs repair" opens one with the return condition as the issue. Coming back (not before it was sent, not in the future) closes it as Fixed with an optional cost, note and vendor; retiring an asset in repair closes it as WrittenOff on that day. The migration `AddAssetRepairs` opened a repair for every asset already in repair, dated the day it last came back from an employee.
+
 #### `task_items`
 As built (2026-12-03). Company-scoped; same-tenant FKs to `companies` and `employees`; indexes `(company_id, status)`, `(assigned_to_employee_id, status)` and `created_by`.
 - `company_id` (int, FK to `companies`, NOT NULL)
@@ -2248,6 +2256,7 @@ Workora.Application/Features/{Module}/
 - **Commands**: `RegisterAssetCommand`, `UpdateAssetCommand`, `AssignAssetCommand`, `ReturnAssetCommand`, `LogAssetMaintenanceCommand`, `RetireAssetCommand`
 - **Queries**: `ListAssetsQuery`, `GetAssetByIdQuery`, `GetMyAssignedAssetsQuery`
 - **As built (2026-12-03)**: `CreateAssetCommand`, `UpdateAssetCommand`, `AssignAssetCommand`, `ReturnAssetCommand` (optionally straight to repair), `ChangeAssetStatusCommand` (repair, repaired, retire); `GetAssetsQuery` (with counts by status), `GetAssetQuery` (with hand-over history), `GetAssetCategoriesQuery`, `GetMyAssetsQuery`. Maintenance is a status, not a log; there is no employee acknowledgement and no exit check yet. See `assets` and `asset_assignments` in §11.11.
+- **As built (2026-12-07), asset maintenance log (FR-30.1)**: table `asset_repairs` (§11.11). `ChangeAssetStatusCommand` and the `AssetStatusChange` enum are replaced by `SendAssetToRepairCommand` (`sentDate`, `issue`, optional `vendor`), `CompleteAssetRepairCommand` (`returnedDate`, optional `vendor`, `cost` 0 to 10,00,00,000, `notes`) and `RetireAssetCommand`; `Asset.SendToRepair`, `BackFromRepair` and `Retire` keep the repair record in step with the status, and `TakeBack` with `needsRepair` opens one. `AssetDetailDto` now carries `repairs` (newest first) and `repairCost`. `GetAssetRepairsQuery` is the company's repair log (open only, or sent in a year; open first, then newest; at most 500) with how many are open and what the listed ones cost. Limits in `AssetRepairLimits`. Maintenance is now a log as well as a status.
 
 ### 12.31 Task Management & Operational SLAs [FR-31]
 - **Primary Actor**: Manager / Employee
@@ -2697,7 +2706,10 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/assets/{id}` | PUT | `assets.manage` | Change details |
 | | `/api/v1/assets/{id}/assign` | POST | `assets.manage` | Hand over (`employeeId`, `assignedDate`, `notes`) |
 | | `/api/v1/assets/{id}/return` | POST | `assets.manage` | Take back (`returnedDate`, `condition`, `needsRepair`) |
-| | `/api/v1/assets/{id}/repair` · `/repaired` · `/retire` | POST | `assets.manage` | Send for repair, back from repair, retire |
+| | `/api/v1/assets/{id}/repair` | POST | `assets.manage` | Send for repair (`sentDate`, `issue`, optional `vendor`); opens a repair record |
+| | `/api/v1/assets/{id}/repaired` | POST | `assets.manage` | Back from repair into stock (`returnedDate`, optional `vendor`, `cost`, `notes`) |
+| | `/api/v1/assets/{id}/retire` | POST | `assets.manage` | Retire; an open repair is closed as written off |
+| | `/api/v1/assets/repairs` | GET | `assets.view` | Repair log: `openOnly`, `year`; items with their asset, `openCount`, `totalCost` |
 | | `/api/v1/assets/me` | GET | `assets.self` | Caller's assets, current and returned |
 | **Tasks** (module `TASKS`) | `/api/v1/tasks` | GET | `tasks.create` | Team tasks (reports' and given by the caller; all for `tasks.manage`): `status`, `openOnly`, `overdueOnly`, `priority`, `assigneeId`, `searchTerm` on title or employee; counts open, in review, overdue |
 | | `/api/v1/tasks/me?view=1\|2` | GET | `tasks.view` | Tasks given to the caller (1) or given by the caller to others (2) |

@@ -280,6 +280,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<AssetAssignment> AssetAssignments { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the AssetRepairs table.
+    /// </summary>
+    public DbSet<AssetRepair> AssetRepairs { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the Documents table.
     /// </summary>
     public DbSet<Document> Documents { get; set; } = null!;

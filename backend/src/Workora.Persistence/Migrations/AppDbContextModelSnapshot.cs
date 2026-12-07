@@ -346,6 +346,87 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("asset_assignments", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.AssetRepair", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AssetId")
+                        .HasColumnType("integer")
+                        .HasColumnName("asset_id");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("closed_by_user_id");
+
+                    b.Property<decimal?>("Cost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("cost");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Issue")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("issue");
+
+                    b.Property<int?>("Outcome")
+                        .HasColumnType("integer")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("ReturnNotes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("return_notes");
+
+                    b.Property<DateOnly?>("ReturnedDate")
+                        .HasColumnType("date")
+                        .HasColumnName("returned_date");
+
+                    b.Property<int?>("SentByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("sent_by_user_id");
+
+                    b.Property<DateOnly>("SentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("sent_date");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.Property<string>("Vendor")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("vendor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asset_repairs");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_asset_repairs_tenant_id");
+
+                    b.HasIndex("AssetId", "ReturnedDate")
+                        .HasDatabaseName("ix_asset_repairs_asset_id_returned_date");
+
+                    b.HasIndex("TenantId", "SentDate")
+                        .HasDatabaseName("ix_asset_repairs_tenant_id_sent_date");
+
+                    b.ToTable("asset_repairs", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.AttendanceCorrection", b =>
                 {
                     b.Property<int>("Id")
@@ -7513,6 +7594,18 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.AssetRepair", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Asset", "Asset")
+                        .WithMany("Repairs")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_asset_repairs_assets_asset_id");
+
+                    b.Navigation("Asset");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.AttendanceCorrection", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.AttendanceRecord", "AttendanceRecord")
@@ -8434,6 +8527,8 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.Asset", b =>
                 {
                     b.Navigation("Assignments");
+
+                    b.Navigation("Repairs");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.AttendanceRecord", b =>

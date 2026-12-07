@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assetSchema, assignSchema, returnSchema } from './asset.schema';
+import { assetSchema, assignSchema, repairedSchema, returnSchema, sendToRepairSchema } from './asset.schema';
 
 describe('asset schemas', () => {
   const ok = { name: 'MacBook', assetTag: 'LAP-001', category: 'Laptop' };
@@ -20,5 +20,19 @@ describe('asset schemas', () => {
     expect(returnSchema.safeParse({ returnedDate: '2026-12-01', needsRepair: true, condition: '' }).success).toBe(false);
     expect(returnSchema.safeParse({ returnedDate: '2026-12-01', needsRepair: true, condition: 'Cracked' }).success).toBe(true);
     expect(returnSchema.safeParse({ returnedDate: '2026-12-01', needsRepair: false }).success).toBe(true);
+  });
+
+  it('sending for repair needs a day and what is wrong', () => {
+    expect(sendToRepairSchema.safeParse({ sentDate: '2026-11-01', issue: 'Fan noise' }).success).toBe(true);
+    expect(sendToRepairSchema.safeParse({ sentDate: '2026-11-01', issue: '  ' }).success).toBe(false);
+    expect(sendToRepairSchema.safeParse({ sentDate: '', issue: 'Fan noise' }).success).toBe(false);
+    expect(sendToRepairSchema.safeParse({ sentDate: '2026-11-01', issue: 'Fan', vendor: 'x'.repeat(151) }).success).toBe(false);
+  });
+
+  it('coming back takes an optional cost that cannot be negative', () => {
+    expect(repairedSchema.safeParse({ returnedDate: '2026-11-03' }).success).toBe(true);
+    expect(repairedSchema.safeParse({ returnedDate: '2026-11-03', cost: 4500, vendor: 'iCare', notes: 'New battery' }).success).toBe(true);
+    expect(repairedSchema.safeParse({ returnedDate: '2026-11-03', cost: -1 }).success).toBe(false);
+    expect(repairedSchema.safeParse({ returnedDate: '2026-11-03', cost: 100_000_001 }).success).toBe(false);
   });
 });

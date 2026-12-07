@@ -2,7 +2,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { assetsService as svc } from '../services/assets.service';
-import type { AssetQuery } from '../types';
+import type { AssetQuery, AssetRepairQuery } from '../types';
 
 export function useAssets(q: AssetQuery, enabled = true) {
   const company = useActiveCompanyUuid();
@@ -22,6 +22,12 @@ export function useAssetCategories(enabled = true) {
 export function useMyAssets() {
   const company = useActiveCompanyUuid();
   return useSWR(keys.myAssets(company), () => svc.mine());
+}
+
+/** The company's repair log. */
+export function useAssetRepairs(q: AssetRepairQuery) {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.assetRepairs(company, q), () => svc.repairs(q), { keepPreviousData: true });
 }
 
 /** After any asset change. */

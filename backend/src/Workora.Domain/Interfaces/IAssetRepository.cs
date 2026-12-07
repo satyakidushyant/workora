@@ -24,4 +24,9 @@ public interface IAssetRepository : IRepository<Asset>
 
     /// <summary>An employee's hand-overs with their asset, open ones first, newest first.</summary>
     Task<IReadOnlyList<AssetAssignment>> GetAssignmentsByEmployeeAsync(int employeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Repairs of a company's assets, newest first, with their asset: only open ones, or those sent in a year.
+    /// </summary>
+    Task<IReadOnlyList<AssetRepair>> GetRepairsAsync(int companyId, bool openOnly, int? year, int max, CancellationToken cancellationToken = default);
 }

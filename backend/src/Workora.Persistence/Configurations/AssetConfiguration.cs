@@ -27,5 +27,13 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
             .HasForeignKey(x => x.AssetId)
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(x => x.Assignments).UsePropertyAccessMode(PropertyAccessMode.Field);
+        builder.Ignore(x => x.CurrentRepair);
+        builder.Ignore(x => x.LastRepairReturnedDate);
+        builder.Ignore(x => x.RepairCost);
+        builder.HasMany(x => x.Repairs)
+            .WithOne(x => x.Asset)
+            .HasForeignKey(x => x.AssetId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Repairs).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

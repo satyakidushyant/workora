@@ -18,7 +18,9 @@ public class AssetCommandHandlers :
     IRequestHandler<UpdateAssetCommand, ApiResponse<AssetDetailDto>>,
     IRequestHandler<AssignAssetCommand, ApiResponse<AssetDetailDto>>,
     IRequestHandler<ReturnAssetCommand, ApiResponse<AssetDetailDto>>,
-    IRequestHandler<ChangeAssetStatusCommand, ApiResponse<AssetDetailDto>>
+    IRequestHandler<SendAssetToRepairCommand, ApiResponse<AssetDetailDto>>,
+    IRequestHandler<CompleteAssetRepairCommand, ApiResponse<AssetDetailDto>>,
+    IRequestHandler<RetireAssetCommand, ApiResponse<AssetDetailDto>>
 {
     private readonly IAssetRepository _assets;
     private readonly IEmployeeRepository _employees;
@@ -52,6 +54,13 @@ public class AssetCommandHandlers :
             return FieldFail("assetTag", AssetMessages.TagTaken);
         return null;
     }
+
+    private static string NotAvailable(Asset asset) => asset.Status switch
+    {
+        AssetStatus.Assigned => string.Format(AssetMessages.ThisAssetIsWithTakeItFormat, AssetAssignmentDto.NameOf(asset.CurrentAssignment?.Employee)),
+        AssetStatus.InRepair => AssetMessages.ThisAssetIsInRepair,
+        _ => AssetMessages.ThisAssetIsRetired
+    };
 
     // Takes the asset, not its id: a new asset only gets its id when saved.
     private async Task<ApiResponse<AssetDetailDto>> SavedAsync(Asset asset, string message, CancellationToken cancellationToken)
@@ -106,12 +115,7 @@ public class AssetCommandHandlers :
 
         if (asset.Status != AssetStatus.Available)
         {
-            return ApiResponse<AssetDetailDto>.Fail(asset.Status switch
-            {
-                AssetStatus.Assigned => string.Format(AssetMessages.ThisAssetIsWithTakeItFormat, AssetAssignmentDto.NameOf(asset.CurrentAssignment?.Employee)),
-                AssetStatus.InRepair => AssetMessages.ThisAssetIsInRepair,
-                _ => AssetMessages.ThisAssetIsRetired
-            });
+            return ApiResponse<AssetDetailDto>.Fail(NotAvailable(asset));
         }
 
         var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
@@ -155,7 +159,53 @@ public class AssetCommandHandlers :
     }
 
     /// <inheritdoc />
-    public async Task<ApiResponse<AssetDetailDto>> Handle(ChangeAssetStatusCommand request, CancellationToken cancellationToken)
+    public async Task<ApiResponse<AssetDetailDto>> Handle(SendAssetToRepairCommand request, CancellationToken cancellationToken)
+    {
+        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        if (asset == null)
+        {
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
+        }
+
+        if (asset.Status != AssetStatus.Available)
+        {
+            return ApiResponse<AssetDetailDto>.Fail(NotAvailable(asset));
+        }
+
+        if (request.SentDate > Today)
+            return FieldFail("sentDate", AssetMessages.DateCannotBeInFuture);
+        if (asset.LastReturnedDate is { } back && request.SentDate < back)
+            return FieldFail("sentDate", string.Format(AssetMessages.AssetCameBackOnPickThatFormat, back));
+        if (asset.LastRepairReturnedDate is { } repaired && request.SentDate < repaired)
+            return FieldFail("sentDate", string.Format(AssetMessages.ItCameBackFromRepairOnPickFormat, repaired));
+
+        asset.SendToRepair(request.SentDate, request.Issue, request.Vendor, await _self.CurrentUserIdAsync(cancellationToken));
+        return await SavedAsync(asset, AssetMessages.SentToRepair, cancellationToken);
+    }
+
+    public async Task<ApiResponse<AssetDetailDto>> Handle(CompleteAssetRepairCommand request, CancellationToken cancellationToken)
+    {
+        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        if (asset == null)
+        {
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
+        }
+
+        if (asset.Status != AssetStatus.InRepair)
+        {
+            return ApiResponse<AssetDetailDto>.Fail(AssetMessages.AssetIsNotInRepair);
+        }
+
+        if (request.ReturnedDate > Today)
+            return FieldFail("returnedDate", AssetMessages.DateCannotBeInFuture);
+        if (asset.CurrentRepair is { } repair && request.ReturnedDate < repair.SentDate)
+            return FieldFail("returnedDate", string.Format(AssetMessages.ItWentForRepairOnPickFormat, repair.SentDate));
+
+        asset.BackFromRepair(request.ReturnedDate, request.Vendor, request.Cost, request.Notes, await _self.CurrentUserIdAsync(cancellationToken));
+        return await SavedAsync(asset, AssetMessages.BackFromRepair, cancellationToken);
+    }
+
+    public async Task<ApiResponse<AssetDetailDto>> Handle(RetireAssetCommand request, CancellationToken cancellationToken)
     {
         var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
         if (asset == null)
@@ -165,23 +215,13 @@ public class AssetCommandHandlers :
 
         try
         {
-            switch (request.Change)
-            {
-                case AssetStatusChange.Repair: asset.SendToRepair(); break;
-                case AssetStatusChange.Repaired: asset.BackFromRepair(); break;
-                default: asset.Retire(); break;
-            }
+            asset.Retire(Today, await _self.CurrentUserIdAsync(cancellationToken));
         }
         catch (DomainException e)
         {
             return ApiResponse<AssetDetailDto>.Fail(e.Message);
         }
 
-        return await SavedAsync(asset, request.Change switch
-        {
-            AssetStatusChange.Repair => AssetMessages.SentToRepair,
-            AssetStatusChange.Repaired => AssetMessages.BackFromRepair,
-            _ => AssetMessages.Retired
-        }, cancellationToken);
+        return await SavedAsync(asset, AssetMessages.Retired, cancellationToken);
     }
 }

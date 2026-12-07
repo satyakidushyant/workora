@@ -5,6 +5,7 @@ using Workora.Application.Features.Assets.DTOs;
 using Workora.Application.Features.Assets.Queries;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -15,7 +16,8 @@ public class AssetQueryHandlers :
     IRequestHandler<GetAssetsQuery, ApiResponse<AssetPageDto>>,
     IRequestHandler<GetAssetQuery, ApiResponse<AssetDetailDto>>,
     IRequestHandler<GetAssetCategoriesQuery, ApiResponse<IReadOnlyList<string>>>,
-    IRequestHandler<GetMyAssetsQuery, ApiResponse<IReadOnlyList<MyAssetDto>>>
+    IRequestHandler<GetMyAssetsQuery, ApiResponse<IReadOnlyList<MyAssetDto>>>,
+    IRequestHandler<GetAssetRepairsQuery, ApiResponse<AssetRepairLogDto>>
 {
     private readonly IAssetRepository _assets;
     private readonly ISelfServiceEmployeeResolver _self;
@@ -65,5 +67,14 @@ public class AssetQueryHandlers :
 
         var items = await _assets.GetAssignmentsByEmployeeAsync(employee.Id, cancellationToken);
         return ApiResponse<IReadOnlyList<MyAssetDto>>.Success(items.Select(MyAssetDto.From).ToList());
+    }
+
+    public async Task<ApiResponse<AssetRepairLogDto>> Handle(GetAssetRepairsQuery request, CancellationToken cancellationToken)
+    {
+        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var repairs = await _assets.GetRepairsAsync(companyId, request.OpenOnly, request.OpenOnly ? null : request.Year,
+            AssetRepairLimits.MaxListed, cancellationToken);
+        return ApiResponse<AssetRepairLogDto>.Success(new AssetRepairLogDto(repairs.Select(AssetRepairLogItemDto.From).ToList(),
+            repairs.Count(r => r.IsOpen), repairs.Sum(r => r.Cost ?? 0m)));
     }
 }

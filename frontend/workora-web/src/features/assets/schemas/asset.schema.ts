@@ -28,3 +28,18 @@ export const returnSchema = z.object({
   needsRepair: z.boolean(),
 }).refine((v) => !v.needsRepair || !!v.condition?.trim(), { path: ['condition'], message: AssetMessages.SayWhatNeedsRepairing });
 export type ReturnForm = z.infer<typeof returnSchema>;
+
+export const sendToRepairSchema = z.object({
+  sentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, AssetMessages.EnterDate),
+  issue: z.string().trim().min(1, AssetMessages.SayWhatIsWrong).max(500),
+  vendor: optionalText(150),
+});
+export type SendToRepairForm = z.infer<typeof sendToRepairSchema>;
+
+export const repairedSchema = z.object({
+  returnedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, AssetMessages.EnterDate),
+  vendor: optionalText(150),
+  cost: z.number({ error: AssetMessages.EnterNumber }).min(0, AssetMessages.CannotBeNegative).max(100_000_000, AssetMessages.EnterCostUpTo).optional(),
+  notes: optionalText(500),
+});
+export type RepairedForm = z.infer<typeof repairedSchema>;

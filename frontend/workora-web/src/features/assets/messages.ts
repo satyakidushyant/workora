@@ -17,4 +17,6 @@ export const AssetMessages = {
   SentForRepair: 'Sent for repair',
   BackFromRepair: 'Back from repair',
   AssetRetired: 'Asset retired',
+  SayWhatIsWrong: 'Say what is wrong with it',
+  EnterCostUpTo: 'Enter a cost up to 10,00,00,000',
 } as const;

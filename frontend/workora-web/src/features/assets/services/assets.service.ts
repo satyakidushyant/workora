@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse } from '@workora/shared/types/api';
-import type { AssetDetail, AssetInput, AssetPage, AssetQuery, MyAsset } from '../types';
+import type { AssetDetail, AssetInput, AssetPage, AssetQuery, AssetRepairLog, AssetRepairQuery, MyAsset, RepairedInput, SendToRepairInput } from '../types';
 
 const base = '/api/v1/assets';
 const silent = { silent: true };
@@ -25,6 +25,11 @@ export const assetsService = {
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/assign`, { ...v, notes: v.notes || null }, silent)),
   takeBack: async (id: number, v: { returnedDate: string; condition?: string; needsRepair: boolean }) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/return`, { ...v, condition: v.condition || null }, silent)),
-  change: async (id: number, action: 'repair' | 'repaired' | 'retire') =>
-    unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/${action}`, null, silent)),
+  sendToRepair: async (id: number, v: SendToRepairInput) =>
+    unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/repair`, { ...v, vendor: v.vendor || null }, silent)),
+  repaired: async (id: number, v: RepairedInput) =>
+    unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/repaired`,
+      { ...v, vendor: v.vendor || null, cost: v.cost ?? null, notes: v.notes || null }, silent)),
+  retire: async (id: number) => unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/retire`, null, silent)),
+  repairs: async (q: AssetRepairQuery) => unwrap(await api.get<ApiResponse<AssetRepairLog>>(`${base}/repairs`, { params: q })),
 };

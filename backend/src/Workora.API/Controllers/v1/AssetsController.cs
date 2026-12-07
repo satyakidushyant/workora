@@ -5,7 +5,6 @@ using Workora.API.Filters;
 using Workora.Application.Features.Assets.Commands;
 using Workora.Application.Features.Assets.DTOs;
 using Workora.Application.Features.Assets.Queries;
-using Workora.Domain.Enums;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
@@ -56,6 +55,17 @@ public class AssetsController : ControllerBase
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the assets the caller holds.</returns>
+    /// <summary>The company's repair log: open repairs, or those sent in a year, with their cost.</summary>
+    /// <param name="companyId">Company; the active one when omitted.</param>
+    /// <param name="openOnly">Only repairs still open.</param>
+    /// <param name="year">Year the repairs were sent; all years when omitted.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    [HttpGet("repairs")]
+    [Authorize(Policy = PolicyNames.Assets.View)]
+    public async Task<ApiResponse<AssetRepairLogDto>> GetRepairs([FromQuery] int? companyId, [FromQuery] bool openOnly = false, [FromQuery] int? year = null,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAssetRepairsQuery(companyId, openOnly, year), cancellationToken);
+
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.Assets.Self)]
     public async Task<ApiResponse<IReadOnlyList<MyAssetDto>>> GetMine(CancellationToken cancellationToken = default)
@@ -119,38 +129,31 @@ public class AssetsController : ControllerBase
     public async Task<ApiResponse<AssetDetailDto>> Return(int id, [FromBody] ReturnAssetRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReturnAssetCommand(id, body.ReturnedDate, body.Condition, body.NeedsRepair), cancellationToken);
 
-    /// <summary>
-    /// Sends an available asset for repair.
-    /// </summary>
-    /// <param name="id">The asset ID.</param>
+    /// <summary>Sends an available asset for repair or maintenance, logging the day, what is wrong and who repairs it.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">Day sent, issue and optional vendor.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/repair")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repair(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repair), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Repair(int id, [FromBody] SendAssetToRepairRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SendAssetToRepairCommand(id, body.SentDate, body.Issue, body.Vendor), cancellationToken);
 
-    /// <summary>
-    /// The asset is back from repair.
-    /// </summary>
-    /// <param name="id">The asset ID.</param>
+    /// <summary>Brings an asset back from repair into stock, logging the day, cost and a note.</summary>
+    /// <param name="id">The asset.</param>
+    /// <param name="body">Day back, optional vendor, cost and note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/repaired")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repaired(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Repaired), cancellationToken);
+    public async Task<ApiResponse<AssetDetailDto>> Repaired(int id, [FromBody] CompleteAssetRepairRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CompleteAssetRepairCommand(id, body.ReturnedDate, body.Vendor, body.Cost, body.Notes), cancellationToken);
 
-    /// <summary>
-    /// Takes an asset out of use for good.
-    /// </summary>
-    /// <param name="id">The asset ID.</param>
+    /// <summary>Retires an asset that is not with anyone; a repair still open is closed as written off.</summary>
+    /// <param name="id">The asset.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with the asset and its history.</returns>
     [HttpPost("{id:int}/retire")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
     public async Task<ApiResponse<AssetDetailDto>> Retire(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new ChangeAssetStatusCommand(id, AssetStatusChange.Retire), cancellationToken);
+        => await _mediator.Send(new RetireAssetCommand(id), cancellationToken);
 
     #endregion
 }

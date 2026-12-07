@@ -56,6 +56,7 @@ export const keys = {
   asset: (companyUuid: string, id: number) => ['c', companyUuid, 'asset', id] as const,
   assetCategories: (companyUuid: string) => ['c', companyUuid, 'asset-categories'] as const,
   myAssets: (companyUuid: string) => ['c', companyUuid, 'asset-mine'] as const,
+  assetRepairs: (companyUuid: string, q: object) => ['c', companyUuid, 'asset-repairs', q] as const,
   tasks: (companyUuid: string, q: object) => ['c', companyUuid, 'task-list', q] as const,
   perfCycles: (companyUuid: string) => ['c', companyUuid, 'perf-cycles'] as const,
   perfCycle: (companyUuid: string, id: number) => ['c', companyUuid, 'perf-cycle', id] as const,

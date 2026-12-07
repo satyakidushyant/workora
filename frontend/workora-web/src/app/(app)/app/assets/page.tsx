@@ -1,6 +1,7 @@
 'use client';
 
-import { Plus } from 'lucide-react';
+import { Plus, Wrench } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
@@ -56,7 +57,12 @@ function Assets() {
   return (
     <>
       <PageHeader title="Assets" description="Company equipment, who has it, and its history."
-        actions={canManage && <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" aria-hidden /> Add asset</Button>} />
+        actions={<div className="flex flex-wrap gap-2">
+          <Link href="/app/assets/repairs" className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+            <Wrench className="h-4 w-4" aria-hidden /> Repair log
+          </Link>
+          {canManage && <Button onClick={() => setAdding(true)}><Plus className="h-4 w-4" aria-hidden /> Add asset</Button>}
+        </div>} />
       <CompanyNote />
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((t) => {

@@ -51,6 +51,8 @@ public class AssetRepository : GenericRepository<Asset>, IAssetRepository
     public async Task<Asset?> GetWithAssignmentsAsync(int id, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<Asset>()
             .Include(a => a.Assignments).ThenInclude(x => x.Employee)
+            .Include(a => a.Repairs)
+            .AsSplitQuery()
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
 
     /// <inheritdoc />
@@ -73,4 +75,15 @@ public class AssetRepository : GenericRepository<Asset>, IAssetRepository
             .OrderBy(x => x.ReturnedDate != null).ThenByDescending(x => x.AssignedDate).ThenByDescending(x => x.Id)
             .Take(500)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AssetRepair>> GetRepairsAsync(int companyId, bool openOnly, int? year, int max, CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.Set<AssetRepair>().AsNoTracking().Include(r => r.Asset).Where(r => r.Asset.CompanyId == companyId);
+        if (openOnly)
+            query = query.Where(r => r.ReturnedDate == null);
+        if (year.HasValue)
+            query = query.Where(r => r.SentDate >= new DateOnly(year.Value, 1, 1) && r.SentDate <= new DateOnly(year.Value, 12, 31));
+        return await query.OrderBy(r => r.ReturnedDate != null).ThenByDescending(r => r.SentDate).ThenByDescending(r => r.Id)
+            .Take(max).ToListAsync(cancellationToken);
+    }
 }

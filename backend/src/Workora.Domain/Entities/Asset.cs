@@ -40,6 +40,20 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
     /// <summary>Every hand-over of the asset, current one included.</summary>
     public IReadOnlyCollection<AssetAssignment> Assignments => _assignments.AsReadOnly();
 
+    private readonly List<AssetRepair> _repairs = new();
+
+    /// <summary>Every trip to repair, open or closed.</summary>
+    public IReadOnlyCollection<AssetRepair> Repairs => _repairs.AsReadOnly();
+
+    /// <summary>The repair it is in now, if any.</summary>
+    public AssetRepair? CurrentRepair => _repairs.FirstOrDefault(r => r.IsOpen);
+
+    /// <summary>Day it last came back from repair.</summary>
+    public DateOnly? LastRepairReturnedDate => _repairs.Where(r => r.ReturnedDate != null).Max(r => r.ReturnedDate);
+
+    /// <summary>What all its repairs have cost.</summary>
+    public decimal RepairCost => _repairs.Sum(r => r.Cost ?? 0m);
+
     private Asset() { }
 
     /// <summary>Registers an available asset.</summary>
@@ -90,33 +104,44 @@ public class Asset : TenantAuditableEntity, ICompanyScoped
         var current = CurrentAssignment;
         if (Status != AssetStatus.Assigned || current == null)
             throw new DomainException(AssetMessages.AssetIsNotWithAnyone);
+        if (needsRepair && string.IsNullOrWhiteSpace(condition))
+            throw new DomainException(AssetMessages.SayWhatNeedsRepairing);
         current.MarkReturned(returnedDate, condition, userId);
+        if (needsRepair)
+            _repairs.Add(AssetRepair.Open(Id, returnedDate, condition!, null, userId));
         Status = needsRepair ? AssetStatus.InRepair : AssetStatus.Available;
     }
 
     /// <summary>Sends an available asset for repair.</summary>
-    public void SendToRepair()
+    public AssetRepair SendToRepair(DateOnly sentDate, string issue, string? vendor, int? userId)
     {
         if (Status != AssetStatus.Available)
             throw new DomainException(AssetMessages.OnlyAvailableAssetCanBeSent);
+        if (string.IsNullOrWhiteSpace(issue))
+            throw new DomainException(AssetMessages.SayWhatIsWrong);
+        var repair = AssetRepair.Open(Id, sentDate, issue, vendor, userId);
+        _repairs.Add(repair);
         Status = AssetStatus.InRepair;
+        return repair;
     }
 
     /// <summary>The asset is back from repair and available.</summary>
-    public void BackFromRepair()
+    public void BackFromRepair(DateOnly returnedDate, string? vendor, decimal? cost, string? notes, int? userId)
     {
         if (Status != AssetStatus.InRepair)
             throw new DomainException(AssetMessages.AssetIsNotInRepair);
+        CurrentRepair?.Close(returnedDate, AssetRepairOutcome.Fixed, vendor, cost, notes, userId);
         Status = AssetStatus.Available;
     }
 
     /// <summary>Takes the asset out of use for good. It must not be with anyone.</summary>
-    public void Retire()
+    public void Retire(DateOnly today, int? userId)
     {
         if (Status is AssetStatus.Assigned)
             throw new DomainException(AssetMessages.TakeAssetBackBeforeRetiringIt);
         if (Status is AssetStatus.Retired)
             throw new DomainException(AssetMessages.AssetIsAlreadyRetired);
+        CurrentRepair?.Close(today, AssetRepairOutcome.WrittenOff, null, null, null, userId);
         Status = AssetStatus.Retired;
     }
 }

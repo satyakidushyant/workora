@@ -37,4 +37,8 @@ public static class AssetMessages
     public const string AssetIsNotInRepair = "The asset is not in repair.";
     public const string TakeAssetBackBeforeRetiringIt = "Take the asset back before retiring it.";
     public const string AssetIsAlreadyRetired = "The asset is already retired.";
+    public const string SayWhatIsWrong = "Say what is wrong with it.";
+    public const string ItWentForRepairOnPickFormat = "It went for repair on {0:dd MMM yyyy}; pick that day or later.";
+    public const string ItCameBackFromRepairOnPickFormat = "It came back from repair on {0:dd MMM yyyy}; pick that day or later.";
+    public const string EnterYearBetween2000And2100 = "Enter a year between 2000 and 2100.";
 }
