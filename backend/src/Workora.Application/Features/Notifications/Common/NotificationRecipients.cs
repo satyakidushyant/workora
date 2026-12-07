@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Notifications.Common;
 /// The person acting is never notified of their own action.
 /// </summary>
 public sealed record NotificationRecipients(IReadOnlyCollection<int> EmployeeIds, string? Permission = null, int? CompanyId = null,
-    bool PreferEmployees = false)
+    bool PreferEmployees = false, bool IncludeActor = false)
 {
     /// <summary>The sign-ins of these employees.</summary>
     public static NotificationRecipients Employees(params int[] employeeIds) => new(employeeIds);

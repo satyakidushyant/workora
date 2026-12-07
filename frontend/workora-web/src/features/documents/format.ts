@@ -48,3 +48,6 @@ export function fileProblem(file: Pick<File, 'name' | 'size'> | null | undefined
   if (file.size > DOCUMENT_MAX_BYTES) return DocumentMessages.FileTooLarge;
   return null;
 }
+
+/** The expiry filter a link asks for (`?expiry=1` expiring in 30 days, `2` expired), or none. */
+export const expiryFromQuery = (value: string | null): '' | '1' | '2' => (value === '1' || value === '2' ? value : '');

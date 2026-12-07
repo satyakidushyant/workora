@@ -86,7 +86,17 @@ public static class CompanySettingCatalog
         "× hourly basic", 0m, 1m, 4m, false, ZeroText: "Same as other days");
 
     /// <summary>Every setting, in the order the page shows them.</summary>
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
+    /// <summary>On (1): employees are reminded each morning of yesterday's missing check-out or attendance (FR-37.1).</summary>
+    public static readonly CompanySetting MissedPunchReminders = new("notifications.missedPunchReminders", "Notifications", "Missed punch reminders",
+        "When on, each morning employees are reminded of the day before if they checked in without checking out, or if nothing was recorded on a working day (only on days the company recorded any attendance).",
+        "", 1m, 0m, 1m, true, IsSwitch: true);
+
+    /// <summary>On (1): employees and HR are reminded of documents expiring within 30 days, within 7 days, and expired (FR-37.1).</summary>
+    public static readonly CompanySetting DocumentExpiryReminders = new("notifications.documentExpiryReminders", "Notifications", "Document expiry reminders",
+        "When on, employees are reminded 30 days and 7 days before one of their documents expires and when it has expired, and HR gets a summary on the days anything new comes up.",
+        "", 1m, 0m, 1m, true, IsSwitch: true);
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

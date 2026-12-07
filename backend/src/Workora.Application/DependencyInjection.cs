@@ -65,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<IReportScopeResolver, ReportScopeResolver>();
         services.AddScoped<IDocumentActorResolver, DocumentActorResolver>();
         services.AddScoped<INotifier, Notifier>();
+        services.AddScoped<IReminderSender, ReminderSender>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
         services.AddMediatR(cfg =>

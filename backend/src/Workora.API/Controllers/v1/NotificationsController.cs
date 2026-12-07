@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Workora.API.Filters;
 using Workora.Application.Features.Notifications.Commands;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.Notifications.DTOs;
 using Workora.Application.Features.Notifications.Queries;
 using Workora.Shared.Constants.Authorization;
@@ -70,6 +71,21 @@ public class NotificationsController : ControllerBase
     [HttpPatch("read-all")]
     public async Task<ApiResponse<bool>> MarkAllRead(CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);
+
+    #endregion
+
+    #region Reminders
+
+    /// <summary>
+    /// Sends the active company's due reminders now (missed punches of yesterday, expiring documents); they also go out every hour from
+    /// 9:00 India time, and each is sent once.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>How many reminders were sent.</returns>
+    [HttpPost("reminders/run")]
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<ReminderRunDto>> RunReminders(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RunRemindersCommand(), cancellationToken);
 
     #endregion
 }

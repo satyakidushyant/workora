@@ -41,6 +41,24 @@ public static class NotificationTexts
             NotificationType.Warning, NotificationLimits.MyLeaveUrl);
 
     /// <summary>To each employee paid in a run.</summary>
+    /// <summary>To an employee whose working day has a check-in but no check-out.</summary>
+    public static NotificationContent MissedCheckOut(DateOnly day) =>
+        new(M.MissedCheckOutTitle, string.Format(Invariant, M.MissedCheckOutFormat, Day(day)), NotificationType.Warning, NotificationLimits.MyAttendanceUrl);
+
+    /// <summary>To an employee with no attendance on a working day.</summary>
+    public static NotificationContent NoAttendance(DateOnly day) =>
+        new(M.NoAttendanceTitle, string.Format(Invariant, M.NoAttendanceFormat, Day(day)), NotificationType.Warning, NotificationLimits.MyAttendanceUrl);
+
+    /// <summary>To an employee whose document expires soon, today, or expired.</summary>
+    public static NotificationContent DocumentExpiry(string title, DateOnly expiry, bool expired, bool today) => expired
+        ? new(M.DocumentExpiredTitle, string.Format(Invariant, M.DocumentExpiredFormat, title, Day(expiry)), NotificationType.Warning, NotificationLimits.MyDocumentsUrl)
+        : new(M.DocumentExpiringTitle, string.Format(Invariant, today ? M.DocumentExpiresTodayFormat : M.DocumentExpiringFormat, title, Day(expiry)),
+            NotificationType.Warning, NotificationLimits.MyDocumentsUrl);
+
+    /// <summary>To HR: how many of the company's documents expire within 30 days and how many expired in the last 30 days.</summary>
+    public static NotificationContent DocumentsSummary(int expiring, int expired) =>
+        new(M.DocumentsSummaryTitle, string.Format(Invariant, M.DocumentsSummaryFormat, expiring, expired), NotificationType.Info, NotificationLimits.ExpiringDocumentsUrl);
+
     public static NotificationContent PayslipReady(int month, int year) =>
         new(M.PayslipReadyTitle, string.Format(Invariant, M.PayslipReadyFormat, new DateOnly(year, month, 1).ToString(NotificationLimits.MonthFormat, Invariant)),
             NotificationType.Success, NotificationLimits.MyPayslipsUrl);

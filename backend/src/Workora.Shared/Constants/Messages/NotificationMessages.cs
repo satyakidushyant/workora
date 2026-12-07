@@ -115,4 +115,21 @@ public static class NotificationMessages
     public const string EncashmentRejectedTitle = "Leave encashment not approved";
     public const string EncashmentRejectedFormat = "Your request to encash {1} day(s) of {2} was not approved.";
     public const string EncashmentRejectedWithReasonFormat = "Your request to encash {1} day(s) of {2} was not approved: {3}";
+
+    // Reminders. {0} day; documents: {0} title, {1} expiry date; summary: {0} expiring, {1} expired.
+    public const string MissedCheckOutTitle = "Check-out missing";
+    public const string MissedCheckOutFormat = "You checked in on {0} but did not check out. Ask for an attendance correction so the day counts.";
+    public const string NoAttendanceTitle = "No attendance recorded";
+    public const string NoAttendanceFormat = "No attendance was recorded for you on {0}, a working day. Ask for an attendance correction if you worked, or apply for leave.";
+    public const string DocumentExpiringTitle = "Document expiring";
+    public const string DocumentExpiringFormat = "Your document \"{0}\" expires on {1}. Upload the renewed one on My documents.";
+    public const string DocumentExpiresTodayFormat = "Your document \"{0}\" expires today ({1}). Upload the renewed one on My documents.";
+    public const string DocumentExpiredTitle = "Document expired";
+    public const string DocumentExpiredFormat = "Your document \"{0}\" expired on {1}. Upload the renewed one on My documents.";
+    public const string DocumentsSummaryTitle = "Documents to renew";
+    public const string DocumentsSummaryFormat = "{0} document(s) expire within 30 days and {1} expired in the last 30 days.";
+
+    // Running the reminders now.
+    public const string RemindersSentFormat = "Reminders sent: {0} missed punch(es), {1} expiring document(s), {2} HR summary(ies).";
+    public const string NoActiveCompany = "Choose a company first.";
 }

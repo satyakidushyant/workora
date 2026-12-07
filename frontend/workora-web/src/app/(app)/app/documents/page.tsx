@@ -2,7 +2,8 @@
 
 import { Upload } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
@@ -18,6 +19,7 @@ import { DocumentStatusBadge, ExpiryText } from '@/features/documents/components
 import { DocumentActions } from '@/features/documents/components/document-actions';
 import { DocumentFileLink } from '@/features/documents/components/document-file-link';
 import { DocumentModal } from '@/features/documents/components/document-modal';
+import { expiryFromQuery } from '@/features/documents/format';
 import { useDocuments } from '@/features/documents/hooks/useDocuments';
 import {
   DocumentCategory, DocumentStatus, type DocumentCategoryCode, type DocumentExpiryCode, type DocumentRecord, type DocumentStatusCode,
@@ -28,7 +30,8 @@ const PAGE_SIZE = 20;
 function Documents() {
   const canManage = useHasPermission(Permissions.DocumentsManage);
   const [status, setStatus] = useState('');
-  const [expiry, setExpiry] = useState('');
+  // A reminder links here with ?expiry=1 (expiring in 30 days).
+  const [expiry, setExpiry] = useState<string>(expiryFromQuery(useSearchParams().get('expiry')));
   const [whose, setWhose] = useState('');
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
@@ -148,5 +151,5 @@ function Documents() {
 }
 
 export default function Page() {
-  return <RequirePermission permission={Permissions.DocumentsView}><Documents /></RequirePermission>;
+  return <RequirePermission permission={Permissions.DocumentsView}><Suspense><Documents /></Suspense></RequirePermission>;
 }

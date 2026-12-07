@@ -51,7 +51,7 @@ public class Notifier : INotifier
                 }
             }
 
-            if (_currentUser.UserId.HasValue)
+            if (!to.IncludeActor && _currentUser.UserId.HasValue)
             {
                 var me = await _users.GetByUuidAsync(_currentUser.UserId.Value, cancellationToken);
                 if (me != null) userIds.Remove(me.Id);

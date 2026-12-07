@@ -344,6 +344,9 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     /// </summary>
     public DbSet<AuditArchive> AuditArchives { get; set; } = null!;
 
+    /// <summary>Gets or sets the reminders already sent.</summary>
+    public DbSet<SentReminder> SentReminders { get; set; } = null!;
+
     /// <summary>
     /// Gets or sets the LoanRecords table.
     /// </summary>

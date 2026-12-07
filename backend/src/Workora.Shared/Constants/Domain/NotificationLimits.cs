@@ -76,4 +76,7 @@ public static class NotificationLimits
 
     /// <summary>Leave encashment requests.</summary>
     public const string LeaveEncashmentsUrl = "/app/leave/encashments";
+
+    /// <summary>The company's documents expiring within 30 days.</summary>
+    public const string ExpiringDocumentsUrl = "/app/documents?expiry=1";
 }

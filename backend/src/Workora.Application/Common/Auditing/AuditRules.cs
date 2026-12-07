@@ -16,7 +16,7 @@ public static class AuditRules
     /// <summary>Records never written to the trail: the logs themselves, high-volume or short-lived rows and platform tables.</summary>
     public static readonly IReadOnlySet<string> SkippedRecords = new HashSet<string>(StringComparer.Ordinal)
     {
-        "AuditLog", "LoginAuditLog", "FieldGpsPing", "Notification", "RefreshToken", "PasswordResetToken",
+        "AuditLog", "LoginAuditLog", "FieldGpsPing", "Notification", "SentReminder", "RefreshToken", "PasswordResetToken",
         "Tenant", "TenantSubscription", "TenantModuleOverride", "SubscriptionPlan", "PlanModule", "Permission",
     };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentStatusTone, expiryLabel, expiryLevel, fileProblem, fileSizeLabel } from './format';
+import { documentStatusTone, expiryFromQuery, expiryLabel, expiryLevel, fileProblem, fileSizeLabel } from './format';
 import { DocumentMessages } from './messages';
 
 describe('documents format', () => {
@@ -38,5 +38,14 @@ describe('documents format', () => {
     expect(fileProblem({ name: 'noext', size: 2000 })).toBe(DocumentMessages.FileType);
     expect(fileProblem({ name: 'a.png', size: 0 })).toBe(DocumentMessages.FileEmpty);
     expect(fileProblem({ name: 'a.png', size: 11 * 1024 * 1024 })).toBe(DocumentMessages.FileTooLarge);
+  });
+});
+
+describe('expiryFromQuery', () => {
+  it('takes only the known expiry filters from a link', () => {
+    expect(expiryFromQuery('1')).toBe('1');
+    expect(expiryFromQuery('2')).toBe('2');
+    expect(expiryFromQuery('3')).toBe('');
+    expect(expiryFromQuery(null)).toBe('');
   });
 });
