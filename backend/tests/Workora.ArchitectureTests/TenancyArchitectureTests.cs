@@ -1,6 +1,9 @@
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using FluentAssertions;
 using MediatR;
 using Workora.API.Filters;
@@ -221,5 +224,37 @@ public class TenancyArchitectureTests
         public bool BypassTenantFilter => true;
         public bool HasTenant => false;
         public bool CanViewSensitiveData => true;
+    }
+
+    /// <summary>
+    /// Every table a migration after <c>AddTenantHardening</c> creates with <c>tenant_id</c> gets the <c>tenant_isolation</c> policy in
+    /// some migration (§5.5), normally through <see cref="TenantIsolationMigrations.AddTenantIsolation"/>. Tables that existed before
+    /// were covered by the hardening migration itself.
+    /// </summary>
+    [Fact]
+    public void Every_tenant_table_gets_row_level_security()
+    {
+        const string hardening = "20261203082956_AddTenantHardening";
+        var migrations = typeof(AppDbContext).Assembly.GetTypes()
+            .Where(t => typeof(Migration).IsAssignableFrom(t) && !t.IsAbstract)
+            .Where(t => t.GetCustomAttribute<MigrationAttribute>()?.Id is { } id && string.CompareOrdinal(id, hardening) > 0)
+            .ToList();
+        migrations.Should().NotBeEmpty();
+
+        var created = new HashSet<string>(StringComparer.Ordinal);
+        var covered = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var type in migrations)
+        {
+            foreach (var op in ((Migration)Activator.CreateInstance(type)!).UpOperations)
+            {
+                if (op is CreateTableOperation table && table.Columns.Any(c => c.Name == "tenant_id")) created.Add(table.Name);
+                else if (op is AddColumnOperation column && column.Name == "tenant_id") created.Add(column.Table);
+                else if (op is SqlOperation sql)
+                    foreach (Match m in Regex.Matches(sql.Sql, @"CREATE POLICY tenant_isolation ON (\w+)")) covered.Add(m.Groups[1].Value);
+            }
+        }
+
+        created.Should().NotBeEmpty();
+        created.Except(covered).Should().BeEmpty("a migration that creates a tenant table must call migrationBuilder.AddTenantIsolation(table)");
     }
 }

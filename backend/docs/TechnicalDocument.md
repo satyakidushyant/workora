@@ -768,6 +768,8 @@ CREATE POLICY tenant_isolation ON employees
 
 `TenantConnectionInterceptor` runs `set_config('app.tenant_id', @tid, false)` on every `ConnectionOpened` (safe with pooling). The API connects as `workora_app` (RLS enforced); migrations and platform jobs use `workora_platform` (`BYPASSRLS`). See §17.
 
+As built (2026-12-07): `AddTenantHardening` put the policy on every table that had `tenant_id` then. A table created later gets it from its own migration through `migrationBuilder.AddTenantIsolation("table")` (`TenantIsolationMigrations`, with `DropTenantIsolation` for `Down`); the architecture test `Every_tenant_table_gets_row_level_security` reads each later migration's operations and fails when a table created with `tenant_id` never gets a `tenant_isolation` policy. Eleven tables added between 2026-12-04 and 2026-12-07 had been left without it (`asset_repairs`, `employee_exit_items`, `employee_exits`, `leave_encashments`, `payheads`, `policy_versions`, `salary_arrears`, `salary_revisions`, `saved_reports`, `shift_swaps`, `weekly_off_policies`); migration `AddMissingRowLevelSecurity` adds it. The tenant query filters (L3) had kept tenants apart on them in the meantime.
+
 ### 6.5 Dynamic Tiered Plans & Module License Matrix
 
 Evaluation chain per request (`FR-01.1` – `FR-01.4`):
