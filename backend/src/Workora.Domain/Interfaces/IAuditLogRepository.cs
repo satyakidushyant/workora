@@ -41,6 +41,27 @@ public interface IAuditLogRepository : IRepository<AuditLog>
     /// <summary>Stores a sign-in attempt.</summary>
     Task AddSignInAsync(LoginAuditLog entry, CancellationToken cancellationToken = default);
 
+    /// <summary>The earliest time of the tenant's audit trail entries and sign-ins, or null when it has none.</summary>
+    Task<DateTimeOffset?> GetOldestAsync(int tenantId, CancellationToken cancellationToken = default);
+
+    /// <summary>How many of the tenant's audit trail entries and sign-ins fall in <c>[from, to)</c>.</summary>
+    Task<(int Entries, int SignIns)> CountBetweenAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default);
+
+    /// <summary>Up to <paramref name="take"/> of the tenant's audit trail entries in <c>[from, to)</c> with an id above <paramref name="afterId"/>, by id.</summary>
+    Task<IReadOnlyList<AuditLog>> GetEntryBatchAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int afterId, int take,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Up to <paramref name="take"/> of the tenant's sign-ins in <c>[from, to)</c> with an id above <paramref name="afterId"/>, by id.</summary>
+    Task<IReadOnlyList<LoginAuditLog>> GetSignInBatchAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int afterId, int take,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes the tenant's audit trail entries and sign-ins in <c>[from, to)</c> up to the given ids (the ones written to an archive);
+    /// returns how many of each were deleted.
+    /// </summary>
+    Task<(int Entries, int SignIns)> DeleteArchivedAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int maxEntryId, int maxSignInId,
+        CancellationToken cancellationToken = default);
+
     /// <summary>A page of the tenant's entries with one of the actions (support access history).</summary>
     Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetByActionsPagedAsync(
         int tenantId,

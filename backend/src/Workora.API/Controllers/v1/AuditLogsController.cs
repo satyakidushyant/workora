@@ -96,4 +96,50 @@ public class AuditLogsController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     #endregion
+
+    #region Retention and archives
+
+    /// <summary>
+    /// Gets how many months the live audit log keeps, the first day kept, how many older months are due for archiving, and the archived
+    /// months; <c>canManage</c> says whether the caller may change the period or archive now.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The keep period and the archives.</returns>
+    [HttpGet("retention")]
+    public async Task<ApiResponse<AuditRetentionDto>> GetRetention(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetAuditRetentionQuery(), cancellationToken);
+
+    /// <summary>
+    /// Changes how many months the live audit log keeps (12 to 96); older months are archived by the next run.
+    /// </summary>
+    /// <param name="command">The months to keep.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The keep period and the archives.</returns>
+    [HttpPut("retention")]
+    [Authorize(Policy = PolicyNames.Tenant.Manage)]
+    public async Task<ApiResponse<AuditRetentionDto>> UpdateRetention([FromBody] UpdateAuditRetentionCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
+    /// Archives the months older than the keep period now, instead of waiting for the daily run.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The keep period and the archives, with the months archived in the message.</returns>
+    [HttpPost("archives/run")]
+    [Authorize(Policy = PolicyNames.Tenant.Manage)]
+    public async Task<ApiResponse<AuditRetentionDto>> RunArchive(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RunAuditArchiveCommand(), cancellationToken);
+
+    /// <summary>
+    /// Downloads one archived month as a zip of two CSV files (audit trail and sign-ins). The file is checked against the SHA-256 taken
+    /// when it was written and refused if it differs.
+    /// </summary>
+    /// <param name="id">The archive id.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The zip file.</returns>
+    [HttpGet("archives/{id:int}/download")]
+    public async Task<IActionResult> DownloadArchive(int id, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadAuditArchiveQuery(id), cancellationToken));
+
+    #endregion
 }

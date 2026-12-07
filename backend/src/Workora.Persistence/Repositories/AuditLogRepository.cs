@@ -95,6 +95,44 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         await _dbContext.Set<LoginAuditLog>().AddAsync(entry, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<DateTimeOffset?> GetOldestAsync(int tenantId, CancellationToken cancellationToken = default)
+    {
+        var entry = await _dbContext.Set<AuditLog>().AsNoTracking().Where(a => a.TenantId == tenantId)
+            .MinAsync(a => (DateTimeOffset?)a.Timestamp, cancellationToken);
+        var signIn = await _dbContext.Set<LoginAuditLog>().AsNoTracking().Where(l => l.TenantId == tenantId)
+            .MinAsync(l => (DateTimeOffset?)l.CreatedAt, cancellationToken);
+        return entry == null ? signIn : signIn == null || entry < signIn ? entry : signIn;
+    }
+
+    /// <inheritdoc />
+    public async Task<(int Entries, int SignIns)> CountBetweenAsync(int tenantId, DateTimeOffset from, DateTimeOffset to,
+        CancellationToken cancellationToken = default) =>
+        (await _dbContext.Set<AuditLog>().AsNoTracking().CountAsync(a => a.TenantId == tenantId && a.Timestamp >= from && a.Timestamp < to, cancellationToken),
+         await _dbContext.Set<LoginAuditLog>().AsNoTracking().CountAsync(l => l.TenantId == tenantId && l.CreatedAt >= from && l.CreatedAt < to, cancellationToken));
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<AuditLog>> GetEntryBatchAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int afterId, int take,
+        CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<AuditLog>().AsNoTracking()
+            .Where(a => a.TenantId == tenantId && a.Timestamp >= from && a.Timestamp < to && a.Id > afterId)
+            .OrderBy(a => a.Id).Take(take).ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LoginAuditLog>> GetSignInBatchAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int afterId, int take,
+        CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<LoginAuditLog>().AsNoTracking()
+            .Where(l => l.TenantId == tenantId && l.CreatedAt >= from && l.CreatedAt < to && l.Id > afterId)
+            .OrderBy(l => l.Id).Take(take).ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<(int Entries, int SignIns)> DeleteArchivedAsync(int tenantId, DateTimeOffset from, DateTimeOffset to, int maxEntryId,
+        int maxSignInId, CancellationToken cancellationToken = default) =>
+        (await _dbContext.Set<AuditLog>()
+            .Where(a => a.TenantId == tenantId && a.Timestamp >= from && a.Timestamp < to && a.Id <= maxEntryId).ExecuteDeleteAsync(cancellationToken),
+         await _dbContext.Set<LoginAuditLog>()
+            .Where(l => l.TenantId == tenantId && l.CreatedAt >= from && l.CreatedAt < to && l.Id <= maxSignInId).ExecuteDeleteAsync(cancellationToken));
+
+    /// <inheritdoc />
     public async Task<(IReadOnlyList<AuditLog> Items, int TotalCount)> GetByActionsPagedAsync(
         int tenantId,
         IReadOnlyCollection<string> actions,

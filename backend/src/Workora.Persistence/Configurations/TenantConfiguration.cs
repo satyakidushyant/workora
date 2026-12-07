@@ -27,6 +27,7 @@ public class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         builder.Property(x => x.TimeZone).IsRequired().HasMaxLength(64).HasDefaultValue("Asia/Kolkata");
         builder.Property(x => x.Status).IsRequired().HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.SuspendedReason).HasMaxLength(1000);
+        builder.Property(x => x.AuditKeepMonths).HasDefaultValue(Tenant.AuditKeepMonthsDefault);
 
         builder.HasIndex(x => x.Uuid).IsUnique();
         builder.HasIndex(x => x.Code).IsUnique();

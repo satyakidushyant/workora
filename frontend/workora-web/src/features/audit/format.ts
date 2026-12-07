@@ -52,6 +52,19 @@ export function browserOf(ua: string | null | undefined): string {
 /** A time in the reader's time zone, e.g. 4 Dec 2026, 16:39. */
 export const when = (iso: string) => format(parseISO(iso), 'd MMM yyyy, HH:mm');
 
+/** "1 Dec 2024" for a yyyy-MM-dd day. */
+export const day = (iso: string) => format(parseISO(iso), 'd MMM yyyy');
+
+/** Keep periods to choose from: whole years in the range, the 18-month step, and the current value if it is neither. */
+export function keepChoices(min: number, max: number, current: number): number[] {
+  const choices = new Set<number>([current]);
+  for (let n = min; n <= max; n++) if (n % 12 === 0 || n === 18) choices.add(n);
+  return [...choices].filter((n) => n >= min && n <= max).sort((a, b) => a - b);
+}
+
+/** The first 12 characters of a SHA-256, enough to compare by eye; the full value is in the title. */
+export const shortHash = (sha256: string) => sha256.slice(0, 12);
+
 /** A field value for display: empty shows as a dash. */
 export const shown = (value: string | null) => (value == null || value === '' ? '—' : value);
 

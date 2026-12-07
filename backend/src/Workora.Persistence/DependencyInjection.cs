@@ -95,6 +95,7 @@ public static class DependencyInjection
         services.AddScoped<ISystemSettingRepository, SystemSettingRepository>();
         services.AddScoped<IPlatformSettingRepository, PlatformSettingRepository>();
         services.AddScoped<IAuditLogRepository, AuditLogRepository>();
+        services.AddScoped<IAuditArchiveRepository, AuditArchiveRepository>();
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
         services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<ILoanRepository, LoanRepository>();

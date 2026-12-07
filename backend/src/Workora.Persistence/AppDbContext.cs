@@ -340,6 +340,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<AuditLog> AuditLogs { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the archived months of audit trail and sign-ins.
+    /// </summary>
+    public DbSet<AuditArchive> AuditArchives { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the LoanRecords table.
     /// </summary>
     public DbSet<LoanRecord> LoanRecords { get; set; } = null!;

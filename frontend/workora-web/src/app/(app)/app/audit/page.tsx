@@ -17,6 +17,7 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { cn } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { EntryModal } from '@/features/audit/components/entry-modal';
+import { RetentionPanel } from '@/features/audit/components/retention-panel';
 import { actionLabel, actionTone, browserOf, changeSummary, when, words } from '@/features/audit/format';
 import { useAuditLogs, useAuditOptions, useSignIns } from '@/features/audit/hooks/useAudit';
 import { AuditMessages as Msg } from '@/features/audit/messages';
@@ -25,7 +26,8 @@ import type { AuditEntry, SignIn } from '@/features/audit/types';
 import { dayOf } from '@/features/field/format';
 
 const PAGE_SIZE = 25;
-type Tab = 'changes' | 'signins';
+type Tab = 'changes' | 'signins' | 'archive';
+const tabLabels: Record<Tab, string> = { changes: Msg.Changes, signins: Msg.SignIns, archive: Msg.Archive };
 
 function useRange() {
   const today = dayOf(new Date());
@@ -180,14 +182,14 @@ function AuditLog() {
     <>
       <PageHeader title={Msg.Title} description={Msg.Description} />
       <div role="tablist" className="mb-4 inline-flex rounded-md border border-slate-200 p-0.5 dark:border-slate-800">
-        {(['changes', 'signins'] as const).map((t) => (
+        {(['changes', 'signins', 'archive'] as const).map((t) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
             className={cn('rounded px-3 py-1.5 text-sm font-medium', tab === t ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
-            {t === 'changes' ? Msg.Changes : Msg.SignIns}
+            {tabLabels[t]}
           </button>
         ))}
       </div>
-      {tab === 'changes' ? <Changes /> : <SignIns />}
+      {tab === 'changes' ? <Changes /> : tab === 'signins' ? <SignIns /> : <RetentionPanel />}
     </>
   );
 }

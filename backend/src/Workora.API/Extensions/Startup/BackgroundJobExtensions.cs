@@ -16,6 +16,7 @@ public static class BackgroundJobExtensions
     {
         services.AddHostedService<TenantLifecycleHostedService>();
         services.AddHostedService<LeaveAccrualHostedService>();
+        services.AddHostedService<AuditArchiveHostedService>();
         return services;
     }
 }

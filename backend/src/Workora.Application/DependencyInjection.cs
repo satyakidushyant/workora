@@ -46,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<ILeaveAccrualProcessor, LeaveAccrualProcessor>();
         services.AddScoped<ILeaveYears, LeaveYears>();
         services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();
+        services.AddScoped<Workora.Application.Features.AuditLogs.Common.IAuditArchiver, Workora.Application.Features.AuditLogs.Common.AuditArchiver>();
         services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
         services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();
         services.AddScoped<ICorrectionReviewerResolver, CorrectionReviewerResolver>();

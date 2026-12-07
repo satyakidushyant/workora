@@ -43,6 +43,28 @@ public class Tenant : AuditableEntity
     /// <summary>Gets when the tenant's data was purged. A purged tenant can never be reactivated.</summary>
     public DateTimeOffset? DataPurgedAt { get; private set; }
 
+    /// <summary>
+    /// Gets how many whole months of audit trail and sign-ins stay in the live log; older months are archived to files
+    /// (<c>audit_archives</c>). Chosen by the organization owner within <see cref="AuditKeepMonthsMin"/> and <see cref="AuditKeepMonthsMax"/>.
+    /// </summary>
+    public int AuditKeepMonths { get; private set; } = AuditKeepMonthsDefault;
+
+    /// <summary>The fewest months the live audit log keeps.</summary>
+    public const int AuditKeepMonthsMin = 12;
+
+    /// <summary>The most months the live audit log keeps (eight years).</summary>
+    public const int AuditKeepMonthsMax = 96;
+
+    /// <summary>The months kept until the owner chooses otherwise.</summary>
+    public const int AuditKeepMonthsDefault = 24;
+
+    /// <summary>Changes how many months the live audit log keeps.</summary>
+    public void SetAuditKeepMonths(int months)
+    {
+        if (months is < AuditKeepMonthsMin or > AuditKeepMonthsMax) throw new ArgumentOutOfRangeException(nameof(months));
+        AuditKeepMonths = months;
+    }
+
     /// <summary>Days between cancellation and the data purge (MultiTenancy_Architecture.md §9.3).</summary>
     public const int PurgeAfterDays = 90;
 

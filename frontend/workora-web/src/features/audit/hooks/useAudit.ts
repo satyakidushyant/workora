@@ -18,3 +18,8 @@ export function useSignIns(q: SignInQuery) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.auditSignIns(company, q), () => svc.signIns(q), { keepPreviousData: true });
 }
+
+export function useAuditRetention() {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.auditRetention(company), () => svc.retention());
+}

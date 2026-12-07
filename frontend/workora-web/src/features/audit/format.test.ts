@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, shown, words } from './format';
+import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, day, keepChoices, shortHash, shown, words } from './format';
 import { AuditMessages } from './messages';
 import type { AuditEntry } from './types';
 
@@ -50,5 +50,22 @@ describe('helpers', () => {
     expect(shown('')).toBe('—');
     expect(shown('Pune')).toBe('Pune');
     expect(cleanQuery({ from: '2026-04-01', action: '', userId: undefined, currentCompanyOnly: false, pageNumber: 1 })).toEqual({ from: '2026-04-01', pageNumber: 1 });
+  });
+});
+
+describe('retention', () => {
+  it('offers whole years, 18 months and the current value', () => {
+    expect(keepChoices(12, 96, 24)).toEqual([12, 18, 24, 36, 48, 60, 72, 84, 96]);
+    expect(keepChoices(12, 96, 30)).toEqual([12, 18, 24, 30, 36, 48, 60, 72, 84, 96]);
+    expect(keepChoices(12, 36, 99)).toEqual([12, 18, 24, 36]);
+  });
+
+  it('says the keep period and days plainly', () => {
+    expect(AuditMessages.Months(24)).toBe('24 months (2 years)');
+    expect(AuditMessages.Months(12)).toBe('12 months (1 year)');
+    expect(AuditMessages.Months(18)).toBe('18 months');
+    expect(AuditMessages.Due(1)).toBe('1 month is due to be archived.');
+    expect(day('2024-12-01')).toBe('1 Dec 2024');
+    expect(shortHash('a'.repeat(64))).toBe('aaaaaaaaaaaa');
   });
 });

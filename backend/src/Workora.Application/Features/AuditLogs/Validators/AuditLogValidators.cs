@@ -1,4 +1,5 @@
 using FluentValidation;
+using Workora.Domain.Entities;
 using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
@@ -65,4 +66,13 @@ public class GetSignInsQueryValidator : AbstractValidator<GetSignInsQuery>
         RuleFor(x => x.PageNumber).GreaterThan(0).WithMessage(AuditLogMessages.PageInvalid);
         RuleFor(x => x.PageSize).InclusiveBetween(1, AuditLimits.MaxPageSize).WithMessage(AuditLogMessages.PageInvalid);
     }
+}
+
+/// <summary>Checks <see cref="UpdateAuditRetentionCommand"/>: whole months within the allowed range.</summary>
+public class UpdateAuditRetentionCommandValidator : AbstractValidator<UpdateAuditRetentionCommand>
+{
+    /// <summary>Initializes the rules.</summary>
+    public UpdateAuditRetentionCommandValidator() =>
+        RuleFor(x => x.KeepMonths).InclusiveBetween(Tenant.AuditKeepMonthsMin, Tenant.AuditKeepMonthsMax)
+            .WithMessage(string.Format(AuditLogMessages.KeepMonthsRangeFormat, Tenant.AuditKeepMonthsMin, Tenant.AuditKeepMonthsMax));
 }

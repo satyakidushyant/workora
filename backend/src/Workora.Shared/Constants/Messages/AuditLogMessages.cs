@@ -26,4 +26,27 @@ public static class AuditLogMessages
 
     /// <summary>Bad id.</summary>
     public const string ValidIdRequired = "A valid id is required.";
+
+    /// <summary>The live log keeps from 12 to 96 months.</summary>
+    public const string KeepMonthsRangeFormat = "Keep the audit log for {0} to {1} months.";
+
+    public const string RetentionLoaded = "Audit log retention loaded.";
+
+    /// <summary>After the keep period changed.</summary>
+    public const string RetentionSavedFormat = "The audit log now keeps {0} months. Older months are archived the next time archiving runs.";
+
+    /// <summary>After archiving, e.g. "2 months archived: January 2025, February 2025."</summary>
+    public const string ArchivedFormat = "{0} archived: {1}.";
+
+    public const string NothingToArchive = "No month is old enough to archive.";
+
+    public const string ArchiveNotFound = "Archive not found.";
+
+    public const string ArchiveFileMissing = "The archive file could not be found in storage.";
+
+    /// <summary>The stored file no longer matches the checksum taken when it was written.</summary>
+    public const string ArchiveChanged = "The archive file has changed since it was written, so it is not served. Contact Workora support.";
+
+    /// <summary>The record kind written to the audit trail when the keep period changes.</summary>
+    public const string RetentionRecord = "AuditRetention";
 }
