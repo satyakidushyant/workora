@@ -26,12 +26,14 @@ public class CompanySettingHandlers :
     private readonly ITenantContext _tenant;
     private readonly ICurrentUserService _currentUser;
     private readonly ILeaveRequestRepository _leave;
+    private readonly IPlatformSettingRepository _platform;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public CompanySettingHandlers(ISystemSettingRepository settings, IUnitOfWork unitOfWork, ITenantContext tenant, ICurrentUserService currentUser,
-        ILeaveRequestRepository leave)
+        ILeaveRequestRepository leave, IPlatformSettingRepository platform)
     {
         _leave = leave;
+        _platform = platform;
         _settings = settings;
         _unitOfWork = unitOfWork;
         _tenant = tenant;
@@ -45,9 +47,11 @@ public class CompanySettingHandlers :
     {
         var stored = (await _settings.GetCompanySettingsAsync(companyId, null, cancellationToken))
             .GroupBy(s => s.Key, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.OrdinalIgnoreCase);
+        var platform = await _platform.GetValuesAsync(cancellationToken);
         var groups = CompanySettingCatalog.All
             .GroupBy(s => s.Group)
-            .Select(g => new CompanySettingGroupDto(g.Key, g.Select(s => CompanySettingDto.From(s, stored.GetValueOrDefault(s.Key))).ToList()))
+            .Select(g => new CompanySettingGroupDto(g.Key, g.Select(s =>
+                CompanySettingDto.From(s, stored.GetValueOrDefault(s.Key), s.Usual(platform.GetValueOrDefault(s.Key)))).ToList()))
             .ToList();
         return new CompanySettingsDto(groups, _currentUser.HasPermission(PolicyNames.Settings.Manage));
     }
@@ -68,21 +72,7 @@ public class CompanySettingHandlers :
         if (companyId == null) return ApiResponse<CompanySettingsDto>.Fail(SystemSettingMessages.NoCompany);
 
         // Every value is checked before anything is written, so a bad value saves nothing.
-        var errors = new List<FieldError>();
-        var changes = new List<(CompanySetting Setting, decimal? Value)>();
-        foreach (var item in request.Values ?? Array.Empty<CompanySettingValueDto>())
-        {
-            var setting = CompanySettingCatalog.Find(item.Key);
-            var field = item.Key ?? string.Empty;
-            if (setting == null) errors.Add(new(field, string.Format(SystemSettingMessages.UnknownFormat, field)));
-            else if (changes.Any(c => c.Setting == setting)) errors.Add(new(setting.Key, string.Format(SystemSettingMessages.ListedTwiceFormat, setting.Label)));
-            else if (item.Value is { } v && setting.WholeNumber && v != decimal.Truncate(v)) errors.Add(new(setting.Key, SystemSettingMessages.WholeNumber));
-            else if (item.Value is { } w && !setting.Allows(w))
-                errors.Add(new(setting.Key, setting.ZeroText == null
-                    ? string.Format(SystemSettingMessages.RangeFormat, CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))
-                    : string.Format(SystemSettingMessages.RangeOrZeroFormat, setting.ZeroText.ToLowerInvariant(), CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))));
-            else changes.Add((setting, item.Value));
-        }
+        var (errors, changes) = CompanySettingRules.Check(request.Values, platform: false);
         foreach (var (setting, value) in changes.Where(c => c.Setting == CompanySettingCatalog.LeaveFollowsFinancialYear))
         {
             // Balances are kept per leave year, so the leave year stays once leave has been applied for.

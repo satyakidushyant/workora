@@ -27,3 +27,23 @@ export const AuthMessages = {
   EnterYourPassword: 'Enter your password',
   PasswordsDoNotMatch: 'Passwords do not match',
 } as const;
+
+/** User-facing settings texts, shared by a company's settings and the platform defaults. */
+export const SettingMessages = {
+  Save: 'Save changes',
+  Discard: 'Discard',
+  Reset: 'Use the usual value',
+  NothingChanged: 'Nothing to save.',
+  LoadFailed: 'The settings could not be loaded.',
+  Usual: (text: string) => `Usual: ${text}`,
+  Changed: 'Changed',
+  Range: (min: string, max: string) => `From ${min} to ${max}`,
+  EnterValue: 'Enter a value.',
+  WholeNumber: 'Enter a whole number.',
+  OutOfRange: (min: string, max: string) => `Enter a value from ${min} to ${max}.`,
+  OutOfRangeOrZero: (zero: string, min: string, max: string) => `Enter 0 (${zero}) or a value from ${min} to ${max}.`,
+  ZeroOr: (zero: string, range: string) => `0 (${zero}), or ${range}`,
+  FixErrors: 'Check the values marked below.',
+  On: 'On',
+  Off: 'Off',
+} as const;

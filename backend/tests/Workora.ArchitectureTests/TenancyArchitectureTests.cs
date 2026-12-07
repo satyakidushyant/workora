@@ -20,7 +20,7 @@ public class TenancyArchitectureTests
     /// <summary>Entities that are platform data and carry no tenant (§3.1).</summary>
     private static readonly HashSet<string> PlatformEntities = new(StringComparer.Ordinal)
     {
-        "Permission", "PlanModule", "RolePermission", "SubscriptionPlan", "Tenant", "UserRole"
+        "Permission", "PlanModule", "PlatformSetting", "RolePermission", "SubscriptionPlan", "Tenant", "UserRole"
     };
 
     /// <summary>Controllers that are not module-gated: sign-in, platform console, the organization itself and core administration.</summary>

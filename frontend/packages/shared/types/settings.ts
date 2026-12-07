@@ -1,4 +1,7 @@
-/** One company setting with its current value, default and bounds. */
+/**
+ * One company setting with its current value, usual value and bounds. The tenant portal shows a company's settings (the usual value is the
+ * platform default, else the built-in one); the admin panel shows the platform defaults (the usual value is the built-in one).
+ */
 export interface CompanySetting {
   key: string;
   label: string;

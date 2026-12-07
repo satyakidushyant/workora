@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { amount, changedValues, draftProblem, rangeText, valueText } from './format';
-import type { CompanySetting } from './types';
+import { amount, changedValues, draftProblem, rangeText, valueText } from './settings';
+import type { CompanySetting } from '../types/settings';
 
 const s = (key: string, value: number, defaultValue: number, extra: Partial<CompanySetting> = {}): CompanySetting => ({
   key, label: key, description: '', unit: 'days', value, defaultValue, min: 1, max: 365, wholeNumber: true, isDefault: value === defaultValue, ...extra,

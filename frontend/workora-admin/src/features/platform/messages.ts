@@ -15,4 +15,9 @@ export const PlatformMessages = {
   InvitationWasSentTo: (ownerEmail: string) => `An invitation was sent to ${ownerEmail}.`,
   ModuleEnabled: (code: string) => `${code} enabled`,
   ModuleDisabled: (code: string) => `${code} disabled`,
+  SettingsTitle: 'Platform defaults',
+  SettingsDescription: 'The usual value of each company setting for every organization. Companies that chose their own value keep it; the leave year is chosen by each company.',
+  SettingsSaved: 'Platform defaults saved. Companies that have not chosen their own value use them now.',
+  BuiltIn: (text: string) => `Built in: ${text}`,
+  UseBuiltIn: 'Use the built-in value',
 } as const;

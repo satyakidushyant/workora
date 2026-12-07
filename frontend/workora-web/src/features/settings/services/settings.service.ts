@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse } from '@workora/shared/types/api';
-import type { CompanySettings, CompanySettingValue } from '../types';
+import type { CompanySettings, CompanySettingValue } from '@workora/shared/types/settings';
 
 const base = '/api/v1/settings';
 

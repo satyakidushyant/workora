@@ -1,5 +1,5 @@
-import { SettingMessages as Msg } from './messages';
-import type { CompanySetting, CompanySettingValue } from './types';
+import { SettingMessages as Msg } from '../constants/messages';
+import type { CompanySetting, CompanySettingValue } from '../types/settings';
 
 /** Indian digit grouping, as the API writes amounts: 5,00,000 and 1,500.5. */
 export function amount(n: number): string {

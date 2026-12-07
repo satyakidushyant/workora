@@ -2,9 +2,12 @@ using System.Globalization;
 
 namespace Workora.Application.Features.SystemSettings.Common;
 
-/// <summary>One company setting: what it controls, its default (the rule that applied before settings existed) and its bounds.</summary>
+/// <summary>
+/// One company setting: what it controls, its built-in default (the rule that applied before settings existed) and its bounds.
+/// With <see cref="PlatformDefault"/> Workora staff may set a platform default, which companies without their own value use instead.
+/// </summary>
 public sealed record CompanySetting(string Key, string Group, string Label, string Description, string Unit, decimal Default, decimal Min,
-    decimal Max, bool WholeNumber, bool IsSwitch = false, string? ZeroText = null)
+    decimal Max, bool WholeNumber, bool IsSwitch = false, string? ZeroText = null, bool PlatformDefault = true)
 {
     /// <summary>True when <paramref name="value"/> may be saved; 0 also when the setting has a <see cref="ZeroText"/>.</summary>
     public bool Allows(decimal value) =>
@@ -13,9 +16,18 @@ public sealed record CompanySetting(string Key, string Group, string Label, stri
     /// <summary>The value as stored in <c>system_settings.value</c>.</summary>
     public static string Store(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    /// <summary>A stored value, or the default when it is missing, unreadable or out of bounds.</summary>
-    public decimal Read(string? stored) =>
-        decimal.TryParse(stored, NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && Allows(v) ? v : Default;
+    /// <summary>A stored value, or the built-in default when it is missing, unreadable or out of bounds.</summary>
+    public decimal Read(string? stored) => Read(stored, Default);
+
+    /// <summary>A stored value, or <paramref name="usual"/> when it is missing, unreadable or out of bounds.</summary>
+    public decimal Read(string? stored, decimal usual) => TryRead(stored, out var v) ? v : usual;
+
+    /// <summary>True when <paramref name="stored"/> is a value this setting allows.</summary>
+    public bool TryRead(string? stored, out decimal value) =>
+        decimal.TryParse(stored, NumberStyles.Number, CultureInfo.InvariantCulture, out value) && Allows(value);
+
+    /// <summary>The value a company without its own uses: the platform value when there is a usable one, else the built-in default.</summary>
+    public decimal Usual(string? platformValue) => PlatformDefault ? Read(platformValue) : Default;
 }
 
 /// <summary>
@@ -48,7 +60,6 @@ public static class CompanySettingCatalog
     public static readonly CompanySetting OfferLinkDays = new("recruitment.offerLinkDays", "Recruitment", "Offer link works for",
         "How many days a candidate's offer letter link works after it is sent.", "days", 7m, 1m, 60m, true);
 
-    /// <summary>Every setting, in the order the page shows them.</summary>
     /// <summary>On (1): a correction the manager approves also needs HR before the attendance changes (FR-19.2).</summary>
     public static readonly CompanySetting CorrectionHrApproval = new("attendance.hrConfirmsCorrections", "Attendance", "HR confirms corrections",
         "When on, an attendance correction approved by the employee's manager also needs HR approval before the attendance changes.", "", 0m, 0m, 1m, true,
@@ -57,7 +68,7 @@ public static class CompanySettingCatalog
     /// <summary>Whether leave years follow the company's financial year instead of January to December.</summary>
     public static readonly CompanySetting LeaveFollowsFinancialYear = new("leave.followsFinancialYear", "Leave", "Leave year follows the financial year",
         "When on, leave balances, the monthly credit, carry-forward and encashment run over the company's financial year (for example April to March) instead of January to December. It can be changed only until leave is first applied for.",
-        "", 0m, 0m, 1m, true, IsSwitch: true);
+        "", 0m, 0m, 1m, true, IsSwitch: true, PlatformDefault: false);
 
     /// <summary>Overtime hours a day paid at <see cref="OvertimeRate"/>; later hours that day are paid at <see cref="OvertimeHigherRate"/>. 0: no slab.</summary>
     public static readonly CompanySetting OvertimeFirstRateHours = new("overtime.firstRateHours", "Overtime", "Hours a day at the overtime pay rate",
@@ -74,6 +85,7 @@ public static class CompanySettingCatalog
         "Overtime on the employee's weekly day off or a company holiday is paid at this many times the hourly basic, every hour.",
         "× hourly basic", 0m, 1m, 4m, false, ZeroText: "Same as other days");
 
+    /// <summary>Every setting, in the order the page shows them.</summary>
     public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>

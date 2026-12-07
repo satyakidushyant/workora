@@ -4,6 +4,7 @@ export const keys = {
   organizations: (q: object) => ['p', 'organizations', q] as const,
   organization: (uuid: string) => ['p', 'organization', uuid] as const,
   plans: () => ['p', 'plans'] as const,
+  settings: () => ['p', 'settings'] as const,
   support: {
     companies: (tenantUuid: string) => ['s', tenantUuid, 'companies'] as const,
     employees: (tenantUuid: string, companyUuid: string, q: object) => ['s', tenantUuid, companyUuid, 'employees', q] as const,

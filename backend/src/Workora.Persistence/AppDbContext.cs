@@ -330,6 +330,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<SystemSetting> SystemSettings { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the platform defaults of the company settings.
+    /// </summary>
+    public DbSet<PlatformSetting> PlatformSettings { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the AuditLogs table.
     /// </summary>
     public DbSet<AuditLog> AuditLogs { get; set; } = null!;

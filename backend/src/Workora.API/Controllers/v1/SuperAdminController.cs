@@ -7,6 +7,9 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Application.Features.SuperAdmin.Queries;
+using Workora.Application.Features.SystemSettings.Commands;
+using Workora.Application.Features.SystemSettings.DTOs;
+using Workora.Application.Features.SystemSettings.Queries;
 using Workora.Application.Features.Tenancy.Commands;
 using Workora.Application.Features.Tenancy.DTOs;
 using Workora.Application.Features.Tenancy.Queries;
@@ -276,6 +279,29 @@ public class SuperAdminController : ControllerBase
     [HttpPost("lifecycle/run")]
     public async Task<ApiResponse<TenantLifecycleResult>> RunLifecycle([FromQuery] DateOnly? today = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RunTenantLifecycleCommand(today), cancellationToken);
+
+    #endregion
+
+    #region Platform settings
+    /// <summary>
+    /// Gets the platform defaults of the company settings by group, each with its value, built-in default and bounds.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The platform defaults.</returns>
+    [HttpGet("settings")]
+    public async Task<ApiResponse<CompanySettingsDto>> GetPlatformSettings(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPlatformSettingsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Changes some platform defaults; a null value goes back to the built-in default. All are saved or none. Companies that have not
+    /// chosen their own value use the new defaults at once.
+    /// </summary>
+    /// <param name="command">The new values.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The platform defaults after saving.</returns>
+    [HttpPut("settings")]
+    public async Task<ApiResponse<CompanySettingsDto>> UpdatePlatformSettings([FromBody] UpdatePlatformSettingsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
 
     #endregion
 

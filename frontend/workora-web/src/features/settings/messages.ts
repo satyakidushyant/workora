@@ -1,23 +1,7 @@
-/** User-facing company settings texts. */
-export const SettingMessages = {
+/** User-facing company settings texts; the texts the admin panel shares are SettingMessages in @workora/shared. */
+export const CompanySettingMessages = {
   Title: 'Settings',
   Description: 'Limits and rates for this company. Each starts at the usual value; change one only when the company works differently.',
-  Save: 'Save changes',
-  Discard: 'Discard',
-  Reset: 'Use the usual value',
   Saved: 'Settings saved.',
-  NothingChanged: 'Nothing to save.',
-  LoadFailed: 'The settings could not be loaded.',
   ReadOnly: 'You can see these settings. Only the organization owner can change them.',
-  Usual: (text: string) => `Usual: ${text}`,
-  Changed: 'Changed',
-  Range: (min: string, max: string) => `From ${min} to ${max}`,
-  EnterValue: 'Enter a value.',
-  WholeNumber: 'Enter a whole number.',
-  OutOfRange: (min: string, max: string) => `Enter a value from ${min} to ${max}.`,
-  OutOfRangeOrZero: (zero: string, min: string, max: string) => `Enter 0 (${zero}) or a value from ${min} to ${max}.`,
-  ZeroOr: (zero: string, range: string) => `0 (${zero}), or ${range}`,
-  FixErrors: 'Check the values marked below.',
-  On: 'On',
-  Off: 'Off',
 } as const;

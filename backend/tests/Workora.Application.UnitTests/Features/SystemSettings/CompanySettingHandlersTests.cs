@@ -35,9 +35,14 @@ public class CompanySettingHandlersTests
             .Callback<SystemSetting, CancellationToken>((s, _) => _stored.Add(s)).ReturnsAsync((SystemSetting s, CancellationToken _) => s);
         _repo.Setup(r => r.Remove(It.IsAny<SystemSetting>())).Callback<SystemSetting>(s => _stored.Remove(s));
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _platform.Setup(p => p.GetValuesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => _platformValues);
     }
 
-    private CompanySettingHandlers Handler() => new(_repo.Object, _unitOfWork.Object, _tenant.Object, _user.Object, new Mock<ILeaveRequestRepository>().Object);
+    private Dictionary<string, string> _platformValues = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly Mock<IPlatformSettingRepository> _platform = new();
+
+    private CompanySettingHandlers Handler() => new(_repo.Object, _unitOfWork.Object, _tenant.Object, _user.Object, new Mock<ILeaveRequestRepository>().Object, _platform.Object);
 
     private static CompanySettingDto Item(CompanySettingsDto d, string key) => d.Groups.SelectMany(g => g.Items).Single(i => i.Key == key);
 
@@ -71,6 +76,19 @@ public class CompanySettingHandlersTests
         var reset = await Handler().Handle(new UpdateCompanySettingsCommand(new[] { new CompanySettingValueDto("loans.maxTenureMonths", null) }), default);
         Item(reset.Data!, "loans.maxTenureMonths").Value.Should().Be(60m);
         _stored.Select(s => s.Key).Should().Equal("payroll.overtimeRate");
+    }
+
+    [Fact]
+    public async Task A_platform_default_is_the_usual_value_until_the_company_chooses_its_own()
+    {
+        _platformValues = new(StringComparer.OrdinalIgnoreCase) { ["loans.maxAmount"] = "200000", ["leave.followsFinancialYear"] = "1" };
+
+        var result = await Handler().Handle(new GetCompanySettingsQuery(), default);
+        Item(result.Data!, "loans.maxAmount").Should().Match<CompanySettingDto>(i => i.Value == 200_000m && i.DefaultValue == 200_000m && i.IsDefault);
+        Item(result.Data!, "leave.followsFinancialYear").Value.Should().Be(0m);
+
+        var own = await Handler().Handle(new UpdateCompanySettingsCommand(new[] { new CompanySettingValueDto("loans.maxAmount", 300_000m) }), default);
+        Item(own.Data!, "loans.maxAmount").Should().Match<CompanySettingDto>(i => i.Value == 300_000m && i.DefaultValue == 200_000m && !i.IsDefault);
     }
 
     [Fact]

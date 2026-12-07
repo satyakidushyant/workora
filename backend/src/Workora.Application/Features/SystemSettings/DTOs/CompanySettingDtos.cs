@@ -2,15 +2,18 @@ using Workora.Application.Features.SystemSettings.Common;
 
 namespace Workora.Application.Features.SystemSettings.DTOs;
 
-/// <summary>One setting with the company's value.</summary>
+/// <summary>
+/// One setting with its value. For a company <see cref="DefaultValue"/> is the usual value (the platform default, else the built-in one);
+/// for the platform it is the built-in default.
+/// </summary>
 public sealed record CompanySettingDto(string Key, string Label, string Description, string Unit, decimal Value, decimal DefaultValue,
     decimal Min, decimal Max, bool WholeNumber, bool IsDefault, bool IsSwitch = false, string? ZeroText = null)
 {
-    /// <summary>Maps a setting and its stored value (null when none is stored).</summary>
-    public static CompanySettingDto From(CompanySetting s, string? stored)
+    /// <summary>Maps a setting, its stored value (null when none is stored) and the value used without one.</summary>
+    public static CompanySettingDto From(CompanySetting s, string? stored, decimal usual)
     {
-        var value = s.Read(stored);
-        return new(s.Key, s.Label, s.Description, s.Unit, value, s.Default, s.Min, s.Max, s.WholeNumber, stored == null || value == s.Default, s.IsSwitch, s.ZeroText);
+        var value = s.Read(stored, usual);
+        return new(s.Key, s.Label, s.Description, s.Unit, value, usual, s.Min, s.Max, s.WholeNumber, stored == null || value == usual, s.IsSwitch, s.ZeroText);
     }
 }
 
