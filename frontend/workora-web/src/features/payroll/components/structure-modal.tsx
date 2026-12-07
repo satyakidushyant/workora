@@ -9,21 +9,29 @@ import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/in
 import { Modal } from '@workora/shared/components/ui/modal';
 import { ApiError } from '@workora/shared/lib/api-error';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
+import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { toast } from '@workora/shared/store/toast.store';
 import { useActiveCompanyRecord } from '@/features/company-setup/hooks/useCompanySetup';
 import { addable } from '@/features/payheads/format';
 import { usePayheads } from '@/features/payheads/hooks/usePayheads';
 import { PayheadMessages } from '@/features/payheads/messages';
-import { estimatePay, formatMoney } from '../format';
-import { useRefreshPayroll } from '../hooks/usePayroll';
+import { componentErrorPath, estimatePay, formatMoney, hasFormula } from '../format';
+import { useRefreshPayroll, useStructurePreview } from '../hooks/usePayroll';
 import { structureSchema, type StructureForm } from '../schemas/payroll.schema';
 import { payrollService as svc } from '../services/payroll.service';
-import { CalculationType, ComponentType, type SalaryStructure } from '../types';
+import { CalculationType, ComponentType, type SalaryComponentInput, type SalaryStructure } from '../types';
 import { PayrollMessages } from '@/features/payroll/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 const EXAMPLE_BASIC = 30000;
-const blank = { name: '', code: '', type: 1 as const, calculationType: 1 as const, defaultValue: 0, isTaxable: true };
+const blank = { name: '', code: '', type: 1 as const, calculationType: 1 as const, defaultValue: 0, isTaxable: true, formula: '' };
+
+/** The lines as the API takes them: codes in capitals, a formula only on formula lines. */
+const toInput = (c: StructureForm['components'][number]): SalaryComponentInput => ({
+  name: c.name, code: (c.code ?? '').trim().toUpperCase(), type: Number(c.type) as 1 | 2, calculationType: Number(c.calculationType) as 1 | 2 | 3 | 4,
+  defaultValue: Number.isFinite(c.defaultValue) ? c.defaultValue : 0, isTaxable: !!c.isTaxable,
+  formula: Number(c.calculationType) === 4 ? (c.formula ?? '').trim() : null,
+});
 
 /** Add or edit a salary structure: the earnings and deductions paid on top of each employee's basic. */
 export function StructureModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: SalaryStructure | null }) {
@@ -43,6 +51,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
           name: editing.name, description: editing.description ?? '',
           components: editing.components.map((c) => ({
             name: c.name, code: c.code, type: c.type, calculationType: c.calculationType, defaultValue: c.defaultValue, isTaxable: c.isTaxable,
+            formula: c.formula ?? '',
           })),
         }
       : {
@@ -56,16 +65,18 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
 
   const components = watch('components') ?? [];
   const offered = addable(payheads?.items ?? [], components.map((c) => c.code ?? ''));
-  const example = estimatePay(EXAMPLE_BASIC, components.map((c) => ({
-    type: Number(c.type) as 1 | 2, calculationType: Number(c.calculationType) as 1 | 2 | 3, defaultValue: Number.isFinite(c.defaultValue) ? c.defaultValue : 0,
-  })));
+  const lines = components.map(toInput);
+  const withFormula = hasFormula(lines);
+  const asked = useDebounce(open && withFormula ? lines : null, 500);
+  const preview = useStructurePreview(EXAMPLE_BASIC, asked);
+  const example = withFormula ? (preview.error ? null : preview.data ?? null) : estimatePay(EXAMPLE_BASIC, lines);
 
   const onSubmit = async (v: StructureForm) => {
     setFormError(null);
     try {
       const input = {
         name: v.name, description: v.description || null,
-        components: v.components.map((c) => ({ ...c, code: c.code.trim().toUpperCase() })),
+        components: v.components.map(toInput),
       };
       if (editing) await svc.updateStructure(editing.id, input);
       else if (company) await svc.createStructure(company.id, input);
@@ -74,8 +85,10 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
       await refresh();
       onOpenChange(false);
     } catch (e) {
+      const lineErrors = ApiError.from(e).fieldErrors.filter((fe) => componentErrorPath(fe.field));
+      lineErrors.forEach((fe) => setError(componentErrorPath(fe.field) as `components.${number}.formula`, { type: 'server', message: fe.message }));
       const unmatched = applyServerErrors(e, setError, ['name', 'description']);
-      setFormError(unmatched ? ApiError.from(e).message : null);
+      setFormError(unmatched && lineErrors.length === 0 ? ApiError.from(e).message : null);
     }
   };
 
@@ -103,7 +116,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
             <thead>
               <tr className="text-left text-xs font-medium text-slate-500">
                 <th className="px-1 pb-1">Name</th><th className="w-28 px-1 pb-1">Code</th><th className="w-32 px-1 pb-1">Kind</th>
-                <th className="w-36 px-1 pb-1">Worked out as</th><th className="w-28 px-1 pb-1">Value</th><th className="w-16 px-1 pb-1">Taxable</th><th className="w-10" />
+                <th className="w-36 px-1 pb-1">Worked out as</th><th className="w-56 px-1 pb-1">Value</th><th className="w-16 px-1 pb-1">Taxable</th><th className="w-10" />
               </tr>
             </thead>
             <tbody>
@@ -133,8 +146,18 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
                       </Select>
                     </td>
                     <td className={cell}>
-                      <Input aria-label={`Value of line ${i + 1}`} type="number" min={0} step="0.01" aria-invalid={!!e?.defaultValue} {...register(`components.${i}.defaultValue`, num)} />
-                      {e?.defaultValue && <p className="mt-1 text-xs text-red-600">{e.defaultValue.message}</p>}
+                      {Number(components[i]?.calculationType) === 4 ? (
+                        <>
+                          <Input aria-label={`Formula of line ${i + 1}`} className="font-mono text-xs" maxLength={300} placeholder={PayrollMessages.FormulaPlaceholder}
+                            title={components[i]?.formula ?? ''} aria-invalid={!!e?.formula} {...register(`components.${i}.formula`)} />
+                          {e?.formula && <p className="mt-1 text-xs text-red-600">{e.formula.message}</p>}
+                        </>
+                      ) : (
+                        <>
+                          <Input aria-label={`Value of line ${i + 1}`} type="number" min={0} step="0.01" aria-invalid={!!e?.defaultValue} {...register(`components.${i}.defaultValue`, num)} />
+                          {e?.defaultValue && <p className="mt-1 text-xs text-red-600">{e.defaultValue.message}</p>}
+                        </>
+                      )}
                     </td>
                     <td className={`${cell} text-center`}>
                       <input type="checkbox" aria-label={`Line ${i + 1} is taxable`} className="mt-2.5 h-4 w-4 rounded border-slate-300" {...register(`components.${i}.isTaxable`)} />
@@ -155,7 +178,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
               <div className="w-56">
                 <Select aria-label={PayheadMessages.PickPayhead} value="" onChange={(e) => {
                   const p = offered.find((x) => x.id === Number(e.target.value));
-                  if (p) append({ name: p.name, code: p.code, type: p.type, calculationType: p.calculationType, defaultValue: p.defaultValue, isTaxable: p.isTaxable });
+                  if (p) append({ name: p.name, code: p.code, type: p.type, calculationType: p.calculationType, defaultValue: p.defaultValue, isTaxable: p.isTaxable, formula: p.formula ?? '' });
                 }}>
                   <option value="">{PayheadMessages.PickPayhead}</option>
                   {offered.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
@@ -163,12 +186,17 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
               </div>
             )}
           </div>
-          <p className="text-sm text-slate-500">
-            On a basic of {formatMoney(EXAMPLE_BASIC)}: gross {formatMoney(example.gross)}, deductions {formatMoney(example.deductions)},{' '}
-            <span className="font-medium text-slate-700 dark:text-slate-200">net {formatMoney(example.net)}</span>
-          </p>
+          {example ? (
+            <p className="text-sm text-slate-500">
+              On a basic of {formatMoney(EXAMPLE_BASIC)}: gross {formatMoney(example.gross)}, deductions {formatMoney(example.deductions)},{' '}
+              <span className="font-medium text-slate-700 dark:text-slate-200">net {formatMoney(example.net)}</span>
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">{preview.error ? PayrollMessages.ExampleNeedsFix : PayrollMessages.ExampleWorking}</p>
+          )}
         </div>
         <p className="text-xs text-slate-500">% of gross earnings use the basic plus the other earnings. Deductions use the full gross. Fixed amounts are prorated when someone joins or leaves mid-month, except fixed deductions.</p>
+        {withFormula && <p className="text-xs text-slate-500">{PayrollMessages.FormulaHelp}</p>}
       </form>
     </Modal>
   );

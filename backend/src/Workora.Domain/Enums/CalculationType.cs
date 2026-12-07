@@ -18,5 +18,8 @@ public enum CalculationType
     /// <summary>
     /// Percentage calculated against the gross salary.
     /// </summary>
-    PercentageOfGross = 3
+    PercentageOfGross = 3,
+
+    /// <summary>Worked out by a formula over the basic, the days paid and the lines before it.</summary>
+    Formula = 4
 }

@@ -44,7 +44,7 @@ public static class SalaryRevisionRules
 
     /// <summary>A salary structure's lines as payroll works them out.</summary>
     public static IReadOnlyList<PayrollCalculator.ComponentInput> Components(SalaryStructure? structure) =>
-        structure?.Components?.Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue)).ToList()
+        structure?.Components?.Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula)).ToList()
         ?? new List<PayrollCalculator.ComponentInput>();
 
     /// <summary>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentSalary, disbursementCsv, estimatePay, formatMoney, lockedRuns, offCycleTotals, payDaysText, periodLabel } from './format';
+import { componentErrorPath, componentValueText, currentSalary, disbursementCsv, estimatePay, formatMoney, hasFormula, lockedRuns, offCycleTotals, payDaysText, periodLabel } from './format';
 import type { PayrollRun, SalaryAssignment } from './types';
 
 describe('payroll format', () => {
@@ -63,5 +63,29 @@ describe('payroll format', () => {
       ({ id, periodMonth: month, periodYear: year, status, runType }) as PayrollRun;
     const out = lockedRuns([run(1, 1, 2027, 3), run(2, 2, 2027, 2), run(3, 12, 2026, 4), run(4, 3, 2027, 3, 2), run(5, 3, 2027, 5)]);
     expect(out.map((r) => r.id)).toEqual([1, 3]);
+  });
+});
+
+describe('formula lines', () => {
+  it('describes a line by how it is worked out', () => {
+    expect(componentValueText({ calculationType: 2, defaultValue: 40, formula: null })).toBe('40% of basic');
+    expect(componentValueText({ calculationType: 4, defaultValue: 0, formula: 'MIN(BASIC * 0.12, 1800)' })).toBe('MIN(BASIC * 0.12, 1800)');
+  });
+
+  it('knows when only the server can work the example out', () => {
+    expect(hasFormula([{ calculationType: 1 }, { calculationType: 2 }])).toBe(false);
+    expect(hasFormula([{ calculationType: 4 }])).toBe(true);
+  });
+
+  it('leaves formula lines out of the local estimate', () => {
+    expect(estimatePay(30000, [{ type: 1, calculationType: 4, defaultValue: 0 }, { type: 2, calculationType: 4, defaultValue: 0 }]))
+      .toEqual({ gross: 30000, deductions: 0, net: 30000 });
+  });
+
+  it('maps server line errors onto the form', () => {
+    expect(componentErrorPath('Components[2].Formula')).toBe('components.2.formula');
+    expect(componentErrorPath('components[0].DefaultValue')).toBe('components.0.defaultValue');
+    expect(componentErrorPath('Name')).toBeNull();
+    expect(componentErrorPath(null)).toBeNull();
   });
 });

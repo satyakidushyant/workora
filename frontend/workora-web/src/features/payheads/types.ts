@@ -18,6 +18,8 @@ export interface Payhead {
   usedIn: number;
   canChangeCode: boolean;
   canDelete: boolean;
+  /** The formula, when worked out by one (calculationType 4). */
+  formula: string | null;
 }
 
 export interface PayheadList {
@@ -34,4 +36,5 @@ export interface PayheadInput {
   calculationType: CalculationTypeCode;
   defaultValue: number;
   isTaxable: boolean;
+  formula: string | null;
 }

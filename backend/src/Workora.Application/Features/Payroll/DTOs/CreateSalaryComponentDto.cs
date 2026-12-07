@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Workora.Application.Common.Serialization;
 using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Payroll.DTOs;
@@ -11,4 +13,5 @@ public record CreateSalaryComponentDto(
     ComponentType Type,
     CalculationType CalculationType,
     decimal DefaultValue,
-    bool IsTaxable);
+    bool IsTaxable,
+    [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null);

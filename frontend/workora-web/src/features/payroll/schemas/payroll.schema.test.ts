@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { offCycleSchema, salarySchema, structureSchema } from './payroll.schema';
 
-const comp = (code: string, calculationType: 1 | 2 | 3 = 1, defaultValue = 10) =>
-  ({ name: code, code, type: 1 as const, calculationType, defaultValue, isTaxable: true });
+const comp = (code: string, calculationType: 1 | 2 | 3 | 4 = 1, defaultValue = 10, formula?: string) =>
+  ({ name: code, code, type: 1 as const, calculationType, defaultValue, isTaxable: true, formula });
 
 describe('payroll schemas', () => {
   it('accepts a basic-only structure', () => {
@@ -34,5 +34,18 @@ describe('payroll schemas', () => {
     expect(below.error!.issues.map((i) => i.path.join('.'))).toEqual(['lines.2.amount']);
     const bad = offCycleSchema.safeParse({ runId: 4, reason: 'Fix', lines: [{ employeeId: Number.NaN, name: '', type: 1, amount: 0 }] });
     expect(bad.error!.issues.map((i) => i.path.join('.'))).toEqual(expect.arrayContaining(['lines.0.employeeId', 'lines.0.name', 'lines.0.amount']));
+  });
+});
+
+describe('formula lines', () => {
+  it('needs a formula on a formula line, of at most 300 characters', () => {
+    expect(structureSchema.safeParse({ name: 'S', components: [comp('SPL', 4, 0, 'MAX(0, 50000 - BASIC)')] }).success).toBe(true);
+    expect(structureSchema.safeParse({ name: 'S', components: [comp('SPL', 4, 0, '  ')] }).success).toBe(false);
+    expect(structureSchema.safeParse({ name: 'S', components: [comp('SPL', 4, 0, '1'.repeat(301))] }).success).toBe(false);
+  });
+
+  it('does not cap a formula line or a fixed amount at 100', () => {
+    expect(structureSchema.safeParse({ name: 'S', components: [comp('SPL', 4, 500, 'BASIC')] }).success).toBe(true);
+    expect(structureSchema.safeParse({ name: 'S', components: [comp('CONV', 1, 1600)] }).success).toBe(true);
   });
 });

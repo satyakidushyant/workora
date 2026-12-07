@@ -6,6 +6,7 @@ using Workora.Application.Features.Payheads.Common;
 using Workora.Application.Features.Payheads.DTOs;
 using Workora.Application.Features.Payheads.Queries;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
@@ -48,7 +49,8 @@ public class PayheadHandlers :
         ApiResponse<T>.Fail(message, new List<FieldError> { new(field, message) });
 
     private static PayheadFields Fields(IPayheadFields c, bool isTaxable) =>
-        new(PayheadRules.Normalize(c.Code), (c.Name ?? string.Empty).Trim(), c.Type, c.Category, c.CalculationType, c.DefaultValue, isTaxable);
+        new(PayheadRules.Normalize(c.Code), (c.Name ?? string.Empty).Trim(), c.Type, c.Category, c.CalculationType,
+            c.CalculationType == CalculationType.Formula ? 0m : c.DefaultValue, isTaxable, c.CalculationType == CalculationType.Formula ? c.Formula?.Trim() : null);
 
     private PayheadListDto List(int companyId, List<Payhead> all, IReadOnlyDictionary<string, int> usage) =>
         new(all.OrderBy(p => p.Type).ThenBy(p => p.Category).ThenBy(p => p.Name)
@@ -86,7 +88,7 @@ public class PayheadHandlers :
         var problem = PayheadRules.Check(all, f, null);
         if (problem != null) return FieldFail<PayheadDto>(problem.Field, problem.Message);
 
-        var payhead = Payhead.Create(ActiveCompanyId()!.Value, f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable);
+        var payhead = Payhead.Create(ActiveCompanyId()!.Value, f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula);
         await _payheads.AddAsync(payhead, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<PayheadDto>.Success(PayheadDto.From(payhead, 0, CanManage), PayheadMessages.Created);
@@ -103,7 +105,7 @@ public class PayheadHandlers :
         var problem = PayheadRules.Check(all, f, payhead.Id);
         if (problem != null) return FieldFail<PayheadDto>(problem.Field, problem.Message);
 
-        payhead.Update(f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable);
+        payhead.Update(f.Code, f.Name, f.Type, f.Category, f.CalculationType, f.DefaultValue, f.IsTaxable, f.Formula);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<PayheadDto>.Success(PayheadDto.From(payhead, usedIn, CanManage), PayheadMessages.Updated);
     }

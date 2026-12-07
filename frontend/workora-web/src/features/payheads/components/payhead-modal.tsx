@@ -10,6 +10,7 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { toast } from '@workora/shared/store/toast.store';
 import { useRefreshPayroll } from '@/features/payroll/hooks/usePayroll';
+import { PayrollMessages } from '@/features/payroll/messages';
 import { CalculationType, ComponentType, type CalculationTypeCode, type ComponentTypeCode } from '@/features/payroll/types';
 import { PayheadMessages as Msg } from '../messages';
 import { payheadSchema, type PayheadForm } from '../schemas/payhead.schema';
@@ -22,13 +23,14 @@ const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Nu
 export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new' | null; onOpenChange: (v: boolean) => void }) {
   const refresh = useRefreshPayroll();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<PayheadForm>({ resolver: zodResolver(payheadSchema) });
+  const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<PayheadForm>({ resolver: zodResolver(payheadSchema) });
+  const isFormula = Number(watch('calculationType')) === 4;
   useEffect(() => {
     if (!target) return;
     setFormError(null);
     reset(target === 'new'
-      ? { code: '', name: '', type: 1, category: 1, calculationType: 1, defaultValue: 0, isTaxable: true }
-      : { code: target.code, name: target.name, type: target.type, category: target.category, calculationType: target.calculationType, defaultValue: target.defaultValue, isTaxable: target.isTaxable });
+      ? { code: '', name: '', type: 1, category: 1, calculationType: 1, defaultValue: 0, isTaxable: true, formula: '' }
+      : { code: target.code, name: target.name, type: target.type, category: target.category, calculationType: target.calculationType, defaultValue: target.defaultValue, isTaxable: target.isTaxable, formula: target.formula ?? '' });
   }, [target, reset]);
   if (!target) return <Modal open={false} onOpenChange={onOpenChange} title="" />;
   const editing = target === 'new' ? null : target;
@@ -38,7 +40,8 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
     setFormError(null);
     const body = {
       code: v.code.trim().toUpperCase(), name: v.name, type: v.type as ComponentTypeCode, category: v.category as PayheadCategoryCode,
-      calculationType: v.calculationType as CalculationTypeCode, defaultValue: v.defaultValue, isTaxable: v.isTaxable,
+      calculationType: v.calculationType as CalculationTypeCode, defaultValue: v.calculationType === 4 ? 0 : v.defaultValue, isTaxable: v.isTaxable,
+      formula: v.calculationType === 4 ? v.formula ?? '' : null,
     };
     try {
       if (editing) await svc.update(editing.id, body);
@@ -47,7 +50,7 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
       await refresh();
       onOpenChange(false);
     } catch (e) {
-      const unmatched = applyServerErrors(e, setError, ['code', 'name', 'type', 'category', 'calculationType', 'defaultValue']);
+      const unmatched = applyServerErrors(e, setError, ['code', 'name', 'type', 'category', 'calculationType', 'defaultValue', 'formula']);
       setFormError(unmatched ? ApiError.from(e).message : null);
     }
   };
@@ -86,10 +89,17 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
               {Object.entries(CalculationType).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </Select>
           </Field>
-          <Field label={Msg.Value} htmlFor="ph-value" error={errors.defaultValue?.message}>
-            <Input id="ph-value" type="number" min={0} step="0.01" aria-invalid={!!errors.defaultValue} {...register('defaultValue', num)} />
-          </Field>
+          {!isFormula && (
+            <Field label={Msg.Value} htmlFor="ph-value" error={errors.defaultValue?.message}>
+              <Input id="ph-value" type="number" min={0} step="0.01" aria-invalid={!!errors.defaultValue} {...register('defaultValue', num)} />
+            </Field>
+          )}
         </div>
+        {isFormula && (
+          <Field label={Msg.Formula} htmlFor="ph-formula" error={errors.formula?.message} hint={Msg.FormulaHelp}>
+            <Input id="ph-formula" className="font-mono" maxLength={300} placeholder={PayrollMessages.FormulaPlaceholder} aria-invalid={!!errors.formula} {...register('formula')} />
+          </Field>
+        )}
         <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
           <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register('isTaxable')} />
           {Msg.Taxable}

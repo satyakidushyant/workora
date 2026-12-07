@@ -16,7 +16,7 @@ public static class PayrollCalculator
     public const string BasicCode = "BASIC";
 
     /// <summary>One component of a salary structure.</summary>
-    public sealed record ComponentInput(string Name, string Code, ComponentType Type, CalculationType CalculationType, decimal Value);
+    public sealed record ComponentInput(string Name, string Code, ComponentType Type, CalculationType CalculationType, decimal Value, string? Formula = null);
 
     /// <summary>One line of the payslip.</summary>
     public sealed record Line(string Name, string Code, ComponentType Type, decimal Amount);
@@ -47,22 +47,43 @@ public static class PayrollCalculator
         var fraction = daysInMonth <= 0 ? 0m : Math.Clamp(paidDays / daysInMonth, 0m, 1m);
         var basic = Round(monthlyBasic * fraction);
 
+        // What formulas may use: the basic, the days and each line once worked out (see PayFormula.StructureProblems).
+        var values = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase)
+        {
+            [PayFormula.Basic] = basic,
+            [PayFormula.MonthlyBasic] = monthlyBasic,
+            [PayFormula.PaidDays] = paidDays,
+            [PayFormula.MonthDays] = daysInMonth
+        };
+        decimal Formula(ComponentInput c) => Round(Math.Max(0m, PayFormula.Evaluate(c.Formula, values)));
+
         var earnings = new List<Line> { new("Basic", BasicCode, ComponentType.Earning, basic) };
-        foreach (var c in list.Where(c => c.Type == ComponentType.Earning && c.CalculationType != CalculationType.PercentageOfGross))
+        foreach (var c in list.Where(c => c.Type == ComponentType.Earning && c.CalculationType is CalculationType.Fixed or CalculationType.PercentageOfBasic))
         {
             var amount = c.CalculationType == CalculationType.Fixed ? Round(c.Value * fraction) : Round(basic * c.Value / 100m);
             earnings.Add(new Line(c.Name, c.Code, c.Type, amount));
+            values[c.Code] = amount;
+        }
+
+        foreach (var c in list.Where(c => c.Type == ComponentType.Earning && c.CalculationType == CalculationType.Formula))
+        {
+            var amount = Formula(c);
+            earnings.Add(new Line(c.Name, c.Code, c.Type, amount));
+            values[c.Code] = amount;
         }
 
         var baseGross = earnings.Sum(l => l.Amount);
         foreach (var c in list.Where(c => c.Type == ComponentType.Earning && c.CalculationType == CalculationType.PercentageOfGross))
         {
-            earnings.Add(new Line(c.Name, c.Code, c.Type, Round(baseGross * c.Value / 100m)));
+            var amount = Round(baseGross * c.Value / 100m);
+            earnings.Add(new Line(c.Name, c.Code, c.Type, amount));
+            values[c.Code] = amount;
         }
 
         var gross = earnings.Sum(l => l.Amount);
+        values[PayFormula.Gross] = gross;
         var deductions = new List<Line>();
-        foreach (var c in list.Where(c => c.Type == ComponentType.Deduction))
+        foreach (var c in list.Where(c => c.Type == ComponentType.Deduction && c.CalculationType != CalculationType.Formula))
         {
             var amount = c.CalculationType switch
             {
@@ -71,6 +92,14 @@ public static class PayrollCalculator
                 _ => Round(gross * c.Value / 100m)
             };
             deductions.Add(new Line(c.Name, c.Code, c.Type, amount));
+            values[c.Code] = amount;
+        }
+
+        foreach (var c in list.Where(c => c.Type == ComponentType.Deduction && c.CalculationType == CalculationType.Formula))
+        {
+            var amount = Formula(c);
+            deductions.Add(new Line(c.Name, c.Code, c.Type, amount));
+            values[c.Code] = amount;
         }
 
         var totalDeductions = deductions.Sum(l => l.Amount);

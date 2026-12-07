@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Workora.Domain.Entities;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Persistence.Configurations;
 
@@ -21,6 +22,7 @@ public class SalaryComponentConfiguration : IEntityTypeConfiguration<SalaryCompo
         builder.Property(x => x.Name).IsRequired().HasMaxLength(150);
         builder.Property(x => x.Code).IsRequired().HasMaxLength(50);
         builder.Property(x => x.DefaultValue).HasPrecision(18, 2);
+        builder.Property(x => x.Formula).HasMaxLength(PayFormulaLimits.MaxLength);
 
         builder.HasOne(x => x.SalaryStructure)
             .WithMany(x => x.Components)

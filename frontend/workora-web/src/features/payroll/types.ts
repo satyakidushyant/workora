@@ -7,7 +7,7 @@ export const ComponentType = { 1: 'Earning', 2: 'Deduction' } as const;
 export type ComponentTypeCode = keyof typeof ComponentType;
 
 /** How a component is worked out (backend CalculationType). */
-export const CalculationType = { 1: 'Fixed amount', 2: '% of basic', 3: '% of gross' } as const;
+export const CalculationType = { 1: 'Fixed amount', 2: '% of basic', 3: '% of gross', 4: 'Formula' } as const;
 export type CalculationTypeCode = keyof typeof CalculationType;
 
 /** Payslip payment status (backend PaymentStatus). */
@@ -83,6 +83,8 @@ export interface SalaryComponent {
   calculationType: CalculationTypeCode;
   defaultValue: number;
   isTaxable: boolean;
+  /** The formula, when worked out by one (calculationType 4). */
+  formula: string | null;
 }
 
 export interface SalaryStructure {
@@ -103,6 +105,15 @@ export interface SalaryComponentInput {
   calculationType: CalculationTypeCode;
   defaultValue: number;
   isTaxable: boolean;
+  formula?: string | null;
+}
+
+/** A structure worked out for one monthly basic over a full month (POST /payroll/structures/preview). */
+export interface SalaryPreview {
+  lines: { name: string; code: string; type: ComponentTypeCode; amount: number }[];
+  gross: number;
+  deductions: number;
+  net: number;
 }
 
 export interface SalaryStructureInput {

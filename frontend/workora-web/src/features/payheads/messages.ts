@@ -48,6 +48,8 @@ export const PayheadMessages = {
   ReimbursementIsEarning: 'A reimbursement is paid to the employee; make it an earning.',
   StatutoryIsDeduction: (code: string) => `${code} is read by compliance returns as a deduction; make it a deduction.`,
   PickPayhead: 'Add a payhead…',
+  Formula: 'Formula',
+  FormulaHelp: 'Use BASIC, PAID_DAYS, MONTH_DAYS, the codes of other payheads, and GROSS in deductions; + - * / ( ), comparisons and MIN, MAX, ROUND, FLOOR, CEIL, ABS, IF(condition, then, else). In a structure a formula may use only lines worked out before it.',
 } as const;
 
 /** The statutory codes compliance returns read. */

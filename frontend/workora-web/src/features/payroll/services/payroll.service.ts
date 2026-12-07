@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
-import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryStructure, SalaryStructureInput } from '../types';
+import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryComponentInput, SalaryPreview, SalaryStructure, SalaryStructureInput } from '../types';
 
 const base = '/api/v1/payroll';
 const silent = { silent: true };
@@ -24,6 +24,10 @@ export const payrollService = {
     unwrap(await api.post<ApiResponse<SalaryStructure>>(`${base}/structures`, { companyId, ...input }, silent)),
   updateStructure: async (id: number, input: SalaryStructureInput) =>
     unwrap(await api.put<ApiResponse<SalaryStructure>>(`${base}/structures/${id}`, { id, ...input }, silent)),
+
+  /** Works the lines out for a monthly basic over a full month, formulas included. */
+  previewStructure: async (monthlyBasic: number, components: SalaryComponentInput[]) =>
+    unwrap(await api.post<ApiResponse<SalaryPreview>>(`${base}/structures/preview`, { monthlyBasic, components }, silent)),
 
   salaryHistory: async (employeeId: number) => unwrap(await api.get<ApiResponse<SalaryAssignment[]>>(`${base}/structures/history/${employeeId}`)),
   assignSalary: async (input: AssignSalaryInput) => unwrap(await api.post<ApiResponse<boolean>>(`${base}/assign-structure`, input, silent)),

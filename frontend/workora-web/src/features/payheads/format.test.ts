@@ -9,6 +9,7 @@ describe('valueText', () => {
   it('reads a percentage of basic or gross', () => {
     expect(valueText({ calculationType: 2, defaultValue: 40 })).toBe('40% of basic');
     expect(valueText({ calculationType: 3, defaultValue: 0.75 })).toBe('0.75% of gross');
+    expect(valueText({ calculationType: 4, defaultValue: 0, formula: 'MIN(BASIC * 0.12, 1800)' })).toBe('= MIN(BASIC * 0.12, 1800)');
     expect(valueText({ calculationType: 1, defaultValue: 1600 })).toContain('a month');
   });
 });

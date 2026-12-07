@@ -32,7 +32,7 @@ const round = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 export function estimatePay(basic: number, components: Pick<SalaryComponentInput, 'type' | 'calculationType' | 'defaultValue'>[]) {
   let earnings = round(basic);
   for (const c of components) {
-    if (c.type !== 1 || c.calculationType === 3) continue;
+    if (c.type !== 1 || c.calculationType === 3 || c.calculationType === 4) continue;
     earnings += c.calculationType === 1 ? round(c.defaultValue) : round((basic * c.defaultValue) / 100);
   }
   const baseGross = earnings;
@@ -43,7 +43,7 @@ export function estimatePay(basic: number, components: Pick<SalaryComponentInput
   gross = round(gross);
   let deductions = 0;
   for (const c of components) {
-    if (c.type !== 2) continue;
+    if (c.type !== 2 || c.calculationType === 4) continue;
     deductions += c.calculationType === 1 ? round(c.defaultValue) : c.calculationType === 2 ? round((basic * c.defaultValue) / 100) : round((gross * c.defaultValue) / 100);
   }
   deductions = round(deductions);
@@ -99,4 +99,23 @@ export function lockedRuns(runs: PayrollRun[]): PayrollRun[] {
   return runs
     .filter((r) => (r.runType ?? 1) === 1 && (r.status === 3 || r.status === 4))
     .sort((a, b) => b.periodYear - a.periodYear || b.periodMonth - a.periodMonth);
+}
+
+/** "₹1,600.00", "40% of basic", "0.75% of gross", or the formula itself. */
+export function componentValueText(c: Pick<SalaryComponentInput, 'calculationType' | 'defaultValue' | 'formula'>): string {
+  if (c.calculationType === 4) return c.formula ?? '';
+  if (c.calculationType === 1) return formatMoney(c.defaultValue);
+  return `${c.defaultValue}% of ${c.calculationType === 2 ? 'basic' : 'gross'}`;
+}
+
+/** Whether any line is worked out by a formula; then only the server can work the example out. */
+export function hasFormula(components: Pick<SalaryComponentInput, 'calculationType'>[]): boolean {
+  return components.some((c) => Number(c.calculationType) === 4);
+}
+
+/** The form field of a server error on a structure line: "Components[2].Formula" is "components.2.formula"; null for others. */
+export function componentErrorPath(field: string | null | undefined): string | null {
+  const m = /^components\[(\d+)\]\.(\w+)$/i.exec(field ?? '');
+  if (!m?.[1] || !m[2]) return null;
+  return `components.${m[1]}.${m[2].charAt(0).toLowerCase()}${m[2].slice(1)}`;
 }

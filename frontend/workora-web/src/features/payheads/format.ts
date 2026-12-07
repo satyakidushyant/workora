@@ -1,8 +1,9 @@
 import { formatMoney } from '@/features/payroll/format';
 import type { Payhead } from './types';
 
-/** "₹1,600.00 a month", "40% of basic", "0.75% of gross". */
-export function valueText(p: Pick<Payhead, 'calculationType' | 'defaultValue'>): string {
+/** "₹1,600.00 a month", "40% of basic", "0.75% of gross", "= MIN(BASIC * 0.12, 1800)". */
+export function valueText(p: Pick<Payhead, 'calculationType' | 'defaultValue'> & { formula?: string | null }): string {
+  if (p.calculationType === 4) return `= ${p.formula ?? ''}`;
   if (p.calculationType === 1) return `${formatMoney(p.defaultValue)} a month`;
   return `${p.defaultValue}% of ${p.calculationType === 2 ? 'basic' : 'gross'}`;
 }

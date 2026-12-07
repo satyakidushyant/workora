@@ -27,13 +27,22 @@ public sealed class SalaryComponentRules : AbstractValidator<CreateSalaryCompone
         RuleFor(x => x.CalculationType).IsInEnum().WithMessage(PayrollMessages.ChooseHowItIsWorkedOut);
         RuleFor(x => x.DefaultValue).GreaterThanOrEqualTo(0).WithMessage(PayrollMessages.EnterZeroOrMore);
         RuleFor(x => x.DefaultValue).LessThanOrEqualTo(100)
-            .When(x => x.CalculationType != CalculationType.Fixed)
+            .When(x => x.CalculationType is CalculationType.PercentageOfBasic or CalculationType.PercentageOfGross)
             .WithMessage(PayrollMessages.PercentageCannotBeMoreThan100);
     }
 
     /// <summary>
     /// True when no two components share a code.
     /// </summary>
+    /// <summary>Reports each formula line's problem by index.</summary>
+    public static void AddFormulaProblems(IReadOnlyList<CreateSalaryComponentDto>? components, Action<int, string> add)
+    {
+        if (components == null) return;
+        foreach (var (index, message) in PayFormula.StructureProblems(
+                     components.Select(c => new PayFormula.Line(c.Code, c.Type, c.CalculationType, c.Formula)).ToList()))
+            add(index, message);
+    }
+
     public static bool HaveUniqueCodes(IReadOnlyList<CreateSalaryComponentDto>? components) =>
         components == null ||
         components.Select(c => (c.Code ?? string.Empty).Trim().ToUpperInvariant()).Distinct().Count() == components.Count;

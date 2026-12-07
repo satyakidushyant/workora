@@ -2,7 +2,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { payrollService as svc } from '../services/payroll.service';
-import type { PayrollRunQuery } from '../types';
+import type { PayrollRunQuery, SalaryComponentInput } from '../types';
 
 export function usePayrollRuns(q: PayrollRunQuery) {
   const company = useActiveCompanyUuid();
@@ -36,4 +36,12 @@ export function useRefreshPayroll() {
   const { mutate } = useSWRConfig();
   return () => mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company &&
     (String(key[2]).startsWith('payroll-') || key[2] === 'my-payslips'));
+}
+
+/** The server's example for a structure with formula lines; pass null to skip (no formula, or nothing to work out). */
+export function useStructurePreview(basic: number, components: SalaryComponentInput[] | null) {
+  const company = useActiveCompanyUuid();
+  const lines = components ? JSON.stringify(components) : null;
+  return useSWR(lines ? keys.structurePreview(company, basic, lines) : null, () => svc.previewStructure(basic, components ?? []),
+    { keepPreviousData: true, shouldRetryOnError: false, revalidateOnFocus: false });
 }

@@ -20,5 +20,7 @@ public class CreateSalaryStructureCommandValidator : AbstractValidator<CreateSal
         RuleFor(x => x.Components).NotNull().WithMessage(PayrollMessages.ComponentsAreRequired);
         RuleFor(x => x.Components).Must(SalaryComponentRules.HaveUniqueCodes).WithMessage(PayrollMessages.TwoComponentsUseSameCode);
         RuleForEach(x => x.Components).SetValidator(new SalaryComponentRules());
+        RuleFor(x => x.Components).Custom((components, context) =>
+            SalaryComponentRules.AddFormulaProblems(components, (i, message) => context.AddFailure($"Components[{i}].Formula", message)));
     }
 }

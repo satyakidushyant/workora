@@ -1,6 +1,7 @@
 using FluentValidation;
 using Workora.Application.Features.Payheads.Commands;
 using Workora.Application.Features.Payheads.Common;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Domain.Enums;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
@@ -25,7 +26,14 @@ public abstract class PayheadFieldsValidator<T> : AbstractValidator<T> where T :
         RuleFor(x => x.CalculationType).IsInEnum().WithMessage(PayheadMessages.ChooseCalculation);
         RuleFor(x => x.DefaultValue).GreaterThanOrEqualTo(0).WithMessage(PayheadMessages.ZeroOrMore)
             .LessThanOrEqualTo(PayheadLimits.MaxAmount).WithMessage(PayheadMessages.AmountTooLarge);
-        RuleFor(x => x.DefaultValue).LessThanOrEqualTo(PayheadLimits.MaxPercent).When(x => x.CalculationType != CalculationType.Fixed)
+        RuleFor(x => x.Formula).Custom((formula, ctx) =>
+        {
+            // Syntax only here; the handler checks the names against the company's payheads.
+            try { PayFormula.Parse(formula); }
+            catch (PayFormulaException e) { ctx.AddFailure(e.Message); }
+        }).When(x => x.CalculationType == CalculationType.Formula);
+        RuleFor(x => x.DefaultValue).LessThanOrEqualTo(PayheadLimits.MaxPercent)
+            .When(x => x.CalculationType is CalculationType.PercentageOfBasic or CalculationType.PercentageOfGross)
             .WithMessage(PayheadMessages.PercentTooLarge);
     }
 }

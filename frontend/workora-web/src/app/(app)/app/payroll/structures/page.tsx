@@ -11,14 +11,9 @@ import { Permissions } from '@workora/shared/constants/permissions';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { PayrollTabs } from '@/features/payroll/components/payroll-tabs';
 import { StructureModal } from '@/features/payroll/components/structure-modal';
-import { formatMoney } from '@/features/payroll/format';
+import { componentValueText } from '@/features/payroll/format';
 import { useSalaryStructures } from '@/features/payroll/hooks/usePayroll';
-import type { SalaryComponent, SalaryStructure } from '@/features/payroll/types';
-
-function describe(c: SalaryComponent) {
-  if (c.calculationType === 1) return formatMoney(c.defaultValue);
-  return `${c.defaultValue}% of ${c.calculationType === 2 ? 'basic' : 'gross'}`;
-}
+import type { SalaryStructure } from '@/features/payroll/types';
 
 function StructuresPage() {
   const { data, error, isLoading, mutate } = useSalaryStructures();
@@ -55,7 +50,7 @@ function StructuresPage() {
                         {c.name} <span className="text-xs text-slate-400">{c.code}</span>
                         <Badge tone={c.type === 1 ? 'success' : 'warning'}>{c.type === 1 ? 'Earning' : 'Deduction'}</Badge>
                       </span>
-                      <span className="tabular-nums text-slate-600 dark:text-slate-300">{describe(c)}</span>
+                      <span className={c.calculationType === 4 ? 'break-all text-right font-mono text-xs text-slate-600 dark:text-slate-300' : 'tabular-nums text-slate-600 dark:text-slate-300'}>{componentValueText(c)}</span>
                     </li>
                   ))}
                 </ul>

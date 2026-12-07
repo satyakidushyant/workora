@@ -48,6 +48,9 @@ public class SalaryComponent : TenantEntity
     /// </summary>
     public bool IsTaxable { get; private set; }
 
+    /// <summary>The formula, when the line is worked out by one.</summary>
+    public string? Formula { get; private set; }
+
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
@@ -63,7 +66,8 @@ public class SalaryComponent : TenantEntity
         ComponentType type,
         CalculationType calculationType,
         decimal defaultValue,
-        bool isTaxable = true)
+        bool isTaxable = true,
+        string? formula = null)
     {
         return new SalaryComponent
         {
@@ -74,6 +78,7 @@ public class SalaryComponent : TenantEntity
             CalculationType = calculationType,
             DefaultValue = defaultValue,
             IsTaxable = isTaxable,
+            Formula = calculationType == CalculationType.Formula ? formula?.Trim() : null,
             IsActive = true
         };
     }
@@ -87,7 +92,8 @@ public class SalaryComponent : TenantEntity
         ComponentType type,
         CalculationType calculationType,
         decimal defaultValue,
-        bool isTaxable)
+        bool isTaxable,
+        string? formula = null)
     {
         Name = name;
         Code = code.ToUpperInvariant();
@@ -95,5 +101,6 @@ public class SalaryComponent : TenantEntity
         CalculationType = calculationType;
         DefaultValue = defaultValue;
         IsTaxable = isTaxable;
+        Formula = calculationType == CalculationType.Formula ? formula?.Trim() : null;
     }
 }

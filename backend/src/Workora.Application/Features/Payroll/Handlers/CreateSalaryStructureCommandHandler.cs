@@ -60,7 +60,8 @@ public class CreateSalaryStructureCommandHandler : IRequestHandler<CreateSalaryS
                 comp.Type,
                 comp.CalculationType,
                 comp.DefaultValue,
-                comp.IsTaxable);
+                comp.IsTaxable,
+                comp.Formula);
 
             structure.AddComponent(componentEntity);
         }

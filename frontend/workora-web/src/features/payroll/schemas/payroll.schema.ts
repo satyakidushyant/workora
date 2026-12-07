@@ -15,12 +15,14 @@ export const componentSchema = z
     code: z.string().trim().min(1, PayrollMessages.Required).max(20).regex(/^[A-Za-z0-9_]+$/, PayrollMessages.LettersDigitsAndOnly)
       .refine((c) => c.toUpperCase() !== 'BASIC', PayrollMessages.BASICIsBasicSalary),
     type: z.union([z.literal(1), z.literal(2)]),
-    calculationType: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    calculationType: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     defaultValue: amount('a value').min(0, PayrollMessages.CannotBeNegative),
     isTaxable: z.boolean(),
+    formula: z.string().trim().max(300, PayrollMessages.FormulaTooLong).nullish(),
   })
   .superRefine((c, ctx) => {
-    if (c.calculationType !== 1 && c.defaultValue > 100) ctx.addIssue({ code: 'custom', path: ['defaultValue'], message: PayrollMessages.AtMost100 });
+    if ((c.calculationType === 2 || c.calculationType === 3) && c.defaultValue > 100) ctx.addIssue({ code: 'custom', path: ['defaultValue'], message: PayrollMessages.AtMost100 });
+    if (c.calculationType === 4 && !c.formula) ctx.addIssue({ code: 'custom', path: ['formula'], message: PayrollMessages.EnterFormula });
   });
 
 export const structureSchema = z

@@ -18,6 +18,7 @@ public class PayheadConfiguration : IEntityTypeConfiguration<Payhead>
         builder.Property(e => e.Type).IsRequired();
         builder.Property(e => e.Category).IsRequired();
         builder.Property(e => e.CalculationType).IsRequired();
+        builder.Property(e => e.Formula).HasMaxLength(PayFormulaLimits.MaxLength);
         builder.Property(e => e.DefaultValue).HasPrecision(14, 2);
         builder.Property(e => e.IsTaxable).IsRequired();
 

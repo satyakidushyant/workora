@@ -13,4 +13,5 @@ public record SalaryComponentDto(
     ComponentType Type,
     CalculationType CalculationType,
     decimal DefaultValue,
-    bool IsTaxable);
+    bool IsTaxable,
+    string? Formula);

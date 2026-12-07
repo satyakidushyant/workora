@@ -151,7 +151,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             }
 
             var components = assignment.SalaryStructure.Components
-                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue));
+                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula));
             var lop = Math.Min(lossOfPay.GetValueOrDefault(emp.Id), employedDays);
             var paidDays = employedDays - lop;
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);

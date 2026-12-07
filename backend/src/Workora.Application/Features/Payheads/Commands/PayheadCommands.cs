@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization;
 using MediatR;
+using Workora.Application.Common.Serialization;
 using Workora.Application.Features.Payheads.DTOs;
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;
@@ -25,15 +27,20 @@ public interface IPayheadFields
 
     /// <summary>The usual monthly amount, or the percentage.</summary>
     decimal DefaultValue { get; }
+
+    /// <summary>The formula, when worked out by one.</summary>
+    string? Formula { get; }
 }
 
 /// <summary>Adds a payhead to the active company.</summary>
 public sealed record CreatePayheadCommand(string? Code, string? Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
-    decimal DefaultValue, bool IsTaxable = true) : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
+    decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null)
+    : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Changes a payhead; the code only while no salary structure uses it.</summary>
 public sealed record UpdatePayheadCommand(int Id, string? Code, string? Name, ComponentType Type, PayheadCategory Category,
-    CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true) : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
+    CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null)
+    : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Offers a payhead for new structures again, or stops offering it.</summary>
 public sealed record SetPayheadActiveCommand(int Id, bool IsActive) : IRequest<ApiResponse<PayheadDto>>;

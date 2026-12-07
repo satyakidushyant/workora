@@ -40,6 +40,7 @@ export const keys = {
   payrollRuns: (companyUuid: string, q: object) => ['c', companyUuid, 'payroll-runs', q] as const,
   payrollRun: (companyUuid: string, id: number) => ['c', companyUuid, 'payroll-run', id] as const,
   salaryStructures: (companyUuid: string) => ['c', companyUuid, 'payroll-structures'] as const,
+  structurePreview: (companyUuid: string, basic: number, lines: string) => ['c', companyUuid, 'payroll-structure-preview', basic, lines] as const,
   payheads: (companyUuid: string) => ['c', companyUuid, 'payroll-payheads'] as const,
   salaryHistory: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'payroll-salary-history', employeeId] as const,
   statutoryReport: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'compliance-report', year, month] as const,

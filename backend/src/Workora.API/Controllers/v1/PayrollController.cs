@@ -64,6 +64,17 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
+    /// Works out a full month's pay for a monthly basic under structure lines that are not saved yet, checking their formulas.
+    /// </summary>
+    /// <param name="query">The monthly basic and the lines.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The payslip lines with gross, deductions and net.</returns>
+    [HttpPost("structures/preview")]
+    [Authorize(Policy = PolicyNames.Payroll.Manage)]
+    public async Task<ApiResponse<SalaryPreviewDto>> PreviewStructure([FromBody] PreviewSalaryStructureQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
+
+    /// <summary>
     /// Updates an existing salary structure template.
     /// </summary>
     /// <param name="id">The salary structure ID.</param>
