@@ -709,6 +709,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-20.4 | The system shall support A/B/C shift patterns and weekly-off planning for shift-based businesses. | Must |
 | FR-20.5 | **New (3.0)** Provisioning and company creation shall seed a default "General" shift. | Should |
 
+**As built (2026-12-07), shift swap requests (FR-20.2):** On Shifts → Swaps an employee asks a colleague of the same company to swap shifts on one day, from tomorrow up to 60 days ahead, giving a reason. The form shows their own shift that day and the colleagues on another shift. The colleague accepts or declines; an accepted swap goes to HR, who approves or rejects it. On approval the two employees work each other's shift that day only and the roster stays as it was on other days. Nobody can be in two open swaps for the same day, HR cannot decide a swap they are part of, an approval is refused when either roster changed after the request, and the employee who asked can withdraw it until it is decided. Everyone involved is told at each step.
+
 ---
 
 ### 3.21 Leave Types & Accrual Policy Engine

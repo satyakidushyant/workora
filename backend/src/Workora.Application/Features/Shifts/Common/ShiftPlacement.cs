@@ -38,6 +38,34 @@ public static class ShiftPlacement
     /// Gives the employee <paramref name="shiftId"/> from <paramref name="from"/>: a running assignment ends the day
     /// before, and one that would only start later is cancelled. Call <c>SaveChangesAsync</c> afterwards.
     /// </summary>
+    /// <summary>
+    /// Puts the employee on a shift for one day only: the assignment covering the day is ended the day before (or cancelled when it
+    /// starts that day) and picks up again the day after, so the rest of the roster is unchanged.
+    /// </summary>
+    public static async Task PlaceForDayAsync(IShiftRepository repository, int employeeId, int shiftId, DateOnly day, CancellationToken cancellationToken)
+    {
+        var current = await repository.GetActiveAssignmentAsync(employeeId, day, cancellationToken);
+        if (current != null)
+        {
+            var until = current.EffectiveTo;
+            if (current.EffectiveFrom >= day)
+            {
+                current.Cancel();
+            }
+            else
+            {
+                current.EndAssignment(day.AddDays(-1));
+            }
+
+            if (until == null || until.Value > day)
+            {
+                await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, current.ShiftId, day.AddDays(1), until), cancellationToken);
+            }
+        }
+
+        await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, shiftId, day, day), cancellationToken);
+    }
+
     public static async Task PlaceAsync(
         IShiftRepository repository,
         int employeeId,

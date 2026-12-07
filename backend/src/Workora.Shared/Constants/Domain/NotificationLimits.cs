@@ -70,4 +70,7 @@ public static class NotificationLimits
 
     /// <summary>The employee's own attendance.</summary>
     public const string MyAttendanceUrl = "/app/my/attendance";
+
+    /// <summary>Shift swap requests.</summary>
+    public const string ShiftSwapsUrl = "/app/shifts/swaps";
 }

@@ -390,6 +390,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<SalaryRevision> SalaryRevisions { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the ShiftSwaps table.
+    /// </summary>
+    public DbSet<ShiftSwap> ShiftSwaps { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the EmployeeExits table.
     /// </summary>
     public DbSet<EmployeeExit> EmployeeExits { get; set; } = null!;

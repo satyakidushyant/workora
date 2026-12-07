@@ -2175,6 +2175,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-20.1` to `FR-20.4`
 - **Commands**: `CreateShiftCommand`, `UpdateShiftCommand`, `DeleteShiftCommand`, `AssignShiftRosterCommand`, `SwapEmployeeShiftCommand`
 - **Queries**: `ListShiftsQuery`, `GetShiftByIdQuery`, `GetMonthlyRosterQuery`
+- **As built (2026-12-07), shift swap requests between employees (FR-20.2)**: table `shift_swaps` (company-scoped, same-tenant FK `fk_shift_swaps_company_id_same_tenant`; `requester_id`, `colleague_id`, `swap_date`, `requester_shift_id` and `colleague_shift_id` (the shifts each worked that day when asked), `reason` (500), `status` (`ShiftSwapStatus`: 1 with the colleague, 2 waiting for HR, 3 approved, 4 declined, 5 rejected, 6 withdrawn), `requested_at`, `colleague_answered_at`, `colleague_note`, `decided_by_name`, `decided_at`, `decision_note`; indexes on company and status, company and day); migration `AddShiftSwaps`. `ShiftSwapHandlers`: `RequestShiftSwapCommand` (the signed-in employee; a colleague of the same company who has not left; a day after today and at most 60 days ahead; both on a shift that day, different ones; neither in another open swap that day), `AnswerShiftSwapCommand` (only the colleague, while it waits for them), `ApproveShiftSwapCommand` (HR, `shifts.manage`, not one of the two; refused once the day has passed or when either roster changed since the request), `RejectShiftSwapCommand` (HR, any open swap they are not part of), `CancelShiftSwapCommand` (the requester, while open); `GetShiftSwapsQuery` (HR: the company's; others: those they asked or were asked; each row says what the caller may do, and the list how many wait for them) and `GetShiftSwapOptionsQuery` (the caller's shift on a day and the colleagues on another shift without an open swap). Approval calls `ShiftPlacement.PlaceForDayAsync` for both: the assignment covering the day ends the day before (or is cancelled when it starts that day), a one-day assignment of the other shift is added and the original resumes the day after, so the rest of the roster is unchanged. Notifications: the colleague on a request and a withdrawal, the requester on an answer, HR when one waits for them, and both on HR's decision. The older `roster/swap` endpoint (HR swaps two employees from a day on) is unchanged.
 
 ### 12.21 Leave Types & Accrual Policy Engine [FR-21]
 - **Primary Actor**: HR Admin (Level 2)
@@ -2593,6 +2594,12 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/shifts/roster` | GET | `shifts.view` | Get monthly shift roster |
 | | `/api/v1/shifts/roster/assign` | POST | `shifts.manage` | Assign rotational roster |
 | | `/api/v1/shifts/roster/swap` | POST | `shifts.manage` | Swap employee shifts |
+| | `/api/v1/shifts/swaps` | GET | `shifts.view` | Shift swap requests the caller sees (HR: all of the company); `status` filters; `canManage`, `canAsk`, `waitingForMe` |
+| | `/api/v1/shifts/swaps/options` | GET | `shifts.view` | `date`: the caller's shift that day and colleagues on another shift, with the days allowed |
+| | `/api/v1/shifts/swaps` | POST | `shifts.view` | An employee asks a colleague to swap on a day (`colleagueId`, `swapDate`, `reason`) |
+| | `/api/v1/shifts/swaps/{id}/accept` · `/decline` | POST | `shifts.view` | The colleague answers (optional `note`) |
+| | `/api/v1/shifts/swaps/{id}/approve` · `/reject` | POST | `shifts.manage` | HR decides; approving swaps both rosters for that day only |
+| | `/api/v1/shifts/swaps/{id}/cancel` | POST | `shifts.view` | The requester withdraws an open swap |
 | **Leave Management** | `/api/v1/leave/types` | GET | `leave.view` | List configured leave types |
 | | `/api/v1/leave/types` | POST | `leave.manage` | Create leave type policy |
 | | `/api/v1/leave/types/{id}` | PUT | `leave.manage` | Update leave type policy |

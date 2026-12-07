@@ -88,4 +88,19 @@ public static class NotificationMessages
     public const string CorrectionRejectedTitle = "Attendance correction not approved";
     public const string CorrectionRejectedFormat = "Your attendance correction for {0} was not approved.";
     public const string CorrectionRejectedWithReasonFormat = "Your attendance correction for {0} was not approved: {1}";
+    public const string ShiftSwapAskedTitle = "Shift swap request";
+    public const string ShiftSwapAskedFormat = "{0} asked to swap shifts with you on {1}.";
+    public const string ShiftSwapAcceptedTitle = "Shift swap accepted";
+    public const string ShiftSwapAcceptedFormat = "{0} accepted your swap for {1}. It now waits for HR.";
+    public const string ShiftSwapDeclinedTitle = "Shift swap declined";
+    public const string ShiftSwapDeclinedFormat = "{0} declined your swap for {1}.";
+    public const string ShiftSwapWaitingHrTitle = "Shift swap to approve";
+    public const string ShiftSwapWaitingHrFormat = "{0} and {1} want to swap shifts on {2}.";
+    public const string ShiftSwapApprovedTitle = "Shift swap approved";
+    public const string ShiftSwapApprovedFormat = "Your shift swap for {0} is approved and the roster is updated.";
+    public const string ShiftSwapRejectedTitle = "Shift swap not approved";
+    public const string ShiftSwapRejectedFormat = "Your shift swap for {0} was not approved.";
+    public const string ShiftSwapRejectedWithReasonFormat = "Your shift swap for {0} was not approved: {1}";
+    public const string ShiftSwapCancelledTitle = "Shift swap withdrawn";
+    public const string ShiftSwapCancelledFormat = "{0} withdrew the shift swap for {1}.";
 }

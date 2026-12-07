@@ -155,4 +155,41 @@ public static class NotificationTexts
                 ? string.Format(Invariant, M.CorrectionRejectedFormat, Day(day))
                 : string.Format(Invariant, M.CorrectionRejectedWithReasonFormat, Day(day), remarks.Trim()),
             NotificationType.Warning, NotificationLimits.MyAttendanceUrl);
+
+    /// <summary>To the colleague: someone asked to swap shifts.</summary>
+    public static NotificationContent ShiftSwapAsked(string requester, DateOnly day) =>
+        new(M.ShiftSwapAskedTitle, string.Format(Invariant, M.ShiftSwapAskedFormat, requester, Day(day)),
+            NotificationType.Info, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To the requester: the colleague accepted.</summary>
+    public static NotificationContent ShiftSwapAccepted(string colleague, DateOnly day) =>
+        new(M.ShiftSwapAcceptedTitle, string.Format(Invariant, M.ShiftSwapAcceptedFormat, colleague, Day(day)),
+            NotificationType.Info, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To the requester: the colleague declined.</summary>
+    public static NotificationContent ShiftSwapDeclined(string colleague, DateOnly day) =>
+        new(M.ShiftSwapDeclinedTitle, string.Format(Invariant, M.ShiftSwapDeclinedFormat, colleague, Day(day)),
+            NotificationType.Warning, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To HR: a swap both employees agreed waits for approval.</summary>
+    public static NotificationContent ShiftSwapWaitingHr(string requester, string colleague, DateOnly day) =>
+        new(M.ShiftSwapWaitingHrTitle, string.Format(Invariant, M.ShiftSwapWaitingHrFormat, requester, colleague, Day(day)),
+            NotificationType.Info, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To both employees: HR approved.</summary>
+    public static NotificationContent ShiftSwapApproved(DateOnly day) =>
+        new(M.ShiftSwapApprovedTitle, string.Format(Invariant, M.ShiftSwapApprovedFormat, Day(day)),
+            NotificationType.Success, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To both employees: HR rejected.</summary>
+    public static NotificationContent ShiftSwapRejected(DateOnly day, string? note) =>
+        new(M.ShiftSwapRejectedTitle, string.IsNullOrWhiteSpace(note)
+                ? string.Format(Invariant, M.ShiftSwapRejectedFormat, Day(day))
+                : string.Format(Invariant, M.ShiftSwapRejectedWithReasonFormat, Day(day), note.Trim()),
+            NotificationType.Warning, NotificationLimits.ShiftSwapsUrl);
+
+    /// <summary>To the colleague: the requester withdrew.</summary>
+    public static NotificationContent ShiftSwapCancelled(string requester, DateOnly day) =>
+        new(M.ShiftSwapCancelledTitle, string.Format(Invariant, M.ShiftSwapCancelledFormat, requester, Day(day)),
+            NotificationType.Info, NotificationLimits.ShiftSwapsUrl);
 }

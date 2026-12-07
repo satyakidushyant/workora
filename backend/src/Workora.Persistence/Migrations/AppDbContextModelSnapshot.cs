@@ -6116,6 +6116,143 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("shifts", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftSwap", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset?>("ColleagueAnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("colleague_answered_at");
+
+                    b.Property<int>("ColleagueId")
+                        .HasColumnType("integer")
+                        .HasColumnName("colleague_id");
+
+                    b.Property<string>("ColleagueNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("colleague_note");
+
+                    b.Property<int>("ColleagueShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("colleague_shift_id");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("decided_by_name");
+
+                    b.Property<string>("DecisionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("decision_note");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<int>("RequesterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("requester_id");
+
+                    b.Property<int>("RequesterShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("requester_shift_id");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("SwapDate")
+                        .HasColumnType("date")
+                        .HasColumnName("swap_date");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shift_swaps");
+
+                    b.HasIndex("ColleagueId")
+                        .HasDatabaseName("ix_shift_swaps_colleague_id");
+
+                    b.HasIndex("ColleagueShiftId")
+                        .HasDatabaseName("ix_shift_swaps_colleague_shift_id");
+
+                    b.HasIndex("RequesterId")
+                        .HasDatabaseName("ix_shift_swaps_requester_id");
+
+                    b.HasIndex("RequesterShiftId")
+                        .HasDatabaseName("ix_shift_swaps_requester_shift_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_shift_swaps_tenant_id");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_shift_swaps_company_id_status");
+
+                    b.HasIndex("CompanyId", "SwapDate")
+                        .HasDatabaseName("ix_shift_swaps_company_id_swap_date");
+
+                    b.ToTable("shift_swaps", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.SubscriptionPlan", b =>
                 {
                     b.Property<int>("Id")
@@ -8107,6 +8244,45 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Employee");
 
                     b.Navigation("NewStructure");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftSwap", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Employee", "Colleague")
+                        .WithMany()
+                        .HasForeignKey("ColleagueId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_swaps_employees_colleague_id");
+
+                    b.HasOne("Workora.Domain.Entities.Shift", "ColleagueShift")
+                        .WithMany()
+                        .HasForeignKey("ColleagueShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_swaps_shifts_colleague_shift_id");
+
+                    b.HasOne("Workora.Domain.Entities.Employee", "Requester")
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_swaps_employees_requester_id");
+
+                    b.HasOne("Workora.Domain.Entities.Shift", "RequesterShift")
+                        .WithMany()
+                        .HasForeignKey("RequesterShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_swaps_shifts_requester_shift_id");
+
+                    b.Navigation("Colleague");
+
+                    b.Navigation("ColleagueShift");
+
+                    b.Navigation("Requester");
+
+                    b.Navigation("RequesterShift");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TaskComment", b =>

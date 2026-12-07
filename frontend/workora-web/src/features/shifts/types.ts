@@ -58,3 +58,79 @@ export interface RosterRow {
   effectiveFrom: string;
   effectiveTo: string | null;
 }
+
+/** Where a shift swap stands. */
+export const ShiftSwapStatus = { 1: 'With colleague', 2: 'Waiting for HR', 3: 'Approved', 4: 'Declined', 5: 'Rejected', 6: 'Withdrawn' } as const;
+export type ShiftSwapStatusCode = keyof typeof ShiftSwapStatus;
+
+/** A shift as shown on a swap; times are "HH:mm:ss". */
+export interface ShiftSlot {
+  shiftId: number;
+  name: string;
+  code: string;
+  startTime: string;
+  endTime: string;
+}
+
+export interface ShiftSwap {
+  id: number;
+  requesterId: number;
+  requesterName: string;
+  requesterCode: string;
+  colleagueId: number;
+  colleagueName: string;
+  colleagueCode: string;
+  swapDate: string;
+  requesterShift: ShiftSlot;
+  colleagueShift: ShiftSlot;
+  reason: string;
+  status: ShiftSwapStatusCode;
+  requestedAt: string;
+  colleagueAnsweredAt: string | null;
+  colleagueNote: string | null;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  canAnswer: boolean;
+  canApprove: boolean;
+  canReject: boolean;
+  canCancel: boolean;
+}
+
+export interface ShiftSwapList {
+  items: ShiftSwap[];
+  /** Whether the viewer is HR (approves and rejects). */
+  canManage: boolean;
+  /** Whether the viewer is an employee who can ask for a swap. */
+  canAsk: boolean;
+  /** Requests waiting for the viewer's answer or approval. */
+  waitingForMe: number;
+}
+
+export interface SwapColleague {
+  employeeId: number;
+  name: string;
+  employeeCode: string;
+  department: string | null;
+  shift: ShiftSlot;
+}
+
+/** The viewer's shift on a day and the colleagues on another shift. */
+export interface ShiftSwapOptions {
+  date: string;
+  earliestDate: string;
+  latestDate: string;
+  canAsk: boolean;
+  myShift: ShiftSlot | null;
+  colleagues: SwapColleague[];
+}
+
+export interface ShiftSwapInput {
+  colleagueId: number;
+  swapDate: string;
+  reason: string;
+}
+
+/** What the viewer does with a swap from the list. */
+export type SwapAction = 'accept' | 'decline' | 'approve' | 'reject' | 'cancel';
+
