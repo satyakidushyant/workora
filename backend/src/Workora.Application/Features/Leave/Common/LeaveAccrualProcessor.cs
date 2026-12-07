@@ -23,12 +23,14 @@ public sealed class LeaveAccrualProcessor : ILeaveAccrualProcessor
     private readonly ILeaveRequestRepository _leaveRequests;
     private readonly ILeaveBalanceRepository _balances;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ILeaveYears _leaveYears;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LeaveAccrualProcessor"/> class.
     /// </summary>
-    public LeaveAccrualProcessor(ILeaveRequestRepository leaveRequests, ILeaveBalanceRepository balances, IUnitOfWork unitOfWork)
+    public LeaveAccrualProcessor(ILeaveRequestRepository leaveRequests, ILeaveBalanceRepository balances, IUnitOfWork unitOfWork, ILeaveYears leaveYears)
     {
+        _leaveYears = leaveYears;
         _leaveRequests = leaveRequests;
         _balances = balances;
         _unitOfWork = unitOfWork;
@@ -37,7 +39,8 @@ public sealed class LeaveAccrualProcessor : ILeaveAccrualProcessor
     /// <inheritdoc />
     public async Task<LeaveAccrualResultDto> RunAsync(int companyId, DateOnly today, CancellationToken cancellationToken)
     {
-        var year = today.Year;
+        var leaveYear = await _leaveYears.ForCompanyAsync(companyId, cancellationToken);
+        var year = leaveYear.KeyOf(today);
         var types = (await _leaveRequests.GetLeaveTypesAsync(companyId, cancellationToken))
             .Where(t => t.IsActive && t.CompanyId == companyId && (t.AccrualMethod == LeaveAccrualMethod.Monthly || t.CarryForwardLimit > 0))
             .ToList();
@@ -52,7 +55,7 @@ public sealed class LeaveAccrualProcessor : ILeaveAccrualProcessor
         var previous = types.Any(t => t.CarryForwardLimit > 0)
             ? (await _balances.GetCompanyBalancesAsync(companyId, year - 1, cancellationToken)).ToDictionary(b => (b.EmployeeId, b.LeaveTypeId))
             : new();
-        var yearStart = new DateOnly(year, 1, 1);
+        var yearStart = leaveYear.Start(year);
 
         int credited = 0, carried = 0;
         decimal creditedDays = 0, carriedDays = 0;
@@ -67,7 +70,7 @@ public sealed class LeaveAccrualProcessor : ILeaveAccrualProcessor
                     var days = LeaveAccrual.CarryForward(type, last);
                     if (balance == null)
                     {
-                        balance = LeaveAccrual.NewBalance(employee.Id, type, year, today);
+                        balance = LeaveAccrual.NewBalance(employee.Id, type, year, today, leaveYear);
                         await _balances.AddAsync(balance, cancellationToken);
                         current[(employee.Id, type.Id)] = balance;
                     }
@@ -82,7 +85,7 @@ public sealed class LeaveAccrualProcessor : ILeaveAccrualProcessor
 
                 if (balance != null)
                 {
-                    var added = LeaveAccrual.TopUp(balance, type, today);
+                    var added = LeaveAccrual.TopUp(balance, type, today, leaveYear);
                     if (added > 0)
                     {
                         credited++;

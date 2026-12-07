@@ -49,6 +49,13 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
             return ApiResponse<PayrollRunDetailDto>.Fail(CompanyMessages.NotFound);
         }
 
+        var closed = await _payrollRepository.GetClosedFinancialYearNameAsync(request.CompanyId, request.PeriodYear, request.PeriodMonth, cancellationToken);
+        if (closed != null)
+        {
+            var message = string.Format(PayrollMessages.FinancialYearClosedFormat, closed);
+            return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
+        }
+
         var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
         if (existing != null && !existing.CanRecalculate)
         {

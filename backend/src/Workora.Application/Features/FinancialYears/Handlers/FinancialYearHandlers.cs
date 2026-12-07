@@ -6,6 +6,7 @@ using Workora.Application.Features.FinancialYears.Common;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Application.Features.FinancialYears.Queries;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
@@ -33,11 +34,13 @@ public class FinancialYearHandlers :
     private readonly ITenantContext _tenant;
     private readonly ICurrentUserService _currentUser;
     private readonly IDateTimeProvider _clock;
+    private readonly IPayrollRepository _payroll;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public FinancialYearHandlers(IFinancialYearRepository years, ICompanyRepository companies, IUnitOfWork unitOfWork, ITenantContext tenant,
-        ICurrentUserService currentUser, IDateTimeProvider clock)
+        ICurrentUserService currentUser, IDateTimeProvider clock, IPayrollRepository payroll)
     {
+        _payroll = payroll;
         _years = years;
         _companies = companies;
         _unitOfWork = unitOfWork;
@@ -169,6 +172,15 @@ public class FinancialYearHandlers :
         if (error != null) return ApiResponse<FinancialYearDto>.Fail(error);
         var problem = FinancialYearRules.CloseProblem(all, year!, Today);
         if (problem != null) return ApiResponse<FinancialYearDto>.Fail(problem);
+
+        // Payroll in the year must be approved, paid or cancelled first; a closed year's payroll cannot change.
+        var waiting = new List<PayrollRun>();
+        foreach (var status in new[] { PayrollStatus.Draft, PayrollStatus.Calculated })
+            waiting.AddRange(await _payroll.GetPagedRunsAsync(1, 1000, year!.CompanyId, status, cancellationToken));
+        var first = waiting.Where(r => FinancialYearRules.Contains(year!, r.PeriodYear, r.PeriodMonth))
+            .OrderBy(r => r.PeriodYear).ThenBy(r => r.PeriodMonth).FirstOrDefault();
+        if (first != null)
+            return ApiResponse<FinancialYearDto>.Fail(string.Format(FinancialYearMessages.PayrollWaitingFormat, new DateOnly(first.PeriodYear, first.PeriodMonth, 1)));
 
         var next = year!.IsCurrent ? FinancialYearRules.Next(all, year) : null;
         year.Close();

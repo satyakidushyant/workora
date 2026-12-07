@@ -56,6 +56,12 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
+        var closedYear = await _payrollRepository.GetClosedFinancialYearNameAsync(run.CompanyId, run.PeriodYear, run.PeriodMonth, cancellationToken);
+        if (closedYear != null)
+        {
+            return ApiResponse<PayrollRunDto>.Fail(string.Format(PayrollMessages.FinancialYearClosedFormat, closedYear));
+        }
+
         if (run.Status == PayrollStatus.Disbursed)
         {
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.PaidPayrollCannotBeCancelled);

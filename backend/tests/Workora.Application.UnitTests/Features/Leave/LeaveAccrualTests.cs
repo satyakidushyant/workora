@@ -116,7 +116,8 @@ public class LeaveAccrualTests
         _balances.Setup(r => r.GetCompanyBalancesAsync(Company, 2026, It.IsAny<CancellationToken>())).ReturnsAsync(previous);
         _balances.Setup(r => r.AddAsync(It.IsAny<LeaveBalance>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((LeaveBalance b, CancellationToken _) => { _added.Add(b); return b; });
-        return new LeaveAccrualProcessor(_leaveRequests.Object, _balances.Object, _unitOfWork.Object);
+        return new LeaveAccrualProcessor(_leaveRequests.Object, _balances.Object, _unitOfWork.Object,
+            Mock.Of<ILeaveYears>(y => y.ForCompanyAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(LeaveYear.Calendar)));
     }
 
     [Fact]

@@ -2,7 +2,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { leaveService } from '../services/leave.service';
-import type { EncashmentStatusCode, LeaveRequestQuery, LeaveStatusCode } from '../types';
+import type { EncashmentStatusCode, LeaveRequestQuery, LeaveStatusCode, LeaveYearPick } from '../types';
 
 export function useLeaveRequests(q: LeaveRequestQuery) {
   const company = useActiveCompanyUuid();
@@ -14,15 +14,16 @@ export function useMyLeaveRequests(q: { pageNumber: number; pageSize: number; st
   return useSWR(keys.myLeaveRequests(company, q), () => leaveService.myRequests(q), { keepPreviousData: true });
 }
 
-export function useLeaveBalances(employeeId: number | null, year: number) {
+/** An employee's balances in a leave year (0: the current one; a day: the one it falls in). */
+export function useLeaveBalances(employeeId: number | null, pick: LeaveYearPick) {
   const company = useActiveCompanyUuid();
-  return useSWR(employeeId ? keys.leaveBalances(company, employeeId, year) : null, () => leaveService.balances(employeeId!, year));
+  return useSWR(employeeId ? keys.leaveBalances(company, employeeId, pick) : null, () => leaveService.balances(employeeId!, pick));
 }
 
-/** The caller's balances; pass null to skip loading. */
-export function useMyLeaveBalances(year: number | null) {
+/** The caller's balances in a leave year (0: the current one; a day: the one it falls in); pass null to skip loading. */
+export function useMyLeaveBalances(pick: LeaveYearPick | null) {
   const company = useActiveCompanyUuid();
-  return useSWR(year ? keys.myLeaveBalances(company, year) : null, () => leaveService.myBalances(year!));
+  return useSWR(pick != null ? keys.myLeaveBalances(company, pick) : null, () => leaveService.myBalances(pick!));
 }
 
 export function useLeaveTypes() {

@@ -24,6 +24,12 @@ public class LeaveBalanceDto
     /// <summary>Days paid out instead of taken this year (part of the used days).</summary>
     public decimal EncashedDays { get; set; }
 
+    /// <summary>The leave year's name: "2026", or "2026-27" when it follows a financial year.</summary>
+    public string YearName { get; set; } = string.Empty;
+
+    /// <summary>The month (1-12) the company's leave years start in.</summary>
+    public int YearStartMonth { get; set; } = 1;
+
     public LeaveBalanceDto() { }
 
     public LeaveBalanceDto(

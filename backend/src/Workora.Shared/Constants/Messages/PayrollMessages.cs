@@ -23,6 +23,9 @@ public static class PayrollMessages
     public const string OvertimeLoansOrExpenseClaimsChanged = "Salaries, overtime, loans or expense claims changed since this payroll was calculated. Calculate it again.";
     public const string SalaryCannotStartBeforeJoiningDateFormat = "The salary cannot start before the joining date ({0:dd MMM yyyy}).";
     public const string PaidPayrollCannotBeCancelled = "A paid payroll cannot be cancelled.";
+
+    /// <summary>The month is in a closed financial year; {0} is its name.</summary>
+    public const string FinancialYearClosedFormat = "{0} is closed, so its payroll cannot change. Reopen the year first.";
     public const string ThisPayrollIsAlreadyCancelled = "This payroll is already cancelled.";
     public const string PayrollRunCancelled = "Payroll run cancelled.";
     public const string PayrollForThisMonthHasAlready = "Payroll for this month has already been paid.";

@@ -53,7 +53,12 @@ public static class CompanySettingCatalog
         "When on, an attendance correction approved by the employee's manager also needs HR approval before the attendance changes.", "", 0m, 0m, 1m, true,
         IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, CorrectionHrApproval, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
+    /// <summary>Whether leave years follow the company's financial year instead of January to December.</summary>
+    public static readonly CompanySetting LeaveFollowsFinancialYear = new("leave.followsFinancialYear", "Leave", "Leave year follows the financial year",
+        "When on, leave balances, the monthly credit, carry-forward and encashment run over the company's financial year (for example April to March) instead of January to December. It can be changed only until leave is first applied for.",
+        "", 0m, 0m, 1m, true, IsSwitch: true);
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

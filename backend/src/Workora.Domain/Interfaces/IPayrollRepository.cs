@@ -67,4 +67,9 @@ public interface IPayrollRepository : IRepository<PayrollRun>
     /// Counts the payslips of each run in <paramref name="runIds"/>.
     /// </summary>
     Task<IReadOnlyDictionary<int, int>> GetPayslipCountsAsync(IReadOnlyCollection<int> runIds, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The name of the company's closed financial year that the month falls in, or null when the month is in an open year or in none.
+    /// </summary>
+    Task<string?> GetClosedFinancialYearNameAsync(int companyId, int year, int month, CancellationToken cancellationToken = default);
 }

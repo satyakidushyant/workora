@@ -32,6 +32,7 @@ public class LeaveEncashmentHandlers :
     private readonly ILeaveEncashmentRepository _encashments;
     private readonly ILeaveRequestRepository _leave;
     private readonly ILeaveBalanceRepository _balances;
+    private readonly ILeaveYears _leaveYears;
     private readonly ISalaryStructureRepository _salaries;
     private readonly IUserRepository _users;
     private readonly ISelfServiceEmployeeResolver _self;
@@ -42,13 +43,14 @@ public class LeaveEncashmentHandlers :
     private readonly IUnitOfWork _unitOfWork;
 
     /// <summary>Creates the handlers.</summary>
-    public LeaveEncashmentHandlers(ILeaveEncashmentRepository encashments, ILeaveRequestRepository leave, ILeaveBalanceRepository balances,
+    public LeaveEncashmentHandlers(ILeaveEncashmentRepository encashments, ILeaveRequestRepository leave, ILeaveBalanceRepository balances, ILeaveYears leaveYears,
         ISalaryStructureRepository salaries, IUserRepository users, ISelfServiceEmployeeResolver self, ICurrentUserService currentUser,
         ITenantContext tenant, IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork)
     {
         _encashments = encashments;
         _leave = leave;
         _balances = balances;
+        _leaveYears = leaveYears;
         _salaries = salaries;
         _users = users;
         _self = self;
@@ -97,10 +99,10 @@ public class LeaveEncashmentHandlers :
     private static bool HasLeft(Employee e, DateOnly day) =>
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
-    private static LeaveEncashmentDto ToDto(LeaveEncashment e, Caller c) => new(
+    private static LeaveEncashmentDto ToDto(LeaveEncashment e, Caller c, LeaveYear leaveYear) => new(
         e.Id, e.EmployeeId, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveTypeId, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
         e.Reason, e.Status, e.RequestedAt, e.DecidedByName, e.DecidedAt, e.DecisionNote, e.PayrollRunId, e.PaidAmount,
-        c.CanDecide(e), c.CanDecide(e), c.CanCancel(e));
+        c.CanDecide(e), c.CanDecide(e), c.CanCancel(e), leaveYear.Name(e.Year));
 
     // Days of a type the employee may still encash this year, and why not more.
     private sealed record Room(decimal Available, decimal Used, decimal MaxNow, bool HasPending);
@@ -108,7 +110,8 @@ public class LeaveEncashmentHandlers :
     private async Task<Room> RoomAsync(Employee employee, LeaveType type, int year, CancellationToken cancellationToken)
     {
         var balance = await _balances.GetBalanceAsync(employee.Id, type.Id, year, cancellationToken);
-        var available = balance?.AvailableDays ?? LeaveAccrual.Opening(type, year, Today);
+        var leaveYear = await _leaveYears.ForCompanyAsync(employee.CompanyId, cancellationToken);
+        var available = balance?.AvailableDays ?? LeaveAccrual.Opening(type, year, Today, leaveYear);
         var standing = (await _encashments.GetStandingAsync(employee.Id, year, cancellationToken)).Where(e => e.LeaveTypeId == type.Id).ToList();
         var used = standing.Sum(e => e.Days);
         var maxNow = Math.Max(0m, Math.Min(type.EncashMaxDaysPerYear - used, available - type.EncashMinBalance));
@@ -128,7 +131,7 @@ public class LeaveEncashmentHandlers :
     {
         _encashments.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(item, caller), message);
+        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(item, caller, await _leaveYears.ForCompanyAsync(item.CompanyId, cancellationToken)), message);
     }
 
     #region Queries
@@ -146,21 +149,24 @@ public class LeaveEncashmentHandlers :
 
         var items = await _encashments.GetForCompanyAsync(companyId.Value, request.Status, caller.IsHr ? null : caller.Employee!.Id, cancellationToken);
         var visible = items.Where(caller.CanSee).ToList();
+        var leaveYear = await _leaveYears.ForCompanyAsync(companyId.Value, cancellationToken);
         return ApiResponse<LeaveEncashmentListDto>.Success(new LeaveEncashmentListDto(
-            visible.Select(e => ToDto(e, caller)).ToList(), caller.IsHr, canAsk, visible.Count(caller.CanDecide)), LeaveEncashmentMessages.Listed);
+            visible.Select(e => ToDto(e, caller, leaveYear)).ToList(), caller.IsHr, canAsk, visible.Count(caller.CanDecide)), LeaveEncashmentMessages.Listed);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveEncashmentOptionsDto>> Handle(GetLeaveEncashmentOptionsQuery request, CancellationToken cancellationToken)
     {
         var caller = await CallerAsync(cancellationToken);
-        var year = Today.Year;
         var me = caller.Employee;
         if (me == null || HasLeft(me, Today))
         {
             return ApiResponse<LeaveEncashmentOptionsDto>.Success(
-                new LeaveEncashmentOptionsDto(false, year, null, Array.Empty<EncashableLeaveDto>()), LeaveEncashmentMessages.OptionsListed);
+                new LeaveEncashmentOptionsDto(false, Today.Year, null, Array.Empty<EncashableLeaveDto>()), LeaveEncashmentMessages.OptionsListed);
         }
+
+        var leaveYear = await _leaveYears.ForCompanyAsync(me.CompanyId, cancellationToken);
+        var year = leaveYear.KeyOf(Today);
 
         var types = (await _leave.GetLeaveTypesAsync(me.CompanyId, cancellationToken)).Where(t => t.IsActive && t.IsEncashable).OrderBy(t => t.Name);
         var rows = new List<EncashableLeaveDto>();
@@ -172,7 +178,7 @@ public class LeaveEncashmentHandlers :
 
         var salary = await _salaries.GetActiveEmployeeAssignmentAsync(me.Id, Today, cancellationToken);
         decimal? perDay = salary == null ? null : PayrollAdjustments.EncashmentAmount(salary.BaseSalary, 1m);
-        return ApiResponse<LeaveEncashmentOptionsDto>.Success(new LeaveEncashmentOptionsDto(true, year, perDay, rows), LeaveEncashmentMessages.OptionsListed);
+        return ApiResponse<LeaveEncashmentOptionsDto>.Success(new LeaveEncashmentOptionsDto(true, year, perDay, rows, leaveYear.Name(year)), LeaveEncashmentMessages.OptionsListed);
     }
     #endregion
 
@@ -191,7 +197,8 @@ public class LeaveEncashmentHandlers :
         if (!type.IsEncashable)
             return FieldFail<LeaveEncashmentDto>("leaveTypeId", LeaveEncashmentMessages.ThisLeaveCannotBeEncashed);
 
-        var year = Today.Year;
+        var leaveYear = await _leaveYears.ForCompanyAsync(me.CompanyId, cancellationToken);
+        var year = leaveYear.KeyOf(Today);
         var room = await RoomAsync(me, type, year, cancellationToken);
         if (room.HasPending)
             return FieldFail<LeaveEncashmentDto>("leaveTypeId", LeaveEncashmentMessages.AlreadyWaitingForThisLeave);
@@ -203,7 +210,7 @@ public class LeaveEncashmentHandlers :
         var balance = await _balances.GetBalanceAsync(me.Id, type.Id, year, cancellationToken);
         if (balance == null)
         {
-            balance = LeaveAccrual.NewBalance(me.Id, type, year, Today);
+            balance = LeaveAccrual.NewBalance(me.Id, type, year, Today, leaveYear);
             await _balances.AddAsync(balance, cancellationToken);
         }
 
@@ -215,7 +222,7 @@ public class LeaveEncashmentHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _encashments.GetInCompanyAsync(me.CompanyId, item.Id, cancellationToken);
-        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(saved!, caller), LeaveEncashmentMessages.Asked);
+        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(saved!, caller, leaveYear), LeaveEncashmentMessages.Asked);
     }
 
     /// <inheritdoc />

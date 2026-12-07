@@ -177,4 +177,14 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
             .Where(e => e.CompanyId == companyId && employeeIds.Contains(e.Id))
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<string?> GetClosedFinancialYearNameAsync(int companyId, int year, int month, CancellationToken cancellationToken = default)
+    {
+        var first = new DateOnly(year, month, 1);
+        return await _dbContext.Set<FinancialYear>()
+            .Where(y => y.CompanyId == companyId && y.IsClosed && y.StartDate <= first && y.EndDate >= first)
+            .Select(y => y.Name)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 }

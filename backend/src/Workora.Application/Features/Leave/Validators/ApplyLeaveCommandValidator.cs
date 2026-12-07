@@ -18,8 +18,6 @@ public class ApplyLeaveCommandValidator : AbstractValidator<ApplyLeaveCommand>
         RuleFor(x => x.Reason).NotEmpty().WithMessage(LeaveMessages.ReasonIsRequired)
             .MaximumLength(500).WithMessage(LeaveMessages.ReasonMustBe500CharactersOr);
         RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage(LeaveMessages.EndDateMustBeOnOr);
-        RuleFor(x => x.EndDate).Must((cmd, end) => end.Year == cmd.StartDate.Year)
-            .WithMessage(LeaveMessages.LeaveCannotCrossIntoNextYear);
         RuleFor(x => x.EndDate).Must((cmd, end) => !cmd.HalfDay || end == cmd.StartDate)
             .WithMessage(LeaveMessages.HalfDayMustStartAndEnd);
     }

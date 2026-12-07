@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Workora.Application.Features.Leave.Common;
 using Moq;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
@@ -98,7 +99,8 @@ public class LeaveEncashmentTests
         _currentUser.Setup(c => c.HasPermission(It.IsAny<string>())).Returns((string p) => hr && p == "leave.manage");
     }
 
-    private LeaveEncashmentHandlers Handlers() => new(_encashments.Object, _leave.Object, _balances.Object, _salaries.Object, _users.Object,
+    private LeaveEncashmentHandlers Handlers() => new(_encashments.Object, _leave.Object, _balances.Object,
+        Mock.Of<ILeaveYears>(y => y.ForCompanyAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(LeaveYear.Calendar)), _salaries.Object, _users.Object,
         _self.Object, _currentUser.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
 
     private LeaveEncashment Pending(decimal days = 4m)

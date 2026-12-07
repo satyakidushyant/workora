@@ -23,6 +23,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly ILeaveYears _leaveYears;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IHolidayRepository _holidayRepository;
@@ -38,7 +39,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     /// </summary>
     public ApplyLeaveCommandHandler(
         ILeaveRequestRepository leaveRequestRepository,
-        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
         IHolidayRepository holidayRepository,
@@ -51,6 +52,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     {
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
+        _leaveYears = leaveYears;
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _holidayRepository = holidayRepository;
@@ -113,7 +115,20 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
                 [new FieldError("LeaveTypeId", LeaveMessages.ThisLeaveTypeIsNoLonger)]);
         }
 
-        var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken);
+        var leaveYear = await _leaveYears.ForCompanyAsync(employee.CompanyId, cancellationToken);
+        var year = leaveYear.KeyOf(request.StartDate);
+        if (leaveYear.KeyOf(request.EndDate) != year)
+        {
+            var message = string.Format(LeaveMessages.LeaveCannotCrossLeaveYearFormat, leaveYear.Name(year), leaveYear.End(year));
+            return ApiResponse<LeaveRequestDto>.Fail(message, [new FieldError("EndDate", message)]);
+        }
+
+        var holidays = (await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken)).ToList();
+        if (request.EndDate.Year != request.StartDate.Year)
+        {
+            holidays.AddRange(await _holidayRepository.GetHolidaysAsync(request.EndDate.Year, employee.BranchId, employee.CompanyId, cancellationToken));
+        }
+
         var (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settingRepository, _weeklyOffPolicies, employee.CompanyId, employee.BranchId, cancellationToken);
         var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
         if (days <= 0)
@@ -127,10 +142,9 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.AlreadyRequestedForRange);
         }
 
-        var year = request.StartDate.Year;
         var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, request.LeaveTypeId, year, cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
-        var available = balance?.AvailableDays ?? LeaveAccrual.Opening(leaveType, year, today);
+        var available = balance?.AvailableDays ?? LeaveAccrual.Opening(leaveType, year, today, leaveYear);
         if (!leaveType.AllowNegativeBalance && available < days)
         {
             return ApiResponse<LeaveRequestDto>.Fail(
@@ -139,7 +153,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         if (balance == null)
         {
-            balance = LeaveAccrual.NewBalance(employee.Id, leaveType, year, today);
+            balance = LeaveAccrual.NewBalance(employee.Id, leaveType, year, today, leaveYear);
             await _leaveBalanceRepository.AddAsync(balance, cancellationToken);
         }
 

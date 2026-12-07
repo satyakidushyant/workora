@@ -69,3 +69,20 @@ export function accrualSummary(r: LeaveAccrualResult): string {
   if (r.balancesCarried) parts.push(`${formatDays(r.daysCarried)} carried into ${r.year} for ${r.balancesCarried} balance${r.balancesCarried === 1 ? '' : 's'}`);
   return `${parts.join('; ')}.`;
 }
+
+/** The leave year a day (yyyy-MM-dd) falls in, named by the year it starts in. */
+export function leaveYearOf(day: string, startMonth: number): number {
+  const year = Number(day.slice(0, 4));
+  return Number(day.slice(5, 7)) >= startMonth ? year : year - 1;
+}
+
+/** "2026", or "2026-27" when leave years do not start in January. */
+export function leaveYearName(year: number, startMonth: number): string {
+  return startMonth <= 1 ? String(year) : `${year}-${String((year + 1) % 100).padStart(2, '0')}`;
+}
+
+/** Last, this and next leave year, for a year picker. */
+export function leaveYearChoices(today: string, startMonth: number): { value: number; label: string }[] {
+  const current = leaveYearOf(today, startMonth);
+  return [current - 1, current, current + 1].map((y) => ({ value: y, label: leaveYearName(y, startMonth) }));
+}

@@ -46,6 +46,13 @@ public static class FinancialYearRules
         : y.StartDate > today ? FinancialYearLimits.Upcoming
         : FinancialYearLimits.Open;
 
+    /// <summary>Whether the payroll month falls in the year.</summary>
+    public static bool Contains(FinancialYear year, int periodYear, int periodMonth)
+    {
+        var first = new DateOnly(periodYear, periodMonth, 1);
+        return year.StartDate <= first && year.EndDate >= first;
+    }
+
     /// <summary>Why the year cannot be closed, or null.</summary>
     public static string? CloseProblem(IReadOnlyCollection<FinancialYear> years, FinancialYear year, DateOnly today)
     {

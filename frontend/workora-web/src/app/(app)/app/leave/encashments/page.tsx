@@ -32,7 +32,7 @@ function Encashments() {
       <span><span className="font-medium text-slate-900 dark:text-slate-100">{e.employeeName}</span><span className="block text-xs text-slate-500">{e.employeeCode}</span></span>
     ) }] : []),
     { key: 'leave', header: 'Leave', cell: (e) => (
-      <span><span className="text-slate-900 dark:text-slate-100">{formatDays(e.days)} of {e.leaveTypeName}</span><span className="block text-xs text-slate-500">{e.year} balance</span></span>
+      <span><span className="text-slate-900 dark:text-slate-100">{formatDays(e.days)} of {e.leaveTypeName}</span><span className="block text-xs text-slate-500">{e.yearName || e.year} balance</span></span>
     ) },
     { key: 'asked', header: 'Asked', cell: (e) => (
       <span><span className="whitespace-nowrap">{formatDate(e.requestedAt)}</span>{e.reason && <span className="block max-w-xs truncate text-xs text-slate-500" title={e.reason}>{e.reason}</span>}</span>

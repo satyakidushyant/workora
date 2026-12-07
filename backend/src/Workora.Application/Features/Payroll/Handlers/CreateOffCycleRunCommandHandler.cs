@@ -48,6 +48,13 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
             return ApiResponse<PayrollRunDetailDto>.Fail(PayrollMessages.ValidCompanyIDIsRequired);
         }
 
+        var closed = await _payroll.GetClosedFinancialYearNameAsync(companyId.Value, request.PeriodYear, request.PeriodMonth, cancellationToken);
+        if (closed != null)
+        {
+            var message = string.Format(PayrollMessages.FinancialYearClosedFormat, closed);
+            return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
+        }
+
         var regular = await _payroll.GetByPeriodAsync(companyId.Value, request.PeriodMonth, request.PeriodYear, cancellationToken);
         if (regular == null || regular.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
         {

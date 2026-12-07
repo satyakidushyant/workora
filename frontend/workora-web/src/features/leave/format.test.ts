@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encashText, encashmentActions, encashmentState, accrualSummary, creditText, estimateDays, formatDays, formatLeaveRange, leaveTone } from './format';
+import { accrualSummary, creditText, encashText, encashmentActions, encashmentState, estimateDays, formatDays, formatLeaveRange, leaveTone, leaveYearChoices, leaveYearName, leaveYearOf } from './format';
 
 describe('leave format', () => {
   it('formats day counts', () => {
@@ -47,5 +47,18 @@ describe('leave format', () => {
     expect(encashmentState({ status: 4, paidAmount: null }).label).toBe('Withdrawn');
     expect(encashmentActions({ canApprove: true, canReject: true, canCancel: false })).toEqual(['reject', 'approve']);
     expect(encashmentActions({ canApprove: false, canReject: false, canCancel: true })).toEqual(['cancel']);
+  });
+});
+
+describe('leave years', () => {
+  it('follows the month leave years start in', () => {
+    expect(leaveYearOf('2027-02-10', 1)).toBe(2027);
+    expect(leaveYearOf('2027-02-10', 4)).toBe(2026);
+    expect(leaveYearOf('2027-04-01', 4)).toBe(2027);
+    expect(leaveYearName(2026, 1)).toBe('2026');
+    expect(leaveYearName(2026, 4)).toBe('2026-27');
+    expect(leaveYearName(2099, 4)).toBe('2099-00');
+    expect(leaveYearChoices('2027-02-10', 4).map((c) => c.label)).toEqual(['2025-26', '2026-27', '2027-28']);
+    expect(leaveYearChoices('2027-02-10', 1).map((c) => c.value)).toEqual([2026, 2027, 2028]);
   });
 });

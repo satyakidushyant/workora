@@ -80,7 +80,7 @@ public class AssistantTools : IAssistantTools
         switch (topic)
         {
             case AssistantTopic.LeaveBalance:
-                return Read(topic, await _sender.Send(new GetMyLeaveBalancesQuery(today.Year), cancellationToken), d => AssistantAnswers.LeaveBalance(d, today.Year));
+                return Read(topic, await _sender.Send(new GetMyLeaveBalancesQuery(0), cancellationToken), d => AssistantAnswers.LeaveBalance(d, today.Year));
             case AssistantTopic.AttendanceToday:
                 return Read(topic, await _sender.Send(new GetMyAttendanceQuery(today, today), cancellationToken), d => AssistantAnswers.AttendanceToday(d, today));
             case AssistantTopic.AttendanceMonth:

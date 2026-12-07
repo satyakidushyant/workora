@@ -16,7 +16,7 @@ import { BalanceCards } from '@/features/leave/components/balance-cards';
 import { LeaveDecisionModal, type LeaveAction } from '@/features/leave/components/decision-modal';
 import { LeaveStatusCell } from '@/features/leave/components/leave-status';
 import { LeaveTabs } from '@/features/leave/components/leave-tabs';
-import { formatDays, formatLeaveRange } from '@/features/leave/format';
+import { formatDays, formatLeaveRange, leaveYearChoices } from '@/features/leave/format';
 import { useMyLeaveBalances, useMyLeaveRequests } from '@/features/leave/hooks/useLeave';
 import { isPending, type LeaveRequest } from '@/features/leave/types';
 import { localToday } from '@/lib/dates';
@@ -24,15 +24,16 @@ import { localToday } from '@/lib/dates';
 const PAGE_SIZE = 10;
 
 function MyLeavePage() {
-  const thisYear = new Date().getFullYear();
-  const [year, setYear] = useState(thisYear);
+  // null: the current leave year, which the server works out from the company's settings.
+  const [year, setYear] = useState<number | null>(null);
   const [page, setPage] = useState(1);
   const linked = useSessionStore((s) => s.me?.employeeId != null);
-  const balances = useMyLeaveBalances(linked ? year : null);
+  const balances = useMyLeaveBalances(linked ? (year ?? 0) : null);
   const { data, error, isLoading, mutate } = useMyLeaveRequests({ pageNumber: page, pageSize: PAGE_SIZE });
   const [applyOpen, setApplyOpen] = useState(false);
   const [decision, setDecision] = useState<{ request: LeaveRequest; action: LeaveAction } | null>(null);
   const today = localToday();
+  const choices = leaveYearChoices(today, balances.data?.[0]?.yearStartMonth ?? 1);
 
   const columns: Column<LeaveRequest>[] = [
     { key: 'type', header: 'Leave', cell: (r) => <div><p className="font-medium text-slate-900 dark:text-slate-100">{r.leaveTypeName ?? '—'}</p><p className="text-xs text-slate-500">{formatDays(r.daysCount)}</p></div> },
@@ -66,8 +67,8 @@ function MyLeavePage() {
           <section aria-labelledby="balances-title" className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 id="balances-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100">Balance</h2>
-              <Select aria-label="Year" className="w-28" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-                {[thisYear - 1, thisYear, thisYear + 1].map((y) => <option key={y} value={y}>{y}</option>)}
+              <Select aria-label="Year" className="w-28" value={year ?? balances.data?.[0]?.year ?? choices[1]?.value} onChange={(e) => setYear(Number(e.target.value))}>
+                {choices.map((y) => <option key={y.value} value={y.value}>{y.label}</option>)}
               </Select>
             </div>
             {balances.error ? <p className="text-sm text-red-600">{balances.error.message}</p> : <BalanceCards balances={balances.data} loading={balances.isLoading} />}

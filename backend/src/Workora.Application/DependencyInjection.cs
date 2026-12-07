@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
         services.AddScoped<ILossOfPayReader, LossOfPayReader>();
         services.AddScoped<ILeaveAccrualProcessor, LeaveAccrualProcessor>();
+        services.AddScoped<ILeaveYears, LeaveYears>();
         services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();
         services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
         services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();

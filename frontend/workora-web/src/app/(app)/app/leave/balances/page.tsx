@@ -13,16 +13,18 @@ import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { EmployeePicker } from '@/features/employees/components/employee-picker';
 import { AllocationModal } from '@/features/leave/components/allocation-modal';
 import { LeaveTabs } from '@/features/leave/components/leave-tabs';
-import { formatDays } from '@/features/leave/format';
+import { formatDays, leaveYearChoices } from '@/features/leave/format';
 import { useLeaveBalances } from '@/features/leave/hooks/useLeave';
 import type { LeaveBalance } from '@/features/leave/types';
+import { localToday } from '@/lib/dates';
 
 function LeaveBalancesPage() {
-  const thisYear = new Date().getFullYear();
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const [employeeName, setEmployeeName] = useState('the employee');
-  const [year, setYear] = useState(thisYear);
-  const { data, error, isLoading, mutate } = useLeaveBalances(employeeId, year);
+  // null: the current leave year, which the server works out from the company's settings.
+  const [year, setYear] = useState<number | null>(null);
+  const { data, error, isLoading, mutate } = useLeaveBalances(employeeId, year ?? 0);
+  const choices = leaveYearChoices(localToday(), data?.[0]?.yearStartMonth ?? 1);
   const canManage = useHasPermission(Permissions.LeaveManage);
   const [editing, setEditing] = useState<LeaveBalance | null>(null);
 
@@ -46,8 +48,8 @@ function LeaveBalancesPage() {
             <EmployeePicker id="bal-emp" value={employeeId} onChange={setEmployeeId} onLabel={(l) => setEmployeeName(l ?? 'the employee')} />
           </Field>
           <Field label="Year" htmlFor="bal-year">
-            <Select id="bal-year" className="w-28" value={year} onChange={(e) => setYear(Number(e.target.value))}>
-              {[thisYear - 1, thisYear, thisYear + 1].map((y) => <option key={y} value={y}>{y}</option>)}
+            <Select id="bal-year" className="w-28" value={year ?? data?.[0]?.year ?? choices[1]?.value} onChange={(e) => setYear(Number(e.target.value))}>
+              {choices.map((y) => <option key={y.value} value={y.value}>{y.label}</option>)}
             </Select>
           </Field>
         </div>

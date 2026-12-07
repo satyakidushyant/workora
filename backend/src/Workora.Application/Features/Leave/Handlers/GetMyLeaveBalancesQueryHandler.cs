@@ -19,6 +19,7 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly ILeaveYears _leaveYears;
     private readonly ILeaveRequestRepository _leaveRequestRepository;
 
     /// <summary>
@@ -28,13 +29,14 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
         ICurrentUserService currentUserService,
         IUserRepository userRepository,
         IEmployeeRepository employeeRepository,
-        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         ILeaveRequestRepository leaveRequestRepository)
     {
         _currentUserService = currentUserService;
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
+        _leaveYears = leaveYears;
         _leaveRequestRepository = leaveRequestRepository;
     }
 
@@ -47,11 +49,12 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success([], LeaveMessages.YourUserAccountIsNotLinked);
         }
 
-        var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
+        var leaveYear = await _leaveYears.ForCompanyAsync(employee.CompanyId, cancellationToken);
+        var year = request.Year > 0 ? request.Year : leaveYear.KeyOf(request.Date ?? DateOnly.FromDateTime(DateTime.UtcNow));
         var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
         var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
         return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(
-            LeaveBalanceView.Build(employee.Id, year, types, balances),
+            LeaveBalanceView.Build(employee.Id, year, types, balances, leaveYear: leaveYear),
             LeaveMessages.BalancesRetrieved);
     }
 }

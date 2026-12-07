@@ -17,9 +17,12 @@ public static class LeaveBalanceView
         int year,
         IEnumerable<LeaveType> leaveTypes,
         IEnumerable<LeaveBalance> balances,
-        DateOnly? today = null)
+        DateOnly? today = null,
+        LeaveYear? leaveYear = null)
     {
         var asOf = today ?? DateOnly.FromDateTime(DateTime.UtcNow);
+        var yearName = (leaveYear ?? LeaveYear.Calendar).Name(year);
+        var startMonth = (leaveYear ?? LeaveYear.Calendar).StartMonth;
         var byType = balances.ToDictionary(b => b.LeaveTypeId);
         var rows = new List<LeaveBalanceDto>();
         foreach (var type in leaveTypes.OrderBy(t => t.Name))
@@ -31,13 +34,15 @@ public static class LeaveBalanceView
                 {
                     CarriedForwardDays = balance.CarriedForwardDays ?? 0,
                     EncashedDays = balance.EncashedDays,
+                    YearName = yearName,
+                    YearStartMonth = startMonth,
                 });
             }
             else if (type.IsActive)
             {
-                var opening = LeaveAccrual.Opening(type, year, asOf);
+                var opening = LeaveAccrual.Opening(type, year, asOf, leaveYear);
                 rows.Add(new LeaveBalanceDto(0, employeeId, type.Id, type.Name, type.Code, year,
-                    opening, 0, 0, opening));
+                    opening, 0, 0, opening) { YearName = yearName, YearStartMonth = startMonth });
             }
         }
 

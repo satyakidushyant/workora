@@ -35,10 +35,8 @@ export const applyLeaveSchema = z
   })
   .superRefine((v, ctx) => {
     if (v.forSomeoneElse && !v.employeeId) ctx.addIssue({ code: 'custom', path: ['employeeId'], message: LeaveMessages.ChooseEmployee });
+    // A leave running past the end of the leave year is refused by the server, which knows when the company's year ends.
     if (v.endDate < v.startDate) ctx.addIssue({ code: 'custom', path: ['endDate'], message: LeaveMessages.CannotBeBeforeStartDate });
-    else if (v.endDate.slice(0, 4) !== v.startDate.slice(0, 4)) {
-      ctx.addIssue({ code: 'custom', path: ['endDate'], message: LeaveMessages.ApplySeparatelyForEachYear });
-    }
     if (v.halfDay && v.startDate !== v.endDate) ctx.addIssue({ code: 'custom', path: ['halfDay'], message: LeaveMessages.HalfDayMustStartAnd });
   });
 export type ApplyLeaveForm = z.infer<typeof applyLeaveSchema>;

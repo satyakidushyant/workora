@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
@@ -20,6 +21,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
 {
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly ILeaveYears _leaveYears;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly ICurrentUserService _currentUserService;
@@ -32,7 +34,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     /// </summary>
     public RejectLeaveCommandHandler(
         ILeaveRequestRepository leaveRequestRepository,
-        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
@@ -42,6 +44,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     {
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
+        _leaveYears = leaveYears;
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _currentUserService = currentUserService;
@@ -77,7 +80,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
 
         leaveRequest.Reject(approverEmpId, role, request.Comments);
 
-        var year = leaveRequest.StartDate.Year;
+        var year = (await _leaveYears.ForCompanyAsync(leaveRequest.LeaveType?.CompanyId ?? leaveRequest.Employee?.CompanyId ?? 0, cancellationToken)).KeyOf(leaveRequest.StartDate);
         var balance = await _leaveBalanceRepository.GetBalanceAsync(leaveRequest.EmployeeId, leaveRequest.LeaveTypeId, year, cancellationToken);
         if (balance != null)
         {

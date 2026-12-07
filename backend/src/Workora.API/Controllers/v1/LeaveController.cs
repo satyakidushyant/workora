@@ -105,13 +105,14 @@ public class LeaveController : ControllerBase
     /// Gets an employee's annual leave balance quotas.
     /// </summary>
     /// <param name="employeeId">The employee ID.</param>
-    /// <param name="year">The calendar year.</param>
+    /// <param name="year">The leave year (the year it starts in); 0 for the one <paramref name="date"/> falls in.</param>
+    /// <param name="date">A day whose leave year to show; today when left out.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of balances by leave type.</returns>
     [HttpGet("balances/{employeeId:int}")]
     [Authorize(Policy = PolicyNames.Leave.View)]
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year = 0, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year, date), cancellationToken);
 
     /// <summary>
     /// Sets an employee's allocated days for a leave type and year.
@@ -127,15 +128,16 @@ public class LeaveController : ControllerBase
         => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId }, cancellationToken);
 
     /// <summary>
-    /// Gets the current caller's personal leave balance quotas for a calendar year.
+    /// Gets the current caller's personal leave balance quotas for a leave year.
     /// </summary>
-    /// <param name="year">The calendar year (defaults to current year).</param>
+    /// <param name="year">The leave year (the year it starts in); 0 for the one <paramref name="date"/> falls in.</param>
+    /// <param name="date">A day whose leave year to show; today when left out.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of caller's balances by leave type.</returns>
     [HttpGet("balances/me")]
     [Authorize]
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetMyLeaveBalances([FromQuery] int year = 0, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetMyLeaveBalancesQuery(year), cancellationToken);
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetMyLeaveBalances([FromQuery] int year = 0, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyLeaveBalancesQuery(year, date), cancellationToken);
 
     #endregion
 

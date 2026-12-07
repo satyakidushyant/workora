@@ -34,6 +34,9 @@ public static class LeaveMessages
     public const string ReasonMustBe500CharactersOr = "Reason must be 500 characters or fewer.";
     public const string EndDateMustBeOnOr = "End date must be on or after start date.";
     public const string LeaveCannotCrossIntoNextYear = "Leave cannot cross into the next year. Apply separately for each year.";
+
+    /// <summary>A leave must end within its leave year; {0} is the year's name, {1} its last day.</summary>
+    public const string LeaveCannotCrossLeaveYearFormat = "Leave cannot run past the end of the leave year {0} ({1:dd MMM yyyy}). Apply separately for each year.";
     public const string HalfDayMustStartAndEnd = "A half day must start and end on the same day.";
     public const string ValidIdIsRequired = "Valid Id is required.";
     public const string ValidCompanyIDIsRequired = "Valid company ID is required.";

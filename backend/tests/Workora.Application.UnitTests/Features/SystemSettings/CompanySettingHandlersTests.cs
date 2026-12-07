@@ -37,7 +37,7 @@ public class CompanySettingHandlersTests
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
     }
 
-    private CompanySettingHandlers Handler() => new(_repo.Object, _unitOfWork.Object, _tenant.Object, _user.Object);
+    private CompanySettingHandlers Handler() => new(_repo.Object, _unitOfWork.Object, _tenant.Object, _user.Object, new Mock<ILeaveRequestRepository>().Object);
 
     private static CompanySettingDto Item(CompanySettingsDto d, string key) => d.Groups.SelectMany(g => g.Items).Single(i => i.Key == key);
 
@@ -49,7 +49,7 @@ public class CompanySettingHandlersTests
         var result = await Handler().Handle(new GetCompanySettingsQuery(), default);
 
         result.Data!.CanManage.Should().BeTrue();
-        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Attendance", "Expenses", "Loans", "Recruitment");
+        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Attendance", "Leave", "Expenses", "Loans", "Recruitment");
         Item(result.Data, "loans.maxAmount").Value.Should().Be(1_000_000m);
         result.Data.Groups.SelectMany(g => g.Items).Should().OnlyContain(i => i.IsDefault);
     }

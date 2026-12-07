@@ -12,8 +12,8 @@ public static class LeaveAccrual
     /// <summary>
     /// Months of <paramref name="year"/> credited on <paramref name="today"/>: all of a past year, none of a future one.
     /// </summary>
-    public static int MonthsCredited(int year, DateOnly today) =>
-        year < today.Year ? 12 : year > today.Year ? 0 : today.Month;
+    public static int MonthsCredited(int year, DateOnly today, LeaveYear? leaveYear = null) =>
+        (leaveYear ?? LeaveYear.Calendar).MonthsCredited(year, today);
 
     /// <summary>
     /// The days credited for the first <paramref name="months"/> months of a year.
@@ -26,14 +26,15 @@ public static class LeaveAccrual
     /// <summary>
     /// The days credited for <paramref name="year"/> as of <paramref name="today"/>.
     /// </summary>
-    public static decimal Opening(LeaveType type, int year, DateOnly today) => Entitlement(type, MonthsCredited(year, today));
+    public static decimal Opening(LeaveType type, int year, DateOnly today, LeaveYear? leaveYear = null) =>
+        Entitlement(type, MonthsCredited(year, today, leaveYear));
 
     /// <summary>
     /// A new balance holding what has been credited so far.
     /// </summary>
-    public static LeaveBalance NewBalance(int employeeId, LeaveType type, int year, DateOnly today)
+    public static LeaveBalance NewBalance(int employeeId, LeaveType type, int year, DateOnly today, LeaveYear? leaveYear = null)
     {
-        var months = MonthsCredited(year, today);
+        var months = MonthsCredited(year, today, leaveYear);
         return LeaveBalance.Create(employeeId, type.Id, year, Entitlement(type, months),
             accruedThroughMonth: type.AccrualMethod == LeaveAccrualMethod.Monthly ? months : 12);
     }
@@ -41,14 +42,14 @@ public static class LeaveAccrual
     /// <summary>
     /// Credits a monthly balance for the months that have started since it was last credited; returns the days added.
     /// </summary>
-    public static decimal TopUp(LeaveBalance balance, LeaveType type, DateOnly today)
+    public static decimal TopUp(LeaveBalance balance, LeaveType type, DateOnly today, LeaveYear? leaveYear = null)
     {
         if (type.AccrualMethod != LeaveAccrualMethod.Monthly)
         {
             return 0m;
         }
 
-        var months = MonthsCredited(balance.Year, today);
+        var months = MonthsCredited(balance.Year, today, leaveYear);
         if (months <= balance.AccruedThroughMonth)
         {
             return 0m;

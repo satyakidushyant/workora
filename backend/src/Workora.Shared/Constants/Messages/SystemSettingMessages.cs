@@ -12,4 +12,7 @@ public static class SystemSettingMessages
     public const string RangeFormat = "Enter a value from {0} to {1}.";
     public const string WholeNumber = "Enter a whole number.";
     public const string CheckValues = "Check the values.";
+
+    /// <summary>The leave year cannot change once leave has been applied for.</summary>
+    public const string LeaveYearFixed = "Leave has already been applied for in this company, so the leave year can no longer change.";
 }

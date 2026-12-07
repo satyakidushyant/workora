@@ -16,6 +16,7 @@ namespace Workora.Application.Features.Leave.Handlers;
 public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocationCommand, ApiResponse<LeaveBalanceDto>>
 {
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly ILeaveYears _leaveYears;
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
@@ -24,12 +25,13 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
     /// Initializes a new instance of the <see cref="SetLeaveAllocationCommandHandler"/> class.
     /// </summary>
     public SetLeaveAllocationCommandHandler(
-        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         ILeaveRequestRepository leaveRequestRepository,
         IEmployeeRepository employeeRepository,
         IUnitOfWork unitOfWork)
     {
         _leaveBalanceRepository = leaveBalanceRepository;
+        _leaveYears = leaveYears;
         _leaveRequestRepository = leaveRequestRepository;
         _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
@@ -54,7 +56,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
         if (balance == null)
         {
             var months = leaveType.AccrualMethod == LeaveAccrualMethod.Monthly
-                ? LeaveAccrual.MonthsCredited(request.Year, DateOnly.FromDateTime(DateTime.UtcNow))
+                ? LeaveAccrual.MonthsCredited(request.Year, DateOnly.FromDateTime(DateTime.UtcNow), await _leaveYears.ForCompanyAsync(employee.CompanyId, cancellationToken))
                 : 12;
             balance = LeaveBalance.Create(employee.Id, leaveType.Id, request.Year, request.AllocatedDays, accruedThroughMonth: months);
             await _leaveBalanceRepository.AddAsync(balance, cancellationToken);

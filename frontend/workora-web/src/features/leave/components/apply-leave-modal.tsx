@@ -38,9 +38,9 @@ export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: 
   }, [open, forSomeoneElse, reset]);
 
   const [employeeId, leaveTypeId, startDate, endDate, halfDay] = watch(['employeeId', 'leaveTypeId', 'startDate', 'endDate', 'halfDay']);
-  const year = /^\d{4}/.test(startDate ?? '') ? Number(startDate.slice(0, 4)) : null;
-  const mine = useMyLeaveBalances(open && !forSomeoneElse ? year : null);
-  const theirs = useLeaveBalances(open && forSomeoneElse && year ? employeeId : null, year ?? 0);
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(startDate ?? '') ? startDate : null;
+  const mine = useMyLeaveBalances(open && !forSomeoneElse ? day : null);
+  const theirs = useLeaveBalances(open && forSomeoneElse && day ? employeeId : null, day ?? 0);
   const balances = forSomeoneElse ? theirs.data : mine.data;
   const type = types?.find((t) => t.id === leaveTypeId);
   const balance = balances?.find((b) => b.leaveTypeId === leaveTypeId);
@@ -84,7 +84,7 @@ export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: 
           htmlFor="al-type"
           error={errors.leaveTypeId?.message}
           className="sm:col-span-2"
-          hint={balance ? `${formatDays(balance.availableDays)} left in ${balance.year}.` : undefined}
+          hint={balance ? `${formatDays(balance.availableDays)} left in ${balance.yearName || balance.year}.` : undefined}
         >
           <Select id="al-type" aria-invalid={!!errors.leaveTypeId} {...register('leaveTypeId', optionalId)}>
             <option value="">{types ? (activeTypes.length ? 'Choose a leave type' : 'No leave types set up') : 'Loading…'}</option>

@@ -25,10 +25,13 @@ public class CompanySettingHandlers :
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
     private readonly ICurrentUserService _currentUser;
+    private readonly ILeaveRequestRepository _leave;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public CompanySettingHandlers(ISystemSettingRepository settings, IUnitOfWork unitOfWork, ITenantContext tenant, ICurrentUserService currentUser)
+    public CompanySettingHandlers(ISystemSettingRepository settings, IUnitOfWork unitOfWork, ITenantContext tenant, ICurrentUserService currentUser,
+        ILeaveRequestRepository leave)
     {
+        _leave = leave;
         _settings = settings;
         _unitOfWork = unitOfWork;
         _tenant = tenant;
@@ -77,6 +80,14 @@ public class CompanySettingHandlers :
             else if (item.Value is { } w && !setting.Allows(w))
                 errors.Add(new(setting.Key, string.Format(SystemSettingMessages.RangeFormat, CompanySettingCatalog.Amount(setting.Min), CompanySettingCatalog.Amount(setting.Max))));
             else changes.Add((setting, item.Value));
+        }
+        foreach (var (setting, value) in changes.Where(c => c.Setting == CompanySettingCatalog.LeaveFollowsFinancialYear))
+        {
+            // Balances are kept per leave year, so the leave year stays once leave has been applied for.
+            var row = await _settings.GetByKeyAsync(companyId.Value, setting.Key, cancellationToken);
+            if (setting.Read(row?.Value) != (value ?? setting.Default)
+                && await _leave.GetCountAsync(companyId: companyId.Value, cancellationToken: cancellationToken) > 0)
+                errors.Add(new(setting.Key, SystemSettingMessages.LeaveYearFixed));
         }
         if (errors.Count > 0) return ApiResponse<CompanySettingsDto>.Fail(errors.Count == 1 ? errors[0].Message : SystemSettingMessages.CheckValues, errors);
 

@@ -1,12 +1,13 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
-import type {
-  ApplyLeaveInput, EncashmentAction, EncashmentStatusCode, LeaveAccrualResult, LeaveEncashment, LeaveEncashmentList, LeaveEncashmentOptions, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
-} from '../types';
+import type { ApplyLeaveInput, EncashmentAction, EncashmentStatusCode, LeaveAccrualResult, LeaveBalance, LeaveCalendarItem, LeaveEncashment, LeaveEncashmentList, LeaveEncashmentOptions, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput, LeaveYearPick } from '../types';
 
 const base = '/api/v1/leave';
 const silent = { silent: true };
+
+/** A year as `year`, a day as `date` (the server finds its leave year). */
+const yearParams = (pick: LeaveYearPick) => (typeof pick === 'string' ? { date: pick } : { year: pick });
 
 /** Leave requests, balances, types and calendar of the active company. */
 export const leaveService = {
@@ -20,9 +21,9 @@ export const leaveService = {
     unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/reject`, { id, comments }, silent)),
   cancel: async (id: number) => unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/cancel`, undefined, silent)),
 
-  balances: async (employeeId: number, year: number) =>
-    unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/${employeeId}`, { params: { year } })),
-  myBalances: async (year: number) => unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/me`, { params: { year } })),
+  balances: async (employeeId: number, pick: LeaveYearPick) =>
+    unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/${employeeId}`, { params: yearParams(pick) })),
+  myBalances: async (pick: LeaveYearPick) => unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/me`, { params: yearParams(pick) })),
   setAllocation: async (employeeId: number, leaveTypeId: number, year: number, allocatedDays: number) =>
     unwrap(await api.put<ApiResponse<LeaveBalance>>(`${base}/balances/${employeeId}/${leaveTypeId}`, { employeeId, leaveTypeId, year, allocatedDays }, silent)),
 

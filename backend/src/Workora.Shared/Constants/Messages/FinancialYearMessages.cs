@@ -24,6 +24,9 @@ public static class FinancialYearMessages
     public const string NotEnded = "A financial year can be closed only after its last day.";
     public const string EarlierOpenFormat = "Close {0} first; years are closed in order.";
     public const string NextNeeded = "Add the next financial year before closing the current one; it becomes the current year.";
+
+    /// <summary>Payroll of a month in the year still waits; {0} is the month.</summary>
+    public const string PayrollWaitingFormat = "Payroll for {0:MMMM yyyy} is not approved yet. Approve or cancel it before closing the year.";
     public const string LaterClosedFormat = "Reopen {0} first; years are reopened newest first.";
     public const string CurrentCannotBeDeleted = "The current financial year cannot be removed. Make another year current first.";
     public const string ClosedCannotBeDeleted = "A closed financial year cannot be removed.";

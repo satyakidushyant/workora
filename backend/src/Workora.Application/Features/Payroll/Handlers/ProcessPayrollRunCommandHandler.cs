@@ -45,6 +45,12 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);
         }
 
+        var closedYear = await _payrollRepository.GetClosedFinancialYearNameAsync(run.CompanyId, run.PeriodYear, run.PeriodMonth, cancellationToken);
+        if (closedYear != null)
+        {
+            return ApiResponse<PayrollRunDto>.Fail(string.Format(PayrollMessages.FinancialYearClosedFormat, closedYear));
+        }
+
         if (run.IsOffCycle)
         {
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.OffCycleIsNotRecalculated);

@@ -5,6 +5,7 @@ using Workora.Application.Features.FinancialYears.Commands;
 using Workora.Application.Features.FinancialYears.Handlers;
 using Workora.Application.Features.FinancialYears.Queries;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
@@ -40,7 +41,15 @@ public class FinancialYearHandlersTests
             .Callback(() => _savedCurrents.Add(_stored.Select(y => y.IsCurrent).ToArray())).ReturnsAsync(1);
     }
 
-    private FinancialYearHandlers Handler() => new(_years.Object, _companies.Object, _unitOfWork.Object, _tenant.Object, _user.Object, _clock.Object);
+    private FinancialYearHandlers Handler() => new(_years.Object, _companies.Object, _unitOfWork.Object, _tenant.Object, _user.Object, _clock.Object, Payroll());
+
+    private static IPayrollRepository Payroll()
+    {
+        var payroll = new Mock<IPayrollRepository>();
+        payroll.Setup(p => p.GetPagedRunsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<PayrollStatus?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new List<PayrollRun>());
+        return payroll.Object;
+    }
 
     [Fact]
     public async Task The_first_year_becomes_current_with_the_usual_name()

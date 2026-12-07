@@ -14,6 +14,7 @@ namespace Workora.Application.Features.Leave.Handlers;
 public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuery, ApiResponse<IReadOnlyList<LeaveBalanceDto>>>
 {
     private readonly ILeaveBalanceRepository _leaveBalanceRepository;
+    private readonly ILeaveYears _leaveYears;
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly IEmployeeRepository _employeeRepository;
 
@@ -21,11 +22,12 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
     /// Initializes a new instance of the <see cref="GetLeaveBalancesQueryHandler"/> class.
     /// </summary>
     public GetLeaveBalancesQueryHandler(
-        ILeaveBalanceRepository leaveBalanceRepository,
+        ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         ILeaveRequestRepository leaveRequestRepository,
         IEmployeeRepository employeeRepository)
     {
         _leaveBalanceRepository = leaveBalanceRepository;
+        _leaveYears = leaveYears;
         _leaveRequestRepository = leaveRequestRepository;
         _employeeRepository = employeeRepository;
     }
@@ -39,9 +41,10 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(EmployeeMessages.NotFound);
         }
 
-        var year = request.Year > 0 ? request.Year : DateTime.UtcNow.Year;
+        var leaveYear = await _leaveYears.ForCompanyAsync(employee.CompanyId, cancellationToken);
+        var year = request.Year > 0 ? request.Year : leaveYear.KeyOf(request.Date ?? DateOnly.FromDateTime(DateTime.UtcNow));
         var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
         var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
-        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Id, year, types, balances));
+        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Id, year, types, balances, leaveYear: leaveYear));
     }
 }

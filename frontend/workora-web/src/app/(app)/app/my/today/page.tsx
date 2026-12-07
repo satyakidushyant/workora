@@ -40,7 +40,7 @@ export default function MyTodayPage() {
   const canApply = useHasPermission(Permissions.LeaveApply);
   const { year, month } = monthRange(currentMonth());
   const { data: summary } = useMyAttendanceSummary(linked && hasAttendance && canPunch, year, month);
-  const balances = useMyLeaveBalances(linked && hasLeave && canApply ? year : null);
+  const balances = useMyLeaveBalances(linked && hasLeave && canApply ? 0 : null);
 
   return (
     <>
@@ -74,7 +74,7 @@ export default function MyTodayPage() {
           )}
           {hasLeave && canApply && (
             <section aria-labelledby="leave-title" className="space-y-3">
-              <h2 id="leave-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100">Leave balance {year}</h2>
+              <h2 id="leave-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100">Leave balance {balances.data?.[0]?.yearName ?? ''}</h2>
               {balances.error ? <p className="text-sm text-red-600">{balances.error.message}</p> : <BalanceCards balances={balances.data} loading={balances.isLoading} />}
             </section>
           )}

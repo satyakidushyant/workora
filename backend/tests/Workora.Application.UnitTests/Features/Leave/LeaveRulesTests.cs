@@ -61,11 +61,11 @@ public class LeaveRulesTests
     }
 
     [Fact]
-    public void Validator_rejects_ranges_across_years_and_long_half_days()
+    public void Validator_rejects_long_half_days_and_leaves_the_leave_year_to_the_handler()
     {
         var validator = new ApplyLeaveCommandValidator();
         validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 30), new DateOnly(2027, 1, 2), "Trip"))
-            .IsValid.Should().BeFalse();
+            .IsValid.Should().BeTrue();
         validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 8), "Doctor", HalfDay: true))
             .IsValid.Should().BeFalse();
         validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 7), "Doctor", HalfDay: true))

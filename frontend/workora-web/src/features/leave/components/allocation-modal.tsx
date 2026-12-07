@@ -45,7 +45,7 @@ export function AllocationModal({ target, onOpenChange }: { target: { balance: L
       open
       onOpenChange={onOpenChange}
       title={`${b.leaveTypeName} for ${employeeName}`}
-      description={`Days given for ${b.year}. Taken and waiting days stay as they are.`}
+      description={`Days given for ${b.yearName || b.year}. Taken and waiting days stay as they are.`}
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" form="allocation-form" loading={isSubmitting}>Save</Button></>}
     >
       <form id="allocation-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">

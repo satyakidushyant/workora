@@ -11,7 +11,6 @@ export const LeaveMessages = {
   ChooseLeaveType: 'Choose a leave type',
   ChooseEmployee: 'Choose an employee',
   CannotBeBeforeStartDate: 'Cannot be before the start date',
-  ApplySeparatelyForEachYear: 'Apply separately for each year',
   HalfDayMustStartAnd: 'A half day must start and end on the same day',
   LeaveRequestSent: 'Leave request sent',
   RequestSummary: (daysCount: string, leaveTypeName: string) => `${daysCount} of ${leaveTypeName}.`,

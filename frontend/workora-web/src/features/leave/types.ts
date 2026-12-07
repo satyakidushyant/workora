@@ -93,7 +93,14 @@ export interface LeaveBalance {
   carriedForwardDays: number;
   /** Days paid out instead of taken (part of the used days). */
   encashedDays: number;
+  /** "2026", or "2026-27" when the company's leave years follow its financial year. */
+  yearName: string;
+  /** The month (1-12) the company's leave years start in. */
+  yearStartMonth: number;
 }
+
+/** Which leave year to show: a year (the one it starts in), 0 for the current one, or a day (yyyy-MM-dd) it contains. */
+export type LeaveYearPick = number | string;
 
 export interface LeaveCalendarItem {
   leaveRequestId: number;
@@ -141,6 +148,8 @@ export interface LeaveEncashment {
   leaveTypeName: string;
   leaveTypeCode: string;
   year: number;
+  /** "2026", or "2026-27" when leave years follow the financial year. */
+  yearName?: string | null;
   days: number;
   reason: string | null;
   status: EncashmentStatusCode;
@@ -181,6 +190,7 @@ export interface EncashableLeave {
 export interface LeaveEncashmentOptions {
   canAsk: boolean;
   year: number;
+  yearName?: string | null;
   /** What one day pays at the current basic salary; null without a salary. */
   perDay: number | null;
   types: EncashableLeave[];

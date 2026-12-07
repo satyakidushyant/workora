@@ -23,7 +23,8 @@ public record LeaveEncashmentDto(
     decimal? PaidAmount,
     bool CanApprove,
     bool CanReject,
-    bool CanCancel);
+    bool CanCancel,
+    string? YearName = null);
 
 /// <summary>Encashment requests the caller sees; whether they decide them, may ask, and how many wait for them.</summary>
 public record LeaveEncashmentListDto(IReadOnlyList<LeaveEncashmentDto> Items, bool CanManage, bool CanAsk, int WaitingForMe);
@@ -41,7 +42,7 @@ public record EncashableLeaveDto(
     bool HasPending);
 
 /// <summary>What the caller can encash this year and roughly what a day pays.</summary>
-public record LeaveEncashmentOptionsDto(bool CanAsk, int Year, decimal? PerDay, IReadOnlyList<EncashableLeaveDto> Types);
+public record LeaveEncashmentOptionsDto(bool CanAsk, int Year, decimal? PerDay, IReadOnlyList<EncashableLeaveDto> Types, string? YearName = null);
 
 /// <summary>Body of an HR decision.</summary>
 public record LeaveEncashmentNoteRequest(string? Note);
