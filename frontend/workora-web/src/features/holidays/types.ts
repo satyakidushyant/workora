@@ -16,6 +16,29 @@ export interface Holiday {
 export interface WeeklyOff {
   days: number[];
   alternateSaturdays: boolean;
+  /** The branch's weekly-off policy; null or absent for the company's weekly days off. */
+  policyName?: string | null;
+}
+
+/** A named set of weekly days off and the branches that follow it. */
+export interface WeeklyOffPolicy {
+  id: number;
+  name: string;
+  days: number[];
+  alternateSaturdays: boolean;
+  branches: { id: number; name: string }[];
+}
+
+export interface WeeklyOffPolicies {
+  companyDefault: WeeklyOff;
+  policies: WeeklyOffPolicy[];
+}
+
+export interface WeeklyOffPolicyInput {
+  name: string;
+  days: number[];
+  alternateSaturdays: boolean;
+  branchIds: number[];
 }
 
 export interface HolidayCalendar {

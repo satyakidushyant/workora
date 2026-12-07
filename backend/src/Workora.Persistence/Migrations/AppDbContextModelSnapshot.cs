@@ -736,11 +736,18 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
 
+                    b.Property<int?>("WeeklyOffPolicyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("weekly_off_policy_id");
+
                     b.HasKey("Id")
                         .HasName("pk_branches");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_branches_tenant_id");
+
+                    b.HasIndex("WeeklyOffPolicyId")
+                        .HasDatabaseName("ix_branches_weekly_off_policy_id");
 
                     b.HasIndex("CompanyId", "Code")
                         .IsUnique()
@@ -7175,6 +7182,85 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("user_roles", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.WeeklyOffPolicy", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Days")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("days");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_weekly_off_policies");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_weekly_off_policies_tenant_id");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_weekly_off_policies_company_id_name")
+                        .HasFilter("is_deleted = false");
+
+                    b.ToTable("weekly_off_policies", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Appraisal", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.PerformanceCycle", "Cycle")
@@ -7266,7 +7352,15 @@ namespace Workora.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_branches_companies_company_id");
 
+                    b.HasOne("Workora.Domain.Entities.WeeklyOffPolicy", "WeeklyOffPolicy")
+                        .WithMany("Branches")
+                        .HasForeignKey("WeeklyOffPolicyId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_branches_weekly_off_policy_weekly_off_policy_id");
+
                     b.Navigation("Company");
+
+                    b.Navigation("WeeklyOffPolicy");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Candidate", b =>
@@ -8084,6 +8178,18 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.WeeklyOffPolicy", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_weekly_off_policies_companies_company_id");
+
+                    b.Navigation("Company");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Asset", b =>
                 {
                     b.Navigation("Assignments");
@@ -8213,6 +8319,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.User", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.WeeklyOffPolicy", b =>
+                {
+                    b.Navigation("Branches");
                 });
 #pragma warning restore 612, 618
         }

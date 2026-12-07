@@ -28,4 +28,11 @@ public static class HolidayMessages
     public const string WeeklyOffDaysRepeated = "Choose each day once.";
     public const string WeeklyOffDayInvalid = "Choose days from Sunday to Saturday.";
     public const string AlternateSaturdayWithSaturday = "Saturday is already off every week.";
+    public const string PolicyNameRequired = "Give the policy a name of up to 100 characters.";
+    public const string PolicyNameTaken = "Another weekly-off policy already has this name.";
+    public const string PolicyNotFound = "Weekly-off policy not found.";
+    public const string PolicyBranchesInvalid = "Choose branches of this company, each once.";
+    public const string PolicyCreated = "Weekly-off policy added.";
+    public const string PolicyUpdated = "Weekly-off policy saved.";
+    public const string PolicyDeleted = "Weekly-off policy removed; its branches follow the company's weekly days off.";
 }

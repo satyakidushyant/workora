@@ -16,6 +16,7 @@ import { BranchSelect } from '@/features/holidays/components/branch-select';
 import { HolidayModal, type HolidayTarget } from '@/features/holidays/components/holiday-modal';
 import { ImportModal } from '@/features/holidays/components/import-modal';
 import { WeeklyOffModal } from '@/features/holidays/components/weekly-off-modal';
+import { WeeklyOffPoliciesCard } from '@/features/holidays/components/weekly-off-policies-card';
 import { byMonth, nextHoliday, weeklyOffText } from '@/features/holidays/format';
 import { useHolidayCalendar, useRefreshHolidays } from '@/features/holidays/hooks/useHolidays';
 import { HolidayMessages as Msg, HolidayTypeLabels } from '@/features/holidays/messages';
@@ -118,10 +119,12 @@ export default function HolidaysPage() {
           <Card className="p-5">
             <div className="flex items-start justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Msg.WeeklyOff}</h2>
-              {canManage && data && <Button variant="ghost" size="sm" onClick={() => setWeeklyOpen(true)}>{Msg.WeeklyOffEdit}</Button>}
+              {canManage && data && !data.weeklyOff.policyName && <Button variant="ghost" size="sm" onClick={() => setWeeklyOpen(true)}>{Msg.WeeklyOffEdit}</Button>}
             </div>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{data ? weeklyOffText(data.weeklyOff) : <Skeleton className="h-4 w-32" />}</p>
+            {data && <p className="mt-1 text-xs text-slate-500">{data.weeklyOff.policyName ? Msg.BranchPolicy(data.weeklyOff.policyName) : Msg.CompanyDays}</p>}
           </Card>
+          {canManage && <WeeklyOffPoliciesCard canManage={canManage} />}
           {next && (
             <Card className="p-5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Msg.Next}</h2>

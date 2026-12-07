@@ -1,6 +1,7 @@
 using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Holidays.Common;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Application.Features.Holidays.Queries;
 using Workora.Application.Features.Leave.Common;
@@ -25,11 +26,13 @@ public class HolidayQueryHandlers :
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly ICurrentUserService _currentUser;
     private readonly ITenantContext _tenant;
+    private readonly IWeeklyOffPolicyRepository _policies;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public HolidayQueryHandlers(IHolidayRepository holidays, IBranchRepository branches, IGenericRepository<SystemSetting> settings,
-        ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant)
+        ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant, IWeeklyOffPolicyRepository policies)
     {
+        _policies = policies;
         _holidays = holidays;
         _branches = branches;
         _settings = settings;
@@ -68,7 +71,8 @@ public class HolidayQueryHandlers :
 
         var holidays = await _holidays.GetHolidaysAsync(request.Year, branchId, companyId, cancellationToken);
         return ApiResponse<HolidayCalendarDto>.Success(new HolidayCalendarDto(request.Year, branchId,
-            holidays.Select(HolidayDto.From).ToList(), await WeeklyOffAsync(_settings, companyId.Value, cancellationToken), canManage));
+            holidays.Select(HolidayDto.From).ToList(),
+            WeeklyOffResolver.ToDto(await WeeklyOffResolver.ResolveAsync(_settings, _policies, companyId.Value, branchId, cancellationToken)), canManage));
     }
 
     /// <inheritdoc />

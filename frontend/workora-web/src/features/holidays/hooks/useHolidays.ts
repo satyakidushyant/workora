@@ -8,6 +8,11 @@ export function useHolidayCalendar(year: number, branchId: number | null) {
   return useSWR(keys.holidays(company, year, branchId), () => svc.calendar(year, branchId));
 }
 
+export function useWeeklyOffPolicies() {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.weeklyOffPolicies(company), () => svc.policies());
+}
+
 /** After a change: refresh every holiday list of the active company. */
 export function useRefreshHolidays() {
   const company = useActiveCompanyUuid();

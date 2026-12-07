@@ -3,6 +3,7 @@ using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Application.Features.Holidays.Common;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Notifications.Common;
@@ -26,6 +27,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     private readonly IUserRepository _userRepository;
     private readonly IHolidayRepository _holidayRepository;
     private readonly IGenericRepository<SystemSetting> _settingRepository;
+    private readonly IWeeklyOffPolicyRepository _weeklyOffPolicies;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
@@ -41,6 +43,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         IUserRepository userRepository,
         IHolidayRepository holidayRepository,
         IGenericRepository<SystemSetting> settingRepository,
+        IWeeklyOffPolicyRepository weeklyOffPolicies,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         INotifier notifier,
@@ -52,6 +55,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         _userRepository = userRepository;
         _holidayRepository = holidayRepository;
         _settingRepository = settingRepository;
+        _weeklyOffPolicies = weeklyOffPolicies;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _notifier = notifier;
@@ -110,9 +114,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         }
 
         var holidays = await _holidayRepository.GetHolidaysAsync(request.StartDate.Year, employee.BranchId, employee.CompanyId, cancellationToken);
-        var policy = await _settingRepository.GetFirstOrDefaultAsync(
-            s => s.CompanyId == employee.CompanyId && s.Key == HolidayLimits.WeeklyOffSettingKey, cancellationToken);
-        var weeklyOff = WeeklyOff.Parse(policy?.Value);
+        var (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settingRepository, _weeklyOffPolicies, employee.CompanyId, employee.BranchId, cancellationToken);
         var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
         if (days <= 0)
         {

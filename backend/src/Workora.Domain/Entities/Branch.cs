@@ -53,6 +53,12 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public string? State { get; private set; }
 
+    /// <summary>The weekly-off policy the branch follows, or null for the company's weekly days off.</summary>
+    public int? WeeklyOffPolicyId { get; private set; }
+
+    /// <summary>The weekly-off policy.</summary>
+    public WeeklyOffPolicy? WeeklyOffPolicy { get; private set; }
+
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
@@ -104,6 +110,15 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
         Timezone = string.IsNullOrWhiteSpace(timezone) ? "UTC" : timezone;
         IsHeadOffice = isHeadOffice;
         State = NormalizeState(state);
+    }
+
+    /// <summary>
+    /// Makes the branch follow a weekly-off policy, or the company's weekly days off when null.
+    /// </summary>
+    /// <param name="policyId">The policy.</param>
+    public void AssignWeeklyOffPolicy(int? policyId)
+    {
+        WeeklyOffPolicyId = policyId;
     }
 
     private static string? NormalizeState(string? state) =>

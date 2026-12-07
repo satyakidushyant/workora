@@ -58,3 +58,13 @@ export function parseImport(text: string): ParsedImport {
   });
   return { items, errors };
 }
+
+/** "Mumbai, Pune" for a policy's branches by name, or a note when it has none. */
+export function policyBranchesText(branches: { name: string }[]): string {
+  return branches.length === 0 ? Msg.NoBranches : branches.map((b) => b.name).sort((a, b) => a.localeCompare(b)).join(', ');
+}
+
+/** What the days-off picker would refuse, or null. */
+export function weeklyDaysProblem(days: number[]): string | null {
+  return days.length === 0 ? Msg.ChooseOneDay : days.length === 7 ? Msg.NotEveryDay : null;
+}

@@ -570,6 +570,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-04):** HR chooses the company's weekly days off (any days, at least one working day) and whether the 2nd and 4th Saturday are off too; leave does not count them. New companies start with Sunday. One policy covers the whole company; a policy per branch (FR-12.1 assignment) is not built.
 
+**As built (2026-12-07), weekly-off policies per branch (FR-12.1):** On the Holidays page HR also keeps branch policies: each has a name, its weekly days off (with the 2nd and 4th Saturday option) and the branches that follow it. A branch follows one policy at a time, and choosing it for a policy takes it from another; branches without a policy, and branches whose policy is removed, follow the company's weekly days off. Employees see their own branch's days off on the calendar, HR sees a branch's when looking at it, and leave applied for from then on counts days off by the employee's branch.
+
 ---
 
 ### 3.13 Employee Master & 360° Profile

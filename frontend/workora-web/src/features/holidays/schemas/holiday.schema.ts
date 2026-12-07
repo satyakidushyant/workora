@@ -9,3 +9,11 @@ export const holidaySchema = z.object({
   description: z.string().trim().max(500).optional(),
 });
 export type HolidayForm = z.infer<typeof holidaySchema>;
+
+export const weeklyOffPolicySchema = z.object({
+  name: z.string().trim().min(1, Msg.PolicyNameRequired).max(100),
+  days: z.array(z.number().int().min(0).max(6)).min(1, Msg.ChooseOneDay).max(6, Msg.NotEveryDay),
+  alternateSaturdays: z.boolean(),
+  branchIds: z.array(z.number().int().positive()),
+});
+export type WeeklyOffPolicyForm = z.infer<typeof weeklyOffPolicySchema>;

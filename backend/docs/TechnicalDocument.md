@@ -2117,6 +2117,7 @@ Workora.Application/Features/{Module}/
 - **Commands**: `ConfigureWeeklyOffPolicyCommand`, `AssignWeeklyOffToBranchCommand`
 - **Queries**: `GetWeeklyOffPolicyQuery`
 - **As built (2026-12-04)**: `GetWeeklyOffQuery` and `UpdateWeeklyOffCommand` (1–6 distinct days, 0 Sunday to 6 Saturday, and `alternateSaturdays` for the 2nd and 4th Saturday, not together with Saturday). One policy for the whole company (see `holidays` in §11); assigning policies to branches is not built.
+- **As built (2026-12-07), weekly-off policies per branch (FR-12.1)**: table `weekly_off_policies` (company-scoped; `name` unique in the company among live rows, `days` in the same form as the company setting, e.g. `Saturday,Sunday` or `Sunday,AlternateSaturday`; `ak_weekly_off_policies_tenant_id_id`, same-tenant FK to `companies`) and `branches.weekly_off_policy_id` (nullable, set null when the policy is removed; same-tenant FK `fk_branches_weekly_off_policy_id_same_tenant`); migration `AddWeeklyOffPolicies`. `GetWeeklyOffPoliciesQuery` returns the company's weekly days off and its policies with their branches; `CreateWeeklyOffPolicyCommand` and `UpdateWeeklyOffPolicyCommand` (name, 1–6 distinct days, alternate Saturdays, branch ids of the active company; the name rules and day rules match the company setting) assign the chosen branches to the policy, taking them from any other, and on update return branches left out to the company's days; `DeleteWeeklyOffPolicyCommand` frees its branches and removes it. `WeeklyOffResolver` picks the days that apply: the branch's policy if it has one (and it is the company's), otherwise the company setting. Leave (`ApplyLeaveCommandHandler`) counts days with the employee's branch policy, and the holiday calendar returns the branch's days (`WeeklyOffDto.PolicyName`, null for the company's) for the branch asked for or, for employees, their own branch.
 
 ### 12.13 Employee Master & 360° Profile [FR-13]
 - **Primary Actor**: HR Admin / Employee (Level 2/3)
@@ -2503,6 +2504,10 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/holidays/import` | POST | `holidays.manage` | Import up to 100 holidays; clashes are skipped and listed |
 | | `/api/v1/weekly-offs` | GET | `holidays.view` | Get the weekly days off |
 | | `/api/v1/weekly-offs` | PUT | `holidays.manage` | Set the weekly days off |
+| | `/api/v1/weekly-off-policies` | GET | `holidays.view` | The company's weekly days off and its weekly-off policies with their branches |
+| | `/api/v1/weekly-off-policies` | POST | `holidays.manage` | Add a weekly-off policy and assign it to branches |
+| | `/api/v1/weekly-off-policies/{id}` | PUT | `holidays.manage` | Change a policy's name, days and branches (branches left out follow the company's days) |
+| | `/api/v1/weekly-off-policies/{id}` | DELETE | `holidays.manage` | Remove a policy; its branches follow the company's days |
 | **Employees Master** | `/api/v1/employees` | GET | `employees.view` | List employees (forced `companyId`)|
 | | `/api/v1/employees/{id}` | GET | `employees.view` | Get employee 360° detail |
 | | `/api/v1/employees` | POST | `employees.create` | Onboard new employee |

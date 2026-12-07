@@ -34,6 +34,11 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
         builder.Property(x => x.Timezone).HasMaxLength(100).HasDefaultValue("UTC");
         builder.Property(x => x.State).HasMaxLength(2);
 
+        builder.HasOne(x => x.WeeklyOffPolicy)
+            .WithMany(x => x.Branches)
+            .HasForeignKey(x => x.WeeklyOffPolicyId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 
         builder.HasOne(x => x.Company)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { byMonth, nextHoliday, parseImport, weeklyOffText } from './format';
+import { byMonth, nextHoliday, parseImport, policyBranchesText, weeklyDaysProblem, weeklyOffText } from './format';
 import type { Holiday } from './types';
 
 const h = (id: number, date: string, name = `H${id}`): Holiday => ({ id, name, date, type: 1, branchId: null, branchName: null, description: null });
@@ -40,5 +40,18 @@ describe('parseImport', () => {
   });
   it('keeps commas inside a name', () => {
     expect(parseImport('2027-08-15, Independence Day, India').items[0]?.name).toBe('Independence Day, India');
+  });
+});
+
+describe('weekly-off policies', () => {
+  it('lists branches by name', () => {
+    expect(policyBranchesText([{ name: 'Pune' }, { name: 'Mumbai' }])).toBe('Mumbai, Pune');
+    expect(policyBranchesText([])).toBe('No branches yet');
+  });
+
+  it('needs at least one day off and one working day', () => {
+    expect(weeklyDaysProblem([])).toBe('Choose at least one day.');
+    expect(weeklyDaysProblem([0, 1, 2, 3, 4, 5, 6])).toBe('At least one day a week must be a working day.');
+    expect(weeklyDaysProblem([0, 6])).toBeNull();
   });
 });
