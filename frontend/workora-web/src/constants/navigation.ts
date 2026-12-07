@@ -72,6 +72,7 @@ export const tenantNavigation: NavGroup[] = [
     title: 'Finance',
     items: [
       { label: 'Payroll', href: '/app/payroll', icon: Wallet, module: ModuleCodes.Payroll, permission: Permissions.PayrollView },
+      { label: 'Overtime register', href: '/app/overtime/register', icon: Hourglass, module: ModuleCodes.Overtime, permission: Permissions.PayrollView },
       { label: 'Expenses', href: '/app/expenses', icon: ReceiptText, module: ModuleCodes.Expenses, permission: Permissions.ExpensesView },
       { label: 'Loans', href: '/app/loans', icon: HandCoins, module: ModuleCodes.Loans, permission: Permissions.LoansView },
       { label: 'Compliance', href: '/app/compliance', icon: ShieldCheck, module: ModuleCodes.Compliance, permission: Permissions.ComplianceView },

@@ -99,4 +99,30 @@ public class OvertimeRequestRepository : GenericRepository<OvertimeRequest>, IOv
     /// <inheritdoc />
     public async Task<List<OvertimeRequest>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default) =>
         await _dbContext.OvertimeRequests.Where(o => o.PayrollRunId == payrollRunId).ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<List<OvertimeRequest>> GetApprovedBetweenAsync(int companyId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        await _dbContext.OvertimeRequests.AsNoTracking()
+            .Include(o => o.Employee).ThenInclude(e => e.Department)
+            .Where(o => o.CompanyId == companyId && o.Status == OvertimeRequestStatus.Approved && o.OvertimeDate >= from && o.OvertimeDate <= to)
+            .OrderBy(o => o.OvertimeDate).ThenBy(o => o.StartTime)
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<int> CountPendingBetweenAsync(int companyId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default) =>
+        await _dbContext.OvertimeRequests.CountAsync(o => o.CompanyId == companyId && o.OvertimeDate >= from && o.OvertimeDate <= to
+            && (o.Status == OvertimeRequestStatus.PendingManagerApproval || o.Status == OvertimeRequestStatus.PendingHrApproval), cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<Dictionary<int, (int Month, int Year)>> GetRunPeriodsAsync(IReadOnlyCollection<int> payrollRunIds, CancellationToken cancellationToken = default)
+    {
+        if (payrollRunIds.Count == 0)
+        {
+            return new Dictionary<int, (int Month, int Year)>();
+        }
+
+        var runs = await _dbContext.PayrollRuns.AsNoTracking().Where(r => payrollRunIds.Contains(r.Id))
+            .Select(r => new { r.Id, r.PeriodMonth, r.PeriodYear }).ToListAsync(cancellationToken);
+        return runs.ToDictionary(r => r.Id, r => (r.PeriodMonth, r.PeriodYear));
+    }
 }

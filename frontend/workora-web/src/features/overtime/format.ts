@@ -1,5 +1,5 @@
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
-import type { OvertimeRequest, OvertimeStatusCode } from './types';
+import type { OvertimeRegisterLine, OvertimeRequest, OvertimeStatusCode } from './types';
 
 export function overtimeTone(status: OvertimeStatusCode): BadgeTone {
   return status === 1 ? 'warning' : status === 3 ? 'success' : status === 4 ? 'danger' : 'neutral';
@@ -32,4 +32,12 @@ export function overtimeStage(o: Pick<OvertimeRequest, 'status' | 'payrollRunId'
   if (o.status === 3) return o.payrollRunId ? 'Paid with payroll' : 'Will be paid with the next payroll';
   if (o.status === 4) return 'Rejected';
   return 'Cancelled';
+}
+
+/** "Paid in December 2026" or "Awaiting payroll" for a register line. */
+export function paidInLabel(l: Pick<OvertimeRegisterLine, 'payrollRunId' | 'paidInMonth' | 'paidInYear'>): string {
+  if (!l.payrollRunId) return 'Awaiting payroll';
+  if (!l.paidInMonth || !l.paidInYear) return 'Paid';
+  const month = new Date(Date.UTC(l.paidInYear, l.paidInMonth - 1, 1)).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return `Paid in ${month}`;
 }

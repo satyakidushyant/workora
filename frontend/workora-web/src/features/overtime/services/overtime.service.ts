@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse } from '@workora/shared/types/api';
-import type { OvertimeInput, OvertimePage, OvertimeQuery, OvertimeRequest } from '../types';
+import type { OvertimeInput, OvertimePage, OvertimeQuery, OvertimeRegister, OvertimeRegisterFile, OvertimeRequest } from '../types';
 
 const base = '/api/v1/overtime';
 const silent = { silent: true };
@@ -14,6 +14,12 @@ export const overtimeService = {
     unwrap(await api.post<ApiResponse<OvertimeRequest>>(`${base}/${id}/approve`, { comments: comments || null }, silent)),
   reject: async (id: number, comments: string) =>
     unwrap(await api.post<ApiResponse<OvertimeRequest>>(`${base}/${id}/reject`, { comments }, silent)),
+
+  /** The active company's overtime pay register for a month. */
+  register: async (year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<OvertimeRegister>>(`${base}/register`, { params: { year, month } })),
+  registerFile: async (year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<OvertimeRegisterFile>>(`${base}/register/export`, { params: { year, month }, ...silent })),
 
   mine: async () => unwrap(await api.get<ApiResponse<OvertimeRequest[]>>(`${base}/me`)),
   request: async (input: OvertimeInput) => unwrap(await api.post<ApiResponse<OvertimeRequest>>(`${base}/me`,

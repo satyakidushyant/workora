@@ -7,4 +7,6 @@ export const OvertimeMessages = {
   OvertimeRequestSent: 'Overtime request sent',
   OvertimeApproved: 'Overtime approved',
   OvertimeRejected: 'Overtime rejected',
+  RegisterDownloaded: 'Overtime register downloaded',
+  CouldNotDownloadRegister: 'Could not download the register',
 } as const;

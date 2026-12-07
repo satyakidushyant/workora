@@ -27,4 +27,11 @@ public static class OvertimeMessages
     public const string OnlyPendingOvertimeCanBeApproved = "Only pending overtime can be approved.";
     public const string OnlyPendingOvertimeCanBeRejected = "Only pending overtime can be rejected.";
     public const string OnlyPendingOvertimeCanBeCancelled = "Only pending overtime can be cancelled.";
+    public const string ChooseRegisterMonth = "Choose a month from 1 to 12.";
+    public const string ChooseRegisterYear = "Choose a year from 2000 to 2100.";
+    public const string RegisterGenerated = "Overtime register generated.";
+    public const string NoCompanySelected = "Choose a company first.";
+    public const string RegisterStatusPaid = "Paid";
+    public const string RegisterStatusAwaiting = "Awaiting payroll";
+    public const string RegisterTotal = "Total";
 }

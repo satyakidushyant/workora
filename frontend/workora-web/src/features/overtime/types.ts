@@ -45,3 +45,48 @@ export interface OvertimeInput {
   endTime: string;
   reason: string;
 }
+
+/** One approved request in the overtime register. */
+export interface OvertimeRegisterLine {
+  id: number;
+  date: string;
+  startTime: string;
+  endTime: string;
+  hours: number;
+  /** What payroll paid; null while it waits for a payroll run. */
+  amount: number | null;
+  payrollRunId: number | null;
+  paidInMonth: number | null;
+  paidInYear: number | null;
+}
+
+/** An employee's approved overtime in the register's month. */
+export interface OvertimeRegisterRow {
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string | null;
+  hours: number;
+  paidHours: number;
+  paidAmount: number;
+  awaitingHours: number;
+  lines: OvertimeRegisterLine[];
+}
+
+/** The company's overtime pay register for a month. */
+export interface OvertimeRegister {
+  year: number;
+  month: number;
+  approvedHours: number;
+  paidHours: number;
+  paidAmount: number;
+  awaitingHours: number;
+  pendingRequests: number;
+  rows: OvertimeRegisterRow[];
+}
+
+export interface OvertimeRegisterFile {
+  fileName: string;
+  contentType: string;
+  fileContentBase64: string;
+}

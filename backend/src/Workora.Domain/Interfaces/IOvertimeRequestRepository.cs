@@ -27,4 +27,13 @@ public interface IOvertimeRequestRepository : IRepository<OvertimeRequest>
 
     /// <summary>Overtime paid by a payroll run (tracked).</summary>
     Task<List<OvertimeRequest>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default);
+
+    /// <summary>Approved overtime of a company worked between two days, with the employee and department (read-only).</summary>
+    Task<List<OvertimeRequest>> GetApprovedBetweenAsync(int companyId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
+
+    /// <summary>Requests of a company worked between two days that still wait for approval.</summary>
+    Task<int> CountPendingBetweenAsync(int companyId, DateOnly from, DateOnly to, CancellationToken cancellationToken = default);
+
+    /// <summary>The month and year of each of the given payroll runs.</summary>
+    Task<Dictionary<int, (int Month, int Year)>> GetRunPeriodsAsync(IReadOnlyCollection<int> payrollRunIds, CancellationToken cancellationToken = default);
 }

@@ -29,6 +29,34 @@ public class OvertimeController : ControllerBase
         _mediator = mediator;
     }
 
+    #region Overtime register
+    /// <summary>
+    /// The active company's overtime pay register for a month: approved overtime worked in the month by employee, what
+    /// payroll paid for it and in which month, and what still waits for a payroll run.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the register.</returns>
+    [HttpGet("register")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<OvertimeRegisterDto>> GetRegister([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetOvertimeRegisterQuery(year, month), cancellationToken);
+
+    /// <summary>
+    /// The month's overtime pay register as a CSV file, one line per request with a total.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the file.</returns>
+    [HttpGet("register/export")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<OvertimeRegisterFileDto>> ExportRegister([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ExportOvertimeRegisterQuery(year, month), cancellationToken);
+
+    #endregion
+
     #region Overtime requests
     /// <summary>
     /// Lists requests the caller reviews (HR: everyone's; manager: direct reports'), with the total hours.

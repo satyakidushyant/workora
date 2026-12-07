@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
@@ -23,6 +24,7 @@ const PAGE_SIZE = 20;
 
 function Overtime() {
   const isHr = useHasPermission(Permissions.OvertimeManage);
+  const canSeeRegister = useHasPermission(Permissions.PayrollView);
   const [status, setStatus] = useState('1');
   const [month, setMonth] = useState('');
   const [search, setSearch] = useState('');
@@ -50,6 +52,7 @@ function Overtime() {
   return (
     <>
       <PageHeader title="Overtime"
+        actions={canSeeRegister ? <Link href="/app/overtime/register" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">Overtime register</Link> : undefined}
         description={isHr ? 'Overtime requests across the company. Approved hours are paid with the next payroll at twice the hourly rate.'
           : 'Overtime requests from the people who report to you.'} />
       <CompanyNote />

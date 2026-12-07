@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hoursBetween, overtimeStage, overtimeTone, timeRange } from './format';
+import { hoursBetween, overtimeStage, overtimeTone, paidInLabel, timeRange } from './format';
 
 describe('overtime format', () => {
   it('works out hours, across midnight too', () => {
@@ -18,5 +18,13 @@ describe('overtime format', () => {
     expect(overtimeStage({ status: 3, payrollRunId: 4 })).toMatch(/Paid/);
     expect(overtimeTone(1)).toBe('warning');
     expect(overtimeTone(5)).toBe('neutral');
+  });
+});
+
+describe('paidInLabel', () => {
+  it('names the payroll month that paid a register line', () => {
+    expect(paidInLabel({ payrollRunId: 7, paidInMonth: 12, paidInYear: 2026 })).toBe('Paid in December 2026');
+    expect(paidInLabel({ payrollRunId: 7, paidInMonth: null, paidInYear: null })).toBe('Paid');
+    expect(paidInLabel({ payrollRunId: null, paidInMonth: null, paidInYear: null })).toBe('Awaiting payroll');
   });
 });

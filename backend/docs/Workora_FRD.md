@@ -675,6 +675,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-07), day thresholds per shift (FR-18.1):** Besides the grace period, each shift can have full-day and half-day hours (both optional, in quarter hours). When an employee checks out, a day with fewer hours between check-in and check-out than the full-day hours counts as a half day, and fewer than the half-day hours as absent; the check-out message tells them. The shifts list shows each shift's thresholds. Days marked by HR, corrected or imported are not changed, and shifts without thresholds work as before.
 
+**As built (2026-12-07), overtime pay register (FR-18.3):** Payroll → Overtime register (for people who can see payroll) shows, for a month, every employee's approved overtime worked in it: the number of requests, hours, what payroll paid and in which month, and hours still waiting for the next payroll, with the month's totals. Clicking an employee lists each request. Requests still waiting for approval are counted in a note, not in the register; rejected and cancelled ones are left out. The register downloads as a CSV file.
+
 ---
 
 ### 3.19 Attendance Regularization & Corrections

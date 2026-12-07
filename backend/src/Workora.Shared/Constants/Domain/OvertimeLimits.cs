@@ -14,4 +14,10 @@ public static class OvertimeLimits
 
     /// <summary>How far ahead overtime can be planned.</summary>
     public const int MaxDaysAhead = 30;
+
+    /// <summary>Earliest year of an overtime register.</summary>
+    public const int RegisterMinYear = 2000;
+
+    /// <summary>Latest year of an overtime register.</summary>
+    public const int RegisterMaxYear = 2100;
 }
