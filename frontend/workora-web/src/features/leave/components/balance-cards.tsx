@@ -22,7 +22,7 @@ export function BalanceCards({ balances, loading }: { balances: LeaveBalance[] |
             {formatDays(b.availableDays)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            {formatDays(b.allocatedDays)} given · {formatDays(b.usedDays)} taken{b.pendingDays ? ` · ${formatDays(b.pendingDays)} waiting` : ''}
+            {formatDays(b.allocatedDays)} given · {formatDays(b.usedDays)} taken{b.pendingDays ? ` · ${formatDays(b.pendingDays)} waiting` : ''}{b.carriedForwardDays ? ` · ${formatDays(b.carriedForwardDays)} carried from last year` : ''}
           </p>
         </li>
       ))}

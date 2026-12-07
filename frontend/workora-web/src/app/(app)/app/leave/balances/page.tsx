@@ -28,7 +28,7 @@ function LeaveBalancesPage() {
 
   const columns: Column<LeaveBalance>[] = [
     { key: 'type', header: 'Leave type', cell: (b) => <div><p className="font-medium text-slate-900 dark:text-slate-100">{b.leaveTypeName}</p><code className="text-xs text-slate-500">{b.leaveTypeCode}</code></div> },
-    { key: 'given', header: 'Given', cell: (b) => <span className="tabular-nums">{formatDays(b.allocatedDays)}{b.id === 0 && <span className="ml-1 text-xs text-slate-500">(yearly default)</span>}</span> },
+    { key: 'given', header: 'Given', cell: (b) => <span className="tabular-nums">{formatDays(b.allocatedDays)}{b.id === 0 && <span className="ml-1 text-xs text-slate-500">(by policy)</span>}{b.carriedForwardDays > 0 && <span className="ml-1 text-xs text-slate-500">incl. {formatDays(b.carriedForwardDays)} carried</span>}</span> },
     { key: 'taken', header: 'Taken', cell: (b) => <span className="tabular-nums">{formatDays(b.usedDays)}</span> },
     { key: 'waiting', header: 'Waiting', cell: (b) => <span className="tabular-nums">{formatDays(b.pendingDays)}</span> },
     { key: 'left', header: 'Left', cell: (b) => <span className={`font-medium tabular-nums ${b.availableDays < 0 ? 'text-red-600' : ''}`}>{formatDays(b.availableDays)}</span> },

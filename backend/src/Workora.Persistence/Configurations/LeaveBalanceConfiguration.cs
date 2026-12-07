@@ -23,6 +23,8 @@ public class LeaveBalanceConfiguration : IEntityTypeConfiguration<LeaveBalance>
         builder.Property(x => x.AllocatedDays).HasPrecision(5, 2);
         builder.Property(x => x.UsedDays).HasPrecision(5, 2);
         builder.Property(x => x.PendingDays).HasPrecision(5, 2);
+        builder.Property(x => x.AccruedThroughMonth).HasDefaultValue(12).HasSentinel(12);
+        builder.Property(x => x.CarriedForwardDays).HasPrecision(5, 2);
 
         builder.HasOne(x => x.Employee)
             .WithMany()

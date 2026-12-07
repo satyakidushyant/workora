@@ -48,6 +48,16 @@ public class LeaveBalance : TenantAuditableEntity
     public decimal PendingDays { get; private set; }
 
     /// <summary>
+    /// The last month of the year credited (12 when the whole quota was credited at once).
+    /// </summary>
+    public int AccruedThroughMonth { get; private set; } = 12;
+
+    /// <summary>
+    /// Unused days brought from the previous year; null until the carry forward has been worked out.
+    /// </summary>
+    public decimal? CarriedForwardDays { get; private set; }
+
+    /// <summary>
     /// Gets the net available days remaining.
     /// </summary>
     public decimal AvailableDays => AllocatedDays - UsedDays - PendingDays;
@@ -66,7 +76,8 @@ public class LeaveBalance : TenantAuditableEntity
         int year,
         decimal allocatedDays,
         decimal usedDays = 0,
-        decimal pendingDays = 0)
+        decimal pendingDays = 0,
+        int accruedThroughMonth = 12)
     {
         return new LeaveBalance
         {
@@ -76,6 +87,7 @@ public class LeaveBalance : TenantAuditableEntity
             AllocatedDays = allocatedDays,
             UsedDays = usedDays,
             PendingDays = pendingDays,
+            AccruedThroughMonth = Math.Clamp(accruedThroughMonth, 0, 12),
             IsActive = true
         };
     }
@@ -119,5 +131,26 @@ public class LeaveBalance : TenantAuditableEntity
     public void SetAllocation(decimal allocatedDays)
     {
         AllocatedDays = allocatedDays;
+    }
+
+    /// <summary>
+    /// Credits days accrued up to the given month.
+    /// </summary>
+    /// <param name="days">Days credited.</param>
+    /// <param name="throughMonth">The last month now credited.</param>
+    public void Accrue(decimal days, int throughMonth)
+    {
+        AllocatedDays += days;
+        AccruedThroughMonth = Math.Clamp(throughMonth, 0, 12);
+    }
+
+    /// <summary>
+    /// Adds the days carried from the previous year (once).
+    /// </summary>
+    /// <param name="days">Days carried forward; 0 records that none were.</param>
+    public void CarryForward(decimal days)
+    {
+        CarriedForwardDays = days;
+        AllocatedDays += days;
     }
 }

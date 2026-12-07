@@ -46,4 +46,8 @@ public static class LeaveMessages
     public const string AllocatedDaysCannotBeMoreThan = "Allocated days cannot be more than 366.";
     public const string UseWholeOrHalfDays = "Use whole or half days.";
     public const string ValidLeaveTypeIDIsRequired = "Valid leave type ID is required.";
+    public const string ChooseHowLeaveIsCredited = "Choose whether the leave is credited yearly or monthly.";
+    public const string CarryForwardCannotBeNegative = "Carry forward cannot be negative.";
+    public const string CarryForwardCannotBeMoreThan = "Carry forward cannot be more than 366 days.";
+    public const string LeaveAccrualRun = "Leave credited and carried forward.";
 }

@@ -1,4 +1,5 @@
 using Workora.Domain.Common;
+using Workora.Domain.Enums;
 
 namespace Workora.Domain.Entities;
 
@@ -41,6 +42,16 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
     /// False for unpaid leave (loss of pay): payroll deducts its working days from the days paid.
     /// </summary>
     public bool IsPaid { get; private set; } = true;
+
+    /// <summary>
+    /// Whether the quota is credited at the start of the year or month by month.
+    /// </summary>
+    public LeaveAccrualMethod AccrualMethod { get; private set; } = LeaveAccrualMethod.Yearly;
+
+    /// <summary>
+    /// Most unused days carried into the next year (0: none carried).
+    /// </summary>
+    public decimal CarryForwardLimit { get; private set; }
 
     /// <summary>
     /// Brief description of the leave type policy.
@@ -105,5 +116,16 @@ public class LeaveType : TenantAuditableEntity, ICompanyScoped
     public void SetPaid(bool isPaid)
     {
         IsPaid = isPaid;
+    }
+
+    /// <summary>
+    /// Sets how the quota is credited and how many unused days carry into the next year.
+    /// </summary>
+    /// <param name="accrualMethod">Yearly or monthly.</param>
+    /// <param name="carryForwardLimit">Most days carried forward; 0 for none.</param>
+    public void SetAccrualPolicy(LeaveAccrualMethod accrualMethod, decimal carryForwardLimit)
+    {
+        AccrualMethod = accrualMethod;
+        CarryForwardLimit = Math.Max(0, carryForwardLimit);
     }
 }

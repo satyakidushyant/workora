@@ -33,4 +33,21 @@ public class LeaveBalanceRepository : GenericRepository<LeaveBalance>, ILeaveBal
             .Include(b => b.LeaveType)
             .FirstOrDefaultAsync(b => b.EmployeeId == employeeId && b.LeaveTypeId == leaveTypeId && b.Year == year, cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<LeaveBalance>> GetCompanyBalancesAsync(int companyId, int year, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<LeaveBalance>()
+            .Where(b => b.Year == year && b.Employee.CompanyId == companyId)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Employee>> GetEmployeesOnBooksAsync(int companyId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<Employee>()
+            .AsNoTracking()
+            .Where(e => e.CompanyId == companyId && e.HireDate <= date && (e.TerminationDate == null || e.TerminationDate >= date))
+            .ToListAsync(cancellationToken);
+    }
 }

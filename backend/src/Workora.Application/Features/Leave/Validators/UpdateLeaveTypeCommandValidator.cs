@@ -19,5 +19,8 @@ public class UpdateLeaveTypeCommandValidator : AbstractValidator<UpdateLeaveType
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(LeaveMessages.LeaveTypeCodeIsRequired);
         RuleFor(x => x.AnnualQuota).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.AnnualQuotaCannotBeNegative)
             .LessThanOrEqualTo(366).WithMessage(LeaveMessages.AnnualQuotaCannotBeMoreThan);
+        RuleFor(x => x.AccrualMethod).IsInEnum().WithMessage(LeaveMessages.ChooseHowLeaveIsCredited);
+        RuleFor(x => x.CarryForwardLimit).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.CarryForwardCannotBeNegative)
+            .LessThanOrEqualTo(366).WithMessage(LeaveMessages.CarryForwardCannotBeMoreThan);
     }
 }

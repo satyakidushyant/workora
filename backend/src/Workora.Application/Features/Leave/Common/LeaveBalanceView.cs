@@ -16,8 +16,10 @@ public static class LeaveBalanceView
         int employeeId,
         int year,
         IEnumerable<LeaveType> leaveTypes,
-        IEnumerable<LeaveBalance> balances)
+        IEnumerable<LeaveBalance> balances,
+        DateOnly? today = null)
     {
+        var asOf = today ?? DateOnly.FromDateTime(DateTime.UtcNow);
         var byType = balances.ToDictionary(b => b.LeaveTypeId);
         var rows = new List<LeaveBalanceDto>();
         foreach (var type in leaveTypes.OrderBy(t => t.Name))
@@ -25,12 +27,16 @@ public static class LeaveBalanceView
             if (byType.TryGetValue(type.Id, out var balance))
             {
                 rows.Add(new LeaveBalanceDto(balance.Id, employeeId, type.Id, type.Name, type.Code, year,
-                    balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays));
+                    balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
+                {
+                    CarriedForwardDays = balance.CarriedForwardDays ?? 0,
+                });
             }
             else if (type.IsActive)
             {
+                var opening = LeaveAccrual.Opening(type, year, asOf);
                 rows.Add(new LeaveBalanceDto(0, employeeId, type.Id, type.Name, type.Code, year,
-                    type.AnnualQuota, 0, 0, type.AnnualQuota));
+                    opening, 0, 0, opening));
             }
         }
 

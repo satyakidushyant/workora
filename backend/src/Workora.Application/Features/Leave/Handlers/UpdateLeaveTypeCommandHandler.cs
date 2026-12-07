@@ -58,6 +58,8 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
             leaveType.SetPaid(request.IsPaid.Value);
         }
 
+        leaveType.SetAccrualPolicy(request.AccrualMethod ?? leaveType.AccrualMethod, request.CarryForwardLimit ?? leaveType.CarryForwardLimit);
+
         _leaveRequestRepository.UpdateLeaveType(leaveType);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

@@ -2,7 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type {
-  ApplyLeaveInput, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
+  ApplyLeaveInput, LeaveAccrualResult, LeaveBalance, LeaveCalendarItem, LeaveRequest, LeaveRequestQuery, LeaveStatusCode, LeaveType, LeaveTypeInput,
 } from '../types';
 
 const base = '/api/v1/leave';
@@ -30,6 +30,7 @@ export const leaveService = {
   createType: async (companyId: number, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
   updateType: async (id: number, input: LeaveTypeInput & { isActive: boolean }) =>
     unwrap(await api.put<ApiResponse<LeaveType>>(`${base}/types/${id}`, { id, ...input }, silent)),
+  runAccrual: async () => unwrap(await api.post<ApiResponse<LeaveAccrualResult>>(`${base}/accrual/run`, undefined, silent)),
 
   calendar: async (startDate: string, endDate: string, includePending: boolean) =>
     unwrap(await api.get<ApiResponse<LeaveCalendarItem[]>>(`${base}/calendar`, { params: { startDate, endDate, includePending } })),

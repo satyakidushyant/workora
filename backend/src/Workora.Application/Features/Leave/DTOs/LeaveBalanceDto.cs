@@ -16,6 +16,11 @@ public class LeaveBalanceDto
     public decimal PendingDays { get; set; }
     public decimal AvailableDays { get; set; }
 
+    /// <summary>
+    /// Unused days brought from the previous year (included in the allocation).
+    /// </summary>
+    public decimal CarriedForwardDays { get; set; }
+
     public LeaveBalanceDto() { }
 
     public LeaveBalanceDto(

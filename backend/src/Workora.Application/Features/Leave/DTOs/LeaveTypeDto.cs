@@ -1,3 +1,5 @@
+using Workora.Domain.Enums;
+
 namespace Workora.Application.Features.Leave.DTOs;
 
 /// <summary>
@@ -18,6 +20,16 @@ public class LeaveTypeDto
     /// False for unpaid leave (loss of pay).
     /// </summary>
     public bool IsPaid { get; set; } = true;
+
+    /// <summary>
+    /// Whether the quota is credited yearly or monthly.
+    /// </summary>
+    public LeaveAccrualMethod AccrualMethod { get; set; } = LeaveAccrualMethod.Yearly;
+
+    /// <summary>
+    /// Most unused days carried into the next year (0: none).
+    /// </summary>
+    public decimal CarryForwardLimit { get; set; }
     public string? Description { get; set; }
     public bool IsActive { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

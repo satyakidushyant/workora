@@ -1,3 +1,5 @@
+using Workora.Domain.Enums;
+
 namespace Workora.Application.Features.Leave.DTOs;
 
 /// <summary>
@@ -10,4 +12,6 @@ public record UpdateLeaveTypeRequestDto(
     bool RequiresHrApproval,
     bool AllowNegativeBalance,
     string? Description,
-    bool? IsPaid = null);
+    bool? IsPaid = null,
+    LeaveAccrualMethod? AccrualMethod = null,
+    decimal? CarryForwardLimit = null);

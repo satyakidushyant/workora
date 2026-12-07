@@ -720,6 +720,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-21.2 | **Revised (3.0)** The scheduled monthly accrual job shall run **per tenant** (one tenant context at a time) and credit balances per each company's policy; it shall never process multiple tenants in one query. | Must |
 | FR-21.3 | Leave types shall be configurable per company with specific accrual and carry-forward rules; leave-type code is unique within the company. | Must |
 
+**As built (2026-12-07), accrual and carry forward (FR-21.1–21.3):** Each leave type is credited either all at the start of the year or month by month (a twelfth of the yearly days at the start of each month), and can carry up to a set number of unused days into the next year. A background job runs every six hours, one tenant at a time and one company at a time, crediting the new month and carrying last year's unused days (or, for someone with no balance last year, the whole year's days) up to the limit for employees who joined before the year began; it never credits or carries twice. HR can run it at once from the Leave types page. Balances show how many days were carried. Encashment settings are not built.
+
 ---
 
 ### 3.22 Leave Requests & Balance Management

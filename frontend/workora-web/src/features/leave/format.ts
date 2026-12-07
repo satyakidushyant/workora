@@ -1,7 +1,7 @@
 import { format, parseISO } from 'date-fns';
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
 import { daysBetween } from '@/lib/dates';
-import type { LeaveStatusCode } from './types';
+import type { LeaveAccrualMethodCode, LeaveAccrualResult, LeaveStatusCode } from './types';
 
 /** "1 day", "0.5 day", "2.5 days". */
 export function formatDays(n: number): string {
@@ -33,4 +33,19 @@ export function leaveTone(status: LeaveStatusCode): BadgeTone {
     case 5: return 'neutral';
     default: return 'warning';
   }
+}
+
+/** "Yearly", "Monthly · carries up to 5 days". */
+export function creditText(method: LeaveAccrualMethodCode, carryForwardLimit: number): string {
+  const credit = method === 2 ? 'Monthly' : 'Yearly';
+  return carryForwardLimit > 0 ? `${credit} · carries up to ${formatDays(carryForwardLimit)}` : credit;
+}
+
+/** What an accrual run did, in a sentence. */
+export function accrualSummary(r: LeaveAccrualResult): string {
+  if (r.balancesCredited === 0 && r.balancesCarried === 0) return 'Everything was already credited; nothing changed.';
+  const parts: string[] = [];
+  if (r.balancesCredited) parts.push(`${formatDays(r.daysCredited)} credited to ${r.balancesCredited} balance${r.balancesCredited === 1 ? '' : 's'}`);
+  if (r.balancesCarried) parts.push(`${formatDays(r.daysCarried)} carried into ${r.year} for ${r.balancesCarried} balance${r.balancesCarried === 1 ? '' : 's'}`);
+  return `${parts.join('; ')}.`;
 }

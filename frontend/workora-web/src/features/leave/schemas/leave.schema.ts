@@ -13,6 +13,8 @@ export const leaveTypeSchema = z.object({
   requiresHrApproval: z.boolean(),
   allowNegativeBalance: z.boolean(),
   isPaid: z.boolean(),
+  accrualMethod: z.union([z.literal(1), z.literal(2)], { error: LeaveMessages.ChooseHowCredited }),
+  carryForwardLimit: days('the days carried forward'),
   isActive: z.boolean(),
   description: z.string().trim().max(500).optional(),
 });

@@ -21,6 +21,10 @@ export interface LeaveType {
   allowNegativeBalance: boolean;
   /** False for unpaid leave (loss of pay): payroll deducts its working days. */
   isPaid: boolean;
+  /** 1: the whole quota at the start of the year; 2: a twelfth at the start of each month. */
+  accrualMethod: LeaveAccrualMethodCode;
+  /** Most unused days carried into the next year (0: none). */
+  carryForwardLimit: number;
   description: string | null;
   isActive: boolean;
   createdAt: string;
@@ -33,6 +37,8 @@ export interface LeaveTypeInput {
   requiresHrApproval: boolean;
   allowNegativeBalance: boolean;
   isPaid: boolean;
+  accrualMethod: LeaveAccrualMethodCode;
+  carryForwardLimit: number;
   description: string | null;
 }
 
@@ -74,6 +80,8 @@ export interface LeaveBalance {
   usedDays: number;
   pendingDays: number;
   availableDays: number;
+  /** Unused days brought from last year (included in the days given). */
+  carriedForwardDays: number;
 }
 
 export interface LeaveCalendarItem {
@@ -104,4 +112,15 @@ export interface ApplyLeaveInput {
   halfDay: boolean;
   /** Set only when HR applies for someone else. */
   employeeId?: number | null;
+}
+
+export type LeaveAccrualMethodCode = 1 | 2;
+
+/** What a leave accrual run did. */
+export interface LeaveAccrualResult {
+  year: number;
+  balancesCredited: number;
+  daysCredited: number;
+  balancesCarried: number;
+  daysCarried: number;
 }

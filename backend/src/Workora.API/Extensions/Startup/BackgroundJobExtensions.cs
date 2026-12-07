@@ -8,13 +8,14 @@ namespace Workora.API.Extensions.Startup;
 public static class BackgroundJobExtensions
 {
     /// <summary>
-    /// Registers the tenant lifecycle job.
+    /// Registers the tenant lifecycle and leave accrual jobs.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The same service collection.</returns>
     public static IServiceCollection AddBackgroundJobs(this IServiceCollection services)
     {
         services.AddHostedService<TenantLifecycleHostedService>();
+        services.AddHostedService<LeaveAccrualHostedService>();
         return services;
     }
 }

@@ -174,6 +174,16 @@ public class LeaveController : ControllerBase
     public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(int id, [FromBody] UpdateLeaveTypeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
+    /// <summary>
+    /// Credits the active company's monthly leave and carries unused days into this year now (the same run happens daily).
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>How many balances were credited and carried forward.</returns>
+    [HttpPost("accrual/run")]
+    [Authorize(Policy = PolicyNames.Leave.Manage)]
+    public async Task<ApiResponse<LeaveAccrualResultDto>> RunAccrual(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RunLeaveAccrualCommand(), cancellationToken);
+
     #endregion
 
     #region Leave calendar

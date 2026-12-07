@@ -16,4 +16,14 @@ public interface ILeaveBalanceRepository : IRepository<LeaveBalance>
     /// Gets a specific leave balance for an employee and leave type.
     /// </summary>
     Task<LeaveBalance?> GetBalanceAsync(int employeeId, int leaveTypeId, int year, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// A company's balances for a year, tracked for changes.
+    /// </summary>
+    Task<IReadOnlyList<LeaveBalance>> GetCompanyBalancesAsync(int companyId, int year, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// A company's employees on its books on a date (hired by then, not yet left).
+    /// </summary>
+    Task<IReadOnlyList<Employee>> GetEmployeesOnBooksAsync(int companyId, DateOnly date, CancellationToken cancellationToken = default);
 }

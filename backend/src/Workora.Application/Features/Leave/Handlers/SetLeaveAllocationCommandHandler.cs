@@ -1,7 +1,9 @@
 using MediatR;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -51,7 +53,10 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
         var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, leaveType.Id, request.Year, cancellationToken);
         if (balance == null)
         {
-            balance = LeaveBalance.Create(employee.Id, leaveType.Id, request.Year, request.AllocatedDays);
+            var months = leaveType.AccrualMethod == LeaveAccrualMethod.Monthly
+                ? LeaveAccrual.MonthsCredited(request.Year, DateOnly.FromDateTime(DateTime.UtcNow))
+                : 12;
+            balance = LeaveBalance.Create(employee.Id, leaveType.Id, request.Year, request.AllocatedDays, accruedThroughMonth: months);
             await _leaveBalanceRepository.AddAsync(balance, cancellationToken);
         }
         else
@@ -70,7 +75,10 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = new LeaveBalanceDto(balance.Id, employee.Id, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
-            balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays);
+            balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
+        {
+            CarriedForwardDays = balance.CarriedForwardDays ?? 0,
+        };
         return ApiResponse<LeaveBalanceDto>.Success(dto, LeaveMessages.LeaveAllocationSaved);
     }
 }

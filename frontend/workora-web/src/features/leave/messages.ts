@@ -3,6 +3,7 @@ export const LeaveMessages = {
   ChooseDate: 'Choose a date',
   UseWholeOrHalfDays: 'Use whole or half days',
   AtMost366Days: 'At most 366 days',
+  ChooseHowCredited: 'Choose how the leave is credited',
   CannotBeNegative: 'Cannot be negative',
   Enter: (label: string) => `Enter ${label}`,
   Required: 'Required',

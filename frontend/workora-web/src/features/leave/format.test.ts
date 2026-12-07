@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateDays, formatDays, formatLeaveRange, leaveTone } from './format';
+import { accrualSummary, creditText, estimateDays, formatDays, formatLeaveRange, leaveTone } from './format';
 
 describe('leave format', () => {
   it('formats day counts', () => {
@@ -27,5 +27,13 @@ describe('leave format', () => {
     expect(leaveTone(1)).toBe('warning');
     expect(leaveTone(3)).toBe('success');
     expect(leaveTone(4)).toBe('danger');
+  });
+
+  it('describes how leave is credited and what a run did', () => {
+    expect(creditText(1, 0)).toBe('Yearly');
+    expect(creditText(2, 5)).toBe('Monthly · carries up to 5 days');
+    expect(accrualSummary({ year: 2027, balancesCredited: 0, daysCredited: 0, balancesCarried: 0, daysCarried: 0 })).toBe('Everything was already credited; nothing changed.');
+    expect(accrualSummary({ year: 2027, balancesCredited: 2, daysCredited: 2, balancesCarried: 1, daysCarried: 4.5 }))
+      .toBe('2 days credited to 2 balances; 4.5 days carried into 2027 for 1 balance.');
   });
 });

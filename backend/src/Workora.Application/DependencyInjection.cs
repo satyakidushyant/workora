@@ -16,6 +16,7 @@ using Workora.Application.Features.WorkoraAI.Common;
 using Workora.Application.Features.Training.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Overtime.Common;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Performance.Common;
 using Workora.Application.Features.Tasks.Common;
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<ICompanyProvisioner, CompanyProvisioner>();
         services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
         services.AddScoped<ILossOfPayReader, LossOfPayReader>();
+        services.AddScoped<ILeaveAccrualProcessor, LeaveAccrualProcessor>();
         services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();
         services.AddScoped<ISelfServiceEmployeeResolver, SelfServiceEmployeeResolver>();
         services.AddScoped<IExpenseReviewerResolver, ExpenseReviewerResolver>();

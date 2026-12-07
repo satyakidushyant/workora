@@ -2,8 +2,8 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
-using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Holidays.Common;
+using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Notifications.Common;
@@ -129,7 +129,8 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         var year = request.StartDate.Year;
         var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, request.LeaveTypeId, year, cancellationToken);
-        var available = balance?.AvailableDays ?? leaveType.AnnualQuota;
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+        var available = balance?.AvailableDays ?? LeaveAccrual.Opening(leaveType, year, today);
         if (!leaveType.AllowNegativeBalance && available < days)
         {
             return ApiResponse<LeaveRequestDto>.Fail(
@@ -138,7 +139,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         if (balance == null)
         {
-            balance = LeaveBalance.Create(employee.Id, request.LeaveTypeId, year, leaveType.AnnualQuota);
+            balance = LeaveAccrual.NewBalance(employee.Id, leaveType, year, today);
             await _leaveBalanceRepository.AddAsync(balance, cancellationToken);
         }
 

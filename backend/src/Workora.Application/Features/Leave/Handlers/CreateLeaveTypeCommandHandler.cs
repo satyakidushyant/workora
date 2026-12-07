@@ -58,6 +58,7 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
             request.AllowNegativeBalance,
             request.Description,
             request.IsPaid);
+        leaveType.SetAccrualPolicy(request.AccrualMethod, request.CarryForwardLimit);
 
         await _leaveRequestRepository.AddLeaveTypeAsync(leaveType, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

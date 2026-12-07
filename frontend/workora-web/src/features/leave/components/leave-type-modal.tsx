@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@workora/shared/components/ui/button';
 import { Checkbox } from '@workora/shared/components/ui/checkbox';
-import { Field, Input, Textarea } from '@workora/shared/components/ui/input';
+import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { ApiError } from '@workora/shared/lib/api-error';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
@@ -17,7 +17,7 @@ import { leaveService as svc } from '../services/leave.service';
 import type { LeaveType } from '../types';
 import { LeaveMessages } from '@/features/leave/messages';
 
-const fields = ['name', 'code', 'annualQuota', 'requiresHrApproval', 'allowNegativeBalance', 'isPaid', 'description'] as const;
+const fields = ['name', 'code', 'annualQuota', 'requiresHrApproval', 'allowNegativeBalance', 'isPaid', 'accrualMethod', 'carryForwardLimit', 'description'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 
 export function LeaveTypeModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: LeaveType | null }) {
@@ -32,9 +32,9 @@ export function LeaveTypeModal({ open, onOpenChange, editing }: { open: boolean;
     reset(editing
       ? {
           name: editing.name, code: editing.code, annualQuota: editing.annualQuota, requiresHrApproval: editing.requiresHrApproval,
-          allowNegativeBalance: editing.allowNegativeBalance, isPaid: editing.isPaid, isActive: editing.isActive, description: editing.description ?? '',
+          allowNegativeBalance: editing.allowNegativeBalance, isPaid: editing.isPaid, accrualMethod: editing.accrualMethod, carryForwardLimit: editing.carryForwardLimit, isActive: editing.isActive, description: editing.description ?? '',
         }
-      : { name: '', code: '', annualQuota: 12, requiresHrApproval: false, allowNegativeBalance: false, isPaid: true, isActive: true, description: '' });
+      : { name: '', code: '', annualQuota: 12, requiresHrApproval: false, allowNegativeBalance: false, isPaid: true, accrualMethod: 1, carryForwardLimit: 0, isActive: true, description: '' });
   }, [open, editing, reset]);
 
   const onSubmit = async ({ isActive, ...v }: LeaveTypeForm) => {
@@ -66,6 +66,15 @@ export function LeaveTypeModal({ open, onOpenChange, editing }: { open: boolean;
         <Field label="Code" htmlFor="lt-code" error={errors.code?.message}><Input id="lt-code" className="uppercase" placeholder="CL" aria-invalid={!!errors.code} {...register('code')} /></Field>
         <Field label="Days per year" htmlFor="lt-quota" error={errors.annualQuota?.message} hint="Every employee starts the year with this many. You can change it per person on the Balances tab.">
           <Input id="lt-quota" type="number" min={0} max={366} step={0.5} aria-invalid={!!errors.annualQuota} {...register('annualQuota', num)} />
+        </Field>
+        <Field label="Credited" htmlFor="lt-accrual" error={errors.accrualMethod?.message} className="sm:col-span-2" hint="Monthly credits a twelfth of the yearly days at the start of each month.">
+          <Select id="lt-accrual" aria-invalid={!!errors.accrualMethod} {...register('accrualMethod', { valueAsNumber: true })}>
+            <option value={1}>All at the start of the year</option>
+            <option value={2}>Month by month</option>
+          </Select>
+        </Field>
+        <Field label="Carry forward up to" htmlFor="lt-carry" error={errors.carryForwardLimit?.message} hint="Unused days moved into next year. 0 carries none.">
+          <Input id="lt-carry" type="number" min={0} max={366} step={0.5} aria-invalid={!!errors.carryForwardLimit} {...register('carryForwardLimit', num)} />
         </Field>
         <div className="space-y-3 sm:col-span-2 sm:pt-6">
           <Checkbox id="lt-hr" label="HR approves after the manager" {...register('requiresHrApproval')} />

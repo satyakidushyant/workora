@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Domain.Enums;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Leave.Commands;
@@ -16,4 +17,6 @@ public record UpdateLeaveTypeCommand(
     bool AllowNegativeBalance,
     string? Description,
     bool IsActive = true,
-    bool? IsPaid = null) : IRequest<ApiResponse<LeaveTypeDto>>;
+    bool? IsPaid = null,
+    LeaveAccrualMethod? AccrualMethod = null,
+    decimal? CarryForwardLimit = null) : IRequest<ApiResponse<LeaveTypeDto>>;
