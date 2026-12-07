@@ -1,5 +1,8 @@
 using System.Globalization;
+using Workora.Application.Features.Payroll.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Application.Features.SalaryRevisions.Common;
 
@@ -25,4 +28,45 @@ public static class SalaryRevisionRules
 
     /// <summary>A date as words, e.g. 1 Apr 2026.</summary>
     public static string Day(DateOnly d) => d.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>A month already paid at the old salary, with the days paid.</summary>
+    public sealed record PaidMonth(int Year, int Month, decimal PaidDays);
+
+    /// <summary>A paid month's salary earnings at the old and the revised salary.</summary>
+    public sealed record MonthArrear(int Year, int Month, decimal PaidDays, decimal PaidGross, decimal RevisedGross)
+    {
+        /// <summary>What is owed for the month.</summary>
+        public decimal Amount => RevisedGross - PaidGross;
+    }
+
+    /// <summary>The earliest day a raise may start from: the first of the month <see cref="SalaryRevisionLimits.MaxArrearMonths"/> months back.</summary>
+    public static DateOnly EarliestArrearsDay(DateOnly today) => new DateOnly(today.Year, today.Month, 1).AddMonths(-SalaryRevisionLimits.MaxArrearMonths);
+
+    /// <summary>A salary structure's lines as payroll works them out.</summary>
+    public static IReadOnlyList<PayrollCalculator.ComponentInput> Components(SalaryStructure? structure) =>
+        structure?.Components?.Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue)).ToList()
+        ?? new List<PayrollCalculator.ComponentInput>();
+
+    /// <summary>
+    /// For each paid month, the salary earnings (basic and the structure's earnings, for the days paid) at the old and the
+    /// revised salary; months where the revision adds nothing are left out. Payroll pays a whole month at the salary in
+    /// force on its last day, so a month is owed in full however late in it the revision starts.
+    /// </summary>
+    public static IReadOnlyList<MonthArrear> Arrears(IEnumerable<PaidMonth> months, decimal oldBasic, IReadOnlyList<PayrollCalculator.ComponentInput> oldComponents,
+        decimal newBasic, IReadOnlyList<PayrollCalculator.ComponentInput> newComponents) =>
+        months.GroupBy(m => (m.Year, m.Month)).Select(g => g.First())
+            .OrderBy(m => m.Year).ThenBy(m => m.Month)
+            .Select(m =>
+            {
+                var days = DateTime.DaysInMonth(m.Year, m.Month);
+                var paid = PayrollCalculator.Calculate(oldBasic, oldComponents, m.PaidDays, days).Gross;
+                var revised = PayrollCalculator.Calculate(newBasic, newComponents, m.PaidDays, days).Gross;
+                return new MonthArrear(m.Year, m.Month, m.PaidDays, paid, revised);
+            })
+            .Where(a => a.Amount > 0)
+            .ToList();
+
+    /// <summary>"June 2026, July 2026" for the months of some arrears.</summary>
+    public static string MonthsText(IEnumerable<(int Year, int Month)> months) =>
+        string.Join(", ", months.OrderBy(m => m.Year).ThenBy(m => m.Month).Select(m => MonthName(m.Year * 12 + m.Month - 1)));
 }

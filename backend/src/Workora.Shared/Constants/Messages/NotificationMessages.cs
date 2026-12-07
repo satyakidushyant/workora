@@ -77,6 +77,9 @@ public static class NotificationMessages
     public const string SalaryRevisedFormat = "Your monthly basic salary is \u20b9{0} from {1}.";
     public const string SalaryRevisionRejectedTitle = "Salary revision not approved";
     public const string SalaryRevisionRejectedFormat = "{0}: {1}";
+    public const string SalaryArrearsTitle = "Salary arrears";
+    // {0} amount, {1} the months.
+    public const string SalaryArrearsFormat = "\u20b9{0} of arrears for {1} is paid with your next salary.";
     public const string CorrectionRequestedTitle = "Attendance correction to review";
     public const string CorrectionRequestedFormat = "{0} asked to correct their attendance for {1}.";
     public const string CorrectionWaitingHrTitle = "Attendance correction waiting for HR";

@@ -16,7 +16,8 @@ public class SalaryRevisionRepository : GenericRepository<SalaryRevision>, ISala
         _dbContext.Set<SalaryRevision>()
             .Include(r => r.Employee).ThenInclude(e => e.Department)
             .Include(r => r.CurrentStructure)
-            .Include(r => r.NewStructure);
+            .Include(r => r.NewStructure)
+            .Include(r => r.Arrears);
 
     /// <inheritdoc />
     public async Task<List<SalaryRevision>> GetForCompanyAsync(int companyId, SalaryRevisionStatus? status, int? employeeId,

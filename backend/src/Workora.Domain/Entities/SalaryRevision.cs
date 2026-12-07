@@ -84,6 +84,12 @@ public class SalaryRevision : TenantAuditableEntity, ICompanyScoped
     /// <summary>Gets whether a decision is still to come.</summary>
     public bool IsPending => Status is SalaryRevisionStatus.PendingHr or SalaryRevisionStatus.PendingFinance;
 
+    /// <summary>Arrears worked out on approval for months already paid at the old salary.</summary>
+    public List<SalaryArrear> Arrears { get; private set; } = new();
+
+    /// <summary>Adds the arrears worked out on approval.</summary>
+    public void AddArrears(IEnumerable<SalaryArrear> arrears) => Arrears.AddRange(arrears);
+
     private SalaryRevision() { }
 
     /// <summary>

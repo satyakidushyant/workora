@@ -9,7 +9,11 @@ public sealed record SalaryRevisionDto(
     string CurrentStructureName, string? NewStructureName, DateOnly EffectiveFrom, string Reason, SalaryRevisionStatus Status,
     string ProposedByName, DateTimeOffset ProposedAt, string? HrReviewedByName, DateTimeOffset? HrReviewedAt, string? HrNote,
     string? DecidedByName, DateTimeOffset? DecidedAt, string? DecisionNote,
-    bool CanForward, bool CanApprove, bool CanReject, bool CanCancel);
+    bool CanForward, bool CanApprove, bool CanReject, bool CanCancel, IReadOnlyList<SalaryArrearDto> Arrears, decimal ArrearsTotal);
+
+/// <summary>What a revision adds to a month already paid at the old salary; <c>PayrollRunId</c> is the run that paid it.</summary>
+public sealed record SalaryArrearDto(int PeriodYear, int PeriodMonth, string Month, decimal PaidDays, decimal PaidGross, decimal RevisedGross, decimal Amount,
+    int? PayrollRunId);
 
 /// <summary>The revisions the caller sees and what the caller may do.</summary>
 public sealed record SalaryRevisionListDto(
@@ -26,4 +30,4 @@ public sealed record SalaryStructureOptionDto(int Id, string Name);
 /// <summary>What the propose form needs.</summary>
 public sealed record SalaryRevisionOptionsDto(
     IReadOnlyList<SalaryRevisionCandidateDto> Employees, IReadOnlyList<SalaryStructureOptionDto> Structures, DateOnly? EarliestDate,
-    string? LastPaidMonth);
+    string? LastPaidMonth, DateOnly? ArrearsBefore);

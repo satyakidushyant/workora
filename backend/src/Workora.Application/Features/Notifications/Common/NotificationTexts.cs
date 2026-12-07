@@ -104,6 +104,10 @@ public static class NotificationTexts
         new(M.SalaryRevisionRejectedTitle, string.Format(Invariant, M.SalaryRevisionRejectedFormat, employee, reason.Trim()),
             NotificationType.Warning, NotificationLimits.SalaryRevisionsUrl);
 
+    /// <summary>To the employee: arrears for months already paid come with the next salary.</summary>
+    public static NotificationContent SalaryArrears(decimal amount, string months) =>
+        new(M.SalaryArrearsTitle, string.Format(Invariant, M.SalaryArrearsFormat, Money(amount), months), NotificationType.Success, NotificationLimits.MyPayslipsUrl);
+
     /// <summary>To the assignee of a new or reassigned task.</summary>
     public static NotificationContent TaskAssigned(string by, string title, DateOnly due, int taskId) =>
         new(M.TaskAssignedTitle, string.Format(Invariant, M.TaskAssignedFormat, by, title, Day(due)),

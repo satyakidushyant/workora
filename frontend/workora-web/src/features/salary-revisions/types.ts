@@ -33,6 +33,23 @@ export interface SalaryRevision {
   canApprove: boolean;
   canReject: boolean;
   canCancel: boolean;
+  /** What the revision adds to months already paid at the old salary, oldest first. */
+  arrears: SalaryArrear[];
+  arrearsTotal: number;
+}
+
+/** A month paid at the old salary and what the revision adds to it; paid by the next payroll. */
+export interface SalaryArrear {
+  periodYear: number;
+  periodMonth: number;
+  /** "June 2026". */
+  month: string;
+  paidDays: number;
+  paidGross: number;
+  revisedGross: number;
+  amount: number;
+  /** The payroll run that paid it; null while owed. */
+  payrollRunId: number | null;
 }
 
 export interface SalaryRevisionList {
@@ -58,9 +75,11 @@ export interface SalaryRevisionCandidate {
 export interface SalaryRevisionOptions {
   employees: SalaryRevisionCandidate[];
   structures: { id: number; name: string }[];
-  /** The first day after the last paid month; null when no payroll is approved yet. */
+  /** The earliest day a revision may start (a raise reaches back 12 months); null when no payroll is approved yet. */
   earliestDate: string | null;
   lastPaidMonth: string | null;
+  /** A raise dated before this day is paid back as arrears; a cut cannot start before it. */
+  arrearsBefore: string | null;
 }
 
 export interface ProposeSalaryRevisionInput {

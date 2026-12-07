@@ -3,6 +3,7 @@ using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.SalaryRevisions.Commands;
 using Workora.Application.Features.SalaryRevisions.Common;
 using Workora.Application.Features.SalaryRevisions.DTOs;
@@ -41,11 +42,12 @@ public class SalaryRevisionHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPayrollRepository _payroll;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public SalaryRevisionHandlers(ISalaryRevisionRepository revisions, ISalaryStructureRepository structures, IEmployeeRepository employees,
         IUserRepository users, ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock,
-        INotifier notifier, IUnitOfWork unitOfWork)
+        INotifier notifier, IUnitOfWork unitOfWork, IPayrollRepository payroll)
     {
         _revisions = revisions;
         _structures = structures;
@@ -57,6 +59,7 @@ public class SalaryRevisionHandlers :
         _clock = clock;
         _notifier = notifier;
         _unitOfWork = unitOfWork;
+        _payroll = payroll;
     }
 
     /// <summary>Who is asking and what they may do.</summary>
@@ -110,7 +113,11 @@ public class SalaryRevisionHandlers :
         r.Kind, r.Value, r.CurrentSalary, r.NewSalary, r.NewSalary - r.CurrentSalary, SalaryRevisionRules.ChangePercent(r.CurrentSalary, r.NewSalary),
         r.CurrentStructure.Name, r.NewStructure?.Name, r.EffectiveFrom, r.Reason, r.Status,
         r.ProposedByName, r.ProposedAt, r.HrReviewedByName, r.HrReviewedAt, r.HrNote, r.DecidedByName, r.DecidedAt, r.DecisionNote,
-        c.CanForward(r), c.CanApproveIt(r), c.CanReject(r), c.CanCancel(r));
+        c.CanForward(r), c.CanApproveIt(r), c.CanReject(r), c.CanCancel(r),
+        r.Arrears.OrderBy(a => a.PeriodYear).ThenBy(a => a.PeriodMonth)
+            .Select(a => new SalaryArrearDto(a.PeriodYear, a.PeriodMonth, SalaryRevisionRules.MonthName(a.PeriodYear * 12 + a.PeriodMonth - 1), a.PaidDays,
+                a.PaidGross, a.RevisedGross, a.Amount, a.PayrollRunId)).ToList(),
+        r.Arrears.Sum(a => a.Amount));
 
     /// <summary>
     /// The date rules every revision meets when proposed and again when approved: the employee is still employed then, it is not before
@@ -126,13 +133,44 @@ public class SalaryRevisionHandlers :
             return ("effectiveFrom", string.Format(SalaryRevisionMessages.BeforeJoiningFormat, name, SalaryRevisionRules.Day(employee.HireDate)));
         if (from > Today.AddDays(SalaryRevisionLimits.MaxDaysAhead))
             return ("effectiveFrom", string.Format(SalaryRevisionMessages.TooFarAheadFormat, SalaryRevisionLimits.MaxDaysAhead));
+        // A paid month may be revised (its arrears are paid later), up to a year back.
         var lastPaid = await _revisions.GetLastPaidPeriodAsync(employee.CompanyId, cancellationToken);
-        if (from < SalaryRevisionRules.FirstOpenDay(lastPaid))
-            return ("effectiveFrom", string.Format(SalaryRevisionMessages.PayrollPaidFormat,
-                SalaryRevisionRules.MonthName(lastPaid!.Value), SalaryRevisionRules.Day(SalaryRevisionRules.FirstOpenDay(lastPaid))));
+        var earliest = SalaryRevisionRules.EarliestArrearsDay(Today);
+        if (from < SalaryRevisionRules.FirstOpenDay(lastPaid) && from < earliest)
+            return ("effectiveFrom", string.Format(SalaryRevisionMessages.TooFarBackFormat, SalaryRevisionLimits.MaxArrearMonths, SalaryRevisionRules.Day(earliest)));
         if (await _structures.HasAssignmentStartingFromAsync(employee.Id, from, cancellationToken))
             return ("effectiveFrom", string.Format(SalaryRevisionMessages.LaterSalaryFormat, name, SalaryRevisionRules.Day(from)));
         return null;
+    }
+
+    // Only a raise reaches back into a paid month: nothing is recovered from pay already made.
+    private async Task<string?> CutProblemAsync(int companyId, DateOnly from, decimal current, decimal next, CancellationToken cancellationToken)
+    {
+        if (next >= current) return null;
+        var lastPaid = await _revisions.GetLastPaidPeriodAsync(companyId, cancellationToken);
+        var open = SalaryRevisionRules.FirstOpenDay(lastPaid);
+        return from < open
+            ? string.Format(SalaryRevisionMessages.PayrollPaidFormat, SalaryRevisionRules.MonthName(lastPaid!.Value), SalaryRevisionRules.Day(open))
+            : null;
+    }
+
+    // The employee's months paid by an approved regular payroll from the revision's month on, and what the revision adds to each.
+    private async Task<List<SalaryArrear>> ArrearsAsync(SalaryRevision r, EmployeeSalaryAssignment current, CancellationToken cancellationToken)
+    {
+        var from = r.EffectiveFrom;
+        var slips = (await _payroll.GetEmployeePayslipsForPeriodAsync(r.EmployeeId, from.Year * 12 + from.Month, int.MaxValue, cancellationToken))
+            ?? (IReadOnlyList<Payslip>)Array.Empty<Payslip>();
+        var paid = slips.Where(p => p.PayrollRun is { IsOffCycle: false, Status: PayrollStatus.Approved or PayrollStatus.Disbursed }).ToList();
+        if (paid.Count == 0) return new List<SalaryArrear>();
+
+        var newStructure = r.NewStructureId is int id ? await _structures.GetWithComponentsAsync(id, cancellationToken) : current.SalaryStructure;
+        var months = paid.Select(p => new SalaryRevisionRules.PaidMonth(p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth,
+            p.PaidDays ?? PayrollCalculator.PaidDays(p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth, r.Employee.HireDate, r.Employee.TerminationDate).PaidDays));
+        var now = _clock.UtcNow;
+        return SalaryRevisionRules.Arrears(months, current.BaseSalary, SalaryRevisionRules.Components(current.SalaryStructure), r.NewSalary,
+                SalaryRevisionRules.Components(newStructure))
+            .Select(a => SalaryArrear.Create(r.CompanyId, r.EmployeeId, a.Year, a.Month, a.PaidDays, a.PaidGross, a.RevisedGross, now))
+            .ToList();
     }
 
     #region Queries
@@ -169,9 +207,12 @@ public class SalaryRevisionHandlers :
         var structures = (await _structures.GetByCompanyIdAsync(companyId.Value, cancellationToken))
             .Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => new SalaryStructureOptionDto(s.Id, s.Name)).ToList();
         var lastPaid = await _revisions.GetLastPaidPeriodAsync(companyId.Value, cancellationToken);
+        var firstOpen = SalaryRevisionRules.FirstOpenDay(lastPaid);
+        var earliest = SalaryRevisionRules.EarliestArrearsDay(Today);
         return ApiResponse<SalaryRevisionOptionsDto>.Success(new SalaryRevisionOptionsDto(candidates, structures,
-            lastPaid.HasValue ? SalaryRevisionRules.FirstOpenDay(lastPaid) : null,
-            lastPaid.HasValue ? SalaryRevisionRules.MonthName(lastPaid.Value) : null), SalaryRevisionMessages.OptionsListed);
+            lastPaid.HasValue ? (firstOpen < earliest ? firstOpen : earliest) : null,
+            lastPaid.HasValue ? SalaryRevisionRules.MonthName(lastPaid.Value) : null,
+            lastPaid.HasValue ? firstOpen : null), SalaryRevisionMessages.OptionsListed);
     }
     #endregion
 
@@ -212,6 +253,8 @@ public class SalaryRevisionHandlers :
             return FieldFail<SalaryRevisionDto>("value",
                 string.Format(SalaryRevisionMessages.NewSalaryRangeFormat, CompanySettingCatalog.Amount(SalaryRevisionLimits.MaxSalary)));
         if (newSalary == current.BaseSalary && newStructureId == null) return FieldFail<SalaryRevisionDto>("value", SalaryRevisionMessages.NoChange);
+        if (await CutProblemAsync(companyId.Value, request.EffectiveFrom, current.BaseSalary, newSalary, cancellationToken) is { } cut)
+            return FieldFail<SalaryRevisionDto>("effectiveFrom", cut);
 
         var revision = SalaryRevision.Propose(companyId.Value, employee.Id, request.Kind, request.Value, current.BaseSalary, newSalary,
             current.SalaryStructureId, newStructureId, request.EffectiveFrom, request.Reason!.Trim(), caller.UserId, caller.EmployeeId, caller.Name,
@@ -253,12 +296,17 @@ public class SalaryRevisionHandlers :
         var current = await _structures.GetActiveEmployeeAssignmentAsync(revision.EmployeeId, revision.EffectiveFrom, cancellationToken);
         if (current == null || current.BaseSalary != revision.CurrentSalary || current.SalaryStructureId != revision.CurrentStructureId)
             return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.SalaryChanged);
+        if (await CutProblemAsync(revision.CompanyId, revision.EffectiveFrom, revision.CurrentSalary, revision.NewSalary, cancellationToken) is { } cut)
+            return FieldFail<SalaryRevisionDto>("effectiveFrom", cut);
 
+        // Months already paid at the old salary are owed the difference, paid by the next payroll.
+        var arrears = await ArrearsAsync(revision, current, cancellationToken);
         var endedOn = current.EffectiveTo;
         current.EndAssignment(revision.EffectiveFrom.AddDays(-1));
         await _structures.AssignStructureAsync(EmployeeSalaryAssignment.Create(revision.EmployeeId, revision.NewStructureId ?? current.SalaryStructureId,
             revision.NewSalary, revision.EffectiveFrom, endedOn), cancellationToken);
         revision.Approve(caller.Name, Clean(request.Note), _clock.UtcNow);
+        revision.AddArrears(arrears);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var employeeName = FullName(revision.Employee);
@@ -267,8 +315,14 @@ public class SalaryRevisionHandlers :
         if (revision.ProposedByEmployeeId is int proposer && proposer != revision.EmployeeId)
             await _notifier.NotifyAsync(NotificationRecipients.Employees(proposer),
                 NotificationTexts.SalaryRevisionApproved(employeeName, revision.CurrentSalary, revision.NewSalary, revision.EffectiveFrom), cancellationToken);
+        var owed = arrears.Sum(a => a.Amount);
+        var months = SalaryRevisionRules.MonthsText(arrears.Select(a => (a.PeriodYear, a.PeriodMonth)));
+        if (owed > 0)
+            await _notifier.NotifyAsync(NotificationRecipients.Employees(revision.EmployeeId), NotificationTexts.SalaryArrears(owed, months), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Approved);
+        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), owed > 0
+            ? string.Format(SalaryRevisionMessages.ApprovedWithArrearsFormat, CompanySettingCatalog.Amount(owed), months)
+            : SalaryRevisionMessages.Approved);
     }
 
     /// <inheritdoc />

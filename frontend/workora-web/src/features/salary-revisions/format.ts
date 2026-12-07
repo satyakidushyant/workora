@@ -1,6 +1,6 @@
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
 import { formatMoney } from '@/features/payroll/format';
-import type { SalaryRevision, SalaryRevisionKind, SalaryRevisionStatusCode } from './types';
+import type { SalaryArrear, SalaryRevision, SalaryRevisionKind, SalaryRevisionStatusCode } from './types';
 
 export function revisionTone(status: SalaryRevisionStatusCode): BadgeTone {
   switch (status) {
@@ -31,4 +31,23 @@ export function defaultEffectiveFrom(today: string, earliest: string | null): st
   const m = Number(today.slice(5, 7));
   const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
   return earliest && earliest > next ? earliest : next;
+}
+
+/** Arrears in a line: "Arrears ₹8,400.00 to be paid", "… paid", or "₹4,200.00 of ₹8,400.00 paid"; null when none. */
+export function arrearsText(r: Pick<SalaryRevision, 'arrears' | 'arrearsTotal'>): string | null {
+  if (!r.arrears.length) return null;
+  const paid = r.arrears.filter((a) => a.payrollRunId != null).reduce((s, a) => s + a.amount, 0);
+  if (paid === 0) return `Arrears ₹${formatMoney(r.arrearsTotal)} to be paid`;
+  if (paid === r.arrearsTotal) return `Arrears ₹${formatMoney(r.arrearsTotal)} paid`;
+  return `Arrears ₹${formatMoney(paid)} of ₹${formatMoney(r.arrearsTotal)} paid`;
+}
+
+/** Whether a revision from this day reaches into months already paid. */
+export function reachesPaidMonths(effectiveFrom: string, arrearsBefore: string | null): boolean {
+  return !!arrearsBefore && !!effectiveFrom && effectiveFrom < arrearsBefore;
+}
+
+/** Paid, or to be paid with the next payroll. */
+export function arrearState(a: Pick<SalaryArrear, 'payrollRunId'>): string {
+  return a.payrollRunId != null ? 'Paid' : 'With the next payroll';
 }

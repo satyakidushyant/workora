@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -19,6 +20,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
     private readonly IExpenseClaimRepository _expenseClaimRepository;
     private readonly IOvertimeRequestRepository _overtimeRepository;
     private readonly ILeaveEncashmentRepository _encashments;
+    private readonly ISalaryArrearRepository _arrears;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -32,9 +34,11 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         IOvertimeRequestRepository overtimeRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        ILeaveEncashmentRepository encashments)
+        ILeaveEncashmentRepository encashments,
+        ISalaryArrearRepository arrears)
     {
         _encashments = encashments;
+        _arrears = arrears;
         _payrollRepository = payrollRepository;
         _loanRepository = loanRepository;
         _expenseClaimRepository = expenseClaimRepository;
@@ -67,6 +71,15 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.CancelOffCycleRunsFirst);
         }
 
+        // Arrears worked out against this month's payslips: once one is paid the month stands; otherwise they go with it.
+        var arrearsOfMonth = run.Status == PayrollStatus.Approved && !run.IsOffCycle
+            ? await _arrears.GetForMonthAsync(run.CompanyId, run.PeriodYear, run.PeriodMonth, cancellationToken)
+            : new List<SalaryArrear>();
+        if (arrearsOfMonth.Any(a => a.PayrollRunId.HasValue))
+        {
+            return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.ArrearsAlreadyPaid);
+        }
+
         if (run.Status == PayrollStatus.Approved)
         {
             // Give back what the approval settled: instalments become due again, claims and overtime payable again.
@@ -89,6 +102,17 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
             foreach (var encashment in await _encashments.GetPaidByRunAsync(run.Id, cancellationToken))
             {
                 encashment.UndoPayment();
+            }
+
+            foreach (var arrear in await _arrears.GetPaidByRunAsync(run.Id, cancellationToken))
+            {
+                arrear.UndoPayment();
+            }
+
+            // Calculated again, the month pays the revised salary itself.
+            foreach (var arrear in arrearsOfMonth)
+            {
+                _arrears.Remove(arrear);
             }
         }
 

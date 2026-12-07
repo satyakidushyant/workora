@@ -31,6 +31,8 @@ public class SalaryRevisionHandlersTests
     private readonly Mock<IDateTimeProvider> _clock = new();
     private readonly Mock<INotifier> _notifier = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
+    private readonly Mock<IPayrollRepository> _payroll = new();
+    private readonly List<Payslip> _paid = new();
 
     private readonly List<SalaryRevision> _stored = new();
     private readonly List<EmployeeSalaryAssignment> _assigned = new();
@@ -74,10 +76,13 @@ public class SalaryRevisionHandlersTests
             .ReturnsAsync((int _, int id, CancellationToken _) => _stored.FirstOrDefault(s => s.Id == id));
         _revisions.Setup(r => r.GetForCompanyAsync(Company, null, null, It.IsAny<CancellationToken>())).ReturnsAsync(() => _stored.ToList());
         _unitOfWork.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
+        _payroll.Setup(p => p.GetEmployeePayslipsForPeriodAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((int employeeId, int from, int _, CancellationToken _) =>
+                _paid.Where(p => p.EmployeeId == employeeId && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth >= from).ToList());
     }
 
     private SalaryRevisionHandlers Handler() => new(_revisions.Object, _structures.Object, _employees.Object, _users.Object, _self.Object,
-        _user.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
+        _user.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _payroll.Object);
 
     private void As(Employee? me, params string[] permissions)
     {
@@ -131,15 +136,41 @@ public class SalaryRevisionHandlersTests
     }
 
     [Fact]
-    public async Task A_date_in_a_paid_month_is_refused()
+    public async Task A_cut_cannot_start_in_a_paid_month_and_a_raise_reaches_back_a_year_at_most()
     {
         As(_manager, PolicyNames.Salary.Propose);
         _revisions.Setup(r => r.GetLastPaidPeriodAsync(Company, It.IsAny<CancellationToken>())).ReturnsAsync(2026 * 12 + 5);
 
-        var result = await Propose(_asha.Id, from: new DateOnly(2026, 6, 1));
+        var cut = await Propose(_asha.Id, percent: -10m, from: new DateOnly(2026, 6, 1));
+        cut.Message.Should().Be(string.Format(SalaryRevisionMessages.PayrollPaidFormat, "June 2026", "1 Jul 2026"));
+        cut.Errors!.Single().Field.Should().Be("effectiveFrom");
 
-        result.Message.Should().Be(string.Format(SalaryRevisionMessages.PayrollPaidFormat, "June 2026", "1 Jul 2026"));
-        (await Propose(_asha.Id, from: July)).IsSuccess.Should().BeTrue();
+        var tooEarly = await Propose(_asha.Id, from: new DateOnly(2025, 5, 31));
+        tooEarly.Message.Should().Be(string.Format(SalaryRevisionMessages.TooFarBackFormat, 12, "1 Jun 2025"));
+
+        (await Propose(_asha.Id, from: new DateOnly(2025, 6, 1))).IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Approving_a_raise_into_paid_months_works_out_the_arrears_of_each()
+    {
+        _revisions.Setup(r => r.GetLastPaidPeriodAsync(Company, It.IsAny<CancellationToken>())).ReturnsAsync(2026 * 12 + 5);
+        _paid.Add(Slip(_asha.Id, 2026, 5, 31m, PayrollStatus.Disbursed));
+        _paid.Add(Slip(_asha.Id, 2026, 6, 15m, PayrollStatus.Approved));
+        _paid.Add(Slip(_asha.Id, 2026, 6, 30m, PayrollStatus.Approved, offCycle: true));
+        _paid.Add(Slip(_asha.Id, 2026, 4, 30m, PayrollStatus.Approved));
+        As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
+        var id = (await Propose(_asha.Id, from: new DateOnly(2026, 5, 20))).Data!.Id;
+        As(_ravi, PolicyNames.Salary.Propose, PolicyNames.Salary.Manage);
+
+        var result = await Handler().Handle(new ApproveSalaryRevisionCommand(id, null), default);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Data!.Arrears.Select(a => (a.Month, a.Amount)).Should().Equal(("May 2026", 3_000m), ("June 2026", 1_500m));
+        result.Data.ArrearsTotal.Should().Be(4_500m);
+        result.Message.Should().Be(string.Format(SalaryRevisionMessages.ApprovedWithArrearsFormat, "4,500", "May 2026, June 2026"));
+        _notifier.Verify(n => n.NotifyAsync(It.Is<NotificationRecipients>(r => r.EmployeeIds!.Contains(_asha.Id)),
+            It.Is<NotificationContent>(c => c.Title == NotificationMessages.SalaryArrearsTitle), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -187,6 +218,20 @@ public class SalaryRevisionHandlersTests
         list.Data.Items.Single().CanCancel.Should().BeFalse();
     }
 
+    private static Payslip Slip(int employeeId, int year, int month, decimal paidDays, PayrollStatus status, bool offCycle = false)
+    {
+        var run = (PayrollRun)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(PayrollRun));
+        Set(run, "PeriodYear", year);
+        Set(run, "PeriodMonth", month);
+        Set(run, "Status", status);
+        Set(run, "RunType", offCycle ? PayrollRunType.OffCycle : PayrollRunType.Regular);
+        var slip = (Payslip)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Payslip));
+        Set(slip, "EmployeeId", employeeId);
+        Set(slip, "PaidDays", (decimal?)paidDays);
+        Set(slip, "PayrollRun", run);
+        return slip;
+    }
+
     private EmployeeSalaryAssignment Salary(int employeeId, decimal basic)
     {
         var a = EmployeeSalaryAssignment.Create(employeeId, _staff.Id, basic, new DateOnly(2025, 1, 1));
@@ -201,6 +246,8 @@ public class SalaryRevisionHandlersTests
         Set(s, "CompanyId", Company);
         Set(s, "Name", name);
         Set(s, "IsActive", true);
+        typeof(SalaryStructure).GetField("_components", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .SetValue(s, new List<SalaryComponent>());
         return s;
     }
 

@@ -290,6 +290,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<LeaveEncashment> LeaveEncashments { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the SalaryArrears table.
+    /// </summary>
+    public DbSet<SalaryArrear> SalaryArrears { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the Documents table.
     /// </summary>
     public DbSet<Document> Documents { get; set; } = null!;

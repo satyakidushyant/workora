@@ -26,4 +26,7 @@ public static class SalaryRevisionLimits
 
     /// <summary>The most revisions one list returns.</summary>
     public const int MaxListed = 500;
+
+    /// <summary>How many months back a raise may start, its arrears paid for months already paid at the old salary.</summary>
+    public const int MaxArrearMonths = 12;
 }

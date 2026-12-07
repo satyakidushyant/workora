@@ -34,7 +34,9 @@ public static class SalaryRevisionMessages
     public const string HasLeftFormat = "{0} has left the company.";
     public const string BeforeJoiningFormat = "The revision cannot apply before {0} joined on {1}.";
     public const string TooFarAheadFormat = "Choose a date within {0} days from today.";
-    public const string PayrollPaidFormat = "Payroll for {0} is already approved. Choose a date from {1}.";
+    public const string PayrollPaidFormat = "Payroll for {0} is already approved, and only a raise can start in a paid month. Choose a date from {1}.";
+    public const string TooFarBackFormat = "Arrears are paid for at most {0} months back. Choose a date from {1}.";
+    public const string ApprovedWithArrearsFormat = "Salary revision approved. Arrears of \u20b9{0} for {1} are paid with the next payroll.";
     public const string AlreadyOpenFormat = "{0} already has a salary revision waiting for a decision.";
     public const string NoSalaryFormat = "{0} has no salary on {1}. Assign a salary first.";
     public const string LaterSalaryFormat = "A salary of {0} already starts on or after {1}. Choose a later date.";

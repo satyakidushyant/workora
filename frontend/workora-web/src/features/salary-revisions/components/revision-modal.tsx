@@ -9,7 +9,7 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { formatMoney } from '@/features/payroll/format';
-import { changeText } from '../format';
+import { arrearState, changeText } from '../format';
 import { useRefreshSalaryRevisions } from '../hooks/useSalaryRevisions';
 import { SalaryRevisionMessages as Msg, SalaryRevisionStatusLabels } from '../messages';
 import { salaryRevisionsService as svc } from '../services/salary-revisions.service';
@@ -79,6 +79,33 @@ export function RevisionModal({ revision: r, onOpenChange }: { revision: SalaryR
           <p className="text-slate-500">{Msg.Reason}</p>
           <p className="text-slate-900 dark:text-slate-100">{r.reason}</p>
         </div>
+        {r.arrears.length > 0 && (
+          <div className="text-sm">
+            <p className="font-medium text-slate-900 dark:text-slate-100">{Msg.Arrears}</p>
+            <p className="mb-2 text-xs text-slate-500">{Msg.ArrearsIntro}</p>
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-slate-500">
+                <tr><th className="py-1 font-normal">Month</th><th className="py-1 text-right font-normal">Paid</th><th className="py-1 text-right font-normal">Revised</th><th className="py-1 text-right font-normal">Owed</th><th className="py-1 pl-3 font-normal">State</th></tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {r.arrears.map((a) => (
+                  <tr key={`${a.periodYear}-${a.periodMonth}`} className="border-t border-slate-100 dark:border-slate-800">
+                    <td className="py-1">{a.month}</td>
+                    <td className="py-1 text-right">₹{formatMoney(a.paidGross)}</td>
+                    <td className="py-1 text-right">₹{formatMoney(a.revisedGross)}</td>
+                    <td className="py-1 text-right font-medium text-slate-900 dark:text-slate-100">₹{formatMoney(a.amount)}</td>
+                    <td className="py-1 pl-3 text-xs text-slate-500">{arrearState(a)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t border-slate-200 dark:border-slate-700">
+                  <td className="py-1 font-medium" colSpan={3}>{Msg.ArrearsTotal}</td>
+                  <td className="py-1 text-right font-medium text-slate-900 dark:text-slate-100">₹{formatMoney(r.arrearsTotal)}</td>
+                  <td />
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
         <ul className="space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-slate-800">
           <li>{Msg.ProposedBy(r.proposedByName, when(r.proposedAt))}</li>
           {r.hrReviewedByName && r.hrReviewedAt && <li>{Msg.ReviewedBy(r.hrReviewedByName, when(r.hrReviewedAt))}{r.hrNote ? `: ${r.hrNote}` : ''}</li>}

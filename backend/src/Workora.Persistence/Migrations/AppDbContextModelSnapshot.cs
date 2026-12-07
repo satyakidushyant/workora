@@ -5922,6 +5922,127 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("role_permissions", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.SalaryArrear", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("ApprovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("approved_at");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("employee_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<decimal>("PaidDays")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("paid_days");
+
+                    b.Property<decimal>("PaidGross")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("paid_gross");
+
+                    b.Property<int?>("PayrollRunId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payroll_run_id");
+
+                    b.Property<int>("PeriodMonth")
+                        .HasColumnType("integer")
+                        .HasColumnName("period_month");
+
+                    b.Property<int>("PeriodYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("period_year");
+
+                    b.Property<decimal>("RevisedGross")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("revised_gross");
+
+                    b.Property<int>("SalaryRevisionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("salary_revision_id");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_salary_arrears");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_salary_arrears_employee_id");
+
+                    b.HasIndex("PayrollRunId")
+                        .HasDatabaseName("ix_salary_arrears_payroll_run_id");
+
+                    b.HasIndex("SalaryRevisionId")
+                        .HasDatabaseName("ix_salary_arrears_salary_revision_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_salary_arrears_tenant_id");
+
+                    b.HasIndex("CompanyId", "PayrollRunId")
+                        .HasDatabaseName("ix_salary_arrears_company_id_payroll_run_id");
+
+                    b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth")
+                        .HasDatabaseName("ix_salary_arrears_company_id_period_year_period_month");
+
+                    b.ToTable("salary_arrears", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.SalaryComponent", b =>
                 {
                     b.Property<int>("Id")
@@ -8471,6 +8592,29 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.SalaryArrear", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Employee", null)
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_salary_arrears_employees_employee_id");
+
+                    b.HasOne("Workora.Domain.Entities.PayrollRun", null)
+                        .WithMany()
+                        .HasForeignKey("PayrollRunId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_salary_arrears_payroll_runs_payroll_run_id");
+
+                    b.HasOne("Workora.Domain.Entities.SalaryRevision", null)
+                        .WithMany("Arrears")
+                        .HasForeignKey("SalaryRevisionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_salary_arrears_salary_revisions_salary_revision_id");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.SalaryComponent", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.SalaryStructure", "SalaryStructure")
@@ -8798,6 +8942,11 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("RolePermissions");
 
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.SalaryRevision", b =>
+                {
+                    b.Navigation("Arrears");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.SalaryStructure", b =>

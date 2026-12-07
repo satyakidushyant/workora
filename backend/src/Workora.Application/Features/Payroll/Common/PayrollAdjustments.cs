@@ -33,6 +33,12 @@ public static class PayrollAdjustments
     /// <summary>Payslip name of paid-out leave.</summary>
     public const string EncashmentName = "Leave encashment";
 
+    /// <summary>Payslip code of salary arrears.</summary>
+    public const string ArrearsCode = "ARREAR";
+
+    /// <summary>Payslip name of salary arrears.</summary>
+    public const string ArrearsName = "Salary arrears";
+
     /// <summary>Overtime is paid at twice the ordinary hourly rate.</summary>
     public const decimal OvertimeMultiplier = 2m;
 
@@ -51,6 +57,9 @@ public static class PayrollAdjustments
     /// <summary>An approved leave encashment not yet paid.</summary>
     public sealed record PayableEncashment(int Id, decimal Days);
 
+    /// <summary>Salary arrears not yet paid.</summary>
+    public sealed record PayableArrear(int Id, decimal Amount);
+
     /// <summary>An unpaid loan instalment, due on or before the payroll month's end.</summary>
     public sealed record DueInstalment(int Id, DateOnly DueDate, decimal Amount);
 
@@ -66,7 +75,9 @@ public static class PayrollAdjustments
         IReadOnlyList<int> ClaimIds,
         IReadOnlyList<int> InstalmentIds,
         decimal EncashmentPay = 0m,
-        IReadOnlyDictionary<int, decimal>? EncashmentAmounts = null)
+        IReadOnlyDictionary<int, decimal>? EncashmentAmounts = null,
+        decimal ArrearsPay = 0m,
+        IReadOnlyList<int>? ArrearIds = null)
     {
         /// <summary>The extra payslip lines (none when nothing was included).</summary>
         public IReadOnlyList<PayrollCalculator.Line> Lines
@@ -82,6 +93,11 @@ public static class PayrollAdjustments
                 if (EncashmentPay > 0)
                 {
                     lines.Add(new PayrollCalculator.Line(EncashmentName, EncashmentCode, ComponentType.Earning, EncashmentPay));
+                }
+
+                if (ArrearsPay > 0)
+                {
+                    lines.Add(new PayrollCalculator.Line(ArrearsName, ArrearsCode, ComponentType.Earning, ArrearsPay));
                 }
 
                 if (Reimbursement > 0)
@@ -135,8 +151,11 @@ public static class PayrollAdjustments
         IEnumerable<PayableOvertime>? overtime = null,
         decimal monthlyBasic = 0m,
         decimal overtimeRate = OvertimeMultiplier,
-        IEnumerable<PayableEncashment>? encashments = null)
+        IEnumerable<PayableEncashment>? encashments = null,
+        IEnumerable<PayableArrear>? arrears = null)
     {
+        var arrearList = (arrears ?? Array.Empty<PayableArrear>()).Where(a => a.Amount > 0).OrderBy(a => a.Id).ToList();
+        var arrearsPay = arrearList.Sum(a => a.Amount);
         var encashmentAmounts = new Dictionary<int, decimal>();
         foreach (var e in (encashments ?? Array.Empty<PayableEncashment>()).OrderBy(e => e.Id))
         {
@@ -161,7 +180,7 @@ public static class PayrollAdjustments
         var overtimePay = overtimeAmounts.Values.Sum();
         var claimList = claims.Where(c => c.Amount > 0).OrderBy(c => c.Id).ToList();
         var reimbursement = claimList.Sum(c => c.Amount);
-        var available = net + overtimePay + encashmentPay + reimbursement;
+        var available = net + overtimePay + encashmentPay + arrearsPay + reimbursement;
 
         var recovered = 0m;
         var instalmentIds = new List<int>();
@@ -182,9 +201,9 @@ public static class PayrollAdjustments
         }
 
         return new Outcome(
-            gross + overtimePay + encashmentPay + reimbursement,
+            gross + overtimePay + encashmentPay + arrearsPay + reimbursement,
             deductions + recovered,
-            net + overtimePay + encashmentPay + reimbursement - recovered,
+            net + overtimePay + encashmentPay + arrearsPay + reimbursement - recovered,
             overtimePay,
             reimbursement,
             recovered,
@@ -192,6 +211,8 @@ public static class PayrollAdjustments
             claimList.Select(c => c.Id).ToList(),
             instalmentIds,
             encashmentPay,
-            encashmentAmounts);
+            encashmentAmounts,
+            arrearsPay,
+            arrearList.Select(a => a.Id).ToList());
     }
 }

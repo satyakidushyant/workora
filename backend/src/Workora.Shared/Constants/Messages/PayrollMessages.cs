@@ -57,6 +57,7 @@ public static class PayrollMessages
     public const string OffCycleRunCreated = "Off-cycle run added. Approve it to pay the adjustments.";
     public const string OffCycleIsNotRecalculated = "An off-cycle run is not recalculated. Cancel it and add a new one.";
     public const string CancelOffCycleRunsFirst = "This month has off-cycle runs. Cancel them before cancelling the payroll.";
+    public const string ArrearsAlreadyPaid = "Salary arrears worked out against this month were already paid by a later payroll, so it cannot be cancelled.";
     public const string EnterTheReason = "Enter why the correction is made.";
     public const string AddAtLeastOneAdjustment = "Add at least one adjustment.";
     public const string TooManyAdjustments = "Add at most 500 adjustments.";

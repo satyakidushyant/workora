@@ -13,7 +13,7 @@ import { formatMoney } from '@/features/payroll/format';
 import { ProposeRevisionModal } from '@/features/salary-revisions/components/propose-revision-modal';
 import { RevisionModal } from '@/features/salary-revisions/components/revision-modal';
 import { RevisionStatusBadge } from '@/features/salary-revisions/components/revision-status';
-import { changeText } from '@/features/salary-revisions/format';
+import { arrearsText, changeText } from '@/features/salary-revisions/format';
 import { useSalaryRevisions } from '@/features/salary-revisions/hooks/useSalaryRevisions';
 import { SalaryRevisionMessages as Msg, SalaryRevisionStatusLabels } from '@/features/salary-revisions/messages';
 import type { SalaryRevision } from '@/features/salary-revisions/types';
@@ -35,7 +35,12 @@ export default function SalaryRevisionsPage() {
     ) },
     { key: 'from', header: 'From', cell: (r) => formatDate(r.effectiveFrom) },
     { key: 'by', header: 'Proposed by', cell: (r) => r.proposedByName },
-    { key: 'status', header: 'Status', cell: (r) => <RevisionStatusBadge status={r.status} /> },
+    { key: 'status', header: 'Status', cell: (r) => (
+      <div>
+        <RevisionStatusBadge status={r.status} />
+        {arrearsText(r) && <p className="mt-1 text-xs tabular-nums text-slate-500">{arrearsText(r)}</p>}
+      </div>
+    ) },
   ];
 
   return (

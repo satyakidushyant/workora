@@ -11,7 +11,7 @@ import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { toast } from '@workora/shared/store/toast.store';
 import { formatMoney } from '@/features/payroll/format';
 import { localToday } from '@/lib/dates';
-import { defaultEffectiveFrom, previewSalary } from '../format';
+import { defaultEffectiveFrom, previewSalary, reachesPaidMonths } from '../format';
 import { useRefreshSalaryRevisions, useSalaryRevisionOptions } from '../hooks/useSalaryRevisions';
 import { SalaryRevisionMessages as Msg } from '../messages';
 import { proposeRevisionSchema, type ProposeRevisionForm } from '../schemas/salary-revision.schema';
@@ -40,6 +40,7 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
   const value = Number(watch('value'));
   const person = options?.employees.find((e) => e.employeeId === employeeId);
   const preview = person?.currentSalary != null && Number.isFinite(value) ? previewSalary(person.currentSalary, kind, value) : null;
+  const backdated = reachesPaidMonths(watch('effectiveFrom'), options?.arrearsBefore ?? null);
 
   const onSubmit = async (v: ProposeRevisionForm) => {
     setFormError(null);
@@ -96,7 +97,7 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={Msg.From} htmlFor="sr-from" error={errors.effectiveFrom?.message}
-                hint={options.lastPaidMonth ? Msg.FromHint(options.lastPaidMonth) : undefined}>
+                hint={options.lastPaidMonth ? (backdated ? Msg.ArrearsHint(options.lastPaidMonth) : Msg.FromHint(options.lastPaidMonth)) : undefined}>
                 <Input id="sr-from" type="date" min={options.earliestDate ?? undefined} aria-invalid={!!errors.effectiveFrom} {...register('effectiveFrom')} />
               </Field>
               <Field label={Msg.Structure} htmlFor="sr-structure" error={errors.newStructureId?.message}>
