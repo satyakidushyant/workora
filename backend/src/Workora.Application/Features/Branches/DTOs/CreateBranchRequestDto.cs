@@ -10,4 +10,5 @@ public record CreateBranchRequestDto(
     string Location,
     string? Address,
     string Timezone,
-    bool IsHeadOffice);
+    bool IsHeadOffice,
+    string? State = null);

@@ -1,6 +1,7 @@
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 
 namespace Workora.Application.Features.Payroll.Common;
@@ -127,6 +128,22 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             outcomes[emp.Id] = adjusted;
             var items = result.Lines.Concat(adjusted.Lines)
                 .Select(l => PayslipItem.Create(0, l.Name, l.Code, l.Type, l.Amount)).ToList();
+            var deductions = adjusted.Deductions;
+            var net = adjusted.Net;
+
+            // Professional tax by the branch's state, unless the salary structure deducts its own.
+            var state = emp.Branch?.State;
+            if (ProfessionalTax.HasSlabs(state)
+                && !assignment.SalaryStructure.Components.Any(c => string.Equals(c.Code, ProfessionalTax.Code, StringComparison.OrdinalIgnoreCase)))
+            {
+                var tax = ProfessionalTax.Monthly(state, emp.Gender, adjusted.Gross - adjusted.Reimbursement, run.PeriodMonth);
+                if (tax > 0)
+                {
+                    items.Add(PayslipItem.Create(0, ProfessionalTax.Name, ProfessionalTax.Code, ComponentType.Deduction, tax));
+                    deductions += tax;
+                    net -= tax;
+                }
+            }
 
             payslips.Add(Payslip.Create(
                 run.Id,
@@ -134,8 +151,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 emp.EmployeeCode,
                 $"{emp.FirstName} {emp.LastName}".Trim(),
                 adjusted.Gross,
-                adjusted.Deductions,
-                adjusted.Net,
+                deductions,
+                net,
                 items));
         }
 

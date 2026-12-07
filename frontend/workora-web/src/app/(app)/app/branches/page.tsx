@@ -25,10 +25,11 @@ import { useActiveCompanyRecord, useBranches, useRefreshMasters } from '@/featur
 import { setupErrorMessage, CompanySetupMessages } from '@/features/company-setup/messages';
 import { branchSchema, type BranchForm } from '@/features/company-setup/schemas/company-setup.schema';
 import { companySetupService as svc } from '@/features/company-setup/services/company-setup.service';
+import { hasProfessionalTax, INDIAN_STATES, stateLabel } from '@/features/company-setup/states';
 import type { Branch } from '@/features/company-setup/types';
 
 const PAGE_SIZE = 20;
-const fields = ['name', 'code', 'location', 'address', 'timezone', 'isHeadOffice'] as const;
+const fields = ['name', 'code', 'location', 'address', 'timezone', 'isHeadOffice', 'state'] as const;
 const FALLBACK_ZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'Europe/Berlin', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC'];
 
 function useTimeZones() {
@@ -52,14 +53,14 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
     if (!open) return;
     setFormError(null);
     reset(editing
-      ? { name: editing.name, code: editing.code, location: editing.location, address: editing.address ?? '', timezone: editing.timezone, isHeadOffice: editing.isHeadOffice }
-      : { name: '', code: '', location: '', address: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', isHeadOffice: false });
+      ? { name: editing.name, code: editing.code, location: editing.location, address: editing.address ?? '', timezone: editing.timezone, isHeadOffice: editing.isHeadOffice, state: editing.state ?? '' }
+      : { name: '', code: '', location: '', address: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', isHeadOffice: false, state: '' });
   }, [open, editing, reset]);
 
   const onSubmit = async (v: BranchForm) => {
     setFormError(null);
     try {
-      const input = { ...v, code: v.code.toUpperCase(), address: v.address || null };
+      const input = { ...v, code: v.code.toUpperCase(), address: v.address || null, state: v.state || null };
       if (editing) await svc.updateBranch(editing.id, input);
       else if (company) await svc.createBranch(company.id, input);
       else throw new Error('The active company could not be loaded.');
@@ -93,6 +94,18 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
             {options.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
           </Select>
         </Field>
+        <Field
+          label="State"
+          htmlFor="b-state"
+          error={errors.state?.message}
+          hint={hasProfessionalTax(watch('state')) ? 'Payroll deducts this state\'s professional tax.' : 'Decides professional tax on payslips.'}
+          className="sm:col-span-3"
+        >
+          <Select id="b-state" aria-invalid={!!errors.state} {...register('state')}>
+            <option value="">Not in India / not set</option>
+            {INDIAN_STATES.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
+          </Select>
+        </Field>
         <Field label="Address" htmlFor="b-addr" error={errors.address?.message} className="sm:col-span-3"><Textarea id="b-addr" rows={2} {...register('address')} /></Field>
         <div className="sm:col-span-3"><Checkbox id="b-head" label="Head office" hint="The company's main office." {...register('isHeadOffice')} /></div>
       </form>
@@ -123,6 +136,16 @@ function BranchesContent() {
       ),
     },
     { key: 'location', header: 'Location', cell: (b) => b.location },
+    {
+      key: 'state',
+      header: 'State',
+      cell: (b) => (
+        <span className="flex items-center gap-2">
+          {stateLabel(b.state)}
+          {hasProfessionalTax(b.state) && <Badge tone="neutral">PT</Badge>}
+        </span>
+      ),
+    },
     { key: 'tz', header: 'Time zone', cell: (b) => b.timezone.replace(/_/g, ' ') },
     { key: 'status', header: 'Status', cell: (b) => <Badge tone={b.isActive ? 'success' : 'neutral'}>{b.isActive ? 'Active' : 'Inactive'}</Badge> },
     {

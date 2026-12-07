@@ -847,6 +847,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-29.6 | **Revised (3.0)** The system shall export EPF ECR (.txt), ESIC monthly return (.csv), PT state return and Form 16 Part A/B **for the active company**, using that company's registration numbers; exports are blocked with a validation error if the required registration is missing. | Must |
 | FR-29.7 | The system shall compute gratuity provisions and statutory bonus (8.33%–20%). | Should |
 
+**As built (2026-12-07), professional tax by state (FR-29.3):** Each branch can be given its Indian state. Payroll deducts professional tax on every payslip of an employee whose branch is in Maharashtra, Karnataka, Gujarat, Tamil Nadu, West Bengal, Andhra Pradesh or Telangana, from the month's wages (gross less reimbursements) by that state's slabs, including Maharashtra's limit for women and the higher February amount. A salary structure that already has its own PT component keeps it instead, and branches in other states (or with no state) deduct nothing. The amount shows on the payslip as "Professional tax" and in the compliance summary and PT return.
+
 ---
 
 ### 3.30 Asset Management & Allocation Lifecycle

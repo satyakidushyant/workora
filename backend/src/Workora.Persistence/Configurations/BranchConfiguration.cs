@@ -32,6 +32,7 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
 
         builder.Property(x => x.Address).HasMaxLength(500);
         builder.Property(x => x.Timezone).HasMaxLength(100).HasDefaultValue("UTC");
+        builder.Property(x => x.State).HasMaxLength(2);
 
         builder.HasIndex(x => new { x.CompanyId, x.Code }).IsUnique();
 

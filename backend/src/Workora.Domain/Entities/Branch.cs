@@ -48,6 +48,12 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
     public bool IsHeadOffice { get; private set; }
 
     /// <summary>
+    /// The Indian state or union territory the branch is in, as a two-letter code (for example MH).
+    /// It decides the professional tax slabs payroll applies to the branch's employees.
+    /// </summary>
+    public string? State { get; private set; }
+
+    /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>
     private Branch() { }
@@ -62,7 +68,8 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
         string location,
         string? address = null,
         string timezone = "UTC",
-        bool isHeadOffice = false)
+        bool isHeadOffice = false,
+        string? state = null)
     {
         return new Branch
         {
@@ -73,6 +80,7 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
             Address = address,
             Timezone = string.IsNullOrWhiteSpace(timezone) ? "UTC" : timezone,
             IsHeadOffice = isHeadOffice,
+            State = NormalizeState(state),
             IsActive = true
         };
     }
@@ -86,7 +94,8 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
         string location,
         string? address,
         string timezone,
-        bool isHeadOffice)
+        bool isHeadOffice,
+        string? state = null)
     {
         Name = name;
         Code = code.ToUpperInvariant();
@@ -94,5 +103,9 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
         Address = address;
         Timezone = string.IsNullOrWhiteSpace(timezone) ? "UTC" : timezone;
         IsHeadOffice = isHeadOffice;
+        State = NormalizeState(state);
     }
+
+    private static string? NormalizeState(string? state) =>
+        string.IsNullOrWhiteSpace(state) ? null : state.Trim().ToUpperInvariant();
 }

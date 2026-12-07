@@ -1,5 +1,6 @@
 using FluentValidation;
 using Workora.Application.Features.Branches.Commands;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Branches.Validators;
@@ -18,5 +19,6 @@ public class CreateBranchCommandValidator : AbstractValidator<CreateBranchComman
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.BranchNameIsRequiredAndCannot);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(BranchMessages.BranchCodeIsRequiredAndCannot);
         RuleFor(x => x.Location).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.LocationIsRequired);
+        RuleFor(x => x.State).Must(ProfessionalTax.IsKnownState).WithMessage(BranchMessages.UnknownState);
     }
 }

@@ -15,4 +15,5 @@ public record BranchDto(
     string Timezone,
     bool IsHeadOffice,
     bool IsActive,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? State = null);

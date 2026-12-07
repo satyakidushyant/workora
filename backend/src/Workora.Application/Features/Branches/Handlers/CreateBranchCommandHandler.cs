@@ -56,7 +56,8 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
             request.Location,
             request.Address,
             request.Timezone,
-            request.IsHeadOffice);
+            request.IsHeadOffice,
+            request.State);
 
         await _branchRepository.AddAsync(branch, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

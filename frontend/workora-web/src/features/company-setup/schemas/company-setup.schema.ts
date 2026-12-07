@@ -27,5 +27,6 @@ export const branchSchema = z.object({
   address: z.string().trim().max(500).optional(),
   timezone: z.string().min(1, CompanySetupMessages.ChooseTimeZone),
   isHeadOffice: z.boolean(),
+  state: z.string().optional(),
 });
 export type BranchForm = z.infer<typeof branchSchema>;

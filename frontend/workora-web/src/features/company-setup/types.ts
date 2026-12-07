@@ -39,6 +39,8 @@ export interface Branch {
   address: string | null;
   timezone: string;
   isHeadOffice: boolean;
+  /** Two-letter Indian state code; decides professional tax. */
+  state: string | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -60,4 +62,4 @@ export interface CompanyRecord {
 
 export interface DepartmentInput { code: string; name: string; parentDepartmentId: number | null; headEmployeeId: number | null }
 export interface DesignationInput { departmentId: number; title: string; level: number; grade?: string | null; description?: string | null }
-export interface BranchInput { name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean }
+export interface BranchInput { name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean; state?: string | null }

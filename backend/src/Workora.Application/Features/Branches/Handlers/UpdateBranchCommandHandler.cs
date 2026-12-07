@@ -51,7 +51,8 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, A
             request.Location,
             request.Address,
             request.Timezone,
-            request.IsHeadOffice);
+            request.IsHeadOffice,
+            request.State);
 
         _branchRepository.Update(branch);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

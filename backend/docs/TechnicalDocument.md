@@ -2231,7 +2231,8 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-29.1` to `FR-29.7`
 - **Commands (implemented 2026-12-03)**: `SetStatutoryIdsCommand` (PAN/UAN/ESIC on the employee), `SubmitMyTaxDeclarationCommand` (current or next tax year; locked once verified), `ReviewTaxDeclarationCommand` (verify, or send back with a comment)
 - **Queries (implemented 2026-12-03)**: `GetStatutoryReportQuery` (per-employee PF/ESI/PT/TDS with employer shares and missing-number counts), `ExportStatutoryReturnQuery` (EPF ECR 2.0 text, ESIC monthly CSV, PT register CSV; refused until payroll is approved, and when a member lacks a UAN/ESIC number), `GetMyTaxDeclarationQuery`, `GetTaxDeclarationsListQuery`, `GetTdsStatementQuery` (April–March salary and TDS by month, with the declaration)
-- **Not built yet**: statutory settings per state (PT slabs), TDS computation, Form 16 (issued from TRACES; the old placeholder endpoint was removed), gratuity and bonus.
+- **As built (2026-12-07), professional tax by state (FR-29.3)**: `branches.state` (nullable, a two-letter Indian state or union territory code, validated against `ProfessionalTax.States`; migration `AddBranchState`) is set on branch create/update and returned on `BranchDto`. `PayrollRunBuilder` adds a `PT` deduction line ("Professional tax") to each payslip when the employee's branch is in a state with slabs and the salary structure has no `PT` component of its own; the amount is `ProfessionalTax.Monthly(state, gender, gross - reimbursement, month)`: Maharashtra (men 0 up to 7,500, 175 up to 10,000, then 200; women 0 up to 25,000, then 200; 300 in February), Karnataka (200 from 25,000; 300 in February), Gujarat (200 from 12,000), West Bengal (110/130/150/200 above 10,000/15,000/25,000/40,000), Andhra Pradesh and Telangana (150 above 15,000, 200 above 20,000) and Tamil Nadu (the half-yearly slab on six months' wages, spread over six months). Other states deduct nothing. The line is recalculated with the run, so the PT return and compliance summary pick it up from the payslips as before.
+- **Not built yet**: TDS computation, Form 16 (issued from TRACES; the old placeholder endpoint was removed), gratuity and bonus.
 
 ### 12.30 Asset Management & Allocation Lifecycle [FR-30]
 - **Primary Actor**: HR Admin / Employee
@@ -2470,8 +2471,8 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/company/logo` | POST | `company.manage` | Upload company logo |
 | | `/api/v1/branches` | GET | `branches.view` | List branch offices (scoped) |
 | | `/api/v1/branches/{id}` | GET | `branches.view` | Get branch office detail |
-| | `/api/v1/branches` | POST | `branches.manage` | Create branch office |
-| | `/api/v1/branches/{id}` | PUT | `branches.manage` | Update branch office |
+| | `/api/v1/branches` | POST | `branches.manage` | Create branch office (optional `state`, a two-letter Indian state code that decides professional tax) |
+| | `/api/v1/branches/{id}` | PUT | `branches.manage` | Update branch office (including its `state`) |
 | | `/api/v1/branches/{id}` | DELETE | `branches.manage` | Delete branch office |
 | **Departments & Designations** | `/api/v1/departments` | GET | `departments.view` | List departments |
 | | `/api/v1/departments/{id}` | GET | `departments.view` | Get department details |

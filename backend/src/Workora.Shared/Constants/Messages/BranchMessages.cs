@@ -16,4 +16,5 @@ public static class BranchMessages
     public const string ValidBranchIDIsRequired = "Valid branch ID is required.";
     public const string BranchNameIsRequired = "Branch name is required.";
     public const string BranchCodeIsRequired = "Branch code is required.";
+    public const string UnknownState = "Choose a state from the list (a two-letter code such as MH), or leave it empty.";
 }
