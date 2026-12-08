@@ -37,5 +37,6 @@ export const PayrollMessages = {
   SalaryStructureSaved: 'Salary structure saved',
   SalaryStructureAdded: 'Salary structure added',
   PayslipsDownloaded: 'Payslips downloaded',
-  PayslipsZipHint: 'Every payslip as a page you can print or save as PDF',
+  PayslipsZipHint: 'Every payslip as a printable page and a PDF',
+  PayslipPdfDownloaded: 'Payslip downloaded',
 } as const;

@@ -34,6 +34,8 @@ export const payrollService = {
   disbursement: async (id: number) => unwrap(await api.get<ApiResponse<DisbursementFile>>(`${base}/runs/${id}/disbursement`, silent)),
   /** Every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4). */
   payslipsZip: (id: number) => saveFile(`${base}/runs/${id}/payslips/zip`, `payslips-${id}.zip`),
+  /** One employee's payslip of an approved or paid run as a PDF (FR-28.4). */
+  payslipPdf: (runId: number, employeeId: number) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
 
   structures: async () => unwrap(await api.get<ApiResponse<SalaryStructure[]>>(`${base}/structures`)),
   createStructure: async (companyId: number, input: SalaryStructureInput) =>
@@ -49,4 +51,6 @@ export const payrollService = {
   assignSalary: async (input: AssignSalaryInput) => unwrap(await api.post<ApiResponse<boolean>>(`${base}/assign-structure`, input, silent)),
 
   myPayslips: async (year: number) => unwrap(await api.get<ApiResponse<Payslip[]>>(`${base}/my-payslips`, { params: { year } })),
+  /** One of the signed-in employee's own payslips as a PDF. */
+  myPayslipPdf: (payslipId: number) => saveFile(`${base}/my-payslips/${payslipId}/pdf`, 'payslip.pdf'),
 };

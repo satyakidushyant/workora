@@ -27,7 +27,7 @@ public sealed class DownloadRunPayslipsQueryHandler : IRequestHandler<DownloadRu
             return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.PayslipsOnlyWhenApproved);
         }
 
-        var slips = await _reader.PayslipsAsync(run.Id, cancellationToken);
+        var slips = await _reader.PayslipsAsync(run.Id, cancellationToken: cancellationToken);
         if (slips.Count == 0) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.ThisPayrollHasNoPayslipsAssign);
 
         var bytes = PayslipArchive.Build(run, slips);

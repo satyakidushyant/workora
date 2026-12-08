@@ -105,15 +105,15 @@ public class PayslipArchiveTests
     }
 
     [Fact]
-    public void The_zip_holds_one_page_per_payslip_and_an_index_with_totals()
+    public void The_zip_holds_a_page_and_a_pdf_per_payslip_and_an_index_with_totals()
     {
         var bytes = PayslipArchive.Build(Run(), new[] { Slip("E001", "Asha Rao"), Slip("E002", "Ravi Kumar", 10000m) });
 
         using var zip = new ZipArchive(new MemoryStream(bytes));
-        zip.Entries.Select(e => e.FullName).Should().BeEquivalentTo("e001-asha-rao.html", "e002-ravi-kumar.html", "index.html");
+        zip.Entries.Select(e => e.FullName).Should().BeEquivalentTo("e001-asha-rao.html", "e001-asha-rao.pdf", "e002-ravi-kumar.html", "e002-ravi-kumar.pdf", "index.html");
         using var reader = new StreamReader(zip.GetEntry("index.html")!.Open(), Encoding.UTF8);
         var index = reader.ReadToEnd();
-        index.Should().Contain("href=\"e001-asha-rao.html\"").And.Contain("href=\"e002-ravi-kumar.html\"");
+        index.Should().Contain("href=\"e001-asha-rao.html\"").And.Contain("href=\"e002-ravi-kumar.html\"").And.Contain("href=\"e002-ravi-kumar.pdf\"");
         index.Should().Contain("2 payslips").And.Contain("₹52,300.50");
     }
 }

@@ -14,6 +14,7 @@ import { useIsEmployee } from '@/features/my/hooks/useMy';
 import { PayslipModal } from '@/features/payroll/components/payslip-modal';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
 import { useMyPayslips } from '@/features/payroll/hooks/usePayroll';
+import { payrollService } from '@/features/payroll/services/payroll.service';
 import { PaymentStatus, type Payslip } from '@/features/payroll/types';
 
 function MyPayslips() {
@@ -60,7 +61,7 @@ function MyPayslips() {
           empty={<EmptyState title={`No payslips for ${year}`} />}
         />
       </Card>
-      <PayslipModal payslip={open} onOpenChange={(v) => !v && setOpen(null)} />
+      <PayslipModal payslip={open} onOpenChange={(v) => !v && setOpen(null)} onDownloadPdf={(p) => payrollService.myPayslipPdf(p.id)} />
     </>
   );
 }

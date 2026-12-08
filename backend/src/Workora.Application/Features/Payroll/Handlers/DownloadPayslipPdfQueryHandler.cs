@@ -1,0 +1,35 @@
+using MediatR;
+using Workora.Application.Features.Payroll.Common;
+using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Payroll.Queries;
+using Workora.Domain.Enums;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Payroll.Handlers;
+
+/// <summary>Handler for <see cref="DownloadPayslipPdfQuery"/>.</summary>
+public sealed class DownloadPayslipPdfQueryHandler : IRequestHandler<DownloadPayslipPdfQuery, ApiResponse<PayslipArchiveFile>>
+{
+    private readonly IPayslipArchiveReader _reader;
+
+    /// <summary>Initializes a new instance of the <see cref="DownloadPayslipPdfQueryHandler"/> class.</summary>
+    public DownloadPayslipPdfQueryHandler(IPayslipArchiveReader reader) => _reader = reader;
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<PayslipArchiveFile>> Handle(DownloadPayslipPdfQuery request, CancellationToken cancellationToken)
+    {
+        var run = await _reader.RunAsync(request.RunId, cancellationToken);
+        if (run == null) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.RunNotFound);
+        if (run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
+        {
+            return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.PayslipsOnlyWhenApproved);
+        }
+
+        var slip = (await _reader.PayslipsAsync(run.Id, request.EmployeeId, cancellationToken)).FirstOrDefault();
+        return slip == null
+            ? ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.PayslipNotFound)
+            : ApiResponse<PayslipArchiveFile>.Success(PayslipPdfFile.Of(run, slip));
+    }
+}

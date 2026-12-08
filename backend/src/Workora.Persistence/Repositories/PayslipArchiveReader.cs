@@ -23,10 +23,10 @@ public class PayslipArchiveReader : IPayslipArchiveReader
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<PayslipArchiveSlip>> PayslipsAsync(int runId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PayslipArchiveSlip>> PayslipsAsync(int runId, int? employeeId = null, CancellationToken cancellationToken = default)
     {
         var slips = await _dbContext.Set<Payslip>().AsNoTracking()
-            .Where(p => p.PayrollRunId == runId)
+            .Where(p => p.PayrollRunId == runId && (employeeId == null || p.EmployeeId == employeeId))
             .OrderBy(p => p.EmployeeCode)
             .Select(p => new
             {

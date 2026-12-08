@@ -209,6 +209,17 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(new GetMyPayslipsQuery(year), cancellationToken);
 
     /// <summary>
+    /// Downloads one of the authenticated employee's own payslips as a PDF, once its run is approved (FR-28.4).
+    /// </summary>
+    /// <param name="payslipId">The payslip ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The PDF file.</returns>
+    [HttpGet("my-payslips/{payslipId:int}/pdf")]
+    [Authorize(Policy = PolicyNames.Payroll.Self)]
+    public async Task<IActionResult> DownloadMyPayslipPdf(int payslipId, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadMyPayslipPdfQuery(payslipId), cancellationToken));
+
+    /// <summary>
     /// Computes earnings and statutory deductions for a draft payroll run.
     /// </summary>
     /// <param name="id">The payroll run ID.</param>
@@ -230,6 +241,18 @@ public class PayrollController : ControllerBase
     [Authorize(Policy = PolicyNames.Payroll.View)]
     public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, int empId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeePayslipQuery(id, empId), cancellationToken);
+
+    /// <summary>
+    /// Downloads an employee's payslip of an approved or paid run as a PDF (FR-28.4).
+    /// </summary>
+    /// <param name="id">The payroll run ID.</param>
+    /// <param name="empId">The employee ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The PDF file.</returns>
+    [HttpGet("runs/{id:int}/payslips/{empId:int}/pdf")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<IActionResult> DownloadEmployeePayslipPdf(int id, int empId, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadPayslipPdfQuery(id, empId), cancellationToken));
 
     /// <summary>
     /// Downloads every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4).

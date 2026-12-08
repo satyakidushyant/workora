@@ -30,7 +30,7 @@ public static partial class PayslipArchive
         return name;
     }
 
-    /// <summary>The ZIP: every payslip page and index.html.</summary>
+    /// <summary>The ZIP: every payslip as a page and a PDF, and index.html.</summary>
     public static byte[] Build(PayslipArchiveRun run, IReadOnlyList<PayslipArchiveSlip> slips)
     {
         using var buffer = new MemoryStream();
@@ -43,6 +43,7 @@ public static partial class PayslipArchive
                 var file = FileName(slip, taken);
                 files.Add((slip, file));
                 Add(zip, file, Page(run, slip));
+                Add(zip, PdfName(file), PayslipPdf.Build(run, slip));
             }
 
             Add(zip, "index.html", Index(run, files));
@@ -99,19 +100,19 @@ public static partial class PayslipArchive
         var html = new StringBuilder();
         Head(html, $"Payslips · {Month(run)} · {run.Issuer.Name}");
         html.Append($"<h1>{E(run.Issuer.Name)}</h1><h2>{E((run.RunType == PayrollRunType.OffCycle ? "Off-cycle payslips" : "Payslips") + " · " + Month(run))}</h2>");
-        html.Append($"<p class=\"muted\">{files.Count} {(files.Count == 1 ? "payslip" : "payslips")}. Open one and print it, or save it as PDF from the print dialog.</p>");
-        html.Append("<table class=\"list\"><thead><tr><th>Code</th><th>Employee</th><th class=\"num\">Gross</th><th class=\"num\">Deductions</th><th class=\"num\">Net pay</th></tr></thead><tbody>");
+        html.Append($"<p class=\"muted\">{files.Count} {(files.Count == 1 ? "payslip" : "payslips")}. Open a page to print it, or take the PDF.</p>");
+        html.Append("<table class=\"list\"><thead><tr><th>Code</th><th>Employee</th><th class=\"num\">Gross</th><th class=\"num\">Deductions</th><th class=\"num\">Net pay</th><th>PDF</th></tr></thead><tbody>");
         foreach (var (slip, file) in files)
         {
             html.Append($"<tr><td>{E(slip.EmployeeCode)}</td><td><a href=\"{E(file)}\">{E(slip.EmployeeName)}</a></td>")
                 .Append($"<td class=\"num\">{E(Money(slip.Gross, currency))}</td><td class=\"num\">{E(Money(slip.Deductions, currency))}</td>")
-                .Append($"<td class=\"num\">{E(Money(slip.Net, currency))}</td></tr>");
+                .Append($"<td class=\"num\">{E(Money(slip.Net, currency))}</td><td><a href=\"{E(PdfName(file))}\">PDF</a></td></tr>");
         }
 
         html.Append("</tbody><tfoot><tr><th></th><th>Total</th>")
             .Append($"<th class=\"num\">{E(Money(files.Sum(f => f.Slip.Gross), currency))}</th>")
             .Append($"<th class=\"num\">{E(Money(files.Sum(f => f.Slip.Deductions), currency))}</th>")
-            .Append($"<th class=\"num\">{E(Money(files.Sum(f => f.Slip.Net), currency))}</th></tr></tfoot></table></main></body></html>");
+            .Append($"<th class=\"num\">{E(Money(files.Sum(f => f.Slip.Net), currency))}</th><th></th></tr></tfoot></table></main></body></html>");
         return html.ToString();
     }
 
@@ -123,27 +124,27 @@ public static partial class PayslipArchive
     public static string? LogoUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) ? uri.AbsoluteUri : null;
 
-    private static bool IsRupee(string currency) => string.Equals(currency?.Trim(), "INR", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsRupee(string currency) => string.Equals(currency?.Trim(), "INR", StringComparison.OrdinalIgnoreCase);
 
-    private static string Month(PayslipArchiveRun run) =>
+    internal static string Month(PayslipArchiveRun run) =>
         new DateTime(run.PeriodYear, run.PeriodMonth, 1).ToString("MMMM yyyy", CultureInfo.InvariantCulture);
 
-    private static string Days(decimal days) => days == Math.Floor(days) ? days.ToString("0", CultureInfo.InvariantCulture) : days.ToString("0.#", CultureInfo.InvariantCulture);
+    internal static string Days(decimal days) => days == Math.Floor(days) ? days.ToString("0", CultureInfo.InvariantCulture) : days.ToString("0.#", CultureInfo.InvariantCulture);
 
-    private static string Payment(PayslipArchiveSlip slip) => slip.PaymentStatus switch
+    internal static string Payment(PayslipArchiveSlip slip) => slip.PaymentStatus switch
     {
         PaymentStatus.Paid when slip.PaymentDate.HasValue => $"Paid on {slip.PaymentDate.Value.ToString("d MMM yyyy", CultureInfo.InvariantCulture)}",
         PaymentStatus.Paid => "Paid",
         _ => "Not paid yet"
     };
 
-    private static string? Join(params string?[] parts)
+    internal static string? Join(params string?[] parts)
     {
         var shown = parts.Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p!.Trim()).ToList();
         return shown.Count == 0 ? null : string.Join(" · ", shown);
     }
 
-    private static string? Ids(PayslipIssuer issuer) =>
+    internal static string? Ids(PayslipIssuer issuer) =>
         Join(string.IsNullOrWhiteSpace(issuer.TaxId) ? null : $"Tax ID {issuer.TaxId!.Trim()}",
             string.IsNullOrWhiteSpace(issuer.RegistrationNumber) ? null : $"Registration {issuer.RegistrationNumber!.Trim()}");
 
@@ -162,11 +163,14 @@ public static partial class PayslipArchive
         html.Append("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
             .Append($"<title>{E(title)}</title><style>{Css}</style></head><body><main>");
 
-    private static void Add(ZipArchive zip, string name, string content)
+    private static string PdfName(string htmlFile) => Path.ChangeExtension(htmlFile, ".pdf");
+
+    private static void Add(ZipArchive zip, string name, string content) => Add(zip, name, Encoding.UTF8.GetBytes(content));
+
+    private static void Add(ZipArchive zip, string name, byte[] bytes)
     {
         var entry = zip.CreateEntry(name, CompressionLevel.Optimal);
         using var stream = entry.Open();
-        var bytes = Encoding.UTF8.GetBytes(content);
         stream.Write(bytes, 0, bytes.Length);
     }
 

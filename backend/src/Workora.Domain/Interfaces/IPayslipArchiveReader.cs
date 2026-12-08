@@ -24,6 +24,6 @@ public interface IPayslipArchiveReader
     /// <summary>The run and its company, or null when the caller cannot see it.</summary>
     Task<PayslipArchiveRun?> RunAsync(int runId, CancellationToken cancellationToken = default);
 
-    /// <summary>The run's payslips, by employee code.</summary>
-    Task<IReadOnlyList<PayslipArchiveSlip>> PayslipsAsync(int runId, CancellationToken cancellationToken = default);
+    /// <summary>The run's payslips, by employee code; only <paramref name="employeeId"/>'s when given.</summary>
+    Task<IReadOnlyList<PayslipArchiveSlip>> PayslipsAsync(int runId, int? employeeId = null, CancellationToken cancellationToken = default);
 }

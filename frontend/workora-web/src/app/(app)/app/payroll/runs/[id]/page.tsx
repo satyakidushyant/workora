@@ -209,7 +209,11 @@ function RunDetail({ id }: { id: number }) {
         </Card>
       </div>
 
-      <PayslipModal payslip={open} onOpenChange={(v) => !v && setOpen(null)} />
+      <PayslipModal
+        payslip={open}
+        onOpenChange={(v) => !v && setOpen(null)}
+        onDownloadPdf={s === 3 || s === 4 ? (p) => svc.payslipPdf(run.id, p.employeeId) : undefined}
+      />
       <ConfirmModal
         open={!!current}
         onOpenChange={(v) => !v && setAction(null)}
