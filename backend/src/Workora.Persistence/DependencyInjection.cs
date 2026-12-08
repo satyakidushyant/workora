@@ -118,6 +118,7 @@ public static class DependencyInjection
         services.AddScoped<IConsolidatedPayrollReader, ConsolidatedPayrollReader>();
         services.AddScoped<IPayrollApprovalRepository, PayrollApprovalRepository>();
         services.AddScoped<IPayslipArchiveReader, PayslipArchiveReader>();
+        services.AddScoped<ISignInAlertReader, SignInAlertReader>();
 
         services.AddScoped<DatabaseSeeder>();
 

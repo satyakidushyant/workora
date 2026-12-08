@@ -12,7 +12,8 @@ import type { AuditEntry } from '../types';
 export function EntryModal({ entry, onOpenChange, onHistory }: {
   entry: AuditEntry | null;
   onOpenChange: (open: boolean) => void;
-  onHistory: (entityName: string, entityId: string) => void;
+  /** Shows the record's whole history; left out where the history is already shown. */
+  onHistory?: (entityName: string, entityId: string) => void;
 }) {
   const showOld = entry ? entry.changes.some((c) => c.old != null) : false;
   const showNew = entry ? entry.changes.some((c) => c.new != null) : false;
@@ -20,7 +21,7 @@ export function EntryModal({ entry, onOpenChange, onHistory }: {
     <Modal open={!!entry} onOpenChange={onOpenChange} wide
       title={entry ? `${actionLabel(entry.action)} · ${words(entry.entityName)}${entry.entityId ? ` ${entry.entityId}` : ''}` : ''}
       description={entry ? `${when(entry.at)} · ${entry.actorEmail ?? Msg.System}` : undefined}
-      footer={entry?.entityId ? (
+      footer={entry?.entityId && onHistory ? (
         <Button variant="secondary" onClick={() => onHistory(entry.entityName, entry.entityId!)}><History className="h-4 w-4" aria-hidden /> {Msg.RecordHistory}</Button>
       ) : undefined}>
       {entry && (

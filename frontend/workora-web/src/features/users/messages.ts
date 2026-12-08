@@ -33,6 +33,10 @@ export const UserMessages = {
   UserDeactivated: 'User deactivated',
   UserActivated: 'User activated',
   CouldNotChangeStatus: 'Could not change the status',
+  AccountUnlocked: 'Account unlocked',
+  TheyCanSignInAgain: 'They can sign in again.',
+  CouldNotUnlock: 'Could not unlock the account',
+  Unlock: 'Unlock',
   PasswordChanged: 'Password changed',
   UsersOtherSessionsWereSigned: 'The user’s other sessions were signed out.',
 } as const;

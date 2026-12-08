@@ -2,7 +2,8 @@
 
 import { subDays } from 'date-fns';
 import { Download, X } from 'lucide-react';
-import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Suspense, useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
@@ -18,7 +19,7 @@ import { cn } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { EntryModal } from '@/features/audit/components/entry-modal';
 import { RetentionPanel } from '@/features/audit/components/retention-panel';
-import { actionLabel, actionTone, browserOf, changeSummary, when, words } from '@/features/audit/format';
+import { actionLabel, actionTone, browserOf, changeSummary, tabFromQuery, when, words } from '@/features/audit/format';
 import { useAuditLogs, useAuditOptions, useSignIns } from '@/features/audit/hooks/useAudit';
 import { AuditMessages as Msg } from '@/features/audit/messages';
 import { auditService } from '@/features/audit/services/audit.service';
@@ -36,14 +37,14 @@ function useRange() {
   return { today, from, to, setFrom, setTo };
 }
 
-function Changes() {
+function Changes({ initialRecord }: { initialRecord: { name: string; id: string } | null }) {
   const { today, from, to, setFrom, setTo } = useRange();
   const [entityName, setEntityName] = useState('');
   const [action, setAction] = useState('');
   const [userId, setUserId] = useState('');
   const [search, setSearch] = useState('');
   const [companyOnly, setCompanyOnly] = useState(false);
-  const [record, setRecord] = useState<{ name: string; id: string } | null>(null);
+  const [record, setRecord] = useState<{ name: string; id: string } | null>(initialRecord);
   const [page, setPage] = useState(1);
   const [open, setOpen] = useState<AuditEntry | null>(null);
   const [busy, setBusy] = useState(false);
@@ -177,7 +178,12 @@ function SignIns() {
 }
 
 function AuditLog() {
-  const [tab, setTab] = useState<Tab>('changes');
+  // Alerts and record pages link here with ?tab=signins or ?entity=Employee&id=12.
+  const params = useSearchParams();
+  const entity = params.get('entity');
+  const entityId = params.get('id');
+  const initialRecord = entity && entityId ? { name: entity, id: entityId } : null;
+  const [tab, setTab] = useState<Tab>(() => (initialRecord ? 'changes' : tabFromQuery(params.get('tab'))));
   return (
     <>
       <PageHeader title={Msg.Title} description={Msg.Description} />
@@ -189,11 +195,11 @@ function AuditLog() {
           </button>
         ))}
       </div>
-      {tab === 'changes' ? <Changes /> : tab === 'signins' ? <SignIns /> : <RetentionPanel />}
+      {tab === 'changes' ? <Changes initialRecord={initialRecord} /> : tab === 'signins' ? <SignIns /> : <RetentionPanel />}
     </>
   );
 }
 
 export default function Page() {
-  return <RequirePermission permission={Permissions.AuditView}><AuditLog /></RequirePermission>;
+  return <RequirePermission permission={Permissions.AuditView}><Suspense><AuditLog /></Suspense></RequirePermission>;
 }

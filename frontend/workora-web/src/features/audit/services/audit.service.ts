@@ -25,6 +25,9 @@ export const auditService = {
   list: async (q: AuditQuery) => unwrap(await api.get<ApiResponse<AuditPage>>(base, { params: cleanQuery(q) })),
   get: async (id: number) => unwrap(await api.get<ApiResponse<AuditEntry>>(`${base}/${id}`)),
   options: async () => unwrap(await api.get<ApiResponse<AuditOptions>>(`${base}/options`)),
+  /** A record's history, newest first (at most 200 entries). */
+  history: async (entityName: string, entityId: string) =>
+    unwrap(await api.get<ApiResponse<AuditEntry[]>>(`${base}/history/${encodeURIComponent(entityName)}/${encodeURIComponent(entityId)}`)),
   signIns: async (q: SignInQuery) => unwrap(await api.get<ApiResponse<SignInPage>>(`${base}/sign-ins`, { params: cleanQuery(q) })),
 
   /** Saves the matching entries as an .xlsx file under the name the server gives it. */

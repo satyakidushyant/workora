@@ -13,6 +13,8 @@ export const usersService = {
     unwrap(await api.put<ApiResponse<User>>(`${base}/${id}`, body, { silent: true })),
   setActive: async (id: number, active: boolean) =>
     unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/${active ? 'activate' : 'deactivate'}`, undefined, { silent: true })),
+  /** Unlocks an account locked after wrong passwords. */
+  unlock: async (id: number) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/unlock`, undefined, { silent: true })),
   assignRoles: async (id: number, roleIds: number[]) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/${id}/roles`, { roleIds }, { silent: true })),
   companyAccess: async (id: number) => unwrap(await api.get<ApiResponse<UserCompanyAccess[]>>(`${base}/${id}/company-access`)),

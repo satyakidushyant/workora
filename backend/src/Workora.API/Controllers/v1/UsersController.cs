@@ -108,6 +108,17 @@ public class UsersController : ControllerBase
         => await _mediator.Send(new ActivateUserCommand(id), cancellationToken);
 
     /// <summary>
+    /// Unlocks an account locked after wrong passwords and clears its count of failed attempts.
+    /// </summary>
+    /// <param name="id">The target user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A confirmation response.</returns>
+    [HttpPatch("{id:int}/unlock")]
+    [Authorize(Policy = PolicyNames.Users.Deactivate)]
+    public async Task<ApiResponse<bool>> UnlockUser(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new UnlockUserCommand(id), cancellationToken);
+
+    /// <summary>
     /// Assigns roles to a user account.
     /// </summary>
     /// <param name="id">The target user ID.</param>

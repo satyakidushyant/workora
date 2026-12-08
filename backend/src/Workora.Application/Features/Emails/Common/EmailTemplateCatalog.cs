@@ -54,6 +54,17 @@ public static partial class EmailTemplateCatalog
         new EmailTemplateDefinition(EmailKind.Welcome, "Welcome", "Workora's own welcome to a new account.",
             "Welcome to Workora", "Hello {{name}},\n\nYour Workora account is ready.",
             new Dictionary<string, string> { ["name"] = "Asha Kumar" }, false, false),
+        new EmailTemplateDefinition(EmailKind.AccountLocked, "Account locked",
+            "Workora's own email to a person whose account was locked after wrong passwords.",
+            "Your Workora account is locked",
+            "Hello {{name}},\n\nSomeone entered a wrong password for your Workora account {{attempts}} times in a row, so it is locked until "
+                + "{{until}}. The last try came from {{ip}} ({{browser}}).\n\nIf it was you, wait until then or choose a new password here:\n"
+                + "{{link}}\n\nIf it was not you, choose a new password and tell your administrator.",
+            new Dictionary<string, string>
+            {
+                ["name"] = "Asha Kumar", ["attempts"] = "5", ["until"] = "12 Jan 2027, 10:45 UTC", ["ip"] = "203.0.113.7",
+                ["browser"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", ["link"] = "https://app.workora.com/forgot-password",
+            }, false, true),
         new EmailTemplateDefinition(EmailKind.Test, "Test", "Sent from the email settings to check that email works.",
             "Test email from {{company}}",
             "Hello {{name}},\n\nThis is a test email from Workora. If you can read it, email from {{company}} is working.",

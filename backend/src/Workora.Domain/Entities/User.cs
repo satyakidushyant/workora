@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.ValueObjects;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Domain.Entities;
 
@@ -107,9 +108,9 @@ public class User : TenantOptionalAuditableEntity
     public void RecordFailedLogin()
     {
         FailedLoginAttempts++;
-        if (FailedLoginAttempts >= 5)
+        if (FailedLoginAttempts >= SignInLimits.MaxFailedAttempts)
         {
-            LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(15);
+            LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(SignInLimits.LockoutMinutes);
         }
     }
 

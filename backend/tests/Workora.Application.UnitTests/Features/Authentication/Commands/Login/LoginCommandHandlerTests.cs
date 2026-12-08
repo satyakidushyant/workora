@@ -2,6 +2,7 @@ using FluentAssertions;
 using Moq;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.AuditLogs.Common;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.Handlers;
 using Workora.Domain.Entities;
@@ -51,10 +52,12 @@ public class LoginCommandHandlerTests
             _tenantContextMock.Object,
             _tenantSnapshotsMock.Object,
             _auditLogsMock.Object,
-            Mock.Of<IClientInfo>(c => c.IpAddress == "10.0.0.1" && c.UserAgent == "tests"));
+            Mock.Of<IClientInfo>(c => c.IpAddress == "10.0.0.1" && c.UserAgent == "tests"),
+            _alertsMock.Object);
     }
 
     private readonly Mock<IAuditLogRepository> _auditLogsMock;
+    private readonly Mock<ISignInAlerts> _alertsMock = new();
 
     private void VerifySignIn(bool success, string details, int? userId = null) =>
         _auditLogsMock.Verify(a => a.AddSignInAsync(It.Is<LoginAuditLog>(l => l.IsSuccess == success && l.Details == details && l.UserId == userId
@@ -142,6 +145,27 @@ public class LoginCommandHandlerTests
         _userRepositoryMock.Verify(repo => repo.Update(user), Times.Once);
         _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         VerifySignIn(false, AuditLimits.SignInWrongPassword, user.Id);
+        _alertsMock.Verify(a => a.AccountLockedAsync(It.IsAny<User>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Handle_GivenTheWrongPasswordThatLocksTheAccount_AlertsOnceBeforeSaving()
+    {
+        var command = new LoginCommand("test@example.com", "WrongPassword!");
+        var user = User.Create(EmailAddress.Create("test@example.com"), "John", "Doe", "hashed_password");
+        for (var i = 1; i < SignInLimits.MaxFailedAttempts; i++) user.RecordFailedLogin();
+        _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.Is<EmailAddress>(e => e.Value == command.Email), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash)).Returns(false);
+        var order = new List<string>();
+        _alertsMock.Setup(a => a.AccountLockedAsync(user, "10.0.0.1", "tests", It.IsAny<CancellationToken>())).Callback(() => order.Add("alert"));
+        _unitOfWorkMock.Setup(u => u.SaveChangesAsync(It.IsAny<CancellationToken>())).Callback(() => order.Add("save")).ReturnsAsync(1);
+
+        var act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        await act.Should().ThrowAsync<UnauthorizedException>();
+        user.IsLockedOut.Should().BeTrue();
+        order.Should().Equal("alert", "save");
     }
 
     [Fact]

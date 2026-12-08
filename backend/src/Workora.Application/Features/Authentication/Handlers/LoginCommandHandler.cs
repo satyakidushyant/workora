@@ -2,6 +2,7 @@ using MediatR;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
+using Workora.Application.Features.AuditLogs.Common;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Domain.Entities;
@@ -30,6 +31,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
     private readonly ITenantSnapshotProvider _tenantSnapshots;
     private readonly IAuditLogRepository _auditLogs;
     private readonly IClientInfo _client;
+    private readonly ISignInAlerts _alerts;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LoginCommandHandler"/> class.
@@ -45,8 +47,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         ITenantContextSetter tenantContext,
         ITenantSnapshotProvider tenantSnapshots,
         IAuditLogRepository auditLogs,
-        IClientInfo client)
+        IClientInfo client,
+        ISignInAlerts alerts)
     {
+        _alerts = alerts;
         _auditLogs = auditLogs;
         _client = client;
         _tenantContext = tenantContext;
@@ -99,6 +103,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
         {
             user.RecordFailedLogin();
             _userRepository.Update(user);
+            if (user.IsLockedOut)
+            {
+                // This attempt locked the account: tell the organization's audit readers and the person.
+                await _alerts.AccountLockedAsync(user, _client.IpAddress, _client.UserAgent, cancellationToken);
+            }
+
             await RecordAsync(emailAddress.Value, user, AuditLimits.SignInWrongPassword, cancellationToken);
             throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }

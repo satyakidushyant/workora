@@ -231,4 +231,9 @@ public static class NotificationTexts
                 ? string.Format(Invariant, M.EncashmentRejectedFormat, null, days, leaveType)
                 : string.Format(Invariant, M.EncashmentRejectedWithReasonFormat, null, days, leaveType, note.Trim()),
             NotificationType.Warning, NotificationLimits.LeaveEncashmentsUrl);
+
+    /// <summary>To whoever may read the audit log: an account was locked after wrong passwords.</summary>
+    public static NotificationContent AccountLocked(string name, string email, string until, int attempts, string ip, string browser) =>
+        new(M.AccountLockedTitle, string.Format(Invariant, M.AccountLockedFormat, string.IsNullOrWhiteSpace(name) ? email : name, email, until, attempts, ip, browser),
+            NotificationType.Alert, NotificationLimits.AuditSignInsUrl);
 }

@@ -27,8 +27,9 @@ public static class AuditRules
 
     private static readonly Dictionary<string, HashSet<string>> NoiseByRecord = new(StringComparer.Ordinal)
     {
-        // Every sign-in changes these; the sign-in history records the attempts instead.
-        ["User"] = new(StringComparer.Ordinal) { "FailedLoginAttempts", "LockoutEnd", "LastLoginAt", "SecurityVersion" },
+        // Sign-ins run as the system and are not in the trail (the sign-in history has them). The lock and its count stay in, so a
+        // person unlocking an account or setting a new password is recorded.
+        ["User"] = new(StringComparer.Ordinal) { "LastLoginAt", "SecurityVersion" },
     };
 
     private static readonly string[] SecretParts = { "password", "token", "secret", "apikey", "salt" };

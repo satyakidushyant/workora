@@ -7,6 +7,7 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { UserAccountCard, UserCompanyAccessCard, UserProfileCard, UserRolesCard } from '@/features/users/components/user-sections';
+import { RecordHistory } from '@/features/audit/components/record-history';
 import { useUser } from '@/features/users/hooks/useUsers';
 
 export default function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -28,6 +29,7 @@ export default function UserDetailPage({ params }: { params: Promise<{ id: strin
         <UserAccountCard user={user} />
         <UserRolesCard user={user} />
         <UserCompanyAccessCard user={user} />
+        <RecordHistory entityName="User" entityId={user.id} className="lg:col-span-2" />
       </div>
     </>
   );

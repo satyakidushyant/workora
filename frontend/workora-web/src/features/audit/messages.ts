@@ -72,4 +72,9 @@ export const AuditMessages = {
   ArchiveFailed: 'The archive could not be downloaded.',
   SaveFailed: 'The keep period could not be saved.',
   RunFailed: 'The months could not be archived.',
+  HistoryTitle: 'History',
+  HistoryDescription: 'Changes to this record from the audit log, newest first.',
+  NoHistory: 'No changes recorded yet.',
+  OpenInAuditLog: 'Open in the audit log',
+  ShowingLatest: (shown: number, total: number) => `Showing the latest ${shown} of ${total}. Open the audit log for the rest.`,
 } as const;

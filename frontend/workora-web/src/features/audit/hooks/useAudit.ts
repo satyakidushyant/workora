@@ -14,6 +14,12 @@ export function useAuditOptions() {
   return useSWR(keys.auditOptions(company), () => svc.options());
 }
 
+/** One record's history, for its own page. */
+export function useRecordHistory(entityName: string, entityId: string) {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.auditHistory(company, entityName, entityId), () => svc.history(entityName, entityId));
+}
+
 export function useSignIns(q: SignInQuery) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.auditSignIns(company, q), () => svc.signIns(q), { keepPreviousData: true });

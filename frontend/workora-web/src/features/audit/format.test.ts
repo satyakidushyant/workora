@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, day, keepChoices, shortHash, shown, words } from './format';
+import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, day, historyHref, keepChoices, shortHash, shown, tabFromQuery, words } from './format';
 import { AuditMessages } from './messages';
 import type { AuditEntry } from './types';
 
@@ -67,5 +67,14 @@ describe('retention', () => {
     expect(AuditMessages.Due(1)).toBe('1 month is due to be archived.');
     expect(day('2024-12-01')).toBe('1 Dec 2024');
     expect(shortHash('a'.repeat(64))).toBe('aaaaaaaaaaaa');
+  });
+
+  it('links to a record history and reads the tab from the address', () => {
+    expect(historyHref('Employee', '12')).toBe('/app/audit?entity=Employee&id=12');
+    expect(historyHref('Leave Request', 'a/b')).toBe('/app/audit?entity=Leave%20Request&id=a%2Fb');
+    expect(tabFromQuery('signins')).toBe('signins');
+    expect(tabFromQuery('archive')).toBe('archive');
+    expect(tabFromQuery(null)).toBe('changes');
+    expect(tabFromQuery('<x>')).toBe('changes');
   });
 });

@@ -16,5 +16,8 @@ public enum EmailKind
     Notification = 4,
 
     /// <summary>A test sent from the email settings.</summary>
-    Test = 5
+    Test = 5,
+
+    /// <summary>To a person whose account was locked after wrong passwords; Workora's own wording.</summary>
+    AccountLocked = 6
 }

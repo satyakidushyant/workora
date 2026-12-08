@@ -66,6 +66,7 @@ public static class DependencyInjection
         services.AddScoped<IReportScopeResolver, ReportScopeResolver>();
         services.AddScoped<IDocumentActorResolver, DocumentActorResolver>();
         services.AddScoped<INotifier, Notifier>();
+        services.AddScoped<Features.AuditLogs.Common.ISignInAlerts, Features.AuditLogs.Common.SignInAlerts>();
         services.AddScoped<Features.Emails.Common.IEmailOutbox, Features.Emails.Common.EmailOutbox>();
         services.AddScoped<Features.Emails.Common.IEmailDispatcher, Features.Emails.Common.EmailDispatcher>();
         services.AddScoped<Common.Interfaces.IEmailService, Features.Emails.Common.QueuedEmailService>();

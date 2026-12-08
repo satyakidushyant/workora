@@ -757,6 +757,8 @@ foreach (var et in modelBuilder.Model.GetEntityTypes())
 
 Interceptor order: `TenantStampingInterceptor` → `AuditableEntityInterceptor` → `PublishDomainEventsInterceptor`. As built (2026-12-04): `PublishDomainEventsInterceptor` → `TenantStampingInterceptor` → `UserAccessCacheInterceptor` → `AuditTrailInterceptor` (stamps and timestamps are set in `AppDbContext.SaveChangesAsync`).
 
+As built (2026-12-08), sign-in alerts: `LoginCommandHandler` calls `ISignInAlerts.AccountLockedAsync` when the attempt it records locks the account (`SignInLimits.MaxFailedAttempts` = 5, `LockoutMinutes` = 15), before the save. `SignInAlerts` (Application, `Features/AuditLogs/Common`) reads the watchers through `ISignInAlertReader` (Persistence; every query names the tenant, since sign-in runs as the system): active users of the tenant whose roles grant `audit.view`, the locked user left out, and the company (the user's employee's, else the tenant's first). It adds one `Alert` notification per watcher stamped with the tenant (link `/app/audit?tab=signins`), queues `EmailKind.Notification` emails when that company's `notifications.email` is on, and always queues `EmailKind.AccountLocked` (Workora's wording, not editable) to the user; outbox rows are stamped with the tenant. Errors are logged and swallowed. `AuditRules` no longer treats `User.FailedLoginAttempts` and `LockoutEnd` as noise, so an unlock or a password reset by a person is in the trail (sign-ins run as the system and are not audited).
+
 **L4 — Row-Level Security (Phase P5)**
 
 ```sql
@@ -2499,6 +2501,7 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/users/{id}` | PUT | `users.update` | Update user profile |
 | | `/api/v1/users/{id}/deactivate` | PATCH | `users.deactivate` | Deactivate user account |
 | | `/api/v1/users/{id}/activate` | PATCH | `users.deactivate` | Reactivate user account |
+| | `/api/v1/users/{id}/unlock` | PATCH | `users.deactivate` | Unlock an account locked after wrong passwords; clears the failed count |
 | | `/api/v1/users/{id}/roles` | POST | `users.assign-roles` | Assign security roles |
 | | `/api/v1/users/{uuid}/company-access` | PUT | `users.assign-roles` | Set allowed companies + default *(new)* |
 | | `/api/v1/users/{id}/reset-password` | POST | `users.manage` | Admin password reset |

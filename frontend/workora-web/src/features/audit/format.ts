@@ -52,6 +52,15 @@ export function browserOf(ua: string | null | undefined): string {
 /** A time in the reader's time zone, e.g. 4 Dec 2026, 16:39. */
 export const when = (iso: string) => format(parseISO(iso), 'd MMM yyyy, HH:mm');
 
+/** The audit log opened on one record's history. */
+export const historyHref = (entityName: string, entityId: string) =>
+  `/app/audit?entity=${encodeURIComponent(entityName)}&id=${encodeURIComponent(entityId)}`;
+
+/** The audit log tab named in its address (alerts link to sign-ins), else changes; a record in the address opens changes. */
+export function tabFromQuery(tab: string | null): 'changes' | 'signins' | 'archive' {
+  return tab === 'signins' || tab === 'archive' ? tab : 'changes';
+}
+
 /** "1 Dec 2024" for a yyyy-MM-dd day. */
 export const day = (iso: string) => format(parseISO(iso), 'd MMM yyyy');
 

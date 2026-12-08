@@ -234,6 +234,20 @@ export function UserAccountCard({ user }: { user: UserDetail }) {
   const [confirm, setConfirm] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
+  const [unlocking, setUnlocking] = useState(false);
+  const unlock = async () => {
+    setUnlocking(true);
+    try {
+      await usersService.unlock(user.id);
+      toast.success(UserMessages.AccountUnlocked, UserMessages.TheyCanSignInAgain);
+      await refresh();
+    } catch (e) {
+      toast.error(UserMessages.CouldNotUnlock, userErrorMessage(e));
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
   const toggleActive = async () => {
     try {
       await usersService.setActive(user.id, !user.isActive);
@@ -258,6 +272,11 @@ export function UserAccountCard({ user }: { user: UserDetail }) {
           <Can permission={Permissions.UsersManage}>
             <Button size="sm" variant="secondary" onClick={() => setResetOpen(true)}>Set new password</Button>
           </Can>
+          {user.isLockedOut && (
+            <Can permission={Permissions.UsersDeactivate}>
+              <Button size="sm" variant="secondary" loading={unlocking} onClick={unlock}>{UserMessages.Unlock}</Button>
+            </Can>
+          )}
           <Can permission={Permissions.UsersDeactivate}>
             <Button size="sm" variant={user.isActive ? 'danger' : 'primary'} disabled={isMe} title={isMe ? 'You cannot deactivate your own account' : undefined} onClick={() => setConfirm(true)}>
               {user.isActive ? 'Deactivate' : 'Activate'}

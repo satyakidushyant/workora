@@ -132,4 +132,8 @@ public static class NotificationMessages
     // Running the reminders now.
     public const string RemindersSentFormat = "Reminders sent: {0} missed punch(es), {1} expiring document(s), {2} HR summary(ies).";
     public const string NoActiveCompany = "Choose a company first.";
+
+    // Sign-in alerts.
+    public const string AccountLockedTitle = "Account locked after wrong passwords";
+    public const string AccountLockedFormat = "{0} ({1}) is locked until {2} after {3} wrong passwords in a row. The last try came from {4}, {5}.";
 }

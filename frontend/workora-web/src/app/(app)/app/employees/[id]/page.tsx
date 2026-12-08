@@ -16,6 +16,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import {
   BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
 } from '@/features/employees/components/employee-dialogs';
+import { RecordHistory } from '@/features/audit/components/record-history';
 import { EmployeeDocumentsCard } from '@/features/documents/components/employee-documents-card';
 import { EmployeeStatusBadge } from '@/features/employees/components/employee-status';
 import { StatutoryIdsCard } from '@/features/compliance/components/statutory-ids-card';
@@ -212,6 +213,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
             )}
           </CardBody>
         </Card>
+        <RecordHistory entityName="Employee" entityId={e.id} className="lg:col-span-2" />
       </div>
 
       <EditEmployeeDialog employee={e} open={dialog === 'edit'} onOpenChange={close} />

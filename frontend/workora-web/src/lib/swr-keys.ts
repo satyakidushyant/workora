@@ -116,6 +116,7 @@ export const keys = {
   auditLogs: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-list', q] as const,
   auditOptions: (companyUuid: string) => ['c', companyUuid, 'aud-options'] as const,
   auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
+  auditHistory: (companyUuid: string, entityName: string, entityId: string) => ['c', companyUuid, 'aud-history', entityName, entityId] as const,
   auditRetention: (companyUuid: string) => ['c', companyUuid, 'aud-retention'] as const,
   companySettings: (companyUuid: string) => ['c', companyUuid, 'settings'] as const,
   orgChart: (companyUuid: string, allCompanies: boolean) => ['c', companyUuid, 'org-chart', allCompanies] as const,

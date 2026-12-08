@@ -5,6 +5,7 @@ public static class UserMessages
 {
     public const string ContextUnavailable = "User context not available or unauthenticated.";
     public const string NotFound = "User not found or inactive.";
+    public const string Unlocked = "Account unlocked. They can sign in again.";
     public const string IdentityUnresolved = "User identity could not be resolved from token.";
     public const string EmailAlreadyExists = "A user with this email address already exists.";
     public const string PlatformUsersDoNotHaveCompany = "Platform users do not have company access.";
