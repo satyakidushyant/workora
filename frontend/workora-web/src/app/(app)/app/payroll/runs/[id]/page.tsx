@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Ban, CheckCircle2, Download, RefreshCw, Wallet } from 'lucide-react';
+import { ArrowLeft, Ban, CheckCircle2, Download, FileArchive, RefreshCw, Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { use, useMemo, useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
@@ -51,7 +51,7 @@ function RunDetail({ id }: { id: number }) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Payslip | null>(null);
   const [action, setAction] = useState<Action>(null);
-  const [busy, setBusy] = useState<'recalc' | 'export' | null>(null);
+  const [busy, setBusy] = useState<'recalc' | 'export' | 'payslips' | null>(null);
   const [missing, setMissing] = useState<number | null>(null);
 
   const rows = useMemo(() => {
@@ -89,6 +89,18 @@ function RunDetail({ id }: { id: number }) {
       if (file.missingBankDetails > 0) {
         toast.error(PayrollMessages.SomeBankDetailsAreMissing, PayrollMessages.NoBankAccountOnFile(file.missingBankDetails, file.missingBankDetails === 1 ? 'person has' : 'people have'));
       }
+    } catch (e) {
+      toast.error(ApiError.from(e).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const downloadPayslips = async () => {
+    setBusy('payslips');
+    try {
+      await svc.payslipsZip(run.id);
+      toast.success(PayrollMessages.PayslipsDownloaded);
     } catch (e) {
       toast.error(ApiError.from(e).message);
     } finally {
@@ -154,6 +166,7 @@ function RunDetail({ id }: { id: number }) {
         actions={
           <>
             {canExport && (s === 3 || s === 4) && <Button variant="secondary" loading={busy === 'export'} onClick={exportFile}><Download className="h-4 w-4" /> Bank file</Button>}
+            {canExport && (s === 3 || s === 4) && run.payslips.length > 0 && <Button variant="secondary" loading={busy === 'payslips'} title={PayrollMessages.PayslipsZipHint} onClick={downloadPayslips}><FileArchive className="h-4 w-4" /> Payslips (ZIP)</Button>}
             {canManage && s !== 4 && s !== 5 && <Button variant="secondary" onClick={() => setAction('cancel')}><Ban className="h-4 w-4" /> Cancel run</Button>}
             {canProcess && run.runType !== 2 && (s === 1 || s === 2) && <Button variant="secondary" loading={busy === 'recalc'} onClick={recalc}><RefreshCw className="h-4 w-4" /> Calculate again</Button>}
             {canApprove && s === 2 && (

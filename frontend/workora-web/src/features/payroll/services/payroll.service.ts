@@ -1,10 +1,24 @@
 import { api } from '@workora/shared/lib/axios';
-import { unwrap } from '@workora/shared/lib/api-error';
+import { ApiError, unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryComponentInput, SalaryPreview, SalaryStructure, SalaryStructureInput } from '../types';
 
 const base = '/api/v1/payroll';
 const silent = { silent: true };
+
+/** Downloads a file and saves it under the name the server gives it; a JSON body is the server's reason it could not. */
+async function saveFile(url: string, fallbackName: string) {
+  const res = await api.get<Blob>(url, { responseType: 'blob', silent: true, timeout: 120_000 });
+  if (res.data.type.includes('json')) {
+    const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;
+    throw new ApiError(body.message || 'The file could not be made.', res.status);
+  }
+  const disposition = String(res.headers['content-disposition'] ?? '');
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName;
+  const href = URL.createObjectURL(res.data);
+  Object.assign(document.createElement('a'), { href, download: decodeURIComponent(name) }).click();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+}
 
 /** Payroll runs, salary structures and salaries of the active company. */
 export const payrollService = {
@@ -18,6 +32,8 @@ export const payrollService = {
   disburse: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/disburse`, undefined, silent)),
   cancel: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/cancel`, undefined, silent)),
   disbursement: async (id: number) => unwrap(await api.get<ApiResponse<DisbursementFile>>(`${base}/runs/${id}/disbursement`, silent)),
+  /** Every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4). */
+  payslipsZip: (id: number) => saveFile(`${base}/runs/${id}/payslips/zip`, `payslips-${id}.zip`),
 
   structures: async () => unwrap(await api.get<ApiResponse<SalaryStructure[]>>(`${base}/structures`)),
   createStructure: async (companyId: number, input: SalaryStructureInput) =>

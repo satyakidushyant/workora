@@ -15,7 +15,7 @@ public static class PayrollMessages
     public const string RunNotFound = "Payroll run not found.";
     public const string PayslipNotFound = "Payslip not found.";
     public const string PayslipRetrieved = "Employee payslip retrieved successfully.";
-    public const string BulkPayslipsArchivePrepared = "Bulk payslips archive prepared successfully.";
+    public const string PayslipsOnlyWhenApproved = "Payslips can be downloaded once the run is approved.";
     public const string DisbursementFileGenerated = "Bank disbursement payment file generated successfully.";
     public const string RunMustBeCalculatedToApprove = "Only calculated payroll runs can be approved.";
     public const string RunMustBeApprovedToDisburse = "Only approved payroll runs can be disbursed.";

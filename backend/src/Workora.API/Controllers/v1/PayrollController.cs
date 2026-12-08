@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
@@ -231,15 +232,15 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(new GetEmployeePayslipQuery(id, empId), cancellationToken);
 
     /// <summary>
-    /// Downloads all generated payslips for a payroll run in bulk.
+    /// Downloads every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4).
     /// </summary>
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Bulk payslips archive package information.</returns>
-    [HttpGet("runs/{id:int}/payslips/bulk")]
-    [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<BulkPayslipsExportDto>> GetBulkPayslips(int id, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetBulkPayslipsExportQuery(id), cancellationToken);
+    /// <returns>The ZIP file.</returns>
+    [HttpGet("runs/{id:int}/payslips/zip")]
+    [Authorize(Policy = PolicyNames.Payroll.Export)]
+    public async Task<IActionResult> DownloadRunPayslips(int id, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadRunPayslipsQuery(id), cancellationToken));
 
     /// <summary>
     /// Exports bank payment disbursement file for a finalized payroll run.
