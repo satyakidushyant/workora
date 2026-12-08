@@ -266,6 +266,56 @@ public class PayrollController : ControllerBase
 
     #endregion
 
+    #region Approval chain
+
+    /// <summary>
+    /// Gets the active company's payroll approval levels (FR-28.3) and the roles a level may use (those that may approve payroll).
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The levels in order and the roles.</returns>
+    [HttpGet("approval-levels")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayrollApprovalSetupDto>> GetApprovalLevels(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollApprovalLevelsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Sets the active company's payroll approval levels, first to sign first (at most 5); an empty list removes them.
+    /// </summary>
+    /// <param name="command">The levels.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The saved levels and the roles.</returns>
+    [HttpPut("approval-levels")]
+    [Authorize(Policy = PolicyNames.Settings.Manage)]
+    public async Task<ApiResponse<PayrollApprovalSetupDto>> SaveApprovalLevels([FromBody] SavePayrollApprovalLevelsCommand command,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
+    /// Gets where a run stands in the approval chain, whether the caller may sign it or send it back, and its history.
+    /// </summary>
+    /// <param name="id">The payroll run ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The run's approval.</returns>
+    [HttpGet("runs/{id:int}/approvals")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayrollRunApprovalsDto>> GetRunApprovals(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollRunApprovalsQuery(id), cancellationToken);
+
+    /// <summary>
+    /// Sends a calculated run back with a reason: its signatures are cleared and the payroll team is told.
+    /// </summary>
+    /// <param name="id">The payroll run ID.</param>
+    /// <param name="request">The reason.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The run's approval after sending it back.</returns>
+    [HttpPost("runs/{id:int}/send-back")]
+    [Authorize(Policy = PolicyNames.Payroll.Approve)]
+    public async Task<ApiResponse<PayrollRunApprovalsDto>> SendBackRun(int id, [FromBody] PayrollSendBackRequestDto request,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SendBackPayrollRunCommand(id, request.Reason), cancellationToken);
+
+    #endregion
+
     #region Consolidated
 
     /// <summary>

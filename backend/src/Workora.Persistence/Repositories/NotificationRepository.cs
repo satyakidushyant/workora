@@ -83,6 +83,19 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<int>> GetUserIdsWithRoleAsync(int roleId, string permission, int companyId, CancellationToken cancellationToken = default)
+    {
+        var access = _dbContext.Set<UserCompanyAccess>();
+        return await _dbContext.Set<User>()
+            .Where(u => u.IsActive
+                        && u.UserRoles.Any(ur => ur.RoleId == roleId)
+                        && u.UserRoles.Any(ur => ur.Role.RolePermissions.Any(rp => rp.Permission.Code == permission))
+                        && (!access.Any(a => a.UserId == u.Id) || access.Any(a => a.UserId == u.Id && a.CompanyId == companyId)))
+            .Select(u => u.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<UserContact>> GetContactsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default)
     {
         if (userIds.Count == 0) return Array.Empty<UserContact>();

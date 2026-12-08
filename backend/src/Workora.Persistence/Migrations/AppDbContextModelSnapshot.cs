@@ -5326,6 +5326,61 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("payheads", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.PayrollApprovalLevel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("role_id");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payroll_approval_levels");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_payroll_approval_levels_role_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payroll_approval_levels_tenant_id");
+
+                    b.HasIndex("CompanyId", "Level")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payroll_approval_levels_company_id_level");
+
+                    b.ToTable("payroll_approval_levels", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.PayrollRun", b =>
                 {
                     b.Property<int>("Id")
@@ -5334,6 +5389,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApprovalRound")
+                        .HasColumnType("integer")
+                        .HasColumnName("approval_round");
 
                     b.Property<DateTimeOffset?>("ApprovedAt")
                         .HasColumnType("timestamp with time zone")
@@ -5445,6 +5504,85 @@ namespace Workora.Persistence.Migrations
                         .HasFilter("run_type = 1");
 
                     b.ToTable("payroll_runs", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PayrollRunApproval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("ActedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("acted_at");
+
+                    b.Property<int>("Action")
+                        .HasColumnType("integer")
+                        .HasColumnName("action");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer")
+                        .HasColumnName("level");
+
+                    b.Property<string>("LevelName")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("level_name");
+
+                    b.Property<int>("PayrollRunId")
+                        .HasColumnType("integer")
+                        .HasColumnName("payroll_run_id");
+
+                    b.Property<int>("RoleId")
+                        .HasColumnType("integer")
+                        .HasColumnName("role_id");
+
+                    b.Property<int>("Round")
+                        .HasColumnType("integer")
+                        .HasColumnName("round");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payroll_run_approvals");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_payroll_run_approvals_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_payroll_run_approvals_user_id");
+
+                    b.HasIndex("PayrollRunId", "Round")
+                        .HasDatabaseName("ix_payroll_run_approvals_payroll_run_id_round");
+
+                    b.ToTable("payroll_run_approvals", (string)null);
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Payslip", b =>
@@ -9063,6 +9201,33 @@ namespace Workora.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_password_reset_tokens_users_user_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PayrollApprovalLevel", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payroll_approval_levels_roles_role_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PayrollRunApproval", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.PayrollRun", null)
+                        .WithMany()
+                        .HasForeignKey("PayrollRunId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payroll_run_approvals_payroll_runs_payroll_run_id");
+
+                    b.HasOne("Workora.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payroll_run_approvals_users_user_id");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Payslip", b =>

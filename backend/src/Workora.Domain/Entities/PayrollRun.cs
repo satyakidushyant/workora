@@ -73,6 +73,12 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public DateTimeOffset? DisbursedAt { get; private set; }
 
+    /// <summary>
+    /// The approval round (FR-28.3): signatures count only in the current round. Calculating the run again, sending it back or
+    /// cancelling it starts a new round.
+    /// </summary>
+    public int ApprovalRound { get; private set; }
+
     private readonly List<Payslip> _payslips = new();
     /// <summary>
     /// Navigation collection of individual employee payslips.
@@ -135,6 +141,7 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
         ProcessedAt = DateTimeOffset.UtcNow;
         ApprovedBy = null;
         ApprovedAt = null;
+        ApprovalRound++;
     }
 
     /// <summary>
@@ -150,6 +157,15 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
         Status = PayrollStatus.Cancelled;
         ApprovedBy = null;
         ApprovedAt = null;
+        ApprovalRound++;
+    }
+
+    /// <summary>
+    /// Sends a calculated run back to the payroll team: its signatures stop counting and the chain starts over.
+    /// </summary>
+    public void SendBack()
+    {
+        ApprovalRound++;
     }
 
     /// <summary>

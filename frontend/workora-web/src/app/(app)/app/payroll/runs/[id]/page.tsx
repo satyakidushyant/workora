@@ -22,6 +22,10 @@ import { usePayrollRun, useRefreshPayroll } from '@/features/payroll/hooks/usePa
 import { payrollService as svc } from '@/features/payroll/services/payroll.service';
 import type { Payslip } from '@/features/payroll/types';
 import { PayrollMessages } from '@/features/payroll/messages';
+import { ApprovalCard } from '@/features/payroll-approvals/components/approval-card';
+import { useRunApprovals } from '@/features/payroll-approvals/hooks/usePayrollApprovals';
+import { levelAfterWaiting } from '@/features/payroll-approvals/levels';
+import { PayrollApprovalMessages } from '@/features/payroll-approvals/messages';
 
 type Action = 'approve' | 'disburse' | 'cancel' | null;
 const money = (v: number) => <span className="tabular-nums">{formatMoney(v)}</span>;
@@ -37,6 +41,7 @@ function downloadCsv(name: string, csv: string) {
 
 function RunDetail({ id }: { id: number }) {
   const { data: run, error, isLoading, mutate } = usePayrollRun(id);
+  const { data: approvals } = useRunApprovals(id);
   const refresh = useRefreshPayroll();
   const canProcess = useHasPermission(Permissions.PayrollProcess);
   const canApprove = useHasPermission(Permissions.PayrollApprove);
@@ -91,9 +96,16 @@ function RunDetail({ id }: { id: number }) {
     }
   };
 
+  // With approval levels, approving signs the level waiting; only the last signature approves the run.
+  const waiting = approvals?.waiting ?? null;
+  const after = approvals ? levelAfterWaiting(approvals.steps) : null;
   const confirm = {
-    approve: {
-      title: `Approve payroll for ${period}?`, label: 'Approve',
+    approve: waiting && after ? {
+      title: PayrollApprovalMessages.SignTitle(waiting, period), label: PayrollApprovalMessages.ApproveAs(waiting),
+      description: PayrollApprovalMessages.SignDescription(after),
+      run: () => svc.approve(run.id).then(() => toast.success(PayrollApprovalMessages.SignedToast(waiting))),
+    } : {
+      title: `Approve payroll for ${period}?`, label: waiting ? PayrollApprovalMessages.ApproveAs(waiting) : 'Approve',
       description: 'Employees can see their payslips once payroll is approved. To change anything afterwards, cancel the run and calculate it again.',
       run: () => svc.approve(run.id).then(() => toast.success(PayrollMessages.PayrollApproved)),
     },
@@ -144,7 +156,11 @@ function RunDetail({ id }: { id: number }) {
             {canExport && (s === 3 || s === 4) && <Button variant="secondary" loading={busy === 'export'} onClick={exportFile}><Download className="h-4 w-4" /> Bank file</Button>}
             {canManage && s !== 4 && s !== 5 && <Button variant="secondary" onClick={() => setAction('cancel')}><Ban className="h-4 w-4" /> Cancel run</Button>}
             {canProcess && run.runType !== 2 && (s === 1 || s === 2) && <Button variant="secondary" loading={busy === 'recalc'} onClick={recalc}><RefreshCw className="h-4 w-4" /> Calculate again</Button>}
-            {canApprove && s === 2 && <Button disabled={run.payslips.length === 0} onClick={() => setAction('approve')}><CheckCircle2 className="h-4 w-4" /> Approve</Button>}
+            {canApprove && s === 2 && (
+              <Button disabled={run.payslips.length === 0 || !approvals?.canApprove} title={approvals?.cannotApproveReason ?? undefined} onClick={() => setAction('approve')}>
+                <CheckCircle2 className="h-4 w-4" /> {waiting ? PayrollApprovalMessages.ApproveAs(waiting) : 'Approve'}
+              </Button>
+            )}
             {canDisburse && s === 3 && <Button onClick={() => setAction('disburse')}><Wallet className="h-4 w-4" /> Mark as paid</Button>}
           </>
         }
@@ -157,12 +173,14 @@ function RunDetail({ id }: { id: number }) {
             They were employed this month but have no salary assigned, so they got no payslip. Set their salary on their employee profile, then calculate again.
           </Alert>
         )}
+        {canApprove && s === 2 && approvals?.cannotApproveReason && <Alert tone="info" title={approvals.cannotApproveReason} />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Payslips" value={run.payslips.length} />
           <Stat label="Gross pay" value={formatMoney(run.totalGrossPay)} />
           <Stat label="Deductions" value={formatMoney(run.totalDeductions)} />
           <Stat label="Net pay" value={formatMoney(run.totalNetPay)} />
         </div>
+        {approvals && <ApprovalCard runId={run.id} period={period} approvals={approvals} onChanged={refresh} />}
         <Card>
           <CardHeader
             title="Payslips"

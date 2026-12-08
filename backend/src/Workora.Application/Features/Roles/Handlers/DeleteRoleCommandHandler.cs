@@ -15,12 +15,14 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
     private readonly IRoleRepository _roleRepository;
     private readonly IRoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IPayrollApprovalRepository _payrollApprovals;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DeleteRoleCommandHandler"/> class.
     /// </summary>
-    public DeleteRoleCommandHandler(IRoleRepository roleRepository, IRoleGuard roleGuard, IUnitOfWork unitOfWork)
+    public DeleteRoleCommandHandler(IRoleRepository roleRepository, IRoleGuard roleGuard, IUnitOfWork unitOfWork, IPayrollApprovalRepository payrollApprovals)
     {
+        _payrollApprovals = payrollApprovals;
         _roleRepository = roleRepository;
         _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
@@ -46,6 +48,11 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
         if (inUse)
         {
             return ApiResponse<bool>.Fail(RoleMessages.InUseCannotBeDeleted);
+        }
+
+        if (await _payrollApprovals.IsRoleUsedAsync(request.Id, cancellationToken))
+        {
+            return ApiResponse<bool>.Fail(RoleMessages.UsedByPayrollApproval);
         }
 
         _roleRepository.Remove(role);

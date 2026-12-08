@@ -53,7 +53,9 @@ public class Notifier : INotifier
 
             if (to.Permission != null && to.CompanyId.HasValue)
             {
-                var holders = await _notifications.GetUserIdsWithPermissionAsync(to.Permission, to.CompanyId.Value, cancellationToken);
+                var holders = to.RoleId is int roleId
+                    ? await _notifications.GetUserIdsWithRoleAsync(roleId, to.Permission, to.CompanyId.Value, cancellationToken)
+                    : await _notifications.GetUserIdsWithPermissionAsync(to.Permission, to.CompanyId.Value, cancellationToken);
                 if (to.PreferEmployees)
                 {
                     // The named employees only if they can act; otherwise everyone who can.

@@ -42,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleGuard, RoleGuard>();
         services.AddScoped<ICompanyProvisioner, CompanyProvisioner>();
         services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
+        services.AddScoped<IPayrollApprovalLoader, PayrollApprovalLoader>();
         services.AddScoped<ILossOfPayReader, LossOfPayReader>();
         services.AddScoped<ILeaveAccrualProcessor, LeaveAccrualProcessor>();
         services.AddScoped<ILeaveYears, LeaveYears>();

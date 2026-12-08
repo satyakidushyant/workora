@@ -11,6 +11,7 @@ public static class RoleMessages
     public const string PermissionsUpdated = "Role permissions updated successfully.";
     public const string NameAlreadyExists = "A role with this name already exists.";
     public const string InUseCannotBeDeleted = "Role cannot be deleted because it is currently assigned to one or more users.";
+    public const string UsedByPayrollApproval = "Role cannot be deleted because a payroll approval level uses it. Choose another role for that level first.";
     public const string ValidSourceRoleIDIsRequired = "Valid source role ID is required.";
     public const string NewRoleNameIsRequired = "New role name is required.";
     public const string RoleNameMustNotExceed100 = "Role name must not exceed 100 characters.";

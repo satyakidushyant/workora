@@ -38,6 +38,11 @@ public interface INotificationRepository : IRepository<Notification>
     /// </summary>
     Task<IReadOnlyList<int>> GetUserIdsWithPermissionAsync(string permission, int companyId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Gets the active users who hold the role, whose roles grant <paramref name="permission"/>, and who may work in the company.
+    /// </summary>
+    Task<IReadOnlyList<int>> GetUserIdsWithRoleAsync(int roleId, string permission, int companyId, CancellationToken cancellationToken = default);
+
     /// <summary>The email address and name of each of these users that is active.</summary>
     Task<IReadOnlyList<UserContact>> GetContactsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default);
 }

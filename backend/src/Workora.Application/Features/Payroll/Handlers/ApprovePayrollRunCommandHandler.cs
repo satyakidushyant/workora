@@ -1,11 +1,14 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -22,6 +25,9 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPayrollRunBuilder _builder;
+    private readonly IPayrollApprovalRepository _approvals;
+    private readonly INotifier _notifier;
+    private readonly IDateTimeProvider _clock;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApprovePayrollRunCommandHandler"/> class.
@@ -32,8 +38,14 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IPayrollRunBuilder builder)
+        IPayrollRunBuilder builder,
+        IPayrollApprovalRepository approvals,
+        INotifier notifier,
+        IDateTimeProvider clock)
     {
+        _approvals = approvals;
+        _notifier = notifier;
+        _clock = clock;
         _builder = builder;
         _payrollRepository = payrollRepository;
         _userRepository = userRepository;
@@ -66,6 +78,30 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         {
             var user = await _userRepository.GetByUuidAsync(_currentUserService.UserId.Value, cancellationToken);
             if (user != null) approverUserId = user.Id;
+        }
+
+        // With an approval chain (FR-28.3) this signs the level waiting; only the last signature goes on to approve the run.
+        var levels = await _approvals.LevelsAsync(run.CompanyId, cancellationToken);
+        if (levels.Count > 0)
+        {
+            var signatures = PayrollApprovalChain.Signatures(levels, await _approvals.HistoryAsync(run.Id, cancellationToken), run.ApprovalRound);
+            var turn = PayrollApprovalChain.TurnOf(levels, signatures, approverUserId, await _approvals.RoleIdsOfUserAsync(approverUserId, cancellationToken));
+            if (turn.Level != null)
+            {
+                if (!turn.CanSign) return ApiResponse<PayrollRunDto>.Fail(turn.Reason!);
+                await _approvals.AddAsync(PayrollRunApproval.Signed(run, turn.Level, approverUserId, _clock.UtcNow), cancellationToken);
+                if (!turn.IsLast)
+                {
+                    var next = levels.Where(l => l.Level != turn.Level.Level && !signatures.ContainsKey(l.Level)).OrderBy(l => l.Level).First();
+                    await _notifier.NotifyAsync(NotificationRecipients.RoleHolders(next.RoleId, PolicyNames.Payroll.Approve, run.CompanyId),
+                        new NotificationContent(PayrollApprovalMessages.WaitingTitle,
+                            string.Format(PayrollApprovalMessages.WaitingFormat, PayrollApprovalView.MonthName(run), next.Name),
+                            NotificationType.Info, $"/app/payroll/runs/{run.Id}"), cancellationToken);
+                    await _unitOfWork.SaveChangesAsync(cancellationToken);
+                    return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run),
+                        string.Format(PayrollApprovalMessages.SignedFormat, turn.Level.Name, next.Name));
+                }
+            }
         }
 
         if (run.IsOffCycle)
