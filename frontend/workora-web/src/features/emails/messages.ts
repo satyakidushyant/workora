@@ -66,7 +66,7 @@ export const EmailMessages = {
 } as const;
 
 export const kindLabels: Record<number, string> = {
-  1: 'Password reset', 2: 'Welcome', 3: 'Offer letter', 4: 'Notification', 5: 'Test',
+  1: 'Password reset', 2: 'Welcome', 3: 'Offer letter', 4: 'Notification', 5: 'Test', 6: 'Account locked', 7: 'Workora notice',
 };
 
 export const statusLabels: Record<number, string> = { 1: 'Waiting', 2: 'Sent', 3: 'Failed' };

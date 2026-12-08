@@ -65,6 +65,16 @@ public static partial class EmailTemplateCatalog
                 ["name"] = "Asha Kumar", ["attempts"] = "5", ["until"] = "12 Jan 2027, 10:45 UTC", ["ip"] = "203.0.113.7",
                 ["browser"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", ["link"] = "https://app.workora.com/forgot-password",
             }, false, true),
+        new EmailTemplateDefinition(EmailKind.PlatformBroadcast, "Workora notice",
+            "Workora's own notice to the TenantAdmins of an organization, such as planned maintenance.",
+            "{{title}}",
+            "Hello {{name}},\n\n{{message}}\n\nOpen Workora: {{link}}\n\nThe Workora team",
+            new Dictionary<string, string>
+            {
+                ["name"] = "Asha Kumar", ["title"] = "Maintenance: Workora is offline on Sunday from 2:00 to 3:00",
+                ["message"] = "We are upgrading the servers. Attendance punches made in that hour are kept on the phone and sent afterwards.",
+                ["link"] = "https://app.workora.com/app",
+            }, false, true),
         new EmailTemplateDefinition(EmailKind.Test, "Test", "Sent from the email settings to check that email works.",
             "Test email from {{company}}",
             "Hello {{name}},\n\nThis is a test email from Workora. If you can read it, email from {{company}} is working.",

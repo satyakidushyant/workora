@@ -19,5 +19,8 @@ public enum EmailKind
     Test = 5,
 
     /// <summary>To a person whose account was locked after wrong passwords; Workora's own wording.</summary>
-    AccountLocked = 6
+    AccountLocked = 6,
+
+    /// <summary>A platform broadcast to an organization's TenantAdmins (FR-37.5); Workora's own wording.</summary>
+    PlatformBroadcast = 7
 }

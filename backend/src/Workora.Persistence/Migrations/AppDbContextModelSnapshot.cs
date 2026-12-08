@@ -5972,6 +5972,83 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("plan_modules", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.PlatformBroadcast", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllOrganizations")
+                        .HasColumnType("boolean")
+                        .HasColumnName("all_organizations");
+
+                    b.Property<int>("EmailCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("email_count");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("message");
+
+                    b.Property<int>("RecipientCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("recipient_count");
+
+                    b.Property<bool>("SendEmail")
+                        .HasColumnType("boolean")
+                        .HasColumnName("send_email");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("SentByName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("sent_by_name");
+
+                    b.Property<int?>("SentByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("sent_by_user_id");
+
+                    b.PrimitiveCollection<int[]>("TenantIds")
+                        .IsRequired()
+                        .HasColumnType("integer[]")
+                        .HasColumnName("tenant_ids");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_platform_broadcasts");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_platform_broadcasts_sent_at");
+
+                    b.ToTable("platform_broadcasts", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.PlatformSetting", b =>
                 {
                     b.Property<int>("Id")

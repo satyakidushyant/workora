@@ -4,6 +4,10 @@ using MediatR;
 using Workora.API.Extensions;
 using Workora.API.Models;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Models;
+using Workora.Application.Features.Broadcasts.Commands;
+using Workora.Application.Features.Broadcasts.DTOs;
+using Workora.Application.Features.Broadcasts.Queries;
 using Workora.Application.Features.SuperAdmin.Commands;
 using Workora.Application.Features.SuperAdmin.DTOs;
 using Workora.Application.Features.SuperAdmin.Queries;
@@ -301,6 +305,43 @@ public class SuperAdminController : ControllerBase
     /// <returns>The platform defaults after saving.</returns>
     [HttpPut("settings")]
     public async Task<ApiResponse<CompanySettingsDto>> UpdatePlatformSettings([FromBody] UpdatePlatformSettingsCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    #endregion
+
+    #region Broadcasts
+    /// <summary>
+    /// Lists the notices sent to TenantAdmins (FR-37.5), newest first: what, to which organizations, how many admins and emails, by whom.
+    /// </summary>
+    /// <param name="pageNumber">The page, from 1.</param>
+    /// <param name="pageSize">Broadcasts per page, at most 50.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A page of broadcasts.</returns>
+    [HttpGet("broadcasts")]
+    public async Task<ApiResponse<PagedResult<BroadcastDto>>> GetBroadcasts([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetBroadcastsQuery(pageNumber, pageSize), cancellationToken);
+
+    /// <summary>
+    /// Counts whom a broadcast to all or to the chosen organizations would reach, before it is sent.
+    /// </summary>
+    /// <param name="query">All organizations, or the chosen ones.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>Organizations, admins and admins with an email.</returns>
+    [HttpPost("broadcasts/audience")]
+    public async Task<ApiResponse<BroadcastAudienceDto>> GetBroadcastAudience([FromBody] GetBroadcastAudienceQuery query,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
+
+    /// <summary>
+    /// Sends a notice to the TenantAdmins of every organization or the chosen ones: an in-app notification each and, if asked, an email
+    /// from Workora. Not in support mode.
+    /// </summary>
+    /// <param name="command">The notice and its organizations.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The sent broadcast.</returns>
+    [HttpPost("broadcasts")]
+    public async Task<ApiResponse<BroadcastDto>> SendBroadcast([FromBody] SendBroadcastCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
     #endregion

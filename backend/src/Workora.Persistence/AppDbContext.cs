@@ -388,6 +388,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<OutboundEmail> OutboundEmails { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the PlatformBroadcasts table (platform data, FR-37.5).
+    /// </summary>
+    public DbSet<PlatformBroadcast> PlatformBroadcasts { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the EmailTemplates table.
     /// </summary>
     public DbSet<EmailTemplate> EmailTemplates { get; set; } = null!;
