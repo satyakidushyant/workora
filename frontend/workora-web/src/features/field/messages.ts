@@ -91,6 +91,18 @@ export const FieldMessages = {
   FileUnavailable: 'Not available',
   ChosenPhotos: (n: number) => (n === 1 ? '1 photo chosen' : `${n} photos chosen`),
 
+  // Map (FR-27.4)
+  MapTab: 'Map',
+  ZoomIn: 'Zoom in',
+  ZoomOut: 'Zoom out',
+  FitMap: 'Show everyone',
+  MapsOff: 'The map is turned off for this installation.',
+  TeamMapLabel: (n: number) => (n === 1 ? 'Map of 1 person' : `Map of ${n} people`),
+  MarkerLabel: (name: string, seen: string, client: string | null) => `${name}, last seen ${seen}${client ? `, at ${client}` : ''}`,
+  MapCheckIn: (time: string) => `Checked in at ${time}`,
+  MapCheckOut: (time: string) => `Checked out at ${time}`,
+  LastPlace: (time: string) => `Last place, ${time}`,
+
   // Travel allowance (FR-27.3)
   TravelTab: 'Travel allowance',
   TravelTitle: 'Travel allowance',

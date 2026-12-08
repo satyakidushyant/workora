@@ -14,7 +14,7 @@ import { Permissions } from '@workora/shared/constants/permissions';
 import { CheckInModal } from '@/features/field/components/check-in-modal';
 import { CheckOutModal } from '@/features/field/components/check-out-modal';
 import { DaySummary } from '@/features/field/components/day-summary';
-import { RouteSketch } from '@/features/field/components/route-sketch';
+import { RouteMap } from '@/features/field/components/route-map';
 import { MyTravelCard } from '@/features/field/components/travel-allowance';
 import { VisitList } from '@/features/field/components/visit-list';
 import { dayOf, duration, locationError, timeOf } from '@/features/field/format';
@@ -82,7 +82,7 @@ function MyField() {
         <aside className="space-y-4">
           <Card className="p-5">
             <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100"><Navigation className="h-4 w-4" aria-hidden /> {Msg.Route}</h2>
-            {data ? <RouteSketch points={data.points} /> : <Skeleton className="h-40 w-full" />}
+            {data ? <RouteMap points={data.points} height={220} /> : <Skeleton className="h-40 w-full" />}
           </Card>
           <Card className="space-y-2 p-5">
             <Checkbox label={Msg.ShareLocation} checked={sharing} onChange={(e) => setSharing(e.target.checked)} hint={Msg.ShareHelp} />

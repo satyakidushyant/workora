@@ -5,7 +5,7 @@ import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { useFieldDay } from '../hooks/useField';
 import { FieldMessages as Msg } from '../messages';
 import { DaySummary } from './day-summary';
-import { RouteSketch } from './route-sketch';
+import { RouteMap } from './route-map';
 import { VisitList } from './visit-list';
 
 /** One person's field day for the team view. */
@@ -19,7 +19,7 @@ export function DayModal({ person, date, onOpenChange }: { person: { id: number;
         : (
           <div className="space-y-4">
             <DaySummary day={data} now={now} />
-            <section aria-label={Msg.Route}><RouteSketch points={data.points} /></section>
+            <section aria-label={Msg.Route}><RouteMap points={data.points} /></section>
             <section aria-label={Msg.Visits}><VisitList visits={data.visits} now={now} /></section>
           </div>
         )}
