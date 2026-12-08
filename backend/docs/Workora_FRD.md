@@ -510,6 +510,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-08.4 | Departments shall be usable for attendance reports, payroll grouping and leave approvals. | Must |
 | FR-08.5 | **New (3.0)** Department code shall be unique within its company. | Must |
 
+**As built (2026-12-08), organization chart (FR-08.3, FR-13.4):** The Org chart page (People, Org chart) shows the active company's reporting lines: everyone who has not left, under their manager, with designation, department and branch, how many report to them and the size of their whole team. The biggest teams come first; people with no manager and nobody reporting to them are listed apart with a hint to set a manager. A second tab shows the department tree with each department's head and headcount, its own and with the departments below. Both trees open and close, can be opened or closed all at once, and have a search that opens the way to every match. An organization admin with more than one company can tick All companies to see every company's chart together, grouped by company; a manager in another company is not drawn as one. Anyone who may see the employee directory may see the chart; it shows no private details. A manager loop in old data (A reports to B and B to A) is cut so everyone appears once. An employee's page has a Show in org chart link that opens the chart at that person; it already showed employment history, the manager and direct reports.
+
 ---
 
 ### 3.9 Designations, Grades & Job Levels

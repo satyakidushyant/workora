@@ -2109,6 +2109,7 @@ Workora.Application/Features/{Module}/
 - **Traceability**: `FR-08.1` to `FR-08.4`
 - **Commands**: `CreateDepartmentCommand`, `UpdateDepartmentCommand`, `DeleteDepartmentCommand`, `AssignDepartmentHeadCommand`
 - **Queries**: `GetDepartmentByIdQuery`, `ListDepartmentsQuery`, `GetDepartmentOrgTreeQuery`
+- **As built (2026-12-08), organization chart (FR-08.3)**: no new table. `GetOrgChartQuery(AllCompanies)` (`Features/OrgChart`) reads through `IOrgChartReader` (`OrgChartReader`, no tracking): the companies, their employees who have not left (`is_active` and status not Resigned or Terminated: id, company, code, name, designation title, department, manager, branch name) and their active departments (code, name, parent, head). `OrgChartBuilder` (pure) drops links to a manager or parent department that is missing, the node itself or in another company; cuts every loop where it closes (lowest id first); and works out each person's level, direct reports and team size (everyone below) and each department's level, own people and headcount with the departments below, and a head only when on the chart. People and departments are ordered by name. The active company by default; `AllCompanies` uses every allowed company and is refused (`OrgChartMessages.AllCompaniesAdminOnly`) for anyone but a TenantAdmin; `CanSeeAllCompanies` tells the web whether to offer it (TenantAdmin with more than one company). `GET /api/v1/org-chart` (module `EMPLOYEE`, `employees.view`).
 
 ### 12.9 Designations, Grades & Job Levels [FR-09]
 - **Primary Actor**: HR Admin (Level 2)
@@ -2560,9 +2561,10 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/employees/{id}/move-company` | POST | `employees.transfer` | Move to another company (`targetCompanyId`, `moveDate`, `departmentId`, `designationId`, `branchId`, `managerId`, `salaryStructureId`, `baseSalary`, `reason`): exit here, linked rehire there (module `LIFECYCLE`) |
 | | `/api/v1/employees/{id}/records` | GET | `employees.view` | The person's records across the companies the caller can see, oldest first (module `LIFECYCLE`) |
 | | `/api/v1/employees/{id}/reactivate` | PATCH | `employees.update` | Rehire terminated employee |
-| | `/api/v1/employees/{id}/org-chart` | GET | `employees.view` | Reporting hierarchy tree |
+| | `/api/v1/employees/{id}/org-chart` | GET | `employees.view` | The employee and their direct reports (one level; the whole chart is `/api/v1/org-chart`) |
 | | `/api/v1/employees/{id}/history` | GET | `employees.view` | Promotion/transfer history |
 | | `/api/v1/employees/{id}/direct-reports`| GET | `employees.view` | Direct reporting subordinates |
+| | `/api/v1/org-chart` | GET | `employees.view` | The organization chart: people who have not left with manager, level, direct reports and team size, and departments with parent, head, own people and headcount; `allCompanies=true` (TenantAdmin) for every company |
 | | `/api/v1/employees/{id}/bank-details` | PUT | `employees.update` | Update encrypted bank info |
 | | `/api/v1/employees/{id}/emergency` | POST | `employees.update` | Upsert emergency contact |
 | | `/api/v1/employees/export` | GET | `employees.view` | Export employee master (Excel) |

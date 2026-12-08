@@ -115,6 +115,7 @@ export const keys = {
   auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
   auditRetention: (companyUuid: string) => ['c', companyUuid, 'aud-retention'] as const,
   companySettings: (companyUuid: string) => ['c', companyUuid, 'settings'] as const,
+  orgChart: (companyUuid: string, allCompanies: boolean) => ['c', companyUuid, 'org-chart', allCompanies] as const,
   // Every email key starts with 'eml-'.
   emailSettings: (companyUuid: string) => ['c', companyUuid, 'eml-settings'] as const,
   emailTemplates: (companyUuid: string) => ['c', companyUuid, 'eml-templates'] as const,

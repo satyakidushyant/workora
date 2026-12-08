@@ -114,6 +114,7 @@ public static class DependencyInjection
         services.AddScoped<IShiftSwapRepository, ShiftSwapRepository>();
         services.AddScoped<IEmployeeExitRepository, EmployeeExitRepository>();
         services.AddScoped<ICompanyMoveRepository, CompanyMoveRepository>();
+        services.AddScoped<IOrgChartReader, OrgChartReader>();
 
         services.AddScoped<DatabaseSeeder>();
 

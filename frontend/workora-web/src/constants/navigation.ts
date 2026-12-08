@@ -1,5 +1,5 @@
 import {
-  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, SlidersHorizontal, TrendingUp, DoorOpen, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet,
+  Building2, BookOpenCheck, ScrollText, CalendarRange, Navigation, Route, BriefcaseBusiness, ClipboardCheck, FileText, GraduationCap, LifeBuoy, MessagesSquare, UserSearch, ListTodo, Target, HandCoins, Hourglass, Laptop, Receipt, ReceiptText, SlidersHorizontal, TrendingUp, DoorOpen, CalendarCheck, CalendarClock, Clock, Sun, UserRound, KeyRound, MapPin, Network, UserCog, CalendarDays, FileBarChart, Landmark, LayoutDashboard, MessageCircleQuestion, ShieldCheck, Users, Wallet, Workflow,
 } from 'lucide-react';
 import type { NavGroup } from '@workora/shared/components/layout/nav-types';
 import { ModuleCodes } from '@workora/shared/constants/modules';
@@ -42,6 +42,7 @@ export const tenantNavigation: NavGroup[] = [
     title: 'People',
     items: [
       { label: 'Employees', href: '/app/employees', icon: Users, module: ModuleCodes.Employee, permission: Permissions.EmployeesView },
+      { label: 'Org chart', href: '/app/org-chart', icon: Workflow, module: ModuleCodes.Employee, permission: Permissions.EmployeesView },
       { label: 'Recruitment', href: '/app/recruitment', icon: UserSearch, module: ModuleCodes.Recruitment, permission: Permissions.RecruitmentView },
       { label: 'Onboarding', href: '/app/onboarding', icon: ClipboardCheck, module: ModuleCodes.Onboarding, permission: Permissions.OnboardingView },
       { label: 'Attendance', href: '/app/attendance', icon: CalendarCheck, module: ModuleCodes.Attendance, permission: Permissions.AttendanceView },

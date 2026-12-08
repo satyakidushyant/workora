@@ -1,7 +1,7 @@
 'use client';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { ArrowLeft, ChevronDown, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Pencil, Plus, Workflow } from 'lucide-react';
 import Link from 'next/link';
 import { use, useState, type ReactNode } from 'react';
 import { Badge } from '@workora/shared/components/ui/badge';
@@ -24,6 +24,7 @@ import { EmployeeAssetsCard } from '@/features/assets/components/employee-assets
 import { EmployeeOnboardingCard } from '@/features/onboarding/components/employee-onboarding-card';
 import { EmployeeTrainingCard } from '@/features/training/components/employee-training-card';
 import { EmployeeRecordsCard } from '@/features/company-moves/components/employee-records-card';
+import { OrgChartMessages } from '@/features/org-chart/messages';
 import { MoveCompanyDialog } from '@/features/company-moves/components/move-company-dialog';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
@@ -83,6 +84,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         description={<span className="flex items-center gap-2">{e.employeeCode} · {e.designationTitle ?? '—'} <EmployeeStatusBadge status={e.employmentStatus} /></span>}
         actions={
           <>
+            {!left && <Button variant="ghost" asChild><Link href={`/app/org-chart?focus=${e.id}`}><Workflow className="h-4 w-4" aria-hidden /> {OrgChartMessages.ShowInChart}</Link></Button>}
             {canUpdate && !left && <Button variant="secondary" onClick={() => setDialog('edit')}><Pencil className="h-4 w-4" /> Edit</Button>}
             {hasActions && (
               <Menu.Root>
