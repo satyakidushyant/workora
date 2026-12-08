@@ -3,7 +3,7 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.Compliance.DTOs;
 
 /// <summary>
-/// An employee's investment declaration for a financial year.
+/// An employee's investment declaration for a financial year, with its proofs (FR-29.5).
 /// </summary>
 public record TaxDeclarationDto(
     int Id,
@@ -21,4 +21,8 @@ public record TaxDeclarationDto(
     TaxDeclarationStatus Status,
     string? ReviewerComments,
     DateTimeOffset SubmittedAt,
-    DateTimeOffset? ReviewedAt);
+    DateTimeOffset? ReviewedAt,
+    IReadOnlyList<TaxProofDto> Proofs,
+    IReadOnlyList<TaxProofSectionDto> Sections,
+    int ProofsPending,
+    DateTimeOffset? ProofsClosedAt);

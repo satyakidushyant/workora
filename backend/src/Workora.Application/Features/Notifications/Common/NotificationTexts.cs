@@ -178,6 +178,11 @@ public static class NotificationTexts
                 : string.Format(Invariant, M.CorrectionRejectedWithReasonFormat, Day(day), remarks.Trim()),
             NotificationType.Warning, NotificationLimits.MyAttendanceUrl);
 
+    /// <summary>To the employee: Finance did not accept a tax proof (FR-29.5).</summary>
+    public static NotificationContent TaxProofRejected(string section, decimal amount, string comments) =>
+        new(M.TaxProofRejectedTitle, string.Format(Invariant, M.TaxProofRejectedFormat, section, Money(amount), comments.Trim()),
+            NotificationType.Warning, NotificationLimits.MyTaxUrl);
+
     /// <summary>To the colleague: someone asked to swap shifts.</summary>
     public static NotificationContent ShiftSwapAsked(string requester, DateOnly day) =>
         new(M.ShiftSwapAskedTitle, string.Format(Invariant, M.ShiftSwapAskedFormat, requester, Day(day)),

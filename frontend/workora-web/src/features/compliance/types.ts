@@ -62,6 +62,43 @@ export type TaxRegimeCode = 1 | 2;
 export const DeclarationStatus = { 1: 'Submitted', 2: 'Verified', 3: 'Sent back' } as const;
 export type DeclarationStatusCode = 1 | 2 | 3;
 
+export const TaxProofSection = { 1: 'Section 80C', 2: 'Section 80D', 3: 'Rent', 4: 'Home loan interest', 5: 'Other deductions' } as const;
+export type TaxProofSectionCode = 1 | 2 | 3 | 4 | 5;
+export const TaxProofStatus = { 1: 'To check', 2: 'Verified', 3: 'Rejected' } as const;
+export type TaxProofStatusCode = 1 | 2 | 3;
+
+/** A receipt or certificate uploaded for a section of a declaration, and Finance's check of it (FR-29.5). */
+export interface TaxProof {
+  id: number;
+  section: TaxProofSectionCode;
+  amount: number;
+  description: string | null;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploadedAt: string;
+  status: TaxProofStatusCode;
+  reviewerComments: string | null;
+  reviewedAt: string | null;
+}
+
+/** A section's declared, verified and still-to-check amounts, and what tax is worked out with. */
+export interface TaxProofSectionSummary {
+  section: TaxProofSectionCode;
+  declared: number;
+  verified: number;
+  pending: number;
+  allowed: number;
+}
+
+export interface TaxProofInput {
+  financialYearStart: number;
+  section: TaxProofSectionCode;
+  amount: number;
+  description?: string;
+  file: File;
+}
+
 export interface TaxDeclaration {
   id: number;
   employeeId: number;
@@ -79,6 +116,11 @@ export interface TaxDeclaration {
   reviewerComments: string | null;
   submittedAt: string;
   reviewedAt: string | null;
+  proofs: TaxProof[];
+  sections: TaxProofSectionSummary[];
+  proofsPending: number;
+  /** When Finance closed proof checking; from then on tax follows the verified proofs. */
+  proofsClosedAt: string | null;
 }
 
 export interface MyTaxDeclaration {

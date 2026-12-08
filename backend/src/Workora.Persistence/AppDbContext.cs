@@ -225,6 +225,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<TaxDeclaration> TaxDeclarations { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the TaxDeclarationProofs table.
+    /// </summary>
+    public DbSet<TaxDeclarationProof> TaxDeclarationProofs { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the JobPostings table.
     /// </summary>
     public DbSet<JobPosting> JobPostings { get; set; } = null!;

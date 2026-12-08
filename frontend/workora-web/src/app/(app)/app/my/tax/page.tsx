@@ -8,6 +8,7 @@ import { Field, Select } from '@workora/shared/components/ui/input';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { DeclarationFormCard } from '@/features/compliance/components/declaration-form';
+import { MyProofsCard } from '@/features/compliance/components/tax-proofs';
 import { TdsStatementView } from '@/features/compliance/components/tds-statement-view';
 import { financialYearLabel, financialYearOf, financialYearOptions } from '@/features/compliance/format';
 import { useMyDeclaration, useTdsStatement } from '@/features/compliance/hooks/useCompliance';
@@ -34,7 +35,12 @@ function MyTax() {
       <div className="space-y-6">
         <div className="print:hidden">
           {declaration.error ? <ErrorState message={declaration.error.message} onRetry={() => declaration.mutate()} /> :
-            !declaration.data ? <Skeleton className="h-64" /> : <DeclarationFormCard data={declaration.data} />}
+            !declaration.data ? <Skeleton className="h-64" /> : (
+              <div className="space-y-6">
+                <DeclarationFormCard data={declaration.data} />
+                <MyProofsCard data={declaration.data} />
+              </div>
+            )}
         </div>
         {statement.error ? <ErrorState message={statement.error.message} onRetry={() => statement.mutate()} /> :
           !statement.data ? <Skeleton className="h-96" /> : <TdsStatementView statement={statement.data} />}

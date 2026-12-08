@@ -1,5 +1,6 @@
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 
 namespace Workora.Application.Features.Compliance.Common;
 
@@ -25,5 +26,13 @@ public static class TaxDeclarationMapper
         d.Status,
         d.ReviewerComments,
         d.SubmittedAt,
-        d.ReviewedAt);
+        d.ReviewedAt,
+        d.Proofs.OrderBy(p => p.Section).ThenBy(p => p.UploadedAt).Select(ToDto).ToList(),
+        TaxProofRules.Summary(d).Select(s => new TaxProofSectionDto(s.Section, s.Declared, s.Verified, s.Pending, s.Allowed)).ToList(),
+        d.Proofs.Count(p => p.Status == TaxProofStatus.Pending),
+        d.ProofsClosedAt);
+
+    /// <summary>Maps a proof to a DTO.</summary>
+    public static TaxProofDto ToDto(TaxDeclarationProof p) =>
+        new(p.Id, p.Section, p.Amount, p.Description, p.FileName, p.ContentType, p.SizeBytes, p.UploadedAt, p.Status, p.ReviewerComments, p.ReviewedAt);
 }

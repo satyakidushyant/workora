@@ -19,6 +19,11 @@ public interface ITaxDeclarationRepository : IGenericRepository<TaxDeclaration>
     Task<TaxDeclaration?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets the declaration a proof belongs to, with its employee and proofs (tracked), or null.
+    /// </summary>
+    Task<TaxDeclaration?> GetByProofAsync(int proofId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Pages through a company's declarations for a financial year.
     /// </summary>
     Task<(IReadOnlyList<TaxDeclaration> Items, int TotalCount)> GetPagedAsync(

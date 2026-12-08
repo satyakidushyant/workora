@@ -35,6 +35,9 @@ public static class NotificationLimits
     /// <summary>The employee's payslips.</summary>
     public const string MyPayslipsUrl = "/app/my/payslips";
 
+    /// <summary>The employee's tax declaration and proofs.</summary>
+    public const string MyTaxUrl = "/app/my/tax";
+
     /// <summary>The employee's expense claims.</summary>
     public const string MyExpensesUrl = "/app/my/expenses";
 

@@ -17,13 +17,18 @@ import { rejectSchema, type RejectForm } from '../schemas/compliance.schema';
 import { complianceService as svc } from '../services/compliance.service';
 import { TaxRegime, type TaxDeclaration } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
+import { ProofChecks } from './tax-proofs';
 import { ComplianceMessages } from '@/features/compliance/messages';
 
 /** Shows a declaration; HR can verify it or send it back with a comment. */
-export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange }: {
+export function ReviewDeclarationModal({ declaration, canReview, onOpenChange }: {
   declaration: TaxDeclaration | null; canReview: boolean; onOpenChange: (open: boolean) => void;
 }) {
   const refresh = useRefreshCompliance();
+  // Proof checks answer with the declaration as it now stands, so the modal follows them without reopening.
+  const [current, setCurrent] = useState<TaxDeclaration | null>(declaration);
+  useEffect(() => setCurrent(declaration), [declaration]);
+  const d = current?.id === declaration?.id ? current : declaration;
   const [busy, setBusy] = useState<'verify' | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<RejectForm>({ resolver: zodResolver(rejectSchema) });
@@ -63,7 +68,7 @@ export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange
   };
 
   return (
-    <Modal open onOpenChange={onOpenChange} title={`${d.employeeName} · ${financialYearLabel(d.financialYearStart)}`}
+    <Modal open wide onOpenChange={onOpenChange} title={`${d.employeeName} · ${financialYearLabel(d.financialYearStart)}`}
       description={<span className="flex items-center gap-2">{d.employeeCode} <DeclarationStatusBadge status={d.status} /></span>}
       footer={pending ? <>
         <Button type="submit" form="reject-decl" variant="secondary" loading={isSubmitting}>Send back</Button>
@@ -81,6 +86,7 @@ export function ReviewDeclarationModal({ declaration: d, canReview, onOpenChange
           { label: 'Other deductions', value: <span className="tabular-nums">{formatMoney(d.otherDeductions)}</span> },
         ]} />
         {d.reviewerComments && <Alert tone="info" title="Reviewer comment">{d.reviewerComments}</Alert>}
+        <ProofChecks declaration={d} canReview={canReview} onChange={setCurrent} />
         {pending && (
           <form id="reject-decl" onSubmit={handleSubmit(reject)} noValidate>
             <Field label="Comment for the employee" htmlFor="rd-comments" error={errors.comments?.message} hint="Needed only when you send it back.">

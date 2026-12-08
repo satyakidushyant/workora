@@ -1,5 +1,9 @@
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
-import type { DeclarationStatusCode, StatutoryFile } from './types';
+import type { DeclarationStatusCode, StatutoryFile, TaxProofStatusCode } from './types';
+
+export const PROOF_MAX_BYTES = 5 * 1024 * 1024;
+export const PROOF_ACCEPT = '.pdf,.jpg,.jpeg,.png';
+const PROOF_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png'];
 
 /** "2026-27" for the tax year that starts in April 2026. */
 export function financialYearLabel(start: number): string {
@@ -23,6 +27,20 @@ export function previousMonth(value: string): string {
 /** Tax years to offer in a picker: next year, this year and a few before, newest first. */
 export function financialYearOptions(current: number, back = 4): number[] {
   return Array.from({ length: back + 2 }, (_, i) => current + 1 - i);
+}
+
+/** Why a proof file cannot be sent, or null when it is fine. */
+export function proofProblem(file: { name: string; size: number } | null | undefined): string | null {
+  if (!file) return 'Choose the proof file';
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (!PROOF_EXTENSIONS.includes(ext)) return 'Upload a PDF, JPG or PNG file';
+  if (file.size === 0) return 'The file is empty';
+  if (file.size > PROOF_MAX_BYTES) return 'The file can be at most 5 MB';
+  return null;
+}
+
+export function proofTone(status: TaxProofStatusCode): BadgeTone {
+  return status === 2 ? 'success' : status === 3 ? 'danger' : 'warning';
 }
 
 export function declarationTone(status: DeclarationStatusCode): BadgeTone {

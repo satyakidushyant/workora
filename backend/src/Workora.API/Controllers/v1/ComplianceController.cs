@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.Compliance.Commands;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
 using Workora.Domain.Enums;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -19,6 +23,8 @@ namespace Workora.API.Controllers.v1;
 [RequiresModule(ModuleCodes.Compliance)]
 public class ComplianceController : ControllerBase
 {
+    private const long MaxProofRequestBytes = TaxDeclarationLimits.ProofMaxBytes + (1024 * 1024);
+
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -142,6 +148,109 @@ public class ComplianceController : ControllerBase
     [Authorize(Policy = PolicyNames.Payroll.Self)]
     public async Task<ApiResponse<TaxDeclarationDto>> SubmitMyDeclaration([FromBody] SubmitMyTaxDeclarationCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    #endregion
+
+    #region Tax proofs
+    /// <summary>
+    /// Uploads a proof for a declared section of the signed-in employee's old-regime declaration, while proof checking is open
+    /// (FR-29.5). The type is checked from the file's bytes.
+    /// </summary>
+    /// <param name="form">The file, the year, the section, the amount and what it is.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpPost("declarations/mine/proofs")]
+    [Authorize(Policy = PolicyNames.Payroll.Self)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxProofRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxProofRequestBytes)]
+    public async Task<ApiResponse<TaxDeclarationDto>> AddMyProof([FromForm] TaxProofForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddMyTaxProofCommand(form.FinancialYearStart, form.Section, form.Amount, form.Description, form.File.ToUploadedFile()),
+            cancellationToken);
+
+    /// <summary>
+    /// Takes back one of the signed-in employee's proofs that Finance has not checked yet.
+    /// </summary>
+    /// <param name="proofId">The proof.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpDelete("declarations/mine/proofs/{proofId:int}")]
+    [Authorize(Policy = PolicyNames.Payroll.Self)]
+    public async Task<ApiResponse<TaxDeclarationDto>> DeleteMyProof(int proofId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteMyTaxProofCommand(proofId), cancellationToken);
+
+    /// <summary>
+    /// Downloads one of the signed-in employee's own proof files.
+    /// </summary>
+    /// <param name="proofId">The proof.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("declarations/mine/proofs/{proofId:int}/file")]
+    [Authorize(Policy = PolicyNames.Payroll.Self)]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Png, ContentTypes.Jpeg)]
+    public async Task<IActionResult> GetMyProofFile(int proofId, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetMyTaxProofFileQuery(proofId), cancellationToken));
+
+    /// <summary>
+    /// Downloads a proof file of a declaration in the company.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="proofId">The proof.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("declarations/{id:int}/proofs/{proofId:int}/file")]
+    [Authorize(Policy = PolicyNames.Compliance.View)]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Png, ContentTypes.Jpeg)]
+    public async Task<IActionResult> GetProofFile(int id, int proofId, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetTaxProofFileQuery(id, proofId), cancellationToken));
+
+    /// <summary>
+    /// Verifies a proof. Nobody checks their own.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="proofId">The proof.</param>
+    /// <param name="body">An optional comment.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpPost("declarations/{id:int}/proofs/{proofId:int}/verify")]
+    [Authorize(Policy = PolicyNames.Compliance.Manage)]
+    public async Task<ApiResponse<TaxDeclarationDto>> VerifyProof(int id, int proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewTaxProofCommand(id, proofId, true, body?.Comments), cancellationToken);
+
+    /// <summary>
+    /// Rejects a proof with the reason, which the employee is told.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="proofId">The proof.</param>
+    /// <param name="body">Why it is not accepted.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpPost("declarations/{id:int}/proofs/{proofId:int}/reject")]
+    [Authorize(Policy = PolicyNames.Compliance.Manage)]
+    public async Task<ApiResponse<TaxDeclarationDto>> RejectProof(int id, int proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReviewTaxProofCommand(id, proofId, false, body?.Comments), cancellationToken);
+
+    /// <summary>
+    /// Closes proof checking of a verified declaration once every proof is checked; tax then follows the verified proofs.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpPost("declarations/{id:int}/proofs/close")]
+    [Authorize(Policy = PolicyNames.Compliance.Manage)]
+    public async Task<ApiResponse<TaxDeclarationDto>> CloseProofs(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetTaxProofsClosedCommand(id, true), cancellationToken);
+
+    /// <summary>
+    /// Opens proof checking again; tax follows the declared amounts until it is closed.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration with its proofs.</returns>
+    [HttpPost("declarations/{id:int}/proofs/reopen")]
+    [Authorize(Policy = PolicyNames.Compliance.Manage)]
+    public async Task<ApiResponse<TaxDeclarationDto>> ReopenProofs(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetTaxProofsClosedCommand(id, false), cancellationToken);
 
     #endregion
 

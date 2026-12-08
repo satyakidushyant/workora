@@ -1,5 +1,8 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
 
@@ -54,6 +57,17 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
     /// <summary>Gets the user who last reviewed it.</summary>
     public int? ReviewedByUserId { get; private set; }
 
+    private readonly List<TaxDeclarationProof> _proofs = new();
+
+    /// <summary>Gets the proofs uploaded for it (FR-29.5).</summary>
+    public IReadOnlyCollection<TaxDeclarationProof> Proofs => _proofs.AsReadOnly();
+
+    /// <summary>Gets when Finance closed proof checking; from then on tax is worked out from the verified proofs.</summary>
+    public DateTimeOffset? ProofsClosedAt { get; private set; }
+
+    /// <summary>Gets the user who closed proof checking.</summary>
+    public int? ProofsClosedByUserId { get; private set; }
+
     private TaxDeclaration() { }
 
     /// <summary>
@@ -89,6 +103,71 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
         ReviewerComments = null;
         ReviewedAt = null;
         ReviewedByUserId = null;
+    }
+
+    /// <summary>The amount declared for a section.</summary>
+    public decimal DeclaredFor(TaxProofSection section) => section switch
+    {
+        TaxProofSection.Section80C => Section80C,
+        TaxProofSection.Section80D => Section80D,
+        TaxProofSection.Rent => RentPaidAnnual,
+        TaxProofSection.HomeLoanInterest => HomeLoanInterest,
+        _ => OtherDeductions
+    };
+
+    /// <summary>The total of a section's verified proofs.</summary>
+    public decimal ProvenFor(TaxProofSection section) =>
+        _proofs.Where(p => p.Section == section && p.Status == TaxProofStatus.Verified).Sum(p => p.Amount);
+
+    /// <summary>What tax is worked out with for a section: the declared amount, or once proof checking is closed, no more than the
+    /// verified proofs show.</summary>
+    public decimal AllowedFor(TaxProofSection section) =>
+        ProofsClosedAt == null ? DeclaredFor(section) : Math.Min(DeclaredFor(section), ProvenFor(section));
+
+    /// <summary>Adds a proof for a declared section of an old-regime declaration, while proof checking is open.</summary>
+    public TaxDeclarationProof AddProof(TaxProofSection section, decimal amount, string? description, string fileKey, string fileName,
+        string contentType, long sizeBytes, DateTimeOffset at)
+    {
+        if (ProofsClosedAt != null) throw new DomainException(ComplianceMessages.TaxProofsClosed);
+        if (Regime != TaxRegime.Old) throw new DomainException(ComplianceMessages.TaxProofsOldRegimeOnly);
+        if (DeclaredFor(section) <= 0) throw new DomainException(ComplianceMessages.TaxProofSectionNotDeclared);
+        if (_proofs.Count >= TaxDeclarationLimits.MaxProofs) throw new DomainException(ComplianceMessages.TaxProofsFull);
+        var proof = TaxDeclarationProof.Create(this, section, amount, description, fileKey, fileName, contentType, sizeBytes, at);
+        _proofs.Add(proof);
+        return proof;
+    }
+
+    /// <summary>Takes back a proof Finance has not checked yet.</summary>
+    public void RemoveProof(TaxDeclarationProof proof)
+    {
+        if (ProofsClosedAt != null) throw new DomainException(ComplianceMessages.TaxProofsClosed);
+        if (proof.Status != TaxProofStatus.Pending) throw new DomainException(ComplianceMessages.TaxProofAlreadyChecked);
+        _proofs.Remove(proof);
+    }
+
+    /// <summary>Records Finance's decision on a proof while proof checking is open.</summary>
+    public void ReviewProof(TaxDeclarationProof proof, bool accept, int reviewerUserId, string? comments, DateTimeOffset at)
+    {
+        if (ProofsClosedAt != null) throw new DomainException(ComplianceMessages.TaxProofsClosed);
+        proof.Review(accept, reviewerUserId, comments, at);
+    }
+
+    /// <summary>Closes proof checking of a verified declaration once no proof waits; tax then follows the verified proofs.</summary>
+    public void CloseProofs(int userId, DateTimeOffset at)
+    {
+        if (ProofsClosedAt != null) throw new DomainException(ComplianceMessages.TaxProofsAlreadyClosed);
+        if (Status != TaxDeclarationStatus.Verified) throw new DomainException(ComplianceMessages.TaxProofsCloseNeedsVerified);
+        if (_proofs.Any(p => p.Status == TaxProofStatus.Pending)) throw new DomainException(ComplianceMessages.TaxProofsStillPending);
+        ProofsClosedAt = at;
+        ProofsClosedByUserId = userId;
+    }
+
+    /// <summary>Opens proof checking again; tax goes back to the declared amounts.</summary>
+    public void ReopenProofs()
+    {
+        if (ProofsClosedAt == null) throw new DomainException(ComplianceMessages.TaxProofsNotClosed);
+        ProofsClosedAt = null;
+        ProofsClosedByUserId = null;
     }
 
     /// <summary>

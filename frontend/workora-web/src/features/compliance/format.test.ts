@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bonusRate, decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth, serviceLabel } from './format';
+import { bonusRate, decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth, proofProblem, proofTone, serviceLabel } from './format';
 
 describe('financial year helpers', () => {
   it('labels and finds April-to-March years', () => {
@@ -47,5 +47,20 @@ describe('gratuity and bonus helpers', () => {
     expect(bonusRate('21')).toBeNull();
     expect(bonusRate('')).toBeNull();
     expect(bonusRate('abc')).toBeNull();
+  });
+});
+
+describe('tax proof files', () => {
+  it('takes a PDF, JPG or PNG of up to 5 MB', () => {
+    expect(proofProblem({ name: 'lic.PDF', size: 1000 })).toBeNull();
+    expect(proofProblem({ name: 'rent.jpeg', size: 5 * 1024 * 1024 })).toBeNull();
+    expect(proofProblem(null)).toBe('Choose the proof file');
+    expect(proofProblem({ name: 'rent.webp', size: 10 })).toBe('Upload a PDF, JPG or PNG file');
+    expect(proofProblem({ name: 'rent.pdf', size: 0 })).toBe('The file is empty');
+    expect(proofProblem({ name: 'rent.pdf', size: 5 * 1024 * 1024 + 1 })).toBe('The file can be at most 5 MB');
+  });
+
+  it('colours a proof by its check', () => {
+    expect([proofTone(1), proofTone(2), proofTone(3)]).toEqual(['warning', 'success', 'danger']);
   });
 });

@@ -7708,6 +7708,14 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("other_deductions");
 
+                    b.Property<DateTimeOffset?>("ProofsClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("proofs_closed_at");
+
+                    b.Property<int?>("ProofsClosedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("proofs_closed_by_user_id");
+
                     b.Property<int>("Regime")
                         .HasColumnType("integer")
                         .HasColumnName("regime");
@@ -7778,6 +7786,104 @@ namespace Workora.Persistence.Migrations
                         .HasDatabaseName("ix_tax_declarations_company_id_financial_year_start_status");
 
                     b.ToTable("tax_declarations", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TaxDeclarationProof", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("FileKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("file_key");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("file_name");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("reviewed_by_user_id");
+
+                    b.Property<string>("ReviewerComments")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reviewer_comments");
+
+                    b.Property<int>("Section")
+                        .HasColumnType("integer")
+                        .HasColumnName("section");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer")
+                        .HasColumnName("status");
+
+                    b.Property<int>("TaxDeclarationId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tax_declaration_id");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tax_declaration_proofs");
+
+                    b.HasIndex("TaxDeclarationId")
+                        .HasDatabaseName("ix_tax_declaration_proofs_tax_declaration_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_tax_declaration_proofs_tenant_id");
+
+                    b.ToTable("tax_declaration_proofs", (string)null);
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>
@@ -9499,6 +9605,18 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.TaxDeclarationProof", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.TaxDeclaration", "TaxDeclaration")
+                        .WithMany("Proofs")
+                        .HasForeignKey("TaxDeclarationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tax_declaration_proofs_tax_declarations_tax_declaration_id");
+
+                    b.Navigation("TaxDeclaration");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.TenantModuleOverride", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Tenant", null)
@@ -9729,6 +9847,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.TaskItem", b =>
                 {
                     b.Navigation("Comments");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.TaxDeclaration", b =>
+                {
+                    b.Navigation("Proofs");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.Tenant", b =>

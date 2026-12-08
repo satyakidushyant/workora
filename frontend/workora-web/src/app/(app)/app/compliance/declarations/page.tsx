@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
+import { Badge } from '@workora/shared/components/ui/badge';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
 import { DataTable, Pagination, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState } from '@workora/shared/components/ui/feedback';
@@ -44,6 +45,10 @@ function Declarations() {
     { key: 'total', header: 'Declared', className: 'text-right', cell: (d) => <span className="tabular-nums">{formatMoney(d.totalDeclared)}</span> },
     { key: 'submitted', header: 'Submitted', cell: (d) => formatDate(d.submittedAt) },
     { key: 'status', header: 'Status', cell: (d) => <DeclarationStatusBadge status={d.status} /> },
+    { key: 'proofs', header: 'Proofs', cell: (d) => d.regime !== 1 ? <span className="text-slate-400">—</span>
+      : d.proofsPending > 0 ? <Badge tone="warning">{d.proofsPending} to check</Badge>
+      : d.proofsClosedAt ? <Badge tone="success">Closed</Badge>
+      : <span className="text-sm text-slate-600 dark:text-slate-300">{d.proofs.length}</span> },
   ];
 
   return (
