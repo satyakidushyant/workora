@@ -76,7 +76,7 @@ public class PlatformSettingTests
         var result = await Handler().Handle(new GetPlatformSettingsQuery(), default);
 
         result.Data!.CanManage.Should().BeTrue();
-        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Attendance", "Expenses", "Loans", "Recruitment", "Notifications");
+        result.Data.Groups.Select(g => g.Name).Should().Equal("Payroll", "Overtime", "Attendance", "Expenses", "Field work", "Loans", "Recruitment", "Notifications");
         result.Data.Groups.SelectMany(g => g.Items).Should().HaveCount(CompanySettingCatalog.All.Count - 1)
             .And.OnlyContain(i => i.IsDefault && i.Value == i.DefaultValue);
     }

@@ -15,13 +15,14 @@ import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { cn } from '@workora/shared/lib/utils';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { DayModal } from '@/features/field/components/day-modal';
+import { TravelReport } from '@/features/field/components/travel-allowance';
 import { dayOf, duration, formatKm, mapLink, seenAgo, timeOf } from '@/features/field/format';
 import { useFieldBoard, useFieldVisits } from '@/features/field/hooks/useField';
 import { FieldMessages as Msg } from '@/features/field/messages';
 import type { FieldPerson, FieldVisit } from '@/features/field/types';
 
 const PAGE_SIZE = 20;
-type Tab = 'board' | 'visits';
+type Tab = 'board' | 'visits' | 'travel';
 
 function Board({ date, onOpen }: { date: string; onOpen: (p: { id: number; name: string }, date: string) => void }) {
   const { data, error, isLoading, mutate } = useFieldBoard(date);
@@ -113,10 +114,10 @@ function FieldTeam() {
       <CompanyNote />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div role="tablist" className="inline-flex rounded-md border border-slate-200 p-0.5 dark:border-slate-800">
-          {(['board', 'visits'] as const).map((t) => (
+          {(['board', 'visits', 'travel'] as const).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
               className={cn('rounded px-3 py-1.5 text-sm font-medium', tab === t ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
-              {t === 'board' ? Msg.Board : Msg.VisitList}
+              {t === 'board' ? Msg.Board : t === 'visits' ? Msg.VisitList : Msg.TravelTab}
             </button>
           ))}
         </div>
@@ -124,7 +125,7 @@ function FieldTeam() {
           <Field label={Msg.Date} htmlFor="fb-date"><Input id="fb-date" type="date" className="w-44" max={today} value={date} onChange={(e) => setDate(e.target.value || today)} /></Field>
         )}
       </div>
-      {tab === 'board' ? <Board date={date} onOpen={show} /> : <Visits onOpen={show} />}
+      {tab === 'board' ? <Board date={date} onOpen={show} /> : tab === 'visits' ? <Visits onOpen={show} /> : <TravelReport />}
       <DayModal person={open?.person ?? null} date={open?.date ?? date} onOpenChange={(v) => !v && setOpen(null)} />
     </>
   );

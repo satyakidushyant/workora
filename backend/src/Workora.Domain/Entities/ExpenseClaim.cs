@@ -67,6 +67,15 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
     /// <summary>True when a receipt is attached.</summary>
     public bool HasReceipt => !string.IsNullOrEmpty(ReceiptUrl);
 
+    /// <summary>Gets the month (its first day) a travel-allowance claim is for; null for other claims (FR-27.3).</summary>
+    public DateOnly? TravelMonth { get; private set; }
+
+    /// <summary>Gets the kilometres a travel-allowance claim pays for.</summary>
+    public decimal? TravelKm { get; private set; }
+
+    /// <summary>Gets the rate per km a travel-allowance claim was worked out at.</summary>
+    public decimal? TravelRatePerKm { get; private set; }
+
     private ExpenseClaim() { } // EF Core
 
     /// <summary>
@@ -99,6 +108,20 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
             Status = ExpenseStatus.Submitted,
             IsActive = true
         };
+    }
+
+    /// <summary>
+    /// Creates a submitted travel-allowance claim for a month's kilometres to client visits, dated the month's last day.
+    /// </summary>
+    public static ExpenseClaim CreateTravelAllowance(int companyId, int employeeId, DateOnly month, decimal km, decimal ratePerKm, decimal amount,
+        string description)
+    {
+        var first = new DateOnly(month.Year, month.Month, 1);
+        var claim = Create(companyId, employeeId, ExpenseCategory.Travel, first.AddMonths(1).AddDays(-1), amount, null, description);
+        claim.TravelMonth = first;
+        claim.TravelKm = km;
+        claim.TravelRatePerKm = ratePerKm;
+        return claim;
     }
 
     /// <summary>

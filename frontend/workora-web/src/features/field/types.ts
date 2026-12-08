@@ -1,3 +1,5 @@
+import type { ExpenseStatusCode } from '@/features/expenses/types';
+
 /** Kind of point on a route. Matches the API's FieldPointKind. */
 export const FieldPointKind = { Ping: 1, CheckIn: 2, CheckOut: 3 } as const;
 export type FieldPointKindCode = (typeof FieldPointKind)[keyof typeof FieldPointKind];
@@ -102,6 +104,47 @@ export interface Position {
   latitude: number;
   longitude: number;
   accuracy: number | null;
+}
+
+/** A travel-allowance claim (FR-27.3); status is the expense claim's. */
+export interface TravelClaim {
+  id: number;
+  status: ExpenseStatusCode;
+  amount: number;
+  km: number;
+  ratePerKm: number;
+  rejectionReason: string | null;
+}
+
+export interface TravelAllowanceRow {
+  employeeId: number;
+  employeeCode: string;
+  employeeName: string;
+  visits: number;
+  km: number;
+  amount: number;
+  claim: TravelClaim | null;
+}
+
+export interface TravelAllowanceReport {
+  year: number;
+  month: number;
+  ratePerKm: number;
+  rows: TravelAllowanceRow[];
+  totalKm: number;
+  totalAmount: number;
+}
+
+export interface MyTravelAllowance {
+  year: number;
+  month: number;
+  ratePerKm: number;
+  visits: number;
+  km: number;
+  amount: number;
+  claim: TravelClaim | null;
+  canClaim: boolean;
+  whyNot: string | null;
 }
 
 export interface PingInput {

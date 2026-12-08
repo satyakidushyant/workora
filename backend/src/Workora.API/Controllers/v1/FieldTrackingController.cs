@@ -166,4 +166,59 @@ public class FieldTrackingController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     #endregion
+
+    #region Travel allowance
+    /// <summary>
+    /// A month's travel allowance (FR-27.3): visits, kilometres to them and the allowance at the company's rate per km, for everyone in
+    /// the company with field.manage or a manager's direct reports, with each person's claim.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month, 1 to 12.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The report.</returns>
+    [HttpGet("travel-allowance")]
+    [Authorize(Policy = PolicyNames.Field.View)]
+    public async Task<ApiResponse<TravelAllowanceReportDto>> GetTravelAllowance([FromQuery] int year, [FromQuery] int month,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetTravelAllowanceReportQuery(year, month), cancellationToken);
+
+    /// <summary>
+    /// The month's travel-allowance report as an Excel file.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month, 1 to 12.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The file.</returns>
+    [HttpGet("travel-allowance/export")]
+    [Authorize(Policy = PolicyNames.Field.View)]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Xlsx)]
+    public async Task<IActionResult> ExportTravelAllowance([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new ExportTravelAllowanceQuery(year, month), cancellationToken));
+
+    /// <summary>
+    /// The signed-in employee's travel allowance for a month and whether they can claim it.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month, 1 to 12.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The month.</returns>
+    [HttpGet("travel-allowance/mine")]
+    [Authorize(Policy = PolicyNames.Field.Track)]
+    public async Task<ApiResponse<MyTravelAllowanceDto>> GetMyTravelAllowance([FromQuery] int year, [FromQuery] int month,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyTravelAllowanceQuery(year, month), cancellationToken);
+
+    /// <summary>
+    /// Claims a finished month's travel allowance as an expense claim (category Travel), approved and paid like any other.
+    /// </summary>
+    /// <param name="command">The year and month.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The month with its claim.</returns>
+    [HttpPost("travel-allowance/mine/claim")]
+    [Authorize(Policy = PolicyNames.Field.Track)]
+    public async Task<ApiResponse<MyTravelAllowanceDto>> ClaimMyTravelAllowance([FromBody] ClaimMyTravelAllowanceCommand command,
+        CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    #endregion
 }

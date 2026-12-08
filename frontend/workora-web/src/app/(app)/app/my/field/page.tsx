@@ -15,6 +15,7 @@ import { CheckInModal } from '@/features/field/components/check-in-modal';
 import { CheckOutModal } from '@/features/field/components/check-out-modal';
 import { DaySummary } from '@/features/field/components/day-summary';
 import { RouteSketch } from '@/features/field/components/route-sketch';
+import { MyTravelCard } from '@/features/field/components/travel-allowance';
 import { VisitList } from '@/features/field/components/visit-list';
 import { dayOf, duration, locationError, timeOf } from '@/features/field/format';
 import { useLocationSharing, useMyFieldDay } from '@/features/field/hooks/useField';
@@ -89,6 +90,7 @@ function MyField() {
               {Msg.Sharing}{lastSent ? `, ${Msg.LastSent(timeOf(lastSent))}` : ` — ${Msg.Waiting}`}</p>}
             {sharing && shareError && <Alert tone="warning" title={locationError(shareError === 'unsupported' ? 'unsupported' : Number(shareError))} />}
           </Card>
+          <MyTravelCard />
         </aside>
       </div>
 

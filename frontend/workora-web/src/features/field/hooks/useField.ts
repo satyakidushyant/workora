@@ -27,6 +27,16 @@ export function useFieldVisits(q: FieldVisitQuery) {
   return useSWR(keys.fieldVisits(company, q), () => svc.visits(q));
 }
 
+export function useTravelAllowance(year: number, month: number) {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.fieldTravel(company, year, month), () => svc.travel(year, month));
+}
+
+export function useMyTravelAllowance(year: number, month: number) {
+  const company = useActiveCompanyUuid();
+  return useSWR(keys.fieldMyTravel(company, year, month), () => svc.myTravel(year, month));
+}
+
 /** After a change: refresh every field view of the active company. */
 export function useRefreshField() {
   const company = useActiveCompanyUuid();

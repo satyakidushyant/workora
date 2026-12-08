@@ -112,6 +112,8 @@ export const keys = {
   fieldBoard: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-board', date] as const,
   fieldDay: (companyUuid: string, employeeId: number, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
   fieldVisits: (companyUuid: string, q: object) => ['c', companyUuid, 'fld-visits', q] as const,
+  fieldTravel: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'fld-travel', year, month] as const,
+  fieldMyTravel: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'fld-travel-me', year, month] as const,
   // The audit log is read-only; every key starts with 'aud'.
   auditLogs: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-list', q] as const,
   auditOptions: (companyUuid: string) => ['c', companyUuid, 'aud-options'] as const,

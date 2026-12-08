@@ -87,4 +87,14 @@ public class ExpenseClaimRepository : GenericRepository<ExpenseClaim>, IExpenseC
     {
         return await _dbContext.ExpenseClaims.Where(c => c.PayrollRunId == payrollRunId).ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<List<ExpenseClaim>> GetTravelClaimsAsync(int companyId, DateOnly month, IReadOnlyCollection<int> employeeIds,
+        CancellationToken cancellationToken = default)
+    {
+        if (employeeIds.Count == 0) return new List<ExpenseClaim>();
+        return await _dbContext.ExpenseClaims.AsNoTracking()
+            .Where(c => c.CompanyId == companyId && c.TravelMonth == month && employeeIds.Contains(c.EmployeeId))
+            .ToListAsync(cancellationToken);
+    }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeFiles, duration, formatKm, indiaDay, locationError, mapLink, photoProblem, photosOf, photosProblem, seenAgo, signatureOf, sketch } from './format';
+import { canChangeFiles, duration, formatKm, indiaDay, locationError, mapLink, monthBefore, photoProblem, photosOf, photosProblem, seenAgo, signatureOf, sketch, splitMonth } from './format';
 import { FieldMessages } from './messages';
 import { FieldFileKind, type FieldPoint, type FieldVisitFile } from './types';
 
@@ -87,3 +87,12 @@ describe('when the signature and photos may change', () => {
   });
 });
 
+describe('travel months', () => {
+  it('splits a month input value', () => {
+    expect(splitMonth('2026-11')).toEqual({ year: 2026, month: 11 });
+  });
+  it('steps back a month across the year', () => {
+    expect(monthBefore('2026-12')).toBe('2026-11');
+    expect(monthBefore('2027-01')).toBe('2026-12');
+  });
+});

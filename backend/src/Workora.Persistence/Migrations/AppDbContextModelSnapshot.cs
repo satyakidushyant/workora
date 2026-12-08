@@ -2501,6 +2501,20 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
 
+                    b.Property<decimal?>("TravelKm")
+                        .HasPrecision(10, 1)
+                        .HasColumnType("numeric(10,1)")
+                        .HasColumnName("travel_km");
+
+                    b.Property<DateOnly?>("TravelMonth")
+                        .HasColumnType("date")
+                        .HasColumnName("travel_month");
+
+                    b.Property<decimal?>("TravelRatePerKm")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("travel_rate_per_km");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -2527,6 +2541,11 @@ namespace Workora.Persistence.Migrations
 
                     b.HasIndex("CompanyId", "Status")
                         .HasDatabaseName("ix_expense_claims_company_id_status");
+
+                    b.HasIndex("EmployeeId", "TravelMonth")
+                        .IsUnique()
+                        .HasDatabaseName("ux_expense_claims_employee_travel_month")
+                        .HasFilter("travel_month IS NOT NULL AND status <> 5");
 
                     b.ToTable("expense_claims", (string)null);
                 });

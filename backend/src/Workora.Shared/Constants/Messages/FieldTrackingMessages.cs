@@ -131,4 +131,21 @@ public static class FieldTrackingMessages
 
     /// <summary>Page out of range.</summary>
     public const string PageInvalid = "The page must be 1 or more and hold at most 100 visits.";
+
+    /// <summary>Travel allowance (FR-27.3).</summary>
+    public const string TravelMonthInvalid = "Choose a month.";
+    public const string TravelAllowanceOff = "Your company does not pay a travel allowance.";
+    public const string TravelMonthNotOver = "A month's travel allowance can be claimed once the month is over.";
+    public const string TravelAlreadyClaimed = "You have already claimed this month's travel allowance.";
+    public const string TravelNothingToClaim = "There are no kilometres to claim for this month.";
+    public const string TravelBeforeJoining = "This month is before you joined.";
+    public const string TravelClaimed = "Travel allowance claimed. It goes for approval like any expense claim.";
+    public const string TravelClaimDescriptionFormat = "Travel allowance for {0}: {1:0.0} km on {2} visits at {3:0.00} per km";
+    public const string TravelNotClaimed = "Not claimed";
+    public const string TravelTotal = "Total";
+    public const string TravelClaimSubmitted = "Submitted";
+    public const string TravelClaimManagerApproved = "Manager approved";
+    public const string TravelClaimFinanceApproved = "Approved for payment";
+    public const string TravelClaimReimbursed = "Reimbursed";
+    public const string TravelClaimRejected = "Rejected";
 }

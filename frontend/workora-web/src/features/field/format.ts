@@ -8,6 +8,17 @@ export function formatKm(km: number): string {
   return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)} km`;
 }
 
+/** "2026-11" as numbers. */
+export function splitMonth(value: string): { year: number; month: number } {
+  return { year: Number(value.slice(0, 4)), month: Number(value.slice(5, 7)) };
+}
+
+/** The month before "yyyy-MM", as "yyyy-MM". */
+export function monthBefore(value: string): string {
+  const { year, month } = splitMonth(value);
+  return month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, '0')}`;
+}
+
 /** "45 min", "1 h 20 min", "2 h". */
 export function duration(fromIso: string, toIso: string): string {
   const minutes = Math.max(0, Math.round((parseISO(toIso).getTime() - parseISO(fromIso).getTime()) / 60000));

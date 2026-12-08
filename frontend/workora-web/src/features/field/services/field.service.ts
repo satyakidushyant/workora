@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { ApiError, unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse } from '@workora/shared/types/api';
-import type { FieldBoard, FieldDay, FieldFileKindCode, FieldVisit, FieldVisitPage, FieldVisitQuery, PingInput } from '../types';
+import type { FieldBoard, FieldDay, FieldFileKindCode, FieldVisit, FieldVisitPage, FieldVisitQuery, MyTravelAllowance, PingInput, TravelAllowanceReport } from '../types';
 
 const base = '/api/v1/field';
 const silent = { silent: true };
@@ -11,6 +11,20 @@ export interface FileExtras {
   signedBy?: string;
   latitude?: number | null;
   longitude?: number | null;
+}
+
+/** Downloads a file and saves it under the name the server gives it; a JSON body is the server's reason it could not. */
+async function saveFile(url: string, params: object, fallbackName: string) {
+  const res = await api.get<Blob>(url, { params, responseType: 'blob', silent: true, timeout: 120_000 });
+  if (res.data.type.includes('json')) {
+    const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;
+    throw new ApiError(body.message || 'The file could not be made.', res.status);
+  }
+  const disposition = String(res.headers['content-disposition'] ?? '');
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName;
+  const href = URL.createObjectURL(res.data);
+  Object.assign(document.createElement('a'), { href, download: decodeURIComponent(name) }).click();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
 }
 
 /** Field visits, locations, the board and visit lists of the active company. */
@@ -26,6 +40,16 @@ export const fieldService = {
   board: async (date: string) => unwrap(await api.get<ApiResponse<FieldBoard>>(`${base}/board`, { params: { date } })),
   day: async (employeeId: number, date: string) => unwrap(await api.get<ApiResponse<FieldDay>>(`${base}/days/${employeeId}`, { params: { date } })),
   visits: async (q: FieldVisitQuery) => unwrap(await api.get<ApiResponse<FieldVisitPage>>(`${base}/visits`, { params: q })),
+
+  /** Travel allowance (FR-27.3). */
+  travel: async (year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<TravelAllowanceReport>>(`${base}/travel-allowance`, { params: { year, month } })),
+  travelExport: (year: number, month: number) =>
+    saveFile(`${base}/travel-allowance/export`, { year, month }, `travel-allowance-${year}-${String(month).padStart(2, '0')}.xlsx`),
+  myTravel: async (year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<MyTravelAllowance>>(`${base}/travel-allowance/mine`, { params: { year, month } })),
+  claimTravel: async (year: number, month: number) =>
+    unwrap(await api.post<ApiResponse<MyTravelAllowance>>(`${base}/travel-allowance/mine/claim`, { year, month }, silent)),
 
   /** Adds the client's signature (in place of an earlier one) or a photo to the caller's visit. */
   addFile: async (visitId: number, kind: FieldFileKindCode, file: Blob, name: string, extras: FileExtras = {}) => {

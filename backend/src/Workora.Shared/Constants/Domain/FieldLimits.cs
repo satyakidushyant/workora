@@ -74,4 +74,10 @@ public static class FieldLimits
 
     /// <summary>Extensions a photo may be sent with.</summary>
     public static readonly IReadOnlySet<string> PhotoExtensions = new HashSet<string> { ".jpg", ".jpeg", ".png", ".webp" };
+
+    /// <summary>Earliest year a travel-allowance month may be in.</summary>
+    public const int MinTravelYear = 2000;
+
+    /// <summary>Latest year a travel-allowance month may be in.</summary>
+    public const int MaxTravelYear = 2100;
 }

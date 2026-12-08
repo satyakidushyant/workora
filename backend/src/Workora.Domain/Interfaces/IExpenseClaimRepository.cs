@@ -27,4 +27,10 @@ public interface IExpenseClaimRepository : IRepository<ExpenseClaim>
 
     /// <summary>Claims paid by a payroll run (tracked).</summary>
     Task<List<ExpenseClaim>> GetPaidByRunAsync(int payrollRunId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// The travel-allowance claims of a company's people for a month, rejected ones included (FR-27.3).
+    /// </summary>
+    Task<List<ExpenseClaim>> GetTravelClaimsAsync(int companyId, DateOnly month, IReadOnlyCollection<int> employeeIds,
+        CancellationToken cancellationToken = default);
 }

@@ -48,6 +48,11 @@ public static class CompanySettingCatalog
     public static readonly CompanySetting ExpenseMaxClaim = new("expenses.maxClaimAmount", "Expenses", "Largest expense claim",
         "The most one expense claim may be for.", "₹", 500_000m, 1m, 10_000_000m, true);
 
+    /// <summary>Travel allowance per km to client visits (FR-27.3). 0: no travel allowance.</summary>
+    public static readonly CompanySetting TravelRatePerKm = new("field.travelRatePerKm", "Field work", "Travel allowance per km",
+        "Field employees can claim a travel allowance once a month is over, for the kilometres Workora worked out on the way to their client visits, at this rate. The claim is approved and paid like any other expense claim. Off: no travel allowance.",
+        "₹ per km", 0m, 0.5m, 100m, false, ZeroText: "Off");
+
     /// <summary>The largest loan an employee may ask for.</summary>
     public static readonly CompanySetting LoanMaxAmount = new("loans.maxAmount", "Loans", "Largest loan",
         "The most an employee may ask to borrow.", "₹", 1_000_000m, 1m, 10_000_000m, true);
@@ -101,7 +106,7 @@ public static class CompanySettingCatalog
         "When on, each notification is also sent by email to people with an email address, from the company's sender name and in its wording.",
         "", 1m, 0m, 1m, true, IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications };
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, TravelRatePerKm, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));
