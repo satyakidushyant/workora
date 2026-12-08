@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -27,12 +28,15 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
     private readonly ITenantContext _tenant;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPayrollApprovalNotices _notices;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateOffCycleRunCommandHandler"/> class.
     /// </summary>
-    public CreateOffCycleRunCommandHandler(IPayrollRepository payroll, ITenantContext tenant, IUnitOfWork unitOfWork, IMapper mapper)
+    public CreateOffCycleRunCommandHandler(IPayrollRepository payroll, ITenantContext tenant, IUnitOfWork unitOfWork, IMapper mapper,
+        IPayrollApprovalNotices notices)
     {
+        _notices = notices;
         _payroll = payroll;
         _tenant = tenant;
         _unitOfWork = unitOfWork;
@@ -92,6 +96,10 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
         var run = PayrollRun.CreateOffCycle(companyId.Value, request.PeriodMonth, request.PeriodYear, request.Reason.Trim());
         run.SetPayslips(payslips.OrderBy(p => p.EmployeeCode));
         await _payroll.AddAsync(run, cancellationToken);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Saved first so the notice links to the run's id.
+        await _notices.RunCalculatedAsync(run, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _payroll.GetWithPayslipsAsync(run.Id, cancellationToken);

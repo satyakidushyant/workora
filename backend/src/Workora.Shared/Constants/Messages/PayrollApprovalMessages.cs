@@ -31,6 +31,9 @@ public static class PayrollApprovalMessages
     /// <summary>{0}: the month; {1}: the level.</summary>
     public const string WaitingFormat = "Payroll for {0} is waiting for {1} to approve it.";
 
+    /// <summary>{0}: the month. Without approval levels.</summary>
+    public const string ReadyFormat = "Payroll for {0} is calculated and waiting for approval.";
+
     public const string SentBackTitle = "Payroll sent back";
 
     /// <summary>{0}: the month; {1}: who; {2}: the reason.</summary>

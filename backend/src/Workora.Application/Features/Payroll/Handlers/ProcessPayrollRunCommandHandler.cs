@@ -20,6 +20,7 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
     private readonly IPayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPayrollApprovalNotices _notices;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProcessPayrollRunCommandHandler"/> class.
@@ -28,8 +29,10 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
         IPayrollRepository payrollRepository,
         IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPayrollApprovalNotices notices)
     {
+        _notices = notices;
         _payrollRepository = payrollRepository;
         _builder = builder;
         _unitOfWork = unitOfWork;
@@ -65,6 +68,7 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
 
         var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
         _payrollRepository.Update(run);
+        await _notices.RunCalculatedAsync(run, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<PayrollRunDto>(run) with { EmployeesWithoutSalary = withoutSalary };

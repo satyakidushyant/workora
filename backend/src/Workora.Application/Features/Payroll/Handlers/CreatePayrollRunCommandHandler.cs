@@ -22,6 +22,7 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     private readonly IPayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPayrollApprovalNotices _notices;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreatePayrollRunCommandHandler"/> class.
@@ -31,8 +32,10 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         ICompanyRepository companyRepository,
         IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPayrollApprovalNotices notices)
     {
+        _notices = notices;
         _payrollRepository = payrollRepository;
         _companyRepository = companyRepository;
         _builder = builder;
@@ -77,6 +80,10 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
             _payrollRepository.Update(run);
         }
 
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Saved first so the notice links to the run's id.
+        await _notices.RunCalculatedAsync(run, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, cancellationToken);

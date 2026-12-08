@@ -65,7 +65,7 @@ public class OffCycleRunTests
         _payroll.Setup(p => p.GetByPeriodAsync(Company, 3, 2027, It.IsAny<CancellationToken>())).ReturnsAsync(run);
     }
 
-    private CreateOffCycleRunCommandHandler Handler() => new(_payroll.Object, _tenant.Object, _unitOfWork.Object, _mapper);
+    private CreateOffCycleRunCommandHandler Handler() => new(_payroll.Object, _tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>());
 
     private static CreateOffCycleRunCommand Command(params OffCycleLineInput[] lines) => new(3, 2027, " Missed March arrears ", lines);
 
@@ -148,7 +148,7 @@ public class OffCycleRunTests
         _payroll.Setup(p => p.GetWithPayslipsAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(run);
         var builder = new Mock<IPayrollRunBuilder>();
 
-        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, builder.Object, _unitOfWork.Object, _mapper)
+        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>())
             .Handle(new ProcessPayrollRunCommand(9), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
