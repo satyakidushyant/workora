@@ -78,6 +78,57 @@ public static class FieldTrackingMessages
     /// <summary>Range too long.</summary>
     public const string RangeTooLong = "Choose at most 92 days.";
 
+    /// <summary>Signature saved.</summary>
+    public const string SignatureSaved = "Signature saved.";
+
+    /// <summary>Photo added.</summary>
+    public const string PhotoAdded = "Photo added.";
+
+    /// <summary>Signature or photo removed.</summary>
+    public const string FileRemoved = "Removed.";
+
+    /// <summary>Someone else's visit.</summary>
+    public const string NotYourVisitFiles = "Only the person on the visit can add or remove its signature and photos.";
+
+    /// <summary>Too late to change.</summary>
+    public const string FilesClosed = "The signature and photos can be changed only until the end of the day of the check-out.";
+
+    /// <summary>Photo limit reached.</summary>
+    public const string PhotosFull = "A visit can have at most 5 photos.";
+
+    /// <summary>The signature or photo is not there.</summary>
+    public const string FileNotFound = "Signature or photo not found.";
+
+    /// <summary>No file sent.</summary>
+    public const string FileRequired = "Choose a file.";
+
+    /// <summary>Empty file.</summary>
+    public const string FileEmpty = "The file is empty.";
+
+    /// <summary>Signature too large.</summary>
+    public const string SignatureTooLarge = "The signature must be at most 512 KB.";
+
+    /// <summary>Photo too large.</summary>
+    public const string PhotoTooLarge = "A photo must be at most 5 MB.";
+
+    /// <summary>Signature not a PNG.</summary>
+    public const string SignatureNotPng = "The signature must be a PNG image.";
+
+    /// <summary>Photo not an image.</summary>
+    public const string PhotoNotImage = "A photo must be a JPG, PNG or WEBP image.";
+
+    /// <summary>Signer missing.</summary>
+    public const string SignedByRequired = "Enter the name of the person who signed.";
+
+    /// <summary>Signer too long.</summary>
+    public const string SignedByTooLong = "The name of the person who signed is too long.";
+
+    /// <summary>Unknown kind.</summary>
+    public const string FileKindInvalid = "Say whether it is the signature or a photo.";
+
+    /// <summary>Support mode without sensitive access.</summary>
+    public const string FilesNotAvailableInSupport = "Visit signatures and photos are not available in support mode without access to sensitive data.";
+
     /// <summary>Page out of range.</summary>
     public const string PageInvalid = "The page must be 1 or more and hold at most 100 visits.";
 }

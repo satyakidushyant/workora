@@ -19,14 +19,16 @@ public sealed record FieldVisitDto(
     decimal? CheckOutLongitude,
     decimal Km,
     string? Notes,
-    bool IsOpen)
+    bool IsOpen,
+    IReadOnlyList<FieldVisitFileDto> Files)
 {
-    /// <summary>Maps a visit loaded with its employee.</summary>
+    /// <summary>Maps a visit loaded with its employee and files: the signature first, then the photos in the order taken.</summary>
     public static FieldVisitDto From(FieldVisit v) => new(
         v.Id, v.EmployeeId,
         v.Employee != null ? $"{v.Employee.FirstName} {v.Employee.LastName}".Trim() : string.Empty,
         v.Employee?.EmployeeCode ?? string.Empty,
         v.ClientName, v.VisitPurpose, string.IsNullOrEmpty(v.CheckInAddress) ? null : v.CheckInAddress,
         v.CheckInTime, v.CheckInLatitude, v.CheckInLongitude, v.CheckOutTime, v.CheckOutLatitude, v.CheckOutLongitude,
-        v.DistanceTraveledKm, v.MeetingNotes, v.IsOpen);
+        v.DistanceTraveledKm, v.MeetingNotes, v.IsOpen,
+        v.Files.OrderBy(f => f.Kind).ThenBy(f => f.TakenAt).ThenBy(f => f.Id).Select(FieldVisitFileDto.From).ToList());
 }

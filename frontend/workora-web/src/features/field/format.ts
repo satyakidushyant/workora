@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { FieldMessages as Msg } from './messages';
-import type { FieldPoint, FieldPointKindCode } from './types';
+import { FieldFileKind, type FieldPoint, type FieldPointKindCode, type FieldVisit, type FieldVisitFile } from './types';
 
 /** "3.4 km"; whole kilometres without decimals. */
 export function formatKm(km: number): string {
@@ -67,3 +67,35 @@ export function locationError(code: number | 'unsupported'): string {
   if (code === 'unsupported') return Msg.LocationUnsupported;
   return code === 1 ? Msg.LocationDenied : code === 3 ? Msg.LocationTimeout : Msg.LocationUnavailable;
 }
+
+/** Limits of visit photos, as the API checks them. */
+export const FileLimits = { MaxPhotos: 5, PhotoMaxBytes: 5 * 1024 * 1024, PhotoTypes: ['image/jpeg', 'image/png', 'image/webp'] } as const;
+
+/** Why a chosen photo cannot be sent, or null when it can. */
+export function photoProblem(file: { name: string; size: number; type: string }): string | null {
+  if (!(FileLimits.PhotoTypes as readonly string[]).includes(file.type)) return Msg.PhotoNotImage(file.name);
+  return file.size > FileLimits.PhotoMaxBytes ? Msg.PhotoTooLarge(file.name) : null;
+}
+
+/** Why these photos cannot be added to a visit that has `existing` photos, or null when they can. */
+export function photosProblem(files: { name: string; size: number; type: string }[], existing: number): string | null {
+  if (existing + files.length > FileLimits.MaxPhotos) return Msg.TooManyPhotos;
+  for (const f of files) {
+    const problem = photoProblem(f);
+    if (problem) return problem;
+  }
+  return null;
+}
+
+/** The India day (yyyy-MM-dd) of a time; Workora's days run on India time. */
+export function indiaDay(at: string | Date): string {
+  return new Date(new Date(at).getTime() + 5.5 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** Whether the signature and photos may still change: while the visit is open, and on the India day of its check-out. */
+export function canChangeFiles(visit: Pick<FieldVisit, 'isOpen' | 'checkOutAt'>, now: Date): boolean {
+  return visit.isOpen || (!!visit.checkOutAt && indiaDay(visit.checkOutAt) === indiaDay(now));
+}
+
+export const signatureOf = (files: FieldVisitFile[]) => files.find((f) => f.kind === FieldFileKind.Signature) ?? null;
+export const photosOf = (files: FieldVisitFile[]) => files.filter((f) => f.kind === FieldFileKind.Photo);

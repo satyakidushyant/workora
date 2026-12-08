@@ -1,5 +1,7 @@
 using Workora.Domain.Common;
+using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
@@ -57,6 +59,17 @@ public class FieldVisit : TenantAuditableEntity, ICompanyScoped
     /// <summary>Gets whether the employee is still checked in.</summary>
     public bool IsOpen => CheckOutTime == null;
 
+    private readonly List<FieldVisitFile> _files = new();
+
+    /// <summary>Gets the client's signature and the photos (FR-27.2).</summary>
+    public IReadOnlyCollection<FieldVisitFile> Files => _files.AsReadOnly();
+
+    /// <summary>Gets the client's signature, if signed.</summary>
+    public FieldVisitFile? Signature => _files.FirstOrDefault(f => f.Kind == FieldVisitFileKind.Signature);
+
+    /// <summary>Gets how many photos there are.</summary>
+    public int PhotoCount => _files.Count(f => f.Kind == FieldVisitFileKind.Photo);
+
     private FieldVisit() { } // EF Core
 
     /// <summary>Checks an employee in at a client.</summary>
@@ -88,4 +101,23 @@ public class FieldVisit : TenantAuditableEntity, ICompanyScoped
         CheckOutLongitude = longitude;
         MeetingNotes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
     }
+
+    /// <summary>
+    /// Adds the client's signature (in place of an earlier one, which is returned so the caller knows it went) or a photo, up to
+    /// <see cref="FieldLimits.MaxPhotos"/>.
+    /// </summary>
+    public (FieldVisitFile Added, FieldVisitFile? Replaced) AddFile(FieldVisitFileKind kind, string fileKey, string contentType, long sizeBytes,
+        string? signedBy, decimal? latitude, decimal? longitude, DateTimeOffset at)
+    {
+        if (kind == FieldVisitFileKind.Photo && PhotoCount >= FieldLimits.MaxPhotos) throw new DomainException(FieldTrackingMessages.PhotosFull);
+        if (kind == FieldVisitFileKind.Signature && string.IsNullOrWhiteSpace(signedBy)) throw new DomainException(FieldTrackingMessages.SignedByRequired);
+        var replaced = kind == FieldVisitFileKind.Signature ? Signature : null;
+        if (replaced != null) _files.Remove(replaced);
+        var file = FieldVisitFile.Create(this, kind, fileKey, contentType, sizeBytes, signedBy, latitude, longitude, at);
+        _files.Add(file);
+        return (file, replaced);
+    }
+
+    /// <summary>Removes the signature or a photo.</summary>
+    public void RemoveFile(FieldVisitFile file) => _files.Remove(file);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { duration, formatKm, locationError, mapLink, seenAgo, sketch } from './format';
+import { canChangeFiles, duration, formatKm, indiaDay, locationError, mapLink, photoProblem, photosOf, photosProblem, seenAgo, signatureOf, sketch } from './format';
 import { FieldMessages } from './messages';
-import type { FieldPoint } from './types';
+import { FieldFileKind, type FieldPoint, type FieldVisitFile } from './types';
 
 describe('formatKm', () => {
   it('keeps one decimal unless whole', () => {
@@ -50,3 +50,40 @@ describe('links and errors', () => {
     expect(locationError('unsupported')).toBe(FieldMessages.LocationUnsupported);
   });
 });
+
+describe('visit photos', () => {
+  const jpg = { name: 'a.jpg', size: 1000, type: 'image/jpeg' };
+  it('takes JPG, PNG and WEBP up to 5 MB', () => {
+    expect(photoProblem(jpg)).toBeNull();
+    expect(photoProblem({ name: 'b.webp', size: 5 * 1024 * 1024, type: 'image/webp' })).toBeNull();
+    expect(photoProblem({ name: 'big.png', size: 5 * 1024 * 1024 + 1, type: 'image/png' })).toBe(FieldMessages.PhotoTooLarge('big.png'));
+    expect(photoProblem({ name: 'x.pdf', size: 10, type: 'application/pdf' })).toBe(FieldMessages.PhotoNotImage('x.pdf'));
+  });
+  it('allows at most five on a visit', () => {
+    expect(photosProblem([jpg, jpg], 3)).toBeNull();
+    expect(photosProblem([jpg, jpg, jpg], 3)).toBe(FieldMessages.TooManyPhotos);
+    expect(photosProblem([jpg, { name: 'x.gif', size: 1, type: 'image/gif' }], 0)).toBe(FieldMessages.PhotoNotImage('x.gif'));
+  });
+});
+
+describe('when the signature and photos may change', () => {
+  const now = new Date('2027-03-01T06:00:00Z'); // 11:30 India time
+  it('reads days on India time', () => {
+    expect(indiaDay('2027-02-28T18:29:00Z')).toBe('2027-02-28');
+    expect(indiaDay('2027-02-28T18:30:00Z')).toBe('2027-03-01');
+  });
+  it('is while open and on the day of the check-out', () => {
+    expect(canChangeFiles({ isOpen: true, checkOutAt: null }, now)).toBe(true);
+    expect(canChangeFiles({ isOpen: false, checkOutAt: '2027-02-28T19:00:00Z' }, now)).toBe(true);
+    expect(canChangeFiles({ isOpen: false, checkOutAt: '2027-02-28T18:00:00Z' }, now)).toBe(false);
+  });
+  it('tells the signature from the photos', () => {
+    const f = (id: number, kind: FieldVisitFile['kind']): FieldVisitFile =>
+      ({ id, kind, contentType: 'image/png', sizeBytes: 1, signedBy: null, takenAt: '2027-03-01T06:00:00Z', latitude: null, longitude: null });
+    const files = [f(1, FieldFileKind.Photo), f(2, FieldFileKind.Signature), f(3, FieldFileKind.Photo)];
+    expect(signatureOf(files)?.id).toBe(2);
+    expect(photosOf(files).map((x) => x.id)).toEqual([1, 3]);
+    expect(signatureOf([])).toBeNull();
+  });
+});
+

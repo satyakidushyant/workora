@@ -47,4 +47,31 @@ public static class FieldLimits
 
     /// <summary>Kilometres are kept to two decimals.</summary>
     public const int KmDecimals = 2;
+
+    /// <summary>Most photos on one visit (FR-27.2).</summary>
+    public const int MaxPhotos = 5;
+
+    /// <summary>Largest signature image, in bytes.</summary>
+    public const long SignatureMaxBytes = 512 * 1024;
+
+    /// <summary>Largest photo, in bytes.</summary>
+    public const long PhotoMaxBytes = 5 * 1024 * 1024;
+
+    /// <summary>Longest name of the person who signed.</summary>
+    public const int SignedByMaxLength = 150;
+
+    /// <summary>Longest storage key of a signature or photo.</summary>
+    public const int FileKeyMaxLength = 500;
+
+    /// <summary>Longest MIME type of a signature or photo.</summary>
+    public const int ContentTypeMaxLength = 100;
+
+    /// <summary>Storage folder of signatures and photos.</summary>
+    public const string StorageModule = "field-visits";
+
+    /// <summary>Extension a signature is sent with.</summary>
+    public const string SignatureExtension = ".png";
+
+    /// <summary>Extensions a photo may be sent with.</summary>
+    public static readonly IReadOnlySet<string> PhotoExtensions = new HashSet<string> { ".jpg", ".jpeg", ".png", ".webp" };
 }

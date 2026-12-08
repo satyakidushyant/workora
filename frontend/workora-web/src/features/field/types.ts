@@ -2,6 +2,22 @@
 export const FieldPointKind = { Ping: 1, CheckIn: 2, CheckOut: 3 } as const;
 export type FieldPointKindCode = (typeof FieldPointKind)[keyof typeof FieldPointKind];
 
+/** What a visit file is. Matches the API's FieldVisitFileKind. */
+export const FieldFileKind = { Signature: 1, Photo: 2 } as const;
+export type FieldFileKindCode = (typeof FieldFileKind)[keyof typeof FieldFileKind];
+
+/** The client's signature or a photo on a visit; the image is fetched separately. */
+export interface FieldVisitFile {
+  id: number;
+  kind: FieldFileKindCode;
+  contentType: string;
+  sizeBytes: number;
+  signedBy: string | null;
+  takenAt: string;
+  latitude: number | null;
+  longitude: number | null;
+}
+
 export interface FieldVisit {
   id: number;
   employeeId: number;
@@ -19,6 +35,7 @@ export interface FieldVisit {
   km: number;
   notes: string | null;
   isOpen: boolean;
+  files: FieldVisitFile[];
 }
 
 export interface FieldPoint {

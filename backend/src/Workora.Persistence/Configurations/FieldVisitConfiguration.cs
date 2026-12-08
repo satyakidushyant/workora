@@ -26,6 +26,8 @@ public class FieldVisitConfiguration : IEntityTypeConfiguration<FieldVisit>
         builder.Property(x => x.MeetingNotes).HasMaxLength(FieldLimits.NotesMaxLength);
         builder.Property(x => x.SignatureUrl).HasMaxLength(500);
         builder.Ignore(x => x.IsOpen);
+        builder.Ignore(x => x.Signature);
+        builder.Ignore(x => x.PhotoCount);
         builder.HasIndex(x => new { x.CompanyId, x.CheckInTime });
         builder.HasIndex(x => new { x.EmployeeId, x.CheckInTime });
 
@@ -33,5 +35,11 @@ public class FieldVisitConfiguration : IEntityTypeConfiguration<FieldVisit>
             .WithMany()
             .HasForeignKey(x => x.EmployeeId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Files)
+            .WithOne(x => x.FieldVisit)
+            .HasForeignKey(x => x.FieldVisitId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Files).UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

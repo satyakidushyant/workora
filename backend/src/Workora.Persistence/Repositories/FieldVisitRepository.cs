@@ -14,7 +14,7 @@ public class FieldVisitRepository : GenericRepository<FieldVisit>, IFieldVisitRe
 
     private IQueryable<FieldVisit> Visits(int companyId, int? managerId, int? employeeId, DateTimeOffset from, DateTimeOffset to)
     {
-        var query = _dbContext.Set<FieldVisit>().Include(v => v.Employee)
+        var query = _dbContext.Set<FieldVisit>().Include(v => v.Employee).Include(v => v.Files)
             .Where(v => v.CompanyId == companyId && v.CheckInTime >= from && v.CheckInTime < to);
         if (managerId.HasValue) query = query.Where(v => v.Employee.ManagerId == managerId);
         if (employeeId.HasValue) query = query.Where(v => v.EmployeeId == employeeId);
@@ -23,11 +23,11 @@ public class FieldVisitRepository : GenericRepository<FieldVisit>, IFieldVisitRe
 
     /// <inheritdoc />
     public async Task<FieldVisit?> GetDetailAsync(int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<FieldVisit>().Include(v => v.Employee).FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+        await _dbContext.Set<FieldVisit>().Include(v => v.Employee).Include(v => v.Files).FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
 
     /// <inheritdoc />
     public async Task<FieldVisit?> GetOpenVisitAsync(int employeeId, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<FieldVisit>().Include(v => v.Employee)
+        await _dbContext.Set<FieldVisit>().Include(v => v.Employee).Include(v => v.Files)
             .Where(v => v.EmployeeId == employeeId && v.CheckOutTime == null)
             .OrderByDescending(v => v.CheckInTime).FirstOrDefaultAsync(cancellationToken);
 

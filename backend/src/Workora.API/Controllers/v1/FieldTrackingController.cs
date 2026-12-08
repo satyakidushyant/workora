@@ -1,11 +1,15 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.FieldTracking.Commands;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FieldTracking.Queries;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -20,6 +24,7 @@ namespace Workora.API.Controllers.v1;
 [RequiresModule(ModuleCodes.FieldTracking)]
 public class FieldTrackingController : ControllerBase
 {
+    private const long MaxFileRequestBytes = FieldLimits.PhotoMaxBytes + (1024 * 1024);
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -78,6 +83,48 @@ public class FieldTrackingController : ControllerBase
     [Authorize(Policy = PolicyNames.Field.Track)]
     public async Task<ApiResponse<FieldPingResultDto>> RecordPings([FromBody] RecordPingsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
+    /// Adds the client's signature (in place of an earlier one) or a photo (up to 5) to the signed-in employee's visit, while it is
+    /// open or on the day of its check-out (FR-27.2). The type is checked from the file's bytes.
+    /// </summary>
+    /// <param name="id">The visit id.</param>
+    /// <param name="form">The file, its kind, who signed and where it was taken.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The visit with its signature and photos.</returns>
+    [HttpPost("visits/{id:int}/files")]
+    [Authorize(Policy = PolicyNames.Field.Track)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxFileRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxFileRequestBytes)]
+    public async Task<ApiResponse<FieldVisitDto>> AddFile(int id, [FromForm] FieldVisitFileForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new AddFieldVisitFileCommand(id, form.Kind, form.File.ToUploadedFile(), form.SignedBy, form.Latitude, form.Longitude),
+            cancellationToken);
+
+    /// <summary>
+    /// Removes the signature or a photo from the signed-in employee's visit, while it may still be changed.
+    /// </summary>
+    /// <param name="id">The visit id.</param>
+    /// <param name="fileId">The signature or photo.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The visit with its signature and photos.</returns>
+    [HttpDelete("visits/{id:int}/files/{fileId:int}")]
+    [Authorize(Policy = PolicyNames.Field.Track)]
+    public async Task<ApiResponse<FieldVisitDto>> DeleteFile(int id, int fileId, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new DeleteFieldVisitFileCommand(id, fileId), cancellationToken);
+
+    /// <summary>
+    /// Opens a visit's signature or photo for the person on the visit, their manager (<c>field.view</c>) or <c>field.manage</c>.
+    /// </summary>
+    /// <param name="id">The visit id.</param>
+    /// <param name="fileId">The signature or photo.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("visits/{id:int}/files/{fileId:int}")]
+    [Authorize]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Png, ContentTypes.Jpeg, ContentTypes.Webp)]
+    public async Task<IActionResult> GetFile(int id, int fileId, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetFieldVisitFileQuery(id, fileId), cancellationToken));
 
     #endregion
 

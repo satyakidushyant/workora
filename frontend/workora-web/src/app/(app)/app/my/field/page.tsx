@@ -72,7 +72,7 @@ function MyField() {
                 <DaySummary day={data} now={now} />
                 <Card>
                   <CardHeader title={date === today ? Msg.Today : format(parseISO(date), 'EEEE, d MMMM')} />
-                  <div className="px-5 pb-2"><VisitList visits={data.visits} now={now} /></div>
+                  <div className="px-5 pb-2"><VisitList visits={data.visits} now={now} editable /></div>
                 </Card>
               </>
             )}

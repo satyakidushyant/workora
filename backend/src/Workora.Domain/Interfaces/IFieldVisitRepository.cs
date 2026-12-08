@@ -7,7 +7,7 @@ namespace Workora.Domain.Interfaces;
 /// </summary>
 public interface IFieldVisitRepository : IRepository<FieldVisit>
 {
-    /// <summary>Gets a visit with its employee.</summary>
+    /// <summary>Gets a visit with its employee, signature and photos.</summary>
     Task<FieldVisit?> GetDetailAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the employee's open visit, if any.</summary>

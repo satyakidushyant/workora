@@ -373,6 +373,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<FieldGpsPing> FieldGpsPings { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the FieldVisitFiles table.
+    /// </summary>
+    public DbSet<FieldVisitFile> FieldVisitFiles { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the TaskItems table.
     /// </summary>
     public DbSet<TaskItem> TaskItems { get; set; } = null!;

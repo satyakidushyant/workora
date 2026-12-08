@@ -2673,6 +2673,86 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("field_visits", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.FieldVisitFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<int>("FieldVisitId")
+                        .HasColumnType("integer")
+                        .HasColumnName("field_visit_id");
+
+                    b.Property<string>("FileKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("file_key");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer")
+                        .HasColumnName("kind");
+
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(10, 8)
+                        .HasColumnType("numeric(10,8)")
+                        .HasColumnName("latitude");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(11, 8)
+                        .HasColumnType("numeric(11,8)")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("SignedBy")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("signed_by");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
+                    b.Property<DateTimeOffset>("TakenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taken_at");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_field_visit_files");
+
+                    b.HasIndex("FieldVisitId")
+                        .HasDatabaseName("ix_field_visit_files_field_visit_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_field_visit_files_tenant_id");
+
+                    b.ToTable("field_visit_files", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.FinancialYear", b =>
                 {
                     b.Property<int>("Id")
@@ -8535,6 +8615,18 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Employee");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.FieldVisitFile", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.FieldVisit", "FieldVisit")
+                        .WithMany("Files")
+                        .HasForeignKey("FieldVisitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_field_visit_files_field_visits_field_visit_id");
+
+                    b.Navigation("FieldVisit");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.Goal", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
@@ -9230,6 +9322,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.EmployeeExit", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.FieldVisit", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.HelpdeskTicket", b =>
