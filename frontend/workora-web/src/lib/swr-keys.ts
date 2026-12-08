@@ -115,6 +115,10 @@ export const keys = {
   auditSignIns: (companyUuid: string, q: object) => ['c', companyUuid, 'aud-signins', q] as const,
   auditRetention: (companyUuid: string) => ['c', companyUuid, 'aud-retention'] as const,
   companySettings: (companyUuid: string) => ['c', companyUuid, 'settings'] as const,
+  // Every email key starts with 'eml-'.
+  emailSettings: (companyUuid: string) => ['c', companyUuid, 'eml-settings'] as const,
+  emailTemplates: (companyUuid: string) => ['c', companyUuid, 'eml-templates'] as const,
+  emails: (companyUuid: string, q: object) => ['c', companyUuid, 'eml-list', q] as const,
   // Every salary revision key starts with 'srv-'.
   salaryRevisions: (companyUuid: string, status: number | null) => ['c', companyUuid, 'srv-list', status] as const,
   salaryRevisionOptions: (companyUuid: string) => ['c', companyUuid, 'srv-options'] as const,

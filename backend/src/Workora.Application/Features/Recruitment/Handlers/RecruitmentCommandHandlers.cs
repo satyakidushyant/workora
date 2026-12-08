@@ -394,8 +394,7 @@ public class RecruitmentCommandHandlers :
         var saved = await SavedAsync(candidate, actor, message, cancellationToken);
         if (link != null)
         {
-            var company = await _companies.GetByIdAsync(candidate.CompanyId, cancellationToken);
-            await _email.SendOfferLetterEmailAsync(candidate.Email.Value, candidate.FullName, company?.Name ?? string.Empty, link, expiresAt!.Value, cancellationToken);
+            await _email.SendOfferLetterEmailAsync(candidate.CompanyId, candidate.Email.Value, candidate.FullName, link, expiresAt!.Value, cancellationToken);
         }
         return ApiResponse<OfferLinkDto>.Success(new OfferLinkDto(saved.Data!, link, expiresAt), message);
     }

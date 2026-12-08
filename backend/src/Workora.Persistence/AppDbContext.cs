@@ -378,6 +378,16 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<FieldVisitFile> FieldVisitFiles { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the OutboundEmails table.
+    /// </summary>
+    public DbSet<OutboundEmail> OutboundEmails { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the EmailTemplates table.
+    /// </summary>
+    public DbSet<EmailTemplate> EmailTemplates { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the TaskItems table.
     /// </summary>
     public DbSet<TaskItem> TaskItems { get; set; } = null!;

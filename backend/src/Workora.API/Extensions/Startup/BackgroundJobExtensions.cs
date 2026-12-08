@@ -18,6 +18,7 @@ public static class BackgroundJobExtensions
         services.AddHostedService<LeaveAccrualHostedService>();
         services.AddHostedService<AuditArchiveHostedService>();
         services.AddHostedService<ReminderHostedService>();
+        services.AddHostedService<EmailOutboxHostedService>();
         return services;
     }
 }

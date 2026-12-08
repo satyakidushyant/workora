@@ -1,7 +1,7 @@
 namespace Workora.Application.Common.Interfaces;
 
 /// <summary>
-/// Service for sending emails.
+/// Puts Workora's emails in the outbox; the background sender delivers them (FR-37.2). Each call saves the outbox at once.
 /// </summary>
 public interface IEmailService
 {
@@ -22,13 +22,14 @@ public interface IEmailService
     Task SendWelcomeEmailAsync(string toEmail, string name, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Sends a candidate the link to their offer letter.
+    /// Sends a candidate the link to their offer letter, from the company and in its wording.
     /// </summary>
+    /// <param name="companyId">The company making the offer.</param>
     /// <param name="toEmail">The candidate's email address.</param>
     /// <param name="candidateName">The candidate's name.</param>
-    /// <param name="companyName">The company making the offer.</param>
     /// <param name="link">The offer link.</param>
     /// <param name="expiresAt">When the link stops working.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    Task SendOfferLetterEmailAsync(string toEmail, string candidateName, string companyName, string link, DateTimeOffset expiresAt, CancellationToken cancellationToken = default);
+    Task SendOfferLetterEmailAsync(int companyId, string toEmail, string candidateName, string link, DateTimeOffset expiresAt,
+        CancellationToken cancellationToken = default);
 }

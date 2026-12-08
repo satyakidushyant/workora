@@ -96,7 +96,12 @@ public static class CompanySettingCatalog
         "When on, employees are reminded 30 days and 7 days before one of their documents expires and when it has expired, and HR gets a summary on the days anything new comes up.",
         "", 1m, 0m, 1m, true, IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders };
+    /// <summary>Notifications also go by email (FR-37.2).</summary>
+    public static readonly CompanySetting EmailNotifications = new("notifications.email", "Notifications", "Email notifications",
+        "When on, each notification is also sent by email to people with an email address, from the company's sender name and in its wording.",
+        "", 1m, 0m, 1m, true, IsSwitch: true);
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

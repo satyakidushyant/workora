@@ -32,6 +32,9 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
     /// <inheritdoc />
     public string OfferLetter(string rawToken) => $"{_baseUrl}/offer?token={Uri.EscapeDataString(rawToken)}";
 
+    /// <inheritdoc />
+    public string App(string path) => _baseUrl + (path.StartsWith('/') ? path : "/" + path);
+
     private string Build(string path, string rawToken, string email) =>
         $"{_baseUrl}/{path}?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(email)}";
 }

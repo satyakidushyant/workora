@@ -28,7 +28,9 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<IDateTimeProvider, SystemDateTimeProvider>();
-        services.AddScoped<IEmailService, SmtpEmailService>();
+        // Emails are queued by the application and sent by the background sender through this transport (Email:Delivery).
+        var email = configuration.GetSection(EmailDeliverySettings.SectionName).Get<EmailDeliverySettings>() ?? new EmailDeliverySettings();
+        services.AddSingleton<IEmailTransport>(sp => EmailTransportFactory.Create(email, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());

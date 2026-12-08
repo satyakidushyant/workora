@@ -21,4 +21,8 @@ public interface IAppLinkBuilder
     /// <param name="rawToken">The raw (unhashed) token.</param>
     /// <returns>An absolute URL.</returns>
     string OfferLetter(string rawToken);
+
+    /// <summary>An absolute link to a page of the web app, from a path such as <c>/app/leave/my</c>.</summary>
+    /// <param name="path">The path, starting with a slash.</param>
+    string App(string path);
 }

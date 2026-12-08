@@ -37,4 +37,10 @@ public interface INotificationRepository : IRepository<Notification>
     /// (a user with no company access rows works in every company of the tenant).
     /// </summary>
     Task<IReadOnlyList<int>> GetUserIdsWithPermissionAsync(string permission, int companyId, CancellationToken cancellationToken = default);
+
+    /// <summary>The email address and name of each of these users that is active.</summary>
+    Task<IReadOnlyList<UserContact>> GetContactsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default);
 }
+
+/// <summary>A user's email address and name.</summary>
+public sealed record UserContact(int UserId, string Email, string Name);

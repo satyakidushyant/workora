@@ -81,4 +81,15 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
             .Select(u => u.Id)
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UserContact>> GetContactsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default)
+    {
+        if (userIds.Count == 0) return Array.Empty<UserContact>();
+        var users = await _dbContext.Set<User>().Where(u => u.IsActive && userIds.Contains(u.Id))
+            .Select(u => new { u.Id, u.Email, u.FirstName, u.LastName })
+            .AsNoTracking().ToListAsync(cancellationToken);
+        return users.Where(u => u.Email != null && !string.IsNullOrWhiteSpace(u.Email.Value))
+            .Select(u => new UserContact(u.Id, u.Email.Value, $"{u.FirstName} {u.LastName}".Trim())).ToList();
+    }
 }
