@@ -1,0 +1,36 @@
+const count = (n: number) => n.toLocaleString('en-IN');
+
+/** User-facing texts of the consolidated payroll view. */
+export const ConsolidatedPayrollMessages = {
+  Tab: 'All companies',
+  Title: 'Payroll across companies',
+  Description: 'The payroll cost of every company you can see, month by month. Payroll is still run and approved in each company.',
+  From: 'From',
+  To: 'To',
+  ThisYear: 'This financial year',
+  Cost: 'Payroll cost',
+  CostHint: 'Gross pay plus the employer’s PF and ESI',
+  Gross: 'Gross pay',
+  Employer: 'Employer PF and ESI',
+  EmployerHint: (pf: string, esi: string) => `PF ${pf} · ESI ${esi}`,
+  Net: 'Net pay',
+  Payslips: (n: number) => `${count(n)} ${n === 1 ? 'payslip' : 'payslips'}`,
+  ByMonth: 'Cost by month',
+  ByMonthHint: 'Each company’s cost in the month. Hover a figure for its gross, deductions and net pay.',
+  ByCompany: 'By company',
+  ByCompanyHint: 'The whole period',
+  Month: 'Month',
+  Company: 'Company',
+  Total: 'Total',
+  NoPayroll: '—',
+  OffCycle: 'Includes an off-cycle run',
+  OnlyApproved: 'Only approved and paid payroll counts.',
+  Pending: (n: number) => `${count(n)} payroll ${n === 1 ? 'run is' : 'runs are'} not approved yet`,
+  PendingHint: 'They are left out of these figures until they are approved.',
+  PendingIn: (n: number) => `${count(n)} not approved`,
+  Backwards: 'The first month must not be after the last.',
+  TooLong: (max: number) => `Choose at most ${max} months.`,
+  NoCompanies: 'No company to show.',
+  CellTitle: (company: string, month: string, gross: string, deductions: string, net: string, payslips: string) =>
+    `${company}, ${month}: gross ${gross}, deductions ${deductions}, net ${net}, ${payslips}`,
+} as const;

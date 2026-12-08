@@ -265,4 +265,20 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(new GetSalaryStructureHistoryQuery(employeeId), cancellationToken);
 
     #endregion
+
+    #region Consolidated
+
+    /// <summary>
+    /// Gets the payroll cost of every company the caller may see, month by month (FR-28.8): approved and paid runs only, with the employer's
+    /// PF and ESI, and how many runs are not approved yet. Read-only; payroll is still run per company.
+    /// </summary>
+    /// <param name="query">The first and last month (yyyy-MM, at most 24 months; by default this financial year to the current month).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The consolidated payroll.</returns>
+    [HttpGet("consolidated")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<ConsolidatedPayrollDto>> GetConsolidated([FromQuery] GetConsolidatedPayrollQuery query, CancellationToken cancellationToken = default)
+        => await _mediator.Send(query, cancellationToken);
+
+    #endregion
 }
