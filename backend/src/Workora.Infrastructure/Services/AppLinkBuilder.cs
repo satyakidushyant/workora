@@ -11,6 +11,11 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
     /// <summary>Base URL used when none is configured.</summary>
     public const string DefaultBaseUrl = "https://app.workora.com";
 
+    /// <summary>The admin app's address when <c>App:AdminBaseUrl</c> is not set.</summary>
+    public const string DefaultAdminBaseUrl = "https://admin.workora.com";
+
+    private readonly string _adminBaseUrl;
+
     private readonly string _baseUrl;
 
     /// <summary>
@@ -21,6 +26,8 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
     {
         var configured = configuration["App:FrontendBaseUrl"];
         _baseUrl = (string.IsNullOrWhiteSpace(configured) ? DefaultBaseUrl : configured.Trim()).TrimEnd('/');
+        var admin = configuration["App:AdminBaseUrl"];
+        _adminBaseUrl = (string.IsNullOrWhiteSpace(admin) ? DefaultAdminBaseUrl : admin.Trim()).TrimEnd('/');
     }
 
     /// <inheritdoc />
@@ -28,6 +35,12 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
 
     /// <inheritdoc />
     public string ResetPassword(string rawToken, string email) => Build("auth/reset-password", rawToken, email);
+
+    public string AdminSetPassword(string rawToken, string email) =>
+        $"{_adminBaseUrl}/set-password?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(email)}";
+
+    public string AdminResetPassword(string rawToken, string email) =>
+        $"{_adminBaseUrl}/reset-password?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(email)}";
 
     /// <inheritdoc />
     public string OfferLetter(string rawToken) => $"{_baseUrl}/offer?token={Uri.EscapeDataString(rawToken)}";

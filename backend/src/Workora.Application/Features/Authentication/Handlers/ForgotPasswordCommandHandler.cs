@@ -64,7 +64,10 @@ public class ForgotPasswordCommandHandler : IRequestHandler<ForgotPasswordComman
         var resetTokenHash = _tokenService.HashToken(resetTokenRaw);
 
         // Normally you'd construct the link from appsettings/config
-        var resetLink = _links.ResetPassword(resetTokenRaw, user.Email.Value);
+        // Workora staff (no organization) reset their password in the admin app.
+        var resetLink = user.TenantId == null
+            ? _links.AdminResetPassword(resetTokenRaw, user.Email.Value)
+            : _links.ResetPassword(resetTokenRaw, user.Email.Value);
 
         var resetTokenEntity = PasswordResetToken.Create(
             user.Id,

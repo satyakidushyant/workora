@@ -17,6 +17,18 @@ public interface IAppLinkBuilder
     /// <returns>An absolute URL.</returns>
     string ResetPassword(string rawToken, string email);
 
+    /// <summary>Returns the set-password link of the admin app, for Workora staff invitations.</summary>
+    /// <param name="rawToken">The raw (unhashed) token.</param>
+    /// <param name="email">The user's email address.</param>
+    /// <returns>An absolute URL.</returns>
+    string AdminSetPassword(string rawToken, string email);
+
+    /// <summary>Returns the reset-password link of the admin app, for Workora staff.</summary>
+    /// <param name="rawToken">The raw (unhashed) token.</param>
+    /// <param name="email">The user's email address.</param>
+    /// <returns>An absolute URL.</returns>
+    string AdminResetPassword(string rawToken, string email);
+
     /// <summary>Returns the link to a candidate's offer letter.</summary>
     /// <param name="rawToken">The raw (unhashed) token.</param>
     /// <returns>An absolute URL.</returns>

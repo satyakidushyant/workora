@@ -24,6 +24,7 @@ public static class PermissionCatalog
         new("superadmin.tenant.support", "Tenant Support Mode", "Platform", "Allows opening one organization in read-only support mode (X-Tenant-Id header)"),
         new("superadmin.tenant.write", "Tenant Support Write", "Platform", "Allows changing an organization's data while in support mode"),
         new("superadmin.tenant.sensitive", "Tenant Support Sensitive Data", "Platform", "Allows seeing bank details and document files while in support mode"),
+        new("superadmin.users", "Workora Staff Accounts", "Platform", "Allows inviting Workora staff, changing their platform role and deactivating them"),
 
         // Tenant (organization) owner module
         new("tenant.manage", "Manage Organization", "Organization", "Allows the organization owner to manage the organization profile, users and company access"),

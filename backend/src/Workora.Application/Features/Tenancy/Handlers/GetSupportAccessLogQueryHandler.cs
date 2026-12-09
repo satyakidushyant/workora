@@ -41,7 +41,7 @@ public class GetSupportAccessLogQueryHandler : IRequestHandler<GetSupportAccessL
         var (items, total) = await _auditLogs.GetByActionsPagedAsync(tenantId, SupportActions, pageNumber, pageSize, cancellationToken);
 
         var rows = items
-            .Select(a => new SupportAccessLogDto(a.Action, a.ActorEmail, a.NewValues, a.IpAddress, a.Timestamp))
+            .Select(a => new SupportAccessLogDto(a.Action, a.ActorEmail, a.NewValues, a.IpAddress, a.Timestamp, a.Uuid))
             .ToList();
 
         return ApiResponse<PagedResponse<SupportAccessLogDto>>.Success(new PagedResponse<SupportAccessLogDto>(rows, total, pageNumber, pageSize));

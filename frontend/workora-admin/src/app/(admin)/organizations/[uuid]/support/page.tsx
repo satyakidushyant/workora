@@ -79,7 +79,7 @@ function LogTab({ target }: { target: SupportTarget }) {
   const { data, error, isLoading, mutate } = useSWR(keys.support.log(target.tenantUuid, page), () => supportService.log(target, page));
   return (
     <>
-      <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => `${l.timestamp}-${l.action}`} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+      <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => l.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={10} total={data.totalCount} onPage={setPage} />}
     </>
   );

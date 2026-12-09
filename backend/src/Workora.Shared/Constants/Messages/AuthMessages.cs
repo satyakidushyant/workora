@@ -5,6 +5,7 @@ public static class AuthMessages
 {
     public const string InvalidCredentials = "Invalid email or password.";
     public const string AccountLocked = "Account is temporarily locked.";
+    public const string AccountDeactivated = "This account is deactivated. Ask your administrator to activate it.";
     public const string InvalidToken = "Invalid or expired token.";
     public const string IncorrectOldPassword = "Incorrect old password.";
     public const string UserIsNotAuthenticated = "User is not authenticated.";

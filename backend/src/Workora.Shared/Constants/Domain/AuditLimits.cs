@@ -50,4 +50,7 @@ public static class AuditLimits
 
     /// <summary>The organization may not sign in (suspended, cancelled).</summary>
     public const string SignInBlocked = "Organization not active";
+
+    /// <summary>The account was deactivated.</summary>
+    public const string SignInDeactivated = "Account deactivated";
 }

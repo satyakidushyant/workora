@@ -439,6 +439,9 @@ public static class PolicyNames
     {
         /// <summary><c>superadmin.access</c></summary>
         public const string Access = "superadmin.access";
+
+        /// <summary><c>superadmin.users</c>: Workora staff accounts (FR-04.9); SuperAdmin only.</summary>
+        public const string Users = "superadmin.users";
     }
 
     /// <summary>Policies of the <c>tasks</c> permissions.</summary>

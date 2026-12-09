@@ -1,0 +1,63 @@
+import type { PlatformRole } from './types';
+
+/** Texts of the Workora staff page (FR-04.9). */
+export const StaffMessages = {
+  Title: 'Workora staff',
+  Description: 'People who run Workora. SuperAdmins manage everything, PlatformSupport opens organizations in read-only support mode, PlatformBilling handles billing. Only SuperAdmins see this page.',
+  NavLabel: 'Staff',
+  Invite: 'Invite',
+  InviteTitle: 'Invite a Workora staff member',
+  InviteText: 'They get an email with a link to set their password. The link works for 7 days.',
+  SendInvitation: 'Send invitation',
+  Cancel: 'Cancel',
+  Email: 'Email',
+  FirstName: 'First name',
+  LastName: 'Last name',
+  Role: 'Role',
+  Person: 'Person',
+  State: 'State',
+  Since: 'Since',
+  Actions: 'Actions',
+  Search: 'Search',
+  SearchPlaceholder: 'Name or email',
+  Show: 'Show',
+  All: 'All',
+  ActiveOnly: 'Active',
+  InactiveOnly: 'Deactivated',
+  Active: 'Active',
+  Inactive: 'Deactivated',
+  InvitationOpen: 'Invitation open',
+  LockedOut: 'Locked out',
+  You: 'You',
+  NoneFound: 'No staff accounts match.',
+  ChangeRole: 'Change role',
+  ChangeRoleTitle: (name: string) => `Change the role of ${name}`,
+  ChangeRoleText: 'They are signed out everywhere and get the new role when they sign in again.',
+  Save: 'Save',
+  Deactivate: 'Deactivate',
+  DeactivateTitle: (name: string) => `Deactivate ${name}?`,
+  DeactivateText: 'They are signed out everywhere and cannot sign in until a SuperAdmin activates the account again.',
+  Activate: 'Activate',
+  ActivateTitle: (name: string) => `Activate ${name}?`,
+  ActivateText: 'They can sign in again with their password.',
+  ResendInvitation: 'Send new invitation',
+  ResendTitle: (name: string) => `Send ${name} a new invitation?`,
+  ResendText: 'They get a new email with a link to set their password, which works for 7 days.',
+  Send: 'Send',
+  OwnAccount: 'Your own account. Another SuperAdmin can change it.',
+  EnterEmail: 'Enter a valid email address.',
+  EnterFirstName: 'Enter the first name.',
+  EnterLastName: 'Enter the last name.',
+  NameTooLong: 'At most 100 characters.',
+  ChooseRole: 'Choose a role.',
+  Done: 'Done.',
+} as const;
+
+/** What each platform role may do, shown next to the role choice. */
+export const RoleHints: Record<PlatformRole, string> = {
+  SuperAdmin: 'Everything, including organizations, plans, settings and Workora staff.',
+  PlatformSupport: 'Opens organizations in read-only support mode to help them.',
+  PlatformBilling: 'Billing only.',
+};
+
+export const StaffLimits = { NameMax: 100, EmailMax: 256, SearchMax: 100 } as const;

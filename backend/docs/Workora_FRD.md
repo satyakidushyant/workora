@@ -419,6 +419,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | AC-04.3 | New company created in tenant | Every TenantAdmin can switch to it immediately; other users cannot until granted |
 | AC-04.4 | Tenant A admin opens Tenant B user Uuid | 404 |
 
+**As built (2026-12-09), Workora staff accounts (FR-04.9):** SuperAdmins manage Workora staff on the admin app's Staff page (`/users`), backed by `api/v1/superadmin/users` under a new `superadmin.users` permission that only SuperAdmin holds. They can list staff (search by name or email, filter by state), invite someone with one platform role (SuperAdmin, PlatformSupport or PlatformBilling), change the role, deactivate, reactivate and send a new invitation. An invited account has no organization and a random password; the email links to the admin app's set-password page and works for 7 days. Staff who use forgot-password also get an admin-app reset link (`App:AdminBaseUrl`, default `https://admin.workora.com`). Rules: an email already used anywhere, in any letter case, is refused; nobody changes or deactivates their own account there; the last active SuperAdmin keeps the role and stays active; a role change or deactivation signs the person out everywhere. Sign-in now refuses any deactivated account, in organizations too ("This account is deactivated"); before this, deactivation only blocked token refresh.
+
 ---
 
 ### 3.5 Roles & Permissions Catalog (PBAC)

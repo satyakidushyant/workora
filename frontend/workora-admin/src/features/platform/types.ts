@@ -28,6 +28,10 @@ export interface Organization {
   subscriptionPlan: string;
 }
 
+/** How often a plan is billed; the API sends the number (SubscriptionBillingCycle). */
+export const BillingCycle = { 1: 'month', 2: 'year' } as const;
+export type BillingCycleCode = keyof typeof BillingCycle;
+
 export interface Plan {
   id: number;
   code: string;
@@ -38,7 +42,7 @@ export interface Plan {
   maxCompanies: number | null;
   trialDays: number;
   isPublic: boolean;
-  billingCycle: string;
+  billingCycle: BillingCycleCode;
   isActive: boolean;
   modules: string[];
 }

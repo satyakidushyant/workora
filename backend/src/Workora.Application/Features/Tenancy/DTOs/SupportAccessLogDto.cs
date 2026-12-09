@@ -8,4 +8,5 @@ namespace Workora.Application.Features.Tenancy.DTOs;
 /// <param name="Details">Method, path, reason and write flag (JSON).</param>
 /// <param name="IpAddress">The client IP address.</param>
 /// <param name="Timestamp">When it happened.</param>
-public sealed record SupportAccessLogDto(string Action, string? ActorEmail, string? Details, string? IpAddress, DateTimeOffset Timestamp);
+/// <param name="Uuid">The audit row, so lists can tell rows of the same moment apart.</param>
+public sealed record SupportAccessLogDto(string Action, string? ActorEmail, string? Details, string? IpAddress, DateTimeOffset Timestamp, Guid Uuid);

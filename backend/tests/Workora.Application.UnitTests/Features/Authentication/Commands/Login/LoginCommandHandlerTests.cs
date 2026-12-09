@@ -205,6 +205,25 @@ public class LoginCommandHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task Handle_GivenDeactivatedUser_RejectsSignInAndRecordsTheAttempt()
+    {
+        // Arrange
+        var command = new LoginCommand("hr@acme.com", "Password123!");
+        var user = User.Create(EmailAddress.Create("hr@acme.com"), "Asha", "Rao", "hashed_password");
+        user.Deactivate();
+
+        _userRepositoryMock.Setup(repo => repo.GetByEmailAsync(It.IsAny<EmailAddress>(), It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash)).Returns(true);
+
+        // Act
+        var act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        (await act.Should().ThrowAsync<UnauthorizedException>()).Which.Message.Should().Be(AuthMessages.AccountDeactivated);
+        VerifySignIn(false, AuditLimits.SignInDeactivated, user.Id);
+    }
+
     [Theory]
     [InlineData(TenantStatus.Suspended, TenancyErrorCodes.TenantSuspended)]
     [InlineData(TenantStatus.Cancelled, TenancyErrorCodes.TenantCancelled)]

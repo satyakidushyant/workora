@@ -121,7 +121,7 @@ export default function HolidaysPage() {
               <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Msg.WeeklyOff}</h2>
               {canManage && data && !data.weeklyOff.policyName && <Button variant="ghost" size="sm" onClick={() => setWeeklyOpen(true)}>{Msg.WeeklyOffEdit}</Button>}
             </div>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{data ? weeklyOffText(data.weeklyOff) : <Skeleton className="h-4 w-32" />}</p>
+            <div className="mt-2 text-sm text-slate-600 dark:text-slate-400">{data ? weeklyOffText(data.weeklyOff) : <Skeleton className="h-4 w-32" />}</div>
             {data && <p className="mt-1 text-xs text-slate-500">{data.weeklyOff.policyName ? Msg.BranchPolicy(data.weeklyOff.policyName) : Msg.CompanyDays}</p>}
           </Card>
           {canManage && <WeeklyOffPoliciesCard canManage={canManage} />}

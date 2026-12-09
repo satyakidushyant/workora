@@ -113,6 +113,13 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             throw new UnauthorizedException(AuthMessages.InvalidCredentials);
         }
 
+        // A deactivated account may not sign in; checked after the password so the answer does not reveal the account.
+        if (!user.IsActive)
+        {
+            await RecordAsync(emailAddress.Value, user, AuditLimits.SignInDeactivated, cancellationToken);
+            throw new UnauthorizedException(AuthMessages.AccountDeactivated);
+        }
+
         // Blocks users of suspended/cancelled tenants before anything is written.
         var assignedRoles = user.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role.Name).ToList();
         TokenTenantClaims? tenantClaims;

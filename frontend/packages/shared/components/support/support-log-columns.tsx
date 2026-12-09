@@ -8,6 +8,7 @@ export interface SupportAccessLog {
   details: string | null;
   ipAddress: string | null;
   timestamp: string;
+  uuid: string;
 }
 
 /** Support log details are JSON ({ Method, Path, Reason, WriteAllowed }); older rows may be plain text. */

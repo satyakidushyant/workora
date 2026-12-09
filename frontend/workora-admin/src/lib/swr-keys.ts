@@ -6,6 +6,7 @@ export const keys = {
   plans: () => ['p', 'plans'] as const,
   settings: () => ['p', 'settings'] as const,
   broadcasts: (page: number, pageSize: number) => ['p', 'broadcasts', page, pageSize] as const,
+  staff: (q: object) => ['p', 'staff', q] as const,
   broadcastAudience: (all: boolean, uuids: string[]) => ['p', 'broadcast-audience', all, uuids.join(',')] as const,
   support: {
     companies: (tenantUuid: string) => ['s', tenantUuid, 'companies'] as const,

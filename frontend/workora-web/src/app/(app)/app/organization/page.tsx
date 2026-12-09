@@ -32,7 +32,7 @@ function SupportLog({ tenantUuid }: { tenantUuid: string }) {
   return (
     <Card className="mt-6">
       <CardHeader title="Support access log" description="Every time Workora support opened your organization, and why." />
-      <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => `${l.timestamp}-${l.action}`} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+      <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => l.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={10} total={data.totalCount} onPage={setPage} />}
     </Card>
   );

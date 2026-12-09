@@ -29,7 +29,7 @@ public class TenancyArchitectureTests
     /// <summary>Controllers that are not module-gated: sign-in, platform console, the organization itself and core administration.</summary>
     private static readonly HashSet<string> UngatedControllers = new(StringComparer.Ordinal)
     {
-        "AuthController", "SuperAdminController", "TenantController", "AuditLogsController", "SystemSettingsController"
+        "AuthController", "SuperAdminController", "PlatformUsersController", "TenantController", "AuditLogsController", "SystemSettingsController"
     };
 
     /// <summary>Source folders allowed to call <c>IgnoreQueryFilters</c>.</summary>
