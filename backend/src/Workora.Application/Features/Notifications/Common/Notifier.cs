@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Emails.Common;
+using Workora.Application.Features.Push.Common;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.TextMessages.Common;
 using Workora.Domain.Entities;
@@ -24,13 +25,19 @@ public class Notifier : INotifier
     private readonly IEmailOutbox _emails;
     private readonly IAppLinkBuilder _links;
     private readonly ISmsOutbox _texts;
+    private readonly IPushSender _push;
+    private readonly IPushQueue _pushQueue;
+    private readonly IPushSubscriptionRepository _devices;
 
     /// <summary>Initializes a new instance of the notifier.</summary>
     public Notifier(INotificationRepository notifications, IUserRepository users, ICurrentUserService currentUser, IDateTimeProvider clock,
         ILogger<Notifier> logger, IEmployeeRepository employees, ITenantContext tenant, ICompanySettings settings, IEmailOutbox emails,
-        IAppLinkBuilder links, ISmsOutbox texts)
+        IAppLinkBuilder links, ISmsOutbox texts, IPushSender push, IPushQueue pushQueue, IPushSubscriptionRepository devices)
     {
         _texts = texts;
+        _push = push;
+        _pushQueue = pushQueue;
+        _devices = devices;
         _employees = employees;
         _tenant = tenant;
         _settings = settings;
@@ -85,6 +92,7 @@ public class Notifier : INotifier
 
             if (userIds.Count > 0) await EmailAsync(to, content, userIds, cancellationToken);
             if (userIds.Count > 0 && content.Text) await TextAsync(to, content, userIds, cancellationToken);
+            if (userIds.Count > 0 && _push.IsConfigured) await PushAsync(to, content, userIds, now, cancellationToken);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -142,6 +150,26 @@ public class Notifier : INotifier
         catch (Exception e) when (e is not OperationCanceledException)
         {
             _logger.LogWarning(e, SmsLogMessages.NotificationTextsSkipped, content.Title);
+        }
+    }
+
+    /// <summary>Pushes the notification to every device of the recipients, unless the company turned push off (FR-37.2).</summary>
+    private async Task PushAsync(NotificationRecipients to, NotificationContent content, IReadOnlyCollection<int> userIds, DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (await CompanyOfAsync(to, cancellationToken) is int id
+                && await _settings.GetAsync(id, CompanySettingCatalog.PushNotifications, cancellationToken) != 1m) return;
+
+            var devices = await _devices.ForUsersAsync(userIds, cancellationToken);
+            if (devices.Count == 0) return;
+            _pushQueue.Enqueue(new PushJob(devices.Select(d => new PushTarget(d.Id, d.Endpoint, d.P256dh, d.Auth)).ToList(),
+                PushPayload.Create(content.Title, content.Message, content.ActionUrl, $"n-{now.ToUnixTimeMilliseconds()}")));
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logger.LogWarning(e, PushLogMessages.NotificationPushSkipped, content.Title);
         }
     }
 

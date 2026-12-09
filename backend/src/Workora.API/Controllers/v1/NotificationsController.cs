@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
+using Workora.Application.Features.Push.Commands;
+using Workora.Application.Features.Push.DTOs;
+using Workora.Application.Features.Push.Queries;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Workora.API.Filters;
@@ -71,6 +74,40 @@ public class NotificationsController : ControllerBase
     [HttpPatch("read-all")]
     public async Task<ApiResponse<bool>> MarkAllRead(CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkAllNotificationsReadCommand(), cancellationToken);
+
+    #endregion
+
+    #region Push
+
+    /// <summary>Whether push notifications can be used here, and the key browsers subscribe with (FR-37.2).</summary>
+    [HttpGet("push/config")]
+    public async Task<ApiResponse<PushConfigDto>> GetPushConfig(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPushConfigQuery(), cancellationToken);
+
+    /// <summary>The devices the signed-in person gets push notifications on.</summary>
+    [HttpGet("push/devices")]
+    public async Task<ApiResponse<IReadOnlyList<PushDeviceDto>>> GetPushDevices(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyPushDevicesQuery(), cancellationToken);
+
+    /// <summary>Turns push notifications on for this browser (its PushSubscription: endpoint and keys).</summary>
+    [HttpPost("push/devices")]
+    public async Task<ApiResponse<PushDeviceDto>> SubscribePush([FromBody] SubscribePushCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>Turns push notifications off for one of the person's devices.</summary>
+    [HttpDelete("push/devices/{id:int}")]
+    public async Task<ApiResponse<bool>> RemovePushDevice(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RemovePushDeviceCommand(id), cancellationToken);
+
+    /// <summary>Turns push notifications off for the browser with this push address.</summary>
+    [HttpPost("push/unsubscribe")]
+    public async Task<ApiResponse<bool>> UnsubscribePush([FromBody] UnsubscribePushCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>Sends a test notification to the person's devices.</summary>
+    [HttpPost("push/test")]
+    public async Task<ApiResponse<int>> SendTestPush(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SendTestPushCommand(), cancellationToken);
 
     #endregion
 

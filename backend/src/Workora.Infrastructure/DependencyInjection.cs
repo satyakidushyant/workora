@@ -6,6 +6,7 @@ using Workora.Infrastructure.Ai;
 using Workora.Infrastructure.Authentication;
 using Workora.Infrastructure.Caching;
 using Workora.Infrastructure.Email;
+using Workora.Infrastructure.Push;
 using Workora.Infrastructure.Sms;
 using Workora.Infrastructure.Services;
 using Workora.Infrastructure.Storage;
@@ -35,6 +36,10 @@ public static class DependencyInjection
         // Texts are queued by the application and sent by the background sender through this transport (Sms:Delivery, FR-37.2).
         var sms = configuration.GetSection(SmsDeliverySettings.SectionName).Get<SmsDeliverySettings>() ?? new SmsDeliverySettings();
         services.AddSingleton<ISmsTransport>(sp => SmsTransportFactory.Create(sms, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+        // Browser push (Push:PublicKey and Push:PrivateKey; off without them). Messages wait in memory for PushHostedService (FR-37.2).
+        var push = configuration.GetSection(PushSettings.SectionName).Get<PushSettings>() ?? new PushSettings();
+        services.AddSingleton<IPushSender>(sp => new WebPushSender(push, sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<WebPushSender>>()));
+        services.AddSingleton<IPushQueue, PushQueue>();
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());

@@ -86,8 +86,21 @@ export function refreshAccessToken(): Promise<string> {
   return refreshInFlight;
 }
 
+/** Ends this browser's push subscription, so the next person to sign in here does not get the last one's notifications. */
+async function endPush() {
+  try {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const reg = await navigator.serviceWorker.getRegistration('/');
+    const sub = await reg?.pushManager?.getSubscription();
+    await sub?.unsubscribe();
+  } catch {
+    // Signing out never waits on push.
+  }
+}
+
 /** Clears the session everywhere and goes to the login page. */
 export async function signOut(reason?: string) {
+  await Promise.race([endPush(), new Promise((resolve) => setTimeout(resolve, 1500))]);
   useSessionStore.getState().clear();
   clearDataCache();
   try {

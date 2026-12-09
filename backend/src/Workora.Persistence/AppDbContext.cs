@@ -393,6 +393,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<OutboundSms> OutboundSms { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the PushSubscriptions table (FR-37.2).
+    /// </summary>
+    public DbSet<PushSubscription> PushSubscriptions { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the PlatformBroadcasts table (platform data, FR-37.5).
     /// </summary>
     public DbSet<PlatformBroadcast> PlatformBroadcasts { get; set; } = null!;

@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Emails.Common;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.Push.Common;
 using Workora.Application.Features.TextMessages.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -29,6 +30,10 @@ public class NotifierTests
     private readonly Mock<IAppLinkBuilder> _links = new();
     private readonly List<EmailDraft> _drafts = new();
     private readonly Mock<ISmsOutbox> _texts = new();
+    private readonly Mock<IPushSender> _push = new();
+    private readonly Mock<IPushQueue> _pushQueue = new();
+    private readonly Mock<IPushSubscriptionRepository> _devices = new();
+    private readonly List<PushJob> _pushed = new();
     private readonly List<(string Number, string? Name, string Body)> _sms = new();
     private static readonly NotificationContent Content = new("Title", "Message", NotificationType.Info, "/app/leave");
 
@@ -41,6 +46,7 @@ public class NotifierTests
         _links.Setup(l => l.App(It.IsAny<string>())).Returns((string p) => "https://app.test" + p);
         _emails.Setup(e => e.QueueAsync(It.IsAny<EmailDraft>(), It.IsAny<CancellationToken>()))
             .Callback<EmailDraft, CancellationToken>((d, _) => _drafts.Add(d)).ReturnsAsync((OutboundEmail)null!);
+        _pushQueue.Setup(q => q.Enqueue(It.IsAny<PushJob>())).Callback<PushJob>(j => _pushed.Add(j));
         _texts.Setup(t => t.CompanyNameAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("Acme");
         _texts.Setup(t => t.QueueAsync(It.IsAny<int>(), It.IsAny<SmsKind>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string>(),
                 It.IsAny<CancellationToken>()))
@@ -54,7 +60,47 @@ public class NotifierTests
         _settings.Setup(s => s.GetAsync(companyId, CompanySettingCatalog.EmailNotifications, It.IsAny<CancellationToken>())).ReturnsAsync(1m);
 
     private Notifier Notifier() => new(_repo.Object, _users.Object, _currentUser.Object, _clock.Object, NullLogger<Notifier>.Instance,
-        _employees.Object, _tenant.Object, _settings.Object, _emails.Object, _links.Object, _texts.Object);
+        _employees.Object, _tenant.Object, _settings.Object, _emails.Object, _links.Object, _texts.Object, _push.Object,
+        _pushQueue.Object, _devices.Object);
+
+    private void PushReady(int companyOn = 1)
+    {
+        _push.Setup(p => p.IsConfigured).Returns(true);
+        _settings.Setup(s => s.GetAsync(3, CompanySettingCatalog.PushNotifications, It.IsAny<CancellationToken>())).ReturnsAsync(companyOn);
+        _devices.Setup(d => d.ForUsersAsync(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyCollection<int> ids, CancellationToken _) => ids.Select(id => PushSubscription.Create(id, $"https://fcm.googleapis.com/fcm/send/{id}",
+                "key", "auth", null, DateTimeOffset.UnixEpoch)).ToList());
+    }
+
+    [Fact]
+    public async Task Every_notification_is_pushed_once_to_all_devices_of_its_recipients()
+    {
+        _tenant.Setup(t => t.CompanyId).Returns(3);
+        EmployeesHaveUsers(10, 11);
+        PushReady();
+
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1, 2), Content, CancellationToken.None);
+
+        _pushed.Should().ContainSingle();
+        _pushed[0].Targets.Select(t => t.Endpoint).Should().BeEquivalentTo(new[] { "https://fcm.googleapis.com/fcm/send/10", "https://fcm.googleapis.com/fcm/send/11" });
+        _pushed[0].Payload.Should().Contain("\"title\":\"Title\"").And.Contain("\"url\":\"/app/leave\"");
+    }
+
+    [Fact]
+    public async Task Nothing_is_pushed_when_the_company_turned_push_off_or_push_is_not_set_up()
+    {
+        _tenant.Setup(t => t.CompanyId).Returns(3);
+        EmployeesHaveUsers(10);
+        PushReady(companyOn: 0);
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1), Content, CancellationToken.None);
+
+        PushReady();
+        _push.Setup(p => p.IsConfigured).Returns(false);
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1), Content, CancellationToken.None);
+
+        _pushed.Should().BeEmpty();
+        _added.Should().HaveCount(2);
+    }
 
     private void TextsOn(int companyId) =>
         _settings.Setup(s => s.GetAsync(companyId, CompanySettingCatalog.SmsNotifications, It.IsAny<CancellationToken>())).ReturnsAsync(1m);

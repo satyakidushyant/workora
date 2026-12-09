@@ -147,6 +147,9 @@ export const keys = {
   // Every notification key starts with 'notif' so reading one refreshes the bell and the page.
   notifications: (companyUuid: string, q: object) => ['c', companyUuid, 'notif-list', q] as const,
   notificationCount: (companyUuid: string) => ['c', companyUuid, 'notif-count'] as const,
+  // Push keys start with 'push-'.
+  pushConfig: (companyUuid: string) => ['c', companyUuid, 'push-config'] as const,
+  pushDevices: (companyUuid: string) => ['c', companyUuid, 'push-devices'] as const,
   report: (companyUuid: string, kind: string, q: object) => ['c', companyUuid, 'rep', kind, q] as const,
   overtime: (companyUuid: string, q: object) => ['c', companyUuid, 'overtime-list', q] as const,
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,

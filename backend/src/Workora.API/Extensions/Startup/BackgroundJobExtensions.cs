@@ -20,6 +20,7 @@ public static class BackgroundJobExtensions
         services.AddHostedService<ReminderHostedService>();
         services.AddHostedService<EmailOutboxHostedService>();
         services.AddHostedService<SmsOutboxHostedService>();
+        services.AddHostedService<PushHostedService>();
         return services;
     }
 }

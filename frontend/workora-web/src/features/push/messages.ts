@@ -1,0 +1,26 @@
+/** Words of push notifications (FR-37.2). */
+export const PushMessages = {
+  Title: 'Push notifications',
+  Intro: 'Get your notifications on this computer or phone even when Workora is not open.',
+  States: {
+    unsupported: 'This browser cannot show push notifications. On an iPhone or iPad, add Workora to the home screen first.',
+    unavailable: 'Push notifications are not set up on this Workora yet.',
+    'company-off': 'Your company has turned push notifications off.',
+    denied: 'This browser blocks notifications from Workora. Allow them in the browser’s site settings, then try again.',
+    on: 'On for this device.',
+    off: 'Off for this device.',
+  },
+  TurnOn: 'Turn on for this device',
+  TurnOff: 'Turn off for this device',
+  SendTest: 'Send a test',
+  TurnOnFailed: 'Push notifications could not be turned on.',
+  TurnOffFailed: 'Push notifications could not be turned off.',
+  TestFailed: 'The test notification could not be sent.',
+  Devices: 'Your devices',
+  NoDevices: 'Push notifications are not on for any of your devices.',
+  ThisDevice: 'This device',
+  Since: (at: string) => `Since ${at}`,
+  Remove: 'Remove',
+  RemoveFailed: 'The device could not be removed.',
+  UnknownDevice: 'Browser',
+} as const;
