@@ -40,6 +40,12 @@ public class DailyAttendanceRowDto
     /// <summary>Overtime hours.</summary>
     public decimal OvertimeHours { get; set; }
 
+    /// <summary>Minutes late past the shift's grace period (FR-17.3).</summary>
+    public int LateMinutes { get; set; }
+
+    /// <summary>Minutes before the shift end the person left (FR-17.3).</summary>
+    public int EarlyExitMinutes { get; set; }
+
     /// <summary>Recorded status, or null when not marked.</summary>
     public AttendanceStatus? Status { get; set; }
 

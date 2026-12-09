@@ -119,6 +119,8 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
             await _attendanceRepository.AddAsync(record, cancellationToken);
         }
 
+        var (lateMinutes, earlyMinutes) = ShiftTiming.For(today, record.CheckInTime, record.CheckOutTime, shiftAssignment?.Shift, employee.Branch?.Timezone);
+        record.SetTiming(lateMinutes, earlyMinutes);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(record);

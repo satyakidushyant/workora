@@ -16,6 +16,7 @@ import { AttendanceBadge } from '@/features/attendance/components/attendance-sta
 import { AttendanceTabs } from '@/features/attendance/components/attendance-tabs';
 import { MarkAttendanceModal, type MarkTarget } from '@/features/attendance/components/mark-attendance-modal';
 import { formatCheckOut, formatHours, formatTime } from '@/features/attendance/format';
+import { AttendanceMessages } from '@/features/attendance/messages';
 import { useDailyAttendance, useLiveAttendance } from '@/features/attendance/hooks/useAttendance';
 import type { DailyRow } from '@/features/attendance/types';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
@@ -71,8 +72,14 @@ export default function DailyAttendancePage() {
       ),
     },
     { key: 'shift', header: 'Shift', cell: (r) => r.shiftName ?? <span className="text-slate-400">No shift</span> },
-    { key: 'in', header: 'In', cell: (r) => <span className="tabular-nums">{formatTime(r.checkInTime)}</span> },
-    { key: 'out', header: 'Out', cell: (r) => <span className="tabular-nums">{formatCheckOut(r.checkOutTime, date)}</span> },
+    { key: 'in', header: 'In', cell: (r) => (
+      <span className="tabular-nums">{formatTime(r.checkInTime)}
+        {r.lateMinutes > 0 && <span className="block text-xs text-amber-700 dark:text-amber-400">{AttendanceMessages.Late(formatHours(r.lateMinutes / 60))}</span>}</span>
+    ) },
+    { key: 'out', header: 'Out', cell: (r) => (
+      <span className="tabular-nums">{formatCheckOut(r.checkOutTime, date)}
+        {r.earlyExitMinutes > 0 && <span className="block text-xs text-amber-700 dark:text-amber-400">{AttendanceMessages.LeftEarly(formatHours(r.earlyExitMinutes / 60))}</span>}</span>
+    ) },
     { key: 'hours', header: 'Worked', cell: (r) => <span className="tabular-nums">{formatHours(r.workingHours)}{r.overtimeHours > 0 ? <span className="ml-1 text-xs text-slate-500">(+{formatHours(r.overtimeHours)} OT)</span> : null}</span> },
     { key: 'status', header: 'Status', cell: (r) => <AttendanceBadge status={r.status} /> },
     {

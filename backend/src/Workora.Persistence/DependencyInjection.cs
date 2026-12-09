@@ -100,6 +100,7 @@ public static class DependencyInjection
         services.AddScoped<IEmailOutboxRepository, EmailOutboxRepository>();
         services.AddScoped<ISmsOutboxRepository, SmsOutboxRepository>();
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
+        services.AddScoped<IAttendanceDeviceRepository, AttendanceDeviceRepository>();
         services.AddScoped<IPlatformBroadcastRepository, PlatformBroadcastRepository>();
         services.AddScoped<IEmailTemplateRepository, EmailTemplateRepository>();
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();

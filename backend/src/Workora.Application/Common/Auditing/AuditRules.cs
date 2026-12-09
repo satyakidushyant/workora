@@ -16,7 +16,7 @@ public static class AuditRules
     /// <summary>Records never written to the trail: the logs themselves, high-volume or short-lived rows and platform tables.</summary>
     public static readonly IReadOnlySet<string> SkippedRecords = new HashSet<string>(StringComparer.Ordinal)
     {
-        "AuditLog", "LoginAuditLog", "FieldGpsPing", "Notification", "SentReminder", "OutboundEmail", "OutboundSms", "PushSubscription", "RefreshToken", "PasswordResetToken",
+        "AuditLog", "LoginAuditLog", "FieldGpsPing", "Notification", "SentReminder", "OutboundEmail", "OutboundSms", "PushSubscription", "AttendancePunch", "RefreshToken", "PasswordResetToken",
         "Tenant", "TenantSubscription", "TenantModuleOverride", "SubscriptionPlan", "PlanModule", "Permission",
     };
 
@@ -36,7 +36,7 @@ public static class AuditRules
 
     private static readonly HashSet<string> SecretNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Hash", "PasswordHash", "Pan", "PanNumber", "Aadhaar", "AadhaarNumber", "AccountNumber", "BankAccountNumber", "Otp", "OtpCode", "FileKey",
+        "Hash", "PasswordHash", "Pan", "PanNumber", "Aadhaar", "AadhaarNumber", "AccountNumber", "BankAccountNumber", "Otp", "OtpCode", "FileKey", "KeyHash",
     };
 
     /// <summary>Whether a field is left out of the trail (keys, tenant and timestamps, sign-in counters).</summary>

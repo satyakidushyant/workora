@@ -16,4 +16,6 @@ export const AttendanceMessages = {
   NothingForYou: 'Nothing waiting for you',
   NothingWaiting: 'Nothing waiting for a decision',
   NoRequests: 'No correction requests',
+  Late: (time: string) => `${time} late`,
+  LeftEarly: (time: string) => `left ${time} early`,
 } as const;

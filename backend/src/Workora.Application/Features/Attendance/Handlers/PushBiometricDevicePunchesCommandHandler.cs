@@ -1,60 +1,39 @@
 using MediatR;
+using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
-using Workora.Domain.Entities;
+using Workora.Application.Features.AttendanceDevices.Common;
+using Workora.Application.Features.AttendanceDevices.DTOs;
 using Workora.Domain.Enums;
-using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
 namespace Workora.Application.Features.Attendance.Handlers;
 
 /// <summary>
-/// Handler for <see cref="PushBiometricDevicePunchesCommand"/>.
+/// Takes punches HR sends for the active company. They go through the same steps as a registered device's punches: matched to
+/// employees of this company only, kept as received, and turned into check-in and check-out (FR-17.2).
 /// </summary>
 public class PushBiometricDevicePunchesCommandHandler : IRequestHandler<PushBiometricDevicePunchesCommand, ApiResponse<int>>
 {
-    private readonly IGenericRepository<AttendanceRecord> _attendanceRepository;
-    private readonly IGenericRepository<Employee> _employeeRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IPunchProcessor _punches;
+    private readonly ITenantContext _tenant;
 
-    /// <summary>
-    /// Initializes a new instance of the <see cref="PushBiometricDevicePunchesCommandHandler"/> class.
-    /// </summary>
-    public PushBiometricDevicePunchesCommandHandler(
-        IGenericRepository<AttendanceRecord> attendanceRepository,
-        IGenericRepository<Employee> employeeRepository,
-        IUnitOfWork unitOfWork)
+    public PushBiometricDevicePunchesCommandHandler(IPunchProcessor punches, ITenantContext tenant)
     {
-        _attendanceRepository = attendanceRepository;
-        _employeeRepository = employeeRepository;
-        _unitOfWork = unitOfWork;
+        _punches = punches;
+        _tenant = tenant;
     }
 
-    /// <summary>
-    /// Handles processing biometric punch items into daily attendance records.
-    /// </summary>
     public async Task<ApiResponse<int>> Handle(PushBiometricDevicePunchesCommand request, CancellationToken cancellationToken)
     {
-        int count = 0;
-        foreach (var punch in request.Punches)
+        if (_tenant.ResolveCompanyId() is not int companyId || companyId <= 0)
         {
-            var emp = await _employeeRepository.GetFirstOrDefaultAsync(e => e.EmployeeCode == punch.EmployeeCode, cancellationToken);
-            if (emp == null) continue;
-
-            var punchDate = DateOnly.FromDateTime(punch.PunchTimestamp.DateTime);
-            var record = await _attendanceRepository.GetFirstOrDefaultAsync(
-                a => a.EmployeeId == emp.Id && a.AttendanceDate == punchDate, cancellationToken);
-
-            if (record == null)
-            {
-                record = AttendanceRecord.Create(emp.Id, punchDate, punch.PunchTimestamp, null, AttendanceStatus.Present);
-                await _attendanceRepository.AddAsync(record, cancellationToken);
-            }
-
-            count++;
+            return ApiResponse<int>.Fail(AttendanceDeviceMessages.NoCompany);
         }
 
-        await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<int>.Success(count, AttendanceMessages.BiometricPunchesIngested);
+        var punches = request.Punches.Select(p => new DevicePunchDto(p.EmployeeCode ?? string.Empty, p.PunchTimestamp)).ToList();
+        var result = await _punches.ProcessAsync(companyId, null, PunchSource.Upload, punches, cancellationToken);
+        return ApiResponse<int>.Success(result.Applied, AttendanceMessages.BiometricPunchesIngested);
     }
 }

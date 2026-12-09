@@ -129,6 +129,7 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
         return await _dbContext.Set<AttendanceCorrection>()
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Employee)
+            .ThenInclude(e => e.Branch)
             .Include(c => c.AttendanceRecord)
             .ThenInclude(a => a.Shift)
             .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);

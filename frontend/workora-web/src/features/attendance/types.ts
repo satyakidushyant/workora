@@ -18,6 +18,10 @@ export interface DailyRow {
   checkOutTime: string | null;
   workingHours: number;
   overtimeHours: number;
+  /** Minutes late past the shift's grace period; 0 when on time or without a shift. */
+  lateMinutes: number;
+  /** Minutes before the shift end the person left; 0 when they stayed. */
+  earlyExitMinutes: number;
   status: AttendanceStatusCode | null;
   remarks: string | null;
 }

@@ -396,6 +396,8 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     /// Gets or sets the PushSubscriptions table (FR-37.2).
     /// </summary>
     public DbSet<PushSubscription> PushSubscriptions { get; set; } = null!;
+    public DbSet<AttendanceDevice> AttendanceDevices { get; set; } = null!;
+    public DbSet<AttendancePunch> AttendancePunches { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the PlatformBroadcasts table (platform data, FR-37.5).

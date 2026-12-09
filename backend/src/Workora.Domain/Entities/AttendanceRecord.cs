@@ -49,6 +49,14 @@ public class AttendanceRecord : TenantAuditableEntity
     public decimal OvertimeHours { get; private set; }
 
     /// <summary>
+    /// Minutes after the shift start the person checked in, once past the grace period; 0 when on time or without a shift (FR-17.3).
+    /// </summary>
+    public int LateMinutes { get; private set; }
+
+    /// <summary>Minutes before the shift end the person checked out; 0 when they stayed or without a shift (FR-17.3).</summary>
+    public int EarlyExitMinutes { get; private set; }
+
+    /// <summary>
     /// Optional foreign key to the shift assigned on that day.
     /// </summary>
     public int? ShiftId { get; private set; }
@@ -177,6 +185,15 @@ public class AttendanceRecord : TenantAuditableEntity
             WorkingHours = 0;
             OvertimeHours = 0;
         }
+    }
+
+    /// <summary>
+    /// Sets the late and early-exit minutes worked out against the shift.
+    /// </summary>
+    public void SetTiming(int lateMinutes, int earlyExitMinutes)
+    {
+        LateMinutes = Math.Max(0, lateMinutes);
+        EarlyExitMinutes = Math.Max(0, earlyExitMinutes);
     }
 
     /// <summary>

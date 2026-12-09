@@ -74,6 +74,8 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
                 CheckOutTime = record?.CheckOutTime,
                 WorkingHours = record?.WorkingHours ?? 0,
                 OvertimeHours = record?.OvertimeHours ?? 0,
+                LateMinutes = record?.LateMinutes ?? 0,
+                EarlyExitMinutes = record?.EarlyExitMinutes ?? 0,
                 Status = record?.Status,
                 Remarks = record?.Remarks,
             };

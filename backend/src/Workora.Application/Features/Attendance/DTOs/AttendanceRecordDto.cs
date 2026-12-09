@@ -18,6 +18,8 @@ public class AttendanceRecordDto
     public AttendanceStatus Status { get; set; }
     public decimal WorkingHours { get; set; }
     public decimal OvertimeHours { get; set; }
+    public int LateMinutes { get; set; }
+    public int EarlyExitMinutes { get; set; }
     public int? ShiftId { get; set; }
     public string? ShiftName { get; set; }
     public string? Remarks { get; set; }

@@ -82,6 +82,9 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
 
         existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
         var shortDay = existing.ApplyDayThresholds(existing.Shift);
+        var (lateMinutes, earlyMinutes) = ShiftTiming.For(existing.AttendanceDate, existing.CheckInTime, existing.CheckOutTime, existing.Shift,
+            employee.Branch?.Timezone);
+        existing.SetTiming(lateMinutes, earlyMinutes);
         _attendanceRepository.Update(existing);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

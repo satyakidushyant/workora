@@ -99,6 +99,8 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         var status = record.Status is AttendanceStatus.Late or AttendanceStatus.HalfDay ? record.Status : AttendanceStatus.Present;
         var expectedHours = record.Shift?.ExpectedWorkHours ?? 8.0m;
         record.ApplyCorrection(newIn, newOut, status, expectedHours);
+        var (lateMinutes, earlyMinutes) = ShiftTiming.For(day, record.CheckInTime, record.CheckOutTime, record.Shift, employee.Branch?.Timezone);
+        record.SetTiming(lateMinutes, earlyMinutes);
         _attendanceRepository.Update(record);
 
         await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id), NotificationTexts.CorrectionApproved(day), cancellationToken);
