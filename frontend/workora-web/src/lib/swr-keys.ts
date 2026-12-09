@@ -35,6 +35,7 @@ export const keys = {
   leaveEncashmentOptions: (companyUuid: string) => ['c', companyUuid, 'leave-encashment-options'] as const,
   leaveCalendar: (companyUuid: string, start: string, end: string, pending: boolean) => ['c', companyUuid, 'leave-calendar', start, end, pending] as const,
   myToday: (companyUuid: string) => ['c', companyUuid, 'my-today'] as const,
+  myCheckInOptions: (companyUuid: string) => ['c', companyUuid, 'my-check-in-options'] as const,
   myAttendance: (companyUuid: string, start: string, end: string) => ['c', companyUuid, 'my-attendance', start, end] as const,
   myAttendanceSummary: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'my-attendance-summary', year, month] as const,
   myCorrections: (companyUuid: string, q: object) => ['c', companyUuid, 'my-corrections', q] as const,

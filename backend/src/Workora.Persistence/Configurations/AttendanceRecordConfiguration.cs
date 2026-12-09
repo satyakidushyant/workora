@@ -23,6 +23,14 @@ public class AttendanceRecordConfiguration : IEntityTypeConfiguration<Attendance
         builder.Property(x => x.WorkingHours).HasPrecision(5, 2);
         builder.Property(x => x.OvertimeHours).HasPrecision(5, 2);
         builder.Property(x => x.Remarks).HasMaxLength(500);
+        builder.Property(x => x.CheckInLatitude).HasPrecision(10, 8);
+        builder.Property(x => x.CheckInLongitude).HasPrecision(11, 8);
+        builder.Property(x => x.CheckOutLatitude).HasPrecision(10, 8);
+        builder.Property(x => x.CheckOutLongitude).HasPrecision(11, 8);
+        builder.Property(x => x.CheckInSelfieKey).HasMaxLength(500);
+        builder.Property(x => x.CheckOutSelfieKey).HasMaxLength(500);
+        builder.Property(x => x.CheckInSelfieType).HasMaxLength(50);
+        builder.Property(x => x.CheckOutSelfieType).HasMaxLength(50);
 
         builder.HasOne(x => x.Employee)
             .WithMany()

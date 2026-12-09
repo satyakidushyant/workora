@@ -2,6 +2,7 @@ using MediatR;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Domain.ValueObjects;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -47,10 +48,12 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
                 if (item.CheckInTime.HasValue)
                 {
                     existing.CheckIn(item.CheckInTime.Value, AttendanceStatus.Present);
+                    existing.CaptureCheckIn(new PunchCapture(PunchMethod.Import));
                 }
                 if (item.CheckOutTime.HasValue)
                 {
                     existing.CheckOut(item.CheckOutTime.Value, 8.0m);
+                    existing.CaptureCheckOut(new PunchCapture(PunchMethod.Import));
                 }
                 _attendanceRepository.Update(existing);
             }
@@ -71,6 +74,9 @@ public class BulkImportAttendanceCommandHandler : IRequestHandler<BulkImportAtte
                 {
                     record.CheckOut(item.CheckOutTime.Value, 8.0m);
                 }
+
+                if (item.CheckInTime.HasValue) record.CaptureCheckIn(new PunchCapture(PunchMethod.Import));
+                if (item.CheckOutTime.HasValue) record.CaptureCheckOut(new PunchCapture(PunchMethod.Import));
 
                 newRecords.Add(record);
             }

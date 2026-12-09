@@ -59,6 +59,24 @@ public class Branch : TenantAuditableEntity, ICompanyScoped
     /// <summary>The weekly-off policy.</summary>
     public WeeklyOffPolicy? WeeklyOffPolicy { get; private set; }
 
+    /// <summary>Where the branch is, for the distance of web check-ins (FR-17.1).</summary>
+    public decimal? Latitude { get; private set; }
+
+    /// <summary>Where the branch is.</summary>
+    public decimal? Longitude { get; private set; }
+
+    /// <summary>When set, web check-ins and check-outs further than this many metres from the branch are refused.</summary>
+    public int? GeofenceRadiusMeters { get; private set; }
+
+    /// <summary>Sets or clears the branch's place and check-in radius. A radius needs a place.</summary>
+    public void SetGeofence(decimal? latitude, decimal? longitude, int? radiusMeters)
+    {
+        var hasPlace = latitude.HasValue && longitude.HasValue;
+        Latitude = hasPlace ? Math.Round(latitude!.Value, 8) : null;
+        Longitude = hasPlace ? Math.Round(longitude!.Value, 8) : null;
+        GeofenceRadiusMeters = hasPlace ? radiusMeters : null;
+    }
+
     /// <summary>
     /// Parameterless constructor for EF Core.
     /// </summary>

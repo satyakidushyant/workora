@@ -15,4 +15,7 @@ public record UpdateBranchCommand(
     string? Address,
     string Timezone,
     bool IsHeadOffice,
-    string? State = null) : IRequest<ApiResponse<BranchDto>>;
+    string? State = null,
+    decimal? Latitude = null,
+    decimal? Longitude = null,
+    int? GeofenceRadiusMeters = null) : IRequest<ApiResponse<BranchDto>>;

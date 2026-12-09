@@ -38,6 +38,9 @@ public interface IAttendanceRepository : IRepository<AttendanceRecord>
     /// </summary>
     Task<AttendanceCorrection?> GetCorrectionByIdAsync(int id, CancellationToken cancellationToken = default);
 
+    /// <summary>Gets an attendance record with its employee.</summary>
+    Task<AttendanceRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Adds an attendance correction request.
     /// </summary>

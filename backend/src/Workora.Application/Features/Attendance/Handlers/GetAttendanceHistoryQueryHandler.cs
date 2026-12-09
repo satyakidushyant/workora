@@ -1,5 +1,7 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Interfaces;
@@ -16,12 +18,15 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
+    private readonly ICurrentUserService _currentUser;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAttendanceHistoryQueryHandler"/> class.
     /// </summary>
-    public GetAttendanceHistoryQueryHandler(IAttendanceRepository attendanceRepository, IEmployeeRepository employeeRepository, IMapper mapper)
+    public GetAttendanceHistoryQueryHandler(IAttendanceRepository attendanceRepository, IEmployeeRepository employeeRepository, IMapper mapper,
+        ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
         _mapper = mapper;
@@ -43,6 +48,11 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
 
         var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);
         var dtos = _mapper.Map<IReadOnlyList<AttendanceRecordDto>>(records);
+        if (!PunchPrivacy.SeesOthers(_currentUser))
+        {
+            foreach (var dto in dtos) PunchPrivacy.Hide(dto);
+        }
+
         return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Success(dtos);
     }
 }

@@ -98,7 +98,7 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         // A corrected day counts as worked; keep Late / Half day when the record already says so.
         var status = record.Status is AttendanceStatus.Late or AttendanceStatus.HalfDay ? record.Status : AttendanceStatus.Present;
         var expectedHours = record.Shift?.ExpectedWorkHours ?? 8.0m;
-        record.ApplyCorrection(newIn, newOut, status, expectedHours);
+        record.ApplyCorrection(newIn, newOut, status, expectedHours, PunchMethod.Correction);
         var (lateMinutes, earlyMinutes) = ShiftTiming.For(day, record.CheckInTime, record.CheckOutTime, record.Shift, employee.Branch?.Timezone);
         record.SetTiming(lateMinutes, earlyMinutes);
         _attendanceRepository.Update(record);

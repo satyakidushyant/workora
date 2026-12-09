@@ -1,11 +1,16 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -18,6 +23,8 @@ namespace Workora.API.Controllers.v1;
 [RequiresModule(ModuleCodes.Attendance)]
 public class AttendanceController : ControllerBase
 {
+    private const long MaxSelfieRequestBytes = PunchCaptureLimits.SelfieMaxBytes + (1024 * 1024);
+
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -33,24 +40,82 @@ public class AttendanceController : ControllerBase
     /// <summary>
     /// Registers the current employee's check-in timestamp for today.
     /// </summary>
-    /// <param name="command">Optional check-in command parameters.</param>
+    /// <remarks>When the company records locations, send the browser's latitude, longitude and accuracy (FR-17.1).</remarks>
+    /// <param name="request">Remarks and the location, if any.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The created/updated attendance record.</returns>
     [HttpPost("check-in")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
-    public async Task<ApiResponse<AttendanceRecordDto>> CheckIn([FromBody] CheckInCommand? command, CancellationToken cancellationToken = default)
-        => await _mediator.Send(command ?? new CheckInCommand(null), cancellationToken);
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckIn([FromBody] PunchRequest? request, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CheckInCommand(request?.Remarks, PunchLocation.From(request?.Latitude, request?.Longitude, request?.Accuracy)),
+            cancellationToken);
+
+    /// <summary>
+    /// Checks the current employee in with a selfie (and the location, when the company records it), sent as a form (FR-17.1).
+    /// </summary>
+    /// <param name="form">Remarks, location and the selfie.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The attendance record.</returns>
+    [HttpPost("check-in/form")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxSelfieRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxSelfieRequestBytes)]
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckInWithSelfie([FromForm] PunchForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CheckInCommand(form.Remarks, PunchLocation.From(form.Latitude, form.Longitude, form.Accuracy),
+            form.Selfie.ToUploadedFile()), cancellationToken);
 
     /// <summary>
     /// Registers the current employee's check-out timestamp for today.
     /// </summary>
-    /// <param name="command">Optional check-out command parameters.</param>
+    /// <remarks>When the company records locations, send the browser's latitude, longitude and accuracy (FR-17.1).</remarks>
+    /// <param name="request">Remarks and the location, if any.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated attendance record.</returns>
     [HttpPost("check-out")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
-    public async Task<ApiResponse<AttendanceRecordDto>> CheckOut([FromBody] CheckOutCommand? command, CancellationToken cancellationToken = default)
-        => await _mediator.Send(command ?? new CheckOutCommand(null), cancellationToken);
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckOut([FromBody] PunchRequest? request, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CheckOutCommand(request?.Remarks, PunchLocation.From(request?.Latitude, request?.Longitude, request?.Accuracy)),
+            cancellationToken);
+
+    /// <summary>
+    /// Checks the current employee out with a selfie (and the location, when the company records it), sent as a form (FR-17.1).
+    /// </summary>
+    /// <param name="form">Remarks, location and the selfie.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The attendance record.</returns>
+    [HttpPost("check-out/form")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxSelfieRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxSelfieRequestBytes)]
+    public async Task<ApiResponse<AttendanceRecordDto>> CheckOutWithSelfie([FromForm] PunchForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new CheckOutCommand(form.Remarks, PunchLocation.From(form.Latitude, form.Longitude, form.Accuracy),
+            form.Selfie.ToUploadedFile()), cancellationToken);
+
+    /// <summary>
+    /// Gets what the current employee's company asks for with a check-in: the location and a selfie, with their branch's radius.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The options.</returns>
+    [HttpGet("check-in-options")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<CheckInOptionsDto>> GetCheckInOptions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetCheckInOptionsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Gets the selfie taken with a check-in or check-out: for HR and managers (attendance.manage or attendance.approve), and for the
+    /// employee's own days.
+    /// </summary>
+    /// <param name="recordId">The attendance record.</param>
+    /// <param name="side">"in" or "out".</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The image.</returns>
+    [HttpGet("records/{recordId:int}/selfie/{side:regex(^(in|out)$)}")]
+    [Authorize]
+    [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Png, ContentTypes.Jpeg, ContentTypes.Webp)]
+    public async Task<IActionResult> GetSelfie(int recordId, string side, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetAttendanceSelfieQuery(recordId, side == "out"), cancellationToken));
 
     /// <summary>
     /// Gets today's check-in / check-out status for the current employee.

@@ -1,5 +1,6 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
+using Workora.Domain.ValueObjects;
 
 namespace Workora.Domain.Entities;
 
@@ -55,6 +56,48 @@ public class AttendanceRecord : TenantAuditableEntity
 
     /// <summary>Minutes before the shift end the person checked out; 0 when they stayed or without a shift (FR-17.3).</summary>
     public int EarlyExitMinutes { get; private set; }
+
+    /// <summary>How the check-in time was made; null when there is none or it predates this record keeping.</summary>
+    public PunchMethod? CheckInMethod { get; private set; }
+
+    /// <summary>Where the employee checked in, when their company records locations.</summary>
+    public decimal? CheckInLatitude { get; private set; }
+
+    /// <summary>Where the employee checked in, when their company records locations.</summary>
+    public decimal? CheckInLongitude { get; private set; }
+
+    /// <summary>How exact the check-in location was, in metres, as the browser reported.</summary>
+    public int? CheckInAccuracyMeters { get; private set; }
+
+    /// <summary>Metres from the branch at check-in, when the branch has a place set.</summary>
+    public int? CheckInDistanceMeters { get; private set; }
+
+    /// <summary>Stored file of the check-in selfie.</summary>
+    public string? CheckInSelfieKey { get; private set; }
+
+    /// <summary>Content type of the check-in selfie.</summary>
+    public string? CheckInSelfieType { get; private set; }
+
+    /// <summary>How the check-out time was made.</summary>
+    public PunchMethod? CheckOutMethod { get; private set; }
+
+    /// <summary>Where the employee checked out.</summary>
+    public decimal? CheckOutLatitude { get; private set; }
+
+    /// <summary>Where the employee checked out.</summary>
+    public decimal? CheckOutLongitude { get; private set; }
+
+    /// <summary>How exact the check-out location was, in metres.</summary>
+    public int? CheckOutAccuracyMeters { get; private set; }
+
+    /// <summary>Metres from the branch at check-out.</summary>
+    public int? CheckOutDistanceMeters { get; private set; }
+
+    /// <summary>Stored file of the check-out selfie.</summary>
+    public string? CheckOutSelfieKey { get; private set; }
+
+    /// <summary>Content type of the check-out selfie.</summary>
+    public string? CheckOutSelfieType { get; private set; }
 
     /// <summary>
     /// Optional foreign key to the shift assigned on that day.
@@ -161,10 +204,27 @@ public class AttendanceRecord : TenantAuditableEntity
     /// <summary>
     /// Applies an approved correction to the attendance record.
     /// </summary>
-    public void ApplyCorrection(DateTimeOffset? checkInTime, DateTimeOffset? checkOutTime, AttendanceStatus status, decimal expectedShiftHours = 8.0m)
+    /// <remarks>
+    /// A time that changes is recorded as made by <paramref name="method"/> and loses the location and selfie of the punch it replaces;
+    /// a time that stays keeps them.
+    /// </remarks>
+    public void ApplyCorrection(DateTimeOffset? checkInTime, DateTimeOffset? checkOutTime, AttendanceStatus status, decimal expectedShiftHours = 8.0m,
+        PunchMethod method = PunchMethod.Manual)
     {
-        CheckInTime = checkInTime?.ToUniversalTime();
-        CheckOutTime = checkOutTime?.ToUniversalTime();
+        var newIn = checkInTime?.ToUniversalTime();
+        var newOut = checkOutTime?.ToUniversalTime();
+        if (newIn != CheckInTime)
+        {
+            CaptureCheckIn(newIn.HasValue ? new PunchCapture(method) : null);
+        }
+
+        if (newOut != CheckOutTime)
+        {
+            CaptureCheckOut(newOut.HasValue ? new PunchCapture(method) : null);
+        }
+
+        CheckInTime = newIn;
+        CheckOutTime = newOut;
         Status = status;
 
         if (CheckInTime.HasValue && CheckOutTime.HasValue)
@@ -194,6 +254,30 @@ public class AttendanceRecord : TenantAuditableEntity
     {
         LateMinutes = Math.Max(0, lateMinutes);
         EarlyExitMinutes = Math.Max(0, earlyExitMinutes);
+    }
+
+    /// <summary>Records how the check-in was made, where and with which selfie; null clears it.</summary>
+    public void CaptureCheckIn(PunchCapture? capture)
+    {
+        CheckInMethod = capture?.Method;
+        CheckInLatitude = capture?.Latitude;
+        CheckInLongitude = capture?.Longitude;
+        CheckInAccuracyMeters = capture?.AccuracyMeters;
+        CheckInDistanceMeters = capture?.DistanceMeters;
+        CheckInSelfieKey = capture?.SelfieKey;
+        CheckInSelfieType = capture?.SelfieType;
+    }
+
+    /// <summary>Records how the check-out was made, where and with which selfie; null clears it.</summary>
+    public void CaptureCheckOut(PunchCapture? capture)
+    {
+        CheckOutMethod = capture?.Method;
+        CheckOutLatitude = capture?.Latitude;
+        CheckOutLongitude = capture?.Longitude;
+        CheckOutAccuracyMeters = capture?.AccuracyMeters;
+        CheckOutDistanceMeters = capture?.DistanceMeters;
+        CheckOutSelfieKey = capture?.SelfieKey;
+        CheckOutSelfieType = capture?.SelfieType;
     }
 
     /// <summary>

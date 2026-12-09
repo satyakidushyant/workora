@@ -28,5 +28,19 @@ export const branchSchema = z.object({
   timezone: z.string().min(1, CompanySetupMessages.ChooseTimeZone),
   isHeadOffice: z.boolean(),
   state: z.string().optional(),
+  latitude: z.string().trim().optional(),
+  longitude: z.string().trim().optional(),
+  geofenceRadiusMeters: z.string().trim().optional(),
+}).superRefine((v, ctx) => {
+  const lat = v.latitude ? Number(v.latitude) : null;
+  const lon = v.longitude ? Number(v.longitude) : null;
+  if (lat != null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ctx.addIssue({ code: 'custom', path: ['latitude'], message: CompanySetupMessages.LatitudeRange });
+  if (lon != null && (!Number.isFinite(lon) || lon < -180 || lon > 180)) ctx.addIssue({ code: 'custom', path: ['longitude'], message: CompanySetupMessages.LongitudeRange });
+  if ((lat == null) !== (lon == null)) ctx.addIssue({ code: 'custom', path: [lat == null ? 'latitude' : 'longitude'], message: CompanySetupMessages.BothCoordinates });
+  if (v.geofenceRadiusMeters) {
+    const r = Number(v.geofenceRadiusMeters);
+    if (!Number.isInteger(r) || r < 25 || r > 5000) ctx.addIssue({ code: 'custom', path: ['geofenceRadiusMeters'], message: CompanySetupMessages.RadiusRange });
+    else if (lat == null) ctx.addIssue({ code: 'custom', path: ['geofenceRadiusMeters'], message: CompanySetupMessages.RadiusNeedsPlace });
+  }
 });
 export type BranchForm = z.infer<typeof branchSchema>;

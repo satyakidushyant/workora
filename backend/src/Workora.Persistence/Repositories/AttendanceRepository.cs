@@ -124,6 +124,13 @@ public class AttendanceRepository : GenericRepository<AttendanceRecord>, IAttend
     }
 
     /// <inheritdoc />
+    public async Task<AttendanceRecord?> GetWithEmployeeAsync(int id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Set<AttendanceRecord>()
+            .Include(a => a.Employee)
+            .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+    }
+
     public async Task<AttendanceCorrection?> GetCorrectionByIdAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<AttendanceCorrection>()

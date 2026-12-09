@@ -20,6 +20,36 @@ public class AttendanceRecordDto
     public decimal OvertimeHours { get; set; }
     public int LateMinutes { get; set; }
     public int EarlyExitMinutes { get; set; }
+
+    /// <summary>How the check-in was made.</summary>
+    public PunchMethod? CheckInMethod { get; set; }
+
+    /// <summary>How the check-out was made.</summary>
+    public PunchMethod? CheckOutMethod { get; set; }
+
+    /// <summary>Where the employee checked in, when the company records locations.</summary>
+    public decimal? CheckInLatitude { get; set; }
+
+    /// <summary>Where the employee checked in.</summary>
+    public decimal? CheckInLongitude { get; set; }
+
+    /// <summary>Metres from the branch at check-in.</summary>
+    public int? CheckInDistanceMeters { get; set; }
+
+    /// <summary>Where the employee checked out.</summary>
+    public decimal? CheckOutLatitude { get; set; }
+
+    /// <summary>Where the employee checked out.</summary>
+    public decimal? CheckOutLongitude { get; set; }
+
+    /// <summary>Metres from the branch at check-out.</summary>
+    public int? CheckOutDistanceMeters { get; set; }
+
+    /// <summary>Whether a selfie was taken with the check-in.</summary>
+    public bool HasCheckInSelfie { get; set; }
+
+    /// <summary>Whether a selfie was taken with the check-out.</summary>
+    public bool HasCheckOutSelfie { get; set; }
     public int? ShiftId { get; set; }
     public string? ShiftName { get; set; }
     public string? Remarks { get; set; }

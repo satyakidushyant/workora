@@ -23,6 +23,8 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPunchCaptureService _capture;
+    private readonly IFileStorageService _storage;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CheckOutCommandHandler"/> class.
@@ -33,7 +35,9 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPunchCaptureService capture,
+        IFileStorageService storage)
     {
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
@@ -41,6 +45,8 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _capture = capture;
+        _storage = storage;
     }
 
     /// <inheritdoc />
@@ -80,13 +86,24 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
             }
         }
 
+        // Last, as it stores the selfie.
+        var (capture, refused) = await _capture.CaptureAsync(employee, request.Location, request.Selfie, cancellationToken);
+        if (capture == null) return ApiResponse<AttendanceRecordDto>.Fail(refused!);
+
+        // Checking out again replaces the earlier check-out and its selfie.
+        var replacedSelfie = existing.CheckOutSelfieKey;
         existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
+        existing.CaptureCheckOut(capture);
         var shortDay = existing.ApplyDayThresholds(existing.Shift);
         var (lateMinutes, earlyMinutes) = ShiftTiming.For(existing.AttendanceDate, existing.CheckInTime, existing.CheckOutTime, existing.Shift,
             employee.Branch?.Timezone);
         existing.SetTiming(lateMinutes, earlyMinutes);
         _attendanceRepository.Update(existing);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        if (replacedSelfie != null)
+        {
+            await _storage.DeleteAsync(replacedSelfie, cancellationToken);
+        }
 
         var dto = _mapper.Map<AttendanceRecordDto>(existing);
         var message = shortDay switch

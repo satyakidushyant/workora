@@ -176,7 +176,7 @@ public class PunchProcessor : IPunchProcessor
             _attendance.Update(record);
         }
 
-        record.ApplyCorrection(checkIn, checkOut, status, shift?.ExpectedWorkHours ?? 8.0m);
+        record.ApplyCorrection(checkIn, checkOut, status, shift?.ExpectedWorkHours ?? 8.0m, PunchMethod.Device);
         if (decides)
         {
             record.ApplyDayThresholds(shift);

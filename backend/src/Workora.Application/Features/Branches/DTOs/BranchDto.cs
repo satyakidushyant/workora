@@ -16,4 +16,7 @@ public record BranchDto(
     bool IsHeadOffice,
     bool IsActive,
     DateTimeOffset CreatedAt,
-    string? State = null);
+    string? State = null,
+    decimal? Latitude = null,
+    decimal? Longitude = null,
+    int? GeofenceRadiusMeters = null);

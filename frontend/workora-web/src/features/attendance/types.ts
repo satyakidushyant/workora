@@ -1,3 +1,5 @@
+import type { PunchFields } from './punch';
+
 export const AttendanceStatus = { 1: 'Present', 2: 'Late', 3: 'Half day', 4: 'Absent', 5: 'On leave', 6: 'Holiday', 7: 'Weekly off' } as const;
 export type AttendanceStatusCode = keyof typeof AttendanceStatus;
 /** Statuses that mean the employee worked and therefore need a check-in time. */
@@ -6,7 +8,7 @@ export const WorkedStatuses: AttendanceStatusCode[] = [1, 2, 3];
 export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected', 4: 'Waiting for HR' } as const;
 export type CorrectionStatusCode = keyof typeof CorrectionStatus;
 
-export interface DailyRow {
+export interface DailyRow extends PunchFields {
   employeeId: number;
   employeeUuid: string;
   employeeCode: string;
@@ -42,7 +44,7 @@ export interface LiveStatus {
   totalHeadcount: number;
 }
 
-export interface AttendanceRecord {
+export interface AttendanceRecord extends PunchFields {
   id: number;
   uuid: string;
   employeeId: number;

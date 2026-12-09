@@ -1,6 +1,6 @@
 'use client';
 
-import { LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card } from '@workora/shared/components/ui/card';
@@ -10,25 +10,43 @@ import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { AttendanceBadge } from '@/features/attendance/components/attendance-status';
 import { formatCheckOut, formatHours, formatTime } from '@/features/attendance/format';
+import { captureNote } from '@/features/attendance/punch';
+import { coord, currentPosition } from '@/features/field/geo';
 import { localToday } from '@/lib/dates';
-import { useMyToday, useRefreshMine } from '../hooks/useMy';
-import { myService } from '../services/my.service';
+import { useCheckInOptions, useMyToday, useRefreshMine } from '../hooks/useMy';
+import { myService, type PunchCaptureInput } from '../services/my.service';
 import { SelfServiceMessages } from '@/features/my/messages';
+import { SelfieCamera } from './selfie-camera';
 
-/** Today's check-in and check-out for the signed-in employee. */
+type Action = 'in' | 'out';
+
+/**
+ * Today's check-in and check-out for the signed-in employee. When the company asks for them, the browser's location and a selfie
+ * go with each punch (FR-17.1).
+ */
 export function CheckInCard({ canPunch }: { canPunch: boolean }) {
   const { data: record, error, isLoading, mutate } = useMyToday(canPunch);
+  const { data: options } = useCheckInOptions(canPunch);
   const refresh = useRefreshMine();
   const [busy, setBusy] = useState(false);
+  const [camera, setCamera] = useState<Action | null>(null);
 
-  const punch = async (action: 'in' | 'out') => {
+  const send = async (action: Action, selfie: Blob | null) => {
     setBusy(true);
     try {
-      const r = action === 'in' ? await myService.checkIn() : await myService.checkOut();
+      const capture: PunchCaptureInput = { selfie };
+      if (options?.location) {
+        const p = await currentPosition();
+        capture.latitude = coord(p.latitude);
+        capture.longitude = coord(p.longitude);
+        capture.accuracy = p.accuracy == null ? null : Math.round(p.accuracy);
+      }
+      const r = action === 'in' ? await myService.checkIn(capture) : await myService.checkOut(capture);
       toast.success(action === 'in' ? SelfServiceMessages.CheckedInAt(formatTime(r.checkInTime)) : SelfServiceMessages.CheckedOutAt(formatTime(r.checkOutTime)),
         action === 'in' && r.status === 2 ? SelfServiceMessages.MarkedLateForYourShift
           : action === 'out' && r.status === 3 ? SelfServiceMessages.CountsAsHalfDay
             : action === 'out' && r.status === 4 ? SelfServiceMessages.CountsAsAbsent : undefined);
+      setCamera(null);
       await refresh();
     } catch (e) {
       toast.error(action === 'in' ? SelfServiceMessages.CouldNotCheckIn : SelfServiceMessages.CouldNotCheckOut, ApiError.from(e).message);
@@ -37,10 +55,14 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
     }
   };
 
+  // With a selfie the camera opens first; the location is taken when the photo is sent.
+  const punch = (action: Action) => (options?.selfie ? setCamera(action) : void send(action, null));
+
   const checkedIn = !!record?.checkInTime;
   const checkedOut = !!record?.checkOutTime;
   // A night shift started yesterday shows yesterday's date.
   const fromYesterday = !!record && record.attendanceDate !== localToday();
+  const note = captureNote(options);
 
   return (
     <Card className="p-5">
@@ -65,8 +87,8 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
             <div><dt className="text-xs text-slate-500">Worked</dt><dd className="text-lg font-semibold tabular-nums">{formatHours(record?.workingHours)}</dd></div>
           </dl>
           <div className="mt-4">
-            {!checkedIn && <Button onClick={() => punch('in')} loading={busy}><LogIn className="h-4 w-4" /> Check in</Button>}
-            {checkedIn && !checkedOut && <Button onClick={() => punch('out')} loading={busy}><LogOut className="h-4 w-4" /> Check out</Button>}
+            {!checkedIn && <Button onClick={() => punch('in')} loading={busy && !camera}><LogIn className="h-4 w-4" /> Check in</Button>}
+            {checkedIn && !checkedOut && <Button onClick={() => punch('out')} loading={busy && !camera}><LogOut className="h-4 w-4" /> Check out</Button>}
             {checkedOut && (
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Done for the day. Left later than this?{' '}
@@ -74,8 +96,16 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
               </p>
             )}
           </div>
+          {note && <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500"><MapPin className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />{note}</p>}
         </>
       )}
+      <SelfieCamera
+        open={camera != null}
+        title={camera === 'out' ? SelfServiceMessages.SelfieToCheckOut : SelfServiceMessages.SelfieToCheckIn}
+        busy={busy}
+        onCancel={() => setCamera(null)}
+        onTaken={(photo) => { if (camera) void send(camera, photo); }}
+      />
     </Card>
   );
 }

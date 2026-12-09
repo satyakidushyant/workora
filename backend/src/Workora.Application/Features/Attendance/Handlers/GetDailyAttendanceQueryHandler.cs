@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Domain.Interfaces;
@@ -17,6 +18,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly IShiftRepository _shiftRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly ICurrentUserService _currentUser;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDailyAttendanceQueryHandler"/> class.
@@ -25,8 +27,10 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
         IEmployeeRepository employeeRepository,
         IAttendanceRepository attendanceRepository,
         IShiftRepository shiftRepository,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _employeeRepository = employeeRepository;
         _attendanceRepository = attendanceRepository;
         _shiftRepository = shiftRepository;
@@ -76,10 +80,25 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
                 OvertimeHours = record?.OvertimeHours ?? 0,
                 LateMinutes = record?.LateMinutes ?? 0,
                 EarlyExitMinutes = record?.EarlyExitMinutes ?? 0,
+                CheckInMethod = record?.CheckInMethod,
+                CheckOutMethod = record?.CheckOutMethod,
+                CheckInLatitude = record?.CheckInLatitude,
+                CheckInLongitude = record?.CheckInLongitude,
+                CheckInDistanceMeters = record?.CheckInDistanceMeters,
+                CheckOutLatitude = record?.CheckOutLatitude,
+                CheckOutLongitude = record?.CheckOutLongitude,
+                CheckOutDistanceMeters = record?.CheckOutDistanceMeters,
+                HasCheckInSelfie = record?.CheckInSelfieKey != null,
+                HasCheckOutSelfie = record?.CheckOutSelfieKey != null,
                 Status = record?.Status,
                 Remarks = record?.Remarks,
             };
         }).ToList();
+
+        if (!PunchPrivacy.SeesOthers(_currentUser))
+        {
+            rows.ForEach(PunchPrivacy.Hide);
+        }
 
         var paged = new PagedResponse<DailyAttendanceRowDto>(rows, total, request.PageNumber, request.PageSize);
         return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Success(paged);

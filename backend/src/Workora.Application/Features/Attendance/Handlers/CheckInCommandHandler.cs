@@ -7,6 +7,7 @@ using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -24,6 +25,7 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IPunchCaptureService _capture;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CheckInCommandHandler"/> class.
@@ -35,7 +37,8 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
         IShiftRepository shiftRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IPunchCaptureService capture)
     {
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
@@ -44,6 +47,7 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _capture = capture;
     }
 
     /// <inheritdoc />
@@ -96,6 +100,10 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
             }
         }
 
+        // Last, as it stores the selfie.
+        var (capture, refused) = await _capture.CaptureAsync(employee, request.Location, request.Selfie, cancellationToken);
+        if (capture == null) return ApiResponse<AttendanceRecordDto>.Fail(refused!);
+
         AttendanceRecord record;
         if (existing != null)
         {
@@ -119,6 +127,7 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
             await _attendanceRepository.AddAsync(record, cancellationToken);
         }
 
+        record.CaptureCheckIn(capture);
         var (lateMinutes, earlyMinutes) = ShiftTiming.For(today, record.CheckInTime, record.CheckOutTime, shiftAssignment?.Shift, employee.Branch?.Timezone);
         record.SetTiming(lateMinutes, earlyMinutes);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

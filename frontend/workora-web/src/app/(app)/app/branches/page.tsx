@@ -27,9 +27,11 @@ import { branchSchema, type BranchForm } from '@/features/company-setup/schemas/
 import { companySetupService as svc } from '@/features/company-setup/services/company-setup.service';
 import { hasProfessionalTax, INDIAN_STATES, stateLabel } from '@/features/company-setup/states';
 import type { Branch } from '@/features/company-setup/types';
+import { coord, currentPosition } from '@/features/field/geo';
 
 const PAGE_SIZE = 20;
-const fields = ['name', 'code', 'location', 'address', 'timezone', 'isHeadOffice', 'state'] as const;
+const fields = ['name', 'code', 'location', 'address', 'timezone', 'isHeadOffice', 'state', 'latitude', 'longitude', 'geofenceRadiusMeters'] as const;
+const num = (v: string | undefined) => (v ? Number(v) : null);
 const FALLBACK_ZONES = ['Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Europe/London', 'Europe/Berlin', 'America/New_York', 'America/Los_Angeles', 'Australia/Sydney', 'UTC'];
 
 function useTimeZones() {
@@ -47,20 +49,24 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
   const { data: company } = useActiveCompanyRecord();
   const zones = useTimeZones();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<BranchForm>({ resolver: zodResolver(branchSchema) });
+  const { register, handleSubmit, reset, setError, setValue, watch, formState: { errors, isSubmitting } } = useForm<BranchForm>({ resolver: zodResolver(branchSchema) });
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setFormError(null);
     reset(editing
-      ? { name: editing.name, code: editing.code, location: editing.location, address: editing.address ?? '', timezone: editing.timezone, isHeadOffice: editing.isHeadOffice, state: editing.state ?? '' }
-      : { name: '', code: '', location: '', address: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', isHeadOffice: false, state: '' });
+      ? { name: editing.name, code: editing.code, location: editing.location, address: editing.address ?? '', timezone: editing.timezone, isHeadOffice: editing.isHeadOffice, state: editing.state ?? '',
+          latitude: editing.latitude?.toString() ?? '', longitude: editing.longitude?.toString() ?? '', geofenceRadiusMeters: editing.geofenceRadiusMeters?.toString() ?? '' }
+      : { name: '', code: '', location: '', address: '', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', isHeadOffice: false, state: '',
+          latitude: '', longitude: '', geofenceRadiusMeters: '' });
   }, [open, editing, reset]);
 
   const onSubmit = async (v: BranchForm) => {
     setFormError(null);
     try {
-      const input = { ...v, code: v.code.toUpperCase(), address: v.address || null, state: v.state || null };
+      const input = { ...v, code: v.code.toUpperCase(), address: v.address || null, state: v.state || null,
+        latitude: num(v.latitude), longitude: num(v.longitude), geofenceRadiusMeters: num(v.geofenceRadiusMeters) };
       if (editing) await svc.updateBranch(editing.id, input);
       else if (company) await svc.createBranch(company.id, input);
       else throw new Error('The active company could not be loaded.');
@@ -70,6 +76,20 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
     } catch (e) {
       const unmatched = applyServerErrors(e, setError, fields);
       setFormError(unmatched ? setupErrorMessage(e) : null);
+    }
+  };
+
+  const takePlace = async () => {
+    setLocating(true);
+    try {
+      const p = await currentPosition();
+      setValue('latitude', String(coord(p.latitude)), { shouldValidate: true });
+      setValue('longitude', String(coord(p.longitude)), { shouldValidate: true });
+      toast.success(CompanySetupMessages.PlaceTaken);
+    } catch (e) {
+      toast.error(CompanySetupMessages.PlaceFromHere, (e as Error).message);
+    } finally {
+      setLocating(false);
     }
   };
 
@@ -108,6 +128,21 @@ function BranchModal({ open, onOpenChange, editing }: { open: boolean; onOpenCha
         </Field>
         <Field label="Address" htmlFor="b-addr" error={errors.address?.message} className="sm:col-span-3"><Textarea id="b-addr" rows={2} {...register('address')} /></Field>
         <div className="sm:col-span-3"><Checkbox id="b-head" label="Head office" hint="The company's main office." {...register('isHeadOffice')} /></div>
+        <fieldset className="grid gap-4 sm:col-span-3 sm:grid-cols-3">
+          <legend className="mb-1 text-sm font-medium text-slate-900 dark:text-slate-100">Check-in place</legend>
+          <p className="-mt-1 text-xs text-slate-500 sm:col-span-3">
+            When the company records check-in locations, the register shows how far each web check-in was from here, and with a radius,
+            check-ins further away are refused.{' '}
+            <button type="button" className="font-medium text-brand-700 underline disabled:opacity-50 dark:text-brand-300" onClick={takePlace} disabled={locating}>
+              {locating ? 'Finding you…' : CompanySetupMessages.PlaceFromHere}
+            </button>
+          </p>
+          <Field label="Latitude" htmlFor="b-lat" error={errors.latitude?.message}><Input id="b-lat" inputMode="decimal" placeholder="12.9716" aria-invalid={!!errors.latitude} {...register('latitude')} /></Field>
+          <Field label="Longitude" htmlFor="b-lon" error={errors.longitude?.message}><Input id="b-lon" inputMode="decimal" placeholder="77.5946" aria-invalid={!!errors.longitude} {...register('longitude')} /></Field>
+          <Field label="Radius (m)" htmlFor="b-rad" error={errors.geofenceRadiusMeters?.message} hint="Empty: no limit">
+            <Input id="b-rad" inputMode="numeric" placeholder="200" aria-invalid={!!errors.geofenceRadiusMeters} {...register('geofenceRadiusMeters')} />
+          </Field>
+        </fieldset>
       </form>
     </Modal>
   );
@@ -147,6 +182,8 @@ function BranchesContent() {
       ),
     },
     { key: 'tz', header: 'Time zone', cell: (b) => b.timezone.replace(/_/g, ' ') },
+    { key: 'place', header: 'Check-in place', cell: (b) => (b.latitude == null ? <span className="text-slate-400">Not set</span>
+      : b.geofenceRadiusMeters ? `Within ${b.geofenceRadiusMeters} m` : 'Set, no limit') },
     { key: 'status', header: 'Status', cell: (b) => <Badge tone={b.isActive ? 'success' : 'neutral'}>{b.isActive ? 'Active' : 'Inactive'}</Badge> },
     {
       key: 'actions',

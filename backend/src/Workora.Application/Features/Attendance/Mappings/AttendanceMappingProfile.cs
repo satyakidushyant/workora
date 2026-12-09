@@ -17,7 +17,9 @@ public class AttendanceMappingProfile : Profile
         CreateMap<AttendanceRecord, AttendanceRecordDto>()
             .ForMember(d => d.EmployeeName, opt => opt.MapFrom(s => s.Employee != null ? $"{s.Employee.FirstName} {s.Employee.LastName}".Trim() : null))
             .ForMember(d => d.EmployeeCode, opt => opt.MapFrom(s => s.Employee != null ? s.Employee.EmployeeCode : null))
-            .ForMember(d => d.ShiftName, opt => opt.MapFrom(s => s.Shift != null ? s.Shift.Name : null));
+            .ForMember(d => d.ShiftName, opt => opt.MapFrom(s => s.Shift != null ? s.Shift.Name : null))
+            .ForMember(d => d.HasCheckInSelfie, opt => opt.MapFrom(s => s.CheckInSelfieKey != null))
+            .ForMember(d => d.HasCheckOutSelfie, opt => opt.MapFrom(s => s.CheckOutSelfieKey != null));
 
         CreateMap<AttendanceCorrection, AttendanceCorrectionDto>()
             .ForMember(d => d.EmployeeId, opt => opt.MapFrom(s => s.AttendanceRecord != null ? s.AttendanceRecord.EmployeeId : 0))

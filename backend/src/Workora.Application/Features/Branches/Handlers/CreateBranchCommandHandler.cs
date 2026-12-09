@@ -58,6 +58,7 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
             request.Timezone,
             request.IsHeadOffice,
             request.State);
+        branch.SetGeofence(request.Latitude, request.Longitude, request.GeofenceRadiusMeters);
 
         await _branchRepository.AddAsync(branch, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

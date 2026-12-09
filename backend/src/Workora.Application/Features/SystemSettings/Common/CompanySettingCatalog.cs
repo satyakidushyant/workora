@@ -65,6 +65,16 @@ public static class CompanySettingCatalog
     public static readonly CompanySetting OfferLinkDays = new("recruitment.offerLinkDays", "Recruitment", "Offer link works for",
         "How many days a candidate's offer letter link works after it is sent.", "days", 7m, 1m, 60m, true);
 
+    /// <summary>On (1): web check-ins and check-outs take the browser's location, refused beyond the branch radius (FR-17.1).</summary>
+    public static readonly CompanySetting AttendanceLocation = new("attendance.recordLocation", "Attendance", "Record check-in location",
+        "When on, checking in and out in Workora needs the browser's location. It is kept with the time and shown in the attendance register with the distance from the branch, and a check-in further than the branch's radius (when the branch has one) is refused.",
+        "", 0m, 0m, 1m, true, IsSwitch: true);
+
+    /// <summary>On (1): web check-ins and check-outs need a selfie (FR-17.1).</summary>
+    public static readonly CompanySetting AttendanceSelfie = new("attendance.selfie", "Attendance", "Selfie with check-in",
+        "When on, checking in and out in Workora needs a photo taken with the camera. HR and managers who see the attendance register can open it.",
+        "", 0m, 0m, 1m, true, IsSwitch: true);
+
     /// <summary>On (1): a correction the manager approves also needs HR before the attendance changes (FR-19.2).</summary>
     public static readonly CompanySetting CorrectionHrApproval = new("attendance.hrConfirmsCorrections", "Attendance", "HR confirms corrections",
         "When on, an attendance correction approved by the employee's manager also needs HR approval before the attendance changes.", "", 0m, 0m, 1m, true,
@@ -114,7 +124,7 @@ public static class CompanySettingCatalog
         "When on, people who turn on push notifications in their browser or on their phone (from their Notifications page) get each of their notifications there as well, even when Workora is not open.",
         "", 1m, 0m, 1m, true, IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, TravelRatePerKm, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications, SmsNotifications, PushNotifications };
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, AttendanceLocation, AttendanceSelfie, LeaveFollowsFinancialYear, ExpenseMaxClaim, TravelRatePerKm, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications, SmsNotifications, PushNotifications };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));

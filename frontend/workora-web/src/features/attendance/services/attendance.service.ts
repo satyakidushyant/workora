@@ -1,5 +1,5 @@
 import { api } from '@workora/shared/lib/axios';
-import { unwrap } from '@workora/shared/lib/api-error';
+import { ApiError, unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { AttendanceRecord, AttendanceSummary, Correction, CorrectionQuery, DailyQuery, DailyRow, LiveStatus, MarkInput } from '../types';
 
@@ -7,6 +7,15 @@ const base = '/api/v1/attendance';
 const silent = { silent: true };
 
 export const attendanceService = {
+  /** A check-in or check-out selfie as an object URL, fetched with the caller's sign-in; the caller revokes it. */
+  selfieUrl: async (recordId: number, side: 'in' | 'out') => {
+    const res = await api.get<Blob>(`${base}/records/${recordId}/selfie/${side}`, { responseType: 'blob', ...silent });
+    if (res.data.type.includes('json')) {
+      const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;
+      throw new ApiError(body.message || 'The selfie could not be found.', res.status);
+    }
+    return URL.createObjectURL(res.data);
+  },
   daily: async (q: DailyQuery) => unwrap(await api.get<ApiResponse<PagedResult<DailyRow>>>(`${base}/daily`, { params: q })),
   live: async () => unwrap(await api.get<ApiResponse<LiveStatus>>(`${base}/live-status`)),
   history: async (employeeId: number, startDate: string, endDate: string) =>

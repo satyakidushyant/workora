@@ -53,6 +53,7 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, A
             request.Timezone,
             request.IsHeadOffice,
             request.State);
+        branch.SetGeofence(request.Latitude, request.Longitude, request.GeofenceRadiusMeters);
 
         _branchRepository.Update(branch);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

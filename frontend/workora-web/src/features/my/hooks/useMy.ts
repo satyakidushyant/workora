@@ -15,6 +15,12 @@ export function useMyToday(enabled: boolean) {
   return useSWR(enabled ? keys.myToday(company) : null, myService.today, { refreshInterval: 60_000 });
 }
 
+/** What the company asks for with a check-in: location and selfie. */
+export function useCheckInOptions(enabled: boolean) {
+  const company = useActiveCompanyUuid();
+  return useSWR(enabled ? keys.myCheckInOptions(company) : null, myService.checkInOptions);
+}
+
 export function useMyAttendance(enabled: boolean, start: string, end: string) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.myAttendance(company, start, end) : null, () => myService.attendance(start, end));

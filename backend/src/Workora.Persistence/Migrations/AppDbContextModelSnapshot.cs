@@ -738,9 +738,73 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("attendance_date");
 
+                    b.Property<int?>("CheckInAccuracyMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_in_accuracy_meters");
+
+                    b.Property<int?>("CheckInDistanceMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_in_distance_meters");
+
+                    b.Property<decimal?>("CheckInLatitude")
+                        .HasPrecision(10, 8)
+                        .HasColumnType("numeric(10,8)")
+                        .HasColumnName("check_in_latitude");
+
+                    b.Property<decimal?>("CheckInLongitude")
+                        .HasPrecision(11, 8)
+                        .HasColumnType("numeric(11,8)")
+                        .HasColumnName("check_in_longitude");
+
+                    b.Property<int?>("CheckInMethod")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_in_method");
+
+                    b.Property<string>("CheckInSelfieKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("check_in_selfie_key");
+
+                    b.Property<string>("CheckInSelfieType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("check_in_selfie_type");
+
                     b.Property<DateTimeOffset?>("CheckInTime")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("check_in_time");
+
+                    b.Property<int?>("CheckOutAccuracyMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_out_accuracy_meters");
+
+                    b.Property<int?>("CheckOutDistanceMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_out_distance_meters");
+
+                    b.Property<decimal?>("CheckOutLatitude")
+                        .HasPrecision(10, 8)
+                        .HasColumnType("numeric(10,8)")
+                        .HasColumnName("check_out_latitude");
+
+                    b.Property<decimal?>("CheckOutLongitude")
+                        .HasPrecision(11, 8)
+                        .HasColumnType("numeric(11,8)")
+                        .HasColumnName("check_out_longitude");
+
+                    b.Property<int?>("CheckOutMethod")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_out_method");
+
+                    b.Property<string>("CheckOutSelfieKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("check_out_selfie_key");
+
+                    b.Property<string>("CheckOutSelfieType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("check_out_selfie_type");
 
                     b.Property<DateTimeOffset?>("CheckOutTime")
                         .HasColumnType("timestamp with time zone")
@@ -1048,6 +1112,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by");
 
+                    b.Property<int?>("GeofenceRadiusMeters")
+                        .HasColumnType("integer")
+                        .HasColumnName("geofence_radius_meters");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -1060,11 +1128,21 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_head_office");
 
+                    b.Property<decimal?>("Latitude")
+                        .HasPrecision(10, 8)
+                        .HasColumnType("numeric(10,8)")
+                        .HasColumnName("latitude");
+
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("location");
+
+                    b.Property<decimal?>("Longitude")
+                        .HasPrecision(11, 8)
+                        .HasColumnType("numeric(11,8)")
+                        .HasColumnName("longitude");
 
                     b.Property<string>("Name")
                         .IsRequired()

@@ -32,6 +32,8 @@ public class BranchConfiguration : IEntityTypeConfiguration<Branch>
 
         builder.Property(x => x.Address).HasMaxLength(500);
         builder.Property(x => x.Timezone).HasMaxLength(100).HasDefaultValue("UTC");
+        builder.Property(x => x.Latitude).HasPrecision(10, 8);
+        builder.Property(x => x.Longitude).HasPrecision(11, 8);
         builder.Property(x => x.State).HasMaxLength(2);
 
         builder.HasOne(x => x.WeeklyOffPolicy)

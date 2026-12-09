@@ -41,6 +41,11 @@ export interface Branch {
   isHeadOffice: boolean;
   /** Two-letter Indian state code; decides professional tax. */
   state: string | null;
+  /** Where the branch is, for the distance of web check-ins (FR-17.1). */
+  latitude: number | null;
+  longitude: number | null;
+  /** Web check-ins further than this are refused; null for no limit. */
+  geofenceRadiusMeters: number | null;
   isActive: boolean;
   createdAt: string;
 }
@@ -62,4 +67,7 @@ export interface CompanyRecord {
 
 export interface DepartmentInput { code: string; name: string; parentDepartmentId: number | null; headEmployeeId: number | null }
 export interface DesignationInput { departmentId: number; title: string; level: number; grade?: string | null; description?: string | null }
-export interface BranchInput { name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean; state?: string | null }
+export interface BranchInput {
+  name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean; state?: string | null;
+  latitude?: number | null; longitude?: number | null; geofenceRadiusMeters?: number | null;
+}
