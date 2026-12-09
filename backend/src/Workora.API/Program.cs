@@ -6,7 +6,7 @@ using Workora.Application;
 using Workora.Infrastructure;
 using Workora.Persistence;
 
-// `dotnet Workora.API.dll --generate-push-keys` prints a new VAPID key pair for Push:PublicKey and Push:PrivateKey, then stops (FR-37.2).
+// `dotnet run --project backend/src/Workora.API -- --generate-push-keys` (or `dotnet Workora.API.dll --generate-push-keys`) prints a new VAPID key pair for Push:PublicKey and Push:PrivateKey, then stops (FR-37.2).
 if (args.Contains("--generate-push-keys"))
 {
     var (publicKey, privateKey) = Workora.Infrastructure.Push.WebPushCrypto.GenerateVapidKeys();
