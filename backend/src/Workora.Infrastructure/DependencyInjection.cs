@@ -6,6 +6,7 @@ using Workora.Infrastructure.Ai;
 using Workora.Infrastructure.Authentication;
 using Workora.Infrastructure.Caching;
 using Workora.Infrastructure.Email;
+using Workora.Infrastructure.Sms;
 using Workora.Infrastructure.Services;
 using Workora.Infrastructure.Storage;
 using Workora.Shared.Constants.Domain;
@@ -31,6 +32,9 @@ public static class DependencyInjection
         // Emails are queued by the application and sent by the background sender through this transport (Email:Delivery).
         var email = configuration.GetSection(EmailDeliverySettings.SectionName).Get<EmailDeliverySettings>() ?? new EmailDeliverySettings();
         services.AddSingleton<IEmailTransport>(sp => EmailTransportFactory.Create(email, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
+        // Texts are queued by the application and sent by the background sender through this transport (Sms:Delivery, FR-37.2).
+        var sms = configuration.GetSection(SmsDeliverySettings.SectionName).Get<SmsDeliverySettings>() ?? new SmsDeliverySettings();
+        services.AddSingleton<ISmsTransport>(sp => SmsTransportFactory.Create(sms, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());

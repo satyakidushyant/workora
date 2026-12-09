@@ -45,7 +45,13 @@ public interface INotificationRepository : IRepository<Notification>
 
     /// <summary>The email address and name of each of these users that is active.</summary>
     Task<IReadOnlyList<UserContact>> GetContactsAsync(IReadOnlyCollection<int> userIds, CancellationToken cancellationToken = default);
+
+    /// <summary>The mobile number on the active employee record in this company of each of these active users that has one.</summary>
+    Task<IReadOnlyList<UserMobile>> GetMobilesAsync(IReadOnlyCollection<int> userIds, int companyId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>A user's email address and name.</summary>
 public sealed record UserContact(int UserId, string Email, string Name);
+
+/// <summary>The mobile number on a user's employee record in a company, as typed, and their name (FR-37.2).</summary>
+public sealed record UserMobile(int UserId, string Phone, string Name);

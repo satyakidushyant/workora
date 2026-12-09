@@ -70,6 +70,8 @@ public static class DependencyInjection
         services.AddScoped<Features.AuditLogs.Common.ISignInAlerts, Features.AuditLogs.Common.SignInAlerts>();
         services.AddScoped<Features.Emails.Common.IEmailOutbox, Features.Emails.Common.EmailOutbox>();
         services.AddScoped<Features.Emails.Common.IEmailDispatcher, Features.Emails.Common.EmailDispatcher>();
+        services.AddScoped<Features.TextMessages.Common.ISmsOutbox, Features.TextMessages.Common.SmsOutbox>();
+        services.AddScoped<Features.TextMessages.Common.ISmsDispatcher, Features.TextMessages.Common.SmsDispatcher>();
         services.AddScoped<Common.Interfaces.IEmailService, Features.Emails.Common.QueuedEmailService>();
         services.AddScoped<IReminderSender, ReminderSender>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();

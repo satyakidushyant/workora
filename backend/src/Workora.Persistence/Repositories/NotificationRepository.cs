@@ -105,4 +105,16 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
         return users.Where(u => u.Email != null && !string.IsNullOrWhiteSpace(u.Email.Value))
             .Select(u => new UserContact(u.Id, u.Email.Value, $"{u.FirstName} {u.LastName}".Trim())).ToList();
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<UserMobile>> GetMobilesAsync(IReadOnlyCollection<int> userIds, int companyId, CancellationToken cancellationToken = default)
+    {
+        if (userIds.Count == 0) return Array.Empty<UserMobile>();
+        var rows = await _dbContext.Set<Employee>()
+            .Where(e => e.IsActive && e.CompanyId == companyId && e.UserId != null && userIds.Contains(e.UserId.Value) && e.Phone != null && e.Phone != "")
+            .Where(e => _dbContext.Set<User>().Any(u => u.Id == e.UserId && u.IsActive))
+            .Select(e => new { UserId = e.UserId!.Value, Phone = e.Phone!, e.FirstName, e.LastName })
+            .AsNoTracking().ToListAsync(cancellationToken);
+        return rows.Select(r => new UserMobile(r.UserId, r.Phone, $"{r.FirstName} {r.LastName}".Trim())).ToList();
+    }
 }

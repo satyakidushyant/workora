@@ -1,6 +1,6 @@
 'use client';
 
-import { Mail } from 'lucide-react';
+import { Mail, MessageSquareText } from 'lucide-react';
 import Link from 'next/link';
 import { HasModule } from '@workora/shared/components/access/access';
 import { Button } from '@workora/shared/components/ui/button';
@@ -11,6 +11,7 @@ import { SettingMessages } from '@workora/shared/constants/messages';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { EmailMessages } from '@/features/emails/messages';
+import { SmsMessages } from '@/features/text-messages/messages';
 import { useCompanySettings } from '@/features/settings/hooks/useCompanySettings';
 import { CompanySettingMessages as Msg } from '@/features/settings/messages';
 import { settingsService as svc } from '@/features/settings/services/settings.service';
@@ -27,6 +28,7 @@ export default function SettingsPage() {
           <div className="flex gap-2">
             <HasModule module={ModuleCodes.Notifications}>
               <Button variant="ghost" asChild><Link href="/app/settings/email"><Mail className="h-4 w-4" aria-hidden /> {EmailMessages.OpenEmail}</Link></Button>
+              <Button variant="ghost" asChild><Link href="/app/settings/text-messages"><MessageSquareText className="h-4 w-4" aria-hidden /> {SmsMessages.OpenTexts}</Link></Button>
             </HasModule>
             <Button variant="secondary" disabled={!ed.dirty || ed.saving} onClick={ed.discard}>{SettingMessages.Discard}</Button>
             <Button disabled={!ed.dirty || ed.saving} onClick={ed.submit}>{SettingMessages.Save}</Button>

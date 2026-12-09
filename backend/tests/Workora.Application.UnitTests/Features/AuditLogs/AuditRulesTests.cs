@@ -49,7 +49,7 @@ public class AuditRulesTests
     [Fact]
     public void Logs_and_platform_records_are_skipped()
     {
-        AuditRules.SkippedRecords.Should().Contain(new[] { "AuditLog", "LoginAuditLog", "RefreshToken", "Notification", "FieldGpsPing", "Tenant" });
+        AuditRules.SkippedRecords.Should().Contain(new[] { "AuditLog", "LoginAuditLog", "RefreshToken", "Notification", "FieldGpsPing", "Tenant", "OutboundSms" });
         AuditRules.SkippedRecords.Should().NotContain("Employee");
     }
 

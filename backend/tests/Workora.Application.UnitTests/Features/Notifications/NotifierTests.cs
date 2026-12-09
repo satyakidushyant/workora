@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Emails.Common;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.TextMessages.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -27,6 +28,8 @@ public class NotifierTests
     private readonly Mock<IEmailOutbox> _emails = new();
     private readonly Mock<IAppLinkBuilder> _links = new();
     private readonly List<EmailDraft> _drafts = new();
+    private readonly Mock<ISmsOutbox> _texts = new();
+    private readonly List<(string Number, string? Name, string Body)> _sms = new();
     private static readonly NotificationContent Content = new("Title", "Message", NotificationType.Info, "/app/leave");
 
     public NotifierTests()
@@ -38,6 +41,11 @@ public class NotifierTests
         _links.Setup(l => l.App(It.IsAny<string>())).Returns((string p) => "https://app.test" + p);
         _emails.Setup(e => e.QueueAsync(It.IsAny<EmailDraft>(), It.IsAny<CancellationToken>()))
             .Callback<EmailDraft, CancellationToken>((d, _) => _drafts.Add(d)).ReturnsAsync((OutboundEmail)null!);
+        _texts.Setup(t => t.CompanyNameAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync("Acme");
+        _texts.Setup(t => t.QueueAsync(It.IsAny<int>(), It.IsAny<SmsKind>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<CancellationToken>()))
+            .Callback((int _, SmsKind _, string number, string? name, string _, string body, CancellationToken _) => _sms.Add((number, name, body)))
+            .ReturnsAsync((OutboundSms)null!);
         _repo.Setup(r => r.GetContactsAsync(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyCollection<int> ids, CancellationToken _) => ids.Select(id => new UserContact(id, $"u{id}@example.com", $"User {id}")).ToList());
     }
@@ -46,7 +54,47 @@ public class NotifierTests
         _settings.Setup(s => s.GetAsync(companyId, CompanySettingCatalog.EmailNotifications, It.IsAny<CancellationToken>())).ReturnsAsync(1m);
 
     private Notifier Notifier() => new(_repo.Object, _users.Object, _currentUser.Object, _clock.Object, NullLogger<Notifier>.Instance,
-        _employees.Object, _tenant.Object, _settings.Object, _emails.Object, _links.Object);
+        _employees.Object, _tenant.Object, _settings.Object, _emails.Object, _links.Object, _texts.Object);
+
+    private void TextsOn(int companyId) =>
+        _settings.Setup(s => s.GetAsync(companyId, CompanySettingCatalog.SmsNotifications, It.IsAny<CancellationToken>())).ReturnsAsync(1m);
+
+    private void Mobiles(params UserMobile[] mobiles) =>
+        _repo.Setup(r => r.GetMobilesAsync(It.IsAny<IReadOnlyCollection<int>>(), 3, It.IsAny<CancellationToken>())).ReturnsAsync(mobiles);
+
+    private static readonly NotificationContent Texted = new("Leave approved", "Your Casual Leave from 1 Dec to 2 Dec is approved.",
+        NotificationType.Success, "/app/leave", Text: true);
+
+    [Fact]
+    public async Task A_texted_notification_goes_to_each_usable_mobile_number_once_when_the_company_texts()
+    {
+        _tenant.Setup(t => t.CompanyId).Returns(3);
+        EmployeesHaveUsers(10, 11, 12);
+        TextsOn(3);
+        Mobiles(new UserMobile(10, "98765 43210", "Asha K"), new UserMobile(11, "+91 98765-43210", "Same number"), new UserMobile(12, "12", "Bad number"));
+
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1), Texted, CancellationToken.None);
+
+        _sms.Should().ContainSingle();
+        _sms[0].Number.Should().Be("+919876543210");
+        _sms[0].Name.Should().Be("Asha K");
+        _sms[0].Body.Should().Be("Acme: Leave approved. Your Casual Leave from 1 Dec to 2 Dec is approved.");
+    }
+
+    [Fact]
+    public async Task Nothing_is_texted_when_the_company_does_not_text_or_the_notification_is_not_texted()
+    {
+        _tenant.Setup(t => t.CompanyId).Returns(3);
+        EmployeesHaveUsers(10);
+        Mobiles(new UserMobile(10, "9876543210", "Asha K"));
+
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1), Texted, CancellationToken.None);
+        TextsOn(3);
+        await Notifier().NotifyAsync(NotificationRecipients.Employees(1), Content, CancellationToken.None);
+
+        _sms.Should().BeEmpty();
+        _added.Should().HaveCount(2);
+    }
 
     private void EmployeesHaveUsers(params int[] userIds) =>
         _repo.Setup(r => r.GetUserIdsOfEmployeesAsync(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>())).ReturnsAsync(userIds);

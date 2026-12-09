@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Emails.Common;
 using Workora.Application.Features.SystemSettings.Common;
+using Workora.Application.Features.TextMessages.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -22,12 +23,14 @@ public class Notifier : INotifier
     private readonly ICompanySettings _settings;
     private readonly IEmailOutbox _emails;
     private readonly IAppLinkBuilder _links;
+    private readonly ISmsOutbox _texts;
 
     /// <summary>Initializes a new instance of the notifier.</summary>
     public Notifier(INotificationRepository notifications, IUserRepository users, ICurrentUserService currentUser, IDateTimeProvider clock,
         ILogger<Notifier> logger, IEmployeeRepository employees, ITenantContext tenant, ICompanySettings settings, IEmailOutbox emails,
-        IAppLinkBuilder links)
+        IAppLinkBuilder links, ISmsOutbox texts)
     {
+        _texts = texts;
         _employees = employees;
         _tenant = tenant;
         _settings = settings;
@@ -81,6 +84,7 @@ public class Notifier : INotifier
             }
 
             if (userIds.Count > 0) await EmailAsync(to, content, userIds, cancellationToken);
+            if (userIds.Count > 0 && content.Text) await TextAsync(to, content, userIds, cancellationToken);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -96,13 +100,8 @@ public class Notifier : INotifier
     {
         try
         {
-            var companyId = to.CompanyId ?? _tenant.CompanyId;
-            if (companyId == null && to.EmployeeIds.Count > 0)
-            {
-                companyId = (await _employees.GetByIdAsync(to.EmployeeIds.First(), cancellationToken))?.CompanyId;
-            }
-
-            if (companyId is not int id || await _settings.GetAsync(id, CompanySettingCatalog.EmailNotifications, cancellationToken) != 1m) return;
+            if (await CompanyOfAsync(to, cancellationToken) is not int id
+                || await _settings.GetAsync(id, CompanySettingCatalog.EmailNotifications, cancellationToken) != 1m) return;
 
             var link = _links.App(string.IsNullOrWhiteSpace(content.ActionUrl) ? "/app" : content.ActionUrl);
             foreach (var contact in await _notifications.GetContactsAsync(userIds, cancellationToken))
@@ -120,5 +119,41 @@ public class Notifier : INotifier
         {
             _logger.LogWarning(e, EmailLogMessages.NotificationEmailsSkipped, content.Title);
         }
+    }
+
+    /// <summary>Texts the notification to each recipient with a usable mobile number, when the company texts notifications (FR-37.2).</summary>
+    private async Task TextAsync(NotificationRecipients to, NotificationContent content, IReadOnlyCollection<int> userIds, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (await CompanyOfAsync(to, cancellationToken) is not int id
+                || await _settings.GetAsync(id, CompanySettingCatalog.SmsNotifications, cancellationToken) != 1m) return;
+
+            var mobiles = await _notifications.GetMobilesAsync(userIds, id, cancellationToken);
+            if (mobiles.Count == 0) return;
+            var body = SmsText.Compose(await _texts.CompanyNameAsync(id, cancellationToken), content.Title, content.Message);
+            var sent = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var mobile in mobiles)
+            {
+                if (SmsText.Number(mobile.Phone) is not string number || !sent.Add(number)) continue;
+                await _texts.QueueAsync(id, SmsKind.Notification, number, mobile.Name, content.Title, body, cancellationToken);
+            }
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logger.LogWarning(e, SmsLogMessages.NotificationTextsSkipped, content.Title);
+        }
+    }
+
+    /// <summary>The company the notification is about: the one named, the active one, or the first employee's.</summary>
+    private async Task<int?> CompanyOfAsync(NotificationRecipients to, CancellationToken cancellationToken)
+    {
+        var companyId = to.CompanyId ?? _tenant.CompanyId;
+        if (companyId == null && to.EmployeeIds.Count > 0)
+        {
+            companyId = (await _employees.GetByIdAsync(to.EmployeeIds.First(), cancellationToken))?.CompanyId;
+        }
+
+        return companyId;
     }
 }

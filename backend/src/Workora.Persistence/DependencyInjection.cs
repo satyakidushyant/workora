@@ -98,6 +98,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditArchiveRepository, AuditArchiveRepository>();
         services.AddScoped<IReminderRepository, ReminderRepository>();
         services.AddScoped<IEmailOutboxRepository, EmailOutboxRepository>();
+        services.AddScoped<ISmsOutboxRepository, SmsOutboxRepository>();
         services.AddScoped<IPlatformBroadcastRepository, PlatformBroadcastRepository>();
         services.AddScoped<IEmailTemplateRepository, EmailTemplateRepository>();
         services.AddScoped<IAnalyticsRepository, AnalyticsRepository>();

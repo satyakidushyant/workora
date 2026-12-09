@@ -106,7 +106,11 @@ public static class CompanySettingCatalog
         "When on, each notification is also sent by email to people with an email address, from the company's sender name and in its wording.",
         "", 1m, 0m, 1m, true, IsSwitch: true);
 
-    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, TravelRatePerKm, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications };
+    public static readonly CompanySetting SmsNotifications = new("notifications.sms", "Notifications", "Text message notifications",
+        "When on, decisions on an employee's own requests (leave, expense claims, attendance corrections, shift swaps, leave encashment), a pay rise and a new payslip are also sent as a short text message to the mobile number on their employee record. Texts go out through the text message service Workora is set up with.",
+        "", 0m, 0m, 1m, true, IsSwitch: true);
+
+    public static readonly IReadOnlyList<CompanySetting> All = new[] { OvertimeRate, OvertimeDaysBack, OvertimeFirstRateHours, OvertimeHigherRate, OvertimeDayOffRate, CorrectionHrApproval, LeaveFollowsFinancialYear, ExpenseMaxClaim, TravelRatePerKm, LoanMaxAmount, LoanMaxTenure, OfferLinkDays, MissedPunchReminders, DocumentExpiryReminders, EmailNotifications, SmsNotifications };
 
     /// <summary>The setting with this key (case ignored), or null.</summary>
     public static CompanySetting? Find(string? key) => All.FirstOrDefault(s => string.Equals(s.Key, key?.Trim(), StringComparison.OrdinalIgnoreCase));
