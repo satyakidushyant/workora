@@ -1,7 +1,10 @@
 'use client';
 
-import { Printer } from 'lucide-react';
+import { FileDown, Printer } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@workora/shared/components/ui/button';
+import { ApiError } from '@workora/shared/lib/api-error';
+import { toast } from '@workora/shared/store/toast.store';
 import { Card, CardBody, CardHeader, DefinitionList } from '@workora/shared/components/ui/card';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
 import { financialYearLabel } from '../format';
@@ -10,16 +13,31 @@ import { DeclarationStatusBadge } from './declaration-status';
 
 const money = (v: number) => <span className="tabular-nums">{formatMoney(v)}</span>;
 
-/** Yearly salary and tax deducted, month by month, with the declaration on file. Printable. */
-export function TdsStatementView({ statement: s }: { statement: TdsStatement }) {
+/** Yearly salary and tax deducted, month by month, with the declaration on file. Printable; offers Form 16 when onForm16 is given. */
+export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsStatement; onForm16?: () => Promise<void> }) {
   const d = s.declaration;
+  const [saving, setSaving] = useState(false);
+  const form16 = async () => {
+    if (!onForm16) return;
+    setSaving(true);
+    try {
+      await onForm16();
+    } catch (e) {
+      toast.error(ApiError.from(e).message);
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader
           title={`TDS statement ${financialYearLabel(s.financialYearStart)}`}
           description={`${s.companyName} · April ${s.financialYearStart} to March ${s.financialYearStart + 1}`}
-          actions={<Button size="sm" variant="secondary" className="print:hidden" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print</Button>}
+          actions={<div className="flex gap-2 print:hidden">
+            {onForm16 && <Button size="sm" loading={saving} onClick={form16}><FileDown className="h-4 w-4" aria-hidden /> Form 16</Button>}
+            <Button size="sm" variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> Print</Button>
+          </div>}
         />
         <CardBody>
           <DefinitionList items={[
@@ -57,7 +75,7 @@ export function TdsStatementView({ statement: s }: { statement: TdsStatement }) 
           </table>
         </div>
         <p className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
-          Only months with approved payroll are counted. This is a salary statement, not Form 16; the employer issues Form 16 from TRACES.
+          Only months with approved payroll are counted. Form 16 is worked out from the same payroll; the certificate under section 203 (Part A) is also issued from TRACES.
         </p>
       </Card>
 

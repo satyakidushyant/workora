@@ -9,6 +9,20 @@ const base = '/api/v1/compliance';
 const silent = { silent: true };
 const returnPath: Record<ReturnKind, string> = { ecr: 'epf/ecr', esic: 'esic/monthly-return', pt: 'pt/return' };
 
+/** Downloads a file under the name the server gives it; a JSON answer is the server's reason it could not. */
+async function downloadFile(url: string, params: object, fallbackName: string) {
+  const res = await api.get<Blob>(url, { params, responseType: 'blob', ...silent, timeout: 60_000 });
+  if (res.data.type.includes('json')) {
+    const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;
+    throw new ApiError(body.message || 'The file could not be made.', res.status);
+  }
+  const disposition = String(res.headers['content-disposition'] ?? '');
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName;
+  const href = URL.createObjectURL(res.data);
+  Object.assign(document.createElement('a'), { href, download: decodeURIComponent(name) }).click();
+  setTimeout(() => URL.revokeObjectURL(href), 60_000);
+}
+
 /** Opens a file from the API in a new tab; a JSON answer is the server's reason it could not. */
 async function openFile(url: string) {
   // Open the tab first so the browser does not treat it as a pop-up after the await.
@@ -68,6 +82,9 @@ export const complianceService = {
   closeProofs: async (id: number) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/close`, undefined, silent)),
   reopenProofs: async (id: number) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/reopen`, undefined, silent)),
 
+  /** Form 16 Part A and B for a financial year as a PDF: an employee's, or the signed-in employee's own (FR-29.6). */
+  form16: (employeeId: number | 'mine', financialYear: number) =>
+    downloadFile(`${base}/form16/${employeeId}`, { financialYear }, 'form16.pdf'),
   tdsStatement: async (employeeId: number, financialYear: number) =>
     unwrap(await api.get<ApiResponse<TdsStatement>>(`${base}/tds-statement/${employeeId}`, { params: { financialYear } })),
   myTdsStatement: async (financialYear: number) =>

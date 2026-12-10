@@ -21,12 +21,14 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly ICompanyRepository _companies;
 
     /// <summary>
     /// Initializes a new instance of the handler.
     /// </summary>
-    public ExportStatutoryReturnQueryHandler(IPayrollRepository payrollRepository, ITenantContext tenantContext)
+    public ExportStatutoryReturnQueryHandler(IPayrollRepository payrollRepository, ITenantContext tenantContext, ICompanyRepository companies)
     {
+        _companies = companies;
         _payrollRepository = payrollRepository;
         _tenantContext = tenantContext;
     }
@@ -35,6 +37,20 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
     public async Task<ApiResponse<StatutoryExportFileDto>> Handle(ExportStatutoryReturnQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
+
+        // Each return is filed under the company's own registration (FR-29.6).
+        var company = await _companies.GetByIdAsync(companyId, cancellationToken);
+        var (registration, missing) = request.Kind switch
+        {
+            StatutoryReturnKind.EpfEcr => (company?.PfEstablishmentCode, ComplianceMessages.MissingPfEstablishmentCode),
+            StatutoryReturnKind.EsicMonthly => (company?.EsicEmployerCode, ComplianceMessages.MissingEsicEmployerCode),
+            _ => (company?.PtRegistrationNumber, ComplianceMessages.MissingPtRegistration)
+        };
+        if (string.IsNullOrWhiteSpace(registration))
+        {
+            return Fail(missing);
+        }
+
         var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
         if (!StatutoryRules.IsFinal(run))
         {
@@ -44,16 +60,16 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         var report = StatutoryRules.BuildReport(request.Month, request.Year, run);
         return request.Kind switch
         {
-            StatutoryReturnKind.EpfEcr => BuildEcr(report),
-            StatutoryReturnKind.EsicMonthly => BuildEsic(report),
-            _ => BuildPt(report)
+            StatutoryReturnKind.EpfEcr => BuildEcr(report, registration),
+            StatutoryReturnKind.EsicMonthly => BuildEsic(report, registration),
+            _ => BuildPt(report, registration)
         };
     }
 
     /// <summary>
     /// EPF ECR 2.0 text: one line per member, fields joined with #~#.
     /// </summary>
-    public static ApiResponse<StatutoryExportFileDto> BuildEcr(StatutoryReportDto report)
+    public static ApiResponse<StatutoryExportFileDto> BuildEcr(StatutoryReportDto report, string? registration = null)
     {
         var members = report.Rows.Where(r => r.PfEmployee > 0).ToList();
         if (members.Count == 0)
@@ -87,13 +103,13 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
             sb.Append(string.Join("#~#", fields)).Append('\n');
         }
 
-        return File($"EPF_ECR_{report.Year}_{report.Month:D2}.txt", ContentTypes.PlainText, sb.ToString(), ComplianceMessages.EpfEcrGenerated);
+        return File($"EPF_ECR_{Tag(registration)}{report.Year}_{report.Month:D2}.txt", ContentTypes.PlainText, sb.ToString(), ComplianceMessages.EpfEcrGenerated);
     }
 
     /// <summary>
     /// ESIC monthly contribution upload, in the column order of the portal's template.
     /// </summary>
-    public static ApiResponse<StatutoryExportFileDto> BuildEsic(StatutoryReportDto report)
+    public static ApiResponse<StatutoryExportFileDto> BuildEsic(StatutoryReportDto report, string? registration = null)
     {
         var members = report.Rows.Where(r => r.EsiEmployee > 0).ToList();
         if (members.Count == 0)
@@ -118,13 +134,13 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
                 r.PaidDays.ToString(CultureInfo.InvariantCulture), Whole(r.EsiWages), reason, lastDay)).Append('\n');
         }
 
-        return File($"ESIC_{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.EsicReturnGenerated);
+        return File($"ESIC_{Tag(registration)}{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.EsicReturnGenerated);
     }
 
     /// <summary>
     /// Professional tax register: who had PT deducted and how much.
     /// </summary>
-    public static ApiResponse<StatutoryExportFileDto> BuildPt(StatutoryReportDto report)
+    public static ApiResponse<StatutoryExportFileDto> BuildPt(StatutoryReportDto report, string? registration = null)
     {
         var rows = report.Rows.Where(r => r.ProfessionalTax > 0).ToList();
         if (rows.Count == 0)
@@ -141,7 +157,14 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
         }
 
         sb.Append(string.Join(",", "Total", string.Empty, string.Empty, Money(rows.Sum(r => r.GrossWages)), Money(rows.Sum(r => r.ProfessionalTax)))).Append('\n');
-        return File($"PT_{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.PtReturnGenerated);
+        return File($"PT_{Tag(registration)}{report.Year}_{report.Month:D2}.csv", ContentTypes.Csv, sb.ToString(), ComplianceMessages.PtReturnGenerated);
+    }
+
+    /// <summary>The registration as part of a file name ("MHPUN0012345000_"), or nothing.</summary>
+    private static string Tag(string? registration)
+    {
+        var clean = Regex.Replace(registration ?? string.Empty, "[^A-Za-z0-9]", string.Empty).ToUpperInvariant();
+        return clean.Length == 0 ? string.Empty : clean + "_";
     }
 
     private static string Whole(decimal value) => StatutoryRules.Rupees(value).ToString("0", CultureInfo.InvariantCulture);

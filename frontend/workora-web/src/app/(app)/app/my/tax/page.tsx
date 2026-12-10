@@ -12,6 +12,7 @@ import { MyProofsCard } from '@/features/compliance/components/tax-proofs';
 import { TdsStatementView } from '@/features/compliance/components/tds-statement-view';
 import { financialYearLabel, financialYearOf, financialYearOptions } from '@/features/compliance/format';
 import { useMyDeclaration, useTdsStatement } from '@/features/compliance/hooks/useCompliance';
+import { complianceService } from '@/features/compliance/services/compliance.service';
 import { NotLinked } from '@/features/my/components/not-linked';
 import { useIsEmployee } from '@/features/my/hooks/useMy';
 import { localToday } from '@/lib/dates';
@@ -43,7 +44,7 @@ function MyTax() {
             )}
         </div>
         {statement.error ? <ErrorState message={statement.error.message} onRetry={() => statement.mutate()} /> :
-          !statement.data ? <Skeleton className="h-96" /> : <TdsStatementView statement={statement.data} />}
+          !statement.data ? <Skeleton className="h-96" /> : <TdsStatementView statement={statement.data} onForm16={() => complianceService.form16('mine', year)} />}
       </div>
     </>
   );

@@ -1,0 +1,103 @@
+using MediatR;
+using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Companies.Common;
+using Workora.Application.Features.Compliance.Common;
+using Workora.Application.Features.Compliance.DTOs;
+using Workora.Application.Features.Compliance.Queries;
+using Workora.Application.Features.Payroll.Common;
+using Workora.Domain.Entities;
+using Workora.Domain.Enums;
+using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Messages;
+using Workora.Shared.Responses;
+
+namespace Workora.Application.Features.Compliance.Handlers;
+
+/// <summary>
+/// Handler for <see cref="DownloadForm16Query"/>: Form 16 Part A and B from the year's approved payroll, under the company's TAN and PAN (FR-29.6).
+/// </summary>
+public class DownloadForm16QueryHandler : IRequestHandler<DownloadForm16Query, ApiResponse<Form16File>>
+{
+    private readonly IEmployeeRepository _employees;
+    private readonly IPayrollRepository _payroll;
+    private readonly ITaxDeclarationRepository _declarations;
+    private readonly ICompanyRepository _companies;
+    private readonly ISelfServiceEmployeeResolver _self;
+    private readonly ICompanyLogoStore _logos;
+    private readonly IDateTimeProvider _clock;
+
+    /// <summary>Initializes a new instance of the handler.</summary>
+    public DownloadForm16QueryHandler(IEmployeeRepository employees, IPayrollRepository payroll, ITaxDeclarationRepository declarations,
+        ICompanyRepository companies, ISelfServiceEmployeeResolver self, ICompanyLogoStore logos, IDateTimeProvider clock)
+    {
+        _employees = employees;
+        _payroll = payroll;
+        _declarations = declarations;
+        _companies = companies;
+        _self = self;
+        _logos = logos;
+        _clock = clock;
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<Form16File>> Handle(DownloadForm16Query request, CancellationToken cancellationToken)
+    {
+        Employee? employee;
+        if (request.EmployeeId.HasValue)
+        {
+            employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            if (employee == null) return ApiResponse<Form16File>.Fail(EmployeeMessages.NotFound);
+        }
+        else
+        {
+            var (self, error) = await _self.ResolveAsync(cancellationToken);
+            if (self == null) return ApiResponse<Form16File>.Fail(error!);
+            employee = self;
+        }
+
+        var company = await _companies.GetByIdAsync(employee.CompanyId, cancellationToken);
+        if (company == null || string.IsNullOrWhiteSpace(company.Tan) || string.IsNullOrWhiteSpace(company.TaxId))
+        {
+            return ApiResponse<Form16File>.Fail(ComplianceMessages.Form16MissingEmployerIds);
+        }
+
+        var now = _clock.UtcNow;
+        var year = request.FinancialYear ?? TaxYear.Current(now);
+        var (from, to) = TaxYear.PeriodRange(year);
+        var payslips = (await _payroll.GetEmployeePayslipsForPeriodAsync(employee.Id, from, to, cancellationToken))
+            .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
+            .ToList();
+        if (payslips.Count == 0) return ApiResponse<Form16File>.Fail(ComplianceMessages.Form16NoPayroll);
+
+        var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employee.Id, year, cancellationToken));
+        var pay = payslips.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(new IncomeTax.Pay(
+            StatutoryRules.Wages(p),
+            StatutoryRules.Amount(p, IncomeTax.BasicCode),
+            StatutoryRules.Amount(p, IncomeTax.HraCode),
+            StatutoryRules.Amount(p, ProfessionalTax.Code))));
+        var quarters = Enumerable.Range(0, 4).Select(q =>
+        {
+            var inQuarter = payslips.Where(p => Quarter(p.PayrollRun.PeriodMonth) == q).ToList();
+            return (inQuarter.Sum(StatutoryRules.Wages), inQuarter.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)));
+        }).ToList();
+
+        var yearStart = new DateOnly(year, 4, 1);
+        var yearEnd = new DateOnly(year + 1, 3, 31);
+        var start = employee.HireDate > yearStart ? employee.HireDate : yearStart;
+        var end = employee.TerminationDate is { } left && left < yearEnd ? left : yearEnd;
+        var today = DateOnly.FromDateTime(now.UtcDateTime);
+        var last = payslips.Select(p => (p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth)).Max();
+        (int, int)? through = today <= yearEnd ? last : null;
+
+        var data = new Form16Data(CompanyLetterhead.IssuerOf(company), $"{employee.FirstName} {employee.LastName}".Trim(), employee.EmployeeCode,
+            employee.Pan, year, start, end, quarters, pay.Basic, pay.Hra, IncomeTax.Compute(regime, pay, declared),
+            payslips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)), through);
+        var logo = await _logos.LoadAsync(company.LogoFileKey, cancellationToken);
+        return ApiResponse<Form16File>.Success(new Form16File(new MemoryStream(Form16Pdf.Build(data, logo)), Form16Pdf.FileName(data), "application/pdf"));
+    }
+
+    /// <summary>0 for April-June ... 3 for January-March.</summary>
+    public static int Quarter(int month) => month >= 4 ? (month - 4) / 3 : 3;
+}

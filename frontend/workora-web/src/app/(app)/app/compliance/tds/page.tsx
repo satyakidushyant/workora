@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
+import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { PageHeader } from '@workora/shared/components/ui/card';
 import { EmptyState, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Field, Select } from '@workora/shared/components/ui/input';
@@ -10,6 +11,7 @@ import { ComplianceTabs } from '@/features/compliance/components/compliance-tabs
 import { TdsStatementView } from '@/features/compliance/components/tds-statement-view';
 import { financialYearLabel, financialYearOf, financialYearOptions } from '@/features/compliance/format';
 import { useTdsStatement } from '@/features/compliance/hooks/useCompliance';
+import { complianceService } from '@/features/compliance/services/compliance.service';
 import { EmployeePicker } from '@/features/employees/components/employee-picker';
 import { localToday } from '@/lib/dates';
 
@@ -18,6 +20,7 @@ function TdsStatements() {
   const [year, setYear] = useState(current);
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const { data, error, isLoading, mutate } = useTdsStatement(employeeId, year);
+  const canExport = useHasPermission(Permissions.ComplianceExport);
 
   return (
     <>
@@ -35,7 +38,7 @@ function TdsStatements() {
       </div>
       {!employeeId ? <EmptyState title="Choose an employee" /> :
         error ? <ErrorState message={error.message} onRetry={() => mutate()} /> :
-          isLoading || !data ? <Skeleton className="h-96" /> : <TdsStatementView statement={data} />}
+          isLoading || !data ? <Skeleton className="h-96" /> : <TdsStatementView statement={data} onForm16={canExport ? () => complianceService.form16(data.employeeId, year) : undefined} />}
     </>
   );
 }

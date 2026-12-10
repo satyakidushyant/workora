@@ -242,15 +242,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             StatutoryRules.Amount(p, ProfessionalTax.Code))));
         var deducted = earlier.Sum(p => StatutoryRules.Amount(p, IncomeTax.Code));
 
-        var declaration = await _declarations.GetForEmployeeAsync(employeeId, year, cancellationToken);
-        var standing = declaration != null && declaration.Status != TaxDeclarationStatus.Rejected;
-        var regime = standing ? declaration!.Regime : TaxRegime.New;
-        // Once Finance closes proof checking, only what the verified proofs show counts (FR-29.5).
-        var declared = standing
-            ? new IncomeTax.Declared(declaration!.AllowedFor(TaxProofSection.Section80C), declaration.AllowedFor(TaxProofSection.Section80D),
-                declaration.AllowedFor(TaxProofSection.Rent), declaration.AllowedFor(TaxProofSection.HomeLoanInterest),
-                declaration.AllowedFor(TaxProofSection.Other))
-            : null;
+        var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employeeId, year, cancellationToken));
         return IncomeTax.Monthly(regime, paid, thisMonth, run.PeriodMonth, deducted, declared);
     }
 }
