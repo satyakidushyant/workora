@@ -8,4 +8,7 @@ public static class ErrorCodes
 
     /// <summary>A write was refused by a unique index.</summary>
     public const string DuplicateRecord = "DUPLICATE_RECORD";
+
+    /// <summary>Onboarding cannot start: the company's checklist has no items. The portal links to the checklist.</summary>
+    public const string OnboardingChecklistEmpty = "ONBOARDING_CHECKLIST_EMPTY";
 }

@@ -26,7 +26,7 @@ public static class OnboardingMessages
     public const string ItemNotFound = "Onboarding item not found.";
     public const string ItemUpdated = "Item updated.";
     public const string DocumentUploaded = "Document handed in.";
-    public const string ChecklistIsEmpty = "Set up the onboarding checklist first.";
+    public const string ChecklistIsEmpty = "This company's onboarding checklist is empty. Add items under Onboarding → Checklist first.";
     public const string ChooseEmployeeOfThisCompany = "Choose an employee of this company.";
     public const string EmployeeHasLeft = "This employee has left.";
     public const string AlreadyOnboarding = "This employee already has an onboarding.";

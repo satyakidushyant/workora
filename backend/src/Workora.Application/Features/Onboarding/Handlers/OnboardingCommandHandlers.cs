@@ -7,6 +7,7 @@ using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Errors;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -82,7 +83,7 @@ public class OnboardingCommandHandlers :
             return FieldFail<OnboardingDetailDto>("employeeId", OnboardingMessages.AlreadyOnboarding);
 
         var checklist = await _onboarding.GetChecklistAsync(companyId.Value, cancellationToken);
-        if (checklist.Count == 0) return ApiResponse<OnboardingDetailDto>.Fail(OnboardingMessages.ChecklistIsEmpty);
+        if (checklist.Count == 0) return ApiResponse<OnboardingDetailDto>.Fail(OnboardingMessages.ChecklistIsEmpty, errorCode: ErrorCodes.OnboardingChecklistEmpty);
 
         var onboarding = Domain.Entities.Onboarding.Start(companyId.Value, employee.Id, request.StartDate ?? employee.HireDate, checklist);
         await _onboarding.AddAsync(onboarding, cancellationToken);
