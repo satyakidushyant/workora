@@ -98,8 +98,8 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
             return ApiResponse<OrganizationDto>.Fail(PlatformMessages.UserWithOwnersEmailAlreadyExists);
         }
 
-        var plan = request.PlanId is { } planId
-            ? await _planRepository.GetFirstOrDefaultAsync(p => p.Id == planId && p.IsActive, cancellationToken)
+        var plan = request.PlanUuid is { } planUuid
+            ? await _planRepository.GetFirstOrDefaultAsync(p => p.Uuid == planUuid && p.IsActive, cancellationToken)
             : await _planRepository.GetFirstOrDefaultAsync(p => p.Code == DefaultPlanCode && p.IsActive, cancellationToken)
               ?? await _planRepository.GetFirstOrDefaultAsync(p => p.IsActive && p.IsPublic, cancellationToken);
         if (plan == null)
@@ -182,7 +182,6 @@ public class RegisterOrganizationCommandHandler : IRequestHandler<RegisterOrgani
 
         var dto = new OrganizationDto
         {
-            Id = company.Id,
             TenantUuid = tenant.Uuid,
             Name = company.Name,
             Code = company.Code,

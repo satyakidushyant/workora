@@ -14,7 +14,7 @@ public class ChangeTenantSubscriptionCommandValidator : AbstractValidator<Change
     /// </summary>
     public ChangeTenantSubscriptionCommandValidator()
     {
-        RuleFor(x => x.PlanId).GreaterThan(0);
+        RuleFor(x => x.PlanUuid).NotEmpty();
         RuleFor(x => x.Status).Must(s => s is "Active" or "Trial").WithMessage(PlatformMessages.StatusMustBeActiveOrTrial);
         RuleFor(x => x.EndDate).NotNull().When(x => x.Status == "Trial").WithMessage(PlatformMessages.TrialNeedsEndDate);
         RuleFor(x => x.SeatLimit).GreaterThan(0).When(x => x.SeatLimit.HasValue);

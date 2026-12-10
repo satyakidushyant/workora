@@ -14,6 +14,6 @@ public class DeleteSubscriptionPlanCommandValidator : AbstractValidator<DeleteSu
     /// </summary>
     public DeleteSubscriptionPlanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PlatformMessages.ValidSubscriptionPlanIDIsRequired);
+        RuleFor(x => x.Uuid).NotEmpty().WithMessage(PlatformMessages.ValidSubscriptionPlanIDIsRequired);
     }
 }

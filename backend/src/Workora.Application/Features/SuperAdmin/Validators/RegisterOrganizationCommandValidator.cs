@@ -37,7 +37,7 @@ public class RegisterOrganizationCommandValidator : AbstractValidator<RegisterOr
         RuleFor(x => x.FiscalYearStartMonth)
             .InclusiveBetween(1, 12).WithMessage(PlatformMessages.FiscalYearStartMonthMustBe);
 
-        RuleFor(x => x.PlanId)
-            .GreaterThan(0).When(x => x.PlanId.HasValue);
+        RuleFor(x => x.PlanUuid)
+            .NotEmpty().When(x => x.PlanUuid.HasValue);
     }
 }

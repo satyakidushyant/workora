@@ -50,13 +50,13 @@ export const platformService = {
     return { plan: unwrap(res), message: res.data.message };
   },
   /** Changes a plan, including switching it on or off. */
-  updatePlan: async (id: number, input: PlanInput & { isActive: boolean }) => {
-    const res = await api.put<ApiResponse<Plan>>(`${base}/plans/${id}`, { id, ...input }, { silent: true });
+  updatePlan: async (uuid: string, input: PlanInput & { isActive: boolean }) => {
+    const res = await api.put<ApiResponse<Plan>>(`${base}/plans/${uuid}`, input, { silent: true });
     return { plan: unwrap(res), message: res.data.message };
   },
   /** Deletes a plan no organization has ever used. */
-  deletePlan: async (id: number) => {
-    const res = await api.delete<ApiResponse<boolean>>(`${base}/plans/${id}`, { silent: true });
+  deletePlan: async (uuid: string) => {
+    const res = await api.delete<ApiResponse<boolean>>(`${base}/plans/${uuid}`, { silent: true });
     unwrap(res);
     return { message: res.data.message };
   },

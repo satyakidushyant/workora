@@ -34,7 +34,7 @@ public class DeleteSubscriptionPlanCommandHandler : IRequestHandler<DeleteSubscr
     /// </summary>
     public async Task<ApiResponse<bool>> Handle(DeleteSubscriptionPlanCommand request, CancellationToken cancellationToken)
     {
-        var plan = await _planRepository.GetByIdAsync(request.Id, cancellationToken);
+        var plan = await _planRepository.GetFirstOrDefaultAsync(p => p.Uuid == request.Uuid, cancellationToken);
         if (plan == null)
         {
             return ApiResponse<bool>.Fail(PlatformMessages.SubscriptionPlanNotFound);

@@ -52,7 +52,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
   if (isLoading || !org) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-48" /><Skeleton className="h-64" /></div>;
 
   const sub = org.subscription;
-  const planModules = new Set(plans?.find((p) => p.id === sub.planId)?.modules ?? []);
+  const planModules = new Set(plans?.find((p) => p.uuid === sub.planUuid)?.modules ?? []);
   const overrides = new Map(sub.overrides.map((o) => [o.moduleCode, o.isEnabled]));
 
   const toggleModule = async (code: string) => {

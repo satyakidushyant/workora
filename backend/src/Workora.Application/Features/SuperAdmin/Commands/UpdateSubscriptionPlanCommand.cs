@@ -9,7 +9,7 @@ namespace Workora.Application.Features.SuperAdmin.Commands;
 /// Command to update an existing platform subscription plan.
 /// </summary>
 public record UpdateSubscriptionPlanCommand(
-    int Id,
+    Guid Uuid,
     string Name,
     string Description,
     decimal Price,

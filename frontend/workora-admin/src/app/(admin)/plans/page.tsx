@@ -30,8 +30,8 @@ export default function PlansPage() {
     const { plan, action } = pending;
     try {
       const { message } = action === 'delete'
-        ? await svc.deletePlan(plan.id)
-        : await svc.updatePlan(plan.id, {
+        ? await svc.deletePlan(plan.uuid)
+        : await svc.updatePlan(plan.uuid, {
           name: plan.name, description: plan.description ?? '', price: plan.price, billingCycle: plan.billingCycle,
           maxEmployees: plan.maxEmployees ?? 1, maxCompanies: plan.maxCompanies ?? 1, trialDays: plan.trialDays, isPublic: plan.isPublic,
           modules: null, isActive: action === 'activate',
@@ -84,7 +84,7 @@ export default function PlansPage() {
       <PageHeader title={M.Title} description={M.Description}
         actions={<Button onClick={() => setEditing({ plan: null })}><Plus className="h-4 w-4" aria-hidden /> {M.NewPlan}</Button>} />
       <Card>
-        <DataTable columns={columns} rows={data} rowKey={(p) => String(p.id)} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+        <DataTable columns={columns} rows={data} rowKey={(p) => p.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       </Card>
       <PlanModal open={!!editing} plan={editing?.plan ?? null} onClose={() => setEditing(null)} onDone={refresh} />
       {confirm && (

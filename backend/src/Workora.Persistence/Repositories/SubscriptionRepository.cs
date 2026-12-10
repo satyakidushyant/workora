@@ -21,8 +21,8 @@ public sealed class SubscriptionRepository : ISubscriptionRepository
     }
 
     /// <inheritdoc />
-    public Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken cancellationToken = default) =>
-        _db.SubscriptionPlans.Include(p => p.Modules).FirstOrDefaultAsync(p => p.Id == planId, cancellationToken);
+    public Task<SubscriptionPlan?> GetPlanWithModulesAsync(Guid planUuid, CancellationToken cancellationToken = default) =>
+        _db.SubscriptionPlans.Include(p => p.Modules).FirstOrDefaultAsync(p => p.Uuid == planUuid, cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken cancellationToken = default) =>

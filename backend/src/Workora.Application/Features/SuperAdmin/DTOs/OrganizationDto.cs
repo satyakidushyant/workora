@@ -6,11 +6,6 @@ namespace Workora.Application.Features.SuperAdmin.DTOs;
 public class OrganizationDto
 {
     /// <summary>
-    /// Gets or sets the company identifier.
-    /// </summary>
-    public int Id { get; set; }
-
-    /// <summary>
     /// The uuid of the owning tenant. Platform users send it as <c>X-Tenant-Id</c> to open the organization in support mode.
     /// </summary>
     public Guid TenantUuid { get; set; }

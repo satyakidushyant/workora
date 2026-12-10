@@ -8,7 +8,7 @@ namespace Workora.Domain.Interfaces;
 public interface ISubscriptionRepository
 {
     /// <summary>Gets a plan with its modules (tracked).</summary>
-    Task<SubscriptionPlan?> GetPlanWithModulesAsync(int planId, CancellationToken cancellationToken = default);
+    Task<SubscriptionPlan?> GetPlanWithModulesAsync(Guid planUuid, CancellationToken cancellationToken = default);
 
     /// <summary>Gets every plan with its modules (not tracked).</summary>
     Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken cancellationToken = default);

@@ -142,6 +142,19 @@ public class TenancyArchitectureTests
     }
 
     [Fact]
+    public void Platform_routes_name_organizations_and_plans_by_uuid()
+    {
+        var intRoutes = typeof(RequiresModuleAttribute).Assembly.GetTypes()
+            .Where(t => typeof(ControllerBase).IsAssignableFrom(t) && t.Name.StartsWith("SuperAdmin", StringComparison.Ordinal))
+            .SelectMany(t => t.GetMethods())
+            .SelectMany(m => m.GetCustomAttributes<Microsoft.AspNetCore.Mvc.Routing.HttpMethodAttribute>().Select(a => $"{m.Name}: {a.Template}"))
+            .Where(route => route.Contains(":int}", StringComparison.Ordinal))
+            .ToList();
+
+        intRoutes.Should().BeEmpty("organizations and plans are named by uuid on the platform API, never by internal id (FR-02.12)");
+    }
+
+    [Fact]
     public void IgnoreQueryFilters_is_used_only_in_allowed_places()
     {
         var offenders = SourceFiles()

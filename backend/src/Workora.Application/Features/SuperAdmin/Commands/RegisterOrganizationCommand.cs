@@ -18,7 +18,7 @@ namespace Workora.Application.Features.SuperAdmin.Commands;
 /// <param name="FiscalYearStartMonth">Fiscal year start month (default April).</param>
 /// <param name="Currency">Company currency (default INR).</param>
 /// <param name="Address">Company address.</param>
-/// <param name="PlanId">The plan for the trial; the default public plan when omitted.</param>
+/// <param name="PlanUuid">The plan for the trial; the default public plan when omitted.</param>
 /// <param name="OwnerEmail">The owner's sign-in email; <paramref name="Email"/> when omitted.</param>
 /// <param name="OwnerFirstName">The owner's first name.</param>
 /// <param name="OwnerLastName">The owner's last name.</param>
@@ -33,7 +33,7 @@ public record RegisterOrganizationCommand(
     int FiscalYearStartMonth = 4,
     string Currency = "INR",
     string? Address = null,
-    int? PlanId = null,
+    Guid? PlanUuid = null,
     string? OwnerEmail = null,
     string? OwnerFirstName = null,
     string? OwnerLastName = null) : IRequest<ApiResponse<OrganizationDto>>;

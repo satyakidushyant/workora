@@ -19,19 +19,21 @@ public class SubscriptionPlanTests
     private readonly Mock<ITenantSnapshotProvider> _snapshots = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
     private readonly SubscriptionPlan _plan;
+    private static readonly Guid PlanUuid = Guid.Parse("7a0f3c52-1111-4c2e-9d1a-0000000000a7");
 
     public SubscriptionPlanTests()
     {
         _plan = SubscriptionPlan.Create("Starter", "Small teams", 999, 25, SubscriptionBillingCycle.Monthly, "STARTER");
         _plan.Id = 7;
-        _subscriptions.Setup(s => s.GetPlanWithModulesAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(_plan);
+        _plan.Uuid = PlanUuid;
+        _subscriptions.Setup(s => s.GetPlanWithModulesAsync(PlanUuid, It.IsAny<CancellationToken>())).ReturnsAsync(_plan);
         _subscriptions.Setup(s => s.GetTenantUuidsOnPlanAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<Guid>());
     }
 
     private UpdateSubscriptionPlanCommandHandler Handler() => new(_subscriptions.Object, _snapshots.Object, _unitOfWork.Object);
 
     private static UpdateSubscriptionPlanCommand Update(bool isActive = true, List<string>? modules = null) =>
-        new(7, "Starter", "Small teams", 999, 25, SubscriptionBillingCycle.Monthly, isActive, 1, 14, true, modules);
+        new(PlanUuid, "Starter", "Small teams", 999, 25, SubscriptionBillingCycle.Monthly, isActive, 1, 14, true, modules);
 
     private static CreateSubscriptionPlanCommand Create(string? code = "GROWTH", List<string>? modules = null, int maxCompanies = 1, int trialDays = 14) =>
         new("Growth", "Growing teams", 2999, 100, SubscriptionBillingCycle.Monthly, code, maxCompanies, trialDays, true, modules);

@@ -70,7 +70,7 @@ public class TenantAdministrationHandler :
             return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.CancelledOrganizationCannotGetNewSubscription);
         }
 
-        var plan = await _subscriptions.GetPlanWithModulesAsync(request.PlanId, cancellationToken);
+        var plan = await _subscriptions.GetPlanWithModulesAsync(request.PlanUuid, cancellationToken);
         if (plan == null || !plan.IsActive)
         {
             return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);

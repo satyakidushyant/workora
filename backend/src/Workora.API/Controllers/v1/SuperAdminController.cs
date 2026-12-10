@@ -74,10 +74,10 @@ public class SuperAdminController : ControllerBase
     /// <param name="command">The update payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated subscription plan.</returns>
-    [HttpPut("plans/{id:int}")]
-    public async Task<ApiResponse<SubscriptionPlanDto>> UpdatePlan(int id, [FromBody] UpdateSubscriptionPlanCommand command, CancellationToken cancellationToken = default)
+    [HttpPut("plans/{uuid:guid}")]
+    public async Task<ApiResponse<SubscriptionPlanDto>> UpdatePlan(Guid uuid, [FromBody] UpdateSubscriptionPlanCommand command, CancellationToken cancellationToken = default)
     {
-        return await _mediator.Send(command with { Id = id }, cancellationToken);
+        return await _mediator.Send(command with { Uuid = uuid }, cancellationToken);
     }
 
     /// <summary>
@@ -86,10 +86,10 @@ public class SuperAdminController : ControllerBase
     /// <param name="id">The subscription plan ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Confirmation of deletion.</returns>
-    [HttpDelete("plans/{id:int}")]
-    public async Task<ApiResponse<bool>> DeletePlan(int id, CancellationToken cancellationToken = default)
+    [HttpDelete("plans/{uuid:guid}")]
+    public async Task<ApiResponse<bool>> DeletePlan(Guid uuid, CancellationToken cancellationToken = default)
     {
-        return await _mediator.Send(new DeleteSubscriptionPlanCommand(id), cancellationToken);
+        return await _mediator.Send(new DeleteSubscriptionPlanCommand(uuid), cancellationToken);
     }
 
     #endregion
@@ -117,55 +117,6 @@ public class SuperAdminController : ControllerBase
     public async Task<ApiResponse<OrganizationDto>> RegisterOrganization([FromBody] RegisterOrganizationCommand command, CancellationToken cancellationToken = default)
     {
         return await _mediator.Send(command, cancellationToken);
-    }
-
-    /// <summary>
-    /// Retrieves detailed information for a single organization.
-    /// </summary>
-    /// <param name="id">The organization ID.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The organization details.</returns>
-    [HttpGet("organizations/{id:int}")]
-    public async Task<ApiResponse<OrganizationDto>> GetOrganizationById(int id, CancellationToken cancellationToken = default)
-    {
-        return await _mediator.Send(new GetOrganizationByIdQuery(id), cancellationToken);
-    }
-
-    /// <summary>
-    /// Updates an existing organization profile.
-    /// </summary>
-    /// <param name="id">The organization ID.</param>
-    /// <param name="command">The update payload.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The updated organization.</returns>
-    [HttpPut("organizations/{id:int}")]
-    public async Task<ApiResponse<OrganizationDto>> UpdateOrganization(int id, [FromBody] UpdateOrganizationCommand command, CancellationToken cancellationToken = default)
-    {
-        return await _mediator.Send(command with { Id = id }, cancellationToken);
-    }
-
-    /// <summary>
-    /// Suspends a tenant organization.
-    /// </summary>
-    /// <param name="id">The organization ID.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Confirmation of suspension.</returns>
-    [HttpPatch("organizations/{id:int}/suspend")]
-    public async Task<ApiResponse<bool>> SuspendOrganization(int id, CancellationToken cancellationToken = default)
-    {
-        return await _mediator.Send(new SuspendOrganizationCommand(id), cancellationToken);
-    }
-
-    /// <summary>
-    /// Reactivates a suspended tenant organization.
-    /// </summary>
-    /// <param name="id">The organization ID.</param>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>Confirmation of reactivation.</returns>
-    [HttpPatch("organizations/{id:int}/reactivate")]
-    public async Task<ApiResponse<bool>> ReactivateOrganization(int id, CancellationToken cancellationToken = default)
-    {
-        return await _mediator.Send(new ReactivateOrganizationCommand(id), cancellationToken);
     }
 
     /// <summary>

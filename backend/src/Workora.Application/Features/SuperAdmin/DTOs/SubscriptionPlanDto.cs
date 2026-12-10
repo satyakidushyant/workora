@@ -8,8 +8,8 @@ namespace Workora.Application.Features.SuperAdmin.DTOs;
 /// </summary>
 public class SubscriptionPlanDto
 {
-    /// <summary>Gets or sets the id.</summary>
-    public int Id { get; set; }
+    /// <summary>Gets or sets the uuid, the plan's only identifier outside the API (FR-02.12).</summary>
+    public Guid Uuid { get; set; }
 
     /// <summary>Gets or sets the unique code.</summary>
     public string Code { get; set; } = string.Empty;
@@ -47,7 +47,7 @@ public class SubscriptionPlanDto
     /// <summary>Maps a plan (with its modules loaded).</summary>
     public static SubscriptionPlanDto From(SubscriptionPlan plan) => new()
     {
-        Id = plan.Id,
+        Uuid = plan.Uuid,
         Code = plan.Code,
         Name = plan.Name,
         Description = plan.Description ?? string.Empty,

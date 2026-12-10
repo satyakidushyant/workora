@@ -174,7 +174,7 @@ export function EditProfileModal({ org, open, onOpenChange, onDone }: {
   );
 }
 
-const subscriptionFields = ['planId', 'status', 'endDate', 'seatLimit', 'companyLimit'] as const;
+const subscriptionFields = ['planUuid', 'status', 'endDate', 'seatLimit', 'companyLimit'] as const;
 
 export function SubscriptionModal({ org, plans, open, onOpenChange, onDone }: {
   org: TenantProfile; plans: Plan[]; open: boolean; onOpenChange: (v: boolean) => void; onDone: (p: TenantProfile) => void;
@@ -184,7 +184,7 @@ export function SubscriptionModal({ org, plans, open, onOpenChange, onDone }: {
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<SubscriptionForm>({
     resolver: zodResolver(subscriptionSchema),
     values: {
-      planId: sub.planId ?? 0,
+      planUuid: sub.planUuid ?? '',
       status: sub.status === 'Trial' ? 'Trial' : 'Active',
       endDate: sub.endDate ?? '',
       seatLimit: sub.seatLimit?.toString() ?? '',
@@ -196,7 +196,7 @@ export function SubscriptionModal({ org, plans, open, onOpenChange, onDone }: {
     setFormError(null);
     try {
       const profile = await platformService.changeSubscription(org.uuid, {
-        planId: v.planId,
+        planUuid: v.planUuid,
         status: v.status,
         endDate: v.endDate || null,
         seatLimit: v.seatLimit ? Number(v.seatLimit) : null,
@@ -219,9 +219,9 @@ export function SubscriptionModal({ org, plans, open, onOpenChange, onDone }: {
     >
       <form id="sub-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-2">
         {formError && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{formError}</p>}
-        <Field label="Plan" htmlFor="sub-plan" error={errors.planId?.message} className="sm:col-span-2">
-          <Select id="sub-plan" {...register('planId', { valueAsNumber: true })}>
-            {plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        <Field label="Plan" htmlFor="sub-plan" error={errors.planUuid?.message} className="sm:col-span-2">
+          <Select id="sub-plan" {...register('planUuid')}>
+            {plans.map((p) => <option key={p.uuid} value={p.uuid}>{p.name}</option>)}
           </Select>
         </Field>
         <Field label="Status" htmlFor="sub-status"><Select id="sub-status" {...register('status')}><option>Active</option><option>Trial</option></Select></Field>

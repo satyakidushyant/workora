@@ -37,7 +37,7 @@ public class UpdateSubscriptionPlanCommandHandler : IRequestHandler<UpdateSubscr
     /// </summary>
     public async Task<ApiResponse<SubscriptionPlanDto>> Handle(UpdateSubscriptionPlanCommand request, CancellationToken cancellationToken)
     {
-        var plan = await _subscriptions.GetPlanWithModulesAsync(request.Id, cancellationToken);
+        var plan = await _subscriptions.GetPlanWithModulesAsync(request.Uuid, cancellationToken);
         if (plan == null)
         {
             return ApiResponse<SubscriptionPlanDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);

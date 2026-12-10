@@ -5,7 +5,7 @@ export interface ModuleOverride {
 }
 
 export interface TenantSubscription {
-  planId: number | null;
+  planUuid: string | null;
   planCode: string | null;
   planName: string | null;
   status: string | null;

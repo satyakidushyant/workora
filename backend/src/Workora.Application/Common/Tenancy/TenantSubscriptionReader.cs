@@ -32,7 +32,7 @@ public sealed class TenantSubscriptionReader : ITenantSubscriptionReader
 
         return new TenantSubscriptionDto
         {
-            PlanId = current?.PlanId,
+            PlanUuid = current?.Plan.Uuid,
             PlanCode = current?.Plan.Code,
             PlanName = current?.Plan.Name,
             Status = current?.Status.ToString(),

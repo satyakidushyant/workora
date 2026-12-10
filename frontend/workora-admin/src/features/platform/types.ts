@@ -30,7 +30,6 @@ export interface PlatformMetrics {
 }
 
 export interface Organization {
-  id: number;
   tenantUuid: string;
   name: string;
   code: string;
@@ -51,7 +50,7 @@ export const BillingCycle = { 1: 'month', 2: 'year' } as const;
 export type BillingCycleCode = keyof typeof BillingCycle;
 
 export interface Plan {
-  id: number;
+  uuid: string;
   code: string;
   name: string;
   description: string | null;
@@ -95,14 +94,14 @@ export interface CreateOrganizationInput {
   phone?: string;
   currency: string;
   fiscalYearStartMonth: number;
-  planId?: number;
+  planUuid?: string;
   ownerEmail: string;
   ownerFirstName: string;
   ownerLastName: string;
 }
 
 export interface ChangeSubscriptionInput {
-  planId: number;
+  planUuid: string;
   status: 'Active' | 'Trial';
   endDate: string | null;
   seatLimit: number | null;

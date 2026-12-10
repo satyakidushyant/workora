@@ -42,7 +42,7 @@ export function PlanModal({ open, plan, onClose, onDone }: { open: boolean; plan
     };
     try {
       const { message } = plan
-        ? await svc.updatePlan(plan.id, { ...input, isActive: plan.isActive })
+        ? await svc.updatePlan(plan.uuid, { ...input, isActive: plan.isActive })
         : await svc.createPlan({ ...input, code: form.code || undefined });
       toast.success(message || M.Done);
       onClose();

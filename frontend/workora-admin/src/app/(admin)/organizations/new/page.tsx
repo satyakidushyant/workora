@@ -15,7 +15,7 @@ import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { toast } from '@workora/shared/store/toast.store';
 import { PlatformMessages } from '@/features/platform/messages';
 
-const fields = ['name', 'code', 'email', 'phone', 'currency', 'fiscalYearStartMonth', 'planId', 'ownerEmail', 'ownerFirstName', 'ownerLastName'] as const;
+const fields = ['name', 'code', 'email', 'phone', 'currency', 'fiscalYearStartMonth', 'planUuid', 'ownerEmail', 'ownerFirstName', 'ownerLastName'] as const;
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 export default function NewOrganizationPage() {
@@ -56,10 +56,10 @@ export default function NewOrganizationPage() {
             <Field label="Financial year starts in" htmlFor="fy" error={errors.fiscalYearStartMonth?.message}>
               <Select id="fy" {...register('fiscalYearStartMonth', { valueAsNumber: true })}>{months.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}</Select>
             </Field>
-            <Field label="Plan" htmlFor="planId" error={errors.planId?.message} className="sm:col-span-2">
-              <Select id="planId" aria-invalid={!!errors.planId} defaultValue="" {...register('planId', { valueAsNumber: true })}>
+            <Field label="Plan" htmlFor="planUuid" error={errors.planUuid?.message} className="sm:col-span-2">
+              <Select id="planUuid" aria-invalid={!!errors.planUuid} defaultValue="" {...register('planUuid')}>
                 <option value="" disabled>Choose a plan</option>
-                {plans?.filter((p) => p.isActive).map((p) => <option key={p.id} value={p.id}>{p.name}{p.trialDays ? ` (${p.trialDays}-day trial)` : ''}</option>)}
+                {plans?.filter((p) => p.isActive).map((p) => <option key={p.uuid} value={p.uuid}>{p.name}{p.trialDays ? ` (${p.trialDays}-day trial)` : ''}</option>)}
               </Select>
             </Field>
           </CardBody>

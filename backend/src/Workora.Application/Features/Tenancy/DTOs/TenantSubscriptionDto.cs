@@ -5,8 +5,8 @@ namespace Workora.Application.Features.Tenancy.DTOs;
 /// </summary>
 public sealed class TenantSubscriptionDto
 {
-    /// <summary>Gets or sets the plan id.</summary>
-    public int? PlanId { get; set; }
+    /// <summary>Gets or sets the plan uuid.</summary>
+    public Guid? PlanUuid { get; set; }
 
     /// <summary>Gets or sets the plan code.</summary>
     public string? PlanCode { get; set; }

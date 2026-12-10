@@ -82,7 +82,6 @@ public class GetOrganizationsQueryHandler : IRequestHandler<GetOrganizationsQuer
             var subscription = await _subscriptions.ReadAsync(tenant.Id, cancellationToken);
             items.Add(new OrganizationDto
             {
-                Id = tenant.Id,
                 TenantUuid = tenant.Uuid,
                 Name = tenant.Name,
                 Code = tenant.Code,

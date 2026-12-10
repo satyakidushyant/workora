@@ -327,7 +327,7 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-02.9 | **New (3.0)** On cancellation the system shall revoke all sessions of the tenant, schedule a full data export (CSV + documents) available to platform users for 90 days, and schedule purge after 90 days. Purge hard-deletes tenant rows and keeps one platform audit record. | Should | P5 |
 | FR-02.10 | **Revised (3.0, was FR-02.4)** The system shall expose tenant usage metrics to platform users: tenants by status, MRR, seats sold vs used, companies per tenant, module usage. | Should | P4 |
 | FR-02.11 | **New (3.0)** A TenantAdmin shall be able to view and update the organization profile (`GET/PUT /api/v1/tenant`) and see plan, seat usage, company usage and licensed modules. | Must | P3 |
-| FR-02.12 | **New (3.0)** Organization routes on the platform API shall identify tenants by Uuid (`/superadmin/organizations/{uuid}`), never by internal id. | Must | P3 |
+| FR-02.12 | **New (3.0)** Organization routes on the platform API shall identify tenants by Uuid (`/superadmin/organizations/{uuid}`), never by internal id. *As built (2026-12-10): the number-based organization routes are removed; plans are also named by uuid (edit, delete, registration, subscription change) and neither list returns the internal id. An architecture test refuses any `:int` route on the platform controllers.* | Must | P3 |
 
 **Tenant status access rules (FR-02.8)**
 

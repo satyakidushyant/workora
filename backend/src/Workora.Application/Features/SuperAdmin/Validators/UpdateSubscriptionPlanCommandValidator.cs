@@ -16,7 +16,7 @@ public class UpdateSubscriptionPlanCommandValidator : AbstractValidator<UpdateSu
     /// </summary>
     public UpdateSubscriptionPlanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PlatformMessages.ValidSubscriptionPlanIDIsRequired);
+        RuleFor(x => x.Uuid).NotEmpty().WithMessage(PlatformMessages.ValidSubscriptionPlanIDIsRequired);
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage(PlatformMessages.PlanNameIsRequired)
             .MaximumLength(PlanLimits.NameMaxLength).WithMessage(PlatformMessages.PlanNameMustNotExceed100);

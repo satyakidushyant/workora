@@ -8,7 +8,7 @@ export const createOrganizationSchema = z.object({
   phone: z.string().trim().max(20).optional(),
   currency: z.string().length(3),
   fiscalYearStartMonth: z.number().int().min(1).max(12),
-  planId: z.number().int().positive(PlatformMessages.ChoosePlan),
+  planUuid: z.uuid(PlatformMessages.ChoosePlan),
   ownerEmail: z.email(PlatformMessages.EnterOwnerEmail),
   ownerFirstName: z.string().trim().min(1, PlatformMessages.Required).max(100),
   ownerLastName: z.string().trim().min(1, PlatformMessages.Required).max(100),
@@ -41,7 +41,7 @@ export type OrganizationProfileForm = z.infer<typeof organizationProfileSchema>;
 export type StatusReasonForm = z.infer<typeof noReasonSchema>;
 
 export const subscriptionSchema = z.object({
-  planId: z.number().int().positive(PlatformMessages.ChoosePlan),
+  planUuid: z.uuid(PlatformMessages.ChoosePlan),
   status: z.enum(['Active', 'Trial']),
   endDate: z.string().optional(),
   seatLimit: z.string().regex(/^\d*$/, PlatformMessages.WholeNumber).optional(),

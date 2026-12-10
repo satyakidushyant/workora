@@ -6,4 +6,4 @@ namespace Workora.Application.Features.SuperAdmin.Commands;
 /// <summary>
 /// Command to delete a platform subscription plan.
 /// </summary>
-public record DeleteSubscriptionPlanCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteSubscriptionPlanCommand(Guid Uuid) : IRequest<ApiResponse<bool>>;
