@@ -27,7 +27,7 @@ export const RecruitmentMessages = {
   GiveReason: 'Give a reason',
   WriteSomething: 'Write something',
   ChooseBranch: 'Choose a branch',
-  EnterNationalId: 'Enter the national ID',
+  EnterNationalId: 'Enter the national ID, at least 4 characters',
   EnterDateOfBirth: 'Enter the date of birth',
   ChooseGender: 'Choose an option',
   ChooseMaritalStatus: 'Choose an option',

@@ -3,7 +3,7 @@ export const EmployeeMessages = {
   Required: 'Required',
   EnterValidEmail: 'Enter a valid email',
   DigitsSpacesAndOnly: 'Digits, spaces and + - ( ) only',
-  EnterNationalID: 'Enter the national ID',
+  EnterNationalID: 'Enter the national ID, at least 4 characters',
   EnterDateOfBirth: 'Enter the date of birth',
   EnterHireDate: 'Enter the hire date',
   HireDateMustBeAfter: 'Hire date must be after the date of birth',
