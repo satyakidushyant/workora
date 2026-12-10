@@ -18,7 +18,7 @@ public static class PlatformMessages
     public const string SubscriptionPlansRetrieved = "Subscription plans retrieved successfully.";
     public const string SuperAdminMetricsRetrieved = "Global platform metrics retrieved successfully.";
     public const string PlanWithCodeAlreadyExistsFormat = "A plan with code {0} already exists.";
-    public const string ThisPlanIsUsedByAt = "This plan is used by at least one organization and cannot be deleted. Deactivate it instead.";
+    public const string ThisPlanIsUsedByAt = "This plan is or was used by an organization, so it cannot be deleted. Deactivate it instead.";
     public const string UserWithOwnersEmailAlreadyExists = "A user with the owner's email already exists.";
     public const string TenantAdminRoleIsMissingRunDatabase = "The TenantAdmin role is missing. Run the database seeder.";
     public const string SuspendedByPlatformAdministrator = "Suspended by platform administrator.";
@@ -36,6 +36,15 @@ public static class PlatformMessages
     public const string PriceCannotBeNegative = "Price cannot be negative.";
     public const string MaxEmployeesMustBeGreaterThan = "Max employees must be greater than zero.";
     public const string ValidSubscriptionPlanIDIsRequired = "Valid subscription plan ID is required.";
+    public const string PlanCodeInvalid = "Plan code may contain only letters, digits, underscores and hyphens, up to 30 characters.";
+    public const string PlanDescriptionTooLong = "Plan description must not exceed 500 characters.";
+    public const string PlanPriceTooHigh = "Price must not exceed 10,000,000.";
+    public const string PlanMaxEmployeesTooHigh = "Max employees must not exceed 1,000,000.";
+    public const string PlanMaxCompaniesRange = "Max companies must be between 1 and 1,000.";
+    public const string PlanTrialDaysRange = "Trial days must be between 0 and 365.";
+    public const string PlanBillingCycleInvalid = "Billing cycle must be monthly or yearly.";
+    public const string PlanUnknownModuleFormat = "Unknown module: {0}.";
+    public const string LastActivePlan = "This is the only active plan. Create or activate another plan before deactivating it, so new organizations can still be registered.";
     public const string ValidOrganizationIDIsRequired = "Valid organization ID is required.";
     public const string OrganizationNameIsRequired = "Organization name is required.";
     public const string OrganizationNameMustNotExceed150 = "Organization name must not exceed 150 characters.";

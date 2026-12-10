@@ -13,8 +13,11 @@ public interface ISubscriptionRepository
     /// <summary>Gets every plan with its modules (not tracked).</summary>
     Task<IReadOnlyList<SubscriptionPlan>> GetPlansWithModulesAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Returns whether any current subscription uses the plan.</summary>
+    /// <summary>Returns whether any subscription, current or past, uses the plan (FR-01.2).</summary>
     Task<bool> IsPlanInUseAsync(int planId, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns whether an active plan other than <paramref name="planId"/> exists.</summary>
+    Task<bool> AnyOtherActivePlanAsync(int planId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the uuids of tenants whose current subscription uses the plan (to clear their cache).</summary>
     Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken cancellationToken = default);

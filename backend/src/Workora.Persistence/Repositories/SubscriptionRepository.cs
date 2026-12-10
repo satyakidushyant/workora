@@ -30,7 +30,11 @@ public sealed class SubscriptionRepository : ISubscriptionRepository
 
     /// <inheritdoc />
     public Task<bool> IsPlanInUseAsync(int planId, CancellationToken cancellationToken = default) =>
-        _db.TenantSubscriptions.IgnoreQueryFilters([QueryFilters.Tenant]).AnyAsync(s => s.PlanId == planId && s.IsCurrent, cancellationToken);
+        _db.TenantSubscriptions.IgnoreQueryFilters([QueryFilters.Tenant]).AnyAsync(s => s.PlanId == planId, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<bool> AnyOtherActivePlanAsync(int planId, CancellationToken cancellationToken = default) =>
+        _db.SubscriptionPlans.AnyAsync(p => p.Id != planId && p.IsActive, cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Guid>> GetTenantUuidsOnPlanAsync(int planId, CancellationToken cancellationToken = default) =>

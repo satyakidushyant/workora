@@ -303,6 +303,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | AC-01.3 | SuperAdmin enables `PERFORMANCE` override for that tenant | Endpoint works within 5 minutes (tenant cache TTL) or immediately after cache eviction |
 | AC-01.4 | Plan change from Starter to Professional | New current subscription row; old row kept with `is_current = false` |
 
+**As built (2026-12-10), plan management (FR-01.1, FR-01.2):** the admin app's Plans page lets a SuperAdmin create a plan, edit it, deactivate or activate it and delete it. The form takes name, code (letters, digits, - and _, up to 30, upper-cased, fixed once created), description, price, monthly or yearly billing, maximum employees and companies, trial days (0 to 365), public or private, and the optional modules; the 13 core modules are always included. Unknown modules are refused. Changing a plan's modules applies at once to organizations on it. An inactive plan cannot be given to a new organization, and the last active plan cannot be deactivated. A plan that any subscription, current or past, uses cannot be deleted.
+
 ---
 
 ### 3.2 Organizations (Tenants) & Multi-Tenant Management

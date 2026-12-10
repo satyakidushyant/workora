@@ -43,6 +43,12 @@ public class UpdateSubscriptionPlanCommandHandler : IRequestHandler<UpdateSubscr
             return ApiResponse<SubscriptionPlanDto>.Fail(PlatformMessages.SubscriptionPlanNotFound);
         }
 
+        // Registering an organization needs an active plan, so the last one cannot be switched off (FR-01.1).
+        if (plan.IsActive && !request.IsActive && !await _subscriptions.AnyOtherActivePlanAsync(plan.Id, cancellationToken))
+        {
+            return ApiResponse<SubscriptionPlanDto>.Fail(PlatformMessages.LastActivePlan);
+        }
+
         plan.Update(
             request.Name,
             request.Description,

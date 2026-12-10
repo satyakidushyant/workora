@@ -47,6 +47,19 @@ export interface Plan {
   modules: string[];
 }
 
+/** What the API takes to create a plan or change it (FR-01.1). Core modules are always added by the API. */
+export interface PlanInput {
+  name: string;
+  description: string;
+  price: number;
+  billingCycle: BillingCycleCode;
+  maxEmployees: number;
+  maxCompanies: number;
+  trialDays: number;
+  isPublic: boolean;
+  modules: string[] | null;
+}
+
 export interface CreateOrganizationInput {
   name: string;
   code: string;

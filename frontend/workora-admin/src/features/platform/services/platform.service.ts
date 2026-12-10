@@ -2,7 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { CompanySettings, CompanySettingValue } from '@workora/shared/types/settings';
-import type { ChangeSubscriptionInput, CreateOrganizationInput, ModuleOverride, Organization, Plan, PlatformMetrics, TenantProfile } from '../types';
+import type { ChangeSubscriptionInput, CreateOrganizationInput, ModuleOverride, Organization, Plan, PlanInput, PlatformMetrics, TenantProfile } from '../types';
 
 const base = '/api/v1/superadmin';
 
@@ -16,6 +16,22 @@ export interface OrganizationQuery {
 export const platformService = {
   metrics: async () => unwrap(await api.get<ApiResponse<PlatformMetrics>>(`${base}/metrics`)),
   plans: async () => unwrap(await api.get<ApiResponse<Plan[]>>(`${base}/plans`)),
+  /** Creates a plan; returns the API message with it. */
+  createPlan: async (input: PlanInput & { code?: string }) => {
+    const res = await api.post<ApiResponse<Plan>>(`${base}/plans`, input, { silent: true });
+    return { plan: unwrap(res), message: res.data.message };
+  },
+  /** Changes a plan, including switching it on or off. */
+  updatePlan: async (id: number, input: PlanInput & { isActive: boolean }) => {
+    const res = await api.put<ApiResponse<Plan>>(`${base}/plans/${id}`, { id, ...input }, { silent: true });
+    return { plan: unwrap(res), message: res.data.message };
+  },
+  /** Deletes a plan no organization has ever used. */
+  deletePlan: async (id: number) => {
+    const res = await api.delete<ApiResponse<boolean>>(`${base}/plans/${id}`, { silent: true });
+    unwrap(res);
+    return { message: res.data.message };
+  },
   /** The platform defaults of the company settings. */
   settings: async () => unwrap(await api.get<ApiResponse<CompanySettings>>(`${base}/settings`)),
   /** Changes platform defaults; a null value goes back to the built-in one. */

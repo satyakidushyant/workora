@@ -2085,6 +2085,8 @@ Workora.Application/Features/{Module}/
 - **Queries**: `GetSubscriptionPlanByIdQuery`, `ListSubscriptionPlansQuery`
 - **Invariants**: Plan deletion is blocked while any `tenant_subscriptions` row with `is_current` references it (`FR-01.2`). Plan tables are Platform scope (no `tenant_id`). Changing a plan's modules evicts every `tenant:{uuid}` cache entry on that plan.
 
+- **As built (2026-12-10), plan management (FR-01.1, FR-01.2)**: `CreateSubscriptionPlanCommandValidator` and `UpdateSubscriptionPlanCommandValidator` apply `PlanLimits` (name 100, code 30 matching `^[A-Za-z0-9_-]+$`, description 500, price up to 10,000,000, employees 1 to 1,000,000, companies 1 to 1,000, trial 0 to 365), a known billing cycle and `ModuleCodes.IsKnown` for each module. `UpdateSubscriptionPlanCommandHandler` refuses to deactivate the last active plan (`ISubscriptionRepository.AnyOtherActivePlanAsync`). `IsPlanInUseAsync` now counts past subscriptions too, so a plan used before cannot be deleted. Admin app: `app/(admin)/plans/page.tsx` with `features/platform/components/plan-modal.tsx`; module names and the core list are in `packages/shared/constants/modules.ts`.
+
 ### 12.2 Organizations & Multi-Tenant Management [FR-02]
 - **Primary Actor**: Super Admin (Level 1)
 - **Traceability**: `FR-02.1` to `FR-02.5`

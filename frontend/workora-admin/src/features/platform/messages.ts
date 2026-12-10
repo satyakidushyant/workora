@@ -1,3 +1,35 @@
+/** Field limits of a plan; they match the API (PlanLimits). */
+export const PlanLimits = { NameMax: 100, CodeMax: 30, DescriptionMax: 500, PriceMax: 10_000_000, EmployeesMax: 1_000_000, CompaniesMax: 1_000, TrialDaysMax: 365 } as const;
+
+/** Text of the Plans page and its forms (FR-01.1). */
+export const PlanMessages = {
+  Title: 'Plans',
+  Description: 'Subscription plans: what each costs, how many employees and companies it allows, and which modules it includes.',
+  NewPlan: 'New plan',
+  NewPlanTitle: 'New plan',
+  EditPlanTitle: (name: string) => `Edit ${name}`,
+  PlanText: 'Organizations on this plan get its modules at once. Their own employee and company limits stay as set on their subscription.',
+  Plan: 'Plan', Price: 'Price', Employees: 'Employees', Companies: 'Companies', Modules: 'Modules', Trial: 'Trial', Status: 'Status', Actions: 'Actions',
+  Active: 'Active', Inactive: 'Inactive', Private: 'Private', Days: (n: number) => `${n} days`, NoTrial: 'No trial',
+  Name: 'Name', Code: 'Code', CodeHint: 'Letters, digits, - and _. Left empty, it is made from the name. It cannot be changed later.',
+  PlanDescription: 'Description', BillingCycle: 'Billed every', Month: 'Month', Year: 'Year',
+  MaxEmployees: 'Max employees', MaxCompanies: 'Max companies', TrialDays: 'Free trial (days)',
+  IsPublic: 'Public', IsPublicHint: 'Offered to new organizations. A private plan is only given by a SuperAdmin.',
+  CoreModules: 'Always included', CoreModulesHint: 'Every organization has these, whatever its plan.',
+  OptionalModules: 'Included modules', SelectAll: 'Select all', SelectNone: 'Clear',
+  Edit: 'Edit', Deactivate: 'Deactivate', Activate: 'Activate', Delete: 'Delete', Cancel: 'Cancel', Save: 'Save', Create: 'Create plan',
+  DeactivateTitle: (name: string) => `Deactivate ${name}?`,
+  DeactivateText: 'New organizations can no longer be given this plan. Organizations already on it keep it and its modules.',
+  ActivateTitle: (name: string) => `Activate ${name}?`,
+  ActivateText: 'The plan can be given to organizations again.',
+  DeleteTitle: (name: string) => `Delete ${name}?`,
+  DeleteText: 'The plan is removed for good. A plan that any organization uses or has used cannot be deleted; deactivate it instead.',
+  Done: 'Done',
+  Required: 'Required', WholeNumber: 'Enter a whole number', Number: 'Enter a number',
+  NameMax: 'At most 100 characters', CodeRule: 'Letters, digits, - and _ only, up to 30', DescriptionMax: 'At most 500 characters',
+  PriceRange: 'Between 0 and 10,000,000', EmployeesRange: 'Between 1 and 1,000,000', CompaniesRange: 'Between 1 and 1,000', TrialRange: 'Between 0 and 365',
+} as const;
+
 /** User-facing platform messages: toasts and form validation. */
 export const PlatformMessages = {
   EnterOrganizationName: 'Enter the organization name',
