@@ -353,6 +353,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | AC-02.5 | Suspend tenant | HR/Employee login fails; TenantAdmin can log in to billing page only; APIs return `403 TENANT_SUSPENDED` |
 | AC-02.6 | Cancel tenant | All refresh tokens revoked; next refresh fails |
 
+**As built (2026-12-10), closed organizations (FR-02.9):** a cancelled organization's page in the admin app shows a Closed organization card with the cancellation date and the date its data is deleted automatically (90 days later), a Download data button (ZIP of CSV files) and Delete data now, which needs the organization's code typed again. After the purge the card shows the purge date; downloading is then refused (`409 TENANT_DATA_PURGED`) and the profile cannot be changed. The purge (manual and automatic) now orders its deletes by the database's own foreign keys as well as the model's, so the same-tenant composite keys added in migrations no longer make it fail.
+
 **As built (2026-12-10), organization profile and status reasons (FR-02.4):** on an organization's page in the admin app, a SuperAdmin edits the name, legal name, email, phone, country (ISO two-letter code) and time zone (IANA id such as Asia/Kolkata). A cancelled organization can still be edited until its data is purged. Suspending or cancelling needs a reason of at least 5 characters, which the organization's admin sees; reactivating needs none. The Organizations list has one row per organization with its owner (its first user), current plan, status and employee count, and searches name, code, email and legal name.
 
 ---

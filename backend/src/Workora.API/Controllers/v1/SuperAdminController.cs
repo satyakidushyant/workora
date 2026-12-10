@@ -235,7 +235,7 @@ public class SuperAdminController : ControllerBase
     /// Suspends an organization.
     /// </summary>
     /// <param name="uuid">The organization's UUID.</param>
-    /// <param name="request">The reason (optional).</param>
+    /// <param name="request">The reason, at least 5 characters (FR-02.4).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the organization.</returns>
     [HttpPatch("organizations/{uuid:guid}/suspend")]
@@ -256,7 +256,7 @@ public class SuperAdminController : ControllerBase
     /// Cancels an organization: nobody can sign in and every session ends.
     /// </summary>
     /// <param name="uuid">The organization's UUID.</param>
-    /// <param name="request">The reason (optional).</param>
+    /// <param name="request">The reason, at least 5 characters (FR-02.4).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the organization.</returns>
     [HttpPatch("organizations/{uuid:guid}/cancel")]
@@ -278,7 +278,7 @@ public class SuperAdminController : ControllerBase
     /// Permanently deletes a cancelled organization's data now. <paramref name="request"/> must repeat the organization code.
     /// </summary>
     /// <param name="uuid">The organization's UUID.</param>
-    /// <param name="request">The reason (optional).</param>
+    /// <param name="request">The organization's code, typed again to confirm.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the number of rows removed per table.</returns>
     [HttpPost("organizations/{uuid:guid}/purge")]

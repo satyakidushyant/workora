@@ -21,6 +21,9 @@ internal static class TenantProfileMapper
         TimeZone = tenant.TimeZone,
         Status = tenant.Status.ToString(),
         SuspendedReason = tenant.SuspendedReason,
+        CancelledAt = tenant.CancelledAt,
+        PurgeDueAt = tenant.PurgeDueAt,
+        DataPurgedAt = tenant.DataPurgedAt,
         Subscription = await reader.ReadAsync(tenant.Id, cancellationToken)
     };
 }

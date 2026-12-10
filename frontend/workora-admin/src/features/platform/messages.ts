@@ -46,6 +46,25 @@ export const OrganizationProfileMessages = {
   ReasonLabel: 'Reason (shown to the organization admin)', ReasonRequired: 'Give a reason of at least 5 characters', ReasonMax: 'At most 500 characters',
 } as const;
 
+/** Text of a cancelled organization's data card (FR-02.9). */
+export const ClosedOrganizationMessages = {
+  Title: 'Closed organization',
+  Text: (days: number) => `A cancelled organization's data is kept for ${days} days so it can be downloaded, then deleted automatically. Only the organization's code, name and dates stay as a record.`,
+  CancelledOn: 'Cancelled on', DeletedOn: 'Data will be deleted on', PurgedOn: 'Data deleted on',
+  Purged: 'The data of this organization has been deleted.',
+  Download: 'Download data', Downloading: 'Preparing the file…', Downloaded: 'Download started.',
+  Delete: 'Delete data now',
+  DeleteTitle: (name: string) => `Delete ${name}'s data now?`,
+  DeleteText: 'Every employee, payroll, attendance, document and user record of this organization is removed for good. This cannot be undone. Download the data first if anyone may need it.',
+  ConfirmLabel: (code: string) => `Type the organization code ${code} to confirm`,
+  CodeMismatch: 'The code does not match',
+  Cancel: 'Back',
+  Deleted: (rows: number) => `Data deleted: ${rows.toLocaleString('en-IN')} records removed.`,
+} as const;
+
+/** How long a cancelled organization's data is kept (the API's Tenant.PurgeAfterDays). */
+export const PurgeAfterDays = 90;
+
 /** User-facing platform messages: toasts and form validation. */
 export const PlatformMessages = {
   EnterOrganizationName: 'Enter the organization name',

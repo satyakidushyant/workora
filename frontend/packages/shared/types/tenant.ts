@@ -32,5 +32,11 @@ export interface TenantProfile {
   timeZone: string;
   status: string;
   suspendedReason: string | null;
+  /** When the organization was cancelled. */
+  cancelledAt?: string | null;
+  /** When a cancelled organization's data will be deleted automatically. */
+  purgeDueAt?: string | null;
+  /** When the organization's data was deleted. */
+  dataPurgedAt?: string | null;
   subscription: TenantSubscription;
 }

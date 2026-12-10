@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Workora.Shared.Constants.Messages;
 
@@ -31,7 +32,12 @@ internal sealed class TenantTableCatalog
     public IEnumerable<TableInfo> TenantTables => Tables.Where(t => t.HasTenantColumn);
 
     /// <summary>Builds the catalog from a model.</summary>
-    public static TenantTableCatalog From(IModel model)
+    /// <param name="model">The EF model.</param>
+    /// <param name="databaseKeys">
+    /// Foreign keys the database has but the model does not, such as the composite same-tenant keys added in
+    /// migrations; they only add delete-order edges. Pass <c>null</c> when order does not matter (export).
+    /// </param>
+    public static TenantTableCatalog From(IModel model, IEnumerable<DatabaseForeignKey>? databaseKeys = null)
     {
         var tables = new Dictionary<string, TableInfo>(StringComparer.Ordinal);
         foreach (var entityType in model.GetEntityTypes())
@@ -74,6 +80,11 @@ internal sealed class TenantTableCatalog
             }
         }
 
+        foreach (var key in databaseKeys ?? [])
+        {
+            AddDatabaseKey(tables, key);
+        }
+
         foreach (var table in tables.Values)
         {
             table.HasTenantColumn = table.Columns.Contains(TenantColumn);
@@ -86,6 +97,35 @@ internal sealed class TenantTableCatalog
     /// Orders tables so that a table comes before every table it references through a required foreign key
     /// (delete order). Optional references are cleared before deleting, so they do not constrain the order.
     /// </summary>
+    /// <summary>
+    /// Adds a database foreign key the model lacks. The tenant column of a composite same-tenant key is dropped, so
+    /// (company_id, tenant_id) to companies(id, tenant_id) becomes company_id to companies(id).
+    /// </summary>
+    private static void AddDatabaseKey(Dictionary<string, TableInfo> tables, DatabaseForeignKey key)
+    {
+        if (!tables.TryGetValue(key.Table, out var table) || !tables.ContainsKey(key.PrincipalTable))
+        {
+            return;
+        }
+
+        var pairs = key.Columns
+            .Select((column, i) => (Column: column, Principal: key.PrincipalColumns[i], Nullable: key.ColumnNullable[i]))
+            .Where(p => !(p.Column == TenantColumn && p.Principal == TenantColumn))
+            .ToList();
+        if (pairs.Count == 0)
+        {
+            return;
+        }
+
+        var columns = pairs.Select(p => p.Column).ToArray();
+        if (table.ForeignKeys.Any(fk => fk.PrincipalTable == key.PrincipalTable && fk.Columns.SequenceEqual(columns)))
+        {
+            return;
+        }
+
+        table.ForeignKeys.Add(new ForeignKeyInfo(columns, key.PrincipalTable, pairs.Select(p => p.Principal).ToArray(), pairs.All(p => p.Nullable)));
+    }
+
     private static List<TableInfo> Order(Dictionary<string, TableInfo> tables)
     {
         var ordered = new List<TableInfo>();
@@ -143,4 +183,39 @@ internal sealed class TenantTableCatalog
 
     /// <summary>A foreign key of a table.</summary>
     internal sealed record ForeignKeyInfo(string[] Columns, string PrincipalTable, string[] PrincipalColumns, bool IsNullable);
+
+    /// <summary>A foreign key as the database has it; <see cref="ColumnNullable"/> says per column whether it allows null.</summary>
+    internal sealed record DatabaseForeignKey(string Table, string[] Columns, string PrincipalTable, string[] PrincipalColumns, bool[] ColumnNullable);
+
+    /// <summary>Reads every foreign key of the current schema from the PostgreSQL catalog.</summary>
+    public static async Task<IReadOnlyList<DatabaseForeignKey>> ReadDatabaseKeysAsync(DbContext db, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT cl.relname, pcl.relname,
+                   array_agg(a.attname::text ORDER BY k.ord), array_agg(pa.attname::text ORDER BY k.ord), array_agg(NOT a.attnotnull ORDER BY k.ord)
+            FROM pg_constraint c
+            JOIN pg_class cl ON cl.oid = c.conrelid
+            JOIN pg_namespace n ON n.oid = cl.relnamespace
+            JOIN pg_class pcl ON pcl.oid = c.confrelid
+            CROSS JOIN LATERAL unnest(c.conkey, c.confkey) WITH ORDINALITY AS k(col, pcol, ord)
+            JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = k.col
+            JOIN pg_attribute pa ON pa.attrelid = c.confrelid AND pa.attnum = k.pcol
+            WHERE c.contype = 'f' AND n.nspname = current_schema()
+            GROUP BY c.oid, cl.relname, pcl.relname
+            """;
+
+        var connection = db.Database.GetDbConnection();
+        await using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
+        var keys = new List<DatabaseForeignKey>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            keys.Add(new DatabaseForeignKey(
+                reader.GetString(0), reader.GetFieldValue<string[]>(2), reader.GetString(1), reader.GetFieldValue<string[]>(3), reader.GetFieldValue<bool[]>(4)));
+        }
+
+        return keys;
+    }
 }

@@ -35,6 +35,15 @@ public sealed class TenantProfileDto
     /// <summary>Gets or sets the reason the tenant was suspended.</summary>
     public string? SuspendedReason { get; set; }
 
+    /// <summary>Gets or sets when the organization was cancelled.</summary>
+    public DateTimeOffset? CancelledAt { get; set; }
+
+    /// <summary>Gets or sets when a cancelled organization's data will be deleted automatically (FR-02.9).</summary>
+    public DateTimeOffset? PurgeDueAt { get; set; }
+
+    /// <summary>Gets or sets when the organization's data was deleted.</summary>
+    public DateTimeOffset? DataPurgedAt { get; set; }
+
     /// <summary>Gets or sets the subscription and usage.</summary>
     public TenantSubscriptionDto Subscription { get; set; } = new();
 }

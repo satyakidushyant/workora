@@ -70,6 +70,13 @@ public sealed class TenantDataRequestsHandler :
     public async Task<TenantExportFile> Handle(ExportTenantDataQuery request, CancellationToken cancellationToken)
     {
         var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
+
+        // After the purge nothing is left to export but the platform record.
+        if (tenant.DataPurgedAt.HasValue)
+        {
+            throw new TenantAccessException(409, TenancyErrorCodes.TenantDataPurged, TenancyMessages.ThisOrganizationsDataWasAlreadyPurged);
+        }
+
         return await ExportAsync(tenant, cancellationToken);
     }
 

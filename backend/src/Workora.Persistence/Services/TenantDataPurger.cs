@@ -41,11 +41,13 @@ public sealed class TenantDataPurger : ITenantDataPurger
             throw new InvalidOperationException(string.Format(TenancyMessages.TenantIsNotCancelledAndCannotFormat, tenant.Code));
         }
 
-        var catalog = TenantTableCatalog.From(db.Model);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        // The model plus the keys only the database has (same-tenant composite keys from migrations), so that
+        // every table is emptied before the tables it points to.
+        var catalog = TenantTableCatalog.From(db.Model, await TenantTableCatalog.ReadDatabaseKeysAsync(db, cancellationToken));
         var tenantTables = catalog.TenantTables.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
-
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         // 1. Clear optional references to the tenant's rows (self references, cycles, platform rows pointing in).
         foreach (var table in catalog.Tables)

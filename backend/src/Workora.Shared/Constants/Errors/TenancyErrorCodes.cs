@@ -8,6 +8,7 @@ public static class TenancyErrorCodes
     public const string TenantNotFound = "TENANT_NOT_FOUND";
     public const string TenantSuspended = "TENANT_SUSPENDED";
     public const string TenantCancelled = "TENANT_CANCELLED";
+    public const string TenantDataPurged = "TENANT_DATA_PURGED";
     public const string CompanyAccessDenied = "COMPANY_ACCESS_DENIED";
     public const string SupportModeReadOnly = "SUPPORT_MODE_READ_ONLY";
     public const string TenantContextMissing = "TENANT_CONTEXT_MISSING";

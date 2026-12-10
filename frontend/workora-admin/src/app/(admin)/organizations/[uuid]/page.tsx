@@ -10,6 +10,7 @@ import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedb
 import { Can } from '@workora/shared/components/access/access';
 import { AllModuleCodes, moduleLabel } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { ClosedOrganizationCard } from '@/features/platform/components/closed-organization';
 import { EditProfileModal, StatusActionModal, SubscriptionModal, SupportEntryModal } from '@/features/platform/components/organization-actions';
 import { useOrganization, usePlans } from '@/features/platform/hooks/usePlatform';
 import { platformService } from '@/features/platform/services/platform.service';
@@ -93,6 +94,8 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
       />
 
       {org.suspendedReason && org.status === 'Suspended' && <div className="mb-6"><Alert tone="danger" title="Suspended">{org.suspendedReason}</Alert></div>}
+
+      {closed && <ClosedOrganizationCard org={org} onPurged={() => mutate()} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
