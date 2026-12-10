@@ -31,6 +31,15 @@ public class DashboardController : ControllerBase
 
     #region Dashboard
     /// <summary>
+    /// Gets the organization dashboard: the active company's figures and, for the owner, every company with seat usage.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The dashboard.</returns>
+    [HttpGet("overview")]
+    public async Task<ApiResponse<DashboardOverviewDto>> GetOverview(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetDashboardOverviewQuery(), cancellationToken);
+
+    /// <summary>
     /// Gets top-level company HRMS summary statistics.
     /// </summary>
     /// <param name="companyId">The optional company ID.</param>

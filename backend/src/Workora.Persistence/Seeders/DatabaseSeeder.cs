@@ -566,10 +566,9 @@ public sealed class DatabaseSeeder
                     code == PolicyNames.Documents.View ||
 
                     // Policies
-                    code == PolicyNames.Policies.View ||
+                    code == PolicyNames.Policies.View)
 
-                    // Dashboard
-                    code == PolicyNames.Dashboard.View)
+                // No dashboard.view: the organization dashboard is for the admin tier (FR-AC.11); employees get their own.
                 .ToList();
 
 

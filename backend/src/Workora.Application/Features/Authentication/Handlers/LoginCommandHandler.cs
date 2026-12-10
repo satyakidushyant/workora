@@ -201,7 +201,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             {
                 PolicyNames.Auth.Me, PolicyNames.Auth.Logout, PolicyNames.Auth.ChangePassword, PolicyNames.Auth.Sessions, PolicyNames.Auth.LogoutAll,
                 PolicyNames.Attendance.Self, PolicyNames.Attendance.View, "leave.self", PolicyNames.Leave.Apply, PolicyNames.Payroll.Self,
-                PolicyNames.Holidays.View, PolicyNames.Dashboard.View, "employees.self"
+                PolicyNames.Holidays.View, "employees.self"
             };
 
             foreach (var bp in basePermissions)

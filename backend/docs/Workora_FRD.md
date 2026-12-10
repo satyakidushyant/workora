@@ -1109,6 +1109,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 | FR-AC.10 | **Revised (3.0)** The topbar shall always show the organization name, the active company (with a **company switcher** listing allowed companies when more than one), and a colour-coded role badge. | Must |
 | FR-AC.11 | **Revised (3.0)** Dashboards per tier: Platform — tenants by status, global seats, MRR, active subscriptions, system health; Tenant admin — active-company KPIs (headcount, attendance rate, payroll status, pending approvals, vacancies) plus, for TenantAdmin, an organization summary across companies and seat usage; Employee — punch clock, leave balances, latest payslip, pending requests. | Must |
 
+**As built (2026-12-10), organization dashboard (tenant-admin part of FR-AC.11):** the portal Dashboard shows, for the active company, headcount, today's attendance rate (present out of those not on leave), the latest payroll period and its status, requests waiting for a decision (leave, expenses, loans, overtime, attendance corrections, tax declarations; each links to its list) and open vacancies. The owner also sees seats and companies used against the plan and every company side by side. HR, finance and managers see the company figures only. Employees no longer see company-wide figures; their own dashboard follows.
+
 ### 4.4 Data Isolation Requirements
 
 | FR ID | Requirement Description | Priority |

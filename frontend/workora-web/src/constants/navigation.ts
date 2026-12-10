@@ -9,7 +9,7 @@ import { Permissions } from '@workora/shared/constants/permissions';
 export const tenantNavigation: NavGroup[] = [
   {
     title: 'Overview',
-    items: [{ label: 'Dashboard', href: '/app/dashboard', icon: LayoutDashboard, permission: Permissions.DashboardView }],
+    items: [{ label: 'Dashboard', href: '/app/dashboard', icon: LayoutDashboard }],
   },
   {
     title: 'My workspace',

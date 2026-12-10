@@ -22,6 +22,48 @@ public class AnalyticsRepository : IAnalyticsRepository
     }
 
     /// <inheritdoc />
+    public async Task<CompanyKpiData> GetCompanyKpisAsync(int companyId, DateOnly today, CancellationToken cancellationToken = default)
+    {
+        var active = _dbContext.Set<Employee>().Where(e => e.CompanyId == companyId && e.EmploymentStatus == EmploymentStatus.Active);
+        var headcount = await active.CountAsync(cancellationToken);
+        var present = await _dbContext.Set<AttendanceRecord>()
+            .Where(a => a.AttendanceDate == today && a.Status != AttendanceStatus.Absent
+                && a.Employee.CompanyId == companyId && a.Employee.EmploymentStatus == EmploymentStatus.Active)
+            .Select(a => a.EmployeeId).Distinct().CountAsync(cancellationToken);
+        var onLeave = await _dbContext.Set<LeaveRequest>()
+            .Where(l => l.Status == LeaveRequestStatus.Approved && l.StartDate <= today && l.EndDate >= today
+                && l.Employee.CompanyId == companyId && l.Employee.EmploymentStatus == EmploymentStatus.Active)
+            .Select(l => l.EmployeeId).Distinct().CountAsync(cancellationToken);
+
+        var payroll = await _dbContext.Set<PayrollRun>()
+            .Where(p => p.CompanyId == companyId && p.Status != PayrollStatus.Cancelled && p.RunType == PayrollRunType.Regular)
+            .OrderByDescending(p => p.PeriodYear).ThenByDescending(p => p.PeriodMonth)
+            .Select(p => new { p.PeriodYear, p.PeriodMonth, p.Status })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var leave = await _dbContext.Set<LeaveRequest>().CountAsync(l => l.Employee.CompanyId == companyId
+            && (l.Status == LeaveRequestStatus.PendingManagerApproval || l.Status == LeaveRequestStatus.PendingHrApproval), cancellationToken);
+        var expenses = await _dbContext.Set<ExpenseClaim>().CountAsync(x => x.CompanyId == companyId
+            && (x.Status == ExpenseStatus.Submitted || x.Status == ExpenseStatus.ManagerApproved), cancellationToken);
+        var loans = await _dbContext.Set<LoanRecord>().CountAsync(x => x.CompanyId == companyId
+            && (x.Status == LoanStatus.PendingApproval || x.Status == LoanStatus.HrReviewed), cancellationToken);
+        var overtime = await _dbContext.Set<OvertimeRequest>().CountAsync(x => x.CompanyId == companyId
+            && (x.Status == OvertimeRequestStatus.PendingManagerApproval || x.Status == OvertimeRequestStatus.PendingHrApproval), cancellationToken);
+        var corrections = await _dbContext.Set<AttendanceCorrection>().CountAsync(x => x.AttendanceRecord.Employee.CompanyId == companyId
+            && (x.Status == CorrectionStatus.Pending || x.Status == CorrectionStatus.ManagerApproved), cancellationToken);
+        var declarations = await _dbContext.Set<TaxDeclaration>().CountAsync(x => x.CompanyId == companyId && x.Status == TaxDeclarationStatus.Submitted, cancellationToken);
+
+        var jobs = await _dbContext.Set<JobPosting>()
+            .Where(j => j.CompanyId == companyId && j.Status == JobStatus.Published)
+            .GroupBy(_ => 1)
+            .Select(g => new { Count = g.Count(), Openings = g.Sum(j => j.Openings) })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return new CompanyKpiData(headcount, present, onLeave, payroll?.PeriodYear, payroll?.PeriodMonth, payroll?.Status,
+            leave, expenses, loans, overtime, corrections, declarations, jobs?.Count ?? 0, jobs?.Openings ?? 0);
+    }
+
+    /// <inheritdoc />
     public async Task<(int TotalEmployees, int ActiveEmployees, int OnLeaveToday, int PresentToday, decimal MonthlyPayrollCost)> GetDashboardSummaryAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var total = await _dbContext.Set<Employee>()
