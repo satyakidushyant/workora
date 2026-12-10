@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Copy, Pencil, RefreshCw, Send, Undo2 } from 'lucide-react';
+import { Copy, FileDown, Pencil, RefreshCw, Send, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Button } from '@workora/shared/components/ui/button';
@@ -117,6 +117,17 @@ export function OfferList({ offers, candidateId }: { offers: Offer[]; candidateI
     }
   };
 
+  const pdf = async (o: Offer) => {
+    setBusy(`${o.id}-pdf`);
+    try {
+      await svc.offerPdf(o.id);
+    } catch (e) {
+      toast.error(ApiError.from(e).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   if (offers.length === 0) return <p className="text-sm text-slate-500">No offer yet.</p>;
 
   return (
@@ -141,6 +152,7 @@ export function OfferList({ offers, candidateId }: { offers: Offer[]; candidateI
                   {o.actions.edit && <Button size="sm" variant="secondary" onClick={() => setEditing(o)}><Pencil className="h-4 w-4" aria-hidden /> Edit</Button>}
                   {o.actions.resend && <Button size="sm" variant="secondary" loading={busy === `${o.id}-resend`} onClick={() => move(o, 'resend')}><RefreshCw className="h-4 w-4" aria-hidden /> New link</Button>}
                   {o.actions.withdraw && <Button size="sm" variant="ghost" onClick={() => setWithdrawing(o)}><Undo2 className="h-4 w-4" aria-hidden /> Withdraw</Button>}
+                  <Button size="sm" variant="ghost" loading={busy === `${o.id}-pdf`} onClick={() => pdf(o)}><FileDown className="h-4 w-4" aria-hidden /> PDF</Button>
                 </div>
               </div>
               {o.notes && <p className="mt-2 whitespace-pre-line text-slate-600 dark:text-slate-300">{o.notes}</p>}

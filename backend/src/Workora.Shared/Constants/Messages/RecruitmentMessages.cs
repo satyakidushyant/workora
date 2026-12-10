@@ -86,6 +86,7 @@ public static class RecruitmentMessages
     // Offer letter (the candidate's link)
     public const string OfferLinkInvalid = "This offer link is not valid. Ask the company to send it again.";
     public const string OfferLinkExpired = "This offer link has expired. Ask the company to send it again.";
+    public const string OfferLetterWithdrawn = "This offer has been withdrawn, so its letter is no longer available.";
     public const string OfferAccepted = "Thank you. You have accepted the offer.";
     public const string OfferDeclined = "You have declined the offer.";
     public const string OfferAlreadyAnswered = "This offer has already been answered.";

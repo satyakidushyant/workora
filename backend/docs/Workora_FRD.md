@@ -626,7 +626,7 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-14.4 | The system shall track document collection status (Aadhaar, PAN, Photo, Education, Bank) during pre-boarding. | Must |
 | FR-14.5 | **New (3.0)** Converting an accepted candidate to an employee shall create the employee in the offer's company and is subject to the seat cap. | Must |
 
-**As built (2026-12-03):** FR-14.2, FR-14.3 and FR-14.5 are in place, with job postings, the candidate pipeline and interview rounds with interviewer feedback in front of them. FR-14.1 delivers the 7-day link; the letter is a print-friendly web page (the candidate can print or save it as PDF) until a PDF generator exists. FR-14.4 moves to Onboarding.
+**As built (2026-12-03):** FR-14.2, FR-14.3 and FR-14.5 are in place, with job postings, the candidate pipeline and interview rounds with interviewer feedback in front of them. FR-14.1 delivers the 7-day link; since 2026-12-10 the candidate downloads the letter as a PDF under the company's letterhead while the link is valid, and HR downloads any offer's PDF, drafts included. FR-14.4 moves to Onboarding.
 
 **As built (2026-12-04):** FR-14.4 is delivered by Onboarding (§3.15): checklist items can ask for a document (Aadhaar, PAN, photo, education certificates, bank proof or another), the joiner hands it in, and HR accepts it or sends it back with a reason.
 

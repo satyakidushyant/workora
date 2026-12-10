@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
@@ -40,6 +41,17 @@ public class OfferLettersController : ControllerBase
     [AllowAnonymous]
     public async Task<ApiResponse<OfferLetterDto>> View([FromBody] OfferLetterRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetOfferLetterQuery(body.Token), cancellationToken);
+
+    /// <summary>
+    /// Downloads the offer letter behind a link as a PDF, while the link is valid.
+    /// </summary>
+    /// <param name="body">The token from the link.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The PDF, or an API response saying why not.</returns>
+    [HttpPost("pdf")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Pdf([FromBody] OfferLetterRequest body, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadOfferLetterPdfQuery(body.Token), cancellationToken));
 
     /// <summary>
     /// Accepts the offer behind a link.

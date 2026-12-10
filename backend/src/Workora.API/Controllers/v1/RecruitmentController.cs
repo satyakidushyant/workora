@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
 using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.DTOs;
@@ -325,6 +326,17 @@ public class RecruitmentController : ControllerBase
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
     public async Task<ApiResponse<OfferPageDto>> GetOffers([FromQuery] GetOffersQuery query, CancellationToken cancellationToken = default)
         => await _mediator.Send(query, cancellationToken);
+
+    /// <summary>
+    /// Downloads an offer's letter as a PDF, drafts included.
+    /// </summary>
+    /// <param name="id">The offer.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The PDF, or an API response saying why not.</returns>
+    [HttpGet("offers/{id:int}/pdf")]
+    [Authorize(Policy = PolicyNames.Recruitment.Offer)]
+    public async Task<IActionResult> DownloadOfferPdf(int id, CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new DownloadOfferPdfQuery(id), cancellationToken));
 
     /// <summary>
     /// Drafts an offer for a candidate in interviews.

@@ -205,7 +205,7 @@ public class CompanyLogoTests
     }
 
     /// <summary>Every inflated stream of the file, in order (pages first).</summary>
-    private static List<byte[]> Streams(byte[] pdf)
+    internal static List<byte[]> Streams(byte[] pdf)
     {
         var raw = Encoding.Latin1.GetString(pdf);
         var result = new List<byte[]>();

@@ -9,6 +9,8 @@ using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
+using Workora.Application.Features.Companies.Common;
+
 namespace Workora.Application.Features.Recruitment.Handlers;
 
 /// <summary>
@@ -17,7 +19,8 @@ namespace Workora.Application.Features.Recruitment.Handlers;
 /// </summary>
 public class OfferLetterHandlers :
     IRequestHandler<GetOfferLetterQuery, ApiResponse<OfferLetterDto>>,
-    IRequestHandler<RespondToOfferCommand, ApiResponse<OfferLetterDto>>
+    IRequestHandler<RespondToOfferCommand, ApiResponse<OfferLetterDto>>,
+    IRequestHandler<DownloadOfferLetterPdfQuery, ApiResponse<OfferLetterFile>>
 {
     private readonly IRecruitmentRepository _recruitment;
     private readonly ICompanyRepository _companies;
@@ -25,11 +28,13 @@ public class OfferLetterHandlers :
     private readonly ITokenService _tokens;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICompanyLogoStore _logos;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public OfferLetterHandlers(IRecruitmentRepository recruitment, ICompanyRepository companies, ITenantContextSetter tenantContext,
-        ITokenService tokens, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        ITokenService tokens, IDateTimeProvider clock, IUnitOfWork unitOfWork, ICompanyLogoStore logos)
     {
+        _logos = logos;
         _recruitment = recruitment;
         _companies = companies;
         _tenantContext = tenantContext;
@@ -58,6 +63,19 @@ public class OfferLetterHandlers :
         return offer == null
             ? ApiResponse<OfferLetterDto>.Fail(RecruitmentMessages.OfferLinkInvalid)
             : ApiResponse<OfferLetterDto>.Success(await LetterAsync(offer, cancellationToken));
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResponse<OfferLetterFile>> Handle(DownloadOfferLetterPdfQuery request, CancellationToken cancellationToken)
+    {
+        var offer = await FindAsync(request.Token, cancellationToken);
+        if (offer == null) return ApiResponse<OfferLetterFile>.Fail(RecruitmentMessages.OfferLinkInvalid);
+        var now = _clock.UtcNow;
+        if (offer.Status == OfferStatus.Withdrawn) return ApiResponse<OfferLetterFile>.Fail(RecruitmentMessages.OfferLetterWithdrawn);
+        if (offer.LinkExpiresAt is not { } expires || expires <= now) return ApiResponse<OfferLetterFile>.Fail(RecruitmentMessages.OfferLinkExpired);
+
+        var company = await _companies.GetByIdAsync(offer.Candidate.CompanyId, cancellationToken);
+        return ApiResponse<OfferLetterFile>.Success(await OfferPdf.FileAsync(offer, company, _logos, now, cancellationToken));
     }
 
     /// <inheritdoc />

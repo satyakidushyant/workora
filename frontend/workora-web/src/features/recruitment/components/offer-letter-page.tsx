@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check, Printer, X } from 'lucide-react';
+import { Check, FileDown, X } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -30,6 +30,11 @@ function standing(l: OfferLetter): { tone: 'info' | 'warning' | 'danger'; title:
   }
 }
 
+/** The PDF is there while the link is valid and the offer stands. */
+function canDownload(l: OfferLetter) {
+  return l.status !== 5 && l.status !== 6 && !!l.linkExpiresAt && new Date(l.linkExpiresAt).getTime() > Date.now();
+}
+
 /** The candidate's offer letter: no sign-in, the token in the link is the key. Prints as a plain letter. */
 export function OfferLetterPage() {
   const token = useSearchParams().get('token')?.trim() ?? '';
@@ -38,6 +43,7 @@ export function OfferLetterPage() {
   const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [declining, setDeclining] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     if (!token) return;
@@ -58,6 +64,17 @@ export function OfferLetterPage() {
       setError(ApiError.from(e).message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const download = async () => {
+    setSaving(true);
+    try {
+      await svc.pdf(token);
+    } catch (e) {
+      setError(ApiError.from(e).message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -102,7 +119,7 @@ export function OfferLetterPage() {
       </article>
 
       <div className="mt-6 flex flex-wrap justify-end gap-2 print:hidden">
-        <Button variant="ghost" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> Print or save as PDF</Button>
+        {canDownload(l) && <Button variant="ghost" loading={saving} onClick={download}><FileDown className="h-4 w-4" aria-hidden /> Download PDF</Button>}
         {l.canRespond && <>
           <Button variant="secondary" onClick={() => setDeclining(true)}><X className="h-4 w-4" aria-hidden /> Decline</Button>
           <Button loading={busy} onClick={accept}><Check className="h-4 w-4" aria-hidden /> Accept offer</Button>
