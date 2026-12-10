@@ -4,9 +4,9 @@ export const ExpenseCategory = {
 export type ExpenseCategoryCode = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export const ExpenseStatus = {
-  1: 'Submitted', 2: 'Manager approved', 3: 'Approved for payment', 4: 'Reimbursed', 5: 'Rejected',
+  1: 'Submitted', 2: 'Manager approved', 3: 'Approved for payment', 4: 'Reimbursed', 5: 'Rejected', 6: 'Withdrawn',
 } as const;
-export type ExpenseStatusCode = 1 | 2 | 3 | 4 | 5;
+export type ExpenseStatusCode = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ExpenseClaim {
   id: number;

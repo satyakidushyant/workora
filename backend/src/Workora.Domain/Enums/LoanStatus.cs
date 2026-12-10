@@ -23,5 +23,10 @@ public enum LoanStatus
     /// <summary>
     /// Loan request rejected by HR or Finance.
     /// </summary>
-    Rejected = 4
+    Rejected = 4,
+
+    /// <summary>
+    /// Withdrawn by the employee before it was decided (FR-APPR.3).
+    /// </summary>
+    Withdrawn = 5
 }

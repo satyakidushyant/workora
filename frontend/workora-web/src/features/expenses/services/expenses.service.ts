@@ -15,6 +15,8 @@ export const expensesService = {
     unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/reject`, { reason }, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<ExpenseClaim[]>>(`${base}/me`)),
+  /** Withdraws the signed-in employee's own claim while it still waits for a decision. */
+  withdraw: async (id: number) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/me/${id}/withdraw`, null, silent)),
   submit: async (input: ExpenseSubmission) => {
     const form = new FormData();
     form.append('category', String(input.category));

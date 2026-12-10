@@ -154,6 +154,17 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     }
 
     /// <summary>
+    /// The employee withdraws the request while it still waits for approval (FR-APPR.3).
+    /// </summary>
+    public void Withdraw()
+    {
+        if (Status != LoanStatus.PendingApproval)
+            throw new DomainException(LoanMessages.OnlyPendingLoanCanBeWithdrawn);
+
+        Status = LoanStatus.Withdrawn;
+    }
+
+    /// <summary>
     /// Closes an active loan early: what is left is either paid off in one go or written off, and the instalments not
     /// yet recovered are marked settled so payroll no longer deducts them.
     /// </summary>

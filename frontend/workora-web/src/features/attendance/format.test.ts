@@ -6,6 +6,7 @@ describe('correction steps', () => {
   it('treats pending and waiting-for-HR requests as open', () => {
     expect(isOpenCorrection({ status: 1 })).toBe(true);
     expect(isOpenCorrection({ status: 4 })).toBe(true);
+    expect(isOpenCorrection({ status: 5 })).toBe(false);
     expect(isOpenCorrection({ status: 2 })).toBe(false);
     expect(isOpenCorrection({ status: 3 })).toBe(false);
   });

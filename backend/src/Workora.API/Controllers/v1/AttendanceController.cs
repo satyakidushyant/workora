@@ -163,6 +163,17 @@ public class AttendanceController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
+    /// The signed-in employee withdraws their own attendance correction request while it still waits for a decision.
+    /// </summary>
+    /// <param name="id">The request ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the result.</returns>
+    [HttpPost("corrections/mine/{id:int}/withdraw")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<bool>> WithdrawMyCorrection(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new WithdrawAttendanceCorrectionCommand(id), cancellationToken);
+
+    /// <summary>
     /// Gets the daily register: every employee of the company on a date with their attendance that day.
     /// </summary>
     /// <param name="query">Date, search, department and paging.</param>

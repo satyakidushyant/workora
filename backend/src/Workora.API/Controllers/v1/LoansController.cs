@@ -74,6 +74,17 @@ public class LoansController : ControllerBase
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>
+    /// The signed-in employee withdraws their own loan request while it still waits for a decision.
+    /// </summary>
+    /// <param name="id">The request ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the result.</returns>
+    [HttpPost("me/{id:int}/withdraw")]
+    [Authorize(Policy = PolicyNames.Loans.Apply)]
+    public async Task<ApiResponse<LoanDto>> Withdraw(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new WithdrawLoanCommand(id), cancellationToken);
+
+    /// <summary>
     /// Approves a pending request and builds its repayment schedule from the payout date.
     /// </summary>
     /// <param name="id">The loan ID.</param>

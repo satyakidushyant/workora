@@ -2,7 +2,7 @@ import type { BadgeTone } from '@workora/shared/components/ui/badge';
 import { LoanClosureKind, type Loan, type LoanStatusCode } from './types';
 
 export function loanTone(status: LoanStatusCode): BadgeTone {
-  return status === 1 ? 'warning' : status === 2 ? 'info' : status === 3 ? 'success' : 'danger';
+  return status === 1 ? 'warning' : status === 2 ? 'info' : status === 3 ? 'success' : status === 5 ? 'neutral' : 'danger';
 }
 
 /** Equal monthly instalments, the last one taking the rounding (as the server builds the schedule). */

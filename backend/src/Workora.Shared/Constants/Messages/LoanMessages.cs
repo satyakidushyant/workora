@@ -4,6 +4,9 @@ namespace Workora.Shared.Constants.Messages;
 public static class LoanMessages
 {
     public const string Applied = "Loan application submitted successfully.";
+    public const string LoanWithdrawn = "Loan request withdrawn.";
+    public const string OnlyPendingLoanCanBeWithdrawn = "Only a loan request still waiting for approval can be withdrawn.";
+    public const string LoanNotFound = "Loan request not found.";
     public const string Approved = "Loan approved and EMI schedule generated successfully.";
     public const string Rejected = "Loan application rejected.";
     public const string NotFound = "Loan record not found.";

@@ -28,5 +28,10 @@ public enum ExpenseStatus
     /// <summary>
     /// Claim rejected by manager or finance.
     /// </summary>
-    Rejected = 5
+    Rejected = 5,
+
+    /// <summary>
+    /// Withdrawn by the employee before it was decided (FR-APPR.3).
+    /// </summary>
+    Withdrawn = 6
 }

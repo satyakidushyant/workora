@@ -11,6 +11,8 @@ public static class AttendanceMessages
     public const string CorrectionRequested = "Attendance correction requested successfully.";
     public const string CorrectionApproved = "Attendance correction approved successfully.";
     public const string CorrectionRejected = "Attendance correction rejected.";
+    public const string CorrectionWithdrawn = "Correction request withdrawn.";
+    public const string OnlyPendingCorrectionCanBeWithdrawn = "Only a correction still waiting for approval can be withdrawn.";
     public const string GiveRejectionReason = "Give a reason for rejecting, so the employee knows why.";
     public const string CorrectionNotFound = "Attendance correction not found.";
     public const string BulkImported = "Attendance bulk records imported successfully.";

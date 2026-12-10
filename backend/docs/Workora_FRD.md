@@ -1157,7 +1157,7 @@ Seven workflow types share one configurable state machine (Draft → Pending Lev
 
 - **FR-APPR.1** — The system shall reject any approval action by a user lacking the permission mapped to that level, even if the user is the submitter.
 - **FR-APPR.2** — Rejection at any level shall require a comment and notify the submitter. *As built (2026-12-10): leave and attendance-correction rejections now refuse an empty comment, in the API and the portal forms; expense, loan, salary-revision and the other rejections already did.*
-- **FR-APPR.3** — A submitter may withdraw a Pending request, restoring any reserved balance.
+- **FR-APPR.3** — A submitter may withdraw a Pending request, restoring any reserved balance. *As built (2026-12-10): expense claims (until finance approves), loan requests (until approved) and attendance corrections (until decided) can now be withdrawn by their owner from My expenses, My loans and My attendance; they show as Withdrawn and leave the approvers' lists. Leave, overtime, salary revisions, encashment and shift swaps already could.*
 - **FR-APPR.4** — **New (3.0)** An approver shall act only on records of their tenant and allowed companies; pending-approval lists are filtered accordingly. Platform users in support mode cannot approve unless they hold `superadmin.tenant.write` (audited).
 
 ---

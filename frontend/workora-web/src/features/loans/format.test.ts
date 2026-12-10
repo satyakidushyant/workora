@@ -26,5 +26,6 @@ describe('loan format', () => {
     expect(repaidPercent(0, 0)).toBe(0);
     expect(loanTone(1)).toBe('warning');
     expect(loanTone(4)).toBe('danger');
+    expect(loanTone(5)).toBe('neutral');
   });
 });

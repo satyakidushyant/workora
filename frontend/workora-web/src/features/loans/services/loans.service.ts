@@ -19,5 +19,7 @@ export const loansService = {
     unwrap(await api.post<ApiResponse<Loan>>(`${base}/${id}/settle`, input, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<Loan[]>>(`${base}/me`)),
+  /** Withdraws the signed-in employee's own request while it still waits for approval. */
+  withdraw: async (id: number) => unwrap(await api.post<ApiResponse<Loan>>(`${base}/me/${id}/withdraw`, null, silent)),
   apply: async (input: LoanApplication) => unwrap(await api.post<ApiResponse<Loan>>(`${base}/me`, input, silent)),
 };

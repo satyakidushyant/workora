@@ -4,17 +4,22 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { RequireModule, RequirePermission } from '@workora/shared/components/access/access';
 import { Button } from '@workora/shared/components/ui/button';
+import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { Card, PageHeader, Stat } from '@workora/shared/components/ui/card';
 import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState } from '@workora/shared/components/ui/feedback';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { ApiError } from '@workora/shared/lib/api-error';
 import { formatDate } from '@workora/shared/lib/utils';
+import { toast } from '@workora/shared/store/toast.store';
 import { ExpenseDetails } from '@/features/expenses/components/expense-details';
 import { ExpenseStatusBadge } from '@/features/expenses/components/expense-status';
 import { SubmitExpenseModal } from '@/features/expenses/components/submit-expense-modal';
 import { useMyExpenses } from '@/features/expenses/hooks/useExpenses';
+import { ExpenseMessages } from '@/features/expenses/messages';
+import { expensesService } from '@/features/expenses/services/expenses.service';
 import { ExpenseCategory, type ExpenseClaim } from '@/features/expenses/types';
 import { NotLinked } from '@/features/my/components/not-linked';
 import { useIsEmployee } from '@/features/my/hooks/useMy';
@@ -24,6 +29,7 @@ function MyExpenses() {
   const { data, error, isLoading, mutate } = useMyExpenses();
   const [submitting, setSubmitting] = useState(false);
   const [open, setOpen] = useState<ExpenseClaim | null>(null);
+  const [withdrawing, setWithdrawing] = useState<ExpenseClaim | null>(null);
   const sum = (pred: (c: ExpenseClaim) => boolean) => (data ?? []).filter(pred).reduce((t, c) => t + c.amount, 0);
 
   const columns: Column<ExpenseClaim>[] = [
@@ -58,8 +64,29 @@ function MyExpenses() {
         />
       </Card>
       <SubmitExpenseModal open={submitting} onOpenChange={setSubmitting} />
+      <ConfirmModal
+        open={!!withdrawing}
+        onOpenChange={(v) => !v && setWithdrawing(null)}
+        title="Withdraw this claim?"
+        description={withdrawing ? `${formatMoney(withdrawing.amount)} for "${withdrawing.description}". Approvers no longer see it. To claim it again, submit a new claim.` : undefined}
+        confirmLabel="Withdraw claim"
+        danger
+        onConfirm={async () => {
+          try {
+            await expensesService.withdraw(withdrawing!.id);
+            toast.success(ExpenseMessages.ClaimWithdrawn);
+            await mutate();
+          } catch (e) {
+            toast.error(ApiError.from(e).message);
+            throw e;
+          }
+        }}
+      />
       <Modal open={!!open} onOpenChange={(v) => !v && setOpen(null)} title={open ? `Claim #${open.id}` : ''}
-        description={open ? <ExpenseStatusBadge status={open.status} /> : undefined}>
+        description={open ? <ExpenseStatusBadge status={open.status} /> : undefined}
+        footer={open && (open.status === 1 || open.status === 2)
+          ? <Button variant="secondary" onClick={() => { setWithdrawing(open); setOpen(null); }}>Withdraw claim</Button>
+          : undefined}>
         {open && <ExpenseDetails claim={open} />}
       </Modal>
     </>

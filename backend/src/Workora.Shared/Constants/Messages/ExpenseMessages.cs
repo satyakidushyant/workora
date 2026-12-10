@@ -6,6 +6,8 @@ public static class ExpenseMessages
     public const string ClaimSubmitted = "Expense claim submitted successfully.";
     public const string ClaimApproved = "Expense claim approved successfully.";
     public const string ClaimRejected = "Expense claim rejected.";
+    public const string ClaimWithdrawn = "Claim withdrawn.";
+    public const string OnlyPendingClaimCanBeWithdrawn = "Only a claim still waiting for approval can be withdrawn.";
     public const string ClaimNotFound = "Expense claim not found.";
     public const string ReceiptNotFound = "Receipt not found.";
     public const string AttachReceipt = "Attach the receipt: a PDF or image, up to 5 MB.";

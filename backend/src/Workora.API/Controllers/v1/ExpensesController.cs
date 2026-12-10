@@ -84,6 +84,17 @@ public class ExpensesController : ControllerBase
         => await _mediator.Send(new SubmitExpenseClaimCommand(form.Category, form.ExpenseDate, form.Amount, form.MerchantName, form.Description ?? string.Empty, form.Receipt.ToOptionalUploadedFile()), cancellationToken);
 
     /// <summary>
+    /// The signed-in employee withdraws their own claim while it still waits for a decision.
+    /// </summary>
+    /// <param name="id">The request ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the result.</returns>
+    [HttpPost("me/{id:int}/withdraw")]
+    [Authorize(Policy = PolicyNames.Expenses.Submit)]
+    public async Task<ApiResponse<ExpenseClaimDto>> Withdraw(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new WithdrawExpenseClaimCommand(id), cancellationToken);
+
+    /// <summary>
     /// Downloads a claim's receipt. Open to the claimant and to anyone who can see the claim.
     /// </summary>
     /// <param name="id">The expense claim ID.</param>

@@ -3,19 +3,24 @@
 import { useMemo, useState } from 'react';
 import { RequireModule, RequirePermission } from '@workora/shared/components/access/access';
 import { Button } from '@workora/shared/components/ui/button';
+import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { Card, CardHeader, PageHeader, Stat } from '@workora/shared/components/ui/card';
 import { DataTable, Pagination, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState } from '@workora/shared/components/ui/feedback';
 import { Input } from '@workora/shared/components/ui/input';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { ApiError } from '@workora/shared/lib/api-error';
 import { formatDate } from '@workora/shared/lib/utils';
+import { toast } from '@workora/shared/store/toast.store';
 import { AttendanceBadge, CorrectionBadge } from '@/features/attendance/components/attendance-status';
 import { formatCheckOut, formatHours, formatTime, isOpenCorrection } from '@/features/attendance/format';
+import { AttendanceMessages } from '@/features/attendance/messages';
 import type { AttendanceRecord, Correction } from '@/features/attendance/types';
 import { CorrectionModal } from '@/features/my/components/correction-modal';
 import { NotLinked } from '@/features/my/components/not-linked';
 import { useIsEmployee, useMyAttendance, useMyAttendanceSummary, useMyCorrections, useMyProfile } from '@/features/my/hooks/useMy';
+import { myService } from '@/features/my/services/my.service';
 import { currentMonth, daysBetween, localToday, monthRange } from '@/lib/dates';
 
 interface DayRow { date: string; record: AttendanceRecord | null }
@@ -32,6 +37,7 @@ function MyAttendance() {
   const { data: records, error, isLoading, mutate } = useMyAttendance(true, start, end);
   const corrections = useMyCorrections(true, { pageNumber: page, pageSize: PAGE_SIZE });
   const [fixing, setFixing] = useState<AttendanceRecord | null>(null);
+  const [withdrawing, setWithdrawing] = useState<Correction | null>(null);
   // Only the first page is checked; a pending request older than that is rare and the server refuses a second one anyway.
   const pendingFor = new Set((corrections.data?.items ?? []).filter(isOpenCorrection).map((c) => c.attendanceRecordId));
 
@@ -72,6 +78,7 @@ function MyAttendance() {
     },
     { key: 'reason', header: 'Reason', cell: (c) => <span className="line-clamp-2 max-w-xs text-sm">{c.reason}</span> },
     { key: 'status', header: 'Status', cell: (c) => <div><CorrectionBadge status={c.status} />{c.approverRemarks && <p className="mt-1 max-w-48 truncate text-xs text-slate-500" title={c.approverRemarks}>{c.approverRemarks}</p>}</div> },
+    { key: 'actions', header: '', cell: (c) => isOpenCorrection(c) ? <Button size="sm" variant="ghost" onClick={() => setWithdrawing(c)}>Withdraw</Button> : null },
   ];
 
   return (
@@ -116,6 +123,24 @@ function MyAttendance() {
         </Card>
       </div>
       <CorrectionModal record={fixing} onOpenChange={(v) => !v && setFixing(null)} />
+      <ConfirmModal
+        open={!!withdrawing}
+        onOpenChange={(v) => !v && setWithdrawing(null)}
+        title="Withdraw this correction request?"
+        description={withdrawing ? `For ${formatDate(withdrawing.attendanceDate, 'EEE dd MMM')}. Your attendance stays as it is, and you can ask again.` : undefined}
+        confirmLabel="Withdraw"
+        danger
+        onConfirm={async () => {
+          try {
+            await myService.withdrawCorrection(withdrawing!.id);
+            toast.success(AttendanceMessages.CorrectionWithdrawn);
+            await corrections.mutate();
+          } catch (e) {
+            toast.error(ApiError.from(e).message);
+            throw e;
+          }
+        }}
+      />
     </>
   );
 }

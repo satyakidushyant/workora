@@ -14,5 +14,7 @@ describe('expense format', () => {
     expect(expenseStage(3)).toMatch(/next payroll/);
     expect(expenseTone(4)).toBe('success');
     expect(expenseTone(5)).toBe('danger');
+    expect(expenseTone(6)).toBe('neutral');
+    expect(expenseStage(6)).toBe('Withdrawn by you');
   });
 });

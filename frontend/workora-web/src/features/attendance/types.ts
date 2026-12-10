@@ -5,7 +5,7 @@ export type AttendanceStatusCode = keyof typeof AttendanceStatus;
 /** Statuses that mean the employee worked and therefore need a check-in time. */
 export const WorkedStatuses: AttendanceStatusCode[] = [1, 2, 3];
 
-export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected', 4: 'Waiting for HR' } as const;
+export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected', 4: 'Waiting for HR', 5: 'Withdrawn' } as const;
 export type CorrectionStatusCode = keyof typeof CorrectionStatus;
 
 export interface DailyRow extends PunchFields {

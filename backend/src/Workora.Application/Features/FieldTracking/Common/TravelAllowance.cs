@@ -48,11 +48,11 @@ public static class TravelAllowance
         ExpenseStatus.ManagerApproved => FieldTrackingMessages.TravelClaimManagerApproved,
         ExpenseStatus.FinanceApproved => FieldTrackingMessages.TravelClaimFinanceApproved,
         ExpenseStatus.Reimbursed => FieldTrackingMessages.TravelClaimReimbursed,
-        ExpenseStatus.Rejected => FieldTrackingMessages.TravelClaimRejected,
+        ExpenseStatus.Rejected or ExpenseStatus.Withdrawn => FieldTrackingMessages.TravelClaimRejected,
         _ => FieldTrackingMessages.TravelClaimSubmitted,
     };
 
     /// <summary>The claim that stands for a month: the newest that is not rejected, else the newest rejected one.</summary>
     public static ExpenseClaim? Standing(IEnumerable<ExpenseClaim> claims) =>
-        claims.OrderBy(c => c.Status == ExpenseStatus.Rejected).ThenByDescending(c => c.Id).FirstOrDefault();
+        claims.OrderBy(c => c.IsClosedUnpaid).ThenByDescending(c => c.Id).FirstOrDefault();
 }

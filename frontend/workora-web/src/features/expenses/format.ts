@@ -6,7 +6,7 @@ export const RECEIPT_ACCEPT = '.pdf,.jpg,.jpeg,.png,.webp';
 const RECEIPT_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
 
 export function expenseTone(status: ExpenseStatusCode): BadgeTone {
-  return status === 1 ? 'warning' : status === 2 ? 'info' : status === 3 ? 'info' : status === 4 ? 'success' : 'danger';
+  return status === 1 ? 'warning' : status === 2 ? 'info' : status === 3 ? 'info' : status === 4 ? 'success' : status === 6 ? 'neutral' : 'danger';
 }
 
 /** Why a receipt file cannot be sent, or null when it is fine. */
@@ -26,6 +26,7 @@ export function expenseStage(status: ExpenseStatusCode): string {
     case 2: return 'Waiting for finance';
     case 3: return 'Will be paid with the next payroll';
     case 4: return 'Paid with payroll';
+    case 6: return 'Withdrawn by you';
     default: return 'Rejected';
   }
 }

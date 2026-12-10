@@ -123,6 +123,17 @@ public class AttendanceCorrection : TenantAuditableEntity
     }
 
     /// <summary>
+    /// The employee withdraws the request while it still waits for a decision (FR-APPR.3).
+    /// </summary>
+    public void Withdraw()
+    {
+        if (!IsOpen)
+            throw new DomainException(AttendanceMessages.OnlyPendingCorrectionCanBeWithdrawn);
+
+        Status = CorrectionStatus.Withdrawn;
+    }
+
+    /// <summary>
     /// Rejects the correction request.
     /// </summary>
     public void Reject(int? approverEmployeeId, string? remarks = null)

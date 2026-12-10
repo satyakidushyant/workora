@@ -23,5 +23,10 @@ public enum CorrectionStatus
     /// <summary>
     /// The manager approved; HR still has to (only when the company has HR confirm corrections).
     /// </summary>
-    ManagerApproved = 4
+    ManagerApproved = 4,
+
+    /// <summary>
+    /// Withdrawn by the employee before it was decided (FR-APPR.3).
+    /// </summary>
+    Withdrawn = 5
 }

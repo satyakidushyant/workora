@@ -112,7 +112,7 @@ public class TravelAllowanceHandlers :
         var visits = await _visits.GetVisitsAsync(employee.CompanyId, null, employee.Id, from, to, cancellationToken);
         var km = TravelAllowance.Km(visits);
         var claim = TravelAllowance.Standing(await _claims.GetTravelClaimsAsync(employee.CompanyId, month, new[] { employee.Id }, cancellationToken));
-        var standing = claim is { Status: not ExpenseStatus.Rejected } ? claim : null;
+        var standing = claim is { IsClosedUnpaid: false } ? claim : null;
         var whyNot = TravelAllowance.WhyNot(month, FieldDay.Today(_clock.UtcNow), rate, km, standing);
         return new MyTravelAllowanceDto(month.Year, month.Month, rate, visits.Count, km, TravelAllowance.Amount(km, rate), TravelClaimDto.From(claim),
             whyNot == null, whyNot);

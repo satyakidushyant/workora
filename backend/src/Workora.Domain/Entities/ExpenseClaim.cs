@@ -160,12 +160,29 @@ public class ExpenseClaim : TenantAuditableEntity, ICompanyScoped
         FinanceApprovedAt = DateTimeOffset.UtcNow;
     }
 
+    /// <summary>Whether the claim still waits for a decision, so its owner may withdraw it.</summary>
+    public bool IsPending => Status is ExpenseStatus.Submitted or ExpenseStatus.ManagerApproved;
+
+    /// <summary>Whether the claim ended without being paid (rejected or withdrawn).</summary>
+    public bool IsClosedUnpaid => Status is ExpenseStatus.Rejected or ExpenseStatus.Withdrawn;
+
+    /// <summary>
+    /// The employee withdraws the claim while it still waits for a decision (FR-APPR.3).
+    /// </summary>
+    public void Withdraw()
+    {
+        if (!IsPending)
+            throw new DomainException(ExpenseMessages.OnlyPendingClaimCanBeWithdrawn);
+
+        Status = ExpenseStatus.Withdrawn;
+    }
+
     /// <summary>
     /// Rejects the claim before it is paid.
     /// </summary>
     public void Reject(string reason)
     {
-        if (Status is ExpenseStatus.Reimbursed or ExpenseStatus.Rejected)
+        if (Status is ExpenseStatus.Reimbursed or ExpenseStatus.Rejected or ExpenseStatus.Withdrawn)
             throw new DomainException(string.Format(ExpenseMessages.CannotRejectExpenseInStatusFormat, Status));
 
         Status = ExpenseStatus.Rejected;
