@@ -1306,6 +1306,8 @@ Approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module. T
 | NFR-CONC.1 | Concurrency | Optimistic concurrency returns `409 Conflict`; seat-cap check serialised per tenant. |
 | NFR-OBS.1 | Observability | Every log entry carries CorrelationId, TenantId, CompanyId, UserId and SupportMode. Ignored `X-Tenant-Id` headers and `CROSS_TENANT_WRITE` events raise security alerts. |
 
+**As built (2026-12-10), payroll run lock (NFR-SEC.6, NFR-PERF.1):** creating, calculating, approving, sending back, cancelling and paying a payroll run take a lock on that company's month for the length of the request. A second request for the same company and month meanwhile is refused at once with 409 and "Someone else is working on this month's payroll right now. Wait a moment and try again." Other months and companies are not blocked. The seat cap was already serialised per organization (NFR-CONC.1) by locking the subscription row.
+
 ---
 
 ## 9. Verification & Acceptance Plan

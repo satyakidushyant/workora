@@ -11,4 +11,7 @@ public static class ErrorCodes
 
     /// <summary>Onboarding cannot start: the company's checklist has no items. The portal links to the checklist.</summary>
     public const string OnboardingChecklistEmpty = "ONBOARDING_CHECKLIST_EMPTY";
+
+    /// <summary>Someone else is changing the same payroll period right now (NFR-SEC.6, NFR-PERF.1).</summary>
+    public const string PayrollRunBusy = "PAYROLL_RUN_BUSY";
 }

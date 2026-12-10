@@ -1,0 +1,87 @@
+using FluentAssertions;
+using MediatR;
+using Moq;
+using Workora.Application.Common.Behaviors;
+using Workora.Application.Common.Exceptions;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Payroll.Queries;
+using Workora.Shared.Constants.Errors;
+
+namespace Workora.Application.UnitTests.Common;
+
+/// <summary>The payroll month lock (NFR-SEC.6, NFR-PERF.1).</summary>
+public class PayrollRunLockBehaviorTests
+{
+    private readonly Mock<IPayrollRunLock> _lock = new();
+    private readonly Mock<ITenantContext> _tenant = new();
+
+    private async Task<bool> Run<T>(T request) where T : notnull
+    {
+        var called = false;
+        var behavior = new PayrollRunLockBehavior<T, int>(_lock.Object, _tenant.Object);
+        await behavior.Handle(request, _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
+        return called;
+    }
+
+    [Fact]
+    public async Task Every_command_that_changes_a_run_locks_its_month()
+    {
+        (await Run(new ProcessPayrollRunCommand(11))).Should().BeTrue();
+        await Run(new ApprovePayrollRunCommand(12));
+        await Run(new SendBackPayrollRunCommand(13, "Fix the bonus"));
+        await Run(new CancelPayrollRunCommand(14));
+        await Run(new DisbursePayrollRunCommand(15));
+        foreach (var id in new[] { 11, 12, 13, 14, 15 })
+        {
+            _lock.Verify(l => l.AcquireForRunAsync(id, It.IsAny<CancellationToken>()), Times.Once);
+        }
+    }
+
+    [Fact]
+    public async Task Creating_a_run_locks_that_company_and_month()
+    {
+        await Run(new CreatePayrollRunCommand(4, 11, 2026));
+        _lock.Verify(l => l.AcquireAsync(4, 2026, 11, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task An_off_cycle_run_locks_the_active_companys_month()
+    {
+        _tenant.Setup(t => t.HasTenant).Returns(true);
+        _tenant.Setup(t => t.CompanyId).Returns(9);
+        _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { 9 });
+        await Run(new CreateOffCycleRunCommand(12, 2026, "Bonus", Array.Empty<OffCycleLineInput>()));
+        _lock.Verify(l => l.AcquireAsync(9, 2026, 12, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Other_requests_take_no_lock()
+    {
+        (await Run(new GetPayrollRunByIdQuery(3))).Should().BeTrue();
+        _lock.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task A_busy_month_stops_the_command_before_it_runs()
+    {
+        _lock.Setup(l => l.AcquireForRunAsync(7, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new ConflictException(ErrorCodes.PayrollRunBusy, "busy"));
+        var called = false;
+        var behavior = new PayrollRunLockBehavior<ProcessPayrollRunCommand, int>(_lock.Object, _tenant.Object);
+
+        var act = () => behavior.Handle(new ProcessPayrollRunCommand(7), _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
+
+        (await act.Should().ThrowAsync<ConflictException>()).Which.ErrorCode.Should().Be(ErrorCodes.PayrollRunBusy);
+        called.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Lock_keys_differ_by_company_and_month()
+    {
+        PayrollLockKey.For(4, 2026, 11).Should().Be((4, -202611));
+        PayrollLockKey.For(4, 2026, 12).Should().NotBe(PayrollLockKey.For(4, 2026, 11));
+        PayrollLockKey.For(5, 2026, 11).Should().NotBe(PayrollLockKey.For(4, 2026, 11));
+    }
+}

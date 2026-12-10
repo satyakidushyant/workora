@@ -84,6 +84,10 @@ public class GlobalExceptionMiddleware
                     _logger.LogWarning(CommonLogMessages.TenancyAccessDenied, ex.ErrorCode, ex.Message);
                 }
                 break;
+            case ConflictException ex:
+                context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                response = new ApiResponse<object> { IsSuccess = false, Message = ex.Message, ErrorCode = ex.ErrorCode };
+                break;
             case ForbiddenException ex:
                 context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                 response = ApiResponse<object>.Fail(ex.Message);

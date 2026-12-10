@@ -51,6 +51,7 @@ public static class DependencyInjection
         services.AddScoped<ITenantSnapshotProvider, TenantSnapshotProvider>();
         services.AddScoped<ISupportAccessAuditor, SupportAccessAuditor>();
         services.AddScoped<IPlanLimitService, PlanLimitService>();
+        services.AddScoped<IPayrollRunLock, PayrollRunLock>();
         services.AddScoped<ITenantLifecycleRunner, TenantLifecycleRunner>();
         services.AddScoped<ITenantDirectory, TenantDirectory>();
         services.AddScoped<ITenantDataExporter, TenantDataExporter>();

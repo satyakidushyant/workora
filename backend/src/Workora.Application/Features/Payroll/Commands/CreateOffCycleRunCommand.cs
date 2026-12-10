@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Shared.Responses;
 
@@ -12,4 +13,8 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// <param name="Reason">Why the correction is made.</param>
 /// <param name="Lines">The adjustments; one payslip is made per employee.</param>
 public sealed record CreateOffCycleRunCommand(int PeriodMonth, int PeriodYear, string Reason, IReadOnlyList<OffCycleLineInput> Lines)
-    : IRequest<ApiResponse<PayrollRunDetailDto>>;
+    : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
+{
+    /// <inheritdoc />
+    int? IPayrollPeriodCommand.LockedCompanyId => null;
+}
