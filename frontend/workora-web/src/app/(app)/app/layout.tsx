@@ -7,6 +7,7 @@ import { configureApi, signOut } from '@workora/shared/lib/axios';
 import { navigate } from '@workora/shared/lib/navigation';
 import { useSessionStore } from '@workora/shared/store/session.store';
 import { SubscriptionBanner } from '@/components/layout/banners';
+import { SupportBanner } from '@/features/support/components/support-banner';
 import { CompanySwitcher } from '@/components/layout/company-switcher';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { tenantNavigation } from '@/constants/navigation';
@@ -26,7 +27,7 @@ function TenantShell({ children }: { children: ReactNode }) {
   // Remount the page when the company changes so no component keeps data of the previous company.
   const companyKey = useActiveCompanyUuid();
   return (
-    <AppShell navigation={tenantNavigation} homeLabel={tenantName} banners={<SubscriptionBanner />} headerStart={<CompanySwitcher />} headerEnd={<NotificationBell />} contentKey={companyKey}>
+    <AppShell navigation={tenantNavigation} homeLabel={tenantName} banners={<><SupportBanner /><SubscriptionBanner /></>} headerStart={<CompanySwitcher />} headerEnd={<NotificationBell />} contentKey={companyKey}>
       {children}
     </AppShell>
   );

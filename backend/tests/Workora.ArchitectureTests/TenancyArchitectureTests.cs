@@ -23,13 +23,13 @@ public class TenancyArchitectureTests
     /// <summary>Entities that are platform data and carry no tenant (§3.1).</summary>
     private static readonly HashSet<string> PlatformEntities = new(StringComparer.Ordinal)
     {
-        "Permission", "PlanModule", "PlatformBroadcast", "PlatformSetting", "RolePermission", "SubscriptionPlan", "Tenant", "UserRole"
+        "Permission", "PlanModule", "PlatformBroadcast", "PlatformSetting", "RolePermission", "SubscriptionPlan", "SupportHandoff", "Tenant", "UserRole"
     };
 
     /// <summary>Controllers that are not module-gated: sign-in, platform console, the organization itself and core administration.</summary>
     private static readonly HashSet<string> UngatedControllers = new(StringComparer.Ordinal)
     {
-        "AuthController", "SuperAdminController", "PlatformUsersController", "TenantController", "AuditLogsController", "SystemSettingsController"
+        "AuthController", "SuperAdminController", "PlatformUsersController", "SupportSessionsController", "TenantController", "AuditLogsController", "SystemSettingsController"
     };
 
     /// <summary>Source folders allowed to call <c>IgnoreQueryFilters</c>.</summary>

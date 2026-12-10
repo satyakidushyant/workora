@@ -5,5 +5,6 @@ import { createSessionHandlers } from '@workora/shared/lib/server/session';
 export const session = createSessionHandlers({
   cookiePrefix: 'wk',
   userType: 'tenant',
+  allowSupport: true,
   wrongAppMessage: 'This is a Workora staff account. Sign in to the Workora admin panel instead.',
 });

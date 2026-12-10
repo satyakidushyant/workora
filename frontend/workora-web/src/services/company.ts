@@ -7,6 +7,8 @@ import { useSessionStore } from '@workora/shared/store/session.store';
 export async function switchCompany(companyUuid: string) {
   const tokens = await authService.switchCompany(companyUuid);
   useSessionStore.getState().setToken(tokens.accessToken);
+  // In a support session the company travels as a header, so the store's support session changes too.
+  if (tokens.support) useSessionStore.getState().setSupport(tokens.support);
   clearDataCache();
   return reloadMe();
 }

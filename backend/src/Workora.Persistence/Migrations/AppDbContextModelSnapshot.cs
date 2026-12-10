@@ -7949,6 +7949,75 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("subscription_plans", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.SupportHandoff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowChanges")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allow_changes");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset?>("RedeemedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("redeemed_at");
+
+                    b.Property<Guid>("TenantUuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_uuid");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_support_handoffs");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_support_handoffs_code_hash");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_support_handoffs_expires_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_support_handoffs_user_id");
+
+                    b.ToTable("support_handoffs", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.SystemSetting", b =>
                 {
                     b.Property<int>("Id")
@@ -10150,6 +10219,16 @@ namespace Workora.Persistence.Migrations
                     b.Navigation("Requester");
 
                     b.Navigation("RequesterShift");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.SupportHandoff", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_support_handoffs_users_user_id");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.TaskComment", b =>

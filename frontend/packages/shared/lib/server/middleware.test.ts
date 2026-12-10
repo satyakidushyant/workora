@@ -15,6 +15,11 @@ describe('routeBySession', () => {
     expect(route(req('/'))).toBe('http://localhost:3000/login');
   });
 
+  it('lets anyone open the start of a support session', () => {
+    expect(route(req('/support'))).toBeNull();
+    expect(route(req('/support', { wk_session: 'r' }))).toBeNull();
+  });
+
   it('lets visitors see the auth pages', () => {
     expect(route(req('/login'))).toBeNull();
     expect(route(req('/reset-password?token=a'))).toBeNull();

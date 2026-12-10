@@ -17,6 +17,12 @@ public interface IUserRepository : IRepository<User>
     Task<User?> GetByEmailAsync(EmailAddress email, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a Workora staff account (no tenant) with its roles and permissions, whatever organization the request is in.
+    /// Support mode (FR-AC.5) puts the request in an organization, whose filter would hide the staff account and its platform roles.
+    /// </summary>
+    Task<User?> GetPlatformUserAsync(Guid uuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks if an email is unique across all users.
     /// </summary>
     /// <param name="email">The email to check.</param>

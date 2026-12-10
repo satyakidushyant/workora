@@ -8,12 +8,39 @@ import { CommonMessages } from '../../constants/messages';
  * (cookies are per host, not per port).
  */
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 7;
+/** A support session in the portal lasts at most a working day (FR-AC.5). */
+const SUPPORT_MAX_AGE = 60 * 60 * 8;
 const apiBase = () => (process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:5199').replace(/\/$/, '');
 
 interface BackendBody<T> { isSuccess: boolean; data: T | null; message?: string | null; errorCode?: string | null; errors?: unknown }
 interface BackendResult<T> { status: number; body: BackendBody<T> | null }
 
 export interface TokenPair { accessToken: string; refreshToken: string; expiresIn: number }
+
+/** The organization a Workora staff member has open in the portal (FR-AC.5). Kept in an httpOnly cookie. */
+export interface SupportSession {
+  tenantUuid: string;
+  tenantName: string;
+  reason: string;
+  allowChanges: boolean;
+  companyUuid: string | null;
+}
+
+interface SupportStart extends TokenPair { tenantUuid: string; tenantName: string; companyUuid: string | null; reason: string; allowChanges: boolean }
+
+const encodeSupport = (s: SupportSession) => Buffer.from(JSON.stringify(s), 'utf8').toString('base64url');
+/** Reads the support cookie; anything malformed counts as no support session. */
+export function decodeSupport(value: string | undefined): SupportSession | null {
+  if (!value) return null;
+  try {
+    const s = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as SupportSession;
+    return isUuid(s.tenantUuid) && typeof s.reason === 'string' && s.reason.length > 0 && (s.companyUuid === null || isUuid(s.companyUuid))
+      ? { tenantUuid: s.tenantUuid, tenantName: String(s.tenantName ?? ''), reason: s.reason, allowChanges: s.allowChanges === true, companyUuid: s.companyUuid }
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Calls the backend from the server. Never forwards cookies; only the bearer token when given. */
 export async function backend<T>(path: string, body: unknown, request?: NextRequest): Promise<BackendResult<T>> {
@@ -58,12 +85,14 @@ export interface SessionConfig {
   cookiePrefix: string;
   /** The only account type this app accepts. */
   userType: 'platform' | 'tenant';
+  /** Tenant portal only: Workora staff may open an organization here in support mode (FR-AC.5). */
+  allowSupport?: boolean;
   /** Shown when an account of the other type signs in here. */
   wrongAppMessage: string;
 }
 
 export function sessionCookieNames(prefix: string) {
-  return { session: `${prefix}_session`, company: `${prefix}_company` };
+  return { session: `${prefix}_session`, company: `${prefix}_company`, support: `${prefix}_support` };
 }
 
 export function createSessionHandlers(config: SessionConfig) {
@@ -75,17 +104,25 @@ export function createSessionHandlers(config: SessionConfig) {
     httpOnly: true,
     domain: process.env.SESSION_COOKIE_DOMAIN || undefined,
   });
-  const setSession = (res: NextResponse, refreshToken: string) => res.cookies.set(names.session, refreshToken, { ...base(), maxAge: REFRESH_MAX_AGE });
+  const setSession = (res: NextResponse, refreshToken: string, maxAge = REFRESH_MAX_AGE) => res.cookies.set(names.session, refreshToken, { ...base(), maxAge });
+  const setSupport = (res: NextResponse, support: SupportSession | null) =>
+    res.cookies.set(names.support, support ? encodeSupport(support) : '', { ...base(), maxAge: support ? SUPPORT_MAX_AGE : 0 });
+  const supportOf = (request: NextRequest) => (config.allowSupport ? decodeSupport(request.cookies.get(names.support)?.value) : null);
   const setCompany = (res: NextResponse, companyUuid: string | null) =>
     res.cookies.set(names.company, companyUuid ?? '', { ...base(), maxAge: companyUuid ? REFRESH_MAX_AGE : 0 });
   const clear = (res: NextResponse) => {
     res.cookies.set(names.session, '', { ...base(), maxAge: 0 });
     setCompany(res, null);
+    setSupport(res, null);
     return res;
   };
 
-  /** Refresh token to the cookie, access token to the body; refuses accounts that belong to the other app. */
-  async function tokenResponse(result: BackendResult<TokenPair>): Promise<NextResponse> {
+  /**
+   * Refresh token to the cookie, access token to the body; refuses accounts that belong to the other app.
+   * With `support`, the account is Workora staff working in an organization: the session cookie lives as long as the
+   * support cookie, and the body tells the page which organization is open.
+   */
+  async function tokenResponse(result: BackendResult<TokenPair>, support: SupportSession | null = null): Promise<NextResponse> {
     const tokens = result.body?.data;
     if (!result.body?.isSuccess || !tokens) {
       return fail(result.body?.message ?? 'Sign-in failed.', result.status >= 400 ? result.status : 400, {
@@ -93,7 +130,7 @@ export function createSessionHandlers(config: SessionConfig) {
         errors: result.body?.errors ?? null,
       });
     }
-    if (userTypeOf(tokens.accessToken) !== config.userType) {
+    if (userTypeOf(tokens.accessToken) !== (support ? 'platform' : config.userType)) {
       // End the session we just got so the refresh token can't be used anywhere.
       await fetch(`${apiBase()}/api/v1/auth/logout`, {
         method: 'POST',
@@ -103,8 +140,13 @@ export function createSessionHandlers(config: SessionConfig) {
       }).catch(() => undefined);
       return clear(fail(config.wrongAppMessage, 403, { errorCode: 'WRONG_APP' }));
     }
-    const res = json({ isSuccess: true, data: { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn } });
-    setSession(res, tokens.refreshToken);
+    const res = json({ isSuccess: true, data: { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn, ...(support ? { support } : {}) } });
+    if (support) {
+      setSession(res, tokens.refreshToken, SUPPORT_MAX_AGE);
+      setSupport(res, support);
+    } else {
+      setSession(res, tokens.refreshToken);
+    }
     return res;
   }
 
@@ -117,7 +159,26 @@ export function createSessionHandlers(config: SessionConfig) {
       if (!isSameOrigin(request)) return forbidden();
       const { email, password } = (await request.json().catch(() => ({}))) as { email?: string; password?: string };
       const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/login', { email, password }, request));
-      // A new sign-in starts in the user's default company.
+      // A new sign-in starts in the user's default company, outside any support session.
+      if (res.ok) {
+        setCompany(res, null);
+        setSupport(res, null);
+      }
+      return res;
+    },
+    /** Portal only: starts a support session from the admin app's one-time code (FR-AC.5). */
+    async startSupport(request: NextRequest) {
+      if (!isSameOrigin(request)) return forbidden();
+      if (!config.allowSupport) return fail('Not found.', 404);
+      const { code } = (await request.json().catch(() => ({}))) as { code?: string };
+      if (!code || typeof code !== 'string') return fail('The support code is missing.', 400);
+      const result = await backend<SupportStart>('/api/v1/auth/support-session', { code }, request);
+      const data = result.body?.data;
+      if (!result.body?.isSuccess || !data) return fail(result.body?.message ?? 'Support sign-in failed.', result.status >= 400 ? result.status : 400);
+      const support: SupportSession = {
+        tenantUuid: data.tenantUuid, tenantName: data.tenantName, reason: data.reason, allowChanges: data.allowChanges, companyUuid: data.companyUuid,
+      };
+      const res = await tokenResponse({ status: result.status, body: { isSuccess: true, data } }, support);
       if (res.ok) setCompany(res, null);
       return res;
     },
@@ -126,10 +187,13 @@ export function createSessionHandlers(config: SessionConfig) {
       if (!isSameOrigin(request)) return forbidden();
       const refreshToken = request.cookies.get(names.session)?.value;
       if (!refreshToken) return clear(fail('No session.', 401));
+      const support = supportOf(request);
       // Without the company the backend would fall back to the user's default company after a switch.
+      // In support mode the company travels as a header instead, so the token has none.
       const company = request.cookies.get(names.company)?.value;
       const res = await tokenResponse(
-        await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: isUuid(company) ? company : null }),
+        await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: !support && isUuid(company) ? company : null }),
+        support,
       );
       // A refused refresh token is dead: drop it so the middleware sends the user to the login page.
       return res.ok ? res : clear(fail('Your session has expired.', 401));
@@ -140,6 +204,12 @@ export function createSessionHandlers(config: SessionConfig) {
       const refreshToken = request.cookies.get(names.session)?.value;
       const { companyUuid } = (await request.json().catch(() => ({}))) as { companyUuid?: string };
       if (!refreshToken || !isUuid(companyUuid)) return fail('No session or company.', 400);
+      const support = supportOf(request);
+      if (support) {
+        // Support mode: the company is a header the API checks against the organization; keep it in the support cookie.
+        const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: null }), { ...support, companyUuid });
+        return res.ok ? res : clear(fail('Your session has expired.', 401));
+      }
       const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/switch-company', { refreshToken, companyUuid }, request));
       if (res.ok) setCompany(res, companyUuid);
       return res;

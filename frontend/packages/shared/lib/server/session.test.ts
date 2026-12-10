@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('server-only', () => ({}));
-const { createSessionHandlers, isUuid, userTypeOf } = await import('./session');
+const { createSessionHandlers, decodeSupport, isUuid, userTypeOf } = await import('./session');
 
 const jwt = (payload: object) => `h.${Buffer.from(JSON.stringify(payload)).toString('base64url')}.s`;
 const ok = (accessToken: string) =>
@@ -12,6 +12,19 @@ const login = (url = 'http://localhost:3000/api/session/login') =>
 
 const tenant = createSessionHandlers({ cookiePrefix: 'wk', userType: 'tenant', wrongAppMessage: 'Use the admin panel.' });
 const admin = createSessionHandlers({ cookiePrefix: 'wka', userType: 'platform', wrongAppMessage: 'Use the tenant portal.' });
+const portal = createSessionHandlers({ cookiePrefix: 'wk', userType: 'tenant', wrongAppMessage: 'Use the admin panel.', allowSupport: true });
+const TENANT = '4b3dc240-2f7f-4788-8f5c-1805306d17f3';
+const COMPANY = '9a3dc240-2f7f-4788-8f5c-1805306d17f4';
+const supportCookie = (s: object) => Buffer.from(JSON.stringify(s)).toString('base64url');
+const started = (accessToken: string) => new Response(JSON.stringify({
+  isSuccess: true,
+  data: { accessToken, refreshToken: 'support-refresh', expiresIn: 900, tenantUuid: TENANT, tenantName: 'Globex', companyUuid: COMPANY, reason: 'Ticket 42', allowChanges: false },
+}), { status: 200 });
+const post = (url: string, body: object, cookies: Record<string, string> = {}) => {
+  const r = new NextRequest(url, { method: 'POST', body: JSON.stringify(body) });
+  for (const [k, v] of Object.entries(cookies)) r.cookies.set(k, v);
+  return r;
+};
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -56,6 +69,59 @@ describe('session handlers', () => {
   it('refuses cross-site calls', async () => {
     const req = new NextRequest('http://localhost:3000/api/session/login', { method: 'POST', headers: { origin: 'https://evil.test' }, body: '{}' });
     expect((await tenant.login(req)).status).toBe(403);
+  });
+
+  it('starts a support session in the portal from a one-time code, with a short-lived staff session', async () => {
+    const access = jwt({ utype: 'platform' });
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => started(access));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await portal.startSupport(post('http://localhost:3002/api/session/support', { code: 'abc' }));
+    const body = await res.json();
+    expect(String(fetchMock.mock.calls[0]![0])).toContain('/api/v1/auth/support-session');
+    expect(body.data.accessToken).toBe(access);
+    expect(body.data.support).toEqual({ tenantUuid: TENANT, tenantName: 'Globex', reason: 'Ticket 42', allowChanges: false, companyUuid: COMPANY });
+    expect(JSON.stringify(body)).not.toContain('support-refresh');
+    expect(res.cookies.get('wk_session')?.value).toBe('support-refresh');
+    expect(res.cookies.get('wk_session')?.maxAge).toBe(8 * 60 * 60);
+    expect(decodeSupport(res.cookies.get('wk_support')?.value)?.tenantUuid).toBe(TENANT);
+    expect(res.cookies.get('wk_support')?.httpOnly).toBe(true);
+  });
+
+  it('refuses support sessions in the admin panel and without a code', async () => {
+    expect((await admin.startSupport(post('http://localhost:3001/api/session/support', { code: 'abc' }))).status).toBe(404);
+    expect((await portal.startSupport(post('http://localhost:3002/api/session/support', {}))).status).toBe(400);
+  });
+
+  it('keeps a support session across refreshes and sends no company to the backend', async () => {
+    const access = jwt({ utype: 'platform' });
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => ok(access));
+    vi.stubGlobal('fetch', fetchMock);
+    const support = { tenantUuid: TENANT, tenantName: 'Globex', reason: 'Ticket 42', allowChanges: true, companyUuid: COMPANY };
+    const res = await portal.refresh(post('http://localhost:3002/api/session/refresh', {}, { wk_session: 'r', wk_support: supportCookie(support), wk_company: COMPANY }));
+    expect((await res.json()).data.support).toEqual(support);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)).companyUuid).toBeNull();
+  });
+
+  it('switches company inside a support session by updating the support cookie', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ok(jwt({ utype: 'platform' }))));
+    const support = { tenantUuid: TENANT, tenantName: 'Globex', reason: 'Ticket 42', allowChanges: false, companyUuid: null };
+    const res = await portal.switchCompany(post('http://localhost:3002/api/session/switch-company', { companyUuid: COMPANY }, { wk_session: 'r', wk_support: supportCookie(support) }));
+    expect((await res.json()).data.support.companyUuid).toBe(COMPANY);
+    expect(decodeSupport(res.cookies.get('wk_support')?.value)?.companyUuid).toBe(COMPANY);
+  });
+
+  it('ignores a staff token without a support cookie in the portal', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ok(jwt({ utype: 'platform' }))));
+    const res = await portal.refresh(post('http://localhost:3002/api/session/refresh', {}, { wk_session: 'r' }));
+    expect(res.status).toBe(401);
+  });
+
+  it('drops the support cookie on sign-out and rejects a forged one', async () => {
+    const res = await portal.logout(post('http://localhost:3002/api/session/logout', {}, { wk_support: 'x' }));
+    expect(res.cookies.get('wk_support')?.value).toBe('');
+    expect(decodeSupport(supportCookie({ tenantUuid: 'x; Path=/', reason: 'r', companyUuid: null }))).toBeNull();
+    expect(decodeSupport(supportCookie({ tenantUuid: TENANT, reason: '', companyUuid: null }))).toBeNull();
+    expect(decodeSupport('garbage')).toBeNull();
   });
 
   it('accepts only uuids for the company cookie', () => {

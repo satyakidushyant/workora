@@ -14,6 +14,9 @@ export const supportService = {
     unwrap(await api.get<ApiResponse<PagedResult<SupportEmployee>>>('/api/v1/employees', { params: q, support: t })),
   users: async (t: Target, q: PageQuery) =>
     unwrap(await api.get<ApiResponse<PagedResult<SupportUser>>>('/api/v1/users', { params: q, support: t })),
+  /** One-time code, valid for 60 seconds, that opens the organization in the portal (FR-AC.5). */
+  handoff: async (tenantUuid: string, reason: string, allowChanges: boolean) =>
+    unwrap(await api.post<ApiResponse<{ code: string; expiresAt: string }>>('/api/v1/support-sessions/handoff', { tenantUuid, reason, allowChanges }, { silent: true })),
   log: async (t: Target, pageNumber: number) =>
     unwrap(await api.get<ApiResponse<PagedResult<SupportAccessLog>>>('/api/v1/tenant/support-access-log', { params: { pageNumber, pageSize: 10 }, support: t })),
 };

@@ -50,6 +50,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the SupportHandoffs table: one-time codes from the admin app to the portal (FR-AC.5).
+    /// </summary>
+    public DbSet<SupportHandoff> SupportHandoffs { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the PasswordResetTokens table.
     /// </summary>
     public DbSet<PasswordResetToken> PasswordResetTokens { get; set; } = null!;

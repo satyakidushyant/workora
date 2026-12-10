@@ -5,6 +5,8 @@ using MediatR;
 using Workora.Application.Features.Authentication.Commands;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Application.Features.Authentication.Queries;
+using Workora.Application.Features.Support.Commands;
+using Workora.Application.Features.Support.DTOs;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Responses;
 
@@ -50,6 +52,19 @@ public class AuthController : ControllerBase
     [HttpPost("refresh-token")]
     [AllowAnonymous]
     public async Task<ApiResponse<AuthResultDto>> RefreshToken([FromBody] RefreshTokenCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
+    /// Starts a support session in the organization portal from a one-time code made in the admin app (FR-AC.5).
+    /// The code works once and for 60 seconds.
+    /// </summary>
+    /// <param name="command">The code.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The session's tokens and the organization opened.</returns>
+    [HttpPost("support-session")]
+    [AllowAnonymous]
+    [EnableRateLimiting(ApiPolicyNames.LoginRateLimit)]
+    public async Task<ApiResponse<SupportSessionDto>> StartSupportSession([FromBody] ExchangeSupportHandoffCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>

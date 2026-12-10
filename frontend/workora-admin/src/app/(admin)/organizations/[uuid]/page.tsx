@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Eye } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Eye } from 'lucide-react';
 import Link from 'next/link';
 import { use, useState } from 'react';
 import { Badge, statusTone } from '@workora/shared/components/ui/badge';
@@ -12,6 +12,8 @@ import { AllModuleCodes, moduleLabel } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { ClosedOrganizationCard } from '@/features/platform/components/closed-organization';
 import { EditProfileModal, StatusActionModal, SubscriptionModal, SupportEntryModal } from '@/features/platform/components/organization-actions';
+import { OpenAsOrganizationModal } from '@/features/support/components/open-as-organization';
+import { OpenAsOrganizationMessages } from '@/features/support/messages';
 import { useOrganization, usePlans } from '@/features/platform/hooks/usePlatform';
 import { platformService } from '@/features/platform/services/platform.service';
 import type { TenantProfile } from '@/features/platform/types';
@@ -34,6 +36,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
   const { data: org, error, isLoading, mutate } = useOrganization(uuid);
   const { data: plans } = usePlans();
   const [supportOpen, setSupportOpen] = useState(false);
+  const [portalOpen, setPortalOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [statusAction, setStatusAction] = useState<'suspend' | 'reactivate' | 'cancel' | null>(null);
@@ -81,6 +84,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
         actions={
           <>
             <Can permission={Permissions.TenantSupport}>
+              <Button variant="secondary" onClick={() => setPortalOpen(true)} disabled={closed}><ExternalLink className="h-4 w-4" aria-hidden /> {OpenAsOrganizationMessages.Button}</Button>
               <Button variant="secondary" onClick={() => setSupportOpen(true)} disabled={closed}><Eye className="h-4 w-4" /> Support view</Button>
             </Can>
             {org.status === 'Suspended' ? (
@@ -154,6 +158,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
       {plans && <SubscriptionModal org={org} plans={plans} open={subOpen} onOpenChange={setSubOpen} onDone={updated} />}
       <StatusActionModal org={org} action={statusAction} onClose={() => setStatusAction(null)} onDone={updated} />
       <SupportEntryModal org={org} open={supportOpen} onOpenChange={setSupportOpen} />
+      <OpenAsOrganizationModal org={org} open={portalOpen} onOpenChange={setPortalOpen} />
     </>
   );
 }

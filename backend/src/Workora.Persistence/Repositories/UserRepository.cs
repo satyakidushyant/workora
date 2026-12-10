@@ -28,6 +28,18 @@ public class UserRepository : GenericRepository<User>, IUserRepository
     }
 
     /// <inheritdoc />
+    public async Task<User?> GetPlatformUserAsync(Guid uuid, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Users
+            .IgnoreQueryFilters([QueryFilters.Tenant])
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+                    .ThenInclude(r => r.RolePermissions)
+                        .ThenInclude(rp => rp.Permission)
+            .FirstOrDefaultAsync(u => u.Uuid == uuid && u.TenantId == null, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public override async Task<User?> GetByUuidAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users

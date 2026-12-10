@@ -250,7 +250,9 @@ public sealed class TenantResolutionMiddleware
             }
         }
 
-        var writeAllowed = HasPermission(context, TenancyPermissions.SupportWrite);
+        // Read-only unless the staff member may write and this session chose to allow changes (FR-AC.5a).
+        var writeAllowed = HasPermission(context, TenancyPermissions.SupportWrite) &&
+                           string.Equals(context.Request.Headers[TenancyHeaders.SupportWrite].ToString(), "true", StringComparison.OrdinalIgnoreCase);
 
         _logger.LogWarning(
             TenancyLogMessages.SupportModeUserOpenedTenantOn,

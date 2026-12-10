@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 const AUTH_PAGES = ['/login', '/forgot-password', '/reset-password', '/set-password'];
-/** Pages anyone may open, signed in or not (a candidate's offer link). */
-const PUBLIC_PAGES = ['/offer'];
+/** Pages anyone may open, signed in or not (a candidate's offer link, the start of a support session). */
+const PUBLIC_PAGES = ['/offer', '/support'];
 
 /**
  * Edge routing for both apps (Comprehensive Docs §4.1): no session → login page; signed in → away from login.

@@ -25,7 +25,8 @@ export function RequireSession({ userType, wrongAppMessage, children }: { userTy
     });
   }, [router, pathname]);
 
-  const wrongApp = !!me && me.userType !== userType;
+  // Workora staff in a support session work inside the portal as the organization (FR-AC.5).
+  const wrongApp = !!me && me.userType !== userType && !(userType === 'tenant' && me.supportMode);
   useEffect(() => {
     if (wrongApp) void signOut(wrongAppMessage);
   }, [wrongApp, wrongAppMessage]);

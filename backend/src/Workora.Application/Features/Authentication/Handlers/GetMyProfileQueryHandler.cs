@@ -68,7 +68,10 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             throw new UnauthorizedException(AuthMessages.UserIsNotAuthenticated);
         }
 
-        var user = await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);
+        // In support mode the request is inside an organization, whose filter hides the staff account.
+        var user = _tenantContext.IsSupportMode
+            ? await _userRepository.GetPlatformUserAsync(userUuid.Value, cancellationToken)
+            : await _userRepository.GetByUuidAsync(userUuid.Value, cancellationToken);
         if (user == null)
         {
             throw new NotFoundException(nameof(User), userUuid.Value);

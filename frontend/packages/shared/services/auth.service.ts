@@ -2,10 +2,13 @@ import { api, sessionCall } from '../lib/axios';
 import { unwrap } from '../lib/api-error';
 import type { ApiResponse } from '../types/api';
 import type { Me } from '../types/me';
+import type { SupportSession } from '../store/session.store';
 
 export interface SessionTokens {
   accessToken: string;
   expiresIn: number;
+  /** Portal support session (FR-AC.5), when one is open. */
+  support?: SupportSession | null;
 }
 
 /** Session calls go to the Next.js route handlers, which keep the refresh token in an httpOnly cookie. */

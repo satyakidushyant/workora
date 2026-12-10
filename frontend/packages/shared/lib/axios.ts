@@ -2,7 +2,7 @@ import axios, { AxiosError, type AxiosRequestConfig, type InternalAxiosRequestCo
 import { ApiError } from './api-error';
 import { clearDataCache } from './navigation';
 import { ErrorCodes } from '../constants/error-codes';
-import { useSessionStore } from '../store/session.store';
+import { useSessionStore, type SupportSession } from '../store/session.store';
 import { toast } from '../store/toast.store';
 import type { ApiResponse } from '../types/api';
 import { CommonMessages } from '../constants/messages';
@@ -11,7 +11,9 @@ import { CommonMessages } from '../constants/messages';
 export interface SupportTarget {
   tenantUuid: string;
   reason: string;
-  companyUuid?: string;
+  companyUuid?: string | null;
+  /** Sends X-Support-Write: the staff member chose to allow changes (FR-AC.5a). */
+  allowChanges?: boolean;
 }
 
 declare module 'axios' {
@@ -22,7 +24,7 @@ declare module 'axios' {
     silent?: boolean;
     /** Send an Idempotency-Key header (payroll run, bulk import, loan disbursal). */
     idempotent?: boolean;
-    /** Admin panel only: act inside this organization (sends X-Tenant-Id and X-Support-Reason). */
+    /** Act inside this organization (sends X-Tenant-Id and X-Support-Reason). In the portal, set for every call of a support session. */
     support?: SupportTarget;
     _retried?: boolean;
   }
@@ -57,11 +59,14 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const token = useSessionStore.getState().accessToken;
   if (token) config.headers.set('Authorization', `Bearer ${token}`);
 
-  // Tenant headers only on explicit support requests, and never on the session route handlers.
+  // Tenant headers only on support requests (one call in the admin panel, every call of a portal support session),
+  // and never on the session route handlers.
+  if (config.baseURL !== '') config.support ??= useSessionStore.getState().support ?? undefined;
   if (config.support && config.baseURL !== '') {
     config.headers.set('X-Tenant-Id', config.support.tenantUuid);
     config.headers.set('X-Support-Reason', config.support.reason);
     if (config.support.companyUuid) config.headers.set('X-Company-Id', config.support.companyUuid);
+    if (config.support.allowChanges) config.headers.set('X-Support-Write', 'true');
   }
 
   if (config.idempotent) config.headers.set('Idempotency-Key', crypto.randomUUID());
@@ -73,11 +78,12 @@ let refreshInFlight: Promise<string> | null = null;
 /** Gets a new access token from the session cookie. Concurrent callers share one request. */
 export function refreshAccessToken(): Promise<string> {
   refreshInFlight ??= api
-    .post<ApiResponse<{ accessToken: string }>>('/api/session/refresh', undefined, sessionCall)
+    .post<ApiResponse<{ accessToken: string; support?: SupportSession | null }>>('/api/session/refresh', undefined, sessionCall)
     .then((res) => {
       const token = res.data.data?.accessToken;
       if (!res.data.isSuccess || !token) throw new ApiError(res.data.message ?? 'Session expired.', 401);
       useSessionStore.getState().setToken(token);
+      useSessionStore.getState().setSupport(res.data.data?.support ?? null);
       return token;
     })
     .finally(() => {
