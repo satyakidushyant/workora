@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useUiStore } from '../../store/ui.store';
 import type { NavGroup } from './nav-types';
+import { RoleBadge } from './role-badge';
 import { Sidebar } from './sidebar';
 import { UserMenu } from './user-menu';
 
@@ -26,7 +27,7 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, headerEn
             <Menu className="h-5 w-5" />
           </button>
           {headerStart}
-          <div className="ml-auto flex items-center gap-2">{headerEnd}<UserMenu /></div>
+          <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
         </header>
         <main key={contentKey} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       </div>

@@ -3,6 +3,7 @@
 import * as Menu from '@radix-ui/react-dropdown-menu';
 import { LogOut, Moon, Sun } from 'lucide-react';
 import { signOut } from '../../lib/axios';
+import { roleLabel } from '../../lib/roles';
 import { initials } from '../../lib/utils';
 import { useSessionStore } from '../../store/session.store';
 import { useUiStore } from '../../store/ui.store';
@@ -24,7 +25,7 @@ export function UserMenu() {
           <div className="px-2 py-2">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{me.firstName} {me.lastName}</p>
             <p className="truncate text-xs text-slate-500">{me.email}</p>
-            <p className="mt-1 text-xs text-slate-400">{me.roles.join(', ')}</p>
+            <p className="mt-1 text-xs text-slate-400">{me.roles.map(roleLabel).join(', ')}</p>
           </div>
           <Menu.Separator className="my-1 h-px bg-slate-200 dark:bg-slate-700" />
           <Menu.Item className={item} onSelect={toggleTheme}>
