@@ -5,6 +5,8 @@ import { ErrorCodes } from '@workora/shared/constants/error-codes';
 export function userErrorMessage(error: unknown): string {
   const e = ApiError.from(error);
   switch (e.errorCode) {
+    case ErrorCodes.OwnerRoleOwnerOnly:
+      return 'Only the organization owner can give or take away the owner (TenantAdmin) role.';
     case ErrorCodes.LastTenantAdmin:
       return 'This is the last organization admin. Make someone else a TenantAdmin first.';
     case ErrorCodes.PlanSeatCapExceeded:

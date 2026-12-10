@@ -47,18 +47,10 @@ public class PermissionAuthorizationHandler : AuthorizationHandler<PermissionReq
             return Task.CompletedTask;
         }
 
-        // 4. HRAdmin / CompanyAdmin bypass for tenant-level operations, except owner-only permissions.
-        var isOwnerPermission = requirement.Permission.StartsWith(PermissionPrefixes.Tenant, StringComparison.OrdinalIgnoreCase) ||
-                                requirement.Permission.StartsWith(PermissionPrefixes.Billing, StringComparison.OrdinalIgnoreCase) ||
-                                requirement.Permission.Equals(PolicyNames.Company.Create, StringComparison.OrdinalIgnoreCase);
+        // Every other role, HRAdmin included, gets exactly the permissions it holds: an HR admin is not an owner, and the
+        // portal already shows HR only what their role allows.
 
-        if ((HasRole(context, RoleNames.HRAdmin) || HasRole(context, RoleNames.CompanyAdmin)) && !isPlatformPermission && !isOwnerPermission)
-        {
-            context.Succeed(requirement);
-            return Task.CompletedTask;
-        }
-
-        // 5. Discrete Permission Check (PBAC)
+        // 4. Discrete Permission Check (PBAC)
         if (context.User.HasClaim(c => c.Type == ClaimNames.Permission && string.Equals(c.Value, requirement.Permission, StringComparison.OrdinalIgnoreCase)) ||
             context.User.HasClaim(c => c.Type == ClaimNames.Permissions && string.Equals(c.Value, requirement.Permission, StringComparison.OrdinalIgnoreCase)))
         {

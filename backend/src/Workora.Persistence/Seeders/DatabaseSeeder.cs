@@ -282,6 +282,15 @@ public sealed class DatabaseSeeder
                     code == PolicyNames.Loans.View ||
                     code == PolicyNames.Loans.Review ||
 
+                    // Their own requests and pay, like every employee
+                    code == PolicyNames.Expenses.Submit ||
+                    code == PolicyNames.Loans.Apply ||
+                    code == PolicyNames.Payroll.Self ||
+
+                    // Roles: see them to choose one when adding a user (only the owner changes roles)
+                    code == PolicyNames.Roles.View ||
+                    code == PolicyNames.Permissions.View ||
+
                     // Company settings (read; the owner changes them)
                     code == PolicyNames.Settings.View ||
 

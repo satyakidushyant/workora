@@ -18,6 +18,7 @@ public static class TenancyMessages
     public const string IsSystemRoleAndCannotBeFormat = "'{0}' is a system role and cannot be changed. Clone it to make your own version.";
     public const string PlatformPermissionsCannotBeGrantedToFormat = "Platform permissions cannot be granted to this role: {0}.";
     public const string RoleCannotBeGivenToThisFormat = "The role '{0}' cannot be given to this user.";
+    public const string OnlyOwnerChangesOwnerRole = "Only the organization owner can give or take away the owner role.";
     public const string PlatformUsersDoNotHaveActive = "Platform users do not have an active company. Use support mode instead.";
     public const string YouDoNotHaveAccessTo = "You do not have access to this company.";
     public const string YourOrganizationsAccountHasBeenCancelled = "Your organization's account has been cancelled.";

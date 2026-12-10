@@ -29,6 +29,7 @@ import { editUserSchema, resetPasswordSchema, type EditUserForm, type ResetPassw
 import { usersService } from '../services/users.service';
 import type { UserDetail } from '../types';
 import { UserMessages } from '@/features/users/messages';
+import { canChangeOwnerRole, OwnerRole } from '../owner-role';
 
 /** Revalidates every cached user list and the user, and /auth/me when the user edited their own account. */
 function useRefreshUsers(user: UserDetail) {
@@ -96,6 +97,7 @@ export function UserProfileCard({ user }: { user: UserDetail }) {
 export function UserRolesCard({ user }: { user: UserDetail }) {
   const refresh = useRefreshUsers(user);
   const canAssign = useHasPermission(Permissions.UsersAssignRoles);
+  const mayChangeOwner = canChangeOwnerRole(useSessionStore((s) => s.me?.roles));
   const { data: roles, error, isLoading, mutate } = useRoles();
   const current = useMemo(() => new Set(roles?.filter((r) => user.roles.includes(r.name)).map((r) => r.id) ?? []), [roles, user.roles]);
   const [selected, setSelected] = useState<Set<number>>(current);
@@ -134,10 +136,10 @@ export function UserRolesCard({ user }: { user: UserDetail }) {
                   id={`role-${r.id}`}
                   type="checkbox"
                   checked={selected.has(r.id)}
-                  disabled={!canAssign || saving}
+                  disabled={!canAssign || saving || (r.name === OwnerRole && !mayChangeOwner)}
                   onChange={() => toggle(r.id)}
                   label={<span className="flex items-center gap-1.5">{r.name}{r.isSystemRole && <Badge>System</Badge>}</span>}
-                  hint={r.description ?? `${r.permissionCount} permissions`}
+                  hint={r.name === OwnerRole && !mayChangeOwner ? 'Only the organization owner can give or take away this role.' : r.description ?? `${r.permissionCount} permissions`}
                 />
               ))}
             </div>

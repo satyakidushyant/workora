@@ -20,6 +20,9 @@ public static class TenancyErrorCodes
     public const string RoleNotAssignable = "ROLE_NOT_ASSIGNABLE";
     public const string LastTenantAdmin = "LAST_TENANT_ADMIN";
 
+    /// <summary>Only the owner (TenantAdmin) or platform support may give or take away the TenantAdmin role.</summary>
+    public const string OwnerRoleOwnerOnly = "OWNER_ROLE_OWNER_ONLY";
+
     /// <summary>The trial expired or the grace period is over: the organization is read-only (402).</summary>
     public const string SubscriptionExpired = "SUBSCRIPTION_EXPIRED";
 

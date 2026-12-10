@@ -12,6 +12,8 @@ import { toast } from '@workora/shared/store/toast.store';
 import { EmployeePicker } from '@/features/employees/components/employee-picker';
 import { employeesService } from '@/features/employees/services/employees.service';
 import { useRoles } from '@/features/roles/hooks/useRoles';
+import { useSessionStore } from '@workora/shared/store/session.store';
+import { canChangeOwnerRole, OwnerRole } from '../owner-role';
 import { userErrorMessage } from '../messages';
 import { createUserSchema, type CreateUserForm } from '../schemas/user.schema';
 import { usersService } from '../services/users.service';
@@ -30,7 +32,10 @@ export function CreateUserModal({ open, onOpenChange, onCreated, employee }: {
   open: boolean; onOpenChange: (v: boolean) => void; onCreated?: () => void; employee?: LoginFor;
 }) {
   const router = useRouter();
-  const { data: roles } = useRoles();
+  const { data: allRoles } = useRoles();
+  const mayChangeOwner = canChangeOwnerRole(useSessionStore((s) => s.me?.roles));
+  // Only the owner can make someone an owner.
+  const roles = allRoles?.filter((r) => mayChangeOwner || r.name !== OwnerRole);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, control, handleSubmit, setError, reset, setValue, formState: { errors, isSubmitting } } =
     useForm<CreateUserForm>({ resolver: zodResolver(createUserSchema) });

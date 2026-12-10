@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.Common;
 using Workora.Application.Features.Users.DTOs;
@@ -27,6 +28,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
     private readonly IMapper _mapper;
     private readonly IUserCompanyAccessRepository _companyAccessRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly ICurrentUserService _currentUser;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateUserCommandHandler"/> class.
@@ -40,8 +42,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         IPasswordHasher passwordHasher,
         IMapper mapper,
         IUserCompanyAccessRepository companyAccessRepository,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _companyAccessRepository = companyAccessRepository;
         _tenantContext = tenantContext;
         _userRepository = userRepository;
@@ -70,6 +74,19 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         if (!isUnique)
         {
             return ApiResponse<UserDto>.Fail(UserMessages.EmailAlreadyExists);
+        }
+
+        // The chosen role must be one this organization can give, and only the owner can make someone an owner.
+        if (request.RoleId is > 0)
+        {
+            var role = await _roleRepository.GetByIdAsync(request.RoleId.Value, cancellationToken);
+            if (role == null || (_tenantContext.HasTenant && role.IsPlatformRole))
+            {
+                return ApiResponse<UserDto>.Fail(RoleMessages.NotFound, new List<FieldError> { new("roleId", RoleMessages.NotFound) });
+            }
+
+            TenantAdminGuard.EnsureCallerMayChangeOwnerRole(TenantAdminGuard.CallerIsOwner(_currentUser, _tenantContext), false,
+                string.Equals(role.Name, RoleNames.TenantAdmin, StringComparison.OrdinalIgnoreCase));
         }
 
         if (request.EmployeeId is > 0)

@@ -19,6 +19,8 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
     private readonly IUnitOfWork _unitOfWork;
     private readonly IGenericRepository<Role> _roleRepository;
     private readonly ITenantSnapshotProvider _tenantSnapshots;
+    private readonly ICurrentUserService _currentUser;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AssignUserRolesCommandHandler"/> class.
@@ -29,8 +31,12 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         IUserRepository userRepository,
         IUnitOfWork unitOfWork,
         IGenericRepository<Role> roleRepository,
-        ITenantSnapshotProvider tenantSnapshots)
+        ITenantSnapshotProvider tenantSnapshots,
+        ICurrentUserService currentUser,
+        ITenantContext tenantContext)
     {
+        _currentUser = currentUser;
+        _tenantContext = tenantContext;
         _roleRepository = roleRepository;
         _tenantSnapshots = tenantSnapshots;
         _userRepository = userRepository;
@@ -58,6 +64,8 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
         RoleGuard.EnsureAssignableTo(user, roles);
 
         var keepsTenantAdmin = roles.Any(r => string.Equals(r.Name, RoleNames.TenantAdmin, StringComparison.OrdinalIgnoreCase));
+        TenantAdminGuard.EnsureCallerMayChangeOwnerRole(
+            TenantAdminGuard.CallerIsOwner(_currentUser, _tenantContext), TenantAdminGuard.IsTenantAdmin(user), keepsTenantAdmin);
         if (!keepsTenantAdmin)
         {
             await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);

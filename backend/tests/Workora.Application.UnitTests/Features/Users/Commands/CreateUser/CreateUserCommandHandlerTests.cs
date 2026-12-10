@@ -48,7 +48,8 @@ public class CreateUserCommandHandlerTests
             _passwordHasherMock.Object,
             _mapperMock.Object,
             _companyAccessRepositoryMock.Object,
-            _tenantContextMock.Object);
+            _tenantContextMock.Object,
+            new Mock<ICurrentUserService>().Object);
     }
 
     /// <summary>

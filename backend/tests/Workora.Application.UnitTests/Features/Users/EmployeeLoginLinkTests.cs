@@ -32,7 +32,7 @@ public class EmployeeLoginLinkTests
 
     private CreateUserCommandHandler Create() => new(_users.Object, new Mock<IRoleRepository>().Object, _employees.Object,
         new Mock<ICompanyRepository>().Object, new Mock<IUnitOfWork>().Object, _hasher.Object, _mapper.Object,
-        new Mock<IUserCompanyAccessRepository>().Object, new Mock<ITenantContext>().Object);
+        new Mock<IUserCompanyAccessRepository>().Object, new Mock<ITenantContext>().Object, new Mock<ICurrentUserService>().Object);
 
     private UpdateUserCommandHandler Update() => new(_users.Object, _mapper.Object, _employees.Object);
 

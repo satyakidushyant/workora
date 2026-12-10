@@ -1,3 +1,4 @@
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Exceptions;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -29,6 +30,25 @@ public static class TenantAdminGuard
                 TenancyMessages.OrganizationMustKeepAtLeastOne);
         }
     }
+
+    /// <summary>
+    /// Throws when someone who is not the owner gives or takes away the TenantAdmin role: an HR admin who may assign
+    /// roles must not be able to make themselves or anyone else an owner.
+    /// </summary>
+    /// <param name="callerIsOwner">True for a TenantAdmin, or platform support acting in the tenant.</param>
+    /// <param name="hadOwnerRole">The user held TenantAdmin before the change.</param>
+    /// <param name="getsOwnerRole">The user holds TenantAdmin after the change.</param>
+    public static void EnsureCallerMayChangeOwnerRole(bool callerIsOwner, bool hadOwnerRole, bool getsOwnerRole)
+    {
+        if (hadOwnerRole != getsOwnerRole && !callerIsOwner)
+        {
+            throw new TenantAccessException(403, TenancyErrorCodes.OwnerRoleOwnerOnly, TenancyMessages.OnlyOwnerChangesOwnerRole);
+        }
+    }
+
+    /// <summary>True when the caller may change who holds the TenantAdmin role.</summary>
+    public static bool CallerIsOwner(ICurrentUserService currentUser, ITenantContext tenantContext) =>
+        tenantContext.IsPlatformUser || currentUser.IsInRole(RoleNames.TenantAdmin);
 
     /// <summary>Returns true when the user currently holds the TenantAdmin role.</summary>
     public static bool IsTenantAdmin(User user) =>
