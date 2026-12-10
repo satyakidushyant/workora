@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Commands;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Domain.Interfaces;
@@ -14,6 +15,7 @@ namespace Workora.Application.Features.Companies.Handlers;
 public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyProfileCommand, ApiResponse<CompanyDto>>
 {
     private readonly ICompanyRepository _companyRepository;
+    private readonly ITenantContext _tenantContext;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
 
@@ -22,10 +24,12 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
     /// </summary>
     public UpdateCompanyProfileCommandHandler(
         ICompanyRepository companyRepository,
+        ITenantContext tenantContext,
         IUnitOfWork unitOfWork,
         IMapper mapper)
     {
         _companyRepository = companyRepository;
+        _tenantContext = tenantContext;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
     }
@@ -33,17 +37,19 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
     /// <inheritdoc />
     public async Task<ApiResponse<CompanyDto>> Handle(UpdateCompanyProfileCommand request, CancellationToken cancellationToken)
     {
-        var company = request.CompanyId.HasValue
-            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, cancellationToken)
-            : await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
+        // The active company, or another one the caller may open; never the organization's first company by default.
+        var company = _tenantContext.ResolveCompanyId(request.CompanyId) is int companyId and > 0
+            ? await _companyRepository.GetByIdAsync(companyId, cancellationToken)
+            : null;
 
         if (company == null)
         {
             return ApiResponse<CompanyDto>.Fail(CompanyMessages.NotFound);
         }
 
+        request = request.Normalized();
         company.UpdateProfile(
-            request.Name,
+            request.Name.Trim(),
             request.RegistrationNumber,
             request.TaxId,
             request.Email,
@@ -52,6 +58,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
             request.FiscalYearStartMonth,
             request.Currency,
             request.Address);
+        company.SetStatutoryIds(request.Tan, request.Gstin, request.PfEstablishmentCode, request.EsicEmployerCode, request.PtRegistrationNumber, request.StateCode);
 
         _companyRepository.Update(company);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

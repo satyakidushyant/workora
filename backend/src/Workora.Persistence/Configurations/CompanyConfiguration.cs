@@ -41,6 +41,12 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(x => x.LogoUrl).HasMaxLength(500);
         builder.Property(x => x.Currency).HasMaxLength(10).HasDefaultValue("USD");
         builder.Property(x => x.Address).HasMaxLength(500);
+        builder.Property(x => x.Tan).HasMaxLength(10);
+        builder.Property(x => x.Gstin).HasMaxLength(15);
+        builder.Property(x => x.PfEstablishmentCode).HasMaxLength(20);
+        builder.Property(x => x.EsicEmployerCode).HasMaxLength(17);
+        builder.Property(x => x.PtRegistrationNumber).HasMaxLength(30);
+        builder.Property(x => x.StateCode).HasMaxLength(2);
 
         builder.HasMany(x => x.Branches)
             .WithOne(x => x.Company)

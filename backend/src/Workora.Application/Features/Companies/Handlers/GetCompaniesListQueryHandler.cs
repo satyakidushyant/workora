@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Queries;
 using Workora.Domain.Entities;
@@ -39,13 +40,14 @@ public class GetCompaniesListQueryHandler : IRequestHandler<GetCompaniesListQuer
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> Handle(GetCompaniesListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId();
-
         IReadOnlyList<Company> companies;
-        if (targetCompanyId.HasValue && targetCompanyId.Value > 0)
+        if (_tenantContext.HasTenant && !_tenantContext.BypassTenantFilter)
         {
-            var company = await _companyRepository.GetByIdAsync(targetCompanyId.Value, cancellationToken);
-            companies = company != null ? new List<Company> { company } : new List<Company>();
+            // Owners (and support) see every company of the organization, deactivated ones included; others their allowed companies.
+            var all = await _companyRepository.GetAllCompaniesAsync(cancellationToken);
+            companies = TenantAdminGuard.CallerIsOwner(_currentUserService, _tenantContext)
+                ? all
+                : all.Where(c => c.IsActive && _tenantContext.AllowedCompanyIds.Contains(c.Id)).ToList();
         }
         else if (_currentUserService.IsInRole(RoleNames.SuperAdmin))
         {

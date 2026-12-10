@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Workora.Domain.Entities;
+using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 
 namespace Workora.Persistence.Repositories;
@@ -24,6 +25,11 @@ public class CompanyRepository : GenericRepository<Company>, ICompanyRepository
             .OrderBy(c => c.Id)
             .FirstOrDefaultAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public Task<int> CountCurrentEmployeesAsync(int companyId, CancellationToken cancellationToken = default) =>
+        _dbContext.Employees.CountAsync(e => e.CompanyId == companyId &&
+            e.EmploymentStatus != EmploymentStatus.Resigned && e.EmploymentStatus != EmploymentStatus.Terminated, cancellationToken);
 
     /// <inheritdoc />
     public async Task<bool> IsCodeUniqueAsync(string code, int? excludeId = null, CancellationToken cancellationToken = default)

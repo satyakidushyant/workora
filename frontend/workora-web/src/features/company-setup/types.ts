@@ -63,6 +63,22 @@ export interface CompanyRecord {
   uuid: string;
   name: string;
   code: string;
+  registrationNumber: string | null;
+  taxId: string | null;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  logoUrl: string | null;
+  fiscalYearStartMonth: number;
+  currency: string;
+  address: string | null;
+  tan: string | null;
+  gstin: string | null;
+  pfEstablishmentCode: string | null;
+  esicEmployerCode: string | null;
+  ptRegistrationNumber: string | null;
+  stateCode: string | null;
+  isActive: boolean;
 }
 
 export interface DepartmentInput { code: string; name: string; parentDepartmentId: number | null; headEmployeeId: number | null }

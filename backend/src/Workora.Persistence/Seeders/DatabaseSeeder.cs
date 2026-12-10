@@ -240,8 +240,8 @@ public sealed class DatabaseSeeder
                     // Users
                     code.StartsWith("users.") ||
 
-                    // Company Management
-                    code.StartsWith("company.") ||
+                    // Company profile: view and edit. Adding, deactivating and reactivating companies stays with the owner (FR-06.3).
+                    (code.StartsWith("company.") && code != PolicyNames.Company.Create) ||
                     code.StartsWith("companies.") ||
 
                     // Organization

@@ -17,5 +17,11 @@ public record CompanyDto(
     int FiscalYearStartMonth,
     string Currency,
     string? Address,
+    string? Tan,
+    string? Gstin,
+    string? PfEstablishmentCode,
+    string? EsicEmployerCode,
+    string? PtRegistrationNumber,
+    string? StateCode,
     bool IsActive,
     DateTimeOffset CreatedAt);

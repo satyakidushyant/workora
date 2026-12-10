@@ -9,6 +9,9 @@ const silent = { silent: true };
 /** Departments, designations and branches of the active company. Writes are checked against the company server-side. */
 export const companySetupService = {
   activeCompany: async () => unwrap(await api.get<ApiResponse<CompanyRecord>>('/api/v1/companies/current')),
+  /** Saves the active company's profile and statutory registrations. */
+  updateActiveCompany: async (body: Record<string, unknown>) =>
+    unwrap(await api.put<ApiResponse<CompanyRecord>>('/api/v1/companies/current', body, silent)),
 
   departments: (q: MasterQuery) => list<Department>('/api/v1/departments', q),
   createDepartment: async (companyId: number, input: DepartmentInput) =>

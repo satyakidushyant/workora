@@ -12,7 +12,10 @@ import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora
 import { DataTable, Pagination } from '@workora/shared/components/ui/data-table';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Field, Input, Select } from '@workora/shared/components/ui/input';
+import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { Modal } from '@workora/shared/components/ui/modal';
+import { ApiError } from '@workora/shared/lib/api-error';
+import type { Company } from '@/features/organization/types';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { supportLogColumns } from '@workora/shared/components/support/support-log-columns';
 import { companySchema, type CompanyValues } from '@/features/organization/schemas/company.schema';
@@ -35,6 +38,60 @@ function SupportLog({ tenantUuid }: { tenantUuid: string }) {
       <DataTable columns={supportLogColumns} rows={data?.items} rowKey={(l) => l.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={10} total={data.totalCount} onPage={setPage} />}
     </Card>
+  );
+}
+
+/** Every company of the organization; the owner deactivates one nobody works in any more, or reactivates it. */
+function CompanyList({ tenantUuid }: { tenantUuid: string }) {
+  const me = useSessionStore((s) => s.me);
+  const { data, error, isLoading, mutate } = useSWR(keys.tenantCompanies(tenantUuid), organizationService.companies);
+  const [target, setTarget] = useState<Company | null>(null);
+  if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
+  if (isLoading || !data) return <div className="p-5"><Skeleton className="h-16" /></div>;
+
+  const confirm = async () => {
+    if (!target) return;
+    try {
+      const res = await organizationService.setCompanyActive(target.uuid, !target.isActive);
+      toast.success(target.isActive ? OrganizationMessages.CompanyDeactivated : OrganizationMessages.CompanyReactivated, res.name);
+      await Promise.all([mutate(), reloadMe()]);
+    } catch (e) {
+      toast.error(ApiError.from(e).message || OrganizationMessages.CouldNotChangeCompany);
+      throw e;
+    }
+  };
+
+  return (
+    <>
+      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+        {data.map((c) => (
+          <li key={c.uuid} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+            <span className={c.isActive ? 'font-medium' : 'font-medium text-slate-400'}>{c.name} <span className="ml-1 text-xs text-slate-500">{c.code}</span></span>
+            <span className="flex items-center gap-2">
+              {!c.isActive && <Badge tone="neutral">{OrganizationMessages.Deactivated}</Badge>}
+              {me?.companies.find((m) => m.uuid === c.uuid)?.isDefault && <Badge>Default</Badge>}
+              {c.uuid === me?.activeCompany?.uuid && <Badge tone="info">Active</Badge>}
+              <Can permission={Permissions.CompanyCreate}>
+                {c.uuid !== me?.activeCompany?.uuid && (
+                  <Button size="sm" variant="secondary" onClick={() => setTarget(c)}>
+                    {c.isActive ? OrganizationMessages.Deactivate : OrganizationMessages.Reactivate}
+                  </Button>
+                )}
+              </Can>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <ConfirmModal
+        open={target != null}
+        onOpenChange={(o) => { if (!o) setTarget(null); }}
+        title={target?.isActive ? OrganizationMessages.DeactivateTitle(target.name) : OrganizationMessages.ReactivateTitle(target?.name ?? '')}
+        description={target?.isActive ? OrganizationMessages.DeactivateBody : OrganizationMessages.ReactivateBody}
+        confirmLabel={target?.isActive ? OrganizationMessages.Deactivate : OrganizationMessages.Reactivate}
+        danger={target?.isActive}
+        onConfirm={confirm}
+      />
+    </>
   );
 }
 
@@ -144,17 +201,7 @@ function OrganizationContent() {
             </Can>
           }
         />
-        <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-          {me?.companies.map((c) => (
-            <li key={c.uuid} className="flex items-center justify-between px-5 py-3 text-sm">
-              <span className="font-medium">{c.name} <span className="ml-1 text-xs text-slate-500">{c.code}</span></span>
-              <span className="flex gap-1">
-                {c.isDefault && <Badge>Default</Badge>}
-                {c.uuid === me.activeCompany?.uuid && <Badge tone="info">Active</Badge>}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <CompanyList tenantUuid={tenantUuid} />
       </Card>
 
       <Can permission={Permissions.TenantManage}><SupportLog tenantUuid={tenantUuid} /></Can>

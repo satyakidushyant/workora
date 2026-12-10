@@ -10,6 +10,9 @@ export const organizationService = {
   supportLog: async (pageNumber: number) =>
     unwrap(await api.get<ApiResponse<PagedResult<SupportAccessLog>>>('/api/v1/tenant/support-access-log', { params: { pageNumber, pageSize: 10 } })),
   companies: async () => unwrap(await api.get<ApiResponse<Company[]>>('/api/v1/companies')),
+  /** Deactivates (active false) or reactivates a company. */
+  setCompanyActive: async (uuid: string, active: boolean) =>
+    unwrap(await api.post<ApiResponse<Company>>(`/api/v1/companies/${uuid}/${active ? 'reactivate' : 'deactivate'}`, {}, { silent: true })),
   createCompany: async (body: { name: string; code: string; email?: string; currency: string; fiscalYearStartMonth: number }) =>
     unwrap(await api.post<ApiResponse<Company>>('/api/v1/companies', body, { silent: true })),
   /** Downloads the organization export (ZIP of CSV files). */

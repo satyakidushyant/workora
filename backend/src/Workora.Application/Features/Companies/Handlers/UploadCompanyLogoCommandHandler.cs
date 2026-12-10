@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Commands;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -13,12 +14,14 @@ public class UploadCompanyLogoCommandHandler : IRequestHandler<UploadCompanyLogo
 {
     private readonly ICompanyRepository _companyRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ITenantContext _tenantContext;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UploadCompanyLogoCommandHandler"/> class.
     /// </summary>
-    public UploadCompanyLogoCommandHandler(ICompanyRepository companyRepository, IUnitOfWork unitOfWork)
+    public UploadCompanyLogoCommandHandler(ICompanyRepository companyRepository, ITenantContext tenantContext, IUnitOfWork unitOfWork)
     {
+        _tenantContext = tenantContext;
         _companyRepository = companyRepository;
         _unitOfWork = unitOfWork;
     }
@@ -26,9 +29,9 @@ public class UploadCompanyLogoCommandHandler : IRequestHandler<UploadCompanyLogo
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(UploadCompanyLogoCommand request, CancellationToken cancellationToken)
     {
-        var company = request.CompanyId.HasValue
-            ? await _companyRepository.GetByIdAsync(request.CompanyId.Value, cancellationToken)
-            : await _companyRepository.GetDefaultCompanyAsync(cancellationToken);
+        var company = _tenantContext.ResolveCompanyId(request.CompanyId) is int companyId and > 0
+            ? await _companyRepository.GetByIdAsync(companyId, cancellationToken)
+            : null;
 
         if (company == null)
         {

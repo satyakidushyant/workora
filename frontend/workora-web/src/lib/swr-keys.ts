@@ -159,6 +159,8 @@ export const keys = {
   myOvertime: (companyUuid: string) => ['c', companyUuid, 'overtime-mine'] as const,
   overtimeRegister: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'overtime-register', year, month] as const,
   tenant: (tenantUuid: string) => ['t', tenantUuid, 'profile'] as const,
+  /** Every company of the organization, deactivated ones included. */
+  tenantCompanies: (tenantUuid: string) => ['t', tenantUuid, 'companies'] as const,
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.
   users: (tenantUuid: string, q: object) => ['t', tenantUuid, 'users', q] as const,

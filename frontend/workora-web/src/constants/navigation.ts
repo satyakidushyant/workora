@@ -63,6 +63,7 @@ export const tenantNavigation: NavGroup[] = [
   {
     title: 'Company setup',
     items: [
+      { label: 'Company profile', href: '/app/company', icon: Building2, module: ModuleCodes.Company, permission: Permissions.CompanyView },
       { label: 'Departments', href: '/app/departments', icon: Network, module: ModuleCodes.Departments, permission: Permissions.DepartmentsView },
       { label: 'Designations', href: '/app/designations', icon: BriefcaseBusiness, module: ModuleCodes.Designations, permission: Permissions.DesignationsView },
       { label: 'Branches', href: '/app/branches', icon: MapPin, module: ModuleCodes.Branches, permission: Permissions.BranchesView },

@@ -15,6 +15,11 @@ public interface ICompanyRepository : IRepository<Company>
     Task<Company?> GetDefaultCompanyAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Counts the company's employees who have not left (active, on probation or on leave).
+    /// </summary>
+    Task<int> CountCurrentEmployeesAsync(int companyId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks if a company code is unique across all companies.
     /// </summary>
     /// <param name="code">The company code.</param>

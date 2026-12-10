@@ -67,6 +67,24 @@ public class Company : TenantAuditableEntity
     /// </summary>
     public string? Address { get; private set; }
 
+    /// <summary>Tax deduction account number (TAN).</summary>
+    public string? Tan { get; private set; }
+
+    /// <summary>GST identification number (GSTIN).</summary>
+    public string? Gstin { get; private set; }
+
+    /// <summary>EPFO establishment code.</summary>
+    public string? PfEstablishmentCode { get; private set; }
+
+    /// <summary>ESIC employer code.</summary>
+    public string? EsicEmployerCode { get; private set; }
+
+    /// <summary>Professional tax registration number.</summary>
+    public string? PtRegistrationNumber { get; private set; }
+
+    /// <summary>Two-letter Indian state code of the registered office.</summary>
+    public string? StateCode { get; private set; }
+
     private readonly List<Branch> _branches = new();
     /// <summary>
     /// Gets the collection of branches under this company.
@@ -147,4 +165,23 @@ public class Company : TenantAuditableEntity
     {
         LogoUrl = logoUrl;
     }
+
+    /// <summary>
+    /// Sets the Indian statutory registrations used on payslips, returns and letters.
+    /// </summary>
+    public void SetStatutoryIds(string? tan, string? gstin, string? pfEstablishmentCode, string? esicEmployerCode, string? ptRegistrationNumber, string? stateCode)
+    {
+        Tan = tan;
+        Gstin = gstin;
+        PfEstablishmentCode = pfEstablishmentCode;
+        EsicEmployerCode = esicEmployerCode;
+        PtRegistrationNumber = ptRegistrationNumber;
+        StateCode = stateCode;
+    }
+
+    /// <summary>Stops the company being used; its data stays.</summary>
+    public void Deactivate() => IsActive = false;
+
+    /// <summary>Makes a deactivated company usable again.</summary>
+    public void Activate() => IsActive = true;
 }

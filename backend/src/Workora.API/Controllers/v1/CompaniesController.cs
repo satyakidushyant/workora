@@ -81,6 +81,16 @@ public class CompaniesController : ControllerBase
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of companies.</returns>
+    [HttpPost("{uuid:guid}/deactivate")]
+    [Authorize(Policy = PolicyNames.Company.Create)]
+    public async Task<ApiResponse<CompanyDto>> DeactivateCompany(Guid uuid, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetCompanyActiveCommand(uuid, false), cancellationToken);
+
+    [HttpPost("{uuid:guid}/reactivate")]
+    [Authorize(Policy = PolicyNames.Company.Create)]
+    public async Task<ApiResponse<CompanyDto>> ReactivateCompany(Guid uuid, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetCompanyActiveCommand(uuid, true), cancellationToken);
+
     [HttpGet]
     [Authorize(Policy = PolicyNames.Company.View)]
     public async Task<ApiResponse<IReadOnlyList<CompanyDto>>> GetCompaniesList(CancellationToken cancellationToken = default)

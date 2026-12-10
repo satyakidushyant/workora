@@ -12,4 +12,10 @@ public record UpdateCompanyProfileRequestDto(
     string? Website,
     int FiscalYearStartMonth,
     string Currency,
-    string? Address);
+    string? Address,
+    string? Tan = null,
+    string? Gstin = null,
+    string? PfEstablishmentCode = null,
+    string? EsicEmployerCode = null,
+    string? PtRegistrationNumber = null,
+    string? StateCode = null);
