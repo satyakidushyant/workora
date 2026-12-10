@@ -12,6 +12,7 @@ export const keys = {
   company: (companyUuid: string) => ['c', companyUuid, 'company'] as const,
   masters: (companyUuid: string, kind: 'departments' | 'designations' | 'branches', q: object) => ['c', companyUuid, 'masters', kind, q] as const,
   dashboard: (companyUuid: string) => ['c', companyUuid, 'dashboard'] as const,
+  myDashboard: (companyUuid: string) => ['c', companyUuid, 'my-dashboard'] as const,
   shifts: (companyUuid: string, q: object) => ['c', companyUuid, 'shifts', q] as const,
   roster: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'roster', year, month] as const,
   shiftSwaps: (companyUuid: string, status: number | undefined) => ['c', companyUuid, 'shift-swaps', status ?? 'all'] as const,

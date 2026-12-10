@@ -6,8 +6,10 @@ import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { useSessionStore } from '@workora/shared/store/session.store';
+import { EmployeeDashboard } from '@/features/dashboard/components/employee-dashboard';
 import { CompanyKpiTiles, OrganizationCard, PendingCard } from '@/features/dashboard/components/organization-dashboard';
 import { dashboardService } from '@/features/dashboard/services/dashboard.service';
+import { useIsEmployee } from '@/features/my/hooks/useMy';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 
@@ -29,13 +31,34 @@ function Overview() {
   );
 }
 
+function greeting(hour: number) {
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+/** Dashboard per tier (FR-AC.11): the admin tier sees the organization dashboard, and anyone linked to an employee their own day. */
 export default function DashboardPage() {
   const me = useSessionStore((s) => s.me);
-  const canView = useHasPermission(Permissions.DashboardView);
+  const adminTier = useHasPermission(Permissions.DashboardView);
+  const linked = useIsEmployee();
   return (
     <>
-      <PageHeader title={`Welcome, ${me?.firstName ?? ''}`} description={me?.activeCompany ? `${me.activeCompany.name} · ${me.tenant?.name ?? ''}` : undefined} />
-      {canView ? <Overview /> : <p className="text-sm text-slate-500">Use the menu to get started.</p>}
+      <PageHeader title={`${greeting(new Date().getHours())}${me?.firstName ? `, ${me.firstName}` : ''}`}
+        description={me?.activeCompany ? `${me.activeCompany.name} · ${me.tenant?.name ?? ''}` : undefined} />
+      {adminTier ? (
+        <div className="space-y-10">
+          <Overview />
+          {linked && (
+            <section aria-labelledby="your-day" className="space-y-4">
+              <h2 id="your-day" className="text-base font-semibold text-slate-900 dark:text-slate-100">Your day</h2>
+              <EmployeeDashboard />
+            </section>
+          )}
+        </div>
+      ) : (
+        <EmployeeDashboard />
+      )}
     </>
   );
 }

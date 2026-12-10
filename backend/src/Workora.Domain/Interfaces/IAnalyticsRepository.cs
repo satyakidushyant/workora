@@ -14,6 +14,12 @@ public interface IAnalyticsRepository
     Task<CompanyKpiData> GetCompanyKpisAsync(int companyId, DateOnly today, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// An employee's own dashboard figures (FR-AC.11): their latest payslip of an approved or disbursed run and their own
+    /// requests still waiting for a decision.
+    /// </summary>
+    Task<EmployeeDashboardData> GetEmployeeDashboardAsync(int employeeId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets executive aggregate dashboard statistics for a company.
     /// </summary>
     Task<(int TotalEmployees, int ActiveEmployees, int OnLeaveToday, int PresentToday, decimal MonthlyPayrollCost)> GetDashboardSummaryAsync(int companyId, CancellationToken cancellationToken = default);
@@ -77,4 +83,22 @@ public sealed record CompanyKpiData(
             return expected <= 0 ? null : Math.Round(Math.Min(PresentToday, expected) * 100m / expected, 1, MidpointRounding.AwayFromZero);
         }
     }
+}
+
+/// <summary>An employee's latest payslip that they may see.</summary>
+public sealed record LatestPayslipData(int Id, int Year, int Month, decimal GrossSalary, decimal TotalDeductions, decimal NetSalary,
+    Enums.PaymentStatus PaymentStatus);
+
+/// <summary>An employee's own dashboard figures; the pending counts are their own requests still waiting for a decision.</summary>
+public sealed record EmployeeDashboardData(
+    LatestPayslipData? LatestPayslip,
+    int PendingLeave,
+    int PendingExpenses,
+    int PendingLoans,
+    int PendingOvertime,
+    int PendingCorrections,
+    int PendingDeclarations)
+{
+    /// <summary>All their requests waiting.</summary>
+    public int PendingTotal => PendingLeave + PendingExpenses + PendingLoans + PendingOvertime + PendingCorrections + PendingDeclarations;
 }

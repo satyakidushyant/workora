@@ -64,6 +64,33 @@ public class AnalyticsRepository : IAnalyticsRepository
     }
 
     /// <inheritdoc />
+    public async Task<EmployeeDashboardData> GetEmployeeDashboardAsync(int employeeId, CancellationToken cancellationToken = default)
+    {
+        var payslip = await _dbContext.Set<Payslip>()
+            .Where(p => p.EmployeeId == employeeId
+                && (p.PayrollRun.Status == PayrollStatus.Approved || p.PayrollRun.Status == PayrollStatus.Disbursed))
+            .OrderByDescending(p => p.PayrollRun.PeriodYear).ThenByDescending(p => p.PayrollRun.PeriodMonth).ThenByDescending(p => p.Id)
+            .Select(p => new LatestPayslipData(p.Id, p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth, p.GrossSalary, p.TotalDeductions,
+                p.NetSalary, p.PaymentStatus))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var leave = await _dbContext.Set<LeaveRequest>().CountAsync(l => l.EmployeeId == employeeId
+            && (l.Status == LeaveRequestStatus.PendingManagerApproval || l.Status == LeaveRequestStatus.PendingHrApproval), cancellationToken);
+        var expenses = await _dbContext.Set<ExpenseClaim>().CountAsync(x => x.EmployeeId == employeeId
+            && (x.Status == ExpenseStatus.Submitted || x.Status == ExpenseStatus.ManagerApproved), cancellationToken);
+        var loans = await _dbContext.Set<LoanRecord>().CountAsync(x => x.EmployeeId == employeeId
+            && (x.Status == LoanStatus.PendingApproval || x.Status == LoanStatus.HrReviewed), cancellationToken);
+        var overtime = await _dbContext.Set<OvertimeRequest>().CountAsync(x => x.EmployeeId == employeeId
+            && (x.Status == OvertimeRequestStatus.PendingManagerApproval || x.Status == OvertimeRequestStatus.PendingHrApproval), cancellationToken);
+        var corrections = await _dbContext.Set<AttendanceCorrection>().CountAsync(x => x.AttendanceRecord.EmployeeId == employeeId
+            && (x.Status == CorrectionStatus.Pending || x.Status == CorrectionStatus.ManagerApproved), cancellationToken);
+        var declarations = await _dbContext.Set<TaxDeclaration>().CountAsync(x => x.EmployeeId == employeeId && x.Status == TaxDeclarationStatus.Submitted,
+            cancellationToken);
+
+        return new EmployeeDashboardData(payslip, leave, expenses, loans, overtime, corrections, declarations);
+    }
+
+    /// <inheritdoc />
     public async Task<(int TotalEmployees, int ActiveEmployees, int OnLeaveToday, int PresentToday, decimal MonthlyPayrollCost)> GetDashboardSummaryAsync(int companyId, CancellationToken cancellationToken = default)
     {
         var total = await _dbContext.Set<Employee>()

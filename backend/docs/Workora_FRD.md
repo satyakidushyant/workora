@@ -1111,6 +1111,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 
 **As built (2026-12-10), organization dashboard (tenant-admin part of FR-AC.11):** the portal Dashboard shows, for the active company, headcount, today's attendance rate (present out of those not on leave), the latest payroll period and its status, requests waiting for a decision (leave, expenses, loans, overtime, attendance corrections, tax declarations; each links to its list) and open vacancies. The owner also sees seats and companies used against the plan and every company side by side. HR, finance and managers see the company figures only. Employees no longer see company-wide figures; their own dashboard follows.
 
+**As built (2026-12-10), employee dashboard (employee part of FR-AC.11):** every employee's Dashboard shows the punch clock, their latest payslip (net, gross, deductions, payment status, PDF), their leave balances and their own requests still waiting for a decision, each linking to their own list. Admin users who are also employees see the same under "Your day" below the organization dashboard.
+
 ### 4.4 Data Isolation Requirements
 
 | FR ID | Requirement Description | Priority |
