@@ -60,6 +60,16 @@ export interface PlanInput {
   modules: string[] | null;
 }
 
+/** What a SuperAdmin may change in an organization's profile (FR-02.4). */
+export interface OrganizationProfileInput {
+  name: string;
+  legalName: string | null;
+  primaryEmail: string;
+  phone: string | null;
+  countryCode: string;
+  timeZone: string;
+}
+
 export interface CreateOrganizationInput {
   name: string;
   code: string;

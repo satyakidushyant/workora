@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PlatformMessages } from '@/features/platform/messages';
+import { OrganizationLimits, OrganizationProfileMessages, PlatformMessages } from '@/features/platform/messages';
 
 export const createOrganizationSchema = z.object({
   name: z.string().trim().min(2, PlatformMessages.EnterOrganizationName).max(200),
@@ -19,8 +19,23 @@ export const supportReasonSchema = z.object({
   reason: z.string().trim().min(10, PlatformMessages.DescribeWhyYouNeedAccess).max(500),
 });
 
-export const statusReasonSchema = z.object({ reason: z.string().trim().max(500).optional() });
-export type StatusReasonForm = z.infer<typeof statusReasonSchema>;
+/** Suspending or cancelling needs a reason (FR-02.4); reactivating does not. */
+export const statusReasonSchema = z.object({
+  reason: z.string().trim().min(OrganizationLimits.ReasonMin, OrganizationProfileMessages.ReasonRequired).max(OrganizationLimits.ReasonMax, OrganizationProfileMessages.ReasonMax),
+});
+export const noReasonSchema = z.object({ reason: z.string().optional() });
+
+/** An organization's profile as a SuperAdmin edits it (FR-02.4). */
+export const organizationProfileSchema = z.object({
+  name: z.string().trim().min(1, OrganizationProfileMessages.Required).max(OrganizationLimits.NameMax, OrganizationProfileMessages.NameMax),
+  legalName: z.string().trim().max(OrganizationLimits.LegalNameMax, OrganizationProfileMessages.LegalNameMax),
+  primaryEmail: z.string().trim().max(OrganizationLimits.EmailMax, OrganizationProfileMessages.EmailInvalid).pipe(z.email(OrganizationProfileMessages.EmailInvalid)),
+  phone: z.string().trim().max(OrganizationLimits.PhoneMax, OrganizationProfileMessages.PhoneMax),
+  countryCode: z.string().trim().regex(/^[A-Za-z]{2}$/, OrganizationProfileMessages.CountryInvalid),
+  timeZone: z.string().min(1, OrganizationProfileMessages.TimeZoneRequired),
+});
+export type OrganizationProfileForm = z.infer<typeof organizationProfileSchema>;
+export type StatusReasonForm = z.infer<typeof noReasonSchema>;
 
 export const subscriptionSchema = z.object({
   planId: z.number().int().positive(PlatformMessages.ChoosePlan),

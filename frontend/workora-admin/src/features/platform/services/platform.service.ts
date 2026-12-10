@@ -2,7 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { CompanySettings, CompanySettingValue } from '@workora/shared/types/settings';
-import type { ChangeSubscriptionInput, CreateOrganizationInput, ModuleOverride, Organization, Plan, PlanInput, PlatformMetrics, TenantProfile } from '../types';
+import type { ChangeSubscriptionInput, CreateOrganizationInput, ModuleOverride, Organization, OrganizationProfileInput, Plan, PlanInput, PlatformMetrics, TenantProfile } from '../types';
 
 const base = '/api/v1/superadmin';
 
@@ -42,6 +42,11 @@ export const platformService = {
   organization: async (uuid: string) => unwrap(await api.get<ApiResponse<TenantProfile>>(`${base}/organizations/${uuid}`)),
   createOrganization: async (input: CreateOrganizationInput) =>
     unwrap(await api.post<ApiResponse<Organization>>(`${base}/organizations`, input, { silent: true })),
+  /** Changes the organization's name, contact details, country and time zone. */
+  updateProfile: async (uuid: string, input: OrganizationProfileInput) => {
+    const res = await api.put<ApiResponse<TenantProfile>>(`${base}/organizations/${uuid}`, input, { silent: true });
+    return { profile: unwrap(res), message: res.data.message };
+  },
   changeSubscription: async (uuid: string, input: ChangeSubscriptionInput) =>
     unwrap(await api.put<ApiResponse<TenantProfile>>(`${base}/organizations/${uuid}/subscription`, { tenantUuid: uuid, ...input }, { silent: true })),
   setModules: async (uuid: string, overrides: ModuleOverride[]) =>

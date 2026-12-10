@@ -46,6 +46,16 @@ public static class PlatformMessages
     public const string PlanUnknownModuleFormat = "Unknown module: {0}.";
     public const string LastActivePlan = "This is the only active plan. Create or activate another plan before deactivating it, so new organizations can still be registered.";
     public const string ValidOrganizationIDIsRequired = "Valid organization ID is required.";
+    public const string OrganizationNameTooLong = "Organization name must not exceed 150 characters.";
+    public const string LegalNameTooLong = "Legal name must not exceed 200 characters.";
+    public const string PrimaryEmailRequired = "Enter the organization's email address.";
+    public const string PrimaryEmailInvalid = "Enter a valid email address of at most 150 characters.";
+    public const string PhoneTooLong = "Phone must not exceed 30 characters.";
+    public const string CountryCodeInvalid = "Country must be a two-letter code such as IN.";
+    public const string TimeZoneInvalid = "Choose a time zone from the list, such as Asia/Kolkata.";
+    public const string PurgedOrganizationCannotBeChanged = "This organization's data was deleted, so its profile cannot be changed.";
+    public const string StatusReasonRequired = "Give a reason of at least 5 characters. The organization's admin sees it.";
+    public const string StatusReasonTooLong = "The reason must not exceed 500 characters.";
     public const string OrganizationNameIsRequired = "Organization name is required.";
     public const string OrganizationNameMustNotExceed150 = "Organization name must not exceed 150 characters.";
     public const string OrganizationCodeIsRequired = "Organization code is required.";

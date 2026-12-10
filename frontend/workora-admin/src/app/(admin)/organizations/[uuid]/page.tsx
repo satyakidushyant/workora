@@ -8,15 +8,25 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Can } from '@workora/shared/components/access/access';
-import { AllModuleCodes } from '@workora/shared/constants/modules';
+import { AllModuleCodes, moduleLabel } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
-import { StatusActionModal, SubscriptionModal, SupportEntryModal } from '@/features/platform/components/organization-actions';
+import { EditProfileModal, StatusActionModal, SubscriptionModal, SupportEntryModal } from '@/features/platform/components/organization-actions';
 import { useOrganization, usePlans } from '@/features/platform/hooks/usePlatform';
 import { platformService } from '@/features/platform/services/platform.service';
 import type { TenantProfile } from '@/features/platform/types';
 import { formatDate, formatNumber } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
-import { PlatformMessages } from '@/features/platform/messages';
+import { OrganizationProfileMessages, PlatformMessages } from '@/features/platform/messages';
+
+/** "India (IN)" for a country code, or the code when the browser has no name for it. */
+const countryLabel = (code: string) => {
+  try {
+    const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(code);
+    return name && name !== code ? `${name} (${code})` : code;
+  } catch {
+    return code;
+  }
+};
 
 export default function OrganizationDetailPage({ params }: { params: Promise<{ uuid: string }> }) {
   const { uuid } = use(params);
@@ -24,6 +34,7 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
   const { data: plans } = usePlans();
   const [supportOpen, setSupportOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [statusAction, setStatusAction] = useState<'suspend' | 'reactivate' | 'cancel' | null>(null);
   const [savingModule, setSavingModule] = useState<string | null>(null);
 
@@ -85,13 +96,13 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Profile" />
+          <CardHeader title="Profile" actions={!closed && <Button size="sm" variant="secondary" onClick={() => setProfileOpen(true)}>{OrganizationProfileMessages.Edit}</Button>} />
           <CardBody>
             <DefinitionList items={[
               { label: 'Legal name', value: org.legalName },
               { label: 'Email', value: org.primaryEmail },
               { label: 'Phone', value: org.phone },
-              { label: 'Country', value: org.countryCode },
+              { label: 'Country', value: countryLabel(org.countryCode) },
               { label: 'Time zone', value: org.timeZone },
             ]} />
           </CardBody>
@@ -129,13 +140,14 @@ export default function OrganizationDetailPage({ params }: { params: Promise<{ u
                   on ? 'border-brand-200 bg-brand-50 text-brand-700 dark:border-brand-800 dark:bg-brand-950 dark:text-brand-300' : 'border-slate-200 text-slate-400 dark:border-slate-700'
                 } ${overridden ? 'ring-1 ring-amber-400' : ''}`}
               >
-                {code}
+                {moduleLabel(code)}
               </button>
             );
           })}
         </CardBody>
       </Card>
 
+      <EditProfileModal org={org} open={profileOpen} onOpenChange={setProfileOpen} onDone={updated} />
       {plans && <SubscriptionModal org={org} plans={plans} open={subOpen} onOpenChange={setSubOpen} onDone={updated} />}
       <StatusActionModal org={org} action={statusAction} onClose={() => setStatusAction(null)} onDone={updated} />
       <SupportEntryModal org={org} open={supportOpen} onOpenChange={setSupportOpen} />

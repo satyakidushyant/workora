@@ -179,6 +179,17 @@ public class SuperAdminController : ControllerBase
         => await _mediator.Send(new GetTenantDetailsQuery(uuid), cancellationToken);
 
     /// <summary>
+    /// Changes an organization's profile: name, legal name, email, phone, country and time zone (FR-02.4).
+    /// </summary>
+    /// <param name="uuid">The organization's UUID.</param>
+    /// <param name="command">The new profile.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the organization.</returns>
+    [HttpPut("organizations/{uuid:guid}")]
+    public async Task<ApiResponse<TenantProfileDto>> UpdateOrganizationProfile(Guid uuid, [FromBody] UpdateOrganizationProfileCommand command, CancellationToken cancellationToken = default)
+        => await _mediator.Send(command with { TenantUuid = uuid }, cancellationToken);
+
+    /// <summary>
     /// Gets an organization's subscription.
     /// </summary>
     /// <param name="uuid">The organization's UUID.</param>

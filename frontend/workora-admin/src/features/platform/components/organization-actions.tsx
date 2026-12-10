@@ -2,8 +2,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { useForm, type Resolver } from 'react-hook-form';
 import { Button } from '@workora/shared/components/ui/button';
 import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
@@ -11,10 +11,10 @@ import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { ApiError } from '@workora/shared/lib/api-error';
 import { useSupportTargets } from '@/features/support/support-target.store';
 import { toast } from '@workora/shared/store/toast.store';
-import { statusReasonSchema, supportReasonSchema, subscriptionSchema, type StatusReasonForm, type SubscriptionForm } from '../schemas/organization.schema';
+import { noReasonSchema, organizationProfileSchema, statusReasonSchema, supportReasonSchema, subscriptionSchema, type OrganizationProfileForm, type StatusReasonForm, type SubscriptionForm } from '../schemas/organization.schema';
 import { platformService } from '../services/platform.service';
 import type { Plan, TenantProfile } from '../types';
-import { PlatformMessages } from '@/features/platform/messages';
+import { OrganizationLimits, OrganizationProfileMessages as PM, PlatformMessages } from '@/features/platform/messages';
 
 /** Asks for the support reason, then opens the read-only support view of the organization. */
 export function SupportEntryModal({ org, open, onOpenChange }: { org: TenantProfile; open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -49,7 +49,9 @@ export function StatusActionModal({ org, action, onClose, onDone }: {
   org: TenantProfile; action: 'suspend' | 'reactivate' | 'cancel' | null; onClose: () => void; onDone: (p: TenantProfile) => void;
 }) {
   const [busy, setBusy] = useState(false);
-  const { register, handleSubmit, reset } = useForm<StatusReasonForm>({ resolver: zodResolver(statusReasonSchema) });
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<StatusReasonForm>({
+    resolver: (action === 'reactivate' ? zodResolver(noReasonSchema) : zodResolver(statusReasonSchema)) as Resolver<StatusReasonForm>,
+  });
   if (!action) return null;
 
   const copy = {
@@ -82,10 +84,84 @@ export function StatusActionModal({ org, action, onClose, onDone }: {
     >
       <form id="status-form" onSubmit={handleSubmit(onSubmit)}>
         {action !== 'reactivate' && (
-          <Field label="Reason (shown to the organization admin)" htmlFor="status-reason">
-            <Textarea id="status-reason" {...register('reason')} />
+          <Field label={PM.ReasonLabel} htmlFor="status-reason" error={errors.reason?.message}>
+            <Textarea id="status-reason" maxLength={OrganizationLimits.ReasonMax} aria-invalid={!!errors.reason} {...register('reason')} />
           </Field>
         )}
+      </form>
+    </Modal>
+  );
+}
+
+const profileFields = ['name', 'legalName', 'primaryEmail', 'phone', 'countryCode', 'timeZone'] as const;
+
+/** The time zones the browser knows, with the organization's own first if it is missing. */
+const timeZones = (current: string) => {
+  const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : ['Asia/Kolkata', 'UTC'];
+  return all.includes(current) ? all : [current, ...all];
+};
+
+/** The country's name for a two-letter code, when the browser knows it. */
+const countryName = (code: string) => {
+  if (!/^[A-Za-z]{2}$/.test(code)) return undefined;
+  try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code.toUpperCase()); } catch { return undefined; }
+};
+
+/** Changes an organization's name, contact details, country and time zone (FR-02.4). */
+export function EditProfileModal({ org, open, onOpenChange, onDone }: {
+  org: TenantProfile; open: boolean; onOpenChange: (v: boolean) => void; onDone: (p: TenantProfile) => void;
+}) {
+  const values = (): OrganizationProfileForm => ({
+    name: org.name, legalName: org.legalName ?? '', primaryEmail: org.primaryEmail, phone: org.phone ?? '', countryCode: org.countryCode, timeZone: org.timeZone,
+  });
+  const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<OrganizationProfileForm>({
+    resolver: zodResolver(organizationProfileSchema), defaultValues: values(),
+  });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (open) reset(values()); }, [open, org, reset]);
+  const zones = useMemo(() => timeZones(org.timeZone), [org.timeZone]);
+  const country = countryName(watch('countryCode'));
+
+  const onSubmit = async (form: OrganizationProfileForm) => {
+    try {
+      const { profile, message } = await platformService.updateProfile(org.uuid, {
+        name: form.name, legalName: form.legalName || null, primaryEmail: form.primaryEmail, phone: form.phone || null,
+        countryCode: form.countryCode.toUpperCase(), timeZone: form.timeZone,
+      });
+      toast.success(message || PM.Saved);
+      onDone(profile);
+      onOpenChange(false);
+    } catch (e) {
+      const rest = applyServerErrors(e, setError, profileFields);
+      if (rest) toast.error(rest);
+    }
+  };
+
+  return (
+    <Modal open={open} onOpenChange={onOpenChange} title={PM.Title(org.name)} description={PM.Text}
+      footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>{PM.Cancel}</Button>
+        <Button type="submit" form="profile-form" loading={isSubmitting}>{PM.Save}</Button></>}>
+      <form id="profile-form" className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(onSubmit)} noValidate>
+        <Field label={PM.Name} htmlFor="op-name" error={errors.name?.message}>
+          <Input id="op-name" maxLength={OrganizationLimits.NameMax} aria-invalid={!!errors.name} {...register('name')} />
+        </Field>
+        <Field label={PM.LegalName} htmlFor="op-legal" error={errors.legalName?.message}>
+          <Input id="op-legal" maxLength={OrganizationLimits.LegalNameMax} aria-invalid={!!errors.legalName} {...register('legalName')} />
+        </Field>
+        <Field label={PM.Email} htmlFor="op-email" error={errors.primaryEmail?.message}>
+          <Input id="op-email" type="email" maxLength={OrganizationLimits.EmailMax} aria-invalid={!!errors.primaryEmail} {...register('primaryEmail')} />
+        </Field>
+        <Field label={PM.Phone} htmlFor="op-phone" error={errors.phone?.message}>
+          <Input id="op-phone" type="tel" maxLength={OrganizationLimits.PhoneMax} aria-invalid={!!errors.phone} {...register('phone')} />
+        </Field>
+        <Field label={PM.Country} htmlFor="op-country" error={errors.countryCode?.message} hint={country ?? PM.CountryHint}>
+          <Input id="op-country" maxLength={2} className="uppercase" aria-invalid={!!errors.countryCode} {...register('countryCode')} />
+        </Field>
+        <Field label={PM.TimeZone} htmlFor="op-zone" error={errors.timeZone?.message}>
+          <Select id="op-zone" aria-invalid={!!errors.timeZone} {...register('timeZone')}>
+            {zones.map((z) => <option key={z} value={z}>{z}</option>)}
+          </Select>
+        </Field>
       </form>
     </Modal>
   );

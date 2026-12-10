@@ -22,6 +22,7 @@ public class TenantAdministrationHandler :
     IRequestHandler<ChangeTenantSubscriptionCommand, ApiResponse<TenantProfileDto>>,
     IRequestHandler<SetTenantModuleOverridesCommand, ApiResponse<TenantProfileDto>>,
     IRequestHandler<ChangeTenantStatusCommand, ApiResponse<TenantProfileDto>>,
+    IRequestHandler<UpdateOrganizationProfileCommand, ApiResponse<TenantProfileDto>>,
     IRequestHandler<RunTenantLifecycleCommand, ApiResponse<TenantLifecycleResult>>
 {
     private readonly IGenericRepository<Tenant> _tenants;
@@ -161,6 +162,28 @@ public class TenantAdministrationHandler :
     }
 
     /// <inheritdoc />
+    /// <summary>Changes the organization's name, contact details, country and time zone (FR-02.4).</summary>
+    public async Task<ApiResponse<TenantProfileDto>> Handle(UpdateOrganizationProfileCommand request, CancellationToken cancellationToken)
+    {
+        var tenant = await LoadAsync(request.TenantUuid, cancellationToken);
+        if (tenant.DataPurgedAt != null)
+        {
+            return ApiResponse<TenantProfileDto>.Fail(PlatformMessages.PurgedOrganizationCannotBeChanged);
+        }
+
+        tenant.UpdateProfile(
+            request.Name,
+            request.PrimaryEmail,
+            string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone,
+            string.IsNullOrWhiteSpace(request.LegalName) ? null : request.LegalName);
+        tenant.SetRegion(request.CountryCode, request.TimeZone);
+        _tenants.Update(tenant);
+        await _unitOfWork.SaveChangesAsync(cancellationToken);
+        await _snapshots.InvalidateAsync(tenant.Uuid, cancellationToken);
+
+        return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _reader, cancellationToken), PlatformMessages.OrganizationUpdated);
+    }
+
     public async Task<ApiResponse<TenantProfileDto>> Handle(ChangeTenantStatusCommand request, CancellationToken cancellationToken)
     {
         var tenant = await LoadAsync(request.TenantUuid, cancellationToken);

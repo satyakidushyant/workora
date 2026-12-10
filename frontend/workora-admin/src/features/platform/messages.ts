@@ -30,6 +30,22 @@ export const PlanMessages = {
   PriceRange: 'Between 0 and 10,000,000', EmployeesRange: 'Between 1 and 1,000,000', CompaniesRange: 'Between 1 and 1,000', TrialRange: 'Between 0 and 365',
 } as const;
 
+/** Field limits of an organization's profile; they match the API (OrganizationLimits). */
+export const OrganizationLimits = { NameMax: 150, LegalNameMax: 200, EmailMax: 150, PhoneMax: 30, ReasonMin: 5, ReasonMax: 500 } as const;
+
+/** Text of the organization profile form (FR-02.4). */
+export const OrganizationProfileMessages = {
+  Edit: 'Edit',
+  Title: (name: string) => `Edit ${name}`,
+  Text: 'The organization\'s owner can also change the name, email, phone and legal name in their own settings.',
+  Name: 'Name', LegalName: 'Legal name', Email: 'Email', Phone: 'Phone', Country: 'Country', TimeZone: 'Time zone',
+  CountryHint: 'Two-letter code, for example IN, AE or US.',
+  Cancel: 'Cancel', Save: 'Save', Saved: 'Organization updated.',
+  Required: 'Required', NameMax: 'At most 150 characters', LegalNameMax: 'At most 200 characters', PhoneMax: 'At most 30 characters',
+  EmailInvalid: 'Enter a valid email', CountryInvalid: 'Two letters, for example IN', TimeZoneRequired: 'Choose a time zone',
+  ReasonLabel: 'Reason (shown to the organization admin)', ReasonRequired: 'Give a reason of at least 5 characters', ReasonMax: 'At most 500 characters',
+} as const;
+
 /** User-facing platform messages: toasts and form validation. */
 export const PlatformMessages = {
   EnterOrganizationName: 'Enter the organization name',

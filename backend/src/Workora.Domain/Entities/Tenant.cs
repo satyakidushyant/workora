@@ -108,6 +108,13 @@ public class Tenant : AuditableEntity
         LegalName = legalName?.Trim();
     }
 
+    /// <summary>Sets the organization's country (ISO 3166 alpha-2) and IANA time zone.</summary>
+    public void SetRegion(string countryCode, string timeZone)
+    {
+        CountryCode = countryCode.Trim().ToUpperInvariant();
+        TimeZone = timeZone.Trim();
+    }
+
     /// <summary>Marks provisioning complete and starts the trial.</summary>
     public void StartTrial() => Status = TenantStatus.Trial;
 
