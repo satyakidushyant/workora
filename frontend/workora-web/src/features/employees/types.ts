@@ -133,6 +133,8 @@ export interface BankDetailInput {
   branchCode?: string | null;
   swiftCode?: string | null;
   isPrimary: boolean;
+  /** The signed-in user's own password, re-entered to confirm the change (NFR-SEC.6). */
+  currentPassword: string;
 }
 
 export interface CreateEmployeeInput {

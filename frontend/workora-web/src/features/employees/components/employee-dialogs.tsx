@@ -290,8 +290,8 @@ export function BankDetailDialog({ employee: e, open, onOpenChange, editing }: D
     if (!open) return;
     setFormError(null);
     reset(editing
-      ? { bankName: editing.bankName, accountHolderName: editing.accountHolderName, accountNumber: editing.accountNumber, branchCode: editing.branchCode ?? '', swiftCode: editing.swiftCode ?? '', isPrimary: editing.isPrimary }
-      : { bankName: '', accountHolderName: e.fullName, accountNumber: '', branchCode: '', swiftCode: '', isPrimary: e.bankDetails.length === 0 });
+      ? { bankName: editing.bankName, accountHolderName: editing.accountHolderName, accountNumber: editing.accountNumber, branchCode: editing.branchCode ?? '', swiftCode: editing.swiftCode ?? '', isPrimary: editing.isPrimary, currentPassword: '' }
+      : { bankName: '', accountHolderName: e.fullName, accountNumber: '', branchCode: '', swiftCode: '', isPrimary: e.bankDetails.length === 0, currentPassword: '' });
   }, [open, editing, e, reset]);
 
   const onSubmit = async (v: BankDetailForm) => {
@@ -317,6 +317,11 @@ export function BankDetailDialog({ employee: e, open, onOpenChange, editing }: D
         <Field label="IFSC / branch code" htmlFor="bk-branch" error={errors.branchCode?.message}><Input id="bk-branch" className="uppercase" {...register('branchCode')} /></Field>
         <Field label="SWIFT code" htmlFor="bk-swift" error={errors.swiftCode?.message} hint="Optional, for international transfers."><Input id="bk-swift" className="uppercase" {...register('swiftCode')} /></Field>
         <div className="flex items-end sm:col-span-1"><Checkbox id="bk-primary" label="Primary account" {...register('isPrimary')} /></div>
+        <div className="border-t border-slate-100 pt-4 sm:col-span-2">
+          <Field label="Your password" htmlFor="bk-password" error={errors.currentPassword?.message} hint="Bank details decide where salary goes, so confirm it's you.">
+            <Input id="bk-password" type="password" autoComplete="current-password" aria-invalid={!!errors.currentPassword} {...register('currentPassword')} />
+          </Field>
+        </div>
       </form>
     </Modal>
   );

@@ -1310,6 +1310,8 @@ Approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module. T
 
 **As built (2026-12-10), edit conflicts (NFR-CONC.1, DR-7):** the company profile, employee details and salary structures carry a version. The portal sends back the version it loaded; if someone else saved in between, the save is refused with 409 and "Someone else changed this record after you opened it. Reload to see their changes, then make yours again." A save that sends no version is not checked, so older clients keep working.
 
+**As built (2026-12-10), step-up for bank details (NFR-SEC.6):** adding or editing an employee's bank account asks for the signed-in user's own password. An empty or wrong password saves nothing ("Enter your password to change bank details." / "That password is not correct."). Wrong passwords count towards the sign-in lockout, and a locked account cannot change bank details; the right password resets the count.
+
 ---
 
 ## 9. Verification & Acceptance Plan

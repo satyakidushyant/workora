@@ -11,6 +11,8 @@ public static class EmployeeMessages
     public const string Reactivated = "Employee reactivated successfully.";
     public const string EmergencyContactsUpdated = "Emergency contacts updated successfully.";
     public const string BankDetailsUpdated = "Bank details updated successfully.";
+    public const string EnterPasswordForBankDetails = "Enter your password to change bank details.";
+    public const string PasswordNotCorrect = "That password is not correct.";
     public const string NotFound = "Employee not found.";
     public const string EmailAlreadyExists = "An employee with this email already exists.";
     public const string NationalIdAlreadyExists = "An employee with this national ID already exists.";

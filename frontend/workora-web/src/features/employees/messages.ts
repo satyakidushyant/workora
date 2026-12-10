@@ -13,6 +13,7 @@ export const EmployeeMessages = {
   LettersDigitsSpacesAndOnly: 'Letters, digits, spaces and - only',
   EnterAccountNumber: 'Enter the account number',
   SWIFTCodesHave8Or: 'SWIFT codes have 8 or 11 characters',
+  EnterYourPassword: 'Enter your password to change bank details.',
   EmployeeUpdated: 'Employee updated',
   NothingChangedPickNewDepartment: 'Nothing changed. Pick a new department, designation, branch or manager.',
   EmployeeTransferred: 'Employee transferred',

@@ -79,5 +79,6 @@ export const bankDetailSchema = z.object({
   branchCode: optionalText(50),
   swiftCode: z.string().trim().max(11).regex(/^([A-Za-z0-9]{8}|[A-Za-z0-9]{11})?$/, EmployeeMessages.SWIFTCodesHave8Or).optional(),
   isPrimary: z.boolean(),
+  currentPassword: z.string().min(1, EmployeeMessages.EnterYourPassword),
 });
 export type BankDetailForm = z.infer<typeof bankDetailSchema>;

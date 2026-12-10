@@ -14,4 +14,5 @@ public record UpsertBankDetailsCommand(
     string AccountHolderName,
     string? BranchCode,
     string? SwiftCode,
-    bool IsPrimary) : IRequest<ApiResponse<bool>>;
+    bool IsPrimary,
+    string? CurrentPassword = null) : IRequest<ApiResponse<bool>>;
