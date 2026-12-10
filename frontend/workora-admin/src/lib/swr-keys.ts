@@ -13,5 +13,6 @@ export const keys = {
     employees: (tenantUuid: string, companyUuid: string, q: object) => ['s', tenantUuid, companyUuid, 'employees', q] as const,
     users: (tenantUuid: string, q: object) => ['s', tenantUuid, 'users', q] as const,
     log: (tenantUuid: string, page: number) => ['s', tenantUuid, 'log', page] as const,
+    list: (tenantUuid: string, companyUuid: string, path: string, q: object) => ['s', tenantUuid, companyUuid, path, q] as const,
   },
 };

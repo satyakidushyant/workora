@@ -176,5 +176,16 @@ public class UsersController : ControllerBase
     public async Task<ApiResponse<bool>> AdminResetPassword(int id, [FromBody] AdminResetPasswordRequestDto dto, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AdminResetPasswordCommand(id, dto.NewPassword), cancellationToken);
 
+    /// <summary>
+    /// Emails the user a link to choose a new password, valid for 24 hours; nobody else learns the password.
+    /// </summary>
+    /// <param name="id">The user ID.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>A confirmation response.</returns>
+    [HttpPost("{id:int}/send-password-link")]
+    [Authorize(Policy = PolicyNames.Users.Manage)]
+    public async Task<ApiResponse<bool>> SendPasswordLink(int id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SendPasswordLinkCommand(id), cancellationToken);
+
     #endregion
 }

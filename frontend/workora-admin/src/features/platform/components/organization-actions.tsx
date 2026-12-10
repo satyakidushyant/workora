@@ -6,23 +6,27 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, type Resolver } from 'react-hook-form';
 import { Button } from '@workora/shared/components/ui/button';
 import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
+import { Checkbox } from '@workora/shared/components/ui/checkbox';
 import { Modal } from '@workora/shared/components/ui/modal';
+import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { OpenAsOrganizationMessages } from '@/features/support/messages';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { ApiError } from '@workora/shared/lib/api-error';
 import { useSupportTargets } from '@/features/support/support-target.store';
 import { toast } from '@workora/shared/store/toast.store';
-import { noReasonSchema, organizationProfileSchema, statusReasonSchema, supportReasonSchema, subscriptionSchema, type OrganizationProfileForm, type StatusReasonForm, type SubscriptionForm } from '../schemas/organization.schema';
+import { noReasonSchema, organizationProfileSchema, statusReasonSchema, supportReasonSchema, subscriptionSchema, type OrganizationProfileForm, type StatusReasonForm, type SubscriptionForm, type SupportReasonForm } from '../schemas/organization.schema';
 import { platformService } from '../services/platform.service';
 import type { Plan, TenantProfile } from '../types';
 import { OrganizationLimits, OrganizationProfileMessages as PM, PlatformMessages } from '@/features/platform/messages';
 
-/** Asks for the support reason, then opens the read-only support view of the organization. */
+/** Asks for the support reason (and, for staff who may write, Allow changes), then opens the support view of the organization. */
 export function SupportEntryModal({ org, open, onOpenChange }: { org: TenantProfile; open: boolean; onOpenChange: (v: boolean) => void }) {
   const router = useRouter();
-  const { register, handleSubmit, formState: { errors } } = useForm<{ reason: string }>({ resolver: zodResolver(supportReasonSchema) });
+  const canWrite = useHasPermission('superadmin.tenant.write');
+  const { register, handleSubmit, formState: { errors } } = useForm<SupportReasonForm>({ resolver: zodResolver(supportReasonSchema), defaultValues: { reason: '', allowChanges: false } });
 
-  const onSubmit = ({ reason }: { reason: string }) => {
-    useSupportTargets.getState().open({ tenantUuid: org.uuid, tenantName: org.name, reason });
+  const onSubmit = ({ reason, allowChanges }: SupportReasonForm) => {
+    useSupportTargets.getState().open({ tenantUuid: org.uuid, tenantName: org.name, reason, allowChanges: canWrite && allowChanges });
     onOpenChange(false);
     router.push(`/organizations/${org.uuid}/support`);
   };
@@ -32,13 +36,16 @@ export function SupportEntryModal({ org, open, onOpenChange }: { org: TenantProf
       open={open}
       onOpenChange={onOpenChange}
       title={`Support view of ${org.name}`}
-      description="Read-only. Your reason is sent with every request and recorded in the organization's support access log."
+      description="Your reason is sent with every request and recorded in the organization's support access log. Read-only unless you allow changes."
       footer={<><Button variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button><Button type="submit" form="support-form">Open support view</Button></>}
     >
       <form id="support-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Field label="Reason" htmlFor="reason" error={errors.reason?.message}>
           <Textarea id="reason" placeholder="e.g. Ticket #1234: payroll totals look wrong" aria-invalid={!!errors.reason} {...register('reason')} />
         </Field>
+        {canWrite && (
+          <Checkbox className="mt-4" label={OpenAsOrganizationMessages.AllowChanges} hint="Lets you unlock accounts, activate or deactivate users and send password links from the Users tab." {...register('allowChanges')} />
+        )}
       </form>
     </Modal>
   );

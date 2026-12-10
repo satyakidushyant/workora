@@ -11,4 +11,7 @@ public static class SupportLimits
 
     /// <summary>How long a hand-over code from the admin app to the portal stays usable.</summary>
     public static readonly TimeSpan HandoffLifetime = TimeSpan.FromSeconds(60);
+
+    /// <summary>How long a password link sent by an administrator or Workora support works.</summary>
+    public static readonly TimeSpan AdminPasswordLinkLifetime = TimeSpan.FromHours(24);
 }

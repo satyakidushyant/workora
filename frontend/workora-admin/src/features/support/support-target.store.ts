@@ -5,6 +5,8 @@ export interface SupportTarget {
   tenantUuid: string;
   tenantName: string;
   reason: string;
+  /** The staff member chose to allow changes (sends X-Support-Write, FR-AC.5a); needs superadmin.tenant.write. */
+  allowChanges?: boolean;
   /** Company whose employees are shown. Empty means the organization's default company. */
   companyUuid?: string;
 }

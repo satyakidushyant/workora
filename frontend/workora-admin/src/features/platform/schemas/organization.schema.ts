@@ -16,8 +16,11 @@ export const createOrganizationSchema = z.object({
 export type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
 
 export const supportReasonSchema = z.object({
-  reason: z.string().trim().min(10, PlatformMessages.DescribeWhyYouNeedAccess).max(500),
+  reason: z.string().trim().min(10, PlatformMessages.DescribeWhyYouNeedAccess).max(500).refine((r) => !/[\u0000-\u001f\u007f]/.test(r), PlatformMessages.DescribeWhyYouNeedAccess),
+  allowChanges: z.boolean(),
 });
+
+export type SupportReasonForm = z.infer<typeof supportReasonSchema>;
 
 /** Suspending or cancelling needs a reason (FR-02.4); reactivating does not. */
 export const statusReasonSchema = z.object({

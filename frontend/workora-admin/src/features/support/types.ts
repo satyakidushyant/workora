@@ -20,12 +20,25 @@ export interface SupportEmployee {
 }
 
 export interface SupportUser {
+  id: number;
   uuid: string;
   email: string;
   fullName: string;
   companyName: string | null;
   roles: string[];
   isActive: boolean;
+  isLockedOut: boolean;
+}
+
+export interface SupportDepartment { uuid: string; code: string; name: string; companyName: string | null; parentDepartmentName: string | null; designationsCount: number; isActive: boolean }
+export interface SupportDesignation { uuid: string; title: string; departmentName: string | null; level: number; grade: string | null; isActive: boolean }
+export interface SupportBranch { uuid: string; code: string; name: string; location: string; timezone: string; isHeadOffice: boolean; isActive: boolean }
+export interface SupportLeaveRequest {
+  uuid: string; employeeName: string | null; employeeCode: string | null; leaveTypeName: string | null;
+  startDate: string; endDate: string; daysCount: number; status: number;
+}
+export interface SupportPayrollRun {
+  uuid: string; periodMonth: number; periodYear: number; status: number; runType: number; totalEmployees: number; totalNetPay: number;
 }
 
 export interface PageQuery {

@@ -79,5 +79,10 @@ public class UserDto
     /// The list of assigned role names.
     /// </summary>
     public List<string> Roles { get; set; } = new();
+
+    /// <summary>
+    /// Indicates whether the account is locked after wrong passwords right now.
+    /// </summary>
+    public bool IsLockedOut { get; set; }
 }
 

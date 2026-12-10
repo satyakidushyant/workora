@@ -15,8 +15,4 @@ public class UserDetailDto : UserDto
     /// </summary>
     public DateTimeOffset? LockoutEnd { get; set; }
 
-    /// <summary>
-    /// Indicates whether the user account is currently locked out.
-    /// </summary>
-    public bool IsLockedOut { get; set; }
 }
