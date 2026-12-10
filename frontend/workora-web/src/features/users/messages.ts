@@ -25,6 +25,8 @@ export const UserMessages = {
   ChooseRole: 'Choose a role',
   PasswordsDoNotMatch: 'Passwords do not match',
   UserCreated: 'User created',
+  LoginCreated: (name: string) => `Login created for ${name}`,
+  EmployeeLinkHint: 'Their My pages (attendance, leave, expenses, pay) use this record. Leave it empty for someone who is not an employee.',
   ShareTemporaryPasswordWithThem: 'Share the temporary password with them securely; they should change it after signing in.',
   UserUpdated: 'User updated',
   RolesUpdated: 'Roles updated',

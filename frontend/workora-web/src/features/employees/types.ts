@@ -28,6 +28,8 @@ export interface Employee {
   employmentType: keyof typeof EmploymentType;
   terminationDate: string | null;
   isActive: boolean;
+  /** The linked login, if the employee has one. */
+  userId: number | null;
   createdAt: string;
 }
 

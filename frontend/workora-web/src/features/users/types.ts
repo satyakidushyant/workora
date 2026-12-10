@@ -40,4 +40,6 @@ export interface CreateUserInput {
   lastName: string;
   password: string;
   roleId?: number;
+  /** Links the login to this employee record. */
+  employeeId?: number;
 }

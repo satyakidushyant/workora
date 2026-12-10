@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { useSWRConfig } from 'swr';
 import { Can } from '@workora/shared/components/access/access';
 import { Badge } from '@workora/shared/components/ui/badge';
@@ -14,6 +14,7 @@ import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedb
 import { Field, Input } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { EmployeePicker } from '@/features/employees/components/employee-picker';
 import { useRoles } from '@/features/roles/hooks/useRoles';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { useTenantUuid } from '@/hooks/useTenantUuid';
@@ -44,20 +45,21 @@ export function UserProfileCard({ user }: { user: UserDetail }) {
   const refresh = useRefreshUsers(user);
   const canEdit = useHasPermission(Permissions.UsersUpdate);
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, setError, reset, formState: { errors, isSubmitting, isDirty } } = useForm<EditUserForm>({
+  const { register, control, handleSubmit, setError, reset, formState: { errors, isSubmitting, isDirty } } = useForm<EditUserForm>({
     resolver: zodResolver(editUserSchema),
-    defaultValues: { firstName: user.firstName, lastName: user.lastName },
+    defaultValues: { firstName: user.firstName, lastName: user.lastName, employeeId: user.employeeId },
   });
-  useEffect(() => reset({ firstName: user.firstName, lastName: user.lastName }), [user.firstName, user.lastName, reset]);
+  useEffect(() => reset({ firstName: user.firstName, lastName: user.lastName, employeeId: user.employeeId }), [user.firstName, user.lastName, user.employeeId, reset]);
+  const linkedLabel = user.employeeCode ? `${user.fullName} (${user.employeeCode})` : undefined;
 
   const onSubmit = async (v: EditUserForm) => {
     setFormError(null);
     try {
-      await usersService.update(user.id, { ...v, employeeId: user.employeeId });
+      await usersService.update(user.id, v);
       toast.success(UserMessages.UserUpdated);
       await refresh();
     } catch (e) {
-      const unmatched = applyServerErrors(e, setError, ['firstName', 'lastName']);
+      const unmatched = applyServerErrors(e, setError, ['firstName', 'lastName', 'employeeId']);
       setFormError(unmatched ? userErrorMessage(e) : null);
     }
   };
@@ -72,9 +74,17 @@ export function UserProfileCard({ user }: { user: UserDetail }) {
             <Field label="First name" htmlFor="p-first" error={errors.firstName?.message}><Input id="p-first" disabled={!canEdit} {...register('firstName')} /></Field>
             <Field label="Last name" htmlFor="p-last" error={errors.lastName?.message}><Input id="p-last" disabled={!canEdit} {...register('lastName')} /></Field>
           </div>
+          {canEdit ? (
+            <Field label="Linked employee" htmlFor="p-emp" error={errors.employeeId?.message} hint={UserMessages.EmployeeLinkHint}>
+              <Controller control={control} name="employeeId" render={({ field }) => (
+                <EmployeePicker id="p-emp" withoutLogin initialLabel={linkedLabel} value={field.value ?? null}
+                  onChange={(id) => field.onChange(id)} invalid={!!errors.employeeId} />
+              )} />
+            </Field>
+          ) : null}
           <DefinitionList items={[
             { label: 'Email', value: user.email },
-            { label: 'Linked employee', value: user.employeeCode ? `${user.employeeCode}${user.departmentName ? ` · ${user.departmentName}` : ''}` : 'None' },
+            ...(canEdit ? [] : [{ label: 'Linked employee', value: user.employeeCode ? `${user.employeeCode}${user.departmentName ? ` · ${user.departmentName}` : ''}` : 'None' }]),
           ]} />
           {canEdit && <div className="flex justify-end"><Button type="submit" size="sm" disabled={!isDirty} loading={isSubmitting}>Save</Button></div>}
         </form>

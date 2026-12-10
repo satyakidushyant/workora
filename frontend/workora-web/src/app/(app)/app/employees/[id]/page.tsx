@@ -1,9 +1,9 @@
 'use client';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { ArrowLeft, ChevronDown, Pencil, Plus, Workflow } from 'lucide-react';
+import { ArrowLeft, ChevronDown, KeyRound, Pencil, Plus, Workflow } from 'lucide-react';
 import Link from 'next/link';
-import { use, useState, type ReactNode } from 'react';
+import { use, useMemo, useState, type ReactNode } from 'react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
@@ -26,12 +26,13 @@ import { EmployeeOnboardingCard } from '@/features/onboarding/components/employe
 import { EmployeeTrainingCard } from '@/features/training/components/employee-training-card';
 import { EmployeeRecordsCard } from '@/features/company-moves/components/employee-records-card';
 import { OrgChartMessages } from '@/features/org-chart/messages';
+import { CreateUserModal } from '@/features/users/components/create-user-modal';
 import { MoveCompanyDialog } from '@/features/company-moves/components/move-company-dialog';
 import { useDirectReports, useEmployee, useLookup } from '@/features/employees/hooks/useEmployees';
 import { historyChanges } from '@/features/employees/history';
 import { EmploymentType, Gender, MaritalStatus, type BankDetail, type EmergencyContact } from '@/features/employees/types';
 
-type Dialog = 'edit' | 'transfer' | 'move' | 'rehire' | 'promote' | 'terminate' | 'contact' | 'bank' | null;
+type Dialog = 'edit' | 'transfer' | 'move' | 'rehire' | 'promote' | 'terminate' | 'contact' | 'bank' | 'login' | null;
 
 const maskAccount = (n: string) => (n.length > 4 ? `•••• ${n.slice(-4)}` : n);
 
@@ -50,6 +51,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const canUpdate = useHasPermission(Permissions.EmployeesUpdate);
   const canTransfer = useHasPermission(Permissions.EmployeesTransfer);
   const canTerminate = useHasPermission(Permissions.EmployeesTerminate);
+  const canCreateLogin = useHasPermission(Permissions.UsersCreate);
+  const canViewLogins = useHasPermission(Permissions.UsersView);
   const hasLifecycle = useHasModule(ModuleCodes.Lifecycle);
   const hasPayroll = useHasModule(ModuleCodes.Payroll);
   const canViewPay = useHasPermission(Permissions.PayrollView);
@@ -67,6 +70,7 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const [dialog, setDialog] = useState<Dialog>(null);
   const [contact, setContact] = useState<EmergencyContact | null>(null);
   const [bank, setBank] = useState<BankDetail | null>(null);
+  const loginFor = useMemo(() => (e ? { id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, fullName: e.fullName } : undefined), [e]);
 
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !e) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-56" /></div>;
@@ -86,6 +90,8 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
         actions={
           <>
             {!left && <Button variant="ghost" asChild><Link href={`/app/org-chart?focus=${e.id}`}><Workflow className="h-4 w-4" aria-hidden /> {OrgChartMessages.ShowInChart}</Link></Button>}
+            {e.userId != null && canViewLogins && <Button variant="ghost" asChild><Link href={`/app/users/${e.userId}`}><KeyRound className="h-4 w-4" aria-hidden /> Open login</Link></Button>}
+            {e.userId == null && !left && canCreateLogin && <Button variant="secondary" onClick={() => setDialog('login')}><KeyRound className="h-4 w-4" aria-hidden /> Create login</Button>}
             {canUpdate && !left && <Button variant="secondary" onClick={() => setDialog('edit')}><Pencil className="h-4 w-4" /> Edit</Button>}
             {hasActions && (
               <Menu.Root>
@@ -219,6 +225,9 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
       <EditEmployeeDialog employee={e} open={dialog === 'edit'} onOpenChange={close} />
       <PlacementDialog employee={e} mode="transfer" open={dialog === 'transfer'} onOpenChange={close} />
       <PlacementDialog employee={e} mode="rehire" open={dialog === 'rehire'} onOpenChange={close} />
+      {e.userId == null && !left && canCreateLogin && (
+        <CreateUserModal open={dialog === 'login'} onOpenChange={close} employee={loginFor} />
+      )}
       {hasLifecycle && canTransfer && <MoveCompanyDialog employeeId={e.id} name={e.fullName} open={dialog === 'move'} onOpenChange={close} />}
       <PromoteDialog employee={e} open={dialog === 'promote'} onOpenChange={close} />
       <TerminateDialog employee={e} open={dialog === 'terminate'} onOpenChange={close} />

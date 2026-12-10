@@ -8,12 +8,14 @@ export const createUserSchema = z.object({
   email: z.email(UserMessages.EnterValidEmail),
   password: passwordRule,
   roleId: z.number({ error: UserMessages.ChooseRole }).int().positive(UserMessages.ChooseRole),
+  employeeId: z.number().int().positive().optional(),
 });
 export type CreateUserForm = z.infer<typeof createUserSchema>;
 
 export const editUserSchema = z.object({
   firstName: z.string().trim().min(1, UserMessages.Required).max(100),
   lastName: z.string().trim().min(1, UserMessages.Required).max(100),
+  employeeId: z.number().int().positive().nullable(),
 });
 export type EditUserForm = z.infer<typeof editUserSchema>;
 

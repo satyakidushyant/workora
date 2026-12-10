@@ -10,6 +10,9 @@ public static class UserMessages
     public const string PasswordLinkInactive = "This account is deactivated. Activate it before sending a password link.";
     public const string IdentityUnresolved = "User identity could not be resolved from token.";
     public const string EmailAlreadyExists = "A user with this email address already exists.";
+    public const string EmployeeNotFound = "Choose an employee of this organization.";
+    public const string EmployeeHasLeft = "This employee has left, so they cannot have a login.";
+    public const string EmployeeAlreadyHasLogin = "This employee already has a login. Open it from their profile instead.";
     public const string PlatformUsersDoNotHaveCompany = "Platform users do not have company access.";
     public const string YouDoNotHaveAccessTo = "You do not have access to one of these companies.";
     public const string ValidIdIsRequired = "Valid Id is required.";

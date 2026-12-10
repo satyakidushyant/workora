@@ -417,4 +417,12 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     {
         UserId = userId;
     }
+
+    /// <summary>
+    /// Removes the link to a system user account.
+    /// </summary>
+    public void UnlinkUser()
+    {
+        UserId = null;
+    }
 }

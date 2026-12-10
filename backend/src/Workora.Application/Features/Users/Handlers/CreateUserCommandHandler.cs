@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.Commands;
+using Workora.Application.Features.Users.Common;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -69,6 +70,15 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         if (!isUnique)
         {
             return ApiResponse<UserDto>.Fail(UserMessages.EmailAlreadyExists);
+        }
+
+        if (request.EmployeeId is > 0)
+        {
+            var (_, linkError) = await EmployeeLoginRules.CheckAsync(_employeeRepository, request.EmployeeId.Value, null, cancellationToken);
+            if (linkError != null)
+            {
+                return ApiResponse<UserDto>.Fail(linkError, new List<FieldError> { new("employeeId", linkError) });
+            }
         }
 
         var hashedPassword = _passwordHasher.HashPassword(request.Password);
