@@ -12,7 +12,8 @@ namespace Workora.Persistence.Services;
 /// </summary>
 public sealed class PlanLimitService : IPlanLimitService
 {
-    private static readonly EmploymentStatus[] SeatStatuses =
+    /// <summary>Employment statuses that take a seat.</summary>
+    internal static readonly EmploymentStatus[] SeatStatuses =
     {
         EmploymentStatus.Active,
         EmploymentStatus.Probation,

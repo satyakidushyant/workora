@@ -50,7 +50,7 @@ public static partial class EmailTemplateCatalog
             "Reset your Workora password",
             "Hello,\n\nSomeone asked to reset the password of your Workora account. Choose a new one here:\n{{link}}\n\n"
                 + "If it was not you, ignore this email; your password stays as it is.",
-            new Dictionary<string, string> { ["link"] = "https://app.workora.com/auth/reset-password?token=sample" }, false, true),
+            new Dictionary<string, string> { ["link"] = "https://app.workora.com/reset-password?token=sample" }, false, true),
         new EmailTemplateDefinition(EmailKind.Welcome, "Welcome", "Workora's own welcome to a new account.",
             "Welcome to Workora", "Hello {{name}},\n\nYour Workora account is ready.",
             new Dictionary<string, string> { ["name"] = "Asha Kumar" }, false, false),

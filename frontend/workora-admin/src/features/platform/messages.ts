@@ -65,6 +65,25 @@ export const ClosedOrganizationMessages = {
 /** How long a cancelled organization's data is kept (the API's Tenant.PurgeAfterDays). */
 export const PurgeAfterDays = 90;
 
+/** Text of the platform dashboard (FR-02.10, FR-AC.11). */
+export const DashboardMessages = {
+  Title: 'Platform overview',
+  Description: 'Organizations, revenue, seats and module use across Workora. Cancelled and expired organizations are left out of revenue, seats and modules.',
+  Mrr: 'Monthly recurring revenue', MrrHint: (paying: number) => `${paying} paying organization${paying === 1 ? '' : 's'}; yearly plans counted as a twelfth`,
+  Organizations: 'Organizations', OrganizationsHint: (active: number, trial: number) => `${active} can use Workora, ${trial} on trial`,
+  Seats: 'Seats used', SeatsHint: (sold: number) => `of ${sold.toLocaleString('en-IN')} sold`,
+  Users: 'Organization users', UsersHint: (staff: number) => `${staff} Workora staff`,
+  ByStatus: 'Organizations by status', NoOrganizations: 'No organizations yet.',
+  ByPlan: 'By plan', Plan: 'Plan', PlanOrgs: 'Organizations', PlanMrr: 'Monthly revenue', PlanSeats: 'Seats used / sold', NoPlans: 'No live organizations yet.',
+  Modules: 'Module use', ModulesHint: 'Live organizations that have each module, from their plan, the always-included modules and overrides.',
+  ShowAll: (n: number) => `Show all ${n}`, ShowFewer: 'Show fewer',
+  Health: 'Delivery health', Healthy: 'Healthy', NeedsAttention: 'Needs attention',
+  EmailsPending: 'Emails waiting', EmailsFailed: 'Emails failed (7 days)', SmsPending: 'Text messages waiting', SmsFailed: 'Text messages failed (7 days)',
+  OldestEmail: 'Oldest waiting email', Minutes: (n: number) => `${n} min`, None: '—',
+  HealthHint: 'Healthy when nothing failed in the last 7 days and no email has waited more than 15 minutes.',
+  Refresh: 'Refresh',
+} as const;
+
 /** User-facing platform messages: toasts and form validation. */
 export const PlatformMessages = {
   EnterOrganizationName: 'Enter the organization name',

@@ -2,13 +2,31 @@ import type { ModuleOverride, TenantProfile, TenantSubscription } from '@workora
 
 export type { ModuleOverride, TenantProfile, TenantSubscription };
 
+/** The platform dashboard (FR-02.10, FR-AC.11). */
 export interface PlatformMetrics {
   totalOrganizations: number;
   activeOrganizations: number;
   suspendedOrganizations: number;
   totalSystemUsers: number;
+  platformStaff: number;
   totalEmployees: number;
   activeSubscriptionPlans: number;
+  organizationsByStatus: { status: string; count: number }[];
+  payingOrganizations: number;
+  trialOrganizations: number;
+  monthlyRecurringRevenue: number;
+  seatsSold: number;
+  seatsUsed: number;
+  plans: { planName: string; organizations: number; monthlyRecurringRevenue: number; seatsSold: number; seatsUsed: number }[];
+  moduleUsage: { moduleCode: string; organizations: number }[];
+  health: {
+    emailsPending: number;
+    emailsFailed: number;
+    smsPending: number;
+    smsFailed: number;
+    oldestPendingEmailMinutes: number | null;
+    isHealthy: boolean;
+  };
 }
 
 export interface Organization {

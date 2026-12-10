@@ -31,10 +31,10 @@ public sealed class AppLinkBuilder : IAppLinkBuilder
     }
 
     /// <inheritdoc />
-    public string SetPassword(string rawToken, string email) => Build("auth/set-password", rawToken, email);
+    public string SetPassword(string rawToken, string email) => Build("set-password", rawToken, email);
 
     /// <inheritdoc />
-    public string ResetPassword(string rawToken, string email) => Build("auth/reset-password", rawToken, email);
+    public string ResetPassword(string rawToken, string email) => Build("reset-password", rawToken, email);
 
     public string AdminSetPassword(string rawToken, string email) =>
         $"{_adminBaseUrl}/set-password?token={Uri.EscapeDataString(rawToken)}&email={Uri.EscapeDataString(email)}";
