@@ -12,4 +12,7 @@ public interface IEmailTransport
 
 /// <summary>A finished email.</summary>
 public sealed record EmailEnvelope(string To, string? ToName, string FromName, string? ReplyTo, string Subject, string HtmlBody, string TextBody,
-    string Kind);
+    string Kind, EmailInlineImage? InlineImage = null);
+
+/// <summary>A picture shown inside the HTML body, referred to as <c>cid:ContentId</c>.</summary>
+public sealed record EmailInlineImage(byte[] Bytes, string ContentType, string ContentId);

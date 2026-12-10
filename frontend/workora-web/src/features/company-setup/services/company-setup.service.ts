@@ -9,6 +9,20 @@ const silent = { silent: true };
 /** Departments, designations and branches of the active company. Writes are checked against the company server-side. */
 export const companySetupService = {
   activeCompany: async () => unwrap(await api.get<ApiResponse<CompanyRecord>>('/api/v1/companies/current')),
+  /** The active company's logo as an object URL, fetched with the caller's sign-in; the caller revokes it. */
+  logoUrl: async () => {
+    const res = await api.get<Blob>('/api/v1/companies/current/logo', { responseType: 'blob', ...silent });
+    if (res.data.type.includes('json')) return null;
+    return URL.createObjectURL(res.data);
+  },
+  /** Uploads or replaces the active company's logo (PNG or JPEG). */
+  uploadLogo: async (file: File) => {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    return unwrap(await api.post<ApiResponse<CompanyRecord>>('/api/v1/companies/current/logo', form, { ...silent, timeout: 60_000 }));
+  },
+  /** Removes the active company's logo. */
+  removeLogo: async () => unwrap(await api.delete<ApiResponse<CompanyRecord>>('/api/v1/companies/current/logo', silent)),
   /** Saves the active company's profile and statutory registrations. */
   updateActiveCompany: async (body: Record<string, unknown>) =>
     unwrap(await api.put<ApiResponse<CompanyRecord>>('/api/v1/companies/current', body, silent)),

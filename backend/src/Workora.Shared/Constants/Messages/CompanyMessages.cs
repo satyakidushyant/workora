@@ -33,5 +33,11 @@ public static class CompanyMessages
     public const string AlreadyActive = "This company is already active.";
     public const string LastActiveCompany = "This is the organization's only active company. Add or reactivate another company first.";
     public const string HasCurrentEmployeesFormat = "{0} still has {1} current employee(s). Move them to another company or end their employment first.";
+    public const string LogoSaved = "Logo saved.";
+    public const string LogoRemoved = "Logo removed.";
+    public const string LogoMissing = "Choose a PNG or JPEG file.";
+    public const string LogoTooLarge = "The logo must be 1 MB or smaller.";
+    public const string LogoUnsupported = "Use a PNG or JPEG of up to 2000 x 2000 pixels. Interlaced PNGs and CMYK JPEGs are not supported.";
+    public const string NoLogo = "This company has no logo.";
     public const string SwitchAwayFirst = "You are working in this company. Switch to another company first.";
 }

@@ -45,6 +45,7 @@ public sealed class SimplePdf
     };
 
     private readonly List<StringBuilder> _pages = new();
+    private readonly List<PdfImage> _images = new();
     private StringBuilder _page = null!;
 
     /// <summary>Starts a document with one empty page.</summary>
@@ -75,6 +76,27 @@ public sealed class SimplePdf
     /// <summary>Writes text centred on <paramref name="center"/>.</summary>
     public void TextCenter(float center, float y, string text, float size, bool bold = false, float gray = 0f) =>
         Text(center - Width(text, size, bold) / 2, y, text, size, bold, gray);
+
+    /// <summary>Places a picture in the box whose top-left corner is (<paramref name="x"/>, <paramref name="y"/>).</summary>
+    public void Image(PdfImage image, float x, float y, float width, float height)
+    {
+        var index = _images.IndexOf(image);
+        if (index < 0)
+        {
+            _images.Add(image);
+            index = _images.Count - 1;
+        }
+
+        _page.Append("q ").Append(N(width)).Append(" 0 0 ").Append(N(height)).Append(' ').Append(N(x)).Append(' ').Append(N(PageHeight - y - height))
+            .Append(" cm /Im").Append(index).Append(" Do Q\n");
+    }
+
+    /// <summary>The size of <paramref name="image"/> scaled down (never up) to fit the box, keeping its proportions.</summary>
+    public static (float Width, float Height) FitImage(PdfImage image, float maxWidth, float maxHeight)
+    {
+        var scale = Math.Min(1f, Math.Min(maxWidth / image.Width, maxHeight / image.Height));
+        return (image.Width * scale, image.Height * scale);
+    }
 
     /// <summary>Draws a straight line.</summary>
     public void Line(float x1, float y1, float x2, float y2, float width = 0.5f, float gray = 0.6f) =>
@@ -117,6 +139,17 @@ public sealed class SimplePdf
 
         var pageCount = _pages.Count;
         var firstPage = 6;
+        // Pictures follow the pages: each takes one object, plus one for its transparency.
+        var imageNumbers = new List<int>();
+        var next = firstPage + pageCount * 2;
+        foreach (var image in _images)
+        {
+            imageNumbers.Add(next);
+            next += image.Alpha == null ? 1 : 2;
+        }
+
+        var xObjects = _images.Count == 0 ? string.Empty
+            : " /XObject << " + string.Join(' ', imageNumbers.Select((n, i) => $"/Im{i} {n} 0 R")) + " >>";
         var kids = string.Join(' ', Enumerable.Range(0, pageCount).Select(i => $"{firstPage + i * 2} 0 R"));
 
         Start(1); Write("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
@@ -130,12 +163,30 @@ public sealed class SimplePdf
             var pageNumber = firstPage + i * 2;
             Start(pageNumber);
             Write($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {N(PageWidth)} {N(PageHeight)}] " +
-                  $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents {pageNumber + 1} 0 R >>\nendobj\n");
+                  $"/Resources << /Font << /F1 3 0 R /F2 4 0 R >>{xObjects} >> /Contents {pageNumber + 1} 0 R >>\nendobj\n");
 
             var content = Compress(Encode(_pages[i].ToString()));
             Start(pageNumber + 1);
             Write($"<< /Length {content.Length} /Filter /FlateDecode >>\nstream\n");
             output.Write(content);
+            Write("\nendstream\nendobj\n");
+        }
+
+        for (var i = 0; i < _images.Count; i++)
+        {
+            var image = _images[i];
+            var number = imageNumbers[i];
+            var mask = image.Alpha == null ? string.Empty : $" /SMask {number + 1} 0 R";
+            Start(number);
+            Write($"<< /Type /XObject /Subtype /Image /Width {image.Width} /Height {image.Height} /ColorSpace {image.ColorSpace} " +
+                  $"/BitsPerComponent 8 /Filter {image.Filter}{mask} /Length {image.Data.Length} >>\nstream\n");
+            output.Write(image.Data);
+            Write("\nendstream\nendobj\n");
+            if (image.Alpha == null) continue;
+            Start(number + 1);
+            Write($"<< /Type /XObject /Subtype /Image /Width {image.Width} /Height {image.Height} /ColorSpace /DeviceGray " +
+                  $"/BitsPerComponent 8 /Filter /FlateDecode /Length {image.Alpha.Length} >>\nstream\n");
+            output.Write(image.Alpha);
             Write("\nendstream\nendobj\n");
         }
 

@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
@@ -15,7 +16,13 @@ public sealed class DownloadRunPayslipsQueryHandler : IRequestHandler<DownloadRu
     private readonly IPayslipArchiveReader _reader;
 
     /// <summary>Initializes a new instance of the <see cref="DownloadRunPayslipsQueryHandler"/> class.</summary>
-    public DownloadRunPayslipsQueryHandler(IPayslipArchiveReader reader) => _reader = reader;
+    private readonly ICompanyLogoStore _logos;
+
+    public DownloadRunPayslipsQueryHandler(IPayslipArchiveReader reader, ICompanyLogoStore logos)
+    {
+        _reader = reader;
+        _logos = logos;
+    }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PayslipArchiveFile>> Handle(DownloadRunPayslipsQuery request, CancellationToken cancellationToken)
@@ -30,7 +37,7 @@ public sealed class DownloadRunPayslipsQueryHandler : IRequestHandler<DownloadRu
         var slips = await _reader.PayslipsAsync(run.Id, cancellationToken: cancellationToken);
         if (slips.Count == 0) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.ThisPayrollHasNoPayslipsAssign);
 
-        var bytes = PayslipArchive.Build(run, slips);
+        var bytes = PayslipArchive.Build(run, slips, await _logos.LoadAsync(run.Issuer.LogoFileKey, cancellationToken));
         return ApiResponse<PayslipArchiveFile>.Success(new PayslipArchiveFile(new MemoryStream(bytes), PayslipArchive.ZipName(run), "application/zip"));
     }
 }

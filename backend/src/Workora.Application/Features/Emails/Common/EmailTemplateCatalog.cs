@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using Workora.Domain.Enums;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Application.Features.Emails.Common;
 
@@ -110,8 +111,12 @@ public static partial class EmailTemplateCatalog
     public static string Subject(string subject, IReadOnlyDictionary<string, string> values) =>
         Regex.Replace(Fill(subject, values), @"\s+", " ").Trim();
 
-    /// <summary>The filled body as plain text and as simple HTML under the sender's name.</summary>
-    public static (string Text, string Html) Body(string body, IReadOnlyDictionary<string, string> values, string fromName)
+    /// <summary>The company logo inside an email: an inline picture the sender attaches (FR-06.7).</summary>
+    public static readonly string LogoTag =
+        $"<img src=\"cid:{CompanyLimits.LogoContentId}\" alt=\"\" style=\"display:block;max-height:48px;max-width:180px;margin:0 0 12px\">";
+
+    /// <summary>The filled body as plain text and as simple HTML under the sender's name (and the company logo when it has one).</summary>
+    public static (string Text, string Html) Body(string body, IReadOnlyDictionary<string, string> values, string fromName, bool withLogo = false)
     {
         var text = Fill(body, values).Replace("\r\n", "\n").Trim();
         var escaped = WebUtility.HtmlEncode(text);
@@ -119,6 +124,7 @@ public static partial class EmailTemplateCatalog
         var html = new StringBuilder()
             .Append("<!DOCTYPE html><html><body style=\"margin:0;padding:24px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a\">")
             .Append("<div style=\"max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:24px\">")
+            .Append(withLogo ? LogoTag : string.Empty)
             .Append("<p style=\"margin:0 0 16px;font-weight:bold;color:#334155\">").Append(WebUtility.HtmlEncode(fromName)).Append("</p>")
             .Append("<div style=\"font-size:14px;line-height:1.6\">").Append(linked.Replace("\n", "<br>")).Append("</div>")
             .Append("</div></body></html>")

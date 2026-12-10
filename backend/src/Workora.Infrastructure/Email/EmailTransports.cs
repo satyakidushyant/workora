@@ -51,7 +51,13 @@ public sealed class SmtpEmailTransport : IEmailTransport
         };
         message.To.Add(new MailAddress(email.To, email.ToName ?? string.Empty, Encoding.UTF8));
         if (!string.IsNullOrWhiteSpace(email.ReplyTo)) message.ReplyToList.Add(new MailAddress(email.ReplyTo));
-        message.AlternateViews.Add(AlternateView.CreateAlternateViewFromString(email.HtmlBody, Encoding.UTF8, "text/html"));
+        var html = AlternateView.CreateAlternateViewFromString(email.HtmlBody, Encoding.UTF8, "text/html");
+        if (email.InlineImage is { } image)
+        {
+            html.LinkedResources.Add(new LinkedResource(new MemoryStream(image.Bytes), image.ContentType) { ContentId = image.ContentId });
+        }
+
+        message.AlternateViews.Add(html);
         message.Headers.Add("X-Workora-Kind", email.Kind);
 
         using var client = _pickup ? Pickup() : Server();

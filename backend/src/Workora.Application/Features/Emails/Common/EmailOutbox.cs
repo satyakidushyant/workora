@@ -74,13 +74,14 @@ public sealed class EmailOutbox : IEmailOutbox
         }
 
         var sender = await SenderAsync(companyId, cancellationToken);
+        var company = companyId.HasValue ? await _companies.GetByIdAsync(companyId.Value, cancellationToken) : null;
         var filled = new Dictionary<string, string>(values, StringComparer.Ordinal);
         if (!filled.ContainsKey("company"))
         {
-            filled["company"] = companyId.HasValue ? (await _companies.GetByIdAsync(companyId.Value, cancellationToken))?.Name ?? sender.FromName : sender.FromName;
+            filled["company"] = company?.Name ?? sender.FromName;
         }
 
-        var (text, html) = EmailTemplateCatalog.Body(body, filled, sender.FromName);
+        var (text, html) = EmailTemplateCatalog.Body(body, filled, sender.FromName, withLogo: company?.LogoFileKey != null);
         return new RenderedEmail(EmailTemplateCatalog.Subject(subject, filled), html, text, sender);
     }
 

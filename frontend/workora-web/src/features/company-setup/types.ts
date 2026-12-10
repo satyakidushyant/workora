@@ -68,7 +68,7 @@ export interface CompanyRecord {
   email: string | null;
   phone: string | null;
   website: string | null;
-  logoUrl: string | null;
+  hasLogo: boolean;
   fiscalYearStartMonth: number;
   currency: string;
   address: string | null;

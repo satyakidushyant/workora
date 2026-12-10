@@ -85,6 +85,9 @@ public class Company : TenantAuditableEntity
     /// <summary>Two-letter Indian state code of the registered office.</summary>
     public string? StateCode { get; private set; }
 
+    /// <summary>Storage key of the uploaded logo (PNG or JPEG), or null.</summary>
+    public string? LogoFileKey { get; private set; }
+
     private readonly List<Branch> _branches = new();
     /// <summary>
     /// Gets the collection of branches under this company.
@@ -161,9 +164,9 @@ public class Company : TenantAuditableEntity
     /// <summary>
     /// Updates the company logo URL.
     /// </summary>
-    public void UpdateLogo(string? logoUrl)
+    public void SetLogoFile(string? fileKey)
     {
-        LogoUrl = logoUrl;
+        LogoFileKey = fileKey;
     }
 
     /// <summary>

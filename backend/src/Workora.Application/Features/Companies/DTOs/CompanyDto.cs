@@ -13,7 +13,7 @@ public record CompanyDto(
     string? Email,
     string? Phone,
     string? Website,
-    string? LogoUrl,
+    bool HasLogo,
     int FiscalYearStartMonth,
     string Currency,
     string? Address,

@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
@@ -18,11 +19,13 @@ public sealed class DownloadMyPayslipPdfQueryHandler : IRequestHandler<DownloadM
     private readonly IEmployeeRepository _employees;
     private readonly IUserRepository _users;
     private readonly ICurrentUserService _currentUser;
+    private readonly ICompanyLogoStore _logos;
 
     /// <summary>Initializes a new instance of the <see cref="DownloadMyPayslipPdfQueryHandler"/> class.</summary>
     public DownloadMyPayslipPdfQueryHandler(IPayslipArchiveReader reader, IPayrollRepository payroll, IEmployeeRepository employees,
-        IUserRepository users, ICurrentUserService currentUser)
+        IUserRepository users, ICurrentUserService currentUser, ICompanyLogoStore logos)
     {
+        _logos = logos;
         _reader = reader;
         _payroll = payroll;
         _employees = employees;
@@ -51,6 +54,6 @@ public sealed class DownloadMyPayslipPdfQueryHandler : IRequestHandler<DownloadM
         var slip = (await _reader.PayslipsAsync(run.Id, employee.Id, cancellationToken)).FirstOrDefault();
         return slip == null
             ? ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.PayslipNotFound)
-            : ApiResponse<PayslipArchiveFile>.Success(PayslipPdfFile.Of(run, slip));
+            : ApiResponse<PayslipArchiveFile>.Success(PayslipPdfFile.Of(run, slip, await _logos.LoadAsync(run.Issuer.LogoFileKey, cancellationToken)));
     }
 }

@@ -4,7 +4,7 @@ namespace Workora.Domain.Interfaces;
 
 /// <summary>The company that issued a payroll run, as printed on its payslips.</summary>
 public sealed record PayslipIssuer(string Name, string? Address, string? Email, string? Phone, string? Website, string? TaxId, string? RegistrationNumber,
-    string? LogoUrl, string Currency);
+    string? LogoFileKey, string Currency, string? Tan = null, string? Gstin = null, string? PfEstablishmentCode = null, string? EsicEmployerCode = null);
 
 /// <summary>A payroll run whose payslips are being printed.</summary>
 public sealed record PayslipArchiveRun(int Id, int CompanyId, int PeriodYear, int PeriodMonth, PayrollStatus Status, PayrollRunType RunType, string? Reason,

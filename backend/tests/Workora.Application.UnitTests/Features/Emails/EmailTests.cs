@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Workora.Application.Features.Companies.Common;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Emails.Commands;
@@ -94,7 +95,8 @@ public class EmailTests
         var clock = new Mock<IDateTimeProvider>();
         clock.Setup(c => c.UtcNow).Returns(Now);
 
-        var run = await new EmailDispatcher(outbox.Object, transport.Object, unitOfWork.Object, clock.Object, NullLogger<EmailDispatcher>.Instance)
+        var run = await new EmailDispatcher(outbox.Object, transport.Object, unitOfWork.Object, clock.Object, NullLogger<EmailDispatcher>.Instance,
+                new Mock<ICompanyRepository>().Object, new Mock<ICompanyLogoStore>().Object)
             .SendDueAsync();
 
         run.Should().Be(new EmailRunDto(1, 1, 0, 4));

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO.Compression;
+using Workora.Application.Features.Companies.Common;
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -31,7 +32,7 @@ public static partial class PayslipArchive
     }
 
     /// <summary>The ZIP: every payslip as a page and a PDF, and index.html.</summary>
-    public static byte[] Build(PayslipArchiveRun run, IReadOnlyList<PayslipArchiveSlip> slips)
+    public static byte[] Build(PayslipArchiveRun run, IReadOnlyList<PayslipArchiveSlip> slips, CompanyLogo? logo = null)
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
@@ -42,8 +43,8 @@ public static partial class PayslipArchive
             {
                 var file = FileName(slip, taken);
                 files.Add((slip, file));
-                Add(zip, file, Page(run, slip));
-                Add(zip, PdfName(file), PayslipPdf.Build(run, slip));
+                Add(zip, file, Page(run, slip, logo));
+                Add(zip, PdfName(file), PayslipPdf.Build(run, slip, logo));
             }
 
             Add(zip, "index.html", Index(run, files));
@@ -53,7 +54,7 @@ public static partial class PayslipArchive
     }
 
     /// <summary>One employee's payslip page.</summary>
-    public static string Page(PayslipArchiveRun run, PayslipArchiveSlip slip)
+    public static string Page(PayslipArchiveRun run, PayslipArchiveSlip slip, CompanyLogo? logo = null)
     {
         var issuer = run.Issuer;
         var title = $"{(run.RunType == PayrollRunType.OffCycle ? "Off-cycle payslip" : "Payslip")} · {Month(run)}";
@@ -62,9 +63,9 @@ public static partial class PayslipArchive
         var html = new StringBuilder();
         Head(html, $"{title} · {slip.EmployeeName}");
         html.Append("<header class=\"top\"><div>");
-        if (LogoUrl(issuer.LogoUrl) is { } logo) html.Append($"<img class=\"logo\" src=\"{E(logo)}\" alt=\"\">");
+        if (logo != null) html.Append($"<img class=\"logo\" src=\"{E(logo.DataUri)}\" alt=\"\">");
         html.Append($"<h1>{E(issuer.Name)}</h1>");
-        foreach (var line in new[] { issuer.Address, Join(issuer.Phone, issuer.Email, issuer.Website), Ids(issuer) }.Where(l => !string.IsNullOrWhiteSpace(l)))
+        foreach (var line in new[] { issuer.Address, Join(issuer.Phone, issuer.Email, issuer.Website) }.Concat(IdLines(issuer)).Where(l => !string.IsNullOrWhiteSpace(l)))
         {
             html.Append($"<p class=\"muted\">{E(line!)}</p>");
         }
@@ -120,10 +121,6 @@ public static partial class PayslipArchive
     public static string Money(decimal value, string currency) =>
         (IsRupee(currency) ? "₹" : currency.Trim().ToUpperInvariant() + " ") + value.ToString("N2", India);
 
-    /// <summary>The logo address when it is an http(s) address, else null.</summary>
-    public static string? LogoUrl(string? url) =>
-        Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) ? uri.AbsoluteUri : null;
-
     internal static bool IsRupee(string currency) => string.Equals(currency?.Trim(), "INR", StringComparison.OrdinalIgnoreCase);
 
     internal static string Month(PayslipArchiveRun run) =>
@@ -144,9 +141,22 @@ public static partial class PayslipArchive
         return shown.Count == 0 ? null : string.Join(" · ", shown);
     }
 
-    internal static string? Ids(PayslipIssuer issuer) =>
-        Join(string.IsNullOrWhiteSpace(issuer.TaxId) ? null : $"Tax ID {issuer.TaxId!.Trim()}",
-            string.IsNullOrWhiteSpace(issuer.RegistrationNumber) ? null : $"Registration {issuer.RegistrationNumber!.Trim()}");
+    /// <summary>
+    /// The issuer's registrations as printed under its address: CIN, PAN and TAN, then GSTIN, PF and ESIC codes for a rupee
+    /// company (FR-06.7); its tax id and registration number otherwise.
+    /// </summary>
+    public static IReadOnlyList<string> IdLines(PayslipIssuer issuer)
+    {
+        static string? Id(string label, string? value) => string.IsNullOrWhiteSpace(value) ? null : $"{label} {value.Trim()}";
+        var lines = IsRupee(issuer.Currency)
+            ? new[]
+            {
+                Join(Id("CIN", issuer.RegistrationNumber), Id("PAN", issuer.TaxId), Id("TAN", issuer.Tan)),
+                Join(Id("GSTIN", issuer.Gstin), Id("PF code", issuer.PfEstablishmentCode), Id("ESIC code", issuer.EsicEmployerCode)),
+            }
+            : new[] { Join(Id("Tax ID", issuer.TaxId), Id("Registration", issuer.RegistrationNumber)) };
+        return lines.Where(l => l != null).Select(l => l!).ToList();
+    }
 
     private static void Fact(StringBuilder html, string label1, string? value1, string label2, string? value2) =>
         html.Append($"<tr><th>{E(label1)}</th><td>{E(value1 ?? "—")}</td><th>{E(label2)}</th><td>{E(value2 ?? "—")}</td></tr>");

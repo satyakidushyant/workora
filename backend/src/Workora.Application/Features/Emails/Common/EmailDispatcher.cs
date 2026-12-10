@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Companies.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -26,11 +27,15 @@ public sealed class EmailDispatcher : IEmailDispatcher
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
     private readonly ILogger<EmailDispatcher> _logger;
+    private readonly ICompanyRepository _companies;
+    private readonly ICompanyLogoStore _logos;
 
     /// <summary>Initializes a new instance.</summary>
     public EmailDispatcher(IEmailOutboxRepository outbox, IEmailTransport transport, IUnitOfWork unitOfWork, IDateTimeProvider clock,
-        ILogger<EmailDispatcher> logger)
+        ILogger<EmailDispatcher> logger, ICompanyRepository companies, ICompanyLogoStore logos)
     {
+        _companies = companies;
+        _logos = logos;
         _outbox = outbox;
         _transport = transport;
         _unitOfWork = unitOfWork;
@@ -42,12 +47,22 @@ public sealed class EmailDispatcher : IEmailDispatcher
     public async Task<EmailRunDto> SendDueAsync(CancellationToken cancellationToken = default)
     {
         int sent = 0, retrying = 0, failed = 0;
+        var logos = new Dictionary<int, CompanyLogo?>();
         foreach (var email in await _outbox.GetDueAsync(_clock.UtcNow, EmailLimits.BatchSize, cancellationToken))
         {
             try
             {
+                var html = email.HtmlBody;
+                EmailInlineImage? image = null;
+                if (html.Contains(EmailTemplateCatalog.LogoTag, StringComparison.Ordinal))
+                {
+                    var logo = email.CompanyId is int companyId ? await LogoAsync(companyId, logos, cancellationToken) : null;
+                    if (logo == null) html = html.Replace(EmailTemplateCatalog.LogoTag, string.Empty, StringComparison.Ordinal);
+                    else image = new EmailInlineImage(logo.Bytes, logo.ContentType, CompanyLimits.LogoContentId);
+                }
+
                 await _transport.SendAsync(new EmailEnvelope(email.ToAddress, email.ToName, email.FromName, email.ReplyTo, email.Subject,
-                    email.HtmlBody, email.TextBody, email.Kind.ToString()), cancellationToken);
+                    html, email.TextBody, email.Kind.ToString(), image), cancellationToken);
                 email.MarkSent(_clock.UtcNow);
                 sent++;
             }
@@ -66,5 +81,15 @@ public sealed class EmailDispatcher : IEmailDispatcher
         var run = new EmailRunDto(sent, retrying, failed, purged);
         if (sent + retrying + failed + purged > 0) _logger.LogInformation(EmailLogMessages.RoundDone, sent, retrying, failed, purged);
         return run;
+    }
+
+    /// <summary>The company's current logo, read once per round.</summary>
+    private async Task<CompanyLogo?> LogoAsync(int companyId, Dictionary<int, CompanyLogo?> cache, CancellationToken cancellationToken)
+    {
+        if (cache.TryGetValue(companyId, out var cached)) return cached;
+        var company = await _companies.GetByIdAsync(companyId, cancellationToken);
+        var logo = await _logos.LoadAsync(company?.LogoFileKey, cancellationToken);
+        cache[companyId] = logo;
+        return logo;
     }
 }

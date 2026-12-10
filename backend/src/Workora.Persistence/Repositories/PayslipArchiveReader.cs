@@ -19,7 +19,8 @@ public class PayslipArchiveReader : IPayslipArchiveReader
                join c in _dbContext.Set<Company>().AsNoTracking() on r.CompanyId equals c.Id
                where r.Id == runId
                select new PayslipArchiveRun(r.Id, r.CompanyId, r.PeriodYear, r.PeriodMonth, r.Status, r.RunType, r.Reason,
-                   new PayslipIssuer(c.Name, c.Address, c.Email, c.Phone, c.Website, c.TaxId, c.RegistrationNumber, c.LogoUrl, c.Currency)))
+                   new PayslipIssuer(c.Name, c.Address, c.Email, c.Phone, c.Website, c.TaxId, c.RegistrationNumber, c.LogoFileKey, c.Currency,
+                       c.Tan, c.Gstin, c.PfEstablishmentCode, c.EsicEmployerCode)))
             .FirstOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />

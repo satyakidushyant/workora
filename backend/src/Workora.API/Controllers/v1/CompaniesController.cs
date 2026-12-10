@@ -1,11 +1,14 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.Companies.Commands;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Queries;
 using Workora.Shared.Constants.Authorization;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Responses;
 
 namespace Workora.API.Controllers.v1;
@@ -18,6 +21,7 @@ namespace Workora.API.Controllers.v1;
 [RequiresModule(ModuleCodes.Company)]
 public class CompaniesController : ControllerBase
 {
+    private const long MaxLogoRequestBytes = CompanyLimits.MaxLogoBytes + (256 * 1024);
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -62,8 +66,21 @@ public class CompaniesController : ControllerBase
     /// <returns>A confirmation response.</returns>
     [HttpPost("current/logo")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
-    public async Task<ApiResponse<bool>> UploadCompanyLogo([FromBody] UploadCompanyLogoCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxLogoRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxLogoRequestBytes)]
+    public async Task<ApiResponse<CompanyDto>> UploadCompanyLogo([FromForm] CompanyLogoForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetCompanyLogoCommand(form.File.ToUploadedFile()), cancellationToken);
+
+    [HttpDelete("current/logo")]
+    [Authorize(Policy = PolicyNames.Company.Manage)]
+    public async Task<ApiResponse<CompanyDto>> RemoveCompanyLogo(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RemoveCompanyLogoCommand(), cancellationToken);
+
+    [HttpGet("current/logo")]
+    [Authorize(Policy = PolicyNames.Company.View)]
+    public async Task<IActionResult> GetCompanyLogo(CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetCompanyLogoQuery(), cancellationToken));
 
     /// <summary>
     /// Creates a company in the caller's organization.

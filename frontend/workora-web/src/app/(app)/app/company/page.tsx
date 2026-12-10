@@ -13,6 +13,7 @@ import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { applyServerErrors } from '@workora/shared/lib/form-errors';
 import { reloadMe } from '@workora/shared/services/session';
 import { toast } from '@workora/shared/store/toast.store';
+import { LogoCard } from '@/features/company-profile/components/logo-card';
 import { CompanyProfileMessages as Msg } from '@/features/company-profile/messages';
 import { companyProfileSchema, toProfileRequest, type CompanyProfileForm } from '@/features/company-profile/schema';
 import { CompanyNote, SetupGuard } from '@/features/company-setup/components/setup-layout';
@@ -64,6 +65,7 @@ function CompanyProfile() {
       <PageHeader title={Msg.Title} description={Msg.Description} />
       <CompanyNote />
       {!canEdit && <div className="mb-4"><Alert tone="info" title={Msg.ReadOnly} /></div>}
+      <div className="mb-6"><LogoCard company={data} canEdit={canEdit} onSaved={(c) => mutate(c, { revalidate: false })} /></div>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
         {formError && <Alert tone="danger" title={Msg.SaveFailed}>{formError}</Alert>}
         <fieldset disabled={!canEdit} className="space-y-6">

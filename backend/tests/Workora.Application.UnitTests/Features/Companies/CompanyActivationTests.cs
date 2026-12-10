@@ -33,10 +33,10 @@ public class CompanyActivationTests
         _tenant.Setup(t => t.CompanyId).Returns(1);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { 1 });
         _companies.Setup(r => r.GetAllCompaniesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => _all);
-        _mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(0, Guid.Empty, "", "", null, null, null, null, null, null,
+        _mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(0, Guid.Empty, "", "", null, null, null, null, null, false,
             4, "INR", null, null, null, null, null, null, null, true, DateTimeOffset.UtcNow));
         _mapper.Setup(m => m.Map<IReadOnlyList<CompanyDto>>(It.IsAny<object>())).Returns<object>(o =>
-            ((IEnumerable<Company>)o).Select(c => new CompanyDto(c.Id, c.Uuid, c.Name, c.Code, null, null, null, null, null, null, 4, "INR", null,
+            ((IEnumerable<Company>)o).Select(c => new CompanyDto(c.Id, c.Uuid, c.Name, c.Code, null, null, null, null, null, false, 4, "INR", null,
                 null, null, null, null, null, null, c.IsActive, DateTimeOffset.UtcNow)).ToList());
     }
 

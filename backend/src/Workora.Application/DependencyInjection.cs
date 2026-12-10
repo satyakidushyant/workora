@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
         services.AddScoped<IRoleGuard, RoleGuard>();
         services.AddScoped<ICompanyProvisioner, CompanyProvisioner>();
+        services.AddScoped<Features.Companies.Common.ICompanyLogoStore, Features.Companies.Common.CompanyLogoStore>();
         services.AddScoped<IPayrollRunBuilder, PayrollRunBuilder>();
         services.AddScoped<IPayrollApprovalLoader, PayrollApprovalLoader>();
         services.AddScoped<IPayrollApprovalNotices, PayrollApprovalNotices>();

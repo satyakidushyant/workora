@@ -47,6 +47,7 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(x => x.EsicEmployerCode).HasMaxLength(17);
         builder.Property(x => x.PtRegistrationNumber).HasMaxLength(30);
         builder.Property(x => x.StateCode).HasMaxLength(2);
+        builder.Property(x => x.LogoFileKey).HasMaxLength(300);
 
         builder.HasMany(x => x.Branches)
             .WithOne(x => x.Company)

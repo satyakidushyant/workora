@@ -6,6 +6,9 @@ using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Xunit;
 
+using Workora.Application.Features.Companies.Common;
+using Workora.Application.UnitTests.Features.Companies;
+
 namespace Workora.Application.UnitTests.Features.Payroll;
 
 public class PayslipArchiveTests
@@ -92,16 +95,25 @@ public class PayslipArchiveTests
         page.Should().Contain("Off-cycle payslip &#183; November 2026").And.Contain("Diwali bonus");
     }
 
-    [Theory]
-    [InlineData("https://cdn.example.com/logo.png", true)]
-    [InlineData("http://example.com/l.png", true)]
-    [InlineData("javascript:alert(1)", false)]
-    [InlineData("/uploads/logo.png", false)]
-    [InlineData(null, false)]
-    public void Only_web_logos_are_shown(string? url, bool shown)
+    [Fact]
+    public void The_uploaded_logo_is_embedded_in_the_page()
     {
-        PayslipArchive.LogoUrl(url).Should().Be(shown ? url : null);
-        PayslipArchive.Page(Run(logo: url), Slip()).Contains("class=\"logo\"").Should().Be(shown);
+        PayslipArchive.Page(Run(), Slip()).Should().NotContain("class=\"logo\"");
+        var logo = CompanyLogo.From(TestImages.Png(4, 3, alpha: true))!;
+        PayslipArchive.Page(Run(), Slip(), logo).Should().Contain("<img class=\"logo\" src=\"data:image/png;base64,");
+    }
+
+    [Fact]
+    public void An_indian_company_prints_its_registrations_and_others_their_tax_id()
+    {
+        var issuer = new PayslipIssuer("Acme", null, null, null, null, "ABCDE1234F", "U72200MH2020PTC123456", null, "INR", "PNEA12345B",
+            "27ABCDE1234F1Z5", "MHPUN0012345000", "12345678901234567");
+        PayslipArchive.IdLines(issuer).Should().Equal(
+            "CIN U72200MH2020PTC123456 · PAN ABCDE1234F · TAN PNEA12345B",
+            "GSTIN 27ABCDE1234F1Z5 · PF code MHPUN0012345000 · ESIC code 12345678901234567");
+        PayslipArchive.IdLines(issuer with { Currency = "USD" }).Should().Equal("Tax ID ABCDE1234F · Registration U72200MH2020PTC123456");
+        PayslipArchive.IdLines(issuer with { TaxId = null, RegistrationNumber = null, Tan = null, Gstin = null, PfEstablishmentCode = null,
+            EsicEmployerCode = null }).Should().BeEmpty();
     }
 
     [Fact]

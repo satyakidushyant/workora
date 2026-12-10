@@ -1,6 +1,7 @@
 using MediatR;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Emails.Commands;
 using Workora.Application.Features.Emails.Common;
 using Workora.Application.Features.Emails.DTOs;
@@ -37,14 +38,16 @@ public class EmailHandlers :
     private readonly ICurrentUserService _currentUser;
     private readonly IEmailTransport _transport;
     private readonly ITenantContext _tenant;
+    private readonly ICompanyLogoStore _logos;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public EmailHandlers(IEmailOutbox emails, IEmailOutboxRepository outbox, IEmailTemplateRepository templates, ISystemSettingRepository settings,
         ICompanyRepository companies, IUserRepository users, ICurrentUserService currentUser, IEmailTransport transport, ITenantContext tenant,
-        IUnitOfWork unitOfWork, IDateTimeProvider clock)
+        IUnitOfWork unitOfWork, IDateTimeProvider clock, ICompanyLogoStore logos)
     {
+        _logos = logos;
         _emails = emails;
         _outbox = outbox;
         _templates = templates;
@@ -154,7 +157,15 @@ public class EmailHandlers :
         var values = new Dictionary<string, string>(definition.Placeholders);
         values.Remove("company");
         var rendered = await _emails.RenderAsync(companyId, request.Kind, values, request.Subject, request.Body, cancellationToken);
-        return ApiResponse<EmailPreviewDto>.Success(new EmailPreviewDto(rendered.Subject, rendered.Html, rendered.Text, rendered.Sender.FromName,
+        var html = rendered.Html;
+        if (html.Contains(EmailTemplateCatalog.LogoTag, StringComparison.Ordinal))
+        {
+            var logo = await _logos.LoadAsync((await _companies.GetByIdAsync(companyId, cancellationToken))?.LogoFileKey, cancellationToken);
+            html = html.Replace(EmailTemplateCatalog.LogoTag,
+                logo == null ? string.Empty : EmailTemplateCatalog.LogoTag.Replace($"cid:{CompanyLimits.LogoContentId}", logo.DataUri), StringComparison.Ordinal);
+        }
+
+        return ApiResponse<EmailPreviewDto>.Success(new EmailPreviewDto(rendered.Subject, html, rendered.Text, rendered.Sender.FromName,
             rendered.Sender.ReplyTo));
     }
 
