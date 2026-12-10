@@ -480,6 +480,15 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<EmployeeExitItem> EmployeeExitItems { get; set; } = null!;
 
     /// <inheritdoc />
+    public void ExpectVersion<TEntity>(TEntity entity, uint? version) where TEntity : class
+    {
+        if (version is { } expected)
+        {
+            Entry(entity).Property("Version").OriginalValue = expected;
+        }
+    }
+
+    /// <inheritdoc />
     public async Task EnsureTransactionAsync(CancellationToken cancellationToken = default)
     {
         if (Database.CurrentTransaction == null)

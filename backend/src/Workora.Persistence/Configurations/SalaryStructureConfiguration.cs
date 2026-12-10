@@ -15,6 +15,8 @@ public class SalaryStructureConfiguration : IEntityTypeConfiguration<SalaryStruc
     /// <param name="builder">The entity type builder.</param>
     public void Configure(EntityTypeBuilder<SalaryStructure> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
+
         builder.ToTable("salary_structures");
         builder.HasKey(x => x.Id);
 

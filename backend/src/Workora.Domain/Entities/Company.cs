@@ -17,6 +17,9 @@ public class Company : TenantAuditableEntity
     /// </summary>
     public string Name { get; private set; } = null!;
 
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); a save against an older version is refused (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>
     /// The unique corporate code.
     /// </summary>

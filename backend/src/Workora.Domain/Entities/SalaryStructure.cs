@@ -12,6 +12,9 @@ public class SalaryStructure : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public int CompanyId { get; private set; }
 
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); a save against an older version is refused (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>
     /// Descriptive name of the salary package (e.g., "Executive Level 1", "Engineering Standard").
     /// </summary>

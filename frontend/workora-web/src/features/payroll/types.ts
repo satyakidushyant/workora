@@ -94,6 +94,8 @@ export interface SalaryComponent {
 export interface SalaryStructure {
   id: number;
   uuid: string;
+  /** Row version; sent back on save so a save over someone else's change is refused. */
+  version: number;
   companyId: number;
   name: string;
   description: string | null;
@@ -127,6 +129,8 @@ export interface SalaryPreview {
 }
 
 export interface SalaryStructureInput {
+  /** The version that was loaded; a newer one on the server refuses the save. */
+  version?: number;
   name: string;
   description: string | null;
   components: SalaryComponentInput[];

@@ -80,6 +80,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
       const input = {
         name: v.name, description: v.description || null,
         components: v.components.map(toInput),
+        version: editing?.version,
       };
       if (editing) await svc.updateStructure(editing.id, input);
       else if (company) await svc.createStructure(company.id, input);

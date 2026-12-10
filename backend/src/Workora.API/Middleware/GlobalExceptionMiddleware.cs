@@ -92,6 +92,10 @@ public class GlobalExceptionMiddleware
                 context.Response.StatusCode = (int)HttpStatusCode.Forbidden;
                 response = ApiResponse<object>.Fail(ex.Message);
                 break;
+            case DbUpdateConcurrencyException:
+                context.Response.StatusCode = (int)HttpStatusCode.Conflict;
+                response = new ApiResponse<object> { IsSuccess = false, Message = CommonMessages.RecordChangedBySomeoneElse, ErrorCode = ErrorCodes.RecordChanged };
+                break;
             case DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation or PostgresErrorCodes.RestrictViolation } }:
                 // Deleting a record that other records still point to (e.g. a department with employees).
                 context.Response.StatusCode = (int)HttpStatusCode.Conflict;

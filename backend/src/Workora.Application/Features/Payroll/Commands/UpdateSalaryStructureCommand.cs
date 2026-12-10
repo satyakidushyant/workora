@@ -11,4 +11,5 @@ public record UpdateSalaryStructureCommand(
     int Id,
     string Name,
     string? Description,
-    IReadOnlyList<CreateSalaryComponentDto> Components) : IRequest<ApiResponse<SalaryStructureDto>>;
+    IReadOnlyList<CreateSalaryComponentDto> Components,
+    uint? Version = null) : IRequest<ApiResponse<SalaryStructureDto>>;

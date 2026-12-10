@@ -23,4 +23,12 @@ public interface IUnitOfWork
 
     /// <summary>Rolls back the open transaction, if any.</summary>
     Task RollbackTransactionAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>
+    /// Saves <paramref name="entity"/> only if it is still at <paramref name="version"/>, the version the caller loaded
+    /// (NFR-CONC.1). Null skips the check, for callers that do not send a version.
+    /// </summary>
+    void ExpectVersion<TEntity>(TEntity entity, uint? version) where TEntity : class
+    {
+    }
 }

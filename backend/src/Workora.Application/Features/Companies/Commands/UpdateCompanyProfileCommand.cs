@@ -24,7 +24,8 @@ public record UpdateCompanyProfileCommand(
     string? PfEstablishmentCode = null,
     string? EsicEmployerCode = null,
     string? PtRegistrationNumber = null,
-    string? StateCode = null) : IRequest<ApiResponse<CompanyDto>>
+    string? StateCode = null,
+    uint? Version = null) : IRequest<ApiResponse<CompanyDto>>
 {
     /// <summary>The command with every statutory id in upper case and without spaces.</summary>
     public UpdateCompanyProfileCommand Normalized() => this with

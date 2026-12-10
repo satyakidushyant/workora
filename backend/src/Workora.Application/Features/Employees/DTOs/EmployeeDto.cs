@@ -13,6 +13,9 @@ public class EmployeeDto
     /// <summary>Global unique identifier.</summary>
     public Guid Uuid { get; set; }
 
+    /// <summary>Row version to send back when saving, so a save over someone else's change is refused.</summary>
+    public uint Version { get; set; }
+
     /// <summary>Employee code (e.g. EMP-001).</summary>
     public string EmployeeCode { get; set; } = string.Empty;
 

@@ -1308,6 +1308,8 @@ Approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module. T
 
 **As built (2026-12-10), payroll run lock (NFR-SEC.6, NFR-PERF.1):** creating, calculating, approving, sending back, cancelling and paying a payroll run take a lock on that company's month for the length of the request. A second request for the same company and month meanwhile is refused at once with 409 and "Someone else is working on this month's payroll right now. Wait a moment and try again." Other months and companies are not blocked. The seat cap was already serialised per organization (NFR-CONC.1) by locking the subscription row.
 
+**As built (2026-12-10), edit conflicts (NFR-CONC.1, DR-7):** the company profile, employee details and salary structures carry a version. The portal sends back the version it loaded; if someone else saved in between, the save is refused with 409 and "Someone else changed this record after you opened it. Reload to see their changes, then make yours again." A save that sends no version is not checked, so older clients keep working.
+
 ---
 
 ## 9. Verification & Acceptance Plan

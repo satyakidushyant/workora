@@ -16,6 +16,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
     /// <param name="builder">The entity type builder.</param>
     public void Configure(EntityTypeBuilder<Employee> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
+
         builder.ToTable("employees");
         builder.HasKey(x => x.Id);
 

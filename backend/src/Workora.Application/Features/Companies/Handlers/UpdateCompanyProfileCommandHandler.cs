@@ -61,6 +61,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
         company.SetStatutoryIds(request.Tan, request.Gstin, request.PfEstablishmentCode, request.EsicEmployerCode, request.PtRegistrationNumber, request.StateCode);
 
         _companyRepository.Update(company);
+        _unitOfWork.ExpectVersion(company, request.Version);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<CompanyDto>(company);

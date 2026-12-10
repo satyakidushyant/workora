@@ -55,6 +55,7 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
             request.Address);
 
         _employeeRepository.Update(employee);
+        _unitOfWork.ExpectVersion(employee, request.Version);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);

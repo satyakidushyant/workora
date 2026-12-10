@@ -17,4 +17,5 @@ public record UpdateEmployeeCommand(
     Gender Gender,
     MaritalStatus MaritalStatus,
     int? ManagerId,
-    string? Address) : IRequest<ApiResponse<EmployeeDto>>;
+    string? Address,
+    uint? Version = null) : IRequest<ApiResponse<EmployeeDto>>;

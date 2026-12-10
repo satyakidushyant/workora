@@ -56,7 +56,7 @@ export function EditEmployeeDialog({ employee: e, open, onOpenChange }: DialogPr
   const onSubmit = async (v: UpdateEmployeeForm) => {
     setFormError(null);
     try {
-      await svc.update(e.id, { ...v, phone: v.phone || null, address: v.address || null });
+      await svc.update(e.id, { ...v, phone: v.phone || null, address: v.address || null, version: e.version });
       toast.success(EmployeeMessages.EmployeeUpdated);
       await refresh();
       onOpenChange(false);

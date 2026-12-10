@@ -50,7 +50,7 @@ function CompanyProfile() {
   const onSubmit = async (v: CompanyProfileForm) => {
     setFormError(null);
     try {
-      const saved = await svc.updateActiveCompany(toProfileRequest(v));
+      const saved = await svc.updateActiveCompany({ ...toProfileRequest(v), version: data.version });
       await mutate(saved, { revalidate: false });
       reset(toForm(saved));
       if (saved.name !== data.name) await reloadMe();

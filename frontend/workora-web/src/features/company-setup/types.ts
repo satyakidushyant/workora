@@ -61,6 +61,8 @@ export interface MasterQuery {
 export interface CompanyRecord {
   id: number;
   uuid: string;
+  /** Row version; sent back on save so a save over someone else's change is refused. */
+  version: number;
   name: string;
   code: string;
   registrationNumber: string | null;

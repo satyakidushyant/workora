@@ -65,6 +65,9 @@ public class Employee : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public int CompanyId { get; private set; }
 
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); a save against an older version is refused (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>
     /// Navigation property to the employing company.
     /// </summary>

@@ -6,6 +6,8 @@ export const MaritalStatus = { 1: 'Single', 2: 'Married', 3: 'Divorced', 4: 'Wid
 export interface Employee {
   id: number;
   uuid: string;
+  /** Row version; sent back on save so a save over someone else's change is refused. */
+  version: number;
   employeeCode: string;
   firstName: string;
   lastName: string;
@@ -93,6 +95,8 @@ export interface EmployeeQuery {
 }
 
 export interface UpdateEmployeeInput {
+  /** The version that was loaded; a newer one on the server refuses the save. */
+  version?: number;
   firstName: string;
   lastName: string;
   phone?: string | null;

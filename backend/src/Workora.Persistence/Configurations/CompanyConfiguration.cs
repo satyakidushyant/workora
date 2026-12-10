@@ -15,6 +15,8 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
     /// <param name="builder">The entity type builder.</param>
     public void Configure(EntityTypeBuilder<Company> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
+
         builder.ToTable("companies");
         builder.HasKey(x => x.Id);
 

@@ -64,6 +64,7 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
         structure.SetComponents(newComponents);
 
         _salaryStructureRepository.Update(structure);
+        _unitOfWork.ExpectVersion(structure, request.Version);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<SalaryStructureDto>(structure);

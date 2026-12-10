@@ -14,4 +14,7 @@ public static class ErrorCodes
 
     /// <summary>Someone else is changing the same payroll period right now (NFR-SEC.6, NFR-PERF.1).</summary>
     public const string PayrollRunBusy = "PAYROLL_RUN_BUSY";
+
+    /// <summary>Someone else saved the record after the caller loaded it (NFR-CONC.1).</summary>
+    public const string RecordChanged = "RECORD_CHANGED";
 }
