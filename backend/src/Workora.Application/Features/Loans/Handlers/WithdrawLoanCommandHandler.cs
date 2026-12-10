@@ -43,7 +43,7 @@ public sealed class WithdrawLoanCommandHandler : IRequestHandler<WithdrawLoanCom
             return ApiResponse<LoanDto>.Fail(LoanMessages.NotFound);
         }
 
-        if (!(item.Status == LoanStatus.PendingApproval))
+        if (!item.IsAwaitingDecision)
         {
             return ApiResponse<LoanDto>.Fail(LoanMessages.OnlyPendingLoanCanBeWithdrawn);
         }

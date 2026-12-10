@@ -88,6 +88,7 @@ export const Permissions = {
   LoansView: 'loans.view',
   LoansApply: 'loans.apply',
   LoansApprove: 'loans.approve',
+  LoansReview: 'loans.review',
   ExpensesView: 'expenses.view',
   ExpensesSubmit: 'expenses.submit',
   ExpensesApprove: 'expenses.approve',

@@ -58,7 +58,7 @@ public class CompanyMoveRepository : ICompanyMoveRepository
 
     /// <inheritdoc />
     public Task<int> CountOpenLoansAsync(int employeeId, CancellationToken cancellationToken = default) =>
-        _db.LoanRecords.CountAsync(l => l.EmployeeId == employeeId && (l.Status == LoanStatus.PendingApproval || l.Status == LoanStatus.Active), cancellationToken);
+        _db.LoanRecords.CountAsync(l => l.EmployeeId == employeeId && (l.Status == LoanStatus.PendingApproval || l.Status == LoanStatus.HrReviewed || l.Status == LoanStatus.Active), cancellationToken);
 
     /// <inheritdoc />
     public Task<int> CountAssetsOutAsync(int employeeId, CancellationToken cancellationToken = default) =>

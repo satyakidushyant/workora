@@ -25,12 +25,14 @@ public class LoanSettlementTests
     private readonly Mock<IDateTimeProvider> _clock = new();
     private readonly Mock<INotifier> _notifier = new();
     private readonly Mock<IUnitOfWork> _unitOfWork = new();
+    private readonly Mock<ICurrentUserService> _user = new();
     private readonly LoanRecord _loan;
 
     public LoanSettlementTests()
     {
         _loan = Active(12_000m, 4);
         _clock.Setup(c => c.UtcNow).Returns(Now);
+        _user.Setup(u => u.HasPermission(Workora.Shared.Constants.Authorization.PolicyNames.Loans.Approve)).Returns(true);
         _tenant.Setup(t => t.HasTenant).Returns(true);
         _tenant.Setup(t => t.CompanyId).Returns(Alpha);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Alpha, Beta });
@@ -58,10 +60,19 @@ public class LoanSettlementTests
     }
 
     private SettleLoanCommandHandler Handler() =>
-        new(_loans.Object, _self.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
+        new(_loans.Object, _self.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _user.Object);
 
     private static SettleLoanCommand Settle(LoanClosureKind kind = LoanClosureKind.PaidOff, DateOnly? on = null) =>
         new(70, kind, on ?? new DateOnly(2026, 6, 5), "Paid by bank transfer");
+
+    [Fact]
+    public async Task Only_finance_closes_a_loan_early()
+    {
+        _user.Setup(u => u.HasPermission(Workora.Shared.Constants.Authorization.PolicyNames.Loans.Approve)).Returns(false);
+        var result = await Handler().Handle(Settle(), CancellationToken.None);
+        result.Message.Should().Be(Workora.Shared.Constants.Messages.LoanMessages.OnlyFinanceCloses);
+        _loan.Status.Should().Be(LoanStatus.Active);
+    }
 
     [Fact]
     public void Settling_closes_the_loan_and_marks_unrecovered_instalments_settled()

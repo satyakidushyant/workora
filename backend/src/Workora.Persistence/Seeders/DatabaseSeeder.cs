@@ -278,6 +278,10 @@ public sealed class DatabaseSeeder
                     code == PolicyNames.Salary.Propose ||
                     code == PolicyNames.Salary.Review ||
 
+                    // Loans: see and check requests (finance approves)
+                    code == PolicyNames.Loans.View ||
+                    code == PolicyNames.Loans.Review ||
+
                     // Company settings (read; the owner changes them)
                     code == PolicyNames.Settings.View ||
 
@@ -366,8 +370,8 @@ public sealed class DatabaseSeeder
                     // Compliance
                     code.StartsWith("compliance.") ||
 
-                    // Loans
-                    code.StartsWith("loans.") ||
+                    // Loans: approve, pay out and close (HR checks requests before)
+                    (code.StartsWith("loans.") && code != PolicyNames.Loans.Review) ||
 
                     // Expenses
                     code.StartsWith("expenses.") ||

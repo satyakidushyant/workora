@@ -8,13 +8,15 @@ import { Alert, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Field, Input, Select, Textarea } from '@workora/shared/components/ui/input';
 import { Modal } from '@workora/shared/components/ui/modal';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { formatDate } from '@workora/shared/lib/utils';
 import { formatMoney } from '@/features/payroll/format';
 import { toast } from '@workora/shared/store/toast.store';
 import { localToday } from '@/lib/dates';
 import { firstDueMonth } from '../format';
 import { useLoan, useRefreshLoans } from '../hooks/useLoans';
 import {
-  approveLoanSchema, rejectReasonSchema, settleLoanSchema, type ApproveLoanForm, type RejectReasonForm, type SettleLoanForm,
+  approveLoanSchema, forwardLoanSchema, rejectReasonSchema, settleLoanSchema,
+  type ApproveLoanForm, type ForwardLoanForm, type RejectReasonForm, type SettleLoanForm,
 } from '../schemas/loan.schema';
 import { loansService as svc } from '../services/loans.service';
 import { LoanClosureKind, type Loan } from '../types';
@@ -24,11 +26,12 @@ import { LoanSummary } from './loan-summary';
 import { LoanMessages } from '../messages';
 
 /**
- * A loan with its schedule. Approvers can approve a pending request (with the payout date) or reject it, and close an
- * active loan early: paid off in one go or written off.
+ * A loan with its schedule. A request goes to HR first (`canReview`), who send it to finance or reject it; finance
+ * (`canApprove`) then approve it with the payout date or reject it, and close an active loan early. Someone who does
+ * both steps approves straight away (FR-25.5).
  */
-export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
-  loan: Loan | null; canApprove: boolean; onOpenChange: (open: boolean) => void;
+export function LoanReviewModal({ loan, canReview, canApprove, onOpenChange }: {
+  loan: Loan | null; canReview: boolean; canApprove: boolean; onOpenChange: (open: boolean) => void;
 }) {
   const { data: full } = useLoan(loan?.id ?? null);
   const refresh = useRefreshLoans();
@@ -36,6 +39,7 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
   const [formError, setFormError] = useState<string | null>(null);
   const approve = useForm<ApproveLoanForm>({ resolver: zodResolver(approveLoanSchema) });
   const reject = useForm<RejectReasonForm>({ resolver: zodResolver(rejectReasonSchema) });
+  const forward = useForm<ForwardLoanForm>({ resolver: zodResolver(forwardLoanSchema) });
   const payout = approve.watch('disbursementDate');
   const today = localToday();
   const settle = useForm<SettleLoanForm>({ resolver: zodResolver(settleLoanSchema(loan?.disbursementDate ?? today, today)) });
@@ -47,13 +51,16 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
     setFormError(null);
     approve.reset({ disbursementDate: localToday() });
     reject.reset({ reason: '' });
+    forward.reset({ note: '' });
     settle.reset({ kind: 1, settledOn: localToday(), note: '' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loan]);
 
   if (!loan) return null;
   const l = full ?? loan;
-  const pending = canApprove && l.status === 1;
+  const mayApprove = canApprove && (l.status === 6 || (l.status === 1 && canReview));
+  const mayForward = canReview && l.status === 1 && !mayApprove;
+  const pending = mayApprove || mayForward;
   const closable = canApprove && l.status === 2;
 
   const done = async (message: string) => {
@@ -67,6 +74,16 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
     try {
       await svc.approve(l.id, v.disbursementDate);
       await done(LoanMessages.LoanApproved);
+    } catch (e) {
+      setFormError(ApiError.from(e).message);
+    }
+  };
+
+  const onForward = async (v: ForwardLoanForm) => {
+    setFormError(null);
+    try {
+      await svc.forward(l.id, v.note);
+      await done(LoanMessages.SentToFinance);
     } catch (e) {
       setFormError(ApiError.from(e).message);
     }
@@ -107,7 +124,9 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
       <Button type="submit" form="reject-loan" variant="danger" loading={reject.formState.isSubmitting}>Reject request</Button>
     </> : <>
       <Button variant="secondary" onClick={() => setMode('reject')}>Reject</Button>
-      <Button type="submit" form="approve-loan" loading={approve.formState.isSubmitting}>Approve</Button>
+      {mayApprove
+        ? <Button type="submit" form="approve-loan" loading={approve.formState.isSubmitting}>Approve</Button>
+        : <Button type="submit" form="forward-loan" loading={forward.formState.isSubmitting}>Send to finance</Button>}
     </>;
 
   return (
@@ -117,7 +136,21 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
       <div className="space-y-4">
         {formError && <Alert tone="danger" title={formError} />}
         <LoanSummary loan={l} />
-        {pending && mode === 'view' && (
+        {l.status === 1 && !canReview && canApprove && (
+          <Alert tone="info" title="Waiting for HR">HR checks the request first and then sends it to finance to approve.</Alert>
+        )}
+        {l.status === 6 && l.hrReviewedAt && (
+          <Alert tone="info" title={`Checked by HR on ${formatDate(l.hrReviewedAt)}`}>{l.hrNote ?? 'No note from HR.'}</Alert>
+        )}
+        {mayForward && mode === 'view' && (
+          <form id="forward-loan" onSubmit={forward.handleSubmit(onForward)} noValidate>
+            <Field label="Note for finance (optional)" htmlFor="lr-note" error={forward.formState.errors.note?.message}
+              hint="Finance approve it and choose the payout date.">
+              <Textarea id="lr-note" rows={2} aria-invalid={!!forward.formState.errors.note} {...forward.register('note')} />
+            </Field>
+          </form>
+        )}
+        {mayApprove && mode === 'view' && (
           <form id="approve-loan" onSubmit={approve.handleSubmit(onApprove)} noValidate>
             <Field label="Payout date" htmlFor="lr-date" error={approve.formState.errors.disbursementDate?.message}
               hint={payout ? `Repayments are deducted from payroll from ${firstDueMonth(payout)}.` : undefined}>
@@ -153,7 +186,7 @@ export function LoanReviewModal({ loan, canApprove, onOpenChange }: {
             </Field>
           </form>
         )}
-        {l.status !== 1 && l.status !== 4 && (
+        {(l.status === 2 || l.status === 3) && (
           full ? <LoanSchedule schedule={full.schedule} /> : <Skeleton className="h-40" />
         )}
       </div>

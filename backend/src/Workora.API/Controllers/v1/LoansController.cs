@@ -97,14 +97,26 @@ public class LoansController : ControllerBase
         => await _mediator.Send(new ApproveLoanCommand(id, body.DisbursementDate), cancellationToken);
 
     /// <summary>
-    /// Rejects a pending request with a reason.
+    /// HR has checked a request and sends it to finance, with an optional note (FR-25.5).
+    /// </summary>
+    /// <param name="id">The loan ID.</param>
+    /// <param name="body">A note for finance.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the loan.</returns>
+    [HttpPost("{id:int}/forward")]
+    [Authorize(Policy = PolicyNames.Loans.Review)]
+    public async Task<ApiResponse<LoanDto>> Forward(int id, [FromBody] ForwardLoanRequest body, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ForwardLoanCommand(id, body.Note), cancellationToken);
+
+    /// <summary>
+    /// Rejects a waiting request with a reason: HR while it waits for HR, finance once HR has sent it on.
     /// </summary>
     /// <param name="id">The loan ID.</param>
     /// <param name="body">The approved amount and instalments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the loan.</returns>
     [HttpPost("{id:int}/reject")]
-    [Authorize(Policy = PolicyNames.Loans.Approve)]
+    [Authorize(Policy = PolicyNames.Loans.View)]
     public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectLoanCommand(id, body.Reason), cancellationToken);
 

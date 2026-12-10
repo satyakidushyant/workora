@@ -4638,6 +4638,19 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("employee_id");
 
+                    b.Property<string>("HrNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("hr_note");
+
+                    b.Property<DateTimeOffset?>("HrReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hr_reviewed_at");
+
+                    b.Property<int?>("HrReviewedByUserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("hr_reviewed_by_user_id");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");

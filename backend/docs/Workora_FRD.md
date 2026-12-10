@@ -819,7 +819,7 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-25.2 | The system shall generate an amortization schedule visible to the employee and Finance. | Must |
 | FR-25.3 | The system shall pull the active monthly EMI of any `Approved`/`Active` loan into the `LOAN_RECOVERY` deduction of the employee's company payroll run. | Must |
 | FR-25.4 | The system shall support loan foreclosure. | Should |
-| FR-25.5 | Loan approval workflow: Employee → HR → Finance. | Must |
+| FR-25.5 | Loan approval workflow: Employee → HR → Finance. *As built (2026-12-10): HR (loans.review) sends a request to finance with an optional note or rejects it; finance (loans.approve) approves with the payout date or rejects it; the owner, holding both, approves in one step. The employee can withdraw at either step.* | Must |
 | FR-25.6 | **New (3.0)** An open loan shall block the exit-and-rehire move to another company (FR-16.4) until settled or explicitly closed by Finance. | Should |
 
 **As built (2026-12-07), closing a loan early (FR-25.4, FR-25.6):** On Loans, opening an active loan shows "Close loan early" to people who approve loans. They choose whether the employee paid off the balance or the company writes it off, the day it was settled (from the payout date to today) and a note such as the payment reference or the reason. The loan closes, its remaining instalments show as Settled, and payroll stops deducting them; a payroll already calculated for the month must be calculated again before approval. Nobody can close their own loan. The employee is notified and sees on My loans how much was paid off or written off and when. A closed loan no longer stops a move to another company.

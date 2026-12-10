@@ -268,8 +268,11 @@ public static class PolicyNames
         /// <summary><c>loans.apply</c></summary>
         public const string Apply = "loans.apply";
 
-        /// <summary><c>loans.approve</c></summary>
+        /// <summary><c>loans.approve</c>: finance approves and pays out loans HR has checked.</summary>
         public const string Approve = "loans.approve";
+
+        /// <summary><c>loans.review</c>: HR checks loan requests and sends them to finance.</summary>
+        public const string Review = "loans.review";
 
         /// <summary><c>loans.view</c></summary>
         public const string View = "loans.view";

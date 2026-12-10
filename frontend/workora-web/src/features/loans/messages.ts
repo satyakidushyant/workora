@@ -10,6 +10,8 @@ export const LoanMessages = {
   GiveReason: 'Give a reason',
   LoanRequestSent: 'Loan request sent',
   LoanApproved: 'Loan approved',
+  SentToFinance: 'Sent to finance for approval',
+  KeepNoteShort: 'Keep the note under 500 characters',
   LoanRequestRejected: 'Loan request rejected',
   LoanRequestWithdrawn: 'Loan request withdrawn',
   ChooseHowClosed: 'Choose whether it was paid off or written off',

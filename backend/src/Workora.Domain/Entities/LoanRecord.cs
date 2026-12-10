@@ -52,6 +52,18 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     /// <summary>When it was approved or rejected.</summary>
     public DateTimeOffset? ApprovedAt { get; private set; }
 
+    /// <summary>HR user who checked it and sent it to finance.</summary>
+    public int? HrReviewedByUserId { get; private set; }
+
+    /// <summary>When HR sent it to finance.</summary>
+    public DateTimeOffset? HrReviewedAt { get; private set; }
+
+    /// <summary>HR's note for finance.</summary>
+    public string? HrNote { get; private set; }
+
+    /// <summary>True while it waits for HR or finance.</summary>
+    public bool IsAwaitingDecision => Status is LoanStatus.PendingApproval or LoanStatus.HrReviewed;
+
     /// <summary>Why it was rejected.</summary>
     public string? RejectionReason { get; private set; }
 
@@ -118,8 +130,12 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public void Approve(int approvedByUserId, DateOnly disbursementDate)
     {
-        if (Status != LoanStatus.PendingApproval)
+        if (!IsAwaitingDecision)
             throw new DomainException(string.Format(LoanMessages.CannotApproveLoanInStatusFormat, Status));
+
+        // Someone who does both steps (HR and finance) approves straight from the first step.
+        if (Status == LoanStatus.PendingApproval)
+            MarkHrReviewed(approvedByUserId, null);
 
         Status = LoanStatus.Active;
         ApprovedByUserId = approvedByUserId;
@@ -144,7 +160,7 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public void Reject(int rejectedByUserId, string rejectionReason)
     {
-        if (Status != LoanStatus.PendingApproval)
+        if (!IsAwaitingDecision)
             throw new DomainException(string.Format(LoanMessages.CannotRejectLoanInStatusFormat, Status));
 
         Status = LoanStatus.Rejected;
@@ -158,10 +174,29 @@ public class LoanRecord : TenantAuditableEntity, ICompanyScoped
     /// </summary>
     public void Withdraw()
     {
-        if (Status != LoanStatus.PendingApproval)
+        if (!IsAwaitingDecision)
             throw new DomainException(LoanMessages.OnlyPendingLoanCanBeWithdrawn);
 
         Status = LoanStatus.Withdrawn;
+    }
+
+    /// <summary>
+    /// HR has checked the request and sends it to finance (FR-25.5).
+    /// </summary>
+    public void SendToFinance(int reviewedByUserId, string? note)
+    {
+        if (Status != LoanStatus.PendingApproval)
+            throw new DomainException(LoanMessages.NotWaitingForHr);
+
+        MarkHrReviewed(reviewedByUserId, note);
+        Status = LoanStatus.HrReviewed;
+    }
+
+    private void MarkHrReviewed(int userId, string? note)
+    {
+        HrReviewedByUserId = userId;
+        HrReviewedAt = DateTimeOffset.UtcNow;
+        HrNote = note;
     }
 
     /// <summary>

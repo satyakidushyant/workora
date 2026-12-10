@@ -133,7 +133,8 @@ public static class PermissionCatalog
         // Loans & Advances Module
         new("loans.view", "View Loans", "Loans", "Allows viewing employee loan accounts and EMI schedules"),
         new("loans.apply", "Apply for Loan", "Loans", "Allows submitting salary advance/loan requests"),
-        new("loans.approve", "Approve Loan Requests", "Loans", "Allows HR and Finance to approve and disburse loans"),
+        new("loans.approve", "Approve Loan Requests", "Loans", "Allows finance to approve, pay out and close loans after HR has checked them"),
+        new("loans.review", "Review Loan Requests", "Loans", "Allows HR to check loan requests and send them to finance"),
 
         // Expenses Module
         new("expenses.view", "View Expense Claims", "Expenses", "Allows viewing employee reimbursement claims"),

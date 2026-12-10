@@ -19,7 +19,7 @@ import { LoanSummary } from '@/features/loans/components/loan-summary';
 import { useMyLoans } from '@/features/loans/hooks/useLoans';
 import { LoanMessages } from '@/features/loans/messages';
 import { loansService } from '@/features/loans/services/loans.service';
-import { LoanType, type Loan } from '@/features/loans/types';
+import { isAwaitingDecision, LoanType, type Loan } from '@/features/loans/types';
 import { NotLinked } from '@/features/my/components/not-linked';
 import { useIsEmployee } from '@/features/my/hooks/useMy';
 import { formatMoney } from '@/features/payroll/format';
@@ -28,7 +28,7 @@ function MyLoans() {
   const { data, error, mutate } = useMyLoans();
   const [applying, setApplying] = useState(false);
   const [withdrawing, setWithdrawing] = useState<Loan | null>(null);
-  const hasPending = data?.some((l) => l.status === 1) ?? false;
+  const hasPending = data?.some((l) => isAwaitingDecision(l.status)) ?? false;
 
   return (
     <>
@@ -44,7 +44,7 @@ function MyLoans() {
                 <CardHeader
                   title={<span className="flex items-center gap-2">{LoanType[l.loanType]} · {formatMoney(l.principalAmount)} <LoanStatusBadge status={l.status} /></span>}
                   description={`Requested ${formatDate(l.createdAt)}`}
-                  actions={l.status === 1 ? <Button size="sm" variant="secondary" onClick={() => setWithdrawing(l)}>Withdraw request</Button> : undefined} />
+                  actions={isAwaitingDecision(l.status) ? <Button size="sm" variant="secondary" onClick={() => setWithdrawing(l)}>Withdraw request</Button> : undefined} />
                 <CardBody className="grid gap-6 lg:grid-cols-2">
                   <LoanSummary loan={l} />
                   {l.schedule.length > 0 && <LoanSchedule schedule={l.schedule} />}

@@ -30,3 +30,9 @@ export const rejectReasonSchema = z.object({
   reason: z.string().trim().min(1, LoanMessages.GiveReason).max(500),
 });
 export type RejectReasonForm = z.infer<typeof rejectReasonSchema>;
+
+/** HR's optional note when sending a request to finance. */
+export const forwardLoanSchema = z.object({
+  note: z.string().trim().max(500, LoanMessages.KeepNoteShort),
+});
+export type ForwardLoanForm = z.infer<typeof forwardLoanSchema>;

@@ -30,6 +30,8 @@ public record LoanDto(
     LoanClosureKind? ClosureKind,
     DateOnly? ClosedOn,
     string? ClosureNote,
+    DateTimeOffset? HrReviewedAt,
+    string? HrNote,
     IReadOnlyList<LoanInstalmentDto> Schedule)
 {
     /// <summary>Maps a loan; the schedule is included when <paramref name="withSchedule"/> is true.</summary>
@@ -61,6 +63,8 @@ public record LoanDto(
             l.ClosureKind,
             l.ClosedOn,
             l.ClosureNote,
+            l.HrReviewedAt,
+            l.HrNote,
             withSchedule
                 ? schedule.Select(e => new LoanInstalmentDto(e.InstallmentNumber, e.DueDate, e.EmiAmount, e.IsPaid, e.PaidAt, e.PayrollRunId, e.SettledOn)).ToList()
                 : Array.Empty<LoanInstalmentDto>());

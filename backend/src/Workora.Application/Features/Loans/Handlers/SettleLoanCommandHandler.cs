@@ -8,6 +8,7 @@ using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -22,11 +23,13 @@ public class SettleLoanCommandHandler : IRequestHandler<SettleLoanCommand, ApiRe
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICurrentUserService _currentUser;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public SettleLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, ITenantContext tenant,
-        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork)
+        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork, ICurrentUserService currentUser)
     {
+        _currentUser = currentUser;
         _loans = loans;
         _self = self;
         _tenant = tenant;
@@ -38,6 +41,12 @@ public class SettleLoanCommandHandler : IRequestHandler<SettleLoanCommand, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<LoanDto>> Handle(SettleLoanCommand request, CancellationToken cancellationToken)
     {
+        // Checked here as well as on the endpoint, because the HR admin role passes every endpoint policy.
+        if (!_currentUser.HasPermission(PolicyNames.Loans.Approve))
+        {
+            return ApiResponse<LoanDto>.Fail(LoanMessages.OnlyFinanceCloses);
+        }
+
         var loan = await _loans.GetWithSchedulesAsync(request.Id, cancellationToken);
         if (loan == null)
         {

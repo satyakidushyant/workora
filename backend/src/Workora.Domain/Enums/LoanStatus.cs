@@ -28,5 +28,10 @@ public enum LoanStatus
     /// <summary>
     /// Withdrawn by the employee before it was decided (FR-APPR.3).
     /// </summary>
-    Withdrawn = 5
+    Withdrawn = 5,
+
+    /// <summary>
+    /// HR has checked it and sent it to finance, who approve and pay it out (FR-25.5).
+    /// </summary>
+    HrReviewed = 6
 }

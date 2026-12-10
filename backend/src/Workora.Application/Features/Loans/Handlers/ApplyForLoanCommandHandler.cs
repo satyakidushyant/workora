@@ -47,7 +47,7 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
         }
 
         var existing = await _loans.GetByEmployeeIdAsync(employee.Id, cancellationToken);
-        if (existing.Any(l => l.Status == LoanStatus.PendingApproval))
+        if (existing.Any(l => l.IsAwaitingDecision))
         {
             return ApiResponse<LoanDto>.Fail(LoanMessages.RequestAlreadyPending);
         }

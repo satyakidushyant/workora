@@ -5,13 +5,21 @@ public static class LoanMessages
 {
     public const string Applied = "Loan application submitted successfully.";
     public const string LoanWithdrawn = "Loan request withdrawn.";
-    public const string OnlyPendingLoanCanBeWithdrawn = "Only a loan request still waiting for approval can be withdrawn.";
+    public const string OnlyPendingLoanCanBeWithdrawn = "Only a loan request still waiting for HR or finance can be withdrawn.";
     public const string LoanNotFound = "Loan request not found.";
     public const string Approved = "Loan approved and EMI schedule generated successfully.";
     public const string Rejected = "Loan application rejected.";
     public const string NotFound = "Loan record not found.";
     public const string RequestAlreadyPending = "You already have a loan request waiting for approval.";
     public const string NotPending = "Only pending loan requests can be approved or rejected.";
+    public const string SentToFinance = "Sent to finance for approval.";
+    public const string OnlyFinanceApproves = "Finance approves loans after HR has checked them.";
+    public const string OnlyFinanceCloses = "Finance closes loans early.";
+    public const string OnlyHrSendsOn = "HR checks loan requests and sends them to finance.";
+    public const string NotWaitingForHr = "This request is no longer waiting for HR.";
+    public const string WaitingForHrFirst = "HR checks this request first. Finance can approve it once HR sends it on.";
+    public const string WaitingForFinance = "HR has sent this request to finance. Only finance can decide it now.";
+    public const string NoteTooLong = "Keep the note under 500 characters.";
     public const string YouCannotApplyAfterLeavingCompany = "You cannot apply after leaving the company.";
     public const string ChoosePayoutDate = "Choose a payout date.";
     public const string PayOutWithinSixMonthsOf = "Pay out within six months of the request.";
