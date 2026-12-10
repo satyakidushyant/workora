@@ -33,13 +33,15 @@ function Times({ inTime, outTime, date }: { inTime: string | null; outTime: stri
 function DecisionModal({ decision, isHr, onOpenChange }: { decision: { correction: Correction; approve: boolean } | null; isHr: boolean; onOpenChange: (v: boolean) => void }) {
   const refresh = useRefreshAttendance();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<DecisionForm>({ resolver: zodResolver(decisionSchema) });
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<DecisionForm>({ resolver: zodResolver(decisionSchema) });
   useEffect(() => { if (decision) { setFormError(null); reset({ remarks: '' }); } }, [decision, reset]);
   if (!decision) return <Modal open={false} onOpenChange={onOpenChange} title="" />;
   const { correction: c, approve } = decision;
 
   const onSubmit = async (v: DecisionForm) => {
     setFormError(null);
+    // FR-APPR.2: a rejection always says why.
+    if (!approve && !v.remarks) { setError('remarks', { message: AttendanceMessages.GiveRejectionReason }); return; }
     try {
       if (approve) toast.success((await svc.approve(c.id, v.remarks || null)) || AttendanceMessages.CorrectionApproved);
       else {
@@ -78,7 +80,7 @@ function DecisionModal({ decision, isHr, onOpenChange }: { decision: { correctio
             </div>
           )}
         </dl>
-        <Field label={approve ? 'Note (optional)' : 'Reason for rejecting (optional)'} htmlFor="d-remarks" error={errors.remarks?.message}>
+        <Field label={approve ? 'Note (optional)' : 'Reason for rejecting'} htmlFor="d-remarks" error={errors.remarks?.message}>
           <Textarea id="d-remarks" rows={2} {...register('remarks')} />
         </Field>
       </form>

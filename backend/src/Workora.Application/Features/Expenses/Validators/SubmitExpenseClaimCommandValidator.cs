@@ -21,6 +21,8 @@ public class SubmitExpenseClaimCommandValidator : AbstractValidator<SubmitExpens
             .WithMessage(string.Format(ExpenseMessages.SingleClaimCanBeAtMostFormat, CompanySettingCatalog.Amount(CompanySettingCatalog.ExpenseMaxClaim.Max)));
         RuleFor(x => x.MerchantName).MaximumLength(150);
         RuleFor(x => x.Description).NotEmpty().WithMessage(ExpenseMessages.SayWhatItWasFor).MaximumLength(500);
+        // FR-26.1: every claim carries its receipt.
+        RuleFor(x => x.Receipt).NotNull().WithMessage(ExpenseMessages.AttachReceipt);
         When(x => x.Receipt != null, () =>
         {
             RuleFor(x => x.Receipt!.Length).GreaterThan(0).WithMessage(ExpenseMessages.ReceiptFileIsEmpty)

@@ -21,7 +21,7 @@ export type LeaveAction = 'approve' | 'reject' | 'cancel';
 
 const copy: Record<LeaveAction, { title: string; button: string; done: string; field: string; note?: string }> = {
   approve: { title: 'Approve leave', button: 'Approve', done: LeaveMessages.LeaveApproved, field: 'Note (optional)' },
-  reject: { title: 'Reject leave', button: 'Reject', done: LeaveMessages.LeaveRejected, field: 'Reason for rejecting (optional)', note: 'The days go back to the balance.' },
+  reject: { title: 'Reject leave', button: 'Reject', done: LeaveMessages.LeaveRejected, field: 'Reason for rejecting', note: 'The days go back to the balance.' },
   cancel: { title: 'Cancel leave', button: 'Cancel leave', done: LeaveMessages.LeaveCancelled, field: '', note: 'The days go back to the balance.' },
 };
 
@@ -29,7 +29,7 @@ const copy: Record<LeaveAction, { title: string; button: string; done: string; f
 export function LeaveDecisionModal({ decision, onOpenChange }: { decision: { request: LeaveRequest; action: LeaveAction } | null; onOpenChange: (v: boolean) => void }) {
   const refresh = useRefreshLeave();
   const [formError, setFormError] = useState<string | null>(null);
-  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<CommentForm>({ resolver: zodResolver(commentSchema) });
+  const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<CommentForm>({ resolver: zodResolver(commentSchema) });
   useEffect(() => { if (decision) { setFormError(null); reset({ comments: '' }); } }, [decision, reset]);
   if (!decision) return <Modal open={false} onOpenChange={onOpenChange} title="" />;
   const { request: r, action } = decision;
@@ -37,6 +37,8 @@ export function LeaveDecisionModal({ decision, onOpenChange }: { decision: { req
 
   const onSubmit = async (v: CommentForm) => {
     setFormError(null);
+    // FR-APPR.2: a rejection always says why.
+    if (action === 'reject' && !v.comments) { setError('comments', { message: LeaveMessages.GiveRejectionReason }); return; }
     try {
       const comments = v.comments || null;
       const updated = action === 'approve' ? await svc.approve(r.id, comments) : action === 'reject' ? await svc.reject(r.id, comments) : await svc.cancel(r.id);

@@ -15,6 +15,8 @@ public class RejectAttendanceCorrectionCommandValidator : AbstractValidator<Reje
     public RejectAttendanceCorrectionCommandValidator()
     {
         RuleFor(x => x.Id).GreaterThan(0).WithMessage(AttendanceMessages.ValidIdIsRequired);
-        RuleFor(x => x.Remarks).MaximumLength(500).WithMessage(AttendanceMessages.RemarksTooLong);
+        // FR-APPR.2: a rejection at any level carries a comment.
+        RuleFor(x => x.Remarks).NotEmpty().WithMessage(AttendanceMessages.GiveRejectionReason)
+            .MaximumLength(500).WithMessage(AttendanceMessages.RemarksTooLong);
     }
 }

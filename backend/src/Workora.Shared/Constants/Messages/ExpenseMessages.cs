@@ -8,6 +8,7 @@ public static class ExpenseMessages
     public const string ClaimRejected = "Expense claim rejected.";
     public const string ClaimNotFound = "Expense claim not found.";
     public const string ReceiptNotFound = "Receipt not found.";
+    public const string AttachReceipt = "Attach the receipt: a PDF or image, up to 5 MB.";
     public const string ClaimActionNotAllowed = "You cannot do that with this claim now.";
     public const string CheckDate = "Check the date.";
     public const string ExpenseIsFromBeforeYouJoined = "The expense is from before you joined.";

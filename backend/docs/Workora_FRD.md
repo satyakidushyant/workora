@@ -833,7 +833,7 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 | FR ID | Requirement Description | Priority |
 |---|---|---|
-| FR-26.1 | The system shall allow an employee to submit an expense claim with category, amount and a mandatory receipt file. | Must |
+| FR-26.1 | The system shall allow an employee to submit an expense claim with category, amount and a mandatory receipt file. *As built (2026-12-10): a claim without a receipt is refused, in the API and the portal form; travel-allowance claims made by the system are exempt.* | Must |
 | FR-26.2 | The system shall route claims Manager → Finance before reimbursement eligibility. | Must |
 | FR-26.3 | The system shall aggregate `FinanceApproved` claims into the `EXPENSE_REIMBURSEMENT` non-taxable earning of the current company payroll cycle. | Must |
 | FR-26.4 | Expense workflow: Employee → Manager → Finance. | Must |
@@ -1156,7 +1156,7 @@ Seven workflow types share one configurable state machine (Draft → Pending Lev
 | Candidate Offer Letter | Recruiter | HR Manager | Sends offer; creates employee on acceptance (seat-checked) |
 
 - **FR-APPR.1** — The system shall reject any approval action by a user lacking the permission mapped to that level, even if the user is the submitter.
-- **FR-APPR.2** — Rejection at any level shall require a comment and notify the submitter.
+- **FR-APPR.2** — Rejection at any level shall require a comment and notify the submitter. *As built (2026-12-10): leave and attendance-correction rejections now refuse an empty comment, in the API and the portal forms; expense, loan, salary-revision and the other rejections already did.*
 - **FR-APPR.3** — A submitter may withdraw a Pending request, restoring any reserved balance.
 - **FR-APPR.4** — **New (3.0)** An approver shall act only on records of their tenant and allowed companies; pending-approval lists are filtered accordingly. Platform users in support mode cannot approve unless they hold `superadmin.tenant.write` (audited).
 

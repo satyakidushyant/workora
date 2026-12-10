@@ -6,6 +6,7 @@ export const ExpenseMessages = {
   EnterAmount: 'Enter the amount',
   SayWhatItWasFor: 'Say what it was for',
   ClaimSubmitted: 'Claim submitted',
+  AttachReceipt: 'Attach the receipt: a PDF or image, up to 5 MB',
   ClaimApproved: 'Claim approved',
   ClaimApprovedForPayment: 'Claim approved for payment',
   ClaimRejected: 'Claim rejected',

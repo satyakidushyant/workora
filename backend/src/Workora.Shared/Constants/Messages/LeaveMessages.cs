@@ -6,6 +6,7 @@ public static class LeaveMessages
     public const string Applied = "Leave application submitted successfully.";
     public const string Approved = "Leave request approved successfully.";
     public const string Rejected = "Leave request rejected.";
+    public const string GiveRejectionReason = "Give a reason for rejecting, so the employee knows why.";
     public const string Cancelled = "Leave request cancelled successfully.";
     public const string RequestNotFound = "Leave request not found.";
     public const string TypeCreated = "Leave type created successfully.";

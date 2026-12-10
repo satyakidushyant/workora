@@ -20,6 +20,7 @@ export const LeaveMessages = {
   LeaveTypeAdded: 'Leave type added',
   LeaveApproved: 'Leave approved',
   LeaveRejected: 'Leave rejected',
+  GiveRejectionReason: 'Give a reason for rejecting, so the employee knows why',
   LeaveCancelled: 'Leave cancelled',
   EnterMaxEncashDays: 'Enter how many days can be encashed in a year',
   Encashment: {

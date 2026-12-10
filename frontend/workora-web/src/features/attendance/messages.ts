@@ -7,6 +7,7 @@ export const AttendanceMessages = {
   AttendanceSaved: 'Attendance saved',
   CorrectionApproved: 'Correction approved',
   CorrectionRejected: 'Correction rejected',
+  GiveRejectionReason: 'Give a reason for rejecting, so the employee knows why',
   ApproveUpdates: 'The attendance record is updated to the requested times.',
   ApproveMayGoToHr: 'The attendance record is updated to the requested times — after HR approves too, when your company has HR confirm corrections.',
   RejectKeeps: 'The attendance record stays as it is.',
