@@ -10,7 +10,7 @@ export function AttendanceTabs() {
       tabs={[
         { href: '/app/attendance', label: 'Daily register' },
         { href: '/app/attendance/corrections', label: 'Correction requests' },
-        ...(canManage ? [{ href: '/app/attendance/devices', label: 'Devices' }] : []),
+        ...(canManage ? [{ href: '/app/attendance/devices', label: 'Devices' }, { href: '/app/attendance/qr-points', label: 'QR points' }] : []),
       ]}
     />
   );

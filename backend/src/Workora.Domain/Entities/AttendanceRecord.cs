@@ -78,6 +78,9 @@ public class AttendanceRecord : TenantAuditableEntity
     /// <summary>Content type of the check-in selfie.</summary>
     public string? CheckInSelfieType { get; private set; }
 
+    /// <summary>The QR point scanned to check in, when the check-in was a QR scan.</summary>
+    public int? CheckInQrPointId { get; private set; }
+
     /// <summary>How the check-out time was made.</summary>
     public PunchMethod? CheckOutMethod { get; private set; }
 
@@ -98,6 +101,9 @@ public class AttendanceRecord : TenantAuditableEntity
 
     /// <summary>Content type of the check-out selfie.</summary>
     public string? CheckOutSelfieType { get; private set; }
+
+    /// <summary>The QR point scanned to check out, when the check-out was a QR scan.</summary>
+    public int? CheckOutQrPointId { get; private set; }
 
     /// <summary>
     /// Optional foreign key to the shift assigned on that day.
@@ -256,7 +262,7 @@ public class AttendanceRecord : TenantAuditableEntity
         EarlyExitMinutes = Math.Max(0, earlyExitMinutes);
     }
 
-    /// <summary>Records how the check-in was made, where and with which selfie; null clears it.</summary>
+    /// <summary>Records how the check-in was made, where, with which selfie and at which QR point; null clears it.</summary>
     public void CaptureCheckIn(PunchCapture? capture)
     {
         CheckInMethod = capture?.Method;
@@ -266,9 +272,10 @@ public class AttendanceRecord : TenantAuditableEntity
         CheckInDistanceMeters = capture?.DistanceMeters;
         CheckInSelfieKey = capture?.SelfieKey;
         CheckInSelfieType = capture?.SelfieType;
+        CheckInQrPointId = capture?.QrPointId;
     }
 
-    /// <summary>Records how the check-out was made, where and with which selfie; null clears it.</summary>
+    /// <summary>Records how the check-out was made, where, with which selfie and at which QR point; null clears it.</summary>
     public void CaptureCheckOut(PunchCapture? capture)
     {
         CheckOutMethod = capture?.Method;
@@ -278,6 +285,7 @@ public class AttendanceRecord : TenantAuditableEntity
         CheckOutDistanceMeters = capture?.DistanceMeters;
         CheckOutSelfieKey = capture?.SelfieKey;
         CheckOutSelfieType = capture?.SelfieType;
+        CheckOutQrPointId = capture?.QrPointId;
     }
 
     /// <summary>

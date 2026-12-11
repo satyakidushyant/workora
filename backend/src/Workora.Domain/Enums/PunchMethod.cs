@@ -16,5 +16,8 @@ public enum PunchMethod
     Correction = 4,
 
     /// <summary>Imported by HR from a file.</summary>
-    Import = 5
+    Import = 5,
+
+    /// <summary>The employee scanned the changing QR code on a gate screen with their phone, signed in to Workora.</summary>
+    Qr = 6
 }

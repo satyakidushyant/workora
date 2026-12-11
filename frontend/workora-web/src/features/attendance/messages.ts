@@ -25,6 +25,7 @@ export const AttendanceMessages = {
   MethodManual: 'By HR',
   MethodCorrection: 'Corrected',
   MethodImport: 'Imported',
+  MethodQr: 'QR code',
   FromBranch: (distance: string) => `${distance} from branch`,
   Map: 'Map',
   OpenMap: 'Open the place on a map',

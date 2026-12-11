@@ -47,5 +47,16 @@ public class AttendanceRecordConfiguration : IEntityTypeConfiguration<Attendance
             .HasForeignKey(x => x.AttendanceRecordId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        // QR points are turned off, never deleted, so a record keeps the point it was scanned at.
+        builder.HasOne<QrPoint>()
+            .WithMany()
+            .HasForeignKey(x => x.CheckInQrPointId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<QrPoint>()
+            .WithMany()
+            .HasForeignKey(x => x.CheckOutQrPointId)
+            .OnDelete(DeleteBehavior.Restrict);
+
     }
 }

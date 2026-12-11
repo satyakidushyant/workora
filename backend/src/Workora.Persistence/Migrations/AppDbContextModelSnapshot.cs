@@ -760,6 +760,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("check_in_method");
 
+                    b.Property<int?>("CheckInQrPointId")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_in_qr_point_id");
+
                     b.Property<string>("CheckInSelfieKey")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -795,6 +799,10 @@ namespace Workora.Persistence.Migrations
                     b.Property<int?>("CheckOutMethod")
                         .HasColumnType("integer")
                         .HasColumnName("check_out_method");
+
+                    b.Property<int?>("CheckOutQrPointId")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_out_qr_point_id");
 
                     b.Property<string>("CheckOutSelfieKey")
                         .HasMaxLength(500)
@@ -887,6 +895,12 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_attendance_records");
+
+                    b.HasIndex("CheckInQrPointId")
+                        .HasDatabaseName("ix_attendance_records_check_in_qr_point_id");
+
+                    b.HasIndex("CheckOutQrPointId")
+                        .HasDatabaseName("ix_attendance_records_check_out_qr_point_id");
 
                     b.HasIndex("ShiftId")
                         .HasDatabaseName("ix_attendance_records_shift_id");
@@ -6958,6 +6972,114 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("push_subscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.QrPoint", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("branch_id");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("key_hash");
+
+                    b.Property<DateTimeOffset>("KeyIssuedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("key_issued_at");
+
+                    b.Property<string>("KeyPrefix")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("key_prefix");
+
+                    b.Property<int>("KeyVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("key_version");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_qr_points");
+
+                    b.HasIndex("BranchId")
+                        .HasDatabaseName("ix_qr_points_branch_id");
+
+                    b.HasIndex("KeyPrefix")
+                        .IsUnique()
+                        .HasDatabaseName("ix_qr_points_key_prefix");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_qr_points_tenant_id");
+
+                    b.HasIndex("Uuid")
+                        .IsUnique()
+                        .HasDatabaseName("ix_qr_points_uuid");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_qr_points_company_id_name")
+                        .HasFilter("is_deleted = false");
+
+                    b.ToTable("qr_points", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
@@ -9652,6 +9774,18 @@ namespace Workora.Persistence.Migrations
 
             modelBuilder.Entity("Workora.Domain.Entities.AttendanceRecord", b =>
                 {
+                    b.HasOne("Workora.Domain.Entities.QrPoint", null)
+                        .WithMany()
+                        .HasForeignKey("CheckInQrPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_attendance_records_qr_points_check_in_qr_point_id");
+
+                    b.HasOne("Workora.Domain.Entities.QrPoint", null)
+                        .WithMany()
+                        .HasForeignKey("CheckOutQrPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_attendance_records_qr_points_check_out_qr_point_id");
+
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -10401,6 +10535,24 @@ namespace Workora.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_push_subscriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.QrPoint", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_qr_points_branches_branch_id");
+
+                    b.HasOne("Workora.Domain.Entities.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_qr_points_companies_company_id");
+
+                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.RefreshToken", b =>

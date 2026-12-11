@@ -8,6 +8,8 @@ using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
+using Workora.Application.Features.QrPoints.Commands;
+using Workora.Application.Features.QrPoints.DTOs;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Infrastructure;
@@ -91,6 +93,22 @@ public class AttendanceController : ControllerBase
     [RequestFormLimits(MultipartBodyLengthLimit = MaxSelfieRequestBytes)]
     public async Task<ApiResponse<AttendanceRecordDto>> CheckOutWithSelfie([FromForm] PunchForm form, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CheckOutCommand(form.Remarks, PunchLocation.From(form.Latitude, form.Longitude, form.Accuracy),
+            form.Selfie.ToUploadedFile()), cancellationToken);
+
+    /// <summary>
+    /// Checks the current employee in, or out on a later scan, with the code scanned from a QR point's gate screen, and the location
+    /// and a selfie when the company asks for them, sent as a form (FR-17.6).
+    /// </summary>
+    /// <param name="form">The code, location and selfie.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>What the scan did, the attendance record and the point's name.</returns>
+    [HttpPost("qr-punch")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxSelfieRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxSelfieRequestBytes)]
+    public async Task<ApiResponse<QrPunchResultDto>> QrPunch([FromForm] QrPunchForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new QrPunchCommand(form.Code, PunchLocation.From(form.Latitude, form.Longitude, form.Accuracy),
             form.Selfie.ToUploadedFile()), cancellationToken);
 
     /// <summary>

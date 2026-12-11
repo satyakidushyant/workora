@@ -77,6 +77,7 @@ public static class DependencyInjection
         services.AddScoped<Features.AttendanceDevices.Common.IPunchProcessor, Features.AttendanceDevices.Common.PunchProcessor>();
         services.AddScoped<Features.Attendance.Common.IPunchCaptureService, Features.Attendance.Common.PunchCaptureService>();
         services.AddScoped<Features.AttendanceDevices.Common.IDeviceGate, Features.AttendanceDevices.Common.DeviceGate>();
+        services.AddScoped<Features.QrPoints.Common.IQrPointGate, Features.QrPoints.Common.QrPointGate>();
         services.AddScoped<Features.TextMessages.Common.ISmsDispatcher, Features.TextMessages.Common.SmsDispatcher>();
         services.AddScoped<Common.Interfaces.IEmailService, Features.Emails.Common.QueuedEmailService>();
         services.AddScoped<IReminderSender, ReminderSender>();

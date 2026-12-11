@@ -7,10 +7,12 @@ using Workora.Infrastructure.Authentication;
 using Workora.Infrastructure.Caching;
 using Workora.Infrastructure.Email;
 using Workora.Infrastructure.Push;
+using Workora.Infrastructure.Security;
 using Workora.Infrastructure.Sms;
 using Workora.Infrastructure.Services;
 using Workora.Infrastructure.Storage;
 using Workora.Shared.Constants.Domain;
+using Workora.Shared.Constants.Infrastructure;
 
 namespace Workora.Infrastructure;
 
@@ -45,6 +47,10 @@ public static class DependencyInjection
         services.AddScoped<ITenantContextSetter>(sp => sp.GetRequiredService<TenantContext>());
 
         services.AddSingleton<IAppLinkBuilder, AppLinkBuilder>();
+
+        // QR point codes are signed with keys derived from QrPunch:SigningSecret, or the JWT secret when that is not set (FR-17.6).
+        services.AddSingleton<Application.Features.QrPoints.Common.IQrCodeKeys>(new QrCodeKeys(
+            configuration[QrCodeKeySettings.SigningSecret] is { Length: > 0 } qrSecret ? qrSecret : configuration[QrCodeKeySettings.JwtSecret]));
 
         // The assistant's Claude connection stays off until Ai:Anthropic:ApiKey is set.
         var claude = configuration.GetSection(AssistantLimits.ClaudeSection).Get<ClaudeSettings>() ?? new ClaudeSettings();

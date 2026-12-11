@@ -29,6 +29,7 @@ export const keys = {
   corrections: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-corrections', q] as const,
   // Device keys start with 'attendance-dev', so attendance refreshes include them.
   attendanceDevices: (companyUuid: string) => ['c', companyUuid, 'attendance-devices'] as const,
+  qrPoints: (companyUuid: string) => ['c', companyUuid, 'qr-points'] as const,
   attendancePunches: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-dev-punches', q] as const,
   leaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-requests', q] as const,
   myLeaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-my-requests', q] as const,

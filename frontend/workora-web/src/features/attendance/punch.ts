@@ -1,7 +1,7 @@
 import { AttendanceMessages as Msg } from './messages';
 
 /** How a check-in or check-out time was made (FR-17.1, FR-17.6); matches the API's PunchMethod. */
-export const PunchMethod = { Web: 1, Device: 2, Manual: 3, Correction: 4, Import: 5 } as const;
+export const PunchMethod = { Web: 1, Device: 2, Manual: 3, Correction: 4, Import: 5, Qr: 6 } as const;
 export type PunchMethodCode = (typeof PunchMethod)[keyof typeof PunchMethod];
 
 /** Where and how each time of a day was made. Older records have none of it. */
@@ -41,6 +41,7 @@ const labels: Record<PunchMethodCode, string> = {
   [PunchMethod.Manual]: Msg.MethodManual,
   [PunchMethod.Correction]: Msg.MethodCorrection,
   [PunchMethod.Import]: Msg.MethodImport,
+  [PunchMethod.Qr]: Msg.MethodQr,
 };
 
 /** A short word for how the time was made, or null when it is not known. */

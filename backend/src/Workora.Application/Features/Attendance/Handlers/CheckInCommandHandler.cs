@@ -4,10 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
-using Workora.Domain.Entities;
-using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
-using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
 
@@ -89,47 +86,24 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
         }
 
         var shiftAssignment = await _shiftRepository.GetActiveAssignmentAsync(employee.Id, today, cancellationToken);
-        var status = AttendanceStatus.Present;
 
-        if (shiftAssignment?.Shift != null)
-        {
-            // Lateness is judged on the branch's wall clock, not UTC.
-            if (AttendanceClock.IsLate(localTime, shiftAssignment.Shift.StartTime, shiftAssignment.Shift.GracePeriodMinutes))
-            {
-                status = AttendanceStatus.Late;
-            }
-        }
+        // Lateness is judged on the branch's wall clock, not UTC.
+        var status = PunchRecorder.CheckInStatus(localTime, shiftAssignment?.Shift);
 
         // Last, as it stores the selfie.
         var (capture, refused) = await _capture.CaptureAsync(employee, request.Location, request.Selfie, cancellationToken);
         if (capture == null) return ApiResponse<AttendanceRecordDto>.Fail(refused!);
 
-        AttendanceRecord record;
+        var record = PunchRecorder.CheckIn(employee.Id, existing, today, now, status, shiftAssignment, capture, request.Remarks, employee.Branch?.Timezone);
         if (existing != null)
         {
-            existing.CheckIn(now, status);
             _attendanceRepository.Update(existing);
-            record = existing;
         }
         else
         {
-            record = AttendanceRecord.Create(
-                employee.Id,
-                today,
-                now,
-                null,
-                status,
-                0,
-                0,
-                shiftAssignment?.ShiftId,
-                request.Remarks);
-
             await _attendanceRepository.AddAsync(record, cancellationToken);
         }
 
-        record.CaptureCheckIn(capture);
-        var (lateMinutes, earlyMinutes) = ShiftTiming.For(today, record.CheckInTime, record.CheckOutTime, shiftAssignment?.Shift, employee.Branch?.Timezone);
-        record.SetTiming(lateMinutes, earlyMinutes);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<AttendanceRecordDto>(record);

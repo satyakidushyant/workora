@@ -1,11 +1,9 @@
-using System.Globalization;
 using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
-using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -76,7 +74,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         {
             // A night shift that started yesterday is checked out the next morning.
             var yesterday = await _attendanceRepository.GetByDateAsync(employee.Id, today.AddDays(-1), cancellationToken);
-            if (yesterday is { CheckInTime: not null, CheckOutTime: null } && yesterday.Shift?.SpansMidnight == true)
+            if (PunchRecorder.IsOpenNightShift(yesterday))
             {
                 existing = yesterday;
             }
@@ -92,12 +90,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
 
         // Checking out again replaces the earlier check-out and its selfie.
         var replacedSelfie = existing.CheckOutSelfieKey;
-        existing.CheckOut(now, existing.Shift?.ExpectedWorkHours ?? 8.0m);
-        existing.CaptureCheckOut(capture);
-        var shortDay = existing.ApplyDayThresholds(existing.Shift);
-        var (lateMinutes, earlyMinutes) = ShiftTiming.For(existing.AttendanceDate, existing.CheckInTime, existing.CheckOutTime, existing.Shift,
-            employee.Branch?.Timezone);
-        existing.SetTiming(lateMinutes, earlyMinutes);
+        var shortDay = PunchRecorder.CheckOut(existing, now, capture, employee.Branch?.Timezone);
         _attendanceRepository.Update(existing);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         if (replacedSelfie != null)
@@ -106,16 +99,6 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
         }
 
         var dto = _mapper.Map<AttendanceRecordDto>(existing);
-        var message = shortDay switch
-        {
-            AttendanceStatus.HalfDay => string.Format(CultureInfo.InvariantCulture, AttendanceMessages.CheckedOutHalfDayFormat,
-                Hours(existing.WorkingHours), Hours(existing.Shift!.FullDayHours!.Value)),
-            AttendanceStatus.Absent => string.Format(CultureInfo.InvariantCulture, AttendanceMessages.CheckedOutAbsentFormat,
-                Hours(existing.WorkingHours), Hours(existing.Shift!.HalfDayHours!.Value)),
-            _ => AttendanceMessages.CheckedOut
-        };
-        return ApiResponse<AttendanceRecordDto>.Success(dto, message);
+        return ApiResponse<AttendanceRecordDto>.Success(dto, PunchRecorder.CheckOutMessage(existing, shortDay));
     }
-
-    private static string Hours(decimal hours) => hours.ToString("0.##", CultureInfo.InvariantCulture);
 }
