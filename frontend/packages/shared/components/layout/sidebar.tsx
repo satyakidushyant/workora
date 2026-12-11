@@ -7,6 +7,7 @@ import { cn } from '../../lib/utils';
 import { useUiStore } from '../../store/ui.store';
 import type { NavGroup, NavItem } from './nav-types';
 import { useIsActive, useVisibleNav } from './use-visible-nav';
+import { Logo } from '../brand/logo';
 
 function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
   const Icon = item.icon;
@@ -61,8 +62,8 @@ export function Sidebar({ groups, homeLabel }: { groups: NavGroup[]; homeLabel: 
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-5">
           <div className="min-w-0">
-            <span className="inline-block rounded-full border border-slate-900/70 px-4 py-1 text-xl font-normal tracking-tight text-slate-900 dark:border-slate-200/60 dark:text-slate-50">Workora</span>
-            <p className="mt-1.5 truncate px-1 text-xs text-slate-500" title={homeLabel}>{homeLabel}</p>
+            <Logo suffix={homeLabel === 'Workora Admin' ? 'Admin' : undefined} />
+            {homeLabel !== 'Workora Admin' && <p className="mt-1 truncate pl-11 text-xs text-slate-500" title={homeLabel}>{homeLabel}</p>}
           </div>
           <button onClick={close} className="rounded-full p-2 text-slate-500 hover:bg-slate-900/5 lg:hidden" aria-label="Close menu">
             <X className="h-5 w-5" />

@@ -5,4 +5,4 @@ export function middleware(request: NextRequest) {
   return routeBySession(request, 'wk_session', '/app/dashboard');
 }
 
-export const config = { matcher: ['/((?!_next|favicon.ico|images|push-sw.js|api/).*)'] };
+export const config = { matcher: ['/((?!_next|favicon.ico|icon.svg|images|push-sw.js|api/).*)'] };
