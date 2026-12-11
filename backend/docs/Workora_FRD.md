@@ -1121,6 +1121,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 
 **As built (2026-12-11), glass component kit (FR-AC.10, FR-AC.11):** every building block both apps use is in the glass look: switches, radio buttons, check boxes, drop-downs, a segmented control, password (show/hide), search, number stepper, slider, one-time-code boxes, date range, type-to-find and multi-select pickers, a file drop zone; breadcrumbs, back link, pagination, a wizard stepper, in-page tabs and action menus; avatars, tooltips, popovers, accordions, a timeline, progress bars and rings, label/value lists and status dots; glass toasts and alerts (now with a success tone); bar, trend and donut charts with hover values, legends and a screen-reader table; a Ctrl K command menu and a drag-and-drop board. A UI kit page shows them all with sample data (portal /app/ui-kit, admin /ui-kit; not in the menu). Shop-only components (cart, checkout, wishlist) are not part of Workora.
 
+**As built (2026-12-11), glass drop-downs and calendar (FR-AC.10):** on a computer every drop-down opens a frosted list (keyboard: arrows, Enter, Esc, typing the first letters) and every date field opens a glass calendar (Monday first, month and year jump, Clear and Today, days outside the allowed range greyed out); a date can still be typed. Phones and tablets keep their own pickers.
+
 ### 4.4 Data Isolation Requirements
 
 | FR ID | Requirement Description | Priority |
