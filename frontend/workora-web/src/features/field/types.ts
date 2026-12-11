@@ -71,6 +71,9 @@ export interface FieldPerson {
   visits: number;
   km: number;
   battery: number | null;
+  /** The person's company; with "All my companies" people of several companies are listed (FR-27.4). */
+  companyUuid?: string;
+  companyName?: string;
 }
 
 export interface FieldBoard {

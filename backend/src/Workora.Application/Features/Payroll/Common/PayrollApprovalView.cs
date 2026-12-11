@@ -3,6 +3,7 @@ using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Payroll.Common;
 
@@ -17,9 +18,12 @@ public static class PayrollApprovalView
         public const string Later = "Later";
     }
 
-    /// <summary>"November 2026".</summary>
-    public static string MonthName(PayrollRun run) =>
-        new DateTime(run.PeriodYear, run.PeriodMonth, 1).ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+    /// <summary>"November 2026", or "November 2026 (Pune)" for a branch run (FR-28.1) whose branch is loaded.</summary>
+    public static string MonthName(PayrollRun run)
+    {
+        var month = new DateTime(run.PeriodYear, run.PeriodMonth, 1).ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+        return run.Branch == null ? month : string.Format(PayrollMessages.RunOfBranchFormat, month, run.Branch.Name);
+    }
 
     /// <summary>The run's approval as this user sees it.</summary>
     /// <param name="run">The run.</param>

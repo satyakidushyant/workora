@@ -53,6 +53,7 @@ export const keys = {
   payrollConsolidated: (companyUuid: string, q: object) => ['c', companyUuid, 'payroll-consolidated', q] as const,
   payrollApprovalLevels: (companyUuid: string) => ['c', companyUuid, 'payroll-approval-levels'] as const,
   payrollRunApprovals: (companyUuid: string, id: number) => ['c', companyUuid, 'payroll-approvals', id] as const,
+  payrollCoverage: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'payroll-coverage', year, month] as const,
   payrollRun: (companyUuid: string, id: number) => ['c', companyUuid, 'payroll-run', id] as const,
   salaryStructures: (companyUuid: string) => ['c', companyUuid, 'payroll-structures'] as const,
   structurePreview: (companyUuid: string, basic: number, lines: string) => ['c', companyUuid, 'payroll-structure-preview', basic, lines] as const,
@@ -121,7 +122,7 @@ export const keys = {
   assistantOptions: (companyUuid: string) => ['c', companyUuid, 'ai-options'] as const,
   // Every field key starts with 'fld' so a check-in or check-out refreshes the day, the board and the visit list.
   fieldMe: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-me', date] as const,
-  fieldBoard: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-board', date] as const,
+  fieldBoard: (companyUuid: string, date: string, all = false) => ['c', companyUuid, 'fld-board', date, all ? 'all' : 'one'] as const,
   fieldDay: (companyUuid: string, employeeId: number, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
   fieldVisits: (companyUuid: string, q: object) => ['c', companyUuid, 'fld-visits', q] as const,
   fieldTravel: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'fld-travel', year, month] as const,

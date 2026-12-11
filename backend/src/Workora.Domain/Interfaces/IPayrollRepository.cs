@@ -9,9 +9,10 @@ namespace Workora.Domain.Interfaces;
 public interface IPayrollRepository : IRepository<PayrollRun>
 {
     /// <summary>
-    /// Gets a payroll run by month, year, and company.
+    /// Gets the company's regular runs of a month, cancelled ones included, with their branch and without payslips (read only).
+    /// A month has one company-wide regular run or one per branch (FR-28.1).
     /// </summary>
-    Task<PayrollRun?> GetByPeriodAsync(int companyId, int month, int year, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PayrollRun>> GetRegularRunsForPeriodAsync(int companyId, int month, int year, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a payroll run with all payslips and itemized breakdowns.
@@ -39,9 +40,10 @@ public interface IPayrollRepository : IRepository<PayrollRun>
     Task<IReadOnlyList<Payslip>> GetEmployeePayslipsAsync(int employeeId, int? year = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets a company's run for a period with payslips, items and employees (read-only).
+    /// Gets a company's regular runs of a month that are not cancelled (the company-wide run, or one per branch), with payslips,
+    /// items and employees (read-only).
     /// </summary>
-    Task<PayrollRun?> GetForStatutoryAsync(int companyId, int month, int year, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<PayrollRun>> GetForStatutoryAsync(int companyId, int month, int year, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets an employee's payslips for the given periods (inclusive, by year*12+month), with items and run.

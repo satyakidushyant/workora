@@ -37,7 +37,8 @@ export const fieldService = {
   /** Silent: a failed send is retried with the next one. */
   ping: async (pings: PingInput[]) =>
     unwrap(await api.post<ApiResponse<{ recorded: number; skipped: number }>>(`${base}/pings`, { pings }, { silent: true })),
-  board: async (date: string) => unwrap(await api.get<ApiResponse<FieldBoard>>(`${base}/board`, { params: { date } })),
+  board: async (date: string, allCompanies = false) =>
+    unwrap(await api.get<ApiResponse<FieldBoard>>(`${base}/board`, { params: allCompanies ? { date, allCompanies: true } : { date } })),
   day: async (employeeId: number, date: string) => unwrap(await api.get<ApiResponse<FieldDay>>(`${base}/days/${employeeId}`, { params: { date } })),
   visits: async (q: FieldVisitQuery) => unwrap(await api.get<ApiResponse<FieldVisitPage>>(`${base}/visits`, { params: q })),
 

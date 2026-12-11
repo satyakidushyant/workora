@@ -66,6 +66,14 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
                 : PayrollMessages.ThisPayrollIsApprovedCancelIt);
         }
 
+        // A cancelled run brought back must not clash with the runs made for the month since (FR-28.1).
+        var runs = await _payrollRepository.GetRegularRunsForPeriodAsync(run.CompanyId, run.PeriodMonth, run.PeriodYear, cancellationToken);
+        var conflict = PayrollRunScope.Conflict(runs, run.BranchId, run.Branch?.Name, run.PeriodYear, run.PeriodMonth, run.Id);
+        if (conflict != null)
+        {
+            return ApiResponse<PayrollRunDto>.Fail(conflict);
+        }
+
         var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
         _payrollRepository.Update(run);
         await _notices.RunCalculatedAsync(run, cancellationToken);

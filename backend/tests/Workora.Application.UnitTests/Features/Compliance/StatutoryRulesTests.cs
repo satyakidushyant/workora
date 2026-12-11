@@ -68,7 +68,7 @@ public class StatutoryRulesTests
             NewPayslip(withUan, 40000m, ("BASIC", ComponentType.Earning, 20000m), ("PF", ComponentType.Deduction, 2400m), ("TDS", ComponentType.Deduction, 1500m), ("PT", ComponentType.Deduction, 200m)),
             NewPayslip(noIds, 18000m, ("BASIC", ComponentType.Earning, 9000m), ("PF", ComponentType.Deduction, 1080m), ("ESI", ComponentType.Deduction, 135m), ("TDS", ComponentType.Deduction, 100m)));
 
-        var report = StatutoryRules.BuildReport(11, 2026, run);
+        var report = StatutoryRules.BuildReport(11, 2026, [run]);
 
         report.IsFinal.Should().BeTrue();
         report.EmployeeCount.Should().Be(2);
@@ -89,21 +89,45 @@ public class StatutoryRulesTests
     public void Report_has_no_rows_until_payroll_is_approved()
     {
         var e = NewEmployee("E1", new DateOnly(2024, 1, 1), uan: "100000000001");
-        var report = StatutoryRules.BuildReport(11, 2026, Run(PayrollStatus.Calculated,
-            NewPayslip(e, 30000m, ("PF", ComponentType.Deduction, 1800m))));
+        var report = StatutoryRules.BuildReport(11, 2026, [Run(PayrollStatus.Calculated,
+            NewPayslip(e, 30000m, ("PF", ComponentType.Deduction, 1800m)))]);
 
         report.IsFinal.Should().BeFalse();
         report.PayrollStatus.Should().Be(PayrollStatus.Calculated);
         report.Rows.Should().BeEmpty();
-        StatutoryRules.BuildReport(11, 2026, null).PayrollRunId.Should().BeNull();
+        StatutoryRules.BuildReport(11, 2026, []).PayrollRunId.Should().BeNull();
+    }
+
+    [Fact]
+    public void A_month_run_branch_by_branch_is_filed_once_every_branch_run_is_approved()
+    {
+        var pune = NewEmployee("E1", new DateOnly(2024, 1, 1), uan: "100000000001");
+        var mumbai = NewEmployee("E2", new DateOnly(2024, 1, 1), uan: "100000000002");
+        var puneRun = Run(PayrollStatus.Approved, NewPayslip(pune, 20000m, ("PF", ComponentType.Deduction, 1200m)));
+        var mumbaiRun = Run(PayrollStatus.Calculated, NewPayslip(mumbai, 30000m, ("PF", ComponentType.Deduction, 1800m)));
+        mumbaiRun.Id = 8;
+
+        var waiting = StatutoryRules.BuildReport(11, 2026, [puneRun, mumbaiRun]);
+
+        waiting.IsFinal.Should().BeFalse();
+        waiting.PayrollRunId.Should().Be(8, "the run still waiting is the one to open");
+        waiting.PayrollStatus.Should().Be(PayrollStatus.Calculated);
+        waiting.Rows.Should().BeEmpty();
+
+        typeof(PayrollRun).GetProperty(nameof(PayrollRun.Status))!.SetValue(mumbaiRun, PayrollStatus.Approved);
+        var filed = StatutoryRules.BuildReport(11, 2026, [puneRun, mumbaiRun]);
+
+        filed.IsFinal.Should().BeTrue();
+        filed.EmployeeCount.Should().Be(2);
+        filed.PfEmployee.Should().Be(3000m);
     }
 
     [Fact]
     public void Ecr_lists_pf_members_with_ncp_days()
     {
         var joined = NewEmployee("E1", new DateOnly(2026, 11, 11), uan: "100000000001");
-        var report = StatutoryRules.BuildReport(11, 2026, Run(PayrollStatus.Approved,
-            NewPayslip(joined, 20000m, ("BASIC", ComponentType.Earning, 10000m), ("PF", ComponentType.Deduction, 1200m))));
+        var report = StatutoryRules.BuildReport(11, 2026, [Run(PayrollStatus.Approved,
+            NewPayslip(joined, 20000m, ("BASIC", ComponentType.Earning, 10000m), ("PF", ComponentType.Deduction, 1200m)))]);
 
         var result = ExportStatutoryReturnQueryHandler.BuildEcr(report);
 
@@ -117,8 +141,8 @@ public class StatutoryRulesTests
     public void Ecr_refuses_when_a_member_has_no_uan()
     {
         var e = NewEmployee("E7", new DateOnly(2024, 1, 1));
-        var report = StatutoryRules.BuildReport(11, 2026, Run(PayrollStatus.Approved,
-            NewPayslip(e, 20000m, ("BASIC", ComponentType.Earning, 10000m), ("PF", ComponentType.Deduction, 1200m))));
+        var report = StatutoryRules.BuildReport(11, 2026, [Run(PayrollStatus.Approved,
+            NewPayslip(e, 20000m, ("BASIC", ComponentType.Earning, 10000m), ("PF", ComponentType.Deduction, 1200m)))]);
 
         var result = ExportStatutoryReturnQueryHandler.BuildEcr(report);
 
@@ -131,8 +155,8 @@ public class StatutoryRulesTests
     {
         var left = NewEmployee("E1", new DateOnly(2024, 1, 1), esic: "1234567890");
         left.Terminate(new DateOnly(2026, 11, 20), "Resigned");
-        var report = StatutoryRules.BuildReport(11, 2026, Run(PayrollStatus.Disbursed,
-            NewPayslip(left, 14000m, ("ESI", ComponentType.Deduction, 105m))));
+        var report = StatutoryRules.BuildReport(11, 2026, [Run(PayrollStatus.Disbursed,
+            NewPayslip(left, 14000m, ("ESI", ComponentType.Deduction, 105m)))]);
 
         var result = ExportStatutoryReturnQueryHandler.BuildEsic(report);
 

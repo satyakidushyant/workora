@@ -1,7 +1,7 @@
 import { api } from '@workora/shared/lib/axios';
 import { ApiError, unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
-import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryComponentInput, SalaryPreview, SalaryStructure, SalaryStructureInput } from '../types';
+import type { AssignSalaryInput, DisbursementFile, OffCycleInput, PayrollCoverage, PayrollRun, PayrollRunDetail, PayrollRunQuery, Payslip, SalaryAssignment, SalaryComponentInput, SalaryPreview, SalaryStructure, SalaryStructureInput } from '../types';
 
 const base = '/api/v1/payroll';
 const silent = { silent: true };
@@ -24,8 +24,10 @@ async function saveFile(url: string, fallbackName: string) {
 export const payrollService = {
   runs: async (q: PayrollRunQuery) => unwrap(await api.get<ApiResponse<PagedResult<PayrollRun>>>(`${base}/runs`, { params: q })),
   run: async (id: number) => unwrap(await api.get<ApiResponse<PayrollRunDetail>>(`${base}/runs/${id}`)),
-  createRun: async (companyId: number, periodMonth: number, periodYear: number) =>
-    unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs`, { companyId, periodMonth, periodYear }, silent)),
+  createRun: async (companyId: number, periodMonth: number, periodYear: number, branchId: number | null = null) =>
+    unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs`, { companyId, periodMonth, periodYear, branchId }, silent)),
+  /** Which branches of a month already have a run (FR-28.1). */
+  coverage: async (year: number, month: number) => unwrap(await api.get<ApiResponse<PayrollCoverage>>(`${base}/runs/coverage`, { params: { year, month } })),
   createOffCycle: async (input: OffCycleInput) => unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs/off-cycle`, input, silent)),
   recalculate: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/process`, undefined, silent)),
   approve: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/approve`, undefined, silent)),

@@ -3,7 +3,7 @@ using Workora.Domain.Entities;
 namespace Workora.Application.Features.Payroll.Common;
 
 /// <summary>
-/// Fills a payroll run with one payslip per employee of the run's company who was employed in the month and has
+/// Fills a payroll run with one payslip per employee of the run's company (or of its branch, for a branch run) who was employed in the month and has
 /// a salary structure assigned for it, including approved overtime, approved expense claims and due loan
 /// instalments. Used when a run is created and recalculated, and to check a run is still current before approval.
 /// </summary>

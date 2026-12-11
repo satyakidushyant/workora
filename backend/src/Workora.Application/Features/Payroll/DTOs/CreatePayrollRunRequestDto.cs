@@ -6,4 +6,5 @@ namespace Workora.Application.Features.Payroll.DTOs;
 public record CreatePayrollRunRequestDto(
     int CompanyId,
     int PeriodMonth,
-    int PeriodYear);
+    int PeriodYear,
+    int? BranchId = null);

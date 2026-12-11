@@ -24,4 +24,13 @@ public interface IFieldActorResolver
 {
     /// <summary>The signed-in user as a field actor.</summary>
     Task<FieldActor> ResolveAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The signed-in user as a field actor in each of <paramref name="companyIds"/> (FR-27.4): the same permissions, with the
+    /// user's own employee record in that company (null when they have none there), so "my direct reports" is per company.
+    /// </summary>
+    /// <param name="companyIds">The companies, normally every company the caller may use.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The actor per company.</returns>
+    Task<IReadOnlyDictionary<int, FieldActor>> ResolveForCompaniesAsync(IReadOnlyCollection<int> companyIds, CancellationToken cancellationToken);
 }

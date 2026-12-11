@@ -6073,6 +6073,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("approved_by");
 
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("integer")
+                        .HasColumnName("branch_id");
+
                     b.Property<int>("CompanyId")
                         .HasColumnType("integer")
                         .HasColumnName("company_id");
@@ -6166,13 +6170,21 @@ namespace Workora.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_payroll_runs");
 
+                    b.HasIndex("BranchId")
+                        .HasDatabaseName("ix_payroll_runs_branch_id");
+
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_payroll_runs_tenant_id");
 
-                    b.HasIndex("CompanyId", "PeriodMonth", "PeriodYear")
+                    b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth", "BranchId")
                         .IsUnique()
-                        .HasDatabaseName("ix_payroll_runs_company_id_period_month_period_year")
-                        .HasFilter("run_type = 1");
+                        .HasDatabaseName("ix_payroll_runs_company_id_period_year_period_month_branch_id")
+                        .HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NOT NULL");
+
+                    b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payroll_runs_company_id_period_year_period_month")
+                        .HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NULL");
 
                     b.ToTable("payroll_runs", (string)null);
                 });
@@ -10549,6 +10561,17 @@ namespace Workora.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_payroll_approval_levels_roles_role_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.PayrollRun", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payroll_runs_branches_branch_id");
+
+                    b.Navigation("Branch");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.PayrollRunApproval", b =>

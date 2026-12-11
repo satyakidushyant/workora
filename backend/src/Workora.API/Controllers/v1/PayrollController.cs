@@ -121,6 +121,19 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>
+    /// Gets how a month of the active company is covered by regular payroll runs (FR-28.1): not yet, by one company-wide run,
+    /// or branch by branch, with each active branch, how many of its people the month pays and its run.
+    /// </summary>
+    /// <param name="year">The year.</param>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the month's coverage.</returns>
+    [HttpGet("runs/coverage")]
+    [Authorize(Policy = PolicyNames.Payroll.View)]
+    public async Task<ApiResponse<PayrollCoverageDto>> GetRunCoverage([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPayrollCoverageQuery(year, month), cancellationToken);
+
+    /// <summary>
     /// Gets detailed information for a specific payroll run with all payslips.
     /// </summary>
     /// <param name="id">The payroll run ID.</param>
@@ -132,9 +145,10 @@ public class PayrollController : ControllerBase
         => await _mediator.Send(new GetPayrollRunByIdQuery(id), cancellationToken);
 
     /// <summary>
-    /// Calculates and initiates a monthly payroll computation cycle.
+    /// Calculates and initiates a monthly payroll computation cycle for the whole company, or for one branch when
+    /// <c>branchId</c> is given (FR-28.1). A month is run for the whole company or branch by branch, never both.
     /// </summary>
-    /// <param name="command">The payroll run command payload.</param>
+    /// <param name="command">The payroll run command payload (company, month, year and optional branch).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The calculated payroll run.</returns>
     [HttpPost("runs")]

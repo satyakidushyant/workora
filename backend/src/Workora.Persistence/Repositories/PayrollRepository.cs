@@ -17,18 +17,21 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
     public PayrollRepository(AppDbContext dbContext) : base(dbContext) { }
 
     /// <inheritdoc />
-    public async Task<PayrollRun?> GetByPeriodAsync(int companyId, int month, int year, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PayrollRun>> GetRegularRunsForPeriodAsync(int companyId, int month, int year, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<PayrollRun>()
-            .Include(r => r.Payslips)
-            .ThenInclude(p => p.Items)
-            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year && r.RunType == PayrollRunType.Regular, cancellationToken);
+            .AsNoTracking()
+            .Include(r => r.Branch)
+            .Where(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year && r.RunType == PayrollRunType.Regular)
+            .OrderBy(r => r.Id)
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />
     public async Task<PayrollRun?> GetWithPayslipsAsync(int id, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<PayrollRun>()
+            .Include(r => r.Branch)
             .Include(r => r.Payslips)
             .ThenInclude(p => p.Items)
             .FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
@@ -37,7 +40,7 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
     /// <inheritdoc />
     public async Task<IReadOnlyList<PayrollRun>> GetPagedRunsAsync(int pageNumber, int pageSize, int? companyId = null, PayrollStatus? status = null, CancellationToken cancellationToken = default)
     {
-        var query = _dbContext.Set<PayrollRun>().AsNoTracking().AsQueryable();
+        var query = _dbContext.Set<PayrollRun>().AsNoTracking().Include(r => r.Branch).AsQueryable();
 
         if (companyId.HasValue)
         {
@@ -52,6 +55,7 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
         return await query
             .OrderByDescending(r => r.PeriodYear)
             .ThenByDescending(r => r.PeriodMonth)
+            .ThenBy(r => r.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
@@ -106,14 +110,18 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
     }
 
     /// <inheritdoc />
-    public async Task<PayrollRun?> GetForStatutoryAsync(int companyId, int month, int year, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<PayrollRun>> GetForStatutoryAsync(int companyId, int month, int year, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Set<PayrollRun>()
             .AsNoTracking()
+            .Include(r => r.Branch)
             .Include(r => r.Payslips).ThenInclude(p => p.Items)
             .Include(r => r.Payslips).ThenInclude(p => p.Employee)
             .AsSplitQuery()
-            .FirstOrDefaultAsync(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year && r.RunType == PayrollRunType.Regular, cancellationToken);
+            .Where(r => r.CompanyId == companyId && r.PeriodMonth == month && r.PeriodYear == year
+                && r.RunType == PayrollRunType.Regular && r.Status != PayrollStatus.Cancelled)
+            .OrderBy(r => r.Id)
+            .ToListAsync(cancellationToken);
     }
 
     /// <inheritdoc />

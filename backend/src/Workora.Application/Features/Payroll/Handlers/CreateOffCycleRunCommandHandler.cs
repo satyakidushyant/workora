@@ -59,8 +59,9 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
             return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
         }
 
-        var regular = await _payroll.GetByPeriodAsync(companyId.Value, request.PeriodMonth, request.PeriodYear, cancellationToken);
-        if (regular == null || regular.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
+        // The month is locked once its company-wide run, or one of its branch runs (FR-28.1), is approved or paid.
+        var regular = await _payroll.GetRegularRunsForPeriodAsync(companyId.Value, request.PeriodMonth, request.PeriodYear, cancellationToken);
+        if (!regular.Any(r => r.Status is PayrollStatus.Approved or PayrollStatus.Disbursed))
         {
             return ApiResponse<PayrollRunDetailDto>.Fail(PayrollMessages.OffCycleNeedsLockedRun,
                 [new FieldError("PeriodMonth", PayrollMessages.OffCycleNeedsLockedRun)]);

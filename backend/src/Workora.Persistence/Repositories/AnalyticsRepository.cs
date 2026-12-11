@@ -35,11 +35,17 @@ public class AnalyticsRepository : IAnalyticsRepository
                 && l.Employee.CompanyId == companyId && l.Employee.EmploymentStatus == EmploymentStatus.Active)
             .Select(l => l.EmployeeId).Distinct().CountAsync(cancellationToken);
 
-        var payroll = await _dbContext.Set<PayrollRun>()
-            .Where(p => p.CompanyId == companyId && p.Status != PayrollStatus.Cancelled && p.RunType == PayrollRunType.Regular)
+        // The latest month with regular payroll; run branch by branch (FR-28.1) it shows the status of the run furthest behind.
+        var regularRuns = _dbContext.Set<PayrollRun>()
+            .Where(p => p.CompanyId == companyId && p.Status != PayrollStatus.Cancelled && p.RunType == PayrollRunType.Regular);
+        var payroll = await regularRuns
             .OrderByDescending(p => p.PeriodYear).ThenByDescending(p => p.PeriodMonth)
-            .Select(p => new { p.PeriodYear, p.PeriodMonth, p.Status })
+            .Select(p => new { p.PeriodYear, p.PeriodMonth })
             .FirstOrDefaultAsync(cancellationToken);
+        PayrollStatus? payrollStatus = payroll == null
+            ? null
+            : (PayrollStatus)await regularRuns.Where(p => p.PeriodYear == payroll.PeriodYear && p.PeriodMonth == payroll.PeriodMonth)
+                .MinAsync(p => (int)p.Status, cancellationToken);
 
         var leave = await _dbContext.Set<LeaveRequest>().CountAsync(l => l.Employee.CompanyId == companyId
             && (l.Status == LeaveRequestStatus.PendingManagerApproval || l.Status == LeaveRequestStatus.PendingHrApproval), cancellationToken);
@@ -59,7 +65,7 @@ public class AnalyticsRepository : IAnalyticsRepository
             .Select(g => new { Count = g.Count(), Openings = g.Sum(j => j.Openings) })
             .FirstOrDefaultAsync(cancellationToken);
 
-        return new CompanyKpiData(headcount, present, onLeave, payroll?.PeriodYear, payroll?.PeriodMonth, payroll?.Status,
+        return new CompanyKpiData(headcount, present, onLeave, payroll?.PeriodYear, payroll?.PeriodMonth, payrollStatus,
             leave, expenses, loans, overtime, corrections, declarations, jobs?.Count ?? 0, jobs?.Openings ?? 0);
     }
 
@@ -114,10 +120,11 @@ public class AnalyticsRepository : IAnalyticsRepository
 
         var currentMonth = DateTime.UtcNow.Month;
         var currentYear = DateTime.UtcNow.Year;
+        // Every regular run of the month counts: the company-wide one, or each branch run (FR-28.1).
         var payrollCost = await _dbContext.Set<PayrollRun>()
-            .Where(p => p.CompanyId == companyId && p.PeriodMonth == currentMonth && p.PeriodYear == currentYear && p.Status != PayrollStatus.Draft)
-            .Select(p => p.TotalGrossPay)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Where(p => p.CompanyId == companyId && p.PeriodMonth == currentMonth && p.PeriodYear == currentYear && p.RunType == PayrollRunType.Regular
+                && p.Status != PayrollStatus.Draft && p.Status != PayrollStatus.Cancelled)
+            .SumAsync(p => p.TotalGrossPay, cancellationToken);
 
         return (total, active, onLeave, present, payrollCost);
     }

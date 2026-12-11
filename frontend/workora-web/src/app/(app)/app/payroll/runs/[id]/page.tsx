@@ -153,7 +153,7 @@ function RunDetail({ id }: { id: number }) {
     <>
       <Link href="/app/payroll" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700"><ArrowLeft className="h-4 w-4" /> Payroll</Link>
       <PageHeader
-        title={`${run.runType === 2 ? 'Off-cycle payroll' : 'Payroll'} · ${period}`}
+        title={`${run.runType === 2 ? 'Off-cycle payroll' : 'Payroll'} · ${period}${run.branchName ? ` · ${run.branchName}` : ''}`}
         description={
           <span className="flex flex-wrap items-center gap-2">
             <PayrollStatusBadge status={s} />

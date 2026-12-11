@@ -24,11 +24,20 @@ public class FieldQueryHandlers :
     private readonly IFieldActorResolver _actors;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
+    private readonly ICompanyRepository _companies;
 
     /// <summary>Initializes a new instance of the handler.</summary>
+    /// <param name="visits">Field visits and locations.</param>
+    /// <param name="employees">Employees.</param>
+    /// <param name="self">Finds the signed-in user's employee record.</param>
+    /// <param name="actors">Works out what the caller may see.</param>
+    /// <param name="tenant">The active company and the companies the caller may use.</param>
+    /// <param name="clock">The clock.</param>
+    /// <param name="companies">Companies, for the names on the board.</param>
     public FieldQueryHandlers(IFieldVisitRepository visits, IEmployeeRepository employees, ISelfServiceEmployeeResolver self,
-        IFieldActorResolver actors, ITenantContext tenant, IDateTimeProvider clock)
+        IFieldActorResolver actors, ITenantContext tenant, IDateTimeProvider clock, ICompanyRepository companies)
     {
+        _companies = companies;
         _visits = visits;
         _employees = employees;
         _self = self;
@@ -59,9 +68,14 @@ public class FieldQueryHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<FieldDayDto>> Handle(GetFieldDayQuery request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(cancellationToken);
         var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
-        if (employee == null || employee.CompanyId != _tenant.ResolveCompanyId()) return ApiResponse<FieldDayDto>.Fail(FieldTrackingMessages.EmployeeNotFound);
+        if (employee == null || !_tenant.AllowedCompanyIds.Contains(employee.CompanyId))
+            return ApiResponse<FieldDayDto>.Fail(FieldTrackingMessages.EmployeeNotFound);
+
+        // A person of another company the caller may use (opened from the all-companies board, FR-27.4) is judged in that company.
+        var actor = employee.CompanyId == _tenant.ResolveCompanyId()
+            ? await _actors.ResolveAsync(cancellationToken)
+            : (await _actors.ResolveForCompaniesAsync(new[] { employee.CompanyId }, cancellationToken))[employee.CompanyId];
         if (!actor.CanSee(employee)) return ApiResponse<FieldDayDto>.Fail(FieldTrackingMessages.ActionNotAllowed);
         return ApiResponse<FieldDayDto>.Success(await DayAsync(employee, request.Date, cancellationToken));
     }
@@ -69,18 +83,40 @@ public class FieldQueryHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<FieldBoardDto>> Handle(GetFieldBoardQuery request, CancellationToken cancellationToken)
     {
-        var actor = await _actors.ResolveAsync(cancellationToken);
-        var (allowed, managerId) = actor.ListScope();
-        if (!allowed) return ApiResponse<FieldBoardDto>.Fail(FieldTrackingMessages.ActionNotAllowed);
+        IReadOnlyList<FieldBoardScope> scopes;
+        bool canManage;
+        if (request.AllCompanies)
+        {
+            // FR-27.4: every company the caller may use (never another tenant's), each by the same rule as the active company.
+            var actors = await _actors.ResolveForCompaniesAsync(_tenant.AllowedCompanyIds, cancellationToken);
+            scopes = FieldBoardScope.For(actors);
+            canManage = actors.Values.Any(a => a.CanManage);
+        }
+        else
+        {
+            var actor = await _actors.ResolveAsync(cancellationToken);
+            var (allowed, managerId) = actor.ListScope();
+            scopes = allowed ? new[] { new FieldBoardScope(_tenant.ResolveCompanyId() ?? -1, managerId) } : Array.Empty<FieldBoardScope>();
+            canManage = actor.CanManage;
+        }
+
+        if (scopes.Count == 0) return ApiResponse<FieldBoardDto>.Fail(FieldTrackingMessages.ActionNotAllowed);
 
         var now = _clock.UtcNow;
         var today = FieldDay.Today(now);
         var day = request.Date ?? today;
         var (from, to) = FieldDay.Bounds(day);
-        var companyId = _tenant.ResolveCompanyId() ?? -1;
-        var visits = await _visits.GetVisitsAsync(companyId, managerId, null, from, to, cancellationToken);
-        var pings = await _visits.GetPingsAsync(companyId, managerId, null, from, to, cancellationToken);
-        return ApiResponse<FieldBoardDto>.Success(FieldDayBuilder.Board(day, visits, pings, now, day == today, actor.CanManage));
+        var visits = new List<FieldVisit>();
+        var pings = new List<FieldGpsPing>();
+        foreach (var scope in scopes)
+        {
+            visits.AddRange(await _visits.GetVisitsAsync(scope.CompanyId, scope.ManagerId, null, from, to, cancellationToken));
+            pings.AddRange(await _visits.GetPingsAsync(scope.CompanyId, scope.ManagerId, null, from, to, cancellationToken));
+        }
+
+        var shown = scopes.Select(s => s.CompanyId).ToHashSet();
+        var companies = (await _companies.GetAllCompaniesAsync(cancellationToken)).Where(c => shown.Contains(c.Id)).ToDictionary(c => c.Id);
+        return ApiResponse<FieldBoardDto>.Success(FieldDayBuilder.Board(day, visits, pings, now, day == today, canManage, companies));
     }
 
     /// <inheritdoc />

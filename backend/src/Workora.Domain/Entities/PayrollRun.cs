@@ -14,6 +14,16 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     public int CompanyId { get; private set; }
 
     /// <summary>
+    /// The branch a regular run pays (FR-28.1), or null when it pays the whole company. Off-cycle runs are always company-wide.
+    /// </summary>
+    public int? BranchId { get; private set; }
+
+    /// <summary>
+    /// Navigation property to the branch, when the run pays one branch.
+    /// </summary>
+    public Branch? Branch { get; private set; }
+
+    /// <summary>
     /// Calendar month (1-12).
     /// </summary>
     public int PeriodMonth { get; private set; }
@@ -93,11 +103,17 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     /// <summary>
     /// Creates a new PayrollRun cycle.
     /// </summary>
-    public static PayrollRun Create(int companyId, int periodMonth, int periodYear)
+    /// <param name="companyId">The company.</param>
+    /// <param name="periodMonth">The month (1-12).</param>
+    /// <param name="periodYear">The year.</param>
+    /// <param name="branchId">The branch the run pays, or null for the whole company.</param>
+    /// <returns>The new draft run.</returns>
+    public static PayrollRun Create(int companyId, int periodMonth, int periodYear, int? branchId = null)
     {
         return new PayrollRun
         {
             CompanyId = companyId,
+            BranchId = branchId,
             PeriodMonth = periodMonth,
             PeriodYear = periodYear,
             Status = PayrollStatus.Draft,
@@ -128,6 +144,11 @@ public class PayrollRun : TenantAuditableEntity, ICompanyScoped
     /// True for an off-cycle adjustment run.
     /// </summary>
     public bool IsOffCycle => RunType == PayrollRunType.OffCycle;
+
+    /// <summary>
+    /// True when the run pays the whole company rather than one branch.
+    /// </summary>
+    public bool IsCompanyWide => BranchId == null;
 
     public void SetPayslips(IEnumerable<Payslip> payslips)
     {

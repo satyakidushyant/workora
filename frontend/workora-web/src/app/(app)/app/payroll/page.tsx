@@ -17,6 +17,7 @@ import { PayrollStatusBadge } from '@/features/payroll/components/payroll-status
 import { PayrollTabs } from '@/features/payroll/components/payroll-tabs';
 import { OffCycleModal } from '@/features/payroll/components/off-cycle-modal';
 import { RunPayrollModal } from '@/features/payroll/components/run-payroll-modal';
+import { scopeLabel } from '@/features/payroll/coverage';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
 import { usePayrollRuns } from '@/features/payroll/hooks/usePayroll';
 import { PayrollStatus, type PayrollRun, type PayrollStatusCode } from '@/features/payroll/types';
@@ -45,6 +46,7 @@ function PayrollRunsPage() {
         </span>
       ),
     },
+    { key: 'scope', header: 'Who', cell: (r) => <span className={r.branchName ? '' : 'text-slate-500'}>{scopeLabel(r.branchName)}</span> },
     { key: 'people', header: 'Payslips', cell: (r) => <span className="tabular-nums">{r.totalEmployees}</span> },
     { key: 'gross', header: 'Gross', className: 'text-right', cell: (r) => money(r.totalGrossPay) },
     { key: 'deductions', header: 'Deductions', className: 'text-right', cell: (r) => money(r.totalDeductions) },

@@ -130,6 +130,7 @@ public class Form16Tests
         (await handler.Handle(new ExportStatutoryReturnQuery(kind, 11, 2026, null), CancellationToken.None)).Message.Should().Be(message);
         payroll.VerifyNoOtherCalls();
 
+        payroll.Setup(p => p.GetForStatutoryAsync(1, 11, 2026, It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<PayrollRun>());
         company.SetStatutoryIds(null, null, "MH/PUN/0012345/000", "12345678901234567", "PTR-27-1", "MH");
         (await handler.Handle(new ExportStatutoryReturnQuery(kind, 11, 2026, null), CancellationToken.None)).Message.Should().NotBe(message);
     }
@@ -137,7 +138,7 @@ public class Form16Tests
     [Fact]
     public void The_file_is_named_with_the_registration()
     {
-        var report = StatutoryRules.BuildReport(11, 2026, null);
+        var report = StatutoryRules.BuildReport(11, 2026, []);
         var row = new Workora.Application.Features.Compliance.DTOs.StatutoryRowDto(1, 1, "E1", "Asha Rao", null, "100000000001", null, 30, 30, null,
             20000m, 10000m, 10000m, 1200m, 833m, 367m, 0m, 0m, 200m, 0m, 0m);
         var with = report with { Rows = new[] { row } };

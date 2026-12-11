@@ -8,7 +8,7 @@ import type { FieldPerson } from '../types';
 import { TileMap, type MapMarker } from './tile-map';
 
 /** Where each person was last seen on the day: green when online, grey when not; a marker opens the person's day. */
-export function TeamMap({ people, onOpen }: { people: FieldPerson[]; onOpen: (p: FieldPerson) => void }) {
+export function TeamMap({ people, onOpen, showCompany }: { people: FieldPerson[]; onOpen: (p: FieldPerson) => void; showCompany?: boolean }) {
   if (!MapsOn) return <p className="p-8 text-center text-sm text-slate-500">{Msg.MapsOff}</p>;
   if (people.length === 0) return <p className="p-8 text-center text-sm text-slate-500">{Msg.NobodyOut}</p>;
   const now = new Date();
@@ -17,7 +17,7 @@ export function TeamMap({ people, onOpen }: { people: FieldPerson[]; onOpen: (p:
     return {
       key: String(p.employeeId), latitude: p.lastLatitude, longitude: p.lastLongitude, tone: p.online ? 'online' : 'offline',
       text: initials(first, rest.join(' ')),
-      label: Msg.MarkerLabel(p.employeeName, seenAgo(p.lastSeenAt, now), p.openVisitClient),
+      label: Msg.MarkerLabel(showCompany && p.companyName ? `${p.employeeName} (${p.companyName})` : p.employeeName, seenAgo(p.lastSeenAt, now), p.openVisitClient),
       onClick: () => onOpen(p),
     };
   });

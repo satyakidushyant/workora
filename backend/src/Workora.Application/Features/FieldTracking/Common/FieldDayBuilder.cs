@@ -33,8 +33,16 @@ public static class FieldDayBuilder
     }
 
     /// <summary>Everyone with a visit or a location on the day, by name.</summary>
+    /// <param name="date">The day.</param>
+    /// <param name="visits">The day's visits of the people shown.</param>
+    /// <param name="pings">The day's locations of the people shown.</param>
+    /// <param name="now">Now.</param>
+    /// <param name="isToday">Whether the day is today (only then is anyone online).</param>
+    /// <param name="canManage">Whether the caller manages field work.</param>
+    /// <param name="companies">The companies of the people shown, by id, for their company's id and name.</param>
+    /// <returns>The board.</returns>
     public static FieldBoardDto Board(DateOnly date, IReadOnlyList<FieldVisit> visits, IReadOnlyList<FieldGpsPing> pings, DateTimeOffset now,
-        bool isToday, bool canManage)
+        bool isToday, bool canManage, IReadOnlyDictionary<int, Company>? companies = null)
     {
         var employees = visits.Select(v => v.Employee).Concat(pings.Select(p => p.Employee)).Where(e => e != null)
             .GroupBy(e => e.Id).Select(g => g.First());
@@ -46,9 +54,10 @@ public static class FieldDayBuilder
             var points = Points(mine, myPings);
             var last = points[^1];
             var open = mine.LastOrDefault(v => v.IsOpen);
+            var company = companies != null && companies.TryGetValue(e.CompanyId, out var c) ? c : null;
             people.Add(new FieldPersonDto(e.Id, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, last.At, last.Latitude, last.Longitude,
                 isToday && last.At >= now.AddMinutes(-FieldLimits.OnlineWithinMinutes), open?.ClientName, mine.Count, FieldRoute.RouteKm(points),
-                myPings.LastOrDefault(p => p.BatteryPercentage.HasValue)?.BatteryPercentage));
+                myPings.LastOrDefault(p => p.BatteryPercentage.HasValue)?.BatteryPercentage, company?.Uuid, company?.Name));
         }
 
         people = people.OrderBy(p => p.EmployeeName, StringComparer.OrdinalIgnoreCase).ToList();

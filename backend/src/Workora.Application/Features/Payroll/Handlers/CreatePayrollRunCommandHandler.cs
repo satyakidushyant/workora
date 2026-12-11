@@ -12,13 +12,16 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Payroll.Handlers;
 
 /// <summary>
-/// Handler for <see cref="CreatePayrollRunCommand"/>: creates the month's run for a company and works out every
-/// payslip. A month that already has a calculated or cancelled run is recalculated; an approved or paid month is refused.
+/// Handler for <see cref="CreatePayrollRunCommand"/>: creates the month's run for a company, or for one of its branches, and works out
+/// every payslip (FR-28.1). A month is run for the whole company or branch by branch, never both, and a branch once; cancelled runs
+/// do not count, and a cancelled run of the same company or branch is calculated again instead of adding another. The payroll month
+/// lock (<see cref="Workora.Application.Common.Interfaces.IPayrollPeriodCommand"/>) is held, so two runs of one month cannot be made at once.
 /// </summary>
 public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCommand, ApiResponse<PayrollRunDetailDto>>
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly ICompanyRepository _companyRepository;
+    private readonly IBranchRepository _branchRepository;
     private readonly IPayrollRunBuilder _builder;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
@@ -27,14 +30,23 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     /// <summary>
     /// Initializes a new instance of the <see cref="CreatePayrollRunCommandHandler"/> class.
     /// </summary>
+    /// <param name="payrollRepository">Payroll runs.</param>
+    /// <param name="companyRepository">Companies.</param>
+    /// <param name="branchRepository">Branches.</param>
+    /// <param name="builder">Works out the payslips.</param>
+    /// <param name="unitOfWork">Saves the changes.</param>
+    /// <param name="mapper">Maps the run.</param>
+    /// <param name="notices">Tells approvers a run is ready.</param>
     public CreatePayrollRunCommandHandler(
         IPayrollRepository payrollRepository,
         ICompanyRepository companyRepository,
+        IBranchRepository branchRepository,
         IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper,
         IPayrollApprovalNotices notices)
     {
+        _branchRepository = branchRepository;
         _notices = notices;
         _payrollRepository = payrollRepository;
         _companyRepository = companyRepository;
@@ -59,16 +71,31 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
             return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
         }
 
-        var existing = await _payrollRepository.GetByPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
-        if (existing != null && !existing.CanRecalculate)
+        string? branchName = null;
+        if (request.BranchId is int branchId)
         {
-            var message = existing.Status == PayrollStatus.Disbursed
-                ? PayrollMessages.PayrollForThisMonthHasAlready
-                : PayrollMessages.PayrollForThisMonthIsAlready;
-            return ApiResponse<PayrollRunDetailDto>.Fail(message, [new FieldError("PeriodMonth", message)]);
+            var branch = await _branchRepository.GetByIdAsync(branchId, cancellationToken);
+            if (branch == null || branch.CompanyId != request.CompanyId || !branch.IsActive)
+            {
+                return ApiResponse<PayrollRunDetailDto>.Fail(PayrollMessages.ChooseActiveBranch,
+                    [new FieldError(nameof(CreatePayrollRunCommand.BranchId), PayrollMessages.ChooseActiveBranch)]);
+            }
+
+            branchName = branch.Name;
         }
 
-        var run = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear);
+        var runs = await _payrollRepository.GetRegularRunsForPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
+        var conflict = PayrollRunScope.Conflict(runs, request.BranchId, branchName, request.PeriodYear, request.PeriodMonth);
+        if (conflict != null)
+        {
+            var field = request.BranchId.HasValue ? nameof(CreatePayrollRunCommand.BranchId) : nameof(CreatePayrollRunCommand.PeriodMonth);
+            return ApiResponse<PayrollRunDetailDto>.Fail(conflict, [new FieldError(field, conflict)]);
+        }
+
+        // A cancelled run of the same company or branch is calculated again rather than another added beside it.
+        var cancelled = runs.Where(r => r.Status == PayrollStatus.Cancelled && r.BranchId == request.BranchId).MaxBy(r => r.Id);
+        var existing = cancelled == null ? null : await _payrollRepository.GetWithPayslipsAsync(cancelled.Id, cancellationToken);
+        var run = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear, request.BranchId);
         var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
 
         if (existing == null)

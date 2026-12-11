@@ -11,9 +11,9 @@ export function useMyFieldDay(date: string) {
   return useSWR(keys.fieldMe(company, date), () => svc.myDay(date));
 }
 
-export function useFieldBoard(date: string) {
+export function useFieldBoard(date: string, allCompanies = false) {
   const company = useActiveCompanyUuid();
-  return useSWR(keys.fieldBoard(company, date), () => svc.board(date), { refreshInterval: 60_000 });
+  return useSWR(keys.fieldBoard(company, date, allCompanies), () => svc.board(date, allCompanies), { refreshInterval: 60_000 });
 }
 
 /** One person's day; pass null to wait. */

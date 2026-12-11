@@ -131,19 +131,22 @@ public class FieldTrackingController : ControllerBase
     #region Team field work
 
     /// <summary>
-    /// Gets everyone the caller may see who checked in or shared a location on a day, with where they were last seen, whether they
-    /// are online (seen in the last 15 minutes), their open visit and kilometres.
+    /// Gets everyone the caller may see who checked in or shared a location on a day, with their company, where they were last seen,
+    /// whether they are online (seen in the last 15 minutes), their open visit and kilometres. The map uses the same rows. With
+    /// <paramref name="allCompanies"/> it covers every company the caller may use (FR-27.4), each by the same rule as the active one.
     /// </summary>
     /// <param name="date">The day; today (India time) when empty.</param>
+    /// <param name="allCompanies">True for every company the caller may use; false (the default) for the active company only.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The board.</returns>
     [HttpGet("board")]
     [Authorize(Policy = PolicyNames.Field.View)]
-    public async Task<ApiResponse<FieldBoardDto>> GetBoard([FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new GetFieldBoardQuery(date), cancellationToken);
+    public async Task<ApiResponse<FieldBoardDto>> GetBoard([FromQuery] DateOnly? date = null, [FromQuery] bool allCompanies = false, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetFieldBoardQuery(date, allCompanies), cancellationToken);
 
     /// <summary>
-    /// Gets one person's field day, when the caller may see them.
+    /// Gets one person's field day, when the caller may see them. The person may be in any company the caller may use, so a row of
+    /// the all-companies board opens too; the caller's right to see them is worked out in the person's company.
     /// </summary>
     /// <param name="employeeId">The employee.</param>
     /// <param name="date">The day; today (India time) when empty.</param>

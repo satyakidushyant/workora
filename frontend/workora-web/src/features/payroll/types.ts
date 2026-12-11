@@ -18,6 +18,9 @@ export interface PayrollRun {
   id: number;
   uuid: string;
   companyId: number;
+  /** Null for a run of the whole company (FR-28.1). */
+  branchId?: number | null;
+  branchName?: string | null;
   periodMonth: number;
   periodYear: number;
   status: PayrollStatusCode;
@@ -196,4 +199,17 @@ export interface OffCycleInput {
   periodYear: number;
   reason: string;
   lines: OffCycleLine[];
+}
+
+/** A run's link and status, as the month's coverage shows it. */
+export interface CoverageRun { runId: number; uuid: string; status: PayrollStatusCode }
+
+/** How a month is paid: by one company-wide run, branch by branch, or not yet (FR-28.1). */
+export interface PayrollCoverage {
+  year: number;
+  month: number;
+  mode: 'none' | 'company' | 'branches';
+  companyRun: CoverageRun | null;
+  branches: { branchId: number; branchName: string; employeeCount: number; run: CoverageRun | null }[];
+  employeesWithoutBranch: number;
 }

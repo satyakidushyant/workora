@@ -51,13 +51,13 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
             return Fail(missing);
         }
 
-        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
-        if (!StatutoryRules.IsFinal(run))
+        var runs = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
+        if (!StatutoryRules.IsFinal(runs))
         {
             return Fail(ComplianceMessages.StatutoryPayrollNotApproved);
         }
 
-        var report = StatutoryRules.BuildReport(request.Month, request.Year, run);
+        var report = StatutoryRules.BuildReport(request.Month, request.Year, runs);
         return request.Kind switch
         {
             StatutoryReturnKind.EpfEcr => BuildEcr(report, registration),

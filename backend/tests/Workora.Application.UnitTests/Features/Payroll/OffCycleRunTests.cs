@@ -31,6 +31,8 @@ public class OffCycleRunTests
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
         _payroll.Setup(p => p.GetCompanyEmployeesAsync(Company, It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((int _, IReadOnlyCollection<int> ids, CancellationToken _) => ids.Where(i => i < 100).Select(i => Person(i, $"Person {i}")).ToList());
+        _payroll.Setup(p => p.GetRegularRunsForPeriodAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<PayrollRun>());
         _payroll.Setup(p => p.AddAsync(It.IsAny<PayrollRun>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((PayrollRun r, CancellationToken _) => { _added = r; return r; });
     }
@@ -62,7 +64,7 @@ public class OffCycleRunTests
         if (status is PayrollStatus.Approved or PayrollStatus.Disbursed) run.Approve(1);
         if (status == PayrollStatus.Disbursed) run.Disburse();
         if (status == PayrollStatus.Cancelled) run.Cancel();
-        _payroll.Setup(p => p.GetByPeriodAsync(Company, 3, 2027, It.IsAny<CancellationToken>())).ReturnsAsync(run);
+        _payroll.Setup(p => p.GetRegularRunsForPeriodAsync(Company, 3, 2027, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { run });
     }
 
     private CreateOffCycleRunCommandHandler Handler() => new(_payroll.Object, _tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>());

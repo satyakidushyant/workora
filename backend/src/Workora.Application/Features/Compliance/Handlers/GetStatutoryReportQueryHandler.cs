@@ -29,7 +29,7 @@ public class GetStatutoryReportQueryHandler : IRequestHandler<GetStatutoryReport
     public async Task<ApiResponse<StatutoryReportDto>> Handle(GetStatutoryReportQuery request, CancellationToken cancellationToken)
     {
         var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
-        var run = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
-        return ApiResponse<StatutoryReportDto>.Success(StatutoryRules.BuildReport(request.Month, request.Year, run));
+        var runs = await _payrollRepository.GetForStatutoryAsync(companyId, request.Month, request.Year, cancellationToken);
+        return ApiResponse<StatutoryReportDto>.Success(StatutoryRules.BuildReport(request.Month, request.Year, runs));
     }
 }

@@ -8,7 +8,7 @@ using Workora.Domain.Interfaces;
 namespace Workora.Application.Features.Payroll.Common;
 
 /// <summary>
-/// Fills a payroll run with one payslip per employee of the run's company who was employed in the month and has
+/// Fills a payroll run with one payslip per employee of the run's company (or of its branch, for a branch run) who was employed in the month and has
 /// a salary structure assigned for it, including approved overtime, approved expense claims and due loan
 /// instalments. Used when a run is created and recalculated, and to check a run is still current before approval.
 /// </summary>
@@ -111,7 +111,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     /// </summary>
     public async Task<Calculation> CalculateAsync(PayrollRun run, CancellationToken cancellationToken)
     {
-        var employees = await _employeeRepository.GetExportListAsync(companyId: run.CompanyId, cancellationToken: cancellationToken);
+        var employees = await _employeeRepository.GetExportListAsync(branchId: run.BranchId, companyId: run.CompanyId, cancellationToken: cancellationToken);
         var monthEnd = new DateOnly(run.PeriodYear, run.PeriodMonth, DateTime.DaysInMonth(run.PeriodYear, run.PeriodMonth));
         // Encashments and arrears approved before the month ended (in India) are paid this month.
         var afterMonth = new DateTimeOffset(monthEnd.AddDays(1).ToDateTime(TimeOnly.MinValue), TimeSpan.FromHours(5.5)).ToUniversalTime();
@@ -127,7 +127,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeFirstRateHours, cancellationToken),
             await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeHigherRate, cancellationToken),
             await _settings.GetAsync(run.CompanyId, CompanySettingCatalog.OvertimeDayOffRate, cancellationToken));
-        var inCompany = employees.Where(e => e.CompanyId == run.CompanyId).ToList();
+        // A branch run pays only that branch's people; a company-wide run pays everyone of the company (FR-28.1).
+        var inCompany = PayrollRunScope.Members(employees, run.CompanyId, run.BranchId).ToList();
         // Days off matter only when they have their own overtime rate.
         var byId = inCompany.ToDictionary(e => e.Id);
         var daysOff = overtimeRules.DayOffRate > 0

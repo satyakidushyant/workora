@@ -19,8 +19,13 @@ public class PayrollRunConfiguration : IEntityTypeConfiguration<PayrollRun>
         builder.ToTable("payroll_runs");
         builder.HasKey(x => x.Id);
 
-        // One regular run per company and month; off-cycle adjustment runs are not limited.
-        builder.HasIndex(x => new { x.CompanyId, x.PeriodMonth, x.PeriodYear }).IsUnique().HasFilter("run_type = 1");
+        // FR-28.1: a month is paid by one company-wide regular run or by one regular run per branch. Cancelled runs and off-cycle
+        // adjustment runs are not limited. That a month is not run both ways is checked under the payroll month lock.
+        builder.HasIndex(x => new { x.CompanyId, x.PeriodYear, x.PeriodMonth })
+            .IsUnique().HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NULL");
+        builder.HasIndex(x => new { x.CompanyId, x.PeriodYear, x.PeriodMonth, x.BranchId })
+            .IsUnique().HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NOT NULL");
+        builder.HasOne(x => x.Branch).WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
         builder.Property(x => x.RunType).HasDefaultValue(PayrollRunType.Regular).HasSentinel(PayrollRunType.Regular);
         builder.Property(x => x.Reason).HasMaxLength(500);
 

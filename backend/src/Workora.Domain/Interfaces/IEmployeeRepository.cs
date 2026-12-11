@@ -35,6 +35,12 @@ public interface IEmployeeRepository : IRepository<Employee>
     Task<Employee?> GetByUserIdAsync(int userId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets every employee record linked to a user in the companies the caller may use (one per company the person works or
+    /// worked in), without relations (read only).
+    /// </summary>
+    Task<IReadOnlyList<Employee>> GetAllByUserIdAsync(int userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets an employee with fully loaded relations (Department, Designation, Branch, Manager, Contacts, BankDetails).
     /// </summary>
     Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default);

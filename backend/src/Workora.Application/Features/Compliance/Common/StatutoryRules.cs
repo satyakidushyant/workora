@@ -45,12 +45,22 @@ public static class StatutoryRules
     public static bool IsFinal(PayrollRun? run) => run?.Status is PayrollStatus.Approved or PayrollStatus.Disbursed;
 
     /// <summary>
-    /// Builds the month's report. Rows are only filled from an approved or paid run.
+    /// True when the month has regular runs and every one is approved or paid: the company-wide run, or every branch run when the
+    /// month is run branch by branch (FR-28.1).
     /// </summary>
-    public static StatutoryReportDto BuildReport(int month, int year, PayrollRun? run)
+    public static bool IsFinal(IReadOnlyCollection<PayrollRun> runs) => runs.Count > 0 && runs.All(IsFinal);
+
+    /// <summary>
+    /// Builds the month's report from its regular runs that are not cancelled (one company-wide run, or one per branch). Rows are
+    /// only filled once every run is approved or paid. The run named is the first one still waiting, else the first one.
+    /// </summary>
+    public static StatutoryReportDto BuildReport(int month, int year, IReadOnlyCollection<PayrollRun> runs)
     {
-        var rows = IsFinal(run)
-            ? run!.Payslips.Select(p => BuildRow(p, month, year)).OrderBy(r => r.EmployeeCode, StringComparer.OrdinalIgnoreCase).ToList()
+        var final = IsFinal(runs);
+        var run = runs.FirstOrDefault(r => !IsFinal(r)) ?? runs.FirstOrDefault();
+        var rows = final
+            ? runs.SelectMany(r => r.Payslips).Select(p => BuildRow(p, month, year))
+                .OrderBy(r => r.EmployeeCode, StringComparer.OrdinalIgnoreCase).ToList()
             : new List<StatutoryRowDto>();
 
         var pfEmployee = rows.Sum(r => r.PfEmployee);
@@ -66,7 +76,7 @@ public static class StatutoryRules
             year,
             run?.Id,
             run?.Status,
-            IsFinal(run),
+            final,
             rows.Count,
             rows.Count(r => r.PfEmployee > 0),
             rows.Count(r => r.EsiEmployee > 0),

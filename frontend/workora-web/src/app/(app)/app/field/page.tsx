@@ -8,11 +8,13 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { Card, PageHeader } from '@workora/shared/components/ui/card';
 import { DataTable, Pagination, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState } from '@workora/shared/components/ui/feedback';
+import { SegmentedControl } from '@workora/shared/components/ui/controls';
 import { Field, Input } from '@workora/shared/components/ui/input';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useDebounce } from '@workora/shared/hooks/useDebounce';
 import { cn } from '@workora/shared/lib/utils';
+import { useSessionStore } from '@workora/shared/store/session.store';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { DayModal } from '@/features/field/components/day-modal';
 import { TeamMap } from '@/features/field/components/team-map';
@@ -25,8 +27,8 @@ import type { FieldPerson, FieldVisit } from '@/features/field/types';
 const PAGE_SIZE = 20;
 type Tab = 'board' | 'map' | 'visits' | 'travel';
 
-function Board({ date, onOpen }: { date: string; onOpen: (p: { id: number; name: string }, date: string) => void }) {
-  const { data, error, isLoading, mutate } = useFieldBoard(date);
+function Board({ date, all, onOpen }: { date: string; all: boolean; onOpen: (p: { id: number; name: string }, date: string) => void }) {
+  const { data, error, isLoading, mutate } = useFieldBoard(date, all);
   const now = new Date();
   const columns: Column<FieldPerson>[] = [
     { key: 'name', header: Msg.Employee, cell: (p) => (
@@ -34,6 +36,7 @@ function Board({ date, onOpen }: { date: string; onOpen: (p: { id: number; name:
         aria-label={p.online ? Msg.Online : Msg.Offline} role="img" />
         <span><span className="font-medium text-slate-900 dark:text-slate-100">{p.employeeName}</span><span className="block text-xs text-slate-500">{p.employeeCode}</span></span></span>
     ) },
+    ...(all ? [{ key: 'company', header: Msg.Company, cell: (p: FieldPerson) => <span className="text-sm">{p.companyName ?? '—'}</span> }] : []),
     { key: 'visit', header: Msg.OnVisit, cell: (p) => (p.openVisitClient ? <Badge tone="success">{Msg.At(p.openVisitClient)}</Badge> : <span className="text-sm text-slate-400">—</span>) },
     { key: 'seen', header: Msg.LastSeen, cell: (p) => (
       <span className="whitespace-nowrap text-sm">{seenAgo(p.lastSeenAt, now)}
@@ -60,7 +63,7 @@ function Board({ date, onOpen }: { date: string; onOpen: (p: { id: number; name:
         ))}
       </div>
       <Card>
-        <DataTable columns={columns} rows={data?.people} rowKey={(p) => String(p.employeeId)} loading={isLoading} error={error?.message}
+        <DataTable columns={columns} rows={data?.people} rowKey={(p) => `${p.companyUuid ?? ''}-${p.employeeId}`} loading={isLoading} error={error?.message}
           onRetry={() => mutate()} onRowClick={(p) => onOpen({ id: p.employeeId, name: p.employeeName }, date)}
           empty={<EmptyState title={Msg.NobodyOut} />} />
       </Card>
@@ -106,8 +109,11 @@ function FieldTeam() {
   const today = dayOf(new Date());
   const [tab, setTab] = useState<Tab>('board');
   const [date, setDate] = useState(today);
+  const manyCompanies = useSessionStore((s) => (s.me?.companies.length ?? 0) > 1);
+  const [scope, setScope] = useState<'one' | 'all'>('one');
+  const all = manyCompanies && scope === 'all';
   const [open, setOpen] = useState<{ person: { id: number; name: string }; date: string } | null>(null);
-  const { data } = useFieldBoard(date);
+  const { data } = useFieldBoard(date, all);
   const show = (person: { id: number; name: string }, d: string) => setOpen({ person, date: d });
   return (
     <>
@@ -122,12 +128,16 @@ function FieldTeam() {
             </button>
           ))}
         </div>
+        {(tab === 'board' || tab === 'map') && manyCompanies && (
+          <SegmentedControl label={Msg.Whose} value={scope} onChange={setScope} className="mb-0.5"
+            options={[{ value: 'one', label: Msg.ThisCompany }, { value: 'all', label: Msg.AllMyCompanies }]} />
+        )}
         {(tab === 'board' || tab === 'map') && (
           <Field label={Msg.Date} htmlFor="fb-date"><Input id="fb-date" type="date" className="w-44" max={today} value={date} onChange={(e) => setDate(e.target.value || today)} /></Field>
         )}
       </div>
-      {tab === 'board' ? <Board date={date} onOpen={show} />
-        : tab === 'map' ? <Card className="p-2"><TeamMap people={data?.people ?? []} onOpen={(p) => show({ id: p.employeeId, name: p.employeeName }, date)} /></Card>
+      {tab === 'board' ? <Board date={date} all={all} onOpen={show} />
+        : tab === 'map' ? <Card className="p-2"><TeamMap people={data?.people ?? []} showCompany={all} onOpen={(p) => show({ id: p.employeeId, name: p.employeeName }, date)} /></Card>
         : tab === 'visits' ? <Visits onOpen={show} /> : <TravelReport />}
       <DayModal person={open?.person ?? null} date={open?.date ?? date} onOpenChange={(v) => !v && setOpen(null)} />
     </>

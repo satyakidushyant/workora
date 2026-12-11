@@ -71,4 +71,32 @@ public static class PayrollMessages
     public const string EmployeeNotInCompany = "One of the employees is not in this company.";
     public const string NetPayBelowZeroFormat = "Recoveries for {0} are more than the amounts paid; net pay cannot be below zero.";
     public const string RunIsBusy = "Someone else is working on this month's payroll right now. Wait a moment and try again.";
+
+    /// <summary>A company-wide run was asked for a month already run for the whole company; {0} is the month.</summary>
+    public const string MonthRunForCompanyFormat =
+        "{0} already has a payroll run for the whole company. Open it to calculate it again, or cancel it to start over.";
+
+    /// <summary>A company-wide run was asked for a month run branch by branch; {0} is the month, {1} the branches.</summary>
+    public const string MonthRunByBranchesFormat =
+        "{0} is already run branch by branch ({1}). Run the remaining branches one by one, or cancel those runs to run the whole company.";
+
+    /// <summary>A branch run was asked for a month run for the whole company; {0} is the month, {1} the branch.</summary>
+    public const string MonthRunForCompanyNotBranchFormat =
+        "{0} is already run for the whole company, so {1} cannot be run on its own. Cancel the company run to run branch by branch.";
+
+    /// <summary>A branch run was asked for a branch that already has one; {0} is the month, {1} the branch.</summary>
+    public const string BranchAlreadyRunFormat =
+        "{0} already has a payroll run for {1}. Open it to calculate it again, or cancel it to start over.";
+
+    /// <summary>The branch asked for is not an active branch of the company.</summary>
+    public const string ChooseActiveBranch = "Choose an active branch of this company.";
+
+    /// <summary>The branch id is not valid.</summary>
+    public const string ValidBranchIdIsRequired = "Choose a branch, or leave it empty to run the whole company.";
+
+    /// <summary>A branch run's name in notices; {0} is the month, {1} the branch.</summary>
+    public const string RunOfBranchFormat = "{0} ({1})";
+
+    /// <summary>The coverage of a month was read.</summary>
+    public const string CoverageRetrieved = "Payroll coverage for the month retrieved.";
 }

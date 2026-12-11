@@ -5,6 +5,9 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// <summary>
 /// A payroll run with its payslips.
 /// </summary>
+/// <remarks>
+/// <c>BranchId</c> and <c>BranchName</c> name the branch a regular run pays; both are null for a company-wide run (FR-28.1).
+/// </remarks>
 public record PayrollRunDetailDto(
     int Id,
     Guid Uuid,
@@ -22,7 +25,9 @@ public record PayrollRunDetailDto(
     IReadOnlyList<PayslipDto> Payslips,
     DateTimeOffset CreatedAt,
     PayrollRunType RunType = PayrollRunType.Regular,
-    string? Reason = null)
+    string? Reason = null,
+    int? BranchId = null,
+    string? BranchName = null)
 {
     /// <summary>
     /// Employees employed in the month who got no payslip because no salary is assigned (only set right after a calculation).

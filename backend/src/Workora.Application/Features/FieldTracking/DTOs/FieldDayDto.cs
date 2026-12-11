@@ -17,7 +17,7 @@ public sealed record FieldDayDto(
     DateTimeOffset? LastSeenAt,
     int? Battery);
 
-/// <summary>One person on the field board.</summary>
+/// <summary>One person on the field board, with their company (FR-27.4: the board may cover several companies).</summary>
 public sealed record FieldPersonDto(
     int EmployeeId,
     string EmployeeName,
@@ -29,7 +29,9 @@ public sealed record FieldPersonDto(
     string? OpenVisitClient,
     int Visits,
     decimal Km,
-    int? Battery);
+    int? Battery,
+    Guid? CompanyUuid = null,
+    string? CompanyName = null);
 
 /// <summary>Everyone who worked in the field on a day, with totals.</summary>
 public sealed record FieldBoardDto(
