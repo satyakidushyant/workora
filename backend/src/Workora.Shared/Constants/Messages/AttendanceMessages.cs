@@ -49,4 +49,6 @@ public static class AttendanceMessages
     public const string CorrectionSentToHr = "Approved. The correction now waits for HR.";
     public const string CorrectionActionNotAllowed = "Only the employee's manager or HR can decide this correction.";
     public const string RemarksTooLong = "Keep the note to 500 characters.";
+    public const string CalendarYearRangeFormat = "Choose a year from {0} to {1}.";
+    public const string CalendarMonthRange = "Choose a month from 1 to 12.";
 }

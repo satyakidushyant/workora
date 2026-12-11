@@ -5,6 +5,13 @@ namespace Workora.Shared.Constants.Authorization;
 /// </summary>
 public static class PolicyNames
 {
+    /// <summary>Policies of the <c>announcements</c> permissions.</summary>
+    public static class Announcements
+    {
+        /// <summary><c>announcements.manage</c>: post, change and delete company announcements. Reading the current ones needs no permission.</summary>
+        public const string Manage = "announcements.manage";
+    }
+
     /// <summary>Policies of the <c>assets</c> permissions.</summary>
     public static class Assets
     {

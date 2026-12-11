@@ -105,6 +105,8 @@ public static class DependencyInjection
         services.AddScoped<IPushSubscriptionRepository, PushSubscriptionRepository>();
         services.AddScoped<IAttendanceDeviceRepository, AttendanceDeviceRepository>();
         services.AddScoped<IQrPointRepository, QrPointRepository>();
+        services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
+        services.AddScoped<IMyPeopleReader, MyPeopleReader>();
         services.AddScoped<IPlatformUserRepository, PlatformUserRepository>();
         services.AddScoped<IPlatformBroadcastRepository, PlatformBroadcastRepository>();
         services.AddScoped<IEmailTemplateRepository, EmailTemplateRepository>();

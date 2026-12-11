@@ -2,6 +2,7 @@ import { api } from '@workora/shared/lib/axios';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse } from '@workora/shared/types/api';
 import type { PaymentStatusCode, PayrollStatusCode } from '@/features/payroll/types';
+import type { MyPeople } from '../people';
 
 /** The latest payroll run of a company that was not cancelled. */
 export interface PayrollStanding { year: number; month: number; status: PayrollStatusCode }
@@ -58,4 +59,5 @@ export interface MyDashboard { latestPayslip: MyLatestPayslip | null; pending: P
 export const dashboardService = {
   overview: async () => unwrap(await api.get<ApiResponse<DashboardOverview>>('/api/v1/dashboard/overview')),
   mine: async () => unwrap(await api.get<ApiResponse<MyDashboard>>('/api/v1/dashboard/me')),
+  people: async () => unwrap(await api.get<ApiResponse<MyPeople>>('/api/v1/dashboard/me/people')),
 };

@@ -100,6 +100,15 @@ public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveReq
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<LeaveRequest>> GetApprovedForEmployeeAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<LeaveRequest>()
+            .AsNoTracking()
+            .Include(l => l.LeaveType)
+            .Where(l => l.EmployeeId == employeeId && l.Status == LeaveRequestStatus.Approved && l.StartDate <= endDate && l.EndDate >= startDate)
+            .OrderBy(l => l.StartDate)
+            .ToListAsync(cancellationToken);
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<LeaveType>> GetLeaveTypesAsync(int? companyId = null, CancellationToken cancellationToken = default)
     {
         var query = _dbContext.Set<LeaveType>().AsNoTracking().AsQueryable();

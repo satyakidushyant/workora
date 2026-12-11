@@ -25,6 +25,7 @@ import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { visibleRequests } from '../my-requests';
 import { dashboardService, type MyDashboard } from '../services/dashboard.service';
+import { AnniversariesWidget, AnnouncementsWidget, BirthdaysWidget, HolidaysWidget, OutTodayWidget, RecentLeavesWidget } from './people-widgets';
 
 function PayslipCard({ d }: { d: MyDashboard }) {
   const p = d.latestPayslip;
@@ -92,6 +93,8 @@ export function EmployeeDashboard() {
   const canSeePay = useHasPermission(Permissions.PayrollSelf);
   const { data, error, isLoading, mutate } = useSWR(linked ? keys.myDashboard(company) : null, dashboardService.mine);
   const balances = useMyLeaveBalances(linked && hasLeave && canApply ? 0 : null);
+  const people = useSWR(linked ? keys.myPeople(company) : null, dashboardService.people);
+  const p = people.data;
 
   if (!linked) return <NotLinked />;
   return (
@@ -101,13 +104,29 @@ export function EmployeeDashboard() {
         {hasPayroll && canSeePay && (error ? null : isLoading || !data ? <Skeleton className="h-48" /> : <PayslipCard d={data} />)}
       </div>
       {error && <ErrorState message={error.message} onRetry={() => mutate()} />}
+      {people.error ? <ErrorState message={people.error.message} onRetry={() => people.mutate()} />
+        : !p ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-44" />)}</div>
+        : (
+          <>
+            {p.announcements.length > 0 && <AnnouncementsWidget p={p} />}
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              <BirthdaysWidget p={p} />
+              <AnniversariesWidget p={p} />
+              <HolidaysWidget p={p} />
+            </div>
+          </>
+        )}
       {hasLeave && canApply && (
         <section aria-labelledby="my-leave-title" className="space-y-3">
           <h2 id="my-leave-title" className="text-lg font-normal tracking-tight text-slate-900 dark:text-slate-100">Leave balance {balances.data?.[0]?.yearName ?? ''}</h2>
           {balances.error ? <p className="text-sm text-red-600">{balances.error.message}</p> : <BalanceCards balances={balances.data} loading={balances.isLoading} />}
         </section>
       )}
-      {data && <div className="max-w-xl"><RequestsCard d={data} /></div>}
+      <div className="grid gap-5 lg:grid-cols-2">
+        {p && <OutTodayWidget p={p} />}
+        {data && <RequestsCard d={data} />}
+      </div>
+      {p && hasLeave && canApply && <RecentLeavesWidget p={p} />}
     </div>
   );
 }

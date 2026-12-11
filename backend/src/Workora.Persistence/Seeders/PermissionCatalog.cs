@@ -105,6 +105,9 @@ public static class PermissionCatalog
         new("holidays.view", "View Holidays", "Attendance", "Allows viewing company holiday calendar"),
         new("holidays.manage", "Manage Holidays", "Attendance", "Allows creating, updating, and importing holidays"),
 
+        // Announcements (reading the current ones needs no permission)
+        new("announcements.manage", "Manage Announcements", "Announcements", "Allows posting, changing and deleting company announcements"),
+
         // Attendance Module
         new("attendance.view", "View Attendance", "Attendance", "Allows viewing employee attendance records, history, and live presence"),
         new("attendance.manage", "Manage Attendance", "Attendance", "Allows importing punches and configuring policies"),

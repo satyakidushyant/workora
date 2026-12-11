@@ -170,6 +170,19 @@ public class AttendanceController : ControllerBase
         => await _mediator.Send(new GetMyAttendanceSummaryQuery(year, month), cancellationToken);
 
     /// <summary>
+    /// Gets the caller's own attendance month: every day with its status (present, half day, absent, leave, holiday, weekly off, field
+    /// or nothing yet), check-in and check-out times on the branch's clock, and the totals.
+    /// </summary>
+    /// <param name="year">The year (2000-2100).</param>
+    /// <param name="month">The month (1-12).</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The month calendar.</returns>
+    [HttpGet("me/calendar")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<MyAttendanceCalendarDto>> GetMyAttendanceCalendar([FromQuery] int year, [FromQuery] int month, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyAttendanceCalendarQuery(year, month), cancellationToken);
+
+    /// <summary>
     /// Gets the caller's own correction requests.
     /// </summary>
     /// <param name="query">Paging and status filter.</param>

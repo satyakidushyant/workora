@@ -33,4 +33,14 @@ public class MyDashboardController : ControllerBase
     [HttpGet]
     public async Task<ApiResponse<MyDashboardDto>> Get(CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetMyDashboardQuery(), cancellationToken);
+
+    /// <summary>
+    /// Gets the people widgets: colleagues' birthdays and work anniversaries in the next 30 days, the next holidays, who is out today,
+    /// the caller's latest leave requests and the current announcements. Works without an employee record (no own leave then).
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The people widgets.</returns>
+    [HttpGet("people")]
+    public async Task<ApiResponse<MyPeopleDto>> GetPeople(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetMyPeopleQuery(), cancellationToken);
 }

@@ -107,6 +107,7 @@ export const Permissions = {
   ExitsManage: 'exits.manage',
   HolidaysView: 'holidays.view',
   HolidaysManage: 'holidays.manage',
+  AnnouncementsManage: 'announcements.manage',
   FinancialYearsView: 'financialyears.view',
   FinancialYearsManage: 'financialyears.manage',
   FieldTrack: 'field.track',

@@ -410,6 +410,11 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<QrPoint> QrPoints { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the Announcements table.
+    /// </summary>
+    public DbSet<Announcement> Announcements { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the PlatformBroadcasts table (platform data, FR-37.5).
     /// </summary>
     public DbSet<PlatformBroadcast> PlatformBroadcasts { get; set; } = null!;

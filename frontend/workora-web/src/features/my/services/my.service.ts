@@ -1,4 +1,5 @@
 import { api } from '@workora/shared/lib/axios';
+import type { MyAttendanceCalendar } from '@/features/my/calendar';
 import { unwrap } from '@workora/shared/lib/api-error';
 import type { ApiResponse, PagedResult } from '@workora/shared/types/api';
 import type { CheckInOptions } from '@/features/attendance/punch';
@@ -38,6 +39,8 @@ export const myService = {
   checkInOptions: async () => unwrap(await api.get<ApiResponse<CheckInOptions>>('/api/v1/attendance/check-in-options')),
   attendance: async (startDate: string, endDate: string) =>
     unwrap(await api.get<ApiResponse<AttendanceRecord[]>>('/api/v1/attendance/me', { params: { startDate, endDate } })),
+  calendar: async (year: number, month: number) =>
+    unwrap(await api.get<ApiResponse<MyAttendanceCalendar>>('/api/v1/attendance/me/calendar', { params: { year, month } })),
   summary: async (year: number, month: number) =>
     unwrap(await api.get<ApiResponse<AttendanceSummary>>('/api/v1/attendance/me/summary', { params: { year, month } })),
   corrections: async (q: { pageNumber: number; pageSize: number; status?: CorrectionStatusCode }) =>

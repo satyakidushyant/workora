@@ -267,6 +267,9 @@ public sealed class DatabaseSeeder
                     // Holidays
                     code.StartsWith("holidays.") ||
 
+                    // Announcements
+                    code.StartsWith("announcements.") ||
+
                     // Financial years
                     code.StartsWith("financialyears.") ||
 

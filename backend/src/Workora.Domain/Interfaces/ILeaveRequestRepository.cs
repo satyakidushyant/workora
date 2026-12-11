@@ -73,4 +73,14 @@ public interface ILeaveRequestRepository : IRepository<LeaveRequest>
     /// Checks whether another leave type of the company already uses the code.
     /// </summary>
     Task<bool> IsLeaveTypeCodeTakenAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets an employee's approved leave requests that overlap a date range, with their leave type, by first day.
+    /// </summary>
+    /// <param name="employeeId">The employee.</param>
+    /// <param name="startDate">First day of the range.</param>
+    /// <param name="endDate">Last day of the range.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>The approved requests.</returns>
+    Task<IReadOnlyList<LeaveRequest>> GetApprovedForEmployeeAsync(int employeeId, DateOnly startDate, DateOnly endDate, CancellationToken cancellationToken = default);
 }

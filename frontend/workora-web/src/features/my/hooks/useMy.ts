@@ -26,6 +26,11 @@ export function useMyAttendance(enabled: boolean, start: string, end: string) {
   return useSWR(enabled ? keys.myAttendance(company, start, end) : null, () => myService.attendance(start, end));
 }
 
+export function useMyAttendanceCalendar(enabled: boolean, year: number, month: number) {
+  const company = useActiveCompanyUuid();
+  return useSWR(enabled ? keys.myAttendanceCalendar(company, year, month) : null, () => myService.calendar(year, month));
+}
+
 export function useMyAttendanceSummary(enabled: boolean, year: number, month: number) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.myAttendanceSummary(company, year, month) : null, () => myService.summary(year, month));

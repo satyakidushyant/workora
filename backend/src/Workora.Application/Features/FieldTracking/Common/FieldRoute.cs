@@ -65,6 +65,9 @@ public static class FieldDay
     /// <summary>Today's date on India time.</summary>
     public static DateOnly Today(DateTimeOffset utcNow) => DateOnly.FromDateTime(utcNow.ToOffset(Offset).DateTime);
 
+    /// <summary>The field day (India time) a moment falls on, such as a visit's check-in.</summary>
+    public static DateOnly DateOf(DateTimeOffset moment) => DateOnly.FromDateTime(moment.ToOffset(Offset).DateTime);
+
     /// <summary>The start of the day and the start of the next day, in UTC (the database stores UTC only).</summary>
     public static (DateTimeOffset From, DateTimeOffset To) Bounds(DateOnly date)
     {
