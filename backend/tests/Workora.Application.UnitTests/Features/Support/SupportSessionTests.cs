@@ -40,7 +40,7 @@ public class SupportSessionTests
         _clock.Setup(c => c.UtcNow).Returns(Now);
         _tokens.Setup(t => t.GenerateRefreshToken()).Returns("raw-code");
         _tokens.Setup(t => t.HashToken(It.IsAny<string>())).Returns<string>(s => "hash:" + s);
-        _tokens.Setup(t => t.GenerateAccessToken(It.IsAny<User>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null)).Returns("access");
+        _tokens.Setup(t => t.GenerateAccessToken(It.IsAny<User>(), It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null, It.IsAny<Guid>())).Returns("access");
         _tenants.Setup(t => t.GetByUuidAsync(TenantUuid, It.IsAny<CancellationToken>())).ReturnsAsync(new TenantInfo(7, TenantUuid, "GLOBEX", "Globex", TenantStatus.Trial, new[]
         {
             new TenantCompanyInfo(12, Guid.NewGuid(), "C2", "Second", true),
@@ -128,7 +128,7 @@ public class SupportSessionTests
         s.CompanyUuid.Should().Be(FirstCompany);
         s.Reason.Should().Be("Ticket 42: payroll");
         s.AllowChanges.Should().BeFalse();
-        _tokens.Verify(t => t.GenerateAccessToken(_staff, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null));
+        _tokens.Verify(t => t.GenerateAccessToken(_staff, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null, It.IsAny<Guid>()));
         _refreshTokens.Verify(r => r.AddAsync(It.Is<RefreshToken>(t => t.TokenHash == "hash:raw-code" && t.ExpiresAt == Now.AddDays(1)), It.IsAny<CancellationToken>()));
         _tenantContext.Verify(t => t.SetSystem());
     }

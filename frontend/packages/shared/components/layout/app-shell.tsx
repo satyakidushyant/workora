@@ -18,8 +18,10 @@ export const roundButton =
  * company switcher there); `headerEnd` sits before the account menu (the portal puts the notification bell there).
  * `contentKey` remounts the page when it changes (the tenant portal passes the active company).
  */
-export function AppShell({ navigation, homeLabel, banners, headerStart, headerEnd, contentKey, children }: {
-  navigation: NavGroup[]; homeLabel: string; banners?: ReactNode; headerStart?: ReactNode; headerEnd?: ReactNode; contentKey?: string; children: ReactNode;
+export function AppShell({ navigation, homeLabel, banners, headerStart, headerEnd, contentKey, sessionsHref, children }: {
+  navigation: NavGroup[]; homeLabel: string; banners?: ReactNode; headerStart?: ReactNode; headerEnd?: ReactNode; contentKey?: string;
+  /** Page listing the user's signed-in devices, linked from the account menu. */
+  sessionsHref?: string; children: ReactNode;
 }) {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   return (
@@ -33,7 +35,7 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, headerEn
               <Menu className="h-5 w-5" />
             </button>
             <div className="flex min-w-0 items-center gap-3">{headerStart ?? <span className="truncate text-sm text-slate-600 dark:text-slate-300">{homeLabel}</span>}</div>
-            <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
+            <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu sessionsHref={sessionsHref} /></div>
           </div>
         </header>
         <div aria-hidden className="h-[4.75rem]" />

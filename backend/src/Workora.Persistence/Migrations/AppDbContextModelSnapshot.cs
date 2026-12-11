@@ -6176,15 +6176,15 @@ namespace Workora.Persistence.Migrations
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_payroll_runs_tenant_id");
 
-                    b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth", "BranchId")
-                        .IsUnique()
-                        .HasDatabaseName("ix_payroll_runs_company_id_period_year_period_month_branch_id")
-                        .HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NOT NULL");
-
                     b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth")
                         .IsUnique()
                         .HasDatabaseName("ix_payroll_runs_company_id_period_year_period_month")
                         .HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NULL");
+
+                    b.HasIndex("CompanyId", "PeriodYear", "PeriodMonth", "BranchId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payroll_runs_company_id_period_year_period_month_branch_id")
+                        .HasFilter("run_type = 1 AND status <> 5 AND branch_id IS NOT NULL");
 
                     b.ToTable("payroll_runs", (string)null);
                 });
@@ -7253,6 +7253,14 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
 
+                    b.Property<DateTimeOffset>("SessionStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("session_started_at");
+
+                    b.Property<Guid>("SessionUuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("session_uuid");
+
                     b.Property<int?>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");
@@ -7280,6 +7288,9 @@ namespace Workora.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_refresh_tokens");
+
+                    b.HasIndex("SessionUuid")
+                        .HasDatabaseName("ix_refresh_tokens_session_uuid");
 
                     b.HasIndex("TenantId")
                         .HasDatabaseName("ix_refresh_tokens_tenant_id");

@@ -1054,6 +1054,7 @@ sequenceDiagram
 | `role` | string[] | all | Role names |
 | `permission` | string[] | all | Permission codes `{module}.{action}` |
 | `sv` | int | all | Security-stamp version |
+| `sid` | Guid | all (since 2026-12-11) | Sign-in session (`refresh_tokens.session_uuid`); a signed-out session is refused at once (FR-03.6, §12.3) |
 
 ```json
 {
@@ -1361,6 +1362,8 @@ As built (2026-12-04). Still company-scoped (`company_id`), not yet `tenant_id`,
 - `expiry_date` (timestamptz, NOT NULL)
 - `is_revoked` (bool, NOT NULL DEFAULT false)
 - `revoked_at` (timestamptz, NULL)
+
+As built (2026-12-11), sessions (FR-03.6): `session_uuid` (uuid, NOT NULL, index `ix_refresh_tokens_session_uuid`) and `session_started_at` (timestamptz, NOT NULL), both carried over on rotation; `created_at` is when the token was issued (last activity of the session). Migration `AddRefreshTokenSessions` backfills old rows from `uuid` and `created_at`. See §12.3.
 
 #### `password_reset_tokens`
 - `user_id` (int, FK to `users`, NOT NULL)
@@ -2139,6 +2142,7 @@ Workora.Application/Features/{Module}/
 - **Commands**: `LoginCommand`, `RefreshTokenCommand`, `SwitchCompanyCommand` *(new)*, `LogoutCommand`, `LogoutAllDevicesCommand`, `ForgotPasswordCommand`, `ResetPasswordCommand`, `ChangePasswordCommand`
 - **Queries**: `GetMyProfileQuery` (`/auth/me`, contract §9.2), `ListMyActiveSessionsQuery`
 - **Invariants**: Login/forgot-password run without tenant context and set it from the loaded user; tenant status checked at login and refresh; tokens carry `tid`/`cid`/`utype`/`sv` (§9.1–9.2). 5-attempt / 15-minute lockout (`FR-03.5`).
+- **As built (2026-12-11), own sessions (FR-03.6)**: `refresh_tokens` has `session_uuid` (uuid, indexed `ix_refresh_tokens_session_uuid`) and `session_started_at` (timestamptz), migration `AddRefreshTokenSessions` (existing rows: `session_uuid = uuid`, `session_started_at = created_at`). `RefreshToken.Create` starts a session (login, support session); `RefreshToken.Rotate` revokes the token and returns the next one with the same session (refresh, and switch-company, which goes through `RefreshTokenCommand`). A token's `created_at` is when it was issued, so the newest active token of a session gives `lastActiveAt`. The access token carries claim `sid` (`TenancyClaims.SessionId`) = the session uuid; `ICurrentUserService.SessionId` reads it (also under the mapped `ClaimTypes.Sid`). `MySessionHandlers` (list, `RevokeMySessionCommand`, `RevokeOtherSessionsCommand`, policy `auth.sessions` = any signed-in user) run in the system scope and always filter by the caller's user id, so organization users, Workora staff and staff in support mode see their own tokens; another user's session gives `404` (`AuthMessages.SessionNotFound`). Each sign-out is logged (`AuthLogMessages`); refresh tokens are not in the audit trail, like logout. `GET /auth/sessions` returns `id` (session uuid), `createdByIp`, `createdByUserAgent`, `expiresAt` (names kept from before), `device` (`DeviceDescription`, a small parser: browser Edge, Opera, Samsung Internet, Firefox, Chrome, Safari; system iPhone, iPad, Android, Windows, ChromeOS, macOS, Linux; "Workora" in the user agent = Workora app; else Unknown device), `signedInAt`, `lastActiveAt`, `isCurrent`; at most `SessionLimits.MaxListed` (100). Revoke answers `{ sessions, currentSessionSignedOut }`; a token without `sid` cannot tell its own session, so revoke-others then signs out every session and says `currentSessionSignedOut: true`. Immediate effect: `TenantResolutionMiddleware` (after the `sv` check, for platform and tenant users) calls `SessionRevocationCheck` with the `sid` claim; `ISessionStateProvider` (`SessionStateProvider`, own system-scope context like `TenantSnapshotProvider`) answers whether the session has an active refresh token, cached as `p:session:{uuid}` for `SessionLimits.StateCacheSeconds` (60 s), and `SessionStateCacheInterceptor` drops the entry whenever a refresh token's `is_revoked` changes (revoke, logout, logout-all, rotation). A revoked session gets `401 SESSION_REVOKED`. Tokens without `sid` (issued before this change) are not checked and work until they expire (15 minutes). With the in-memory cache and several API instances, another instance may accept the token until its cached entry expires (at most 60 s). Client address: `ClientInfo` uses `ClientAddressResolver`: when the connection's address is in `ClientInfo:TrustedProxies` (addresses or CIDR networks; empty = loopback `127.0.0.0/8` and `::1`), the IP is the first valid `X-Forwarded-For` address and the user agent is `X-Client-User-Agent`; from anyone else both headers are ignored. Values are cut to `AuditLimits.MaxIpLength` / `MaxUserAgentLength`. Used for refresh tokens, sign-in history, sign-in alerts and the support access log. Rate limiting still partitions by the connection address, so these headers cannot move a caller to another rate-limit bucket. Web: `packages/shared/components/account/sessions-card.tsx` (`SessionsCard`, `sessionsService`) on `/app/sessions` (portal) and `/sessions` (admin), linked from `UserMenu` via `AppShell`'s `sessionsHref`; the BFF (`lib/server/session.ts` `backend()`) sends `X-Client-User-Agent` and only the last `X-Forwarded-For` entry, and no bearer on refresh.
 
 ### 12.4 Users & Identity [FR-04]
 - **Primary Actor**: HR / Admin (Level 2)
@@ -2574,7 +2578,9 @@ Tenant users' `X-Tenant-Id` / `X-Company-Id` are ignored and logged as security 
 | | `/api/v1/auth/change-password` | POST | Authenticated | Change the signed-in user's password (no user id in the body; a wrong current password is a field error, not 401) |
 | | `/api/v1/auth/me` | GET | Authenticated | User, tenant, active company, companies, roles, permissions (§9.2) |
 | | `/api/v1/auth/switch-company` | POST | Authenticated | Re-issue tokens for another allowed company *(new)* |
-| | `/api/v1/auth/sessions` | GET | Authenticated | List active login devices |
+| | `/api/v1/auth/sessions` | GET | Authenticated | The caller's active sessions, one per sign-in, newest activity first, current one marked (FR-03.6) |
+| | `/api/v1/auth/sessions/{uuid}` | DELETE | Authenticated | Sign out one of the caller's sessions (this one included); another user's session is 404 (FR-03.6) |
+| | `/api/v1/auth/sessions/revoke-others` | POST | Authenticated | Sign out every session of the caller except the current one (FR-03.6) |
 | **Users** | `/api/v1/users` | GET | `users.view` | List tenant users (paged) |
 | | `/api/v1/users/{id}` | GET | `users.view` | Get user details |
 | | `/api/v1/users` | POST | `users.create` | Provision new user account |

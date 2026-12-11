@@ -38,7 +38,26 @@ public class RefreshTokenRepository : GenericRepository<RefreshToken>, IRefreshT
     public async Task<IReadOnlyList<RefreshToken>> GetActiveSessionsByUserIdAsync(int userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.RefreshTokens
+            .AsNoTracking()
             .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiresAt > DateTimeOffset.UtcNow)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RefreshToken>> GetActiveBySessionAsync(int userId, Guid sessionUuid, CancellationToken cancellationToken = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        return await _dbContext.RefreshTokens
+            .Where(rt => rt.UserId == userId && rt.SessionUuid == sessionUuid && !rt.IsRevoked && rt.ExpiresAt > now)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<RefreshToken>> GetActiveTrackedByUserIdAsync(int userId, CancellationToken cancellationToken = default)
+    {
+        var now = DateTimeOffset.UtcNow;
+        return await _dbContext.RefreshTokens
+            .Where(rt => rt.UserId == userId && !rt.IsRevoked && rt.ExpiresAt > now)
             .ToListAsync(cancellationToken);
     }
 }

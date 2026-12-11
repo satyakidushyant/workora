@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Workora.Application.Common.Interfaces;
 using Workora.Shared.Constants.Authorization;
 
@@ -36,6 +37,24 @@ public class CurrentUserService : ICurrentUserService
             }
 
             return null;
+        }
+    }
+
+    /// <summary>
+    /// Gets the sign-in session of the access token (claim <c>sid</c>; the JWT handler may map it to <see cref="ClaimTypes.Sid"/>).
+    /// </summary>
+    public Guid? SessionId
+    {
+        get
+        {
+            var user = _httpContextAccessor.HttpContext?.User;
+            var value = user?.FindFirst(TenancyClaims.SessionId)?.Value;
+            if (value == null && JsonWebTokenHandler.DefaultInboundClaimTypeMap.TryGetValue(TenancyClaims.SessionId, out var mappedType))
+            {
+                value = user?.FindFirst(mappedType)?.Value;
+            }
+
+            return Guid.TryParse(value, out var sessionId) ? sessionId : null;
         }
     }
 

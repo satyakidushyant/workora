@@ -212,10 +212,10 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             permissions = permissionsSet.ToList();
         }
 
-        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims);
         var refreshTokenStr = _tokenService.GenerateRefreshToken();
         var hashedRefreshToken = _tokenService.HashToken(refreshTokenStr);
 
+        // A sign-in starts a new session (FR-03.6); its uuid goes into the access token as the sid claim.
         var refreshTokenEntity = RefreshToken.Create(
             user.Id,
             hashedRefreshToken,
@@ -223,6 +223,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, ApiResponse<Aut
             _client.IpAddress,
             _client.UserAgent
         );
+        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims, refreshTokenEntity.SessionUuid);
 
         if (user.TenantId is { } userTenantId)
         {

@@ -92,6 +92,24 @@ describe('session handlers', () => {
     expect((await portal.startSupport(post('http://localhost:3002/api/session/support', {}))).status).toBe(400);
   });
 
+  it('sends the browser user agent and address to the backend, and no bearer on refresh (FR-03.6)', async () => {
+    const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => ok(jwt({ utype: 'tenant' })));
+    vi.stubGlobal('fetch', fetchMock);
+    const r = new NextRequest('http://localhost:3000/api/session/login', { method: 'POST', body: JSON.stringify({ email: 'a@b.test', password: 'x' }),
+      headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0) Chrome/131', 'x-forwarded-for': '6.6.6.6, 203.0.113.9' } });
+    await tenant.login(r);
+    const sent = fetchMock.mock.calls[0]![1]!.headers as Record<string, string>;
+    expect(sent['X-Client-User-Agent']).toContain('Chrome/131');
+    expect(sent['X-Forwarded-For']).toBe('203.0.113.9');
+    const refresh = post('http://localhost:3000/api/session/refresh', {}, { wk_session: 'r' });
+    refresh.headers.set('authorization', 'Bearer stale');
+    refresh.headers.set('user-agent', 'Firefox/133');
+    await tenant.refresh(refresh);
+    const again = fetchMock.mock.calls[1]![1]!.headers as Record<string, string>;
+    expect(again.Authorization).toBeUndefined();
+    expect(again['X-Client-User-Agent']).toBe('Firefox/133');
+  });
+
   it('keeps a support session across refreshes and sends no company to the backend', async () => {
     const access = jwt({ utype: 'platform' });
     const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => ok(access));

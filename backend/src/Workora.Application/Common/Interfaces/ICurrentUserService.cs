@@ -11,6 +11,11 @@ public interface ICurrentUserService
     Guid? UserId { get; }
 
     /// <summary>
+    /// Gets the sign-in session of the access token (claim <c>sid</c>), or <c>null</c> for a token issued before sessions had one.
+    /// </summary>
+    Guid? SessionId { get; }
+
+    /// <summary>
     /// Determines whether the current user is authenticated.
     /// </summary>
     bool IsAuthenticated { get; }

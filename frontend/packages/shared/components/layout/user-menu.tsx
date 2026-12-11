@@ -1,14 +1,17 @@
 'use client';
 
 import * as Menu from '@radix-ui/react-dropdown-menu';
-import { LogOut, Moon, Sun } from 'lucide-react';
+import { LogOut, MonitorSmartphone, Moon, Sun } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { signOut } from '../../lib/axios';
 import { roleLabel } from '../../lib/roles';
 import { initials } from '../../lib/utils';
 import { useSessionStore } from '../../store/session.store';
 import { useUiStore } from '../../store/ui.store';
 
-export function UserMenu() {
+/** The account menu; `sessionsHref` adds a link to the user's signed-in devices (FR-03.6). */
+export function UserMenu({ sessionsHref }: { sessionsHref?: string }) {
+  const router = useRouter();
   const me = useSessionStore((s) => s.me);
   const { theme, toggleTheme } = useUiStore();
   if (!me) return null;
@@ -32,6 +35,11 @@ export function UserMenu() {
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             {theme === 'dark' ? 'Light theme' : 'Dark theme'}
           </Menu.Item>
+          {sessionsHref && (
+            <Menu.Item className={item} onSelect={() => router.push(sessionsHref)}>
+              <MonitorSmartphone className="h-4 w-4" /> Signed-in devices
+            </Menu.Item>
+          )}
           <Menu.Item className={item} onSelect={() => void signOut()}>
             <LogOut className="h-4 w-4" /> Sign out
           </Menu.Item>

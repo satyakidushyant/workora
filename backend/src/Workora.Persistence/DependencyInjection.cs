@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<PublishDomainEventsInterceptor>();
         services.AddScoped<TenantStampingInterceptor>();
         services.AddScoped<UserAccessCacheInterceptor>();
+        services.AddScoped<SessionStateCacheInterceptor>();
         services.AddScoped<AuditTrailInterceptor>();
 
         // Row-level security (L4): opt-in, because the policies only bind a database role that does not own the tables.
@@ -41,6 +42,7 @@ public static class DependencyInjection
                        provider.GetRequiredService<PublishDomainEventsInterceptor>(),
                        provider.GetRequiredService<TenantStampingInterceptor>(),
                        provider.GetRequiredService<UserAccessCacheInterceptor>(),
+                       provider.GetRequiredService<SessionStateCacheInterceptor>(),
                        provider.GetRequiredService<AuditTrailInterceptor>());
             if (enableRls)
             {
@@ -49,6 +51,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<ITenantSnapshotProvider, TenantSnapshotProvider>();
+        services.AddScoped<ISessionStateProvider, SessionStateProvider>();
         services.AddScoped<ISupportAccessAuditor, SupportAccessAuditor>();
         services.AddScoped<IPlanLimitService, PlanLimitService>();
         services.AddScoped<IPayrollRunLock, PayrollRunLock>();

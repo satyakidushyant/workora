@@ -46,7 +46,9 @@ public sealed class TenantResolutionMiddleware
         ITenantContextSetter tenantContext,
         ITenantContext currentTenant,
         ITenantSnapshotProvider snapshots,
-        ISupportAccessAuditor supportAuditor)
+        ISupportAccessAuditor supportAuditor,
+        ISessionStateProvider sessions,
+        IClientInfo client)
     {
         var user = context.User;
         if (user.Identity?.IsAuthenticated != true)
@@ -60,12 +62,12 @@ public sealed class TenantResolutionMiddleware
 
         if (userType == TenancyClaims.UserTypePlatform)
         {
-            await EnsureSessionCurrentAsync(context, snapshots);
-            tenantLabel = await ResolvePlatformAsync(context, tenantContext, snapshots, supportAuditor);
+            await EnsureSessionCurrentAsync(context, snapshots, sessions);
+            tenantLabel = await ResolvePlatformAsync(context, tenantContext, snapshots, supportAuditor, client);
         }
         else if (userType == TenancyClaims.UserTypeTenant)
         {
-            tenantLabel = await ResolveTenantUserAsync(context, tenantContext, snapshots);
+            tenantLabel = await ResolveTenantUserAsync(context, tenantContext, snapshots, sessions);
         }
         else
         {
@@ -86,7 +88,8 @@ public sealed class TenantResolutionMiddleware
     private async Task<string> ResolveTenantUserAsync(
         HttpContext context,
         ITenantContextSetter tenantContext,
-        ITenantSnapshotProvider snapshots)
+        ITenantSnapshotProvider snapshots,
+        ISessionStateProvider sessions)
     {
         if (context.Request.Headers.ContainsKey(TenancyHeaders.TenantId) ||
             context.Request.Headers.ContainsKey(TenancyHeaders.CompanyId))
@@ -103,7 +106,7 @@ public sealed class TenantResolutionMiddleware
         var tenant = await snapshots.GetByUuidAsync(tenantUuid, context.RequestAborted)
                      ?? throw new TenantAccessException(401, TenancyErrorCodes.TenantNotFound, TenancyMessages.YourOrganizationWasNotFound);
 
-        var access = await EnsureSessionCurrentAsync(context, snapshots);
+        var access = await EnsureSessionCurrentAsync(context, snapshots, sessions);
         if (access.TenantId != tenant.Id)
         {
             throw new TenantAccessException(401, TenancyErrorCodes.SessionUpgradeRequired,
@@ -172,9 +175,10 @@ public sealed class TenantResolutionMiddleware
 
     /// <summary>
     /// Checks that the user still exists, is active and that the token's security version (claim <c>sv</c>)
-    /// is the current one. Role, company access and password changes raise the version.
+    /// is the current one. Role, company access and password changes raise the version. Then checks that the token's
+    /// sign-in session (claim <c>sid</c>) was not signed out (FR-03.6); tokens without one pass until they expire.
     /// </summary>
-    private static async Task<UserAccessInfo> EnsureSessionCurrentAsync(HttpContext context, ITenantSnapshotProvider snapshots)
+    private static async Task<UserAccessInfo> EnsureSessionCurrentAsync(HttpContext context, ITenantSnapshotProvider snapshots, ISessionStateProvider sessions)
     {
         if (!Guid.TryParse(FindClaim(context, ClaimNames.Subject) ?? FindClaim(context, ClaimTypes.NameIdentifier), out var userUuid))
         {
@@ -196,6 +200,7 @@ public sealed class TenantResolutionMiddleware
                 TenancyMessages.YourAccessHasChangedPleaseRefresh);
         }
 
+        await SessionRevocationCheck.EnsureActiveAsync(FindClaim(context, TenancyClaims.SessionId), sessions, context.RequestAborted);
         return access;
     }
 
@@ -206,7 +211,8 @@ public sealed class TenantResolutionMiddleware
         HttpContext context,
         ITenantContextSetter tenantContext,
         ITenantSnapshotProvider snapshots,
-        ISupportAccessAuditor supportAuditor)
+        ISupportAccessAuditor supportAuditor,
+        IClientInfo client)
     {
         var tenantHeader = context.Request.Headers[TenancyHeaders.TenantId].ToString();
         if (string.IsNullOrWhiteSpace(tenantHeader))
@@ -271,8 +277,8 @@ public sealed class TenantResolutionMiddleware
             context.Request.Path.Value ?? string.Empty,
             reason,
             writeAllowed,
-            context.Connection.RemoteIpAddress?.ToString(),
-            context.Request.Headers.UserAgent.ToString()), context.RequestAborted);
+            client.IpAddress,
+            client.UserAgent), context.RequestAborted);
 
         tenantContext.SetTenant(new TenantContextSnapshot(
             tenant.Id,

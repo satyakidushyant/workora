@@ -28,7 +28,7 @@ function TenantShell({ children }: { children: ReactNode }) {
   // Remount the page when the company changes so no component keeps data of the previous company.
   const companyKey = useActiveCompanyUuid();
   return (
-    <AppShell navigation={tenantNavigation} homeLabel={tenantName} banners={<><SupportBanner /><SubscriptionBanner /></>} headerStart={<><OrganizationName /><CompanySwitcher /></>} headerEnd={<NotificationBell />} contentKey={companyKey}>
+    <AppShell navigation={tenantNavigation} homeLabel={tenantName} banners={<><SupportBanner /><SubscriptionBanner /></>} headerStart={<><OrganizationName /><CompanySwitcher /></>} headerEnd={<NotificationBell />} contentKey={companyKey} sessionsHref="/app/sessions">
       {children}
     </AppShell>
   );

@@ -13,9 +13,10 @@ public interface ITokenService
     /// <param name="user">The authenticated user.</param>
     /// <param name="roles">The roles assigned to the user.</param>
     /// <param name="permissions">The permissions granted to the user.</param>
-    /// <returns>A JWT string.</returns>
     /// <param name="tenant">Tenant claims for a tenant user; <c>null</c> for a platform user.</param>
-    string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant);
+    /// <param name="sessionId">The sign-in session (refresh token <c>SessionUuid</c>), written as the <c>sid</c> claim.</param>
+    /// <returns>A JWT string.</returns>
+    string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant, Guid sessionId);
 
     /// <summary>
     /// Generates a cryptographically secure, random refresh token string.

@@ -121,11 +121,11 @@ public sealed class SupportSessionHandlers :
         var company = tenant.Companies.Where(c => c.IsActive).OrderBy(c => c.Id).FirstOrDefault();
 
         // A platform token: the organization comes from the support headers, never from the token.
-        var accessToken = _tokens.GenerateAccessToken(user, roles, permissions, null);
+        // The support session is a session of its own (FR-03.6), listed and revocable like any sign-in.
         var refreshToken = _tokens.GenerateRefreshToken();
-        await _refreshTokens.AddAsync(
-            RefreshToken.Create(user.Id, _tokens.HashToken(refreshToken), _clock.UtcNow.AddDays(1), _client.IpAddress, _client.UserAgent),
-            cancellationToken);
+        var refreshTokenEntity = RefreshToken.Create(user.Id, _tokens.HashToken(refreshToken), _clock.UtcNow.AddDays(1), _client.IpAddress, _client.UserAgent);
+        var accessToken = _tokens.GenerateAccessToken(user, roles, permissions, null, refreshTokenEntity.SessionUuid);
+        await _refreshTokens.AddAsync(refreshTokenEntity, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<SupportSessionDto>.Success(

@@ -3,7 +3,9 @@ using Workora.Domain.Common;
 namespace Workora.Domain.Entities;
 
 /// <summary>
-/// Represents a refresh token for maintaining user sessions.
+/// Represents a refresh token for maintaining user sessions. A session is one sign-in and every token rotated from it:
+/// they share <see cref="SessionUuid"/> and <see cref="SessionStartedAt"/> (FR-03.6). <c>CreatedAt</c> is when this token
+/// was issued, so the newest token of a session tells when the session was last active.
 /// </summary>
 public class RefreshToken : TenantOptionalAuditableEntity
 {
@@ -43,6 +45,16 @@ public class RefreshToken : TenantOptionalAuditableEntity
     public DateTimeOffset? RevokedAt { get; private set; }
 
     /// <summary>
+    /// The sign-in session this token belongs to; new at sign-in, carried over on every rotation.
+    /// </summary>
+    public Guid SessionUuid { get; private set; }
+
+    /// <summary>
+    /// When the session started (the sign-in), carried over on every rotation.
+    /// </summary>
+    public DateTimeOffset SessionStartedAt { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether the token has expired.
     /// </summary>
     public bool IsExpired => DateTimeOffset.UtcNow >= ExpiresAt;
@@ -58,7 +70,7 @@ public class RefreshToken : TenantOptionalAuditableEntity
     private RefreshToken() { } // For EF Core
 
     /// <summary>
-    /// Creates a new RefreshToken instance.
+    /// Creates the first refresh token of a new sign-in session.
     /// </summary>
     /// <param name="userId">The ID of the user owning the token.</param>
     /// <param name="tokenHash">The hashed token string.</param>
@@ -74,7 +86,32 @@ public class RefreshToken : TenantOptionalAuditableEntity
             TokenHash = tokenHash,
             ExpiresAt = expiresAt,
             CreatedByIp = ipAddress,
-            CreatedByUserAgent = userAgent
+            CreatedByUserAgent = userAgent,
+            SessionUuid = Guid.NewGuid(),
+            SessionStartedAt = DateTimeOffset.UtcNow
+        };
+    }
+
+    /// <summary>
+    /// Revokes this token and returns the next token of the same session (refresh and company switch).
+    /// </summary>
+    /// <param name="tokenHash">The hashed value of the new token.</param>
+    /// <param name="expiresAt">The new token's expiry.</param>
+    /// <param name="ipAddress">The IP address from which the new token was requested.</param>
+    /// <param name="userAgent">The user agent from which the new token was requested.</param>
+    /// <returns>The new refresh token, in the same session as this one.</returns>
+    public RefreshToken Rotate(string tokenHash, DateTimeOffset expiresAt, string ipAddress, string userAgent)
+    {
+        Revoke();
+        return new RefreshToken
+        {
+            UserId = UserId,
+            TokenHash = tokenHash,
+            ExpiresAt = expiresAt,
+            CreatedByIp = ipAddress,
+            CreatedByUserAgent = userAgent,
+            SessionUuid = SessionUuid,
+            SessionStartedAt = SessionStartedAt
         };
     }
 

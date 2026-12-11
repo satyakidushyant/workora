@@ -42,13 +42,20 @@ export function decodeSupport(value: string | undefined): SupportSession | null 
   }
 }
 
-/** Calls the backend from the server. Never forwards cookies; only the bearer token when given. */
-export async function backend<T>(path: string, body: unknown, request?: NextRequest): Promise<BackendResult<T>> {
+/**
+ * Calls the backend from the server. Never forwards cookies; the bearer token only when `forwardAuth`.
+ * The browser's address and user agent always go along, so sessions show the real device.
+ */
+export async function backend<T>(path: string, body: unknown, request?: NextRequest, forwardAuth = true): Promise<BackendResult<T>> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  const auth = request?.headers.get('authorization');
+  const auth = forwardAuth ? request?.headers.get('authorization') : null;
   if (auth) headers.Authorization = auth;
-  const forwardedFor = request?.headers.get('x-forwarded-for');
+  // Only the address the nearest proxy (or Next itself) saw: earlier entries come from the browser and can't be trusted.
+  const forwardedFor = request?.headers.get('x-forwarded-for')?.split(',').map((a) => a.trim()).filter(Boolean).at(-1);
   if (forwardedFor) headers['X-Forwarded-For'] = forwardedFor;
+  // The browser's own user agent, so the API can show which device a session is (FR-03.6).
+  const userAgent = request?.headers.get('user-agent');
+  if (userAgent) headers['X-Client-User-Agent'] = userAgent.slice(0, 512);
   try {
     const res = await fetch(`${apiBase()}${path}`, { method: 'POST', headers, body: JSON.stringify(body), cache: 'no-store' });
     const text = await res.text();
@@ -192,7 +199,7 @@ export function createSessionHandlers(config: SessionConfig) {
       // In support mode the company travels as a header instead, so the token has none.
       const company = request.cookies.get(names.company)?.value;
       const res = await tokenResponse(
-        await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: !support && isUuid(company) ? company : null }),
+        await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: !support && isUuid(company) ? company : null }, request, false),
         support,
       );
       // A refused refresh token is dead: drop it so the middleware sends the user to the login page.
@@ -207,7 +214,7 @@ export function createSessionHandlers(config: SessionConfig) {
       const support = supportOf(request);
       if (support) {
         // Support mode: the company is a header the API checks against the organization; keep it in the support cookie.
-        const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: null }), { ...support, companyUuid });
+        const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/refresh-token', { refreshToken, companyUuid: null }, request, false), { ...support, companyUuid });
         return res.ok ? res : clear(fail('Your session has expired.', 401));
       }
       const res = await tokenResponse(await backend<TokenPair>('/api/v1/auth/switch-company', { refreshToken, companyUuid }, request));

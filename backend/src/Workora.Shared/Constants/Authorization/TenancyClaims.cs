@@ -13,4 +13,7 @@ public static class TenancyClaims
 
     /// <summary>The user's security version when the token was issued.</summary>
     public const string SecurityVersion = "sv";
+
+    /// <summary>The sign-in session the token belongs to (FR-03.6); the same across refresh-token rotation.</summary>
+    public const string SessionId = "sid";
 }

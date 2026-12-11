@@ -133,16 +133,6 @@ public class AuthController : ControllerBase
         => await _mediator.Send(new GetMyProfileQuery(), cancellationToken);
 
     /// <summary>
-    /// Lists all active sessions/devices for the current authenticated user.
-    /// </summary>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>An API response with active user sessions.</returns>
-    [HttpGet("sessions")]
-    [Authorize(Policy = PolicyNames.Auth.Sessions)]
-    public async Task<ApiResponse<IReadOnlyList<UserSessionDto>>> ListMySessions(CancellationToken cancellationToken = default)
-        => await _mediator.Send(new ListMySessionsQuery(), cancellationToken);
-
-    /// <summary>
     /// Revokes all sessions/refresh tokens for the current authenticated user.
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
@@ -151,6 +141,42 @@ public class AuthController : ControllerBase
     [Authorize(Policy = PolicyNames.Auth.LogoutAll)]
     public async Task<ApiResponse<LogoutResponseDto>> LogoutAll(CancellationToken cancellationToken = default)
         => await _mediator.Send(new LogoutAllCommand(), cancellationToken);
+
+    #endregion
+
+    #region Sessions
+    /// <summary>
+    /// Lists the signed-in user's active sessions (one per sign-in and device), newest activity first,
+    /// with a readable device name and which one is this device (FR-03.6).
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with the active sessions.</returns>
+    [HttpGet("sessions")]
+    [Authorize(Policy = PolicyNames.Auth.Sessions)]
+    public async Task<ApiResponse<IReadOnlyList<UserSessionDto>>> ListMySessions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ListMySessionsQuery(), cancellationToken);
+
+    /// <summary>
+    /// Signs out one of the signed-in user's own sessions; its refresh and access tokens stop working at once.
+    /// Choosing the current session signs this device out. Someone else's session is answered with 404.
+    /// </summary>
+    /// <param name="uuid">The session uuid from the sessions list.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response saying whether this device was signed out.</returns>
+    [HttpDelete("sessions/{uuid:guid}")]
+    [Authorize(Policy = PolicyNames.Auth.Sessions)]
+    public async Task<ApiResponse<SignedOutSessionsDto>> RevokeMySession(Guid uuid, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RevokeMySessionCommand(uuid), cancellationToken);
+
+    /// <summary>
+    /// Signs out every session of the signed-in user except this one ("sign out other devices").
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An API response with how many sessions were signed out.</returns>
+    [HttpPost("sessions/revoke-others")]
+    [Authorize(Policy = PolicyNames.Auth.Sessions)]
+    public async Task<ApiResponse<SignedOutSessionsDto>> RevokeOtherSessions(CancellationToken cancellationToken = default)
+        => await _mediator.Send(new RevokeOtherSessionsCommand(), cancellationToken);
 
     #endregion
 }

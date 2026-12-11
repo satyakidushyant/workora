@@ -76,7 +76,7 @@ public class LoginCommandHandlerTests
         _passwordHasherMock.Setup(hasher => hasher.VerifyPassword(command.Password, user.PasswordHash))
             .Returns(true);
 
-        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>()))
+        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>(), It.IsAny<Guid>()))
             .Returns("access_token");
 
         _tokenServiceMock.Setup(ts => ts.GenerateRefreshToken())
@@ -99,7 +99,7 @@ public class LoginCommandHandlerTests
         _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.IsAny<RefreshToken>(), It.IsAny<CancellationToken>()), Times.Once);
         _unitOfWorkMock.Verify(uow => uow.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         _tenantContextMock.Verify(t => t.SetSystem(), Times.Once);
-        _tokenServiceMock.Verify(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null), Times.Once);
+        _tokenServiceMock.Verify(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), null, It.IsAny<Guid>()), Times.Once);
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public class LoginCommandHandlerTests
         _tenantSnapshotsMock.Setup(s => s.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(tenant);
         _tenantSnapshotsMock.Setup(s => s.GetUserAccessAsync(user.Uuid, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new UserAccessInfo(user.Id, 7, 11, Array.Empty<CompanyGrant>()));
-        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>()))
+        _tokenServiceMock.Setup(ts => ts.GenerateAccessToken(user, It.IsAny<IEnumerable<string>>(), It.IsAny<IEnumerable<string>>(), It.IsAny<TokenTenantClaims?>(), It.IsAny<Guid>()))
             .Returns("access_token");
         _tokenServiceMock.Setup(ts => ts.GenerateRefreshToken()).Returns("refresh_token");
 
@@ -199,7 +199,8 @@ public class LoginCommandHandlerTests
             user,
             It.IsAny<IEnumerable<string>>(),
             It.IsAny<IEnumerable<string>>(),
-            It.Is<TokenTenantClaims?>(c => c != null && c.TenantUuid == tenantUuid && c.CompanyUuid == employeeCompany.Uuid)), Times.Once);
+            It.Is<TokenTenantClaims?>(c => c != null && c.TenantUuid == tenantUuid && c.CompanyUuid == employeeCompany.Uuid),
+            It.IsAny<Guid>()), Times.Once);
         _refreshTokenRepositoryMock.Verify(repo => repo.AddAsync(It.Is<RefreshToken>(t => t.TenantId == 7 && t.CreatedByIp == "10.0.0.1"), It.IsAny<CancellationToken>()), Times.Once);
         _auditLogsMock.Verify(a => a.AddSignInAsync(It.Is<LoginAuditLog>(l => l.IsSuccess && l.TenantId == 7 && l.Details == AuditLimits.SignInOk),
             It.IsAny<CancellationToken>()), Times.Once);

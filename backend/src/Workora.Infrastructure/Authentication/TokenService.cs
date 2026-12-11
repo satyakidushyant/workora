@@ -27,7 +27,7 @@ public class TokenService : ITokenService
     }
 
     /// <inheritdoc />
-    public string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant)
+    public string GenerateAccessToken(User user, IEnumerable<string> roles, IEnumerable<string> permissions, TokenTenantClaims? tenant, Guid sessionId)
     {
         var claims = new List<Claim>
         {
@@ -35,7 +35,8 @@ public class TokenService : ITokenService
             new Claim(ClaimTypes.NameIdentifier, user.Uuid.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email.Value),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-            new Claim(TenancyClaims.SecurityVersion, user.SecurityVersion.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            new Claim(TenancyClaims.SecurityVersion, user.SecurityVersion.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            new Claim(TenancyClaims.SessionId, sessionId.ToString())
         };
 
         if (tenant is null)

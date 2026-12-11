@@ -74,10 +74,6 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
             throw new UnauthorizedException(UserMessages.NotFound);
         }
 
-        // Revoke the old token
-        existingToken.Revoke();
-        _refreshTokenRepository.Update(existingToken);
-
         // Dynamically resolve roles and permissions
         var roles = user.UserRoles
             .Where(ur => ur.Role != null)
@@ -112,17 +108,19 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
         var tenantClaims = await SessionTenantClaims.ResolveAsync(
             user, roles, _tenantSnapshots, request.CompanyUuid, request.RequireCompany, cancellationToken);
 
-        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims);
         var newRefreshTokenStr = _tokenService.GenerateRefreshToken();
         var newHashedRefreshToken = _tokenService.HashToken(newRefreshTokenStr);
 
-        var newRefreshTokenEntity = RefreshToken.Create(
-            user.Id,
+        // Revokes the old token; the new one stays in the same session (FR-03.6), also on a company switch.
+        var newRefreshTokenEntity = existingToken.Rotate(
             newHashedRefreshToken,
             DateTimeOffset.UtcNow.AddDays(7),
             _client.IpAddress,
             _client.UserAgent
         );
+        _refreshTokenRepository.Update(existingToken);
+
+        var accessToken = _tokenService.GenerateAccessToken(user, roles, permissions, tenantClaims, newRefreshTokenEntity.SessionUuid);
 
         if (user.TenantId is { } userTenantId)
         {
