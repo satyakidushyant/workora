@@ -36,7 +36,10 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, headerEn
             <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
           </div>
         </header>
-        <main key={contentKey} className="mx-auto max-w-[1400px] px-4 pb-12 pt-7 sm:px-6 lg:pl-3 lg:pr-6 lg:pt-8">{children}</main>
+        <main key={contentKey} className="mx-auto max-w-[1400px] px-3 pb-5 pt-4 sm:px-5 lg:pl-2 lg:pr-5">
+          {/* Every page sits on one glass panel, like the sidebar and header. */}
+          <div className="glass min-h-[calc(100vh-7.5rem)] rounded-[2rem] px-4 py-6 sm:px-7 sm:py-8">{children}</div>
+        </main>
       </div>
     </div>
   );

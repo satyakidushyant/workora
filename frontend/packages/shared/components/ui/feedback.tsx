@@ -40,14 +40,15 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-export function Alert({ tone = 'warning', title, children, action }: { tone?: 'warning' | 'danger' | 'info'; title: string; children?: ReactNode; action?: ReactNode }) {
+export function Alert({ tone = 'warning', title, children, action }: { tone?: 'warning' | 'danger' | 'info' | 'success'; title: string; children?: ReactNode; action?: ReactNode }) {
   const styles = {
-    warning: 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200',
-    danger: 'border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
+    warning: 'border-amber-200 bg-amber-50/80 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200',
+    danger: 'border-red-200 bg-red-50/80 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
     info: 'border-brand-200 bg-brand-50 text-slate-900 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-200',
+    success: 'border-emerald-200 bg-emerald-50/80 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-200',
   }[tone];
   return (
-    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm', styles)}>
+    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm backdrop-blur-md', styles)}>
       <div>
         <p className="font-medium">{title}</p>
         {children && <div className="mt-0.5 opacity-90">{children}</div>}
