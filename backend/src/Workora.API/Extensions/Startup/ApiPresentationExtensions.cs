@@ -45,6 +45,7 @@ public static class ApiPresentationExtensions
                 policy.WithOrigins(ApiHostSettings.WorkoraUiOrigins)
                     .AllowAnyHeader()
                     .AllowAnyMethod()
+                    .WithExposedHeaders("Deprecation", "Sunset", "Link")
                     .AllowCredentials();
             });
         });

@@ -1312,6 +1312,8 @@ Approximately 280+ versioned REST endpoints (`/api/v1/...`) grouped by module. T
 
 **As built (2026-12-10), step-up for bank details (NFR-SEC.6):** adding or editing an employee's bank account asks for the signed-in user's own password. An empty or wrong password saves nothing ("Enter your password to change bank details." / "That password is not correct."). Wrong passwords count towards the sign-in lockout, and a locked account cannot change bank details; the right password resets the count.
 
+**As built (2026-12-11), retiring API endpoints (NFR-SEC.9):** an endpoint being retired is marked with its deprecation date, sunset date and replacement route. Until the sunset every response carries `Deprecation`, `Sunset` and a `Link` to the replacement, each call is logged as a warning, and Swagger shows it as deprecated. From the sunset date it answers 410 Gone with `ENDPOINT_RETIRED` and the date, to signed-in and signed-out callers alike. No endpoint is marked yet: the int-id organization routes cited above were already replaced by uuid routes; phase 6 (uuid-only routes) is the first planned use.
+
 ---
 
 ## 9. Verification & Acceptance Plan

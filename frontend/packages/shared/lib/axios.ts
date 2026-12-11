@@ -118,8 +118,23 @@ export async function signOut(reason?: string) {
   if (typeof window !== 'undefined') window.location.assign(`/login${query}`);
 }
 
+const warnedDeprecated = new Set<string>();
+
+/** In development, warns once per route that the API is retiring (Deprecation / Sunset headers, NFR-SEC.9). */
+function warnIfDeprecated(response: { headers: Record<string, unknown>; config: { method?: string; url?: string } }) {
+  if (process.env.NODE_ENV === 'production' || !response.headers['deprecation']) return;
+  const key = `${(response.config.method ?? 'get').toUpperCase()} ${response.config.url ?? ''}`;
+  if (warnedDeprecated.has(key)) return;
+  warnedDeprecated.add(key);
+  console.warn(`[workora] ${key} is deprecated; it stops working on ${String(response.headers['sunset'] ?? 'a date to be announced')}.`,
+    response.headers['link'] ? `Successor: ${String(response.headers['link'])}` : '');
+}
+
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    warnIfDeprecated(response);
+    return response;
+  },
   async (error: AxiosError<ApiResponse<unknown>>) => {
     const config = error.config;
     const status = error.response?.status ?? 0;

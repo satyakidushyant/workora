@@ -25,6 +25,7 @@ public static class MiddlewarePipelineExtensions
         app.UseHttpsRedirection();
 
         app.UseCors(ApiPolicyNames.WorkoraUiCors);
+        app.UseMiddleware<DeprecationMiddleware>();
 
         app.UseAuthentication();
         app.UseRateLimiter();

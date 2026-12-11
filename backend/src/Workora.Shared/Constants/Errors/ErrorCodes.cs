@@ -17,4 +17,7 @@ public static class ErrorCodes
 
     /// <summary>Someone else saved the record after the caller loaded it (NFR-CONC.1).</summary>
     public const string RecordChanged = "RECORD_CHANGED";
+
+    /// <summary>The endpoint passed its sunset date and no longer works (NFR-SEC.9).</summary>
+    public const string EndpointRetired = "ENDPOINT_RETIRED";
 }
