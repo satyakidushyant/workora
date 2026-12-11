@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<IPayrollApprovalLoader, PayrollApprovalLoader>();
         services.AddScoped<IPayrollApprovalNotices, PayrollApprovalNotices>();
         services.AddScoped<ILossOfPayReader, LossOfPayReader>();
+        services.AddScoped<Features.Shifts.Common.IEmployeeDaysOff, Features.Shifts.Common.EmployeeDaysOff>();
+        services.AddScoped<Features.Shifts.Common.IRosterFiller, Features.Shifts.Common.RosterFiller>();
         services.AddScoped<ILeaveAccrualProcessor, LeaveAccrualProcessor>();
         services.AddScoped<ILeaveYears, LeaveYears>();
         services.AddScoped<Workora.Application.Common.Interfaces.ICompanySettings, Workora.Application.Common.Settings.CompanySettings>();

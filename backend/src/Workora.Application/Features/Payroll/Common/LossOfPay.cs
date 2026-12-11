@@ -20,7 +20,15 @@ public static class LossOfPay
     /// The loss-of-pay days from <paramref name="from"/> to <paramref name="to"/>.
     /// </summary>
     public static decimal Days(DateOnly from, DateOnly to, IEnumerable<Leave> leaves, IEnumerable<Mark> marks,
-        IReadOnlySet<DateOnly> holidays, WeeklyOff weeklyOff)
+        IReadOnlySet<DateOnly> holidays, WeeklyOff weeklyOff) =>
+        Days(from, to, leaves, marks, holidays, weeklyOff.IsOff);
+
+    /// <summary>
+    /// The loss-of-pay days from <paramref name="from"/> to <paramref name="to"/>, with the employee's own days off
+    /// (<paramref name="isDayOff"/>, for example a rotating roster's off days).
+    /// </summary>
+    public static decimal Days(DateOnly from, DateOnly to, IEnumerable<Leave> leaves, IEnumerable<Mark> marks,
+        IReadOnlySet<DateOnly> holidays, Func<DateOnly, bool> isDayOff)
     {
         if (to < from)
         {
@@ -46,13 +54,13 @@ public static class LossOfPay
             if (!leave.Paid)
             {
                 var halfDay = leave.Start == leave.End && leave.DaysCount == 0.5m;
-                lop += LeaveDays.Count(start, end, halfDay, holidays, weeklyOff);
+                lop += LeaveDays.Count(start, end, halfDay, holidays, isDayOff);
             }
         }
 
         foreach (var mark in marks)
         {
-            if (mark.Date < from || mark.Date > to || onLeave.Contains(mark.Date) || holidays.Contains(mark.Date) || weeklyOff.IsOff(mark.Date))
+            if (mark.Date < from || mark.Date > to || onLeave.Contains(mark.Date) || holidays.Contains(mark.Date) || isDayOff(mark.Date))
             {
                 continue;
             }

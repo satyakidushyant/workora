@@ -2576,6 +2576,107 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("employee_exit_items", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.EmployeeRoster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("employee_id");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<DateOnly>("FilledUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("filled_until");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<int>("ShiftRosterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_roster_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<int>("StartDayIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("start_day_index");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_employee_rosters");
+
+                    b.HasIndex("EmployeeId")
+                        .HasDatabaseName("ix_employee_rosters_employee_id");
+
+                    b.HasIndex("ShiftRosterId")
+                        .HasDatabaseName("ix_employee_rosters_shift_roster_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_employee_rosters_tenant_id");
+
+                    b.HasIndex("CompanyId", "EmployeeId")
+                        .HasDatabaseName("ix_employee_rosters_company_id_employee_id");
+
+                    b.HasIndex("CompanyId", "ShiftRosterId")
+                        .HasDatabaseName("ix_employee_rosters_company_id_shift_roster_id");
+
+                    b.HasIndex("IsActive", "FilledUntil")
+                        .HasDatabaseName("ix_employee_rosters_is_active_filled_until");
+
+                    b.ToTable("employee_rosters", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.EmployeeSalaryAssignment", b =>
                 {
                     b.Property<int>("Id")
@@ -7772,6 +7873,137 @@ namespace Workora.Persistence.Migrations
                     b.ToTable("shifts", (string)null);
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftRoster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("integer")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("CycleDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("cycle_days");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shift_rosters");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_shift_rosters_tenant_id");
+
+                    b.HasIndex("CompanyId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_shift_rosters_company_id_name")
+                        .HasFilter("is_deleted = false");
+
+                    b.ToTable("shift_rosters", (string)null);
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftRosterDay", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DayIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("day_index");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<int?>("ShiftId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_id");
+
+                    b.Property<int>("ShiftRosterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("shift_roster_id");
+
+                    b.Property<int>("TenantId")
+                        .HasColumnType("integer")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Uuid")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uuid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_shift_roster_days");
+
+                    b.HasIndex("ShiftId")
+                        .HasDatabaseName("ix_shift_roster_days_shift_id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_shift_roster_days_tenant_id");
+
+                    b.HasIndex("ShiftRosterId", "DayIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_shift_roster_days_shift_roster_id_day_index");
+
+                    b.ToTable("shift_roster_days", (string)null);
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.ShiftSwap", b =>
                 {
                     b.Property<int>("Id")
@@ -9660,6 +9892,34 @@ namespace Workora.Persistence.Migrations
                         .HasConstraintName("fk_employee_exit_items_employee_exits_employee_exit_id");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.EmployeeRoster", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_rosters_companies_company_id");
+
+                    b.HasOne("Workora.Domain.Entities.Employee", "Employee")
+                        .WithMany()
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_rosters_employees_employee_id");
+
+                    b.HasOne("Workora.Domain.Entities.ShiftRoster", "ShiftRoster")
+                        .WithMany()
+                        .HasForeignKey("ShiftRosterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_employee_rosters_shift_rosters_shift_roster_id");
+
+                    b.Navigation("Employee");
+
+                    b.Navigation("ShiftRoster");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.EmployeeSalaryAssignment", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Employee", "Employee")
@@ -10248,6 +10508,34 @@ namespace Workora.Persistence.Migrations
                         .HasConstraintName("fk_saved_reports_users_owner_user_id");
                 });
 
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftRoster", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_rosters_companies_company_id");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftRosterDay", b =>
+                {
+                    b.HasOne("Workora.Domain.Entities.Shift", "Shift")
+                        .WithMany()
+                        .HasForeignKey("ShiftId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_shift_roster_days_shifts_shift_id");
+
+                    b.HasOne("Workora.Domain.Entities.ShiftRoster", null)
+                        .WithMany("Days")
+                        .HasForeignKey("ShiftRosterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_shift_roster_days_shift_rosters_shift_roster_id");
+
+                    b.Navigation("Shift");
+                });
+
             modelBuilder.Entity("Workora.Domain.Entities.ShiftSwap", b =>
                 {
                     b.HasOne("Workora.Domain.Entities.Employee", "Colleague")
@@ -10571,6 +10859,11 @@ namespace Workora.Persistence.Migrations
             modelBuilder.Entity("Workora.Domain.Entities.SalaryStructure", b =>
                 {
                     b.Navigation("Components");
+                });
+
+            modelBuilder.Entity("Workora.Domain.Entities.ShiftRoster", b =>
+                {
+                    b.Navigation("Days");
                 });
 
             modelBuilder.Entity("Workora.Domain.Entities.SubscriptionPlan", b =>

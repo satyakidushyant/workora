@@ -12,6 +12,13 @@ public class ShiftPlacementTests
 {
     private static readonly DateOnly Dec1 = new(2026, 12, 1);
 
+    private static IShiftRosterRepository NoRosters()
+    {
+        var rosters = new Mock<IShiftRosterRepository>();
+        rosters.Setup(r => r.GetRunningFromAsync(It.IsAny<int>(), It.IsAny<DateOnly>(), It.IsAny<CancellationToken>())).ReturnsAsync(new List<EmployeeRoster>());
+        return rosters.Object;
+    }
+
     [Fact]
     public async Task Running_assignment_ends_the_day_before_and_a_later_one_is_cancelled()
     {
@@ -24,7 +31,7 @@ public class ShiftPlacementTests
             .Callback<EmployeeShiftAssignment, CancellationToken>((a, _) => added.Add(a))
             .Returns(Task.CompletedTask);
 
-        await ShiftPlacement.PlaceAsync(repo.Object, 7, 3, Dec1, null, CancellationToken.None);
+        await ShiftPlacement.PlaceAsync(repo.Object, NoRosters(), 7, 3, Dec1, null, CancellationToken.None);
 
         running.EffectiveTo.Should().Be(new DateOnly(2026, 11, 30));
         running.IsActive.Should().BeTrue("an ended assignment still applies up to its last day");
@@ -39,7 +46,7 @@ public class ShiftPlacementTests
         var repo = new Mock<IShiftRepository>();
         repo.Setup(r => r.GetOpenAssignmentsAsync(7, Dec1, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { after });
 
-        await ShiftPlacement.PlaceAsync(repo.Object, 7, 3, Dec1, new DateOnly(2026, 12, 31), CancellationToken.None);
+        await ShiftPlacement.PlaceAsync(repo.Object, NoRosters(), 7, 3, Dec1, new DateOnly(2026, 12, 31), CancellationToken.None);
 
         after.IsActive.Should().BeTrue();
         after.EffectiveTo.Should().BeNull();

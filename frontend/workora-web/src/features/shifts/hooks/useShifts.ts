@@ -35,7 +35,7 @@ export function useRefreshSwaps() {
   const company = useActiveCompanyUuid();
   const { mutate } = useSWRConfig();
   return () =>
-    mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company && ['shift-swaps', 'swap-options', 'roster'].includes(key[2] as string));
+    mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company && ['shift-swaps', 'swap-options', 'roster', 'roster-grid'].includes(key[2] as string));
 }
 
 /** After a shift or assignment change: refresh shift lists, rosters and the attendance views that show shifts. */
@@ -43,5 +43,5 @@ export function useRefreshShifts() {
   const company = useActiveCompanyUuid();
   const { mutate } = useSWRConfig();
   return () =>
-    mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company && ['shifts', 'roster', 'attendance-daily', 'swap-options'].includes(key[2] as string));
+    mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company && ['shifts', 'roster', 'roster-grid', 'rotations', 'rotation-members', 'attendance-daily', 'swap-options'].includes(key[2] as string));
 }

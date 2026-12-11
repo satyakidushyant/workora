@@ -470,6 +470,21 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public DbSet<ShiftSwap> ShiftSwaps { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the ShiftRosters table.
+    /// </summary>
+    public DbSet<ShiftRoster> ShiftRosters { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the ShiftRosterDays table.
+    /// </summary>
+    public DbSet<ShiftRosterDay> ShiftRosterDays { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the EmployeeRosters table.
+    /// </summary>
+    public DbSet<EmployeeRoster> EmployeeRosters { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the EmployeeExits table.
     /// </summary>
     public DbSet<EmployeeExit> EmployeeExits { get; set; } = null!;

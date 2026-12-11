@@ -120,6 +120,7 @@ public static class DependencyInjection
         services.AddScoped<IPayheadRepository, PayheadRepository>();
         services.AddScoped<ISalaryRevisionRepository, SalaryRevisionRepository>();
         services.AddScoped<IShiftSwapRepository, ShiftSwapRepository>();
+        services.AddScoped<IShiftRosterRepository, ShiftRosterRepository>();
         services.AddScoped<IEmployeeExitRepository, EmployeeExitRepository>();
         services.AddScoped<ICompanyMoveRepository, CompanyMoveRepository>();
         services.AddScoped<IOrgChartReader, OrgChartReader>();

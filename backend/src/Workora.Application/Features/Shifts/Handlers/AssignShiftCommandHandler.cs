@@ -13,6 +13,7 @@ namespace Workora.Application.Features.Shifts.Handlers;
 public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, ApiResponse<bool>>
 {
     private readonly IShiftRepository _shiftRepository;
+    private readonly IShiftRosterRepository _rosterRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
 
@@ -21,10 +22,12 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
     /// </summary>
     public AssignShiftCommandHandler(
         IShiftRepository shiftRepository,
+        IShiftRosterRepository rosterRepository,
         IEmployeeRepository employeeRepository,
         IUnitOfWork unitOfWork)
     {
         _shiftRepository = shiftRepository;
+        _rosterRepository = rosterRepository;
         _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
     }
@@ -50,7 +53,7 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
             return ApiResponse<bool>.Fail(problem);
         }
 
-        await ShiftPlacement.PlaceAsync(_shiftRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, cancellationToken);
+        await ShiftPlacement.PlaceAsync(_shiftRepository, _rosterRepository, employee.Id, shift.Id, request.EffectiveFrom, request.EffectiveTo, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<bool>.Success(true, ShiftMessages.Assigned);

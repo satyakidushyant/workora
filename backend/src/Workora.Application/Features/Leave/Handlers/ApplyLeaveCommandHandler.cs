@@ -2,11 +2,11 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
-using Workora.Application.Features.Holidays.Common;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.Shifts.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
@@ -27,8 +27,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IHolidayRepository _holidayRepository;
-    private readonly IGenericRepository<SystemSetting> _settingRepository;
-    private readonly IWeeklyOffPolicyRepository _weeklyOffPolicies;
+    private readonly IEmployeeDaysOff _daysOff;
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
@@ -43,8 +42,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
         IHolidayRepository holidayRepository,
-        IGenericRepository<SystemSetting> settingRepository,
-        IWeeklyOffPolicyRepository weeklyOffPolicies,
+        IEmployeeDaysOff daysOff,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         INotifier notifier,
@@ -56,8 +54,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _holidayRepository = holidayRepository;
-        _settingRepository = settingRepository;
-        _weeklyOffPolicies = weeklyOffPolicies;
+        _daysOff = daysOff;
         _currentUserService = currentUserService;
         _unitOfWork = unitOfWork;
         _notifier = notifier;
@@ -129,8 +126,9 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             holidays.AddRange(await _holidayRepository.GetHolidaysAsync(request.EndDate.Year, employee.BranchId, employee.CompanyId, cancellationToken));
         }
 
-        var (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settingRepository, _weeklyOffPolicies, employee.CompanyId, employee.BranchId, cancellationToken);
-        var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(), weeklyOff);
+        var isDayOff = await _daysOff.ForAsync(employee.CompanyId, [employee], request.StartDate, request.EndDate, cancellationToken);
+        var days = LeaveDays.Count(request.StartDate, request.EndDate, request.HalfDay, holidays.Select(h => h.Date).ToHashSet(),
+            day => isDayOff(employee.Id, day));
         if (days <= 0)
         {
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.SelectedDatesAreAllWeeklyOffs);

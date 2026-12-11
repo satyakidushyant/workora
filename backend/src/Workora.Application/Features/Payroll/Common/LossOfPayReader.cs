@@ -1,5 +1,4 @@
-using Workora.Application.Features.Holidays.Common;
-using Workora.Application.Features.Leave.Common;
+using Workora.Application.Features.Shifts.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
@@ -15,7 +14,7 @@ public interface ILossOfPayReader
     /// </summary>
     Task<IReadOnlyDictionary<int, decimal>> ForMonthAsync(int companyId, int year, int month, IReadOnlyCollection<Employee> employees, CancellationToken cancellationToken);
 
-    /// <summary>Which of the given days are weekly days off or holidays of the employee's branch.</summary>
+    /// <summary>Which of the given days are the employee's days off (their roster's, else their branch's weekly off) or holidays of their branch.</summary>
     Task<IReadOnlySet<(int EmployeeId, DateOnly Date)>> DaysOffAsync(int companyId, IEnumerable<(Employee Employee, DateOnly Date)> days, CancellationToken cancellationToken);
 }
 
@@ -25,29 +24,33 @@ public sealed class LossOfPayReader : ILossOfPayReader
     private readonly ILeaveRequestRepository _leaves;
     private readonly IAttendanceRepository _attendance;
     private readonly IHolidayRepository _holidays;
-    private readonly IGenericRepository<SystemSetting> _settings;
-    private readonly IWeeklyOffPolicyRepository _weeklyOffPolicies;
+    private readonly IEmployeeDaysOff _daysOff;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="LossOfPayReader"/> class.
     /// </summary>
-    public LossOfPayReader(ILeaveRequestRepository leaves, IAttendanceRepository attendance, IHolidayRepository holidays,
-        IGenericRepository<SystemSetting> settings, IWeeklyOffPolicyRepository weeklyOffPolicies)
+    public LossOfPayReader(ILeaveRequestRepository leaves, IAttendanceRepository attendance, IHolidayRepository holidays, IEmployeeDaysOff daysOff)
     {
         _leaves = leaves;
         _attendance = attendance;
         _holidays = holidays;
-        _settings = settings;
-        _weeklyOffPolicies = weeklyOffPolicies;
+        _daysOff = daysOff;
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlySet<(int EmployeeId, DateOnly Date)>> DaysOffAsync(int companyId, IEnumerable<(Employee Employee, DateOnly Date)> days, CancellationToken cancellationToken)
     {
-        var holidays = new Dictionary<(int BranchId, int Year), HashSet<DateOnly>>();
-        var weeklyOffs = new Dictionary<int, WeeklyOff>();
+        var list = days.ToList();
         var off = new HashSet<(int EmployeeId, DateOnly Date)>();
-        foreach (var (emp, date) in days)
+        if (list.Count == 0)
+        {
+            return off;
+        }
+
+        var employees = list.Select(d => d.Employee).DistinctBy(e => e.Id).ToList();
+        var isDayOff = await _daysOff.ForAsync(companyId, employees, list.Min(d => d.Date), list.Max(d => d.Date), cancellationToken);
+        var holidays = new Dictionary<(int BranchId, int Year), HashSet<DateOnly>>();
+        foreach (var (emp, date) in list)
         {
             if (!holidays.TryGetValue((emp.BranchId, date.Year), out var dates))
             {
@@ -55,13 +58,7 @@ public sealed class LossOfPayReader : ILossOfPayReader
                 holidays[(emp.BranchId, date.Year)] = dates;
             }
 
-            if (!weeklyOffs.TryGetValue(emp.BranchId, out var weeklyOff))
-            {
-                (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settings, _weeklyOffPolicies, companyId, emp.BranchId, cancellationToken);
-                weeklyOffs[emp.BranchId] = weeklyOff;
-            }
-
-            if (dates.Contains(date) || weeklyOff.IsOff(date))
+            if (dates.Contains(date) || isDayOff(emp.Id, date))
             {
                 off.Add((emp.Id, date));
             }
@@ -80,7 +77,11 @@ public sealed class LossOfPayReader : ILossOfPayReader
         var marks = (await _attendance.GetAbsencesAsync(companyId, first, last, cancellationToken))
             .ToLookup(a => a.EmployeeId);
 
-        var calendars = new Dictionary<int, (IReadOnlySet<DateOnly> Holidays, WeeklyOff WeeklyOff)>();
+        var withAny = employees.Where(e => leaves[e.Id].Any() || marks[e.Id].Any()).ToList();
+        var isDayOff = withAny.Count == 0
+            ? (_, _) => false
+            : await _daysOff.ForAsync(companyId, withAny, first, last, cancellationToken);
+        var calendars = new Dictionary<int, IReadOnlySet<DateOnly>>();
         var result = new Dictionary<int, decimal>();
         foreach (var emp in employees)
         {
@@ -90,12 +91,10 @@ public sealed class LossOfPayReader : ILossOfPayReader
                 continue;
             }
 
-            if (!calendars.TryGetValue(emp.BranchId, out var calendar))
+            if (!calendars.TryGetValue(emp.BranchId, out var holidays))
             {
-                var holidays = (await _holidays.GetHolidaysAsync(year, emp.BranchId, companyId, cancellationToken)).Select(h => h.Date).ToHashSet();
-                var (weeklyOff, _) = await WeeklyOffResolver.ResolveAsync(_settings, _weeklyOffPolicies, companyId, emp.BranchId, cancellationToken);
-                calendar = (holidays, weeklyOff);
-                calendars[emp.BranchId] = calendar;
+                holidays = (await _holidays.GetHolidaysAsync(year, emp.BranchId, companyId, cancellationToken)).Select(h => h.Date).ToHashSet();
+                calendars[emp.BranchId] = holidays;
             }
 
             var from = emp.HireDate > first ? emp.HireDate : first;
@@ -105,8 +104,8 @@ public sealed class LossOfPayReader : ILossOfPayReader
                 to,
                 leaves[emp.Id].Select(l => new LossOfPay.Leave(l.StartDate, l.EndDate, l.DaysCount, l.LeaveType?.IsPaid ?? true)),
                 marks[emp.Id].Select(a => new LossOfPay.Mark(a.AttendanceDate, a.Status)),
-                calendar.Holidays,
-                calendar.WeeklyOff);
+                holidays,
+                day => isDayOff(emp.Id, day));
         }
 
         return result;

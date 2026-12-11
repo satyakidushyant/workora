@@ -134,3 +134,60 @@ export interface ShiftSwapInput {
 /** What the viewer does with a swap from the list. */
 export type SwapAction = 'accept' | 'decline' | 'approve' | 'reject' | 'cancel';
 
+
+/** One day of a rotation's cycle; no shift means a day off. */
+export interface RotationDay { day: number; shiftId: number | null; shiftCode: string | null; shiftName: string | null }
+
+/** A repeating cycle of shifts and days off (FR-20.2, FR-20.4). */
+export interface Rotation {
+  uuid: string;
+  name: string;
+  description: string | null;
+  cycleDays: number;
+  days: RotationDay[];
+  /** People on it today or from a later date. */
+  employees: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface RotationInput { name: string; description: string | null; days: (number | null)[] }
+
+/** A person on a rotation. */
+export interface RotationMember {
+  id: number;
+  employeeId: number;
+  employeeUuid: string;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string | null;
+  startDate: string;
+  /** Cycle day (1-based) worked on the start date. */
+  startDay: number;
+  endDate: string | null;
+  filledUntil: string;
+}
+
+export interface RotationAssignInput { employeeIds: number[]; startDate: string; startDay: number }
+
+export type RosterCellKind = 'shift' | 'off' | 'none';
+
+export interface RosterGridCell { date: string; kind: RosterCellKind; shiftId: number | null; shiftCode: string | null; shiftName: string | null }
+
+export interface RosterGridEmployee {
+  employeeId: number;
+  employeeUuid: string;
+  employeeCode: string;
+  employeeName: string;
+  departmentName: string | null;
+  rosterName: string | null;
+  cells: RosterGridCell[];
+}
+
+/** The month as a grid: one row per employee, one cell per day (FR-20.3). */
+export interface RosterGrid {
+  year: number;
+  month: number;
+  days: { date: string; isHoliday: boolean; holidayName: string | null }[];
+  employees: RosterGridEmployee[];
+}

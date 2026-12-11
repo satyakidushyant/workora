@@ -17,6 +17,7 @@ public static class BackgroundJobExtensions
         services.AddHostedService<TenantLifecycleHostedService>();
         services.AddHostedService<LeaveAccrualHostedService>();
         services.AddHostedService<AuditArchiveHostedService>();
+        services.AddHostedService<ShiftRosterHostedService>();
         services.AddHostedService<ReminderHostedService>();
         services.AddHostedService<EmailOutboxHostedService>();
         services.AddHostedService<SmsOutboxHostedService>();

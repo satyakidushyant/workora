@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
 using Workora.API.Filters;
+using Workora.Application.Features.ShiftRosters.DTOs;
+using Workora.Application.Features.ShiftRosters.Queries;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Shifts.Queries;
@@ -120,6 +122,19 @@ public class ShiftsController : ControllerBase
     [Authorize(Policy = PolicyNames.Shifts.View)]
     public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetMonthlyShiftRosterQuery(companyId, month, year), cancellationToken);
+
+    /// <summary>
+    /// The month as a grid: each current employee's shift, day off or nothing on each day, with company holidays.
+    /// </summary>
+    /// <param name="month">Target month.</param>
+    /// <param name="year">Target year.</param>
+    /// <param name="departmentId">Only this department, when given.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The days of the month and one row per employee, by name.</returns>
+    [HttpGet("roster/grid")]
+    [Authorize(Policy = PolicyNames.Shifts.View)]
+    public async Task<ApiResponse<RosterGridDto>> GetRosterGrid([FromQuery] int month, [FromQuery] int year, [FromQuery] int? departmentId = null, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetRosterGridQuery(month, year, departmentId), cancellationToken);
 
     /// <summary>
     /// Assigns rotational shift roster to multiple employees.

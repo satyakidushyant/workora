@@ -30,6 +30,13 @@ export const ShiftMessages = {
   HalfDayShorterThanShift: 'Shorter than the shift',
   FullDayNoLongerThanShift: 'No longer than the shift',
   HalfDayBelowFullDay: 'Fewer hours than a full day',
+  RotationSaved: 'Rotation saved.',
+  RotationCreated: 'Rotation created.',
+  RotationDeleted: 'Rotation deleted.',
+  RotationAssigned: (n: number, until: string) => `${n} ${n === 1 ? 'person is' : 'people are'} on the rotation. Shifts are filled up to ${until} and keep extending.`,
+  RotationEnded: 'Rotation ended for this person.',
+  EnterRotationName: 'Enter a name',
+  ChooseSomeone: 'Choose at least one employee.',
 } as const;
 
 /** User-facing shift swap texts. */

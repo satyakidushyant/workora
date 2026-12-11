@@ -35,10 +35,6 @@ public static class ShiftPlacement
     }
 
     /// <summary>
-    /// Gives the employee <paramref name="shiftId"/> from <paramref name="from"/>: a running assignment ends the day
-    /// before, and one that would only start later is cancelled. Call <c>SaveChangesAsync</c> afterwards.
-    /// </summary>
-    /// <summary>
     /// Puts the employee on a shift for one day only: the assignment covering the day is ended the day before (or cancelled when it
     /// starts that day) and picks up again the day after, so the rest of the roster is unchanged.
     /// </summary>
@@ -66,18 +62,33 @@ public static class ShiftPlacement
         await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, shiftId, day, day), cancellationToken);
     }
 
+    /// <summary>
+    /// Gives the employee <paramref name="shiftId"/> from <paramref name="from"/>: a running assignment ends the day
+    /// before, and one that would only start later is cancelled. A rotating roster running on or after <paramref name="from"/>
+    /// (and starting no later than <paramref name="to"/>) ends the day before, with its later shifts. Call <c>SaveChangesAsync</c> afterwards.
+    /// </summary>
     public static async Task PlaceAsync(
         IShiftRepository repository,
+        IShiftRosterRepository rosters,
         int employeeId,
         int shiftId,
         DateOnly from,
         DateOnly? to,
         CancellationToken cancellationToken)
     {
+        foreach (var roster in await rosters.GetRunningFromAsync(employeeId, from, cancellationToken))
+        {
+            if (to == null || roster.StartDate <= to.Value)
+            {
+                await EndRosterAsync(repository, roster, from.AddDays(-1), cancellationToken);
+            }
+        }
+
         var open = await repository.GetOpenAssignmentsAsync(employeeId, from, cancellationToken);
         foreach (var assignment in open)
         {
-            if (to.HasValue && assignment.EffectiveFrom > to.Value)
+            // Skips later ones and those an ended roster has just cancelled.
+            if ((to.HasValue && assignment.EffectiveFrom > to.Value) || !assignment.IsActive)
             {
                 continue;
             }
@@ -93,5 +104,38 @@ public static class ShiftPlacement
         }
 
         await repository.AssignShiftAsync(EmployeeShiftAssignment.Create(employeeId, shiftId, from, to), cancellationToken);
+    }
+
+    /// <summary>
+    /// Ends a rotating roster after <paramref name="endDate"/> (the day before it starts at the earliest, which cancels it). Of the
+    /// assignments the roster wrote out (starting from its start date up to the last day it filled), those starting after the end are
+    /// cancelled and the one running over it ends on it. Call <c>SaveChangesAsync</c> afterwards.
+    /// </summary>
+    public static async Task EndRosterAsync(IShiftRepository repository, EmployeeRoster roster, DateOnly endDate, CancellationToken cancellationToken)
+    {
+        var filledUntil = roster.FilledUntil;
+        roster.End(endDate);
+        var end = roster.EndDate!.Value;
+        if (filledUntil <= end)
+        {
+            return;
+        }
+
+        foreach (var row in await repository.GetOpenAssignmentsAsync(roster.EmployeeId, end, cancellationToken))
+        {
+            if (!row.IsActive || row.EffectiveFrom < roster.StartDate || row.EffectiveFrom > filledUntil)
+            {
+                continue;
+            }
+
+            if (row.EffectiveFrom > end)
+            {
+                row.Cancel();
+            }
+            else if (row.EffectiveTo == null || row.EffectiveTo.Value > end)
+            {
+                row.EndAssignment(end);
+            }
+        }
     }
 }
