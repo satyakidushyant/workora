@@ -9,7 +9,7 @@ public class LeaveTypeDto
 {
     public int Id { get; set; }
     public Guid Uuid { get; set; }
-    public int CompanyId { get; set; }
+    public Guid CompanyId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Code { get; set; } = string.Empty;
     public decimal AnnualQuota { get; set; }

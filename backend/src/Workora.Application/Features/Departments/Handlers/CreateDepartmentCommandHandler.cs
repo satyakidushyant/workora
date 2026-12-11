@@ -1,5 +1,6 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.Commands;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Domain.Entities;
@@ -15,51 +16,45 @@ namespace Workora.Application.Features.Departments.Handlers;
 public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, ApiResponse<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
-    private readonly ICompanyRepository _companyRepository;
+    private readonly IEntityIdResolver _ids;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateDepartmentCommandHandler"/> class.
     /// </summary>
     public CreateDepartmentCommandHandler(
         IDepartmentRepository departmentRepository,
-        ICompanyRepository companyRepository,
-        IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IEntityIdResolver ids,
+        IUnitOfWork unitOfWork)
     {
         _departmentRepository = departmentRepository;
-        _companyRepository = companyRepository;
+        _ids = ids;
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<DepartmentDto>> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
-        if (company == null)
-        {
-            return ApiResponse<DepartmentDto>.Fail(CompanyMessages.NotFound);
-        }
+        var companyId = await _ids.RequireIdAsync<Company>(request.CompanyId, cancellationToken);
+        var parentId = await _ids.RequireIdAsync<Department>(request.ParentDepartmentId, cancellationToken);
 
-        var isUnique = await _departmentRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
+        var isUnique = await _departmentRepository.IsCodeUniqueAsync(companyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.CodeAlreadyExists);
         }
 
         var department = Department.Create(
-            request.CompanyId,
+            companyId,
             request.Code,
             request.Name,
             request.HeadEmployeeId,
-            request.ParentDepartmentId);
+            parentId);
 
         await _departmentRepository.AddAsync(department, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<DepartmentDto>(department);
-        return ApiResponse<DepartmentDto>.Success(dto, DepartmentMessages.Created);
+        var saved = await _departmentRepository.GetWithDetailsAsync(department.Uuid, cancellationToken);
+        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(saved!), DepartmentMessages.Created);
     }
 }

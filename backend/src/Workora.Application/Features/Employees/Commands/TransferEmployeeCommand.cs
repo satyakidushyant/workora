@@ -9,8 +9,8 @@ namespace Workora.Application.Features.Employees.Commands;
 /// </summary>
 public record TransferEmployeeCommand(
     int Id,
-    int DepartmentId,
-    int DesignationId,
-    int BranchId,
+    Guid DepartmentId,
+    Guid DesignationId,
+    Guid BranchId,
     int? ManagerId,
     string? Notes) : IRequest<ApiResponse<EmployeeDto>>;

@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
@@ -26,6 +27,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     private readonly IPayrollApprovalRepository _approvals;
     private readonly IPayrollApprovalNotices _notices;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApprovePayrollRunCommandHandler"/> class.
@@ -39,8 +41,10 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         IPayrollRunBuilder builder,
         IPayrollApprovalRepository approvals,
         IPayrollApprovalNotices notices,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _approvals = approvals;
         _notices = notices;
         _clock = clock;
@@ -93,7 +97,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
                     var next = levels.Where(l => l.Level != turn.Level.Level && !signatures.ContainsKey(l.Level)).OrderBy(l => l.Level).First();
                     await _notices.LevelWaitingAsync(run, next, cancellationToken);
                     await _unitOfWork.SaveChangesAsync(cancellationToken);
-                    return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run),
+                    return ApiResponse<PayrollRunDto>.Success(await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken),
                         string.Format(PayrollApprovalMessages.SignedFormat, turn.Level.Name, next.Name));
                 }
             }
@@ -105,7 +109,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
             run.Approve(approverUserId);
             _payrollRepository.Update(run);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
-            return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), PayrollMessages.RunApproved);
+            return ApiResponse<PayrollRunDto>.Success(await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken), PayrollMessages.RunApproved);
         }
 
         // Settle the overtime, expense claims and loan instalments the payslips include. If any changed since the run
@@ -175,7 +179,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
         _payrollRepository.Update(run);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<PayrollRunDto>(run);
+        var dto = await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken);
         return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunApproved);
     }
 

@@ -20,10 +20,11 @@ import { formatShiftTimes } from '../time';
 import type { RosterRow } from '../types';
 import { ShiftMessages } from '@/features/shifts/messages';
 
-const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) };
+/** A select's uuid value, or null for the empty option. */
+const optionalRef = { setValueAs: (v: string) => (v === '' || v == null ? null : v) };
 
 /** Current employees (active, probation, on leave) of a department; up to 500. */
-async function departmentEmployeeIds(departmentId: number): Promise<number[]> {
+async function departmentEmployeeIds(departmentId: string): Promise<number[]> {
   const ids: number[] = [];
   for (let page = 1; page <= 5; page++) {
     const res = await employeesService.list({ pageNumber: page, pageSize: 100, departmentId });
@@ -45,7 +46,7 @@ export function AssignShiftModal({ open, onOpenChange }: { open: boolean; onOpen
   useEffect(() => {
     if (open) {
       setFormError(null);
-      reset({ shiftId: undefined as unknown as number, target: 'employee', employeeId: null, departmentId: null, effectiveFrom: localToday(), effectiveTo: '' });
+      reset({ shiftId: undefined as unknown as string, target: 'employee', employeeId: null, departmentId: null, effectiveFrom: localToday(), effectiveTo: '' });
     }
   }, [open, reset]);
 
@@ -83,7 +84,7 @@ export function AssignShiftModal({ open, onOpenChange }: { open: boolean; onOpen
       <form id="assign-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-2">
         {formError && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{formError}</p>}
         <Field label="Shift" htmlFor="a-shift" error={errors.shiftId?.message} className="sm:col-span-2">
-          <Select id="a-shift" aria-invalid={!!errors.shiftId} {...register('shiftId', optionalId)}>
+          <Select id="a-shift" aria-invalid={!!errors.shiftId} {...register('shiftId', optionalRef)}>
             <option value="">{shifts?.items.length === 0 ? 'Add a shift first' : 'Choose a shift'}</option>
             {shifts?.items.filter((s) => s.isActive).map((s) => <option key={s.id} value={s.id}>{s.name} · {formatShiftTimes(s)}</option>)}
           </Select>
@@ -97,7 +98,7 @@ export function AssignShiftModal({ open, onOpenChange }: { open: boolean; onOpen
         </fieldset>
         {target === 'department' ? (
           <Field label="Department" htmlFor="a-dept" error={errors.departmentId?.message} className="sm:col-span-2">
-            <Select id="a-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', optionalId)}>
+            <Select id="a-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', optionalRef)}>
               <option value="">Choose a department</option>
               {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </Select>

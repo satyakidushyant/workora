@@ -150,7 +150,7 @@ public class LeaveController : ControllerBase
     /// <returns>A list of leave types.</returns>
     [HttpGet("types")]
     [Authorize(Policy = PolicyNames.Leave.View)]
-    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> GetLeaveTypes([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<LeaveTypeDto>>> GetLeaveTypes([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLeaveTypesListQuery(companyId), cancellationToken);
 
     /// <summary>
@@ -200,7 +200,7 @@ public class LeaveController : ControllerBase
     /// <returns>A list of calendar leave events.</returns>
     [HttpGet("calendar")]
     [Authorize(Policy = PolicyNames.Leave.View)]
-    public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> GetLeaveCalendar([FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate, [FromQuery] int? departmentId = null, [FromQuery] bool includePending = false, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<LeaveCalendarItemDto>>> GetLeaveCalendar([FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate, [FromQuery] Guid? departmentId = null, [FromQuery] bool includePending = false, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLeaveCalendarQuery(startDate, endDate, departmentId, includePending), cancellationToken);
 
     #endregion

@@ -1,7 +1,10 @@
 using FluentValidation;
-using Workora.Shared.Constants.Domain;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Domain.Entities;
+using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Branches.Validators;
@@ -14,9 +17,12 @@ public class CreateBranchCommandValidator : AbstractValidator<CreateBranchComman
     /// <summary>
     /// Initializes validation rules for <see cref="CreateBranchCommand"/>.
     /// </summary>
-    public CreateBranchCommandValidator()
+    /// <param name="ids">Looks the company uuid up.</param>
+    public CreateBranchCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(BranchMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.CompanyId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(BranchMessages.ValidCompanyIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Company>).WithMessage(ReferenceMessages.CompanyNotFound);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.BranchNameIsRequiredAndCannot);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(BranchMessages.BranchCodeIsRequiredAndCannot);
         RuleFor(x => x.Location).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.LocationIsRequired);

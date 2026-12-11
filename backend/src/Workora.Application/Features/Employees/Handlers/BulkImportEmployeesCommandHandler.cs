@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Domain.Entities;
@@ -19,6 +20,7 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
     private readonly IGenericRepository<Department> _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPlanLimitService _planLimits;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BulkImportEmployeesCommandHandler"/> class.
@@ -27,8 +29,10 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
         IGenericRepository<Employee> employeeRepository,
         IGenericRepository<Department> departmentRepository,
         IUnitOfWork unitOfWork,
-        IPlanLimitService planLimits)
+        IPlanLimitService planLimits,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _planLimits = planLimits;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
@@ -43,21 +47,40 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
         // The whole batch is checked before any row is added.
         await _planLimits.EnsureSeatsAvailableAsync(request.Employees.Count, cancellationToken);
 
+        // The uuids are looked up in one query per kind; the lookups are tenant/company filtered, so a foreign one is simply not found.
+        var departmentIds = await _ids.FindIdsAsync<Department>(request.Employees.Select(e => e.DepartmentId), cancellationToken);
+        var designationIds = await _ids.FindIdsAsync<Designation>(request.Employees.Select(e => e.DesignationId), cancellationToken);
+        var branchIds = await _ids.FindIdsAsync<Branch>(request.Employees.Select(e => e.BranchId), cancellationToken);
+
         int count = 0;
         var companyByDepartment = new Dictionary<int, int>();
         foreach (var item in request.Employees)
         {
-            if (!companyByDepartment.TryGetValue(item.DepartmentId, out var companyId))
+            if (!departmentIds.TryGetValue(item.DepartmentId, out var departmentId))
             {
-                // The department lookup is tenant/company filtered, so a foreign department is simply not found.
-                var department = await _departmentRepository.GetByIdAsync(item.DepartmentId, cancellationToken);
+                return ApiResponse<int>.Fail(DepartmentMessages.NotFound);
+            }
+
+            if (!designationIds.TryGetValue(item.DesignationId, out var designationId))
+            {
+                return ApiResponse<int>.Fail(ReferenceMessages.DesignationNotFound);
+            }
+
+            if (!branchIds.TryGetValue(item.BranchId, out var branchId))
+            {
+                return ApiResponse<int>.Fail(ReferenceMessages.BranchNotFound);
+            }
+
+            if (!companyByDepartment.TryGetValue(departmentId, out var companyId))
+            {
+                var department = await _departmentRepository.GetByIdAsync(departmentId, cancellationToken);
                 if (department == null)
                 {
                     return ApiResponse<int>.Fail(DepartmentMessages.NotFound);
                 }
 
                 companyId = department.CompanyId;
-                companyByDepartment[item.DepartmentId] = companyId;
+                companyByDepartment[departmentId] = companyId;
             }
 
             var emailVo = EmailAddress.Create(item.Email);
@@ -73,9 +96,9 @@ public class BulkImportEmployeesCommandHandler : IRequestHandler<BulkImportEmplo
                 item.Gender,
                 MaritalStatus.Single,
                 item.JoiningDate,
-                item.DepartmentId,
-                item.DesignationId,
-                item.BranchId,
+                departmentId,
+                designationId,
+                branchId,
                 null,
                 null,
                 EmploymentStatus.Active,

@@ -3,7 +3,7 @@ import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { holidaysService as svc } from '../services/holidays.service';
 
-export function useHolidayCalendar(year: number, branchId: number | null) {
+export function useHolidayCalendar(year: number, branchId: string | null) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.holidays(company, year, branchId), () => svc.calendar(year, branchId));
 }

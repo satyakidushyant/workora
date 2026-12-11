@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Shifts.DTOs;
 /// Request payload for creating a shift.
 /// </summary>
 public record CreateShiftRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string Code,
     TimeOnly StartTime,
@@ -12,7 +12,7 @@ public record CreateShiftRequestDto(
     bool SpansMidnight,
     int GracePeriodMinutes,
     int BreakMinutes,
-    int? BranchId,
+    Guid? BranchId,
     string? Description,
     decimal? HalfDayHours = null,
     decimal? FullDayHours = null);

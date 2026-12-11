@@ -14,8 +14,8 @@ public class CreatePayrollRunCommandValidator : AbstractValidator<CreatePayrollR
     /// </summary>
     public CreatePayrollRunCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(PayrollMessages.ValidCompanyIDIsRequired);
-        RuleFor(x => x.BranchId).GreaterThan(0).When(x => x.BranchId.HasValue).WithMessage(PayrollMessages.ValidBranchIdIsRequired);
+        RuleFor(x => x.CompanyId).NotEmpty().WithMessage(PayrollMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.BranchId).NotEqual(Guid.Empty).When(x => x.BranchId.HasValue).WithMessage(PayrollMessages.ValidBranchIdIsRequired);
         RuleFor(x => x.PeriodMonth).InclusiveBetween(1, 12).WithMessage(PayrollMessages.MonthMustBeBetween1And);
         RuleFor(x => x.PeriodYear).InclusiveBetween(2000, 2100).WithMessage(PayrollMessages.ValidYearIsRequired);
         RuleFor(x => x)

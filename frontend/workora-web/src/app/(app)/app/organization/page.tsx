@@ -52,7 +52,7 @@ function CompanyList({ tenantUuid }: { tenantUuid: string }) {
   const confirm = async () => {
     if (!target) return;
     try {
-      const res = await organizationService.setCompanyActive(target.uuid, !target.isActive);
+      const res = await organizationService.setCompanyActive(target.id, !target.isActive);
       toast.success(target.isActive ? OrganizationMessages.CompanyDeactivated : OrganizationMessages.CompanyReactivated, res.name);
       await Promise.all([mutate(), reloadMe()]);
     } catch (e) {
@@ -65,14 +65,14 @@ function CompanyList({ tenantUuid }: { tenantUuid: string }) {
     <>
       <ul className="divide-y divide-slate-100 dark:divide-slate-800">
         {data.map((c) => (
-          <li key={c.uuid} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+          <li key={c.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
             <span className={c.isActive ? 'font-medium' : 'font-medium text-slate-400'}>{c.name} <span className="ml-1 text-xs text-slate-500">{c.code}</span></span>
             <span className="flex items-center gap-2">
               {!c.isActive && <Badge tone="neutral">{OrganizationMessages.Deactivated}</Badge>}
-              {me?.companies.find((m) => m.uuid === c.uuid)?.isDefault && <Badge>Default</Badge>}
-              {c.uuid === me?.activeCompany?.uuid && <Badge tone="info">Active</Badge>}
+              {me?.companies.find((m) => m.uuid === c.id)?.isDefault && <Badge>Default</Badge>}
+              {c.id === me?.activeCompany?.uuid && <Badge tone="info">Active</Badge>}
               <Can permission={Permissions.CompanyCreate}>
-                {c.uuid !== me?.activeCompany?.uuid && (
+                {c.id !== me?.activeCompany?.uuid && (
                   <Button size="sm" variant="secondary" onClick={() => setTarget(c)}>
                     {c.isActive ? OrganizationMessages.Deactivate : OrganizationMessages.Reactivate}
                   </Button>

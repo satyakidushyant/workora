@@ -4,8 +4,7 @@ namespace Workora.Application.Features.Companies.DTOs;
 /// Data transfer object representing a company summary.
 /// </summary>
 public record CompanyDto(
-    int Id,
-    Guid Uuid,
+    Guid Id,
     string Name,
     string Code,
     string? RegistrationNumber,

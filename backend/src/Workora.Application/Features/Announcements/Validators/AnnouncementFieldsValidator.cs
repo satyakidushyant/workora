@@ -20,7 +20,7 @@ public abstract class AnnouncementFieldsValidator<T> : AbstractValidator<T> wher
         RuleFor(x => x.Body).Must(b => b.Trim().Length <= AnnouncementLimits.BodyMaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Body))
             .WithMessage(string.Format(AnnouncementMessages.BodyTooLongFormat, AnnouncementLimits.BodyMaxLength));
-        RuleFor(x => x.BranchId).GreaterThan(0).When(x => x.BranchId.HasValue).WithMessage(AnnouncementMessages.BranchNotFound);
+        RuleFor(x => x.BranchId).NotEqual(Guid.Empty).When(x => x.BranchId.HasValue).WithMessage(AnnouncementMessages.BranchNotFound);
         RuleFor(x => x.StartsOn).Must(InRange)
             .WithMessage(string.Format(AnnouncementMessages.StartsOnInvalidFormat, AnnouncementLimits.MinYear, AnnouncementLimits.MaxYear));
         RuleFor(x => x.EndsOn).Must(d => InRange(d!.Value)).When(x => x.EndsOn.HasValue)

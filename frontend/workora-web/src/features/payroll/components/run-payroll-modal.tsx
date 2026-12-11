@@ -57,9 +57,9 @@ export function RunPayrollModal({ open, onOpenChange }: { open: boolean; onOpenC
     try {
       if (!company) throw new Error('The active company could not be loaded.');
       const { year, month: m } = monthRange(v.month);
-      const run = await svc.createRun(company.id, m, year, scope === 'branch' ? Number(branchId) : null);
+      const run = await svc.createRun(company.id, m, year, scope === 'branch' ? branchId : null);
       const missing = run.employeesWithoutSalary ?? 0;
-      const label = scope === 'branch' ? `${periodLabel(m, year)} · ${coverage.data?.branches.find((b) => b.branchId === Number(branchId))?.branchName ?? ''}` : periodLabel(m, year);
+      const label = scope === 'branch' ? `${periodLabel(m, year)} · ${coverage.data?.branches.find((b) => b.branchId === branchId)?.branchName ?? ''}` : periodLabel(m, year);
       toast.success(PayrollMessages.PayrollForCalculated(label),
         missing > 0 ? PayrollMessages.NoSalaryAssignedAndGot(missing, missing === 1 ? 'employee has' : 'employees have') : undefined);
       await Promise.all([refresh(), coverage.mutate()]);

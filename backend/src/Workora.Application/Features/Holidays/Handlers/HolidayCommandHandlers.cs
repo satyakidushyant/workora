@@ -43,26 +43,27 @@ public class HolidayCommandHandlers :
 
     private static string? Note(string? description) => string.IsNullOrWhiteSpace(description) ? null : description.Trim();
 
-    /// <summary>Whether the branch, if any, is one of the company's.</summary>
-    private async Task<bool> BranchOkAsync(int? branchId, int companyId, CancellationToken cancellationToken)
+    /// <summary>The branch's internal id when it is one of the company's (null for company-wide); Ok is false otherwise.</summary>
+    private async Task<(bool Ok, int? BranchId)> BranchAsync(Guid? branchUuid, int companyId, CancellationToken cancellationToken)
     {
-        if (!branchId.HasValue) return true;
-        var branch = await _branches.GetByIdAsync(branchId.Value, cancellationToken);
-        return branch != null && branch.CompanyId == companyId;
+        if (!branchUuid.HasValue) return (true, null);
+        var branch = await _branches.GetByUuidAsync(branchUuid.Value, cancellationToken);
+        return branch != null && branch.CompanyId == companyId ? (true, branch.Id) : (false, null);
     }
 
-    /// <summary>Checks the branch and clashes; null when the holiday may be saved.</summary>
-    private async Task<ApiResponse<HolidayDto>?> CheckAsync(IHolidayFields h, int companyId, int? excludeId, CancellationToken cancellationToken)
+    /// <summary>Checks the branch and clashes; returns the problem (null when the holiday may be saved) and the branch's internal id.</summary>
+    private async Task<(ApiResponse<HolidayDto>? Problem, int? BranchId)> CheckAsync(IHolidayFields h, int companyId, int? excludeId, CancellationToken cancellationToken)
     {
-        if (!await BranchOkAsync(h.BranchId, companyId, cancellationToken)) return FieldFail("branchId", HolidayMessages.BranchNotFound);
-        var clash = await _holidays.FindClashAsync(companyId, h.Date, h.BranchId, excludeId, cancellationToken);
-        return clash == null ? null : FieldFail("date", string.Format(HolidayMessages.ClashFormat, clash.Name));
+        var (ok, branchId) = await BranchAsync(h.BranchId, companyId, cancellationToken);
+        if (!ok) return (FieldFail(nameof(IHolidayFields.BranchId), HolidayMessages.BranchNotFound), null);
+        var clash = await _holidays.FindClashAsync(companyId, h.Date, branchId, excludeId, cancellationToken);
+        return (clash == null ? null : FieldFail("date", string.Format(HolidayMessages.ClashFormat, clash.Name)), branchId);
     }
 
     private async Task<HolidayDto> SavedAsync(Holiday holiday, CancellationToken cancellationToken)
     {
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return HolidayDto.From((await _holidays.GetDetailAsync(holiday.Id, cancellationToken))!);
+        return HolidayDto.From((await _holidays.GetDetailAsync(holiday.Uuid, cancellationToken))!);
     }
 
     /// <inheritdoc />
@@ -70,10 +71,10 @@ public class HolidayCommandHandlers :
     {
         var companyId = _tenant.ResolveCompanyId();
         if (companyId == null) return ApiResponse<HolidayDto>.Fail(HolidayMessages.NoCompany);
-        var problem = await CheckAsync(request, companyId.Value, null, cancellationToken);
+        var (problem, branchId) = await CheckAsync(request, companyId.Value, null, cancellationToken);
         if (problem != null) return problem;
 
-        var holiday = Holiday.Create(companyId.Value, request.Name.Trim(), request.Date, request.Type, request.BranchId, Note(request.Description));
+        var holiday = Holiday.Create(companyId.Value, request.Name.Trim(), request.Date, request.Type, branchId, Note(request.Description));
         await _holidays.AddAsync(holiday, cancellationToken);
         return ApiResponse<HolidayDto>.Success(await SavedAsync(holiday, cancellationToken), HolidayMessages.Created);
     }
@@ -84,17 +85,17 @@ public class HolidayCommandHandlers :
         var companyId = _tenant.ResolveCompanyId();
         var holiday = await _holidays.GetDetailAsync(request.Id, cancellationToken);
         if (holiday == null || holiday.CompanyId != companyId) return ApiResponse<HolidayDto>.Fail(HolidayMessages.NotFound);
-        var problem = await CheckAsync(request, holiday.CompanyId, holiday.Id, cancellationToken);
+        var (problem, branchId) = await CheckAsync(request, holiday.CompanyId, holiday.Id, cancellationToken);
         if (problem != null) return problem;
 
-        holiday.Update(request.Name.Trim(), request.Date, request.Type, request.BranchId, Note(request.Description));
+        holiday.Update(request.Name.Trim(), request.Date, request.Type, branchId, Note(request.Description));
         return ApiResponse<HolidayDto>.Success(await SavedAsync(holiday, cancellationToken), HolidayMessages.Updated);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(DeleteHolidayCommand request, CancellationToken cancellationToken)
     {
-        var holiday = await _holidays.GetByIdAsync(request.Id, cancellationToken);
+        var holiday = await _holidays.GetByUuidAsync(request.Id, cancellationToken);
         if (holiday == null || holiday.CompanyId != _tenant.ResolveCompanyId()) return ApiResponse<bool>.Fail(HolidayMessages.NotFound);
         _holidays.Remove(holiday);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
@@ -108,11 +109,14 @@ public class HolidayCommandHandlers :
         if (companyId == null) return ApiResponse<HolidayImportResultDto>.Fail(HolidayMessages.NoCompany);
 
         // Check every branch first: a wrong branch fails the whole import, as a typo there would put holidays on the wrong people.
-        foreach (var branchId in request.Holidays.Select(h => h.BranchId).Distinct())
+        var branchIds = new Dictionary<Guid, int>();
+        foreach (var branchUuid in request.Holidays.Where(h => h.BranchId.HasValue).Select(h => h.BranchId!.Value).Distinct())
         {
-            if (!await BranchOkAsync(branchId, companyId.Value, cancellationToken))
+            var (ok, branchId) = await BranchAsync(branchUuid, companyId.Value, cancellationToken);
+            if (!ok)
                 return ApiResponse<HolidayImportResultDto>.Fail(HolidayMessages.BranchNotFound,
                     new List<FieldError> { new("holidays", HolidayMessages.BranchNotFound) });
+            branchIds[branchUuid] = branchId!.Value;
         }
 
         var added = new List<HolidayRequest>();
@@ -126,14 +130,15 @@ public class HolidayCommandHandlers :
                 continue;
             }
 
-            var clash = await _holidays.FindClashAsync(companyId.Value, h.Date, h.BranchId, null, cancellationToken);
+            int? holidayBranchId = h.BranchId.HasValue ? branchIds[h.BranchId.Value] : null;
+            var clash = await _holidays.FindClashAsync(companyId.Value, h.Date, holidayBranchId, null, cancellationToken);
             if (clash != null)
             {
                 skipped.Add(new HolidaySkipDto(h.Date, name, string.Format(HolidayMessages.ClashFormat, clash.Name)));
                 continue;
             }
 
-            await _holidays.AddAsync(Holiday.Create(companyId.Value, name, h.Date, h.Type, h.BranchId, Note(h.Description)), cancellationToken);
+            await _holidays.AddAsync(Holiday.Create(companyId.Value, name, h.Date, h.Type, holidayBranchId, Note(h.Description)), cancellationToken);
             added.Add(h);
         }
 

@@ -19,7 +19,7 @@ public class OrgChartReader : IOrgChartReader
         await _dbContext.Set<Company>().AsNoTracking()
             .Where(c => companyIds.Contains(c.Id))
             .OrderBy(c => c.Name)
-            .Select(c => new OrgChartCompanyRow(c.Id, c.Name))
+            .Select(c => new OrgChartCompanyRow(c.Id, c.Uuid, c.Name))
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
@@ -28,13 +28,13 @@ public class OrgChartReader : IOrgChartReader
             .Where(e => companyIds.Contains(e.CompanyId) && e.IsActive
                 && e.EmploymentStatus != EmploymentStatus.Resigned && e.EmploymentStatus != EmploymentStatus.Terminated)
             .Select(e => new OrgChartPersonRow(e.Id, e.CompanyId, e.EmployeeCode, e.FirstName, e.LastName, e.Designation.Title,
-                e.DepartmentId, e.ManagerId, e.Branch.Name))
+                e.DepartmentId, e.ManagerId, e.Branch.Name, e.Company.Uuid, e.Department.Uuid))
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<OrgChartDepartmentRow>> DepartmentsAsync(IReadOnlyCollection<int> companyIds, CancellationToken cancellationToken = default) =>
         await _dbContext.Set<Department>().AsNoTracking()
             .Where(d => companyIds.Contains(d.CompanyId) && d.IsActive)
-            .Select(d => new OrgChartDepartmentRow(d.Id, d.CompanyId, d.Code, d.Name, d.ParentDepartmentId, d.HeadEmployeeId))
+            .Select(d => new OrgChartDepartmentRow(d.Id, d.CompanyId, d.Code, d.Name, d.ParentDepartmentId, d.HeadEmployeeId, d.Uuid, d.Company.Uuid))
             .ToListAsync(cancellationToken);
 }

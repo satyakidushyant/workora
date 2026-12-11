@@ -35,8 +35,8 @@ export function OfferModal({ open, onOpenChange, candidateId, offer }: {
     if (!open) return;
     setFormError(null);
     reset(offer
-      ? { designationId: offer.designationId ?? 0, offeredSalary: offer.offeredSalary, joiningDate: offer.joiningDate, notes: offer.notes ?? '' }
-      : { designationId: 0, offeredSalary: undefined as unknown as number, joiningDate: '', notes: '' });
+      ? { designationId: offer.designationId ?? '', offeredSalary: offer.offeredSalary, joiningDate: offer.joiningDate, notes: offer.notes ?? '' }
+      : { designationId: '', offeredSalary: undefined as unknown as number, joiningDate: '', notes: '' });
   }, [open, offer, reset]);
 
   const onSubmit = async (v: OfferForm) => {
@@ -63,8 +63,8 @@ export function OfferModal({ open, onOpenChange, candidateId, offer }: {
       <form id="offer-form" className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
         {formError && <Alert tone="danger" title={formError} />}
         <Field label="Designation" htmlFor="of-desig" error={errors.designationId?.message}>
-          <Select id="of-desig" autoFocus aria-invalid={!!errors.designationId} {...register('designationId', { valueAsNumber: true })}>
-            <option value={0}>Choose…</option>
+          <Select id="of-desig" autoFocus aria-invalid={!!errors.designationId} {...register('designationId')}>
+            <option value="">Choose…</option>
             {(designations.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
         </Field>

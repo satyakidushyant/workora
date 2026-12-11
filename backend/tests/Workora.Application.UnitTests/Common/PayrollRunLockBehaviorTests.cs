@@ -20,7 +20,7 @@ public class PayrollRunLockBehaviorTests
     private async Task<bool> Run<T>(T request) where T : notnull
     {
         var called = false;
-        var behavior = new PayrollRunLockBehavior<T, int>(_lock.Object, _tenant.Object);
+        var behavior = new PayrollRunLockBehavior<T, int>(_lock.Object, _tenant.Object, new FakeEntityIdResolver());
         await behavior.Handle(request, _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
         return called;
     }
@@ -42,7 +42,7 @@ public class PayrollRunLockBehaviorTests
     [Fact]
     public async Task Creating_a_run_locks_that_company_and_month()
     {
-        await Run(new CreatePayrollRunCommand(4, 11, 2026));
+        await Run(new CreatePayrollRunCommand(FakeEntityIdResolver.Uuid(4), 11, 2026));
         _lock.Verify(l => l.AcquireAsync(4, 2026, 11, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -69,7 +69,7 @@ public class PayrollRunLockBehaviorTests
         _lock.Setup(l => l.AcquireForRunAsync(7, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new ConflictException(ErrorCodes.PayrollRunBusy, "busy"));
         var called = false;
-        var behavior = new PayrollRunLockBehavior<ProcessPayrollRunCommand, int>(_lock.Object, _tenant.Object);
+        var behavior = new PayrollRunLockBehavior<ProcessPayrollRunCommand, int>(_lock.Object, _tenant.Object, new FakeEntityIdResolver());
 
         var act = () => behavior.Handle(new ProcessPayrollRunCommand(7), _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
 

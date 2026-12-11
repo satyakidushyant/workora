@@ -1,6 +1,9 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -23,6 +26,7 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
     private readonly ISalaryArrearRepository _arrears;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CancelPayrollRunCommandHandler"/> class.
@@ -35,8 +39,10 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         IUnitOfWork unitOfWork,
         IMapper mapper,
         ILeaveEncashmentRepository encashments,
-        ISalaryArrearRepository arrears)
+        ISalaryArrearRepository arrears,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _encashments = encashments;
         _arrears = arrears;
         _payrollRepository = payrollRepository;
@@ -125,6 +131,6 @@ public class CancelPayrollRunCommandHandler : IRequestHandler<CancelPayrollRunCo
         run.Cancel();
         _payrollRepository.Update(run);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<PayrollRunDto>.Success(_mapper.Map<PayrollRunDto>(run), PayrollMessages.PayrollRunCancelled);
+        return ApiResponse<PayrollRunDto>.Success(await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken), PayrollMessages.PayrollRunCancelled);
     }
 }

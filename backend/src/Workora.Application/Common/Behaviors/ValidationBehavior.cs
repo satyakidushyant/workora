@@ -1,4 +1,5 @@
 using FluentValidation;
+using FluentValidation.Results;
 using MediatR;
 using ValidationException = Workora.Application.Common.Exceptions.ValidationException;
 
@@ -39,10 +40,13 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
         var context = new ValidationContext<TRequest>(request);
 
-        var failures = (await Task.WhenAll(_validators.Select(v => v.ValidateAsync(context, cancellationToken))))
-            .SelectMany(r => r.Errors)
-            .Where(f => f != null)
-            .ToList();
+        // One after another: validators may look uuids up through the request's DbContext, which allows one query at a time.
+        var failures = new List<ValidationFailure>();
+        foreach (var validator in _validators)
+        {
+            var result = await validator.ValidateAsync(context, cancellationToken);
+            failures.AddRange(result.Errors.Where(f => f != null));
+        }
 
         if (failures.Count != 0)
         {

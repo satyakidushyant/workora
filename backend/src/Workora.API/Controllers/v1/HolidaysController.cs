@@ -42,7 +42,7 @@ public class HolidaysController : ControllerBase
     /// <returns>The holidays by date, the weekly days off and whether the caller may change them.</returns>
     [HttpGet]
     [Authorize(Policy = PolicyNames.Holidays.View)]
-    public async Task<ApiResponse<HolidayCalendarDto>> GetHolidays([FromQuery] int year, [FromQuery] int? branchId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<HolidayCalendarDto>> GetHolidays([FromQuery] int year, [FromQuery] Guid? branchId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetHolidaysQuery(year, branchId), cancellationToken);
 
     /// <summary>
@@ -51,9 +51,9 @@ public class HolidaysController : ControllerBase
     /// <param name="id">The holiday id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The holiday.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Holidays.View)]
-    public async Task<ApiResponse<HolidayDto>> GetHoliday(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<HolidayDto>> GetHoliday(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetHolidayQuery(id), cancellationToken);
 
     /// <summary>
@@ -74,9 +74,9 @@ public class HolidaysController : ControllerBase
     /// <param name="request">Name, date, kind, branch and note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The holiday as saved.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
-    public async Task<ApiResponse<HolidayDto>> UpdateHoliday(int id, [FromBody] HolidayRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<HolidayDto>> UpdateHoliday(Guid id, [FromBody] HolidayRequest request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateHolidayCommand(id, request.Name, request.Date, request.Type, request.BranchId, request.Description), cancellationToken);
 
     /// <summary>
@@ -85,9 +85,9 @@ public class HolidaysController : ControllerBase
     /// <param name="id">The holiday id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when removed.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
-    public async Task<ApiResponse<bool>> DeleteHoliday(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteHoliday(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteHolidayCommand(id), cancellationToken);
 
     /// <summary>
@@ -154,9 +154,9 @@ public class HolidaysController : ControllerBase
     /// <param name="command">The policy's name, days and branches.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved policy.</returns>
-    [HttpPut("/api/v1/weekly-off-policies/{id:int}")]
+    [HttpPut("/api/v1/weekly-off-policies/{id:guid}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
-    public async Task<ApiResponse<WeeklyOffPolicyDto>> UpdateWeeklyOffPolicy(int id, [FromBody] UpdateWeeklyOffPolicyCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<WeeklyOffPolicyDto>> UpdateWeeklyOffPolicy(Guid id, [FromBody] UpdateWeeklyOffPolicyCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -165,9 +165,9 @@ public class HolidaysController : ControllerBase
     /// <param name="id">The policy.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when removed.</returns>
-    [HttpDelete("/api/v1/weekly-off-policies/{id:int}")]
+    [HttpDelete("/api/v1/weekly-off-policies/{id:guid}")]
     [Authorize(Policy = PolicyNames.Holidays.Manage)]
-    public async Task<ApiResponse<bool>> DeleteWeeklyOffPolicy(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteWeeklyOffPolicy(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteWeeklyOffPolicyCommand(id), cancellationToken);
 
     #endregion

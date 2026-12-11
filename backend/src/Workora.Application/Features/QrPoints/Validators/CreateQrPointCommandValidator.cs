@@ -15,6 +15,6 @@ public class CreateQrPointCommandValidator : AbstractValidator<CreateQrPointComm
         RuleFor(x => x.Name).Must(n => n.Trim().Length is >= QrPointLimits.NameMinLength and <= QrPointLimits.NameMaxLength)
             .When(x => !string.IsNullOrWhiteSpace(x.Name))
             .WithMessage(string.Format(QrPointMessages.NameLengthFormat, QrPointLimits.NameMinLength, QrPointLimits.NameMaxLength));
-        RuleFor(x => x.BranchId).GreaterThan(0).When(x => x.BranchId.HasValue).WithMessage(QrPointMessages.BranchNotFound);
+        RuleFor(x => x.BranchId).NotEqual(Guid.Empty).When(x => x.BranchId.HasValue).WithMessage(QrPointMessages.BranchNotFound);
     }
 }

@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Branches.DTOs;
 /// Data transfer object for creating a new branch.
 /// </summary>
 public record CreateBranchRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string Code,
     string Location,

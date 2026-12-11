@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
@@ -29,13 +30,16 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPayrollApprovalNotices _notices;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateOffCycleRunCommandHandler"/> class.
     /// </summary>
     public CreateOffCycleRunCommandHandler(IPayrollRepository payroll, ITenantContext tenant, IUnitOfWork unitOfWork, IMapper mapper,
-        IPayrollApprovalNotices notices)
+        IPayrollApprovalNotices notices,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _notices = notices;
         _payroll = payroll;
         _tenant = tenant;
@@ -104,6 +108,6 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _payroll.GetWithPayslipsAsync(run.Id, cancellationToken);
-        return ApiResponse<PayrollRunDetailDto>.Success(_mapper.Map<PayrollRunDetailDto>(loaded ?? run), PayrollMessages.OffCycleRunCreated);
+        return ApiResponse<PayrollRunDetailDto>.Success(await _mapper.Map<PayrollRunDetailDto>(loaded ?? run).WithUuidsAsync(loaded ?? run, _ids, cancellationToken), PayrollMessages.OffCycleRunCreated);
     }
 }

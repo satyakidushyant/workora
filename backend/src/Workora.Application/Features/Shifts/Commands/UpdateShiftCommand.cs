@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// Command to update an existing shift.
 /// </summary>
 public record UpdateShiftCommand(
-    int Id,
+    Guid Id,
     string Name,
     string Code,
     TimeOnly StartTime,
@@ -16,7 +16,7 @@ public record UpdateShiftCommand(
     bool SpansMidnight,
     int GracePeriodMinutes,
     int BreakMinutes,
-    int? BranchId,
+    Guid? BranchId,
     string? Description,
     decimal? HalfDayHours = null,
     decimal? FullDayHours = null) : IRequest<ApiResponse<ShiftDto>>;

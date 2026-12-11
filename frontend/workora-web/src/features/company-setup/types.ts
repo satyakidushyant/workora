@@ -1,14 +1,14 @@
 export type MasterKind = 'departments' | 'designations' | 'branches';
 
 export interface Department {
-  id: number;
-  uuid: string;
-  companyId: number;
+  /** The department's uuid; company-structure ids are uuids (FR-AC.17). */
+  id: string;
+  companyId: string;
   companyName: string | null;
   code: string;
   name: string;
   headEmployeeId: number | null;
-  parentDepartmentId: number | null;
+  parentDepartmentId: string | null;
   parentDepartmentName: string | null;
   designationsCount: number;
   isActive: boolean;
@@ -16,9 +16,8 @@ export interface Department {
 }
 
 export interface Designation {
-  id: number;
-  uuid: string;
-  departmentId: number;
+  id: string;
+  departmentId: string;
   departmentName: string | null;
   title: string;
   level: number;
@@ -29,9 +28,8 @@ export interface Designation {
 }
 
 export interface Branch {
-  id: number;
-  uuid: string;
-  companyId: number;
+  id: string;
+  companyId: string;
   companyName: string | null;
   name: string;
   code: string;
@@ -54,13 +52,13 @@ export interface MasterQuery {
   pageNumber: number;
   pageSize: number;
   searchTerm?: string;
-  companyId?: number;
-  departmentId?: number;
+  companyId?: string;
+  departmentId?: string;
 }
 
 export interface CompanyRecord {
-  id: number;
-  uuid: string;
+  /** The company's uuid. */
+  id: string;
   /** Row version; sent back on save so a save over someone else's change is refused. */
   version: number;
   name: string;
@@ -83,8 +81,8 @@ export interface CompanyRecord {
   isActive: boolean;
 }
 
-export interface DepartmentInput { code: string; name: string; parentDepartmentId: number | null; headEmployeeId: number | null }
-export interface DesignationInput { departmentId: number; title: string; level: number; grade?: string | null; description?: string | null }
+export interface DepartmentInput { code: string; name: string; parentDepartmentId: string | null; headEmployeeId: number | null }
+export interface DesignationInput { departmentId: string; title: string; level: number; grade?: string | null; description?: string | null }
 export interface BranchInput {
   name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean; state?: string | null;
   latitude?: number | null; longitude?: number | null; geofenceRadiusMeters?: number | null;

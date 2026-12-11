@@ -40,7 +40,7 @@ export function JobModal({ open, onOpenChange, job, onSaved }: {
       ? { title: job.title, departmentId: job.departmentId, employmentType: job.employmentType, location: job.location,
         experienceYearsMin: job.experienceYearsMin, experienceYearsMax: job.experienceYearsMax, salaryMin: job.salaryMin, salaryMax: job.salaryMax,
         openings: job.openings, closingDate: job.closingDate ?? '', description: job.description, requirements: job.requirements }
-      : { title: '', departmentId: 0, employmentType: 1, location: '', experienceYearsMin: 0, experienceYearsMax: 2, salaryMin: null, salaryMax: null,
+      : { title: '', departmentId: '', employmentType: 1, location: '', experienceYearsMin: 0, experienceYearsMax: 2, salaryMin: null, salaryMax: null,
         openings: 1, closingDate: '', description: '', requirements: '' });
   }, [open, job, reset]);
 
@@ -72,8 +72,8 @@ export function JobModal({ open, onOpenChange, job, onSaved }: {
         </Field>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Department" htmlFor="jp-dept" error={errors.departmentId?.message}>
-            <Select id="jp-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', { valueAsNumber: true })}>
-              <option value={0}>Choose…</option>
+            <Select id="jp-dept" aria-invalid={!!errors.departmentId} {...register('departmentId')}>
+              <option value="">Choose…</option>
               {(departments.data ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </Select>
           </Field>

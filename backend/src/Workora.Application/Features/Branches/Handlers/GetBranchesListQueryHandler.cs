@@ -1,8 +1,9 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Application.Features.Branches.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -15,7 +16,7 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
 {
     private readonly IBranchRepository _branchRepository;
     private readonly ITenantContext _tenantContext;
-    private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetBranchesListQueryHandler"/> class.
@@ -23,17 +24,17 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
     public GetBranchesListQueryHandler(
         IBranchRepository branchRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IEntityIdResolver ids)
     {
         _branchRepository = branchRepository;
         _tenantContext = tenantContext;
-        _mapper = mapper;
+        _ids = ids;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<BranchDto>>> Handle(GetBranchesListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Company>(request.CompanyId, cancellationToken));
 
         var branches = await _branchRepository.GetPagedListAsync(
             request.PageNumber,
@@ -49,7 +50,7 @@ public class GetBranchesListQueryHandler : IRequestHandler<GetBranchesListQuery,
             targetCompanyId,
             cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<BranchDto>>(branches);
+        var dtos = branches.Select(BranchDto.From).ToList();
         var paged = new PagedResponse<BranchDto>(dtos, totalCount, request.PageNumber, request.PageSize);
 
         return ApiResponse<PagedResponse<BranchDto>>.Success(paged);

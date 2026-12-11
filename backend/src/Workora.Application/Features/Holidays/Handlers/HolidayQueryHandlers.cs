@@ -56,21 +56,27 @@ public class HolidayQueryHandlers :
         if (companyId == null) return ApiResponse<HolidayCalendarDto>.Fail(HolidayMessages.NoCompany);
 
         var canManage = _currentUser.HasPermission(PolicyNames.Holidays.Manage);
-        var branchId = request.BranchId;
-        if (branchId.HasValue)
+        int? branchId = null;
+        var branchUuid = request.BranchId;
+        if (branchUuid.HasValue)
         {
-            var branch = await _branches.GetByIdAsync(branchId.Value, cancellationToken);
+            var branch = await _branches.GetByUuidAsync(branchUuid.Value, cancellationToken);
             if (branch == null || branch.CompanyId != companyId) return ApiResponse<HolidayCalendarDto>.Fail(HolidayMessages.BranchNotFound);
+            branchId = branch.Id;
         }
         else if (!canManage)
         {
             // Everyone else sees what applies to them: company-wide holidays and their own branch's.
             var (employee, _) = await _self.ResolveAsync(cancellationToken);
-            if (employee != null && employee.CompanyId == companyId) branchId = employee.BranchId;
+            if (employee != null && employee.CompanyId == companyId)
+            {
+                branchId = employee.BranchId;
+                branchUuid = (await _branches.GetByIdAsync(employee.BranchId, cancellationToken))?.Uuid;
+            }
         }
 
         var holidays = await _holidays.GetHolidaysAsync(request.Year, branchId, companyId, cancellationToken);
-        return ApiResponse<HolidayCalendarDto>.Success(new HolidayCalendarDto(request.Year, branchId,
+        return ApiResponse<HolidayCalendarDto>.Success(new HolidayCalendarDto(request.Year, branchUuid,
             holidays.Select(HolidayDto.From).ToList(),
             WeeklyOffResolver.ToDto(await WeeklyOffResolver.ResolveAsync(_settings, _policies, companyId.Value, branchId, cancellationToken)), canManage));
     }

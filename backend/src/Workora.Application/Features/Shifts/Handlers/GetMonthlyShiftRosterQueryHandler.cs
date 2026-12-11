@@ -1,7 +1,9 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Shifts.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -15,14 +17,16 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
 {
     private readonly IShiftRepository _shiftRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMonthlyShiftRosterQueryHandler"/> class.
     /// </summary>
-    public GetMonthlyShiftRosterQueryHandler(IShiftRepository shiftRepository, ITenantContext tenantContext)
+    public GetMonthlyShiftRosterQueryHandler(IShiftRepository shiftRepository, ITenantContext tenantContext, IEntityIdResolver ids)
     {
         _shiftRepository = shiftRepository;
         _tenantContext = tenantContext;
+        _ids = ids;
     }
 
     /// <inheritdoc />
@@ -33,7 +37,7 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
             return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail(ShiftMessages.ChooseValidMonth);
         }
 
-        var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var companyId = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Company>(request.CompanyId, cancellationToken));
         if (!companyId.HasValue)
         {
             return ApiResponse<IReadOnlyList<EmployeeRosterDto>>.Fail(ShiftMessages.ChooseCompany);
@@ -51,7 +55,7 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
             EmployeeCode = a.Employee.EmployeeCode,
             EmployeeName = $"{a.Employee.FirstName} {a.Employee.LastName}".Trim(),
             DepartmentName = a.Employee.Department?.Name,
-            ShiftId = a.ShiftId,
+            ShiftId = a.Shift.Uuid,
             ShiftName = a.Shift.Name,
             ShiftCode = a.Shift.Code,
             StartTime = a.Shift.StartTime,

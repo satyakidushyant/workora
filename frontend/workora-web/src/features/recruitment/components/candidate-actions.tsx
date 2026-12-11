@@ -129,7 +129,7 @@ function HireModal({ open, onOpenChange, detail }: { open: boolean; onOpenChange
   useEffect(() => {
     if (!open) return;
     setFormError(null);
-    reset({ branchId: 0, managerId: null, employmentType: 0, nationalId: '', dateOfBirth: '', gender: 0, maritalStatus: 0, address: '' });
+    reset({ branchId: '', managerId: null, employmentType: 0, nationalId: '', dateOfBirth: '', gender: 0, maritalStatus: 0, address: '' });
   }, [open, reset]);
 
   const onSubmit = async (v: HireForm) => {
@@ -160,8 +160,8 @@ function HireModal({ open, onOpenChange, detail }: { open: boolean; onOpenChange
         {formError && <Alert tone="danger" title={formError} />}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Branch" htmlFor="hr-branch" error={errors.branchId?.message}>
-            <Select id="hr-branch" autoFocus aria-invalid={!!errors.branchId} {...register('branchId', { valueAsNumber: true })}>
-              <option value={0}>Choose…</option>
+            <Select id="hr-branch" autoFocus aria-invalid={!!errors.branchId} {...register('branchId')}>
+              <option value="">Choose…</option>
               {(branches.data ?? []).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
             </Select>
           </Field>

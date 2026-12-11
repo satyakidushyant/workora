@@ -11,7 +11,7 @@ export interface AuditEntry {
   userId: number | null;
   actorEmail: string | null;
   viaSupport: boolean;
-  companyId: number | null;
+  companyId: string | null;
   ipAddress: string | null;
   userAgent: string | null;
   changes: AuditChange[];

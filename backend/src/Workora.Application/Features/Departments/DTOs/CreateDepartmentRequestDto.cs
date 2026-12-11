@@ -4,8 +4,8 @@ namespace Workora.Application.Features.Departments.DTOs;
 /// Request payload for creating a department.
 /// </summary>
 public record CreateDepartmentRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     string Code,
     string Name,
     int? HeadEmployeeId,
-    int? ParentDepartmentId);
+    Guid? ParentDepartmentId);

@@ -10,4 +10,4 @@ namespace Workora.Application.Features.Shifts.Queries;
 /// <param name="CompanyId">Company to show; the active company when omitted or not allowed.</param>
 /// <param name="Month">Calendar month (1-12).</param>
 /// <param name="Year">Calendar year.</param>
-public record GetMonthlyShiftRosterQuery(int? CompanyId, int Month, int Year) : IRequest<ApiResponse<IReadOnlyList<EmployeeRosterDto>>>;
+public record GetMonthlyShiftRosterQuery(Guid? CompanyId, int Month, int Year) : IRequest<ApiResponse<IReadOnlyList<EmployeeRosterDto>>>;

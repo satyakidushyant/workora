@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// Request payload for creating / executing a payroll run.
 /// </summary>
 public record CreatePayrollRunRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     int PeriodMonth,
     int PeriodYear,
-    int? BranchId = null);
+    Guid? BranchId = null);

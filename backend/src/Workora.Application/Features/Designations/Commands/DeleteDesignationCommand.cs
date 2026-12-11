@@ -6,4 +6,4 @@ namespace Workora.Application.Features.Designations.Commands;
 /// <summary>
 /// Command to delete a designation.
 /// </summary>
-public record DeleteDesignationCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteDesignationCommand(Guid Id) : IRequest<ApiResponse<bool>>;

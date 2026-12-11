@@ -16,6 +16,14 @@ public interface IBranchRepository : IRepository<Branch>
     Task<IReadOnlyList<Branch>> GetByCompanyIdAsync(int companyId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a branch by its uuid with its company, tracked so the caller can change it.
+    /// </summary>
+    /// <param name="uuid">The branch uuid.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The branch, or null when the caller cannot see it.</returns>
+    Task<Branch?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks if a branch code is unique within a company.
     /// </summary>
     /// <param name="companyId">The company ID.</param>

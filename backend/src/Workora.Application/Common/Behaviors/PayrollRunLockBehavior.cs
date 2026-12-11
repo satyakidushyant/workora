@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Domain.Entities;
 
 namespace Workora.Application.Common.Behaviors;
 
@@ -11,12 +12,17 @@ public class PayrollRunLockBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
 {
     private readonly IPayrollRunLock _lock;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the behavior.</summary>
-    public PayrollRunLockBehavior(IPayrollRunLock payrollLock, ITenantContext tenant)
+    /// <param name="payrollLock">The payroll month lock.</param>
+    /// <param name="tenant">The tenant context (the active company).</param>
+    /// <param name="ids">Turns the company uuid of the command into its id.</param>
+    public PayrollRunLockBehavior(IPayrollRunLock payrollLock, ITenantContext tenant, IEntityIdResolver ids)
     {
         _lock = payrollLock;
         _tenant = tenant;
+        _ids = ids;
     }
 
     /// <inheritdoc />
@@ -27,8 +33,14 @@ public class PayrollRunLockBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
             case IPayrollRunCommand run:
                 await _lock.AcquireForRunAsync(run.LockedRunId, cancellationToken);
                 break;
-            case IPayrollPeriodCommand period when (period.LockedCompanyId ?? _tenant.ResolveCompanyId()) is { } companyId:
-                await _lock.AcquireAsync(companyId, period.PeriodYear, period.PeriodMonth, cancellationToken);
+            case IPayrollPeriodCommand period:
+                // An unknown company takes no lock: the handler refuses it anyway.
+                var companyId = period.LockedCompanyId is Guid uuid ? await _ids.FindIdAsync<Company>(uuid, cancellationToken) : _tenant.ResolveCompanyId();
+                if (companyId is int id)
+                {
+                    await _lock.AcquireAsync(id, period.PeriodYear, period.PeriodMonth, cancellationToken);
+                }
+
                 break;
         }
 

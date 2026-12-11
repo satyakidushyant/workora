@@ -25,14 +25,14 @@ export function NominateModal({ program, canPickDepartment, open, onOpenChange }
   const refresh = useRefreshTraining();
   const [search, setSearch] = useState('');
   const [chosen, setChosen] = useState<Map<number, string>>(new Map());
-  const [departmentId, setDepartmentId] = useState(0);
+  const [departmentId, setDepartmentId] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const searchTerm = useDebounce(search.trim());
   const { data: people, error, isLoading } = useTrainingNominees(program.id, searchTerm, open);
 
   useEffect(() => {
-    if (open) { setSearch(''); setChosen(new Map()); setDepartmentId(0); setProblem(null); }
+    if (open) { setSearch(''); setChosen(new Map()); setDepartmentId(''); setProblem(null); }
   }, [open]);
 
   const toggle = (id: number, name: string) => setChosen((prev) => {
@@ -105,12 +105,12 @@ export function NominateModal({ program, canPickDepartment, open, onOpenChange }
 }
 
 /** HR only: departments are not listed for managers. */
-function DepartmentField({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+function DepartmentField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { data: departments } = useLookup('departments');
   return (
     <Field label="Whole department" htmlFor="tn-dept" hint="Everyone in it who has not left and is not enrolled yet.">
-      <Select id="tn-dept" value={value} onChange={(e) => onChange(Number(e.target.value))}>
-        <option value={0}>No department</option>
+      <Select id="tn-dept" value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">No department</option>
         {(departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
       </Select>
     </Field>

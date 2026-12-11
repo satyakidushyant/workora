@@ -1,11 +1,12 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AutoMapper;
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Handlers;
 using Workora.Application.Features.Payroll.Mappings;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
@@ -24,7 +25,7 @@ public class EditConflictTests
         _structures.Setup(r => r.GetWithComponentsAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(_structure);
     }
 
-    private Task Save(uint? version) => new UpdateSalaryStructureCommandHandler(_structures.Object, _unitOfWork.Object, _mapper)
+    private Task Save(uint? version) => new UpdateSalaryStructureCommandHandler(_structures.Object, _unitOfWork.Object, _mapper, new FakeEntityIdResolver())
         .Handle(new UpdateSalaryStructureCommand(5, "Staff 2026", null, Array.Empty<CreateSalaryComponentDto>(), version), CancellationToken.None);
 
     [Fact]

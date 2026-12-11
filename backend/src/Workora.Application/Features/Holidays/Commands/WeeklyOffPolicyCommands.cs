@@ -11,19 +11,19 @@ public record CreateWeeklyOffPolicyCommand(
     string Name,
     IReadOnlyList<DayOfWeek> Days,
     bool AlternateSaturdays,
-    IReadOnlyList<int> BranchIds) : IRequest<ApiResponse<WeeklyOffPolicyDto>>;
+    IReadOnlyList<Guid> BranchIds) : IRequest<ApiResponse<WeeklyOffPolicyDto>>;
 
 /// <summary>
 /// Changes a weekly-off policy and the branches it covers; branches left out go back to the company's weekly days off.
 /// </summary>
 public record UpdateWeeklyOffPolicyCommand(
-    int Id,
+    Guid Id,
     string Name,
     IReadOnlyList<DayOfWeek> Days,
     bool AlternateSaturdays,
-    IReadOnlyList<int> BranchIds) : IRequest<ApiResponse<WeeklyOffPolicyDto>>;
+    IReadOnlyList<Guid> BranchIds) : IRequest<ApiResponse<WeeklyOffPolicyDto>>;
 
 /// <summary>
 /// Removes a weekly-off policy; its branches go back to the company's weekly days off.
 /// </summary>
-public record DeleteWeeklyOffPolicyCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteWeeklyOffPolicyCommand(Guid Id) : IRequest<ApiResponse<bool>>;

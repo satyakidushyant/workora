@@ -5,5 +5,5 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Recruitment.Commands;
 
 /// <summary>Changes a draft offer.</summary>
-public record UpdateOfferCommand(int Id, int DesignationId, decimal OfferedSalary, DateOnly JoiningDate, string? Notes)
+public record UpdateOfferCommand(int Id, Guid DesignationId, decimal OfferedSalary, DateOnly JoiningDate, string? Notes)
     : IRequest<ApiResponse<CandidateDetailDto>>;

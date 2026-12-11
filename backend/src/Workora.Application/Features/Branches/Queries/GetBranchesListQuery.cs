@@ -16,7 +16,7 @@ public record GetBranchesListQuery : PagedQueryBase, IRequest<ApiResponse<PagedR
     public bool? IsActive { get; init; }
 
     /// <summary>
-    /// Gets or init optional filter for target company ID.
+    /// Gets or init optional filter for target company (uuid).
     /// </summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

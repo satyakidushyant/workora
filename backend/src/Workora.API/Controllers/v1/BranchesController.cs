@@ -47,9 +47,9 @@ public class BranchesController : ControllerBase
     /// <param name="id">The branch ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The branch details.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Branches.View)]
-    public async Task<ApiResponse<BranchDto>> GetBranchById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<BranchDto>> GetBranchById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetBranchByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -70,9 +70,9 @@ public class BranchesController : ControllerBase
     /// <param name="command">The update branch command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated branch.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Branches.Manage)]
-    public async Task<ApiResponse<BranchDto>> UpdateBranch(int id, [FromBody] UpdateBranchCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<BranchDto>> UpdateBranch(Guid id, [FromBody] UpdateBranchCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -81,9 +81,9 @@ public class BranchesController : ControllerBase
     /// <param name="id">The branch ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Branches.Manage)]
-    public async Task<ApiResponse<bool>> DeleteBranch(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteBranch(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteBranchCommand(id), cancellationToken);
 
     #endregion

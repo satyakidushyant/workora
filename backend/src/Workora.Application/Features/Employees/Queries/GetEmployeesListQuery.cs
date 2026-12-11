@@ -14,17 +14,17 @@ public record GetEmployeesListQuery : PagedQueryBase, IRequest<ApiResponse<Paged
     /// <summary>
     /// Gets or init optional filter for department ID.
     /// </summary>
-    public int? DepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 
     /// <summary>
     /// Gets or init optional filter for designation ID.
     /// </summary>
-    public int? DesignationId { get; init; }
+    public Guid? DesignationId { get; init; }
 
     /// <summary>
     /// Gets or init optional filter for branch ID.
     /// </summary>
-    public int? BranchId { get; init; }
+    public Guid? BranchId { get; init; }
 
     /// <summary>
     /// Gets or init optional filter for employment status.
@@ -34,5 +34,5 @@ public record GetEmployeesListQuery : PagedQueryBase, IRequest<ApiResponse<Paged
     /// <summary>
     /// Gets or init optional filter for target company ID.
     /// </summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

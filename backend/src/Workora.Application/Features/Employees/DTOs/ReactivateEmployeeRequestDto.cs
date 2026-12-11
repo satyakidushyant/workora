@@ -4,8 +4,8 @@ namespace Workora.Application.Features.Employees.DTOs;
 /// Request payload for reactivating / rehiring an employee.
 /// </summary>
 public record ReactivateEmployeeRequestDto(
-    int DepartmentId,
-    int DesignationId,
-    int BranchId,
+    Guid DepartmentId,
+    Guid DesignationId,
+    Guid BranchId,
     int? ManagerId,
     string? Notes);

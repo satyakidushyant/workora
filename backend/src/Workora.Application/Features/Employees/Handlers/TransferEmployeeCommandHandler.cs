@@ -48,19 +48,19 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
+        var department = await _departmentRepository.GetByUuidAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<EmployeeDto>.Fail(DepartmentMessages.NotFound);
         }
 
-        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
+        var designation = await _designationRepository.GetByUuidAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(DesignationMessages.NotFound);
         }
 
-        var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
+        var branch = await _branchRepository.GetByUuidAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(BranchMessages.NotFound);
@@ -72,7 +72,7 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.DepartmentAndBranchMustBelongTo);
         }
 
-        employee.Transfer(request.DepartmentId, request.DesignationId, request.BranchId, request.ManagerId, request.Notes);
+        employee.Transfer(department.Id, designation.Id, branch.Id, request.ManagerId, request.Notes);
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 

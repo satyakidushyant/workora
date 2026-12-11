@@ -5,10 +5,10 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.AttendanceDevices.Commands;
 
 /// <summary>Registers a device for the active company and issues its key.</summary>
-public sealed record RegisterAttendanceDeviceCommand(string Name, string? SerialNumber, int? BranchId) : IRequest<ApiResponse<IssuedDeviceKeyDto>>;
+public sealed record RegisterAttendanceDeviceCommand(string Name, string? SerialNumber, Guid? BranchId) : IRequest<ApiResponse<IssuedDeviceKeyDto>>;
 
 /// <summary>Changes a device's name, serial number and branch.</summary>
-public sealed record UpdateAttendanceDeviceCommand(int Id, string Name, string? SerialNumber, int? BranchId) : IRequest<ApiResponse<AttendanceDeviceDto>>;
+public sealed record UpdateAttendanceDeviceCommand(int Id, string Name, string? SerialNumber, Guid? BranchId) : IRequest<ApiResponse<AttendanceDeviceDto>>;
 
 /// <summary>Issues a new key for a device; the old one stops working.</summary>
 public sealed record RotateDeviceKeyCommand(int Id) : IRequest<ApiResponse<IssuedDeviceKeyDto>>;

@@ -14,14 +14,15 @@ public sealed record AuditLogDto(
     int? UserId,
     string? ActorEmail,
     bool ViaSupport,
-    int? CompanyId,
+    Guid? CompanyId,
     string? IpAddress,
     string? UserAgent,
     IReadOnlyList<AuditChange> Changes)
 {
-    /// <summary>Maps an entry.</summary>
-    public static AuditLogDto From(AuditLog a) => new(a.Id, a.Timestamp, a.Action, a.EntityName, a.EntityId, a.UserId, a.ActorEmail, a.ViaSupport,
-        a.CompanyId, a.IpAddress, a.UserAgent, AuditRules.Changes(a.OldValues, a.NewValues));
+    /// <summary>Maps an entry; <paramref name="companies"/> gives the uuid of each company id (FR-AC.17).</summary>
+    public static AuditLogDto From(AuditLog a, IReadOnlyDictionary<int, Guid> companies) => new(a.Id, a.Timestamp, a.Action, a.EntityName, a.EntityId,
+        a.UserId, a.ActorEmail, a.ViaSupport, a.CompanyId is int id && companies.TryGetValue(id, out var uuid) ? uuid : null, a.IpAddress, a.UserAgent,
+        AuditRules.Changes(a.OldValues, a.NewValues));
 }
 
 /// <summary>A page of audit entries.</summary>

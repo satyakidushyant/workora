@@ -1,7 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -15,12 +19,14 @@ public class GetSalaryStructureByIdQueryHandler : IRequestHandler<GetSalaryStruc
 {
     private readonly ISalaryStructureRepository _salaryStructureRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetSalaryStructureByIdQueryHandler"/> class.
     /// </summary>
-    public GetSalaryStructureByIdQueryHandler(ISalaryStructureRepository salaryStructureRepository, IMapper mapper)
+    public GetSalaryStructureByIdQueryHandler(ISalaryStructureRepository salaryStructureRepository, IMapper mapper, IEntityIdResolver ids)
     {
+        _ids = ids;
         _salaryStructureRepository = salaryStructureRepository;
         _mapper = mapper;
     }
@@ -34,7 +40,7 @@ public class GetSalaryStructureByIdQueryHandler : IRequestHandler<GetSalaryStruc
             return ApiResponse<SalaryStructureDto>.Fail(PayrollMessages.SalaryStructureNotFound);
         }
 
-        var dto = _mapper.Map<SalaryStructureDto>(structure);
+        var dto = await _mapper.Map<SalaryStructureDto>(structure).WithUuidsAsync(structure, _ids, cancellationToken);
         return ApiResponse<SalaryStructureDto>.Success(dto);
     }
 }

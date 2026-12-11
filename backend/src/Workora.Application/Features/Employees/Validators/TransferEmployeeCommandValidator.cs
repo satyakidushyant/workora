@@ -1,5 +1,8 @@
 using FluentValidation;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
@@ -12,11 +15,18 @@ public class TransferEmployeeCommandValidator : AbstractValidator<TransferEmploy
     /// <summary>
     /// Initializes validation rules for employee transfer.
     /// </summary>
-    public TransferEmployeeCommandValidator()
+    /// <param name="ids">Looks the department, designation and branch uuids up.</param>
+    public TransferEmployeeCommandValidator(IEntityIdResolver ids)
     {
         RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
-        RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(EmployeeMessages.ValidDepartmentIDIsRequired);
-        RuleFor(x => x.DesignationId).GreaterThan(0).WithMessage(EmployeeMessages.ValidDesignationIDIsRequired);
-        RuleFor(x => x.BranchId).GreaterThan(0).WithMessage(EmployeeMessages.ValidBranchIDIsRequired);
+        RuleFor(x => x.DepartmentId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidDepartmentIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
+        RuleFor(x => x.DesignationId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidDesignationIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Designation>).WithMessage(ReferenceMessages.DesignationNotFound);
+        RuleFor(x => x.BranchId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidBranchIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Branch>).WithMessage(ReferenceMessages.BranchNotFound);
     }
 }

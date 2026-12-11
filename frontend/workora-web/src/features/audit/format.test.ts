@@ -5,7 +5,7 @@ import type { AuditEntry } from './types';
 
 const entry = (fields: string[]): AuditEntry => ({
   id: 1, at: '2026-04-01T10:00:00Z', action: 'Updated', entityName: 'Employee', entityId: '5', userId: 2, actorEmail: 'hr@acme.test',
-  viaSupport: false, companyId: 1, ipAddress: '::1', userAgent: null, changes: fields.map((field) => ({ field, old: null, new: 'x' })),
+  viaSupport: false, companyId: 'c-1', ipAddress: '::1', userAgent: null, changes: fields.map((field) => ({ field, old: null, new: 'x' })),
 });
 
 describe('words', () => {

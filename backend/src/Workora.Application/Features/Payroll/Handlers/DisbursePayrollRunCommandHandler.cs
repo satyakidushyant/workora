@@ -1,8 +1,12 @@
 using AutoMapper;
 using MediatR;
-using Workora.Application.Features.Payroll.Commands;
-using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.Common;
+using Workora.Application.Features.Payroll.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -19,6 +23,7 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DisbursePayrollRunCommandHandler"/> class.
@@ -27,8 +32,10 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
         IPayrollRepository payrollRepository,
         IUnitOfWork unitOfWork,
         INotifier notifier,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _payrollRepository = payrollRepository;
         _unitOfWork = unitOfWork;
         _notifier = notifier;
@@ -55,7 +62,7 @@ public class DisbursePayrollRunCommandHandler : IRequestHandler<DisbursePayrollR
         _payrollRepository.Update(run);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<PayrollRunDto>(run);
+        var dto = await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken);
         return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunDisbursed);
     }
 }

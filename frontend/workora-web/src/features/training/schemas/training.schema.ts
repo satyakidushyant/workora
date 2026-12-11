@@ -26,9 +26,9 @@ export type ProgramForm = z.infer<typeof programSchema>;
 
 export const nominateSchema = z.object({
   employeeIds: z.array(z.number().int().positive()).max(500),
-  /** 0: no department. */
-  departmentId: z.number().int().min(0),
-}).refine((v) => v.employeeIds.length > 0 || v.departmentId > 0, { path: ['employeeIds'], message: TrainingMessages.ChooseWho });
+  /** Empty: no department; otherwise the department's uuid. */
+  departmentId: z.union([z.literal(''), z.guid()]),
+}).refine((v) => v.employeeIds.length > 0 || v.departmentId !== '', { path: ['employeeIds'], message: TrainingMessages.ChooseWho });
 export type NominateForm = z.infer<typeof nominateSchema>;
 
 export const outcomeSchema = z.object({

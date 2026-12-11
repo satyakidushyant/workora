@@ -1,7 +1,10 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -14,12 +17,14 @@ public class ExportEmployeesQueryHandler : IRequestHandler<ExportEmployeesQuery,
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ExportEmployeesQueryHandler"/> class.
     /// </summary>
-    public ExportEmployeesQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper)
+    public ExportEmployeesQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper, IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _mapper = mapper;
     }
@@ -29,9 +34,9 @@ public class ExportEmployeesQueryHandler : IRequestHandler<ExportEmployeesQuery,
     {
         var employees = await _employeeRepository.GetExportListAsync(
             request.SearchTerm,
-            request.DepartmentId,
-            request.DesignationId,
-            request.BranchId,
+            await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken),
+            await _ids.FilterIdAsync<Designation>(request.DesignationId, cancellationToken),
+            await _ids.FilterIdAsync<Branch>(request.BranchId, cancellationToken),
             request.Status,
             companyId: null,
             cancellationToken: cancellationToken);

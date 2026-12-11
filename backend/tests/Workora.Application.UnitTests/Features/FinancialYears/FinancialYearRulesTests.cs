@@ -1,9 +1,10 @@
 using FluentAssertions;
+using Xunit;
 using Workora.Application.Features.FinancialYears.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.FinancialYears;
 
@@ -16,6 +17,7 @@ public class FinancialYearRulesTests
         var start = new DateOnly(startYear, 4, 1);
         var y = FinancialYear.Create(3, FinancialYearRules.DefaultName(start, start.AddMonths(months).AddDays(-1)), start, start.AddMonths(months).AddDays(-1), current);
         y.Id = id;
+        y.Uuid = FakeEntityIdResolver.Uuid(id);
         if (closed) y.Close();
         return y;
     }

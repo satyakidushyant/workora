@@ -12,7 +12,7 @@ public static class ShiftRosterRules
     /// <summary>
     /// Adds the name, description and cycle rules: 1 to 56 days with at least one shift.
     /// </summary>
-    public static void AddFieldRules<T>(AbstractValidator<T> validator, Func<T, string> name, Func<T, string?> description, Func<T, List<int?>> days)
+    public static void AddFieldRules<T>(AbstractValidator<T> validator, Func<T, string> name, Func<T, string?> description, Func<T, List<Guid?>> days)
     {
         validator.RuleFor(x => name(x)).NotEmpty().WithMessage(ShiftRosterMessages.NameRequired)
             .MaximumLength(RosterLimits.NameMaxLength).WithMessage(string.Format(ShiftRosterMessages.NameTooLongFormat, RosterLimits.NameMaxLength))
@@ -25,7 +25,7 @@ public static class ShiftRosterRules
             .Must(d => d.Count is >= RosterLimits.MinCycleDays and <= RosterLimits.MaxCycleDays)
             .WithMessage(string.Format(ShiftRosterMessages.CycleLengthFormat, RosterLimits.MinCycleDays, RosterLimits.MaxCycleDays))
             .Must(d => d.Any(s => s != null)).WithMessage(ShiftRosterMessages.NeedsWorkingDay)
-            .Must(d => d.All(s => s == null || s > 0)).WithMessage(ShiftRosterMessages.ShiftNotAvailable)
+            .Must(d => d.All(s => s != Guid.Empty)).WithMessage(ShiftRosterMessages.ShiftNotAvailable)
             .OverridePropertyName("Days");
     }
 }

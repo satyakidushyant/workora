@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Performance.Commands;
 using Workora.Application.Features.Performance.Common;
@@ -28,11 +29,14 @@ public class AppraisalHandlers :
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public AppraisalHandlers(IPerformanceRepository repo, IEmployeeRepository employees, IPerformanceActorResolver actors,
-        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _repo = repo;
         _employees = employees;
         _actors = actors;
@@ -63,7 +67,7 @@ public class AppraisalHandlers :
     public async Task<ApiResponse<AppraisalPageDto>> Handle(GetAppraisalsQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var scope = new PerformanceScope(_tenant.ResolveCompanyId(request.CompanyId) ?? -1, actor.IsHr, actor.EmployeeId);
+        var scope = new PerformanceScope(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, actor.IsHr, actor.EmployeeId);
         var (items, total) = await _repo.GetAppraisalsPagedAsync(scope, request.CycleId, request.Status, request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<AppraisalPageDto>.Success(new AppraisalPageDto(items.Select(a => AppraisalDto.From(a, actor)).ToList(),

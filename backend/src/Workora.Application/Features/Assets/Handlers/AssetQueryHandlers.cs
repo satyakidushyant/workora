@@ -1,8 +1,10 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Assets.DTOs;
 using Workora.Application.Features.Assets.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -22,10 +24,12 @@ public class AssetQueryHandlers :
     private readonly IAssetRepository _assets;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public AssetQueryHandlers(IAssetRepository assets, ISelfServiceEmployeeResolver self, ITenantContext tenant)
+    public AssetQueryHandlers(IAssetRepository assets, ISelfServiceEmployeeResolver self, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _assets = assets;
         _self = self;
         _tenant = tenant;
@@ -34,7 +38,7 @@ public class AssetQueryHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetPageDto>> Handle(GetAssetsQuery request, CancellationToken cancellationToken)
     {
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         var (items, total) = await _assets.GetPagedAsync(companyId, request.Status, request.Category, request.EmployeeId,
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         var counts = await _assets.CountByStatusAsync(companyId, cancellationToken);
@@ -54,7 +58,7 @@ public class AssetQueryHandlers :
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<string>>> Handle(GetAssetCategoriesQuery request, CancellationToken cancellationToken) =>
-        ApiResponse<IReadOnlyList<string>>.Success(await _assets.GetCategoriesAsync(_tenant.ResolveCompanyId(request.CompanyId) ?? -1, cancellationToken));
+        ApiResponse<IReadOnlyList<string>>.Success(await _assets.GetCategoriesAsync(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, cancellationToken));
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<MyAssetDto>>> Handle(GetMyAssetsQuery request, CancellationToken cancellationToken)
@@ -71,7 +75,7 @@ public class AssetQueryHandlers :
 
     public async Task<ApiResponse<AssetRepairLogDto>> Handle(GetAssetRepairsQuery request, CancellationToken cancellationToken)
     {
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         var repairs = await _assets.GetRepairsAsync(companyId, request.OpenOnly, request.OpenOnly ? null : request.Year,
             AssetRepairLimits.MaxListed, cancellationToken);
         return ApiResponse<AssetRepairLogDto>.Success(new AssetRepairLogDto(repairs.Select(AssetRepairLogItemDto.From).ToList(),

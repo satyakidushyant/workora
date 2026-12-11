@@ -1,7 +1,8 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AutoMapper;
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
@@ -9,13 +10,13 @@ using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Handlers;
 using Workora.Application.Features.Payroll.Mappings;
 using Workora.Application.Features.Payroll.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Payroll;
 
@@ -41,11 +42,11 @@ public class PayrollRunBranchTests
 
     public PayrollRunBranchTests()
     {
-        _companies.Setup(c => c.GetByIdAsync(Company, It.IsAny<CancellationToken>())).ReturnsAsync(Company_());
+        _companies.Setup(c => c.GetByUuidAsync(FakeEntityIdResolver.Uuid(Company), It.IsAny<CancellationToken>())).ReturnsAsync(Company_());
         AddBranch(Pune, "Pune");
         AddBranch(Mumbai, "Mumbai");
-        _branches.Setup(b => b.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((int id, CancellationToken _) => _branchById.GetValueOrDefault(id));
+        _branches.Setup(b => b.GetByUuidAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid uuid, CancellationToken _) => _branchById.Values.FirstOrDefault(b => b.Uuid == uuid));
         _payroll.Setup(p => p.GetRegularRunsForPeriodAsync(Company, Month, Year, It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _runs.ToList());
         _payroll.Setup(p => p.GetWithPayslipsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -58,6 +59,7 @@ public class PayrollRunBranchTests
     {
         var c = Workora.Domain.Entities.Company.Create("Acme", "ACME");
         c.Id = Company;
+        c.Uuid = FakeEntityIdResolver.Uuid(Company);
         return c;
     }
 
@@ -65,6 +67,7 @@ public class PayrollRunBranchTests
     {
         var b = Branch.Create(companyId, name, name[..3], name);
         b.Id = id;
+        b.Uuid = FakeEntityIdResolver.Uuid(id);
         b.IsActive = active;
         _branchById[id] = b;
         return b;
@@ -83,10 +86,11 @@ public class PayrollRunBranchTests
     }
 
     private CreatePayrollRunCommandHandler Handler() =>
-        new(_payroll.Object, _companies.Object, _branches.Object, _builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>());
+        new(_payroll.Object, _companies.Object, _branches.Object, _builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
+            new FakeEntityIdResolver());
 
     private Task<ApiResponse<PayrollRunDetailDto>> Create(int? branchId) =>
-        Handler().Handle(new CreatePayrollRunCommand(Company, Month, Year, branchId), CancellationToken.None);
+        Handler().Handle(new CreatePayrollRunCommand(FakeEntityIdResolver.Uuid(Company), Month, Year, FakeEntityIdResolver.Uuid(branchId)), CancellationToken.None);
 
     [Fact]
     public async Task A_branch_cannot_be_run_once_the_company_is()
@@ -202,7 +206,8 @@ public class PayrollRunBranchTests
         var cancelled = Existing(null, PayrollStatus.Cancelled);
         Existing(Pune);
 
-        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, _builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>())
+        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, _builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
+            new FakeEntityIdResolver())
             .Handle(new ProcessPayrollRunCommand(cancelled.Id), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
@@ -214,18 +219,19 @@ public class PayrollRunBranchTests
     public void The_branch_must_be_a_valid_id_when_given()
     {
         var validator = new CreatePayrollRunCommandValidator();
-        validator.Validate(new CreatePayrollRunCommand(Company, 1, 2026, 0)).Errors.Should().Contain(e => e.PropertyName == "BranchId");
-        validator.Validate(new CreatePayrollRunCommand(Company, 1, 2026)).IsValid.Should().BeTrue();
+        validator.Validate(new CreatePayrollRunCommand(FakeEntityIdResolver.Uuid(Company), 1, 2026, Guid.Empty)).Errors.Should().Contain(e => e.PropertyName == "BranchId");
+        validator.Validate(new CreatePayrollRunCommand(FakeEntityIdResolver.Uuid(Company), 1, 2026)).IsValid.Should().BeTrue();
     }
 
     [Fact]
-    public void Runs_name_their_branch()
+    public async Task Runs_name_their_branch()
     {
         var run = Existing(Pune);
 
-        var dto = _mapper.Map<PayrollRunDto>(run);
+        var dto = await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, new FakeEntityIdResolver(), CancellationToken.None);
 
-        dto.BranchId.Should().Be(Pune);
+        dto.BranchId.Should().Be(FakeEntityIdResolver.Uuid(Pune), "only the branch uuid leaves the API");
+        dto.CompanyId.Should().Be(FakeEntityIdResolver.Uuid(Company));
         dto.BranchName.Should().Be("Pune");
         _mapper.Map<PayrollRunDetailDto>(Existing(null, PayrollStatus.Cancelled)).BranchName.Should().BeNull();
         PayrollApprovalView.MonthName(run).Should().Be("December 2026 (Pune)");
@@ -262,7 +268,7 @@ public class PayrollRunBranchTests
         coverage.CompanyRun.Should().BeNull();
         coverage.Branches.Select(b => (b.BranchName, b.EmployeeCount, b.Run?.RunId)).Should().Equal(
             ("Mumbai", 1, (int?)null), ("Pune", 2, pune.Id));
-        coverage.Branches.Single(b => b.BranchId == Pune).Run!.Status.Should().Be(PayrollStatus.Approved);
+        coverage.Branches.Single(b => b.BranchId == FakeEntityIdResolver.Uuid(Pune)).Run!.Status.Should().Be(PayrollStatus.Approved);
         coverage.EmployeesWithoutBranch.Should().Be(1, "the person in the closed Nagpur branch can only be paid by a company-wide run");
     }
 
@@ -292,7 +298,8 @@ public class PayrollRunBranchTests
         Existing(Pune, PayrollStatus.Approved);
         Existing(Mumbai);
 
-        var result = await new CreateOffCycleRunCommandHandler(_payroll.Object, tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>())
+        var result = await new CreateOffCycleRunCommandHandler(_payroll.Object, tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
+            new FakeEntityIdResolver())
             .Handle(new CreateOffCycleRunCommand(Month, Year, "Missed bonus", new[] { new OffCycleLineInput(1, "Bonus", ComponentType.Earning, 100) }),
                 CancellationToken.None);
 

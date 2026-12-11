@@ -13,10 +13,10 @@ public record GetDesignationsListQuery : PagedQueryBase, IRequest<ApiResponse<Pa
     /// <summary>
     /// Gets or init optional filter for department ID.
     /// </summary>
-    public int? DepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 
     /// <summary>
     /// Gets or init optional filter for target company ID.
     /// </summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

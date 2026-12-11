@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Performance.Queries;
 public record GetGoalsQuery : PagedQueryBase, IRequest<ApiResponse<GoalPageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>One employee.</summary>
     public int? EmployeeId { get; init; }

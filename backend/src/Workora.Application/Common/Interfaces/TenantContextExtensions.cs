@@ -1,3 +1,6 @@
+using Workora.Application.Common.Identifiers;
+using Workora.Domain.Entities;
+
 namespace Workora.Application.Common.Interfaces;
 
 /// <summary>
@@ -34,4 +37,17 @@ public static class TenantContextExtensions
         var fallback = context.AllowedCompanyIds.Count > 0 ? context.AllowedCompanyIds.Min() : -1;
         return context.CompanyId ?? fallback;
     }
+
+    /// <summary>
+    /// <see cref="ResolveCompanyId(ITenantContext, int?)"/> for a company the caller names by uuid (<c>?companyId=</c>,
+    /// FR-AC.17). An unknown or foreign uuid counts as a company the caller may not open, exactly like an unknown int did.
+    /// </summary>
+    /// <param name="context">The tenant context.</param>
+    /// <param name="ids">The uuid resolver.</param>
+    /// <param name="requestedCompanyId">The company uuid the caller asked for, if any.</param>
+    /// <param name="cancellationToken">Cancels the lookup.</param>
+    /// <returns>The company id to filter by, or <c>null</c> for every company (platform scope only).</returns>
+    public static async Task<int?> ResolveCompanyIdAsync(this ITenantContext context, IEntityIdResolver ids, Guid? requestedCompanyId,
+        CancellationToken cancellationToken)
+        => context.ResolveCompanyId(await ids.FilterIdAsync<Company>(requestedCompanyId, cancellationToken));
 }

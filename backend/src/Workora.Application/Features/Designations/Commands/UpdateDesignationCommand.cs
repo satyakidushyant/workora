@@ -8,8 +8,8 @@ namespace Workora.Application.Features.Designations.Commands;
 /// Command to update an existing designation.
 /// </summary>
 public record UpdateDesignationCommand(
-    int Id,
-    int DepartmentId,
+    Guid Id,
+    Guid DepartmentId,
     string Title,
     int Level,
     string? Grade,

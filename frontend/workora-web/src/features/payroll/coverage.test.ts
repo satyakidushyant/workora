@@ -3,7 +3,7 @@ import { branchesLeft, scopeChoices, scopeLabel } from './coverage';
 import type { PayrollCoverage } from './types';
 
 const base: PayrollCoverage = { year: 2026, month: 12, mode: 'none', companyRun: null, employeesWithoutBranch: 0,
-  branches: [{ branchId: 1, branchName: 'Pune', employeeCount: 4, run: null }, { branchId: 2, branchName: 'Mumbai', employeeCount: 3, run: { runId: 9, uuid: 'u', status: 2 } }, { branchId: 3, branchName: 'Empty', employeeCount: 0, run: null }] };
+  branches: [{ branchId: 'b-1', branchName: 'Pune', employeeCount: 4, run: null }, { branchId: 'b-2', branchName: 'Mumbai', employeeCount: 3, run: { runId: 9, uuid: 'u', status: 2 } }, { branchId: 'b-3', branchName: 'Empty', employeeCount: 0, run: null }] };
 
 describe('payroll coverage', () => {
   it('offers both before anything runs', () => {

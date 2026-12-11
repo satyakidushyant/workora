@@ -11,11 +11,11 @@ public class MoveEmployeeToCompanyCommandValidator : AbstractValidator<MoveEmplo
     /// <summary>Initializes the rules.</summary>
     public MoveEmployeeToCompanyCommandValidator()
     {
-        RuleFor(x => x.TargetCompanyId).GreaterThan(0).WithMessage(CompanyMoveMessages.ChooseCompany);
+        RuleFor(x => x.TargetCompanyId).NotEmpty().WithMessage(CompanyMoveMessages.ChooseCompany);
         RuleFor(x => x.MoveDate).NotEqual(default(DateOnly)).WithMessage(CompanyMoveMessages.ChooseDate);
-        RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(CompanyMoveMessages.ChooseDepartment);
-        RuleFor(x => x.DesignationId).GreaterThan(0).WithMessage(CompanyMoveMessages.ChooseDesignation);
-        RuleFor(x => x.BranchId).GreaterThan(0).WithMessage(CompanyMoveMessages.ChooseBranch);
+        RuleFor(x => x.DepartmentId).NotEmpty().WithMessage(CompanyMoveMessages.ChooseDepartment);
+        RuleFor(x => x.DesignationId).NotEmpty().WithMessage(CompanyMoveMessages.ChooseDesignation);
+        RuleFor(x => x.BranchId).NotEmpty().WithMessage(CompanyMoveMessages.ChooseBranch);
         RuleFor(x => x.Reason).NotEmpty().WithMessage(CompanyMoveMessages.EnterReason)
             .MaximumLength(CompanyMoveLimits.ReasonMaxLength)
             .WithMessage(string.Format(CompanyMoveMessages.TooLongFormat, CompanyMoveLimits.ReasonMaxLength));

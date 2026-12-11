@@ -21,7 +21,7 @@ export const trainingService = {
 
   nominees: async (id: number, search?: string) =>
     unwrap(await api.get<ApiResponse<TrainingNominee[]>>(`${base}/programs/${id}/nominees`, { params: { search: search || undefined }, ...silent })),
-  nominate: async (id: number, employeeIds: number[], departmentId: number | null) =>
+  nominate: async (id: number, employeeIds: number[], departmentId: string | null) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/nominate`, { employeeIds, departmentId }, silent)),
   enrol: async (id: number) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/enrol`, null, silent)),
   withdraw: async (enrollmentId: number) =>

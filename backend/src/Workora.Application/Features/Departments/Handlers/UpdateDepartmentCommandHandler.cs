@@ -1,7 +1,9 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.Commands;
 using Workora.Application.Features.Departments.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -14,42 +16,43 @@ namespace Workora.Application.Features.Departments.Handlers;
 public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, ApiResponse<DepartmentDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
+    private readonly IEntityIdResolver _ids;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateDepartmentCommandHandler"/> class.
     /// </summary>
     public UpdateDepartmentCommandHandler(
         IDepartmentRepository departmentRepository,
-        IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IEntityIdResolver ids,
+        IUnitOfWork unitOfWork)
     {
         _departmentRepository = departmentRepository;
+        _ids = ids;
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<DepartmentDto>> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
+        var department = await _departmentRepository.GetWithDetailsAsync(request.Id, cancellationToken);
         if (department == null)
         {
             return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.NotFound);
         }
 
-        var isUnique = await _departmentRepository.IsCodeUniqueAsync(department.CompanyId, request.Code, request.Id, cancellationToken);
+        var isUnique = await _departmentRepository.IsCodeUniqueAsync(department.CompanyId, request.Code, department.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.CodeAlreadyExists);
         }
 
-        department.Update(request.Code, request.Name, request.HeadEmployeeId, request.ParentDepartmentId);
+        var parentId = await _ids.RequireIdAsync<Department>(request.ParentDepartmentId, cancellationToken);
+        department.Update(request.Code, request.Name, request.HeadEmployeeId, parentId);
         _departmentRepository.Update(department);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<DepartmentDto>(department);
-        return ApiResponse<DepartmentDto>.Success(dto, DepartmentMessages.Updated);
+        var saved = await _departmentRepository.GetWithDetailsAsync(department.Uuid, cancellationToken);
+        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(saved!), DepartmentMessages.Updated);
     }
 }

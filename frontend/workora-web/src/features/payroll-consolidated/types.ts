@@ -11,7 +11,7 @@ export interface ConsolidatedFigures {
 
 /** A company's payroll in a month. */
 export interface ConsolidatedCell {
-  companyId: number;
+  companyId: string;
   figures: ConsolidatedFigures;
   hasOffCycle: boolean;
   /** Runs not approved yet; they are not in the figures. */
@@ -27,7 +27,8 @@ export interface ConsolidatedMonth {
 }
 
 export interface ConsolidatedCompany {
-  id: number;
+  /** The company's uuid (FR-AC.17). */
+  id: string;
   name: string;
   total: ConsolidatedFigures;
   pendingRuns: number;

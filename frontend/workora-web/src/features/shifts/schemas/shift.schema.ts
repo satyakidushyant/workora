@@ -19,7 +19,7 @@ export const shiftSchema = z
     breakMinutes: minutes(480, 'the break'),
     halfDayHours: hours,
     fullDayHours: hours,
-    branchId: z.number().int().positive().nullable(),
+    branchId: z.guid().nullable(),
     description: z.string().trim().max(500).optional(),
   })
   .superRefine((v, ctx) => {
@@ -55,10 +55,10 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, ShiftMessages.ChooseDate);
 
 export const assignSchema = z
   .object({
-    shiftId: z.number({ error: ShiftMessages.ChooseShift }).int().positive(ShiftMessages.ChooseShift),
+    shiftId: z.guid({ error: ShiftMessages.ChooseShift }),
     target: z.enum(['employee', 'department']),
     employeeId: z.number().int().positive().nullable(),
-    departmentId: z.number().int().positive().nullable(),
+    departmentId: z.guid().nullable(),
     effectiveFrom: date,
     effectiveTo: z.string().optional(),
   })

@@ -19,7 +19,7 @@ public class ConsolidatedPayrollReader : IConsolidatedPayrollReader
         await _dbContext.Set<Company>().AsNoTracking()
             .Where(c => companyIds.Contains(c.Id))
             .OrderBy(c => c.Name)
-            .Select(c => new ConsolidatedCompanyRow(c.Id, c.Name))
+            .Select(c => new ConsolidatedCompanyRow(c.Id, c.Name, c.Uuid))
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />

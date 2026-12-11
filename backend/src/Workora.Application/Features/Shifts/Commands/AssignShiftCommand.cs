@@ -8,6 +8,6 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// </summary>
 public record AssignShiftCommand(
     int EmployeeId,
-    int ShiftId,
+    Guid ShiftId,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo) : IRequest<ApiResponse<bool>>;

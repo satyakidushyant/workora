@@ -1,12 +1,13 @@
 using FluentAssertions;
 using Moq;
-using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.Handlers;
 using Workora.Application.Features.Compliance.Queries;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Application.UnitTests.Features.Companies;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -125,7 +126,7 @@ public class Form16Tests
         var companies = new Mock<ICompanyRepository>();
         companies.Setup(c => c.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(company);
         var payroll = new Mock<IPayrollRepository>();
-        var handler = new ExportStatutoryReturnQueryHandler(payroll.Object, tenant.Object, companies.Object);
+        var handler = new ExportStatutoryReturnQueryHandler(payroll.Object, tenant.Object, companies.Object, new FakeEntityIdResolver());
 
         (await handler.Handle(new ExportStatutoryReturnQuery(kind, 11, 2026, null), CancellationToken.None)).Message.Should().Be(message);
         payroll.VerifyNoOtherCalls();

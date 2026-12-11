@@ -3,7 +3,7 @@ export interface Announcement {
   uuid: string;
   title: string;
   body: string;
-  branchId: number | null;
+  branchId: string | null;
   branchName: string | null;
   startsOn: string;
   endsOn: string | null;
@@ -16,7 +16,7 @@ export interface Announcement {
 export interface AnnouncementInput {
   title: string;
   body: string;
-  branchId: number | null;
+  branchId: string | null;
   startsOn: string;
   endsOn: string | null;
   isPinned: boolean;

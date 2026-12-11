@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Overtime.Queries;
 public record GetOvertimeListQuery : PagedQueryBase, IRequest<ApiResponse<OvertimePageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>Optional status filter (1 pending, 3 approved, 4 rejected, 5 cancelled).</summary>
     public OvertimeRequestStatus? Status { get; init; }

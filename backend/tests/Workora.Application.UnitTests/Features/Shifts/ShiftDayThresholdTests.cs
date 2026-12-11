@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
@@ -93,18 +94,18 @@ public class ShiftDayThresholdTests
     [InlineData(null, -1.0, "FullDayHours")]
     [InlineData(6.0, 5.0, "HalfDayHours")]
     [InlineData(5.0, 5.0, "HalfDayHours")]
-    public void Validator_rejects_thresholds_outside_the_shift(double? half, double? full, string field)
+    public async Task Validator_rejects_thresholds_outside_the_shift(double? half, double? full, string field)
     {
-        var cmd = new CreateShiftCommand(1, "General", "GEN", new TimeOnly(9, 0), new TimeOnly(18, 0), false, 15, 60, null, null,
+        var cmd = new CreateShiftCommand(FakeEntityIdResolver.Uuid(1), "General", "GEN", new TimeOnly(9, 0), new TimeOnly(18, 0), false, 15, 60, null, null,
             (decimal?)half, (decimal?)full);
 
-        new CreateShiftCommandValidator().Validate(cmd).Errors.Should().Contain(e => e.PropertyName == field);
+        (await new CreateShiftCommandValidator(new FakeEntityIdResolver()).ValidateAsync(cmd)).Errors.Should().Contain(e => e.PropertyName == field);
     }
 
     [Fact]
     public void Validator_accepts_thresholds_within_a_night_shift()
     {
-        var cmd = new UpdateShiftCommand(3, "Night", "N", new TimeOnly(22, 0), new TimeOnly(6, 0), true, 15, 30, null, null, 4m, 8m);
+        var cmd = new UpdateShiftCommand(FakeEntityIdResolver.Uuid(3), "Night", "N", new TimeOnly(22, 0), new TimeOnly(6, 0), true, 15, 30, null, null, 4m, 8m);
 
         new UpdateShiftCommandValidator().Validate(cmd).IsValid.Should().BeTrue();
     }

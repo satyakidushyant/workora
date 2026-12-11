@@ -29,7 +29,7 @@ public class UpdateFinancialYearCommandValidator : FinancialYearFieldsValidator<
     /// <summary>Initializes the rules.</summary>
     public UpdateFinancialYearCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidIdRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(FinancialYearMessages.ValidIdRequired);
     }
 }
 
@@ -37,26 +37,26 @@ public class UpdateFinancialYearCommandValidator : FinancialYearFieldsValidator<
 public class MakeFinancialYearCurrentCommandValidator : AbstractValidator<MakeFinancialYearCurrentCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public MakeFinancialYearCurrentCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidIdRequired);
+    public MakeFinancialYearCurrentCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(FinancialYearMessages.ValidIdRequired);
 }
 
 /// <summary>Checks <see cref="CloseFinancialYearCommand"/>.</summary>
 public class CloseFinancialYearCommandValidator : AbstractValidator<CloseFinancialYearCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public CloseFinancialYearCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidIdRequired);
+    public CloseFinancialYearCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(FinancialYearMessages.ValidIdRequired);
 }
 
 /// <summary>Checks <see cref="ReopenFinancialYearCommand"/>.</summary>
 public class ReopenFinancialYearCommandValidator : AbstractValidator<ReopenFinancialYearCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public ReopenFinancialYearCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidIdRequired);
+    public ReopenFinancialYearCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(FinancialYearMessages.ValidIdRequired);
 }
 
 /// <summary>Checks <see cref="DeleteFinancialYearCommand"/>.</summary>
 public class DeleteFinancialYearCommandValidator : AbstractValidator<DeleteFinancialYearCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public DeleteFinancialYearCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(FinancialYearMessages.ValidIdRequired);
+    public DeleteFinancialYearCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(FinancialYearMessages.ValidIdRequired);
 }

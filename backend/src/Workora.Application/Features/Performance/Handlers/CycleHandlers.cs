@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Performance.Commands;
 using Workora.Application.Features.Performance.Common;
@@ -26,11 +27,14 @@ public class CycleHandlers :
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public CycleHandlers(IPerformanceRepository repo, IEmployeeRepository employees, IPerformanceActorResolver actors,
-        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _repo = repo;
         _employees = employees;
         _actors = actors;
@@ -63,7 +67,7 @@ public class CycleHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<CycleDto>>> Handle(GetCyclesQuery request, CancellationToken cancellationToken)
     {
-        var cycles = await _repo.GetCyclesAsync(CompanyId(request.CompanyId), cancellationToken);
+        var cycles = await _repo.GetCyclesAsync(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, cancellationToken);
         return ApiResponse<IReadOnlyList<CycleDto>>.Success(cycles.Select(c => CycleDto.From(c.Cycle, c.Counts)).ToList());
     }
 

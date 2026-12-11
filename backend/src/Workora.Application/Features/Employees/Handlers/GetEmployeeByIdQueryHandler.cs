@@ -1,5 +1,7 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
 using Workora.Domain.Interfaces;
@@ -15,12 +17,14 @@ public class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery,
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetEmployeeByIdQueryHandler"/> class.
     /// </summary>
-    public GetEmployeeByIdQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper)
+    public GetEmployeeByIdQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper, IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _mapper = mapper;
     }
@@ -35,6 +39,7 @@ public class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery,
         }
 
         var dto = _mapper.Map<EmployeeDetailDto>(employee);
+        await EmploymentHistoryUuids.FillAsync(_ids, employee.EmploymentHistory.ToList(), dto.EmploymentHistory, cancellationToken);
         return ApiResponse<EmployeeDetailDto>.Success(dto);
     }
 }

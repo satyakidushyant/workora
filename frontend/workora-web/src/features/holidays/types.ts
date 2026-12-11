@@ -3,11 +3,12 @@ export const HolidayType = { Public: 1, Optional: 2, Company: 3 } as const;
 export type HolidayTypeCode = (typeof HolidayType)[keyof typeof HolidayType];
 
 export interface Holiday {
-  id: number;
+  /** The holiday's uuid (FR-AC.17). */
+  id: string;
   name: string;
   date: string;
   type: HolidayTypeCode;
-  branchId: number | null;
+  branchId: string | null;
   branchName: string | null;
   description: string | null;
 }
@@ -22,11 +23,11 @@ export interface WeeklyOff {
 
 /** A named set of weekly days off and the branches that follow it. */
 export interface WeeklyOffPolicy {
-  id: number;
+  id: string;
   name: string;
   days: number[];
   alternateSaturdays: boolean;
-  branches: { id: number; name: string }[];
+  branches: { id: string; name: string }[];
 }
 
 export interface WeeklyOffPolicies {
@@ -38,12 +39,12 @@ export interface WeeklyOffPolicyInput {
   name: string;
   days: number[];
   alternateSaturdays: boolean;
-  branchIds: number[];
+  branchIds: string[];
 }
 
 export interface HolidayCalendar {
   year: number;
-  branchId: number | null;
+  branchId: string | null;
   holidays: Holiday[];
   weeklyOff: WeeklyOff;
   canManage: boolean;
@@ -53,7 +54,7 @@ export interface HolidayInput {
   name: string;
   date: string;
   type: HolidayTypeCode;
-  branchId: number | null;
+  branchId: string | null;
   description: string | null;
 }
 

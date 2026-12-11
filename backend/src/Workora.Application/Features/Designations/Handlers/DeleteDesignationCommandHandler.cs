@@ -26,7 +26,7 @@ public class DeleteDesignationCommandHandler : IRequestHandler<DeleteDesignation
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(DeleteDesignationCommand request, CancellationToken cancellationToken)
     {
-        var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
+        var designation = await _designationRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<bool>.Fail(DesignationMessages.NotFound);

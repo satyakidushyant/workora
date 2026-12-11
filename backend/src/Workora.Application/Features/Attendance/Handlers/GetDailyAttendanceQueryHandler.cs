@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -19,6 +21,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
     private readonly IShiftRepository _shiftRepository;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDailyAttendanceQueryHandler"/> class.
@@ -28,8 +31,10 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
         IAttendanceRepository attendanceRepository,
         IShiftRepository shiftRepository,
         ITenantContext tenantContext,
-        ICurrentUserService currentUser)
+        ICurrentUserService currentUser,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _currentUser = currentUser;
         _employeeRepository = employeeRepository;
         _attendanceRepository = attendanceRepository;
@@ -40,7 +45,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<DailyAttendanceRowDto>>> Handle(GetDailyAttendanceQuery request, CancellationToken cancellationToken)
     {
-        var companyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var companyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
         if (!companyId.HasValue)
         {
             return ApiResponse<PagedResponse<DailyAttendanceRowDto>>.Fail(AttendanceMessages.ChooseCompany);
@@ -52,7 +57,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
         }
 
         var (employees, total) = await _employeeRepository.GetWorkforceOnDateAsync(
-            companyId.Value, request.Date, request.SearchTerm, request.DepartmentId, request.PageNumber, request.PageSize, cancellationToken);
+            companyId.Value, request.Date, request.SearchTerm, await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), request.PageNumber, request.PageSize, cancellationToken);
 
         var ids = employees.Select(e => e.Id).ToList();
         var records = (await _attendanceRepository.GetForEmployeesOnDateAsync(ids, request.Date, cancellationToken))

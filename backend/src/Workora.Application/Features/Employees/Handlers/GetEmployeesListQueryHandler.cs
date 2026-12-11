@@ -1,8 +1,10 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -16,6 +18,7 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
     private readonly IEmployeeRepository _employeeRepository;
     private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetEmployeesListQueryHandler"/> class.
@@ -23,8 +26,10 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
     public GetEmployeesListQueryHandler(
         IEmployeeRepository employeeRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _tenantContext = tenantContext;
         _mapper = mapper;
@@ -33,24 +38,27 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<EmployeeDto>>> Handle(GetEmployeesListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Company>(request.CompanyId, cancellationToken));
+        var departmentId = await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken);
+        var designationId = await _ids.FilterIdAsync<Designation>(request.DesignationId, cancellationToken);
+        var branchId = await _ids.FilterIdAsync<Branch>(request.BranchId, cancellationToken);
 
         var employees = await _employeeRepository.GetPagedListAsync(
             request.PageNumber,
             request.PageSize,
             request.SearchTerm,
-            request.DepartmentId,
-            request.DesignationId,
-            request.BranchId,
+            departmentId,
+            designationId,
+            branchId,
             request.Status,
             targetCompanyId,
             cancellationToken);
 
         var totalCount = await _employeeRepository.GetCountAsync(
             request.SearchTerm,
-            request.DepartmentId,
-            request.DesignationId,
-            request.BranchId,
+            departmentId,
+            designationId,
+            branchId,
             request.Status,
             targetCompanyId,
             cancellationToken);

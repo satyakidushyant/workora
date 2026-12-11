@@ -14,7 +14,7 @@ public class CreateSalaryStructureCommandValidator : AbstractValidator<CreateSal
     /// </summary>
     public CreateSalaryStructureCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(PayrollMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.CompanyId).NotEmpty().WithMessage(PayrollMessages.ValidCompanyIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().WithMessage(PayrollMessages.EnterName).MaximumLength(150);
         RuleFor(x => x.Description).MaximumLength(500);
         RuleFor(x => x.Components).NotNull().WithMessage(PayrollMessages.ComponentsAreRequired);

@@ -74,7 +74,7 @@ function DepartmentModal({ open, onOpenChange, editing, all }: {
         <Field label="Code" htmlFor="d-code" error={errors.code?.message}><Input id="d-code" className="uppercase" aria-invalid={!!errors.code} {...register('code')} /></Field>
         <Field label="Name" htmlFor="d-name" error={errors.name?.message} className="sm:col-span-2"><Input id="d-name" aria-invalid={!!errors.name} {...register('name')} /></Field>
         <Field label="Parent department" htmlFor="d-parent" error={errors.parentDepartmentId?.message} className="sm:col-span-3" hint="Optional. Use it to build the org structure.">
-          <Select id="d-parent" {...register('parentDepartmentId', { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) })}>
+          <Select id="d-parent" {...register('parentDepartmentId', { setValueAs: (v: string) => (v === '' || v == null ? null : v) })}>
             <option value="">None (top level)</option>
             {parents.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
@@ -135,7 +135,7 @@ function DepartmentsContent() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(d) => d.uuid}
+          rowKey={(d) => d.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

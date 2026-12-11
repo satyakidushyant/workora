@@ -21,8 +21,9 @@ import { ShiftMessages } from '@/features/shifts/messages';
 
 const fields = ['name', 'code', 'startTime', 'endTime', 'spansMidnight', 'gracePeriodMinutes', 'breakMinutes', 'halfDayHours', 'fullDayHours', 'branchId', 'description'] as const;
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
-const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) };
-const optionalHours = optionalId;
+const optionalHours = { setValueAs: (v: string) => (v === '' || v == null ? null : Number(v)) };
+/** The branch select's uuid, or null for every branch. */
+const optionalRef = { setValueAs: (v: string) => (v === '' || v == null ? null : v) };
 
 export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onOpenChange: (v: boolean) => void; editing: Shift | null }) {
   const refresh = useRefreshShifts();
@@ -97,7 +98,7 @@ export function ShiftModal({ open, onOpenChange, editing }: { open: boolean; onO
           <Input id="s-half" type="number" min={0.25} step={0.25} className="w-32" placeholder="e.g. 4" aria-invalid={!!errors.halfDayHours} {...register('halfDayHours', optionalHours)} />
         </Field>
         <Field label="Branch" htmlFor="s-branch" error={errors.branchId?.message} className="sm:col-span-3" hint="Leave as all branches unless the shift is only used at one office.">
-          <Select id="s-branch" {...register('branchId', optionalId)}>
+          <Select id="s-branch" {...register('branchId', optionalRef)}>
             <option value="">All branches</option>
             {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </Select>

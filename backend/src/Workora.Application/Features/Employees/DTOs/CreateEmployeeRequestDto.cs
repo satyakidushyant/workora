@@ -15,9 +15,9 @@ public record CreateEmployeeRequestDto(
     Gender Gender,
     MaritalStatus MaritalStatus,
     DateOnly HireDate,
-    int DepartmentId,
-    int DesignationId,
-    int BranchId,
+    Guid DepartmentId,
+    Guid DesignationId,
+    Guid BranchId,
     int? ManagerId,
     EmploymentType EmploymentType,
     string? Address);

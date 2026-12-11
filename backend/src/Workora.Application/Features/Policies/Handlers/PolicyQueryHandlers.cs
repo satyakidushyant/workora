@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Policies.Common;
 using Workora.Application.Features.Policies.DTOs;
 using Workora.Application.Features.Policies.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -23,11 +25,14 @@ public class PolicyQueryHandlers :
     private readonly IPolicyViewBuilder _views;
     private readonly IFileStorageService _storage;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public PolicyQueryHandlers(IPolicyRepository policies, IPolicyActorResolver actors, IPolicyViewBuilder views, IFileStorageService storage,
-        ITenantContext tenant)
+        ITenantContext tenant,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _policies = policies;
         _actors = actors;
         _views = views;
@@ -105,7 +110,7 @@ public class PolicyQueryHandlers :
         var current = policy.Current;
         if (current == null || !policy.RequiresAcknowledgment) return ApiResponse<PolicyAcknowledgmentPageDto>.Fail(PolicyMessages.NoAcknowledgmentNeeded);
 
-        var (items, total) = await _policies.GetAcknowledgmentsAsync(policy.CompanyId, current.Id, request.Filter, request.DepartmentId, request.SearchTerm,
+        var (items, total) = await _policies.GetAcknowledgmentsAsync(policy.CompanyId, current.Id, request.Filter, await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);
         var acknowledged = (await _policies.CountAcknowledgedAsync(policy.CompanyId, new[] { current.Id }, cancellationToken)).GetValueOrDefault(current.Id);
         var audience = await _policies.CountAudienceAsync(policy.CompanyId, cancellationToken);

@@ -28,7 +28,7 @@ public interface IDepartmentRepository : IRepository<Department>
     /// <summary>
     /// Gets a department by ID with child departments and designations included.
     /// </summary>
-    Task<Department?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default);
+    Task<Department?> GetWithDetailsAsync(Guid uuid, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets a paginated list of departments.

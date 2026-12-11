@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to retrieve all salary structures for a company (the active company when none is given).
 /// </summary>
-public record GetSalaryStructuresListQuery(int? CompanyId) : IRequest<ApiResponse<IReadOnlyList<SalaryStructureDto>>>;
+public record GetSalaryStructuresListQuery(Guid? CompanyId) : IRequest<ApiResponse<IReadOnlyList<SalaryStructureDto>>>;

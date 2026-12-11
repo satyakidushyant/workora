@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Expenses.Queries;
 public record GetExpenseClaimsListQuery : PagedQueryBase, IRequest<ApiResponse<PagedResponse<ExpenseClaimDto>>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>Optional status filter.</summary>
     public ExpenseStatus? Status { get; init; }

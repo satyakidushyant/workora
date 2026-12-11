@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Exceptions;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Authentication.DTOs;
 using Workora.Application.Features.Authentication.Queries;
@@ -24,6 +25,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
     private readonly ICompanyRepository _companyRepository;
     private readonly ITenantContext _tenantContext;
     private readonly ITenantSnapshotProvider _tenantSnapshots;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMyProfileQueryHandler"/> class.
@@ -41,8 +43,10 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         IPermissionRepository permissionRepository,
         ICompanyRepository companyRepository,
         ITenantContext tenantContext,
-        ITenantSnapshotProvider tenantSnapshots)
+        ITenantSnapshotProvider tenantSnapshots,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _tenantContext = tenantContext;
         _tenantSnapshots = tenantSnapshots;
         _currentUserService = currentUserService;
@@ -106,6 +110,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         }
 
         int? companyId = null;
+        Guid? companyUuid = null;
         string? companyName = null;
         string? companyCode = null;
         string? employeeCode = null;
@@ -138,6 +143,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
                 if (comp != null)
                 {
                     companyId = comp.Id;
+                    companyUuid = comp.Uuid;
                     companyName = comp.Name;
                     companyCode = comp.Code;
                 }
@@ -148,6 +154,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
                 if (defaultComp != null)
                 {
                     companyId = defaultComp.Id;
+                    companyUuid = defaultComp.Uuid;
                     companyName = defaultComp.Name;
                     companyCode = defaultComp.Code;
                 }
@@ -196,10 +203,17 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
                 {
                     activeCompany = new CompanySummaryDto(active.Uuid, active.Code, active.Name, active.Id == defaultId);
                     companyId = active.Id;
+                    companyUuid = active.Uuid;
                     companyName = active.Name;
                     companyCode = active.Code;
                 }
             }
+        }
+
+        // Only uuids leave the API (FR-AC.17): the employee's company is known by its int key here.
+        if (companyUuid == null && companyId is int knownCompanyId)
+        {
+            companyUuid = (await _ids.FindUuidsAsync<Company>([knownCompanyId], cancellationToken)).TryGetValue(knownCompanyId, out var found) ? found : null;
         }
 
         var profileDto = new UserProfileDto(
@@ -212,7 +226,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             permissions,
             user.Id,
             tenantDto?.Uuid,
-            companyId,
+            companyUuid,
             companyName,
             companyCode,
             employeeCode,

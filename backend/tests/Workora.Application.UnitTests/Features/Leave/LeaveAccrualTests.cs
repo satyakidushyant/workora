@@ -4,6 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -165,7 +166,7 @@ public class LeaveAccrualTests
     [Fact]
     public void Validators_check_the_credit_method_and_carry_forward()
     {
-        new CreateLeaveTypeCommandValidator().Validate(new CreateLeaveTypeCommand(Company, "Casual", "CL", 12, false, false, null, true, (LeaveAccrualMethod)9, -1))
+        new CreateLeaveTypeCommandValidator().Validate(new CreateLeaveTypeCommand(FakeEntityIdResolver.Uuid(Company), "Casual", "CL", 12, false, false, null, true, (LeaveAccrualMethod)9, -1))
             .Errors.Select(e => e.PropertyName).Should().Contain(new[] { "AccrualMethod", "CarryForwardLimit" });
         new UpdateLeaveTypeCommandValidator().Validate(new UpdateLeaveTypeCommand(1, "Casual", "CL", 12, false, false, null, true, null, null, 400))
             .Errors.Select(e => e.PropertyName).Should().Contain("CarryForwardLimit");

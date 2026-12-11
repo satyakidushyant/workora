@@ -41,9 +41,9 @@ public class UserDto
     public int? EmployeeId { get; set; }
 
     /// <summary>
-    /// The unique identifier of the user's company/tenant.
+    /// The uuid of the user's company.
     /// </summary>
-    public int? CompanyId { get; set; }
+    public Guid? CompanyId { get; set; }
 
     /// <summary>
     /// The name of the user's company/tenant.

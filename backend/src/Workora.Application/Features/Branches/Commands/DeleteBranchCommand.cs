@@ -6,4 +6,4 @@ namespace Workora.Application.Features.Branches.Commands;
 /// <summary>
 /// Command to delete a branch.
 /// </summary>
-public record DeleteBranchCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteBranchCommand(Guid Id) : IRequest<ApiResponse<bool>>;

@@ -73,7 +73,7 @@ public class AttendanceDeviceHandlers :
 
         if (await _devices.NameTakenAsync(companyId, name, null, cancellationToken)) return ApiResponse<IssuedDeviceKeyDto>.Fail(AttendanceDeviceMessages.NameTaken);
         var (branchOk, branch) = await BranchAsync(request.BranchId, companyId, cancellationToken);
-        if (!branchOk) return ApiResponse<IssuedDeviceKeyDto>.Fail(AttendanceDeviceMessages.BranchNotFound);
+        if (!branchOk) return ApiResponse<IssuedDeviceKeyDto>.Fail(AttendanceDeviceMessages.BranchNotFound, [new FieldError(nameof(request.BranchId), AttendanceDeviceMessages.BranchNotFound)]);
 
         var (key, prefix, hash) = DeviceKeys.Issue();
         var device = AttendanceDevice.Create(companyId, branch?.Id, name, Clean(request.SerialNumber), prefix, hash, _clock.UtcNow);
@@ -91,7 +91,7 @@ public class AttendanceDeviceHandlers :
         var name = request.Name.Trim();
         if (await _devices.NameTakenAsync(companyId, name, device.Id, cancellationToken)) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NameTaken);
         var (branchOk, branch) = await BranchAsync(request.BranchId, companyId, cancellationToken);
-        if (!branchOk) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.BranchNotFound);
+        if (!branchOk) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.BranchNotFound, [new FieldError(nameof(request.BranchId), AttendanceDeviceMessages.BranchNotFound)]);
 
         device.Update(branch?.Id, name, Clean(request.SerialNumber));
         _devices.Update(device);
@@ -138,10 +138,10 @@ public class AttendanceDeviceHandlers :
         return ApiResponse<PunchBatchResultDto>.Success(result, AttendanceDeviceMessages.PunchesReceived);
     }
 
-    private async Task<(bool Ok, Branch? Branch)> BranchAsync(int? branchId, int companyId, CancellationToken cancellationToken)
+    private async Task<(bool Ok, Branch? Branch)> BranchAsync(Guid? branchId, int companyId, CancellationToken cancellationToken)
     {
-        if (branchId is not int id) return (true, null);
-        var branch = await _branches.GetByIdAsync(id, cancellationToken);
+        if (branchId is not Guid uuid) return (true, null);
+        var branch = await _branches.GetFirstOrDefaultAsync(b => b.Uuid == uuid, cancellationToken);
         return branch != null && branch.CompanyId == companyId ? (true, branch) : (false, null);
     }
 

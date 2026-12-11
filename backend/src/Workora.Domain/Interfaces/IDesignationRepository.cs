@@ -16,6 +16,14 @@ public interface IDesignationRepository : IRepository<Designation>
     Task<IReadOnlyList<Designation>> GetByDepartmentIdAsync(int departmentId, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a designation by its uuid with its department, tracked so the caller can change it.
+    /// </summary>
+    /// <param name="uuid">The designation uuid.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The designation, or null when the caller cannot see it.</returns>
+    Task<Designation?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks if a designation title is unique within a department.
     /// </summary>
     /// <param name="departmentId">The department ID.</param>

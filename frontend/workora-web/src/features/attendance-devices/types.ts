@@ -4,7 +4,7 @@ export interface AttendanceDevice {
   uuid: string;
   name: string;
   serialNumber: string | null;
-  branchId: number | null;
+  branchId: string | null;
   branchName: string | null;
   /** The lookup part of the key, to tell keys apart. */
   keyPrefix: string;
@@ -24,7 +24,7 @@ export interface IssuedDeviceKey {
 export interface DeviceInput {
   name: string;
   serialNumber: string | null;
-  branchId: number | null;
+  branchId: string | null;
 }
 
 /** One punch: employee code and the moment, with its offset. */

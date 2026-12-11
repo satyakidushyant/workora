@@ -17,10 +17,10 @@ import { BranchSelect } from './branch-select';
 const MaxImport = 100;
 
 /** Paste a list of holidays; clashes are skipped and listed. */
-export function ImportModal({ open, onOpenChange, branchId: initialBranch }: { open: boolean; onOpenChange: (v: boolean) => void; branchId: number | null }) {
+export function ImportModal({ open, onOpenChange, branchId: initialBranch }: { open: boolean; onOpenChange: (v: boolean) => void; branchId: string | null }) {
   const refresh = useRefreshHolidays();
   const [text, setText] = useState('');
-  const [branchId, setBranchId] = useState<number | null>(initialBranch);
+  const [branchId, setBranchId] = useState<string | null>(initialBranch);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<HolidayImportResult | null>(null);

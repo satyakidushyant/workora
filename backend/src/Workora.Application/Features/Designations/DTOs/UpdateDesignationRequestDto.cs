@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Designations.DTOs;
 /// Request payload for updating a designation.
 /// </summary>
 public record UpdateDesignationRequestDto(
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     int Level,
     string? Grade,

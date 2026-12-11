@@ -332,7 +332,7 @@ public class AttendanceController : ControllerBase
     /// <returns>Real-time attendance metrics.</returns>
     [HttpGet("live-status")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
-    public async Task<ApiResponse<LiveAttendanceStatusDto>> GetLiveStatus([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LiveAttendanceStatusDto>> GetLiveStatus([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLiveAttendanceStatusQuery(companyId), cancellationToken);
 
     /// <summary>

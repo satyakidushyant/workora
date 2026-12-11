@@ -1,5 +1,6 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Domain.Entities;
@@ -15,54 +16,50 @@ namespace Workora.Application.Features.Shifts.Handlers;
 public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, ApiResponse<ShiftDto>>
 {
     private readonly IShiftRepository _shiftRepository;
-    private readonly ICompanyRepository _companyRepository;
     private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateShiftCommandHandler"/> class.
     /// </summary>
     public CreateShiftCommandHandler(
         IShiftRepository shiftRepository,
-        ICompanyRepository companyRepository,
         IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IEntityIdResolver ids)
     {
         _shiftRepository = shiftRepository;
-        _companyRepository = companyRepository;
         _branchRepository = branchRepository;
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
+        _ids = ids;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<ShiftDto>> Handle(CreateShiftCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
-        if (company == null)
-        {
-            return ApiResponse<ShiftDto>.Fail(CompanyMessages.NotFound);
-        }
+        var companyId = await _ids.RequireIdAsync<Company>(request.CompanyId, cancellationToken);
+        int? branchId = null;
 
         if (request.BranchId.HasValue)
         {
-            var branch = await _branchRepository.GetByIdAsync(request.BranchId.Value, cancellationToken);
-            if (branch == null || branch.CompanyId != request.CompanyId)
+            var branch = await _branchRepository.GetByUuidAsync(request.BranchId.Value, cancellationToken);
+            if (branch == null || branch.CompanyId != companyId)
             {
                 return ApiResponse<ShiftDto>.Fail(ShiftMessages.ChooseBranchOfThisCompany);
             }
+
+            branchId = branch.Id;
         }
 
-        var isUnique = await _shiftRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
+        var isUnique = await _shiftRepository.IsCodeUniqueAsync(companyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<ShiftDto>.Fail(ShiftMessages.CodeAlreadyExists);
         }
 
         var shift = Shift.Create(
-            request.CompanyId,
+            companyId,
             request.Name,
             request.Code,
             request.StartTime,
@@ -70,7 +67,7 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
             request.SpansMidnight,
             request.GracePeriodMinutes,
             request.BreakMinutes,
-            request.BranchId,
+            branchId,
             request.Description,
             request.HalfDayHours,
             request.FullDayHours);
@@ -78,7 +75,6 @@ public class CreateShiftCommandHandler : IRequestHandler<CreateShiftCommand, Api
         await _shiftRepository.AddAsync(shift, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<ShiftDto>(shift);
-        return ApiResponse<ShiftDto>.Success(dto, ShiftMessages.Created);
+        return ApiResponse<ShiftDto>.Success(ShiftDto.From(shift, request.CompanyId, request.BranchId), ShiftMessages.Created);
     }
 }

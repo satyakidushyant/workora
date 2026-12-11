@@ -23,7 +23,7 @@ export function WeeklyOffPolicyModal({ target, onOpenChange }: { target: WeeklyO
   const [name, setName] = useState('');
   const [days, setDays] = useState<number[]>([0]);
   const [alternate, setAlternate] = useState(false);
-  const [branchIds, setBranchIds] = useState<number[]>([]);
+  const [branchIds, setBranchIds] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -38,7 +38,7 @@ export function WeeklyOffPolicyModal({ target, onOpenChange }: { target: WeeklyO
     setNameError(null);
   }, [target, editing]);
 
-  const toggleBranch = (id: number) => setBranchIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
+  const toggleBranch = (id: string) => setBranchIds((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
 
   const save = async () => {
     const parsed = weeklyOffPolicySchema.safeParse({ name, days, alternateSaturdays: alternateSaturdaysFor(days, alternate), branchIds });

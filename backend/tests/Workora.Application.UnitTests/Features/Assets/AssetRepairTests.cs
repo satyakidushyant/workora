@@ -1,11 +1,12 @@
 using FluentAssertions;
 using Moq;
-using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common;
 using Workora.Application.Features.Assets.Commands;
 using Workora.Application.Features.Assets.Handlers;
 using Workora.Application.Features.Assets.Queries;
 using Workora.Application.Features.Assets.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -39,7 +40,7 @@ public class AssetRepairTests
     }
 
     private AssetCommandHandlers Handlers() =>
-        new(_assets.Object, _employees.Object, _self.Object, _tenant.Object, _clock.Object, _unitOfWork.Object);
+        new(_assets.Object, _employees.Object, _self.Object, _tenant.Object, _clock.Object, _unitOfWork.Object, new FakeEntityIdResolver());
 
     [Fact]
     public void A_repair_is_logged_from_sending_to_coming_back()
@@ -158,7 +159,7 @@ public class AssetRepairTests
         _assets.Setup(a => a.GetRepairsAsync(Company, false, 2026, It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { open, fixedOne });
 
-        var log = (await new AssetQueryHandlers(_assets.Object, _self.Object, _tenant.Object)
+        var log = (await new AssetQueryHandlers(_assets.Object, _self.Object, _tenant.Object, new FakeEntityIdResolver())
             .Handle(new GetAssetRepairsQuery(null, false, 2026), default)).Data!;
         log.OpenCount.Should().Be(1);
         log.TotalCost.Should().Be(800m);

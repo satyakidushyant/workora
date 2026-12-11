@@ -2,6 +2,8 @@
 
 Total Discovered Endpoints: **271** across **37 Functional Modules** and Platform Infrastructure.
 
+> **Ids are uuids (FR-AC.17, as built 2026-12-11).** Companies, branches, departments, designations, holidays, weekly-off policies, financial years and shifts are addressed by uuid: `{{companyId}}`, `{{branchId}}`, `{{departmentId}}`, `{{designationId}}`, `{{holidayId}}`, `{{financialYearId}}` and `{{shiftId}}` hold uuids (routes are `{id:guid}`), and request bodies and query strings send them as uuid strings. A number where one of these ids is expected is rejected. Other records still use numeric ids until their step converts them.
+
 | # | Method | Endpoint | Module | Auth | Policy / Permission | Success | Purpose & DTO Payload |
 |---|---|---|---|---|---|---|---|
 | 1 | `GET` | `/health` | Health | Public | `None` | `200` | **PostgreSQL and API Health Check** <br>*(DTO: `HealthCheckResult`)* |

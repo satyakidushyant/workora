@@ -14,6 +14,8 @@ public class CompanyMappingProfile : Profile
     /// </summary>
     public CompanyMappingProfile()
     {
-        CreateMap<Company, CompanyDto>().ForCtorParam(nameof(CompanyDto.HasLogo), o => o.MapFrom(c => c.LogoFileKey != null));
+        CreateMap<Company, CompanyDto>()
+            .ForCtorParam(nameof(CompanyDto.Id), o => o.MapFrom(c => c.Uuid))
+            .ForCtorParam(nameof(CompanyDto.HasLogo), o => o.MapFrom(c => c.LogoFileKey != null));
     }
 }

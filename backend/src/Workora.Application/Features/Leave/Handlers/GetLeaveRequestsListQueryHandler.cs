@@ -1,8 +1,10 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Leave.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -16,6 +18,7 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLeaveRequestsListQueryHandler"/> class.
@@ -23,8 +26,10 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
     public GetLeaveRequestsListQueryHandler(
         ILeaveRequestRepository leaveRequestRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _leaveRequestRepository = leaveRequestRepository;
         _tenantContext = tenantContext;
         _mapper = mapper;
@@ -33,13 +38,13 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<LeaveRequestDto>>> Handle(GetLeaveRequestsListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
 
         var requests = await _leaveRequestRepository.GetPagedListAsync(
             request.PageNumber,
             request.PageSize,
             request.EmployeeId,
-            request.DepartmentId,
+            await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken),
             request.Status,
             request.FromDate,
             request.ToDate,
@@ -48,7 +53,7 @@ public class GetLeaveRequestsListQueryHandler : IRequestHandler<GetLeaveRequests
 
         var totalCount = await _leaveRequestRepository.GetCountAsync(
             request.EmployeeId,
-            request.DepartmentId,
+            await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken),
             request.Status,
             request.FromDate,
             request.ToDate,

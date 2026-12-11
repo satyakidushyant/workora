@@ -16,5 +16,5 @@ public sealed record CreateOffCycleRunCommand(int PeriodMonth, int PeriodYear, s
     : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
 {
     /// <inheritdoc />
-    int? IPayrollPeriodCommand.LockedCompanyId => null;
+    Guid? IPayrollPeriodCommand.LockedCompanyId => null;
 }

@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Departments.Queries;
@@ -14,15 +13,13 @@ namespace Workora.Application.Features.Departments.Handlers;
 public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQuery, ApiResponse<DepartmentDetailDto>>
 {
     private readonly IDepartmentRepository _departmentRepository;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDepartmentByIdQueryHandler"/> class.
     /// </summary>
-    public GetDepartmentByIdQueryHandler(IDepartmentRepository departmentRepository, IMapper mapper)
+    public GetDepartmentByIdQueryHandler(IDepartmentRepository departmentRepository)
     {
         _departmentRepository = departmentRepository;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
@@ -34,7 +31,6 @@ public class GetDepartmentByIdQueryHandler : IRequestHandler<GetDepartmentByIdQu
             return ApiResponse<DepartmentDetailDto>.Fail(DepartmentMessages.NotFound);
         }
 
-        var dto = _mapper.Map<DepartmentDetailDto>(department);
-        return ApiResponse<DepartmentDetailDto>.Success(dto);
+        return ApiResponse<DepartmentDetailDto>.Success(DepartmentDetailDto.From(department));
     }
 }

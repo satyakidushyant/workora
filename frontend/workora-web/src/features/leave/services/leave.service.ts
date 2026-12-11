@@ -28,7 +28,7 @@ export const leaveService = {
     unwrap(await api.put<ApiResponse<LeaveBalance>>(`${base}/balances/${employeeId}/${leaveTypeId}`, { employeeId, leaveTypeId, year, allocatedDays }, silent)),
 
   types: async () => unwrap(await api.get<ApiResponse<LeaveType[]>>(`${base}/types`)),
-  createType: async (companyId: number, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
+  createType: async (companyId: string, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
   updateType: async (id: number, input: LeaveTypeInput & { isActive: boolean }) =>
     unwrap(await api.put<ApiResponse<LeaveType>>(`${base}/types/${id}`, { id, ...input }, silent)),
   encashments: async (status?: EncashmentStatusCode) =>

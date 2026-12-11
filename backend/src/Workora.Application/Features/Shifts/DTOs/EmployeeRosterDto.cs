@@ -24,7 +24,7 @@ public class EmployeeRosterDto
     public string? DepartmentName { get; set; }
 
     /// <summary>Shift id.</summary>
-    public int ShiftId { get; set; }
+    public Guid ShiftId { get; set; }
 
     /// <summary>Shift name.</summary>
     public string ShiftName { get; set; } = string.Empty;

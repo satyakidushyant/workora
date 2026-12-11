@@ -47,7 +47,7 @@ public class ComplianceController : ControllerBase
     /// <returns>An API response with the statutory report.</returns>
     [HttpGet("summary")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
-    public async Task<ApiResponse<StatutoryReportDto>> GetStatutoryReport([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<StatutoryReportDto>> GetStatutoryReport([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetStatutoryReportQuery(month, year, companyId), cancellationToken);
 
     /// <summary>
@@ -60,7 +60,7 @@ public class ComplianceController : ControllerBase
     /// <returns>An API response with the return file.</returns>
     [HttpGet("epf/ecr")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
-    public async Task<ApiResponse<StatutoryExportFileDto>> ExportEpfEcr([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<StatutoryExportFileDto>> ExportEpfEcr([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.EpfEcr, month, year, companyId), cancellationToken);
 
     /// <summary>
@@ -73,7 +73,7 @@ public class ComplianceController : ControllerBase
     /// <returns>An API response with the return file.</returns>
     [HttpGet("esic/monthly-return")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
-    public async Task<ApiResponse<StatutoryExportFileDto>> ExportEsicReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<StatutoryExportFileDto>> ExportEsicReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.EsicMonthly, month, year, companyId), cancellationToken);
 
     /// <summary>
@@ -86,7 +86,7 @@ public class ComplianceController : ControllerBase
     /// <returns>An API response with the return file.</returns>
     [HttpGet("pt/return")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
-    public async Task<ApiResponse<StatutoryExportFileDto>> ExportPtReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<StatutoryExportFileDto>> ExportPtReturn([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ExportStatutoryReturnQuery(StatutoryReturnKind.ProfessionalTax, month, year, companyId), cancellationToken);
 
     #endregion

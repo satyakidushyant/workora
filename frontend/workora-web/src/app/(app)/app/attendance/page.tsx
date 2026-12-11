@@ -55,7 +55,7 @@ export default function DailyAttendancePage() {
     pageNumber: page,
     pageSize: PAGE_SIZE,
     searchTerm: searchTerm || undefined,
-    departmentId: departmentId ? Number(departmentId) : undefined,
+    departmentId: departmentId || undefined,
   });
   const canMark = useHasPermission(Permissions.AttendanceManage);
   const [marking, setMarking] = useState<MarkTarget | null>(null);

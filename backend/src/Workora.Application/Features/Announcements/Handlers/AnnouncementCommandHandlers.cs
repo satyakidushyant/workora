@@ -50,13 +50,14 @@ public class AnnouncementCommandHandlers :
     public async Task<ApiResponse<AnnouncementDto>> Handle(CreateAnnouncementCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<AnnouncementDto>.Fail(AnnouncementMessages.NoCompany);
-        if (!await BranchOkAsync(request.BranchId, companyId, cancellationToken))
+        var (branchOk, branchId) = await BranchAsync(request.BranchId, companyId, cancellationToken);
+        if (!branchOk)
         {
             return FieldFail<AnnouncementDto>(nameof(request.BranchId), AnnouncementMessages.BranchNotFound);
         }
 
         var (userUuid, name) = await AuthorAsync(cancellationToken);
-        var announcement = Announcement.Create(companyId, request.BranchId, request.Title, request.Body, request.StartsOn, request.EndsOn,
+        var announcement = Announcement.Create(companyId, branchId, request.Title, request.Body, request.StartsOn, request.EndsOn,
             request.IsPinned, userUuid, name);
         await _announcements.AddAsync(announcement, cancellationToken);
         var saved = await SavedAsync(announcement, companyId, cancellationToken);
@@ -70,12 +71,13 @@ public class AnnouncementCommandHandlers :
         if (ActiveCompanyId() is not int companyId) return ApiResponse<AnnouncementDto>.Fail(AnnouncementMessages.NoCompany);
         var announcement = await _announcements.GetForUpdateAsync(request.Uuid, companyId, cancellationToken);
         if (announcement == null) return ApiResponse<AnnouncementDto>.Fail(AnnouncementMessages.NotFound);
-        if (!await BranchOkAsync(request.BranchId, companyId, cancellationToken))
+        var (branchOk, branchId) = await BranchAsync(request.BranchId, companyId, cancellationToken);
+        if (!branchOk)
         {
             return FieldFail<AnnouncementDto>(nameof(request.BranchId), AnnouncementMessages.BranchNotFound);
         }
 
-        announcement.Update(request.BranchId, request.Title, request.Body, request.StartsOn, request.EndsOn, request.IsPinned);
+        announcement.Update(branchId, request.Title, request.Body, request.StartsOn, request.EndsOn, request.IsPinned);
         return ApiResponse<AnnouncementDto>.Success(await SavedAsync(announcement, companyId, cancellationToken), AnnouncementMessages.Updated);
     }
 
@@ -100,11 +102,12 @@ public class AnnouncementCommandHandlers :
         return AnnouncementDto.From(saved, Today);
     }
 
-    private async Task<bool> BranchOkAsync(int? branchId, int companyId, CancellationToken cancellationToken)
+    // The branch's internal id when it is one of the company's (null for company-wide); Ok is false otherwise.
+    private async Task<(bool Ok, int? BranchId)> BranchAsync(Guid? branchUuid, int companyId, CancellationToken cancellationToken)
     {
-        if (branchId is not int id) return true;
-        var branch = await _branches.GetByIdAsync(id, cancellationToken);
-        return branch != null && branch.CompanyId == companyId;
+        if (branchUuid is not Guid uuid) return (true, null);
+        var branch = await _branches.GetFirstOrDefaultAsync(b => b.Uuid == uuid, cancellationToken);
+        return branch != null && branch.CompanyId == companyId ? (true, branch.Id) : (false, null);
     }
 
     // The poster: their user uuid and name (the name is kept on the announcement, since the poster may not be an employee).

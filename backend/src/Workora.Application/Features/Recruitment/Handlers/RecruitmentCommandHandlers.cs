@@ -1,11 +1,12 @@
 using System.Security.Cryptography;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Recruitment.Commands;
-using Workora.Application.Features.SystemSettings.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Recruitment.DTOs;
+using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -48,12 +49,15 @@ public class RecruitmentCommandHandlers :
     private readonly IEmailService _email;
     private readonly ISender _sender;
     private readonly ICompanySettings _settings;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public RecruitmentCommandHandlers(IRecruitmentRepository recruitment, IDepartmentRepository departments, IDesignationRepository designations,
         IEmployeeRepository employees, ICompanyRepository companies, IRecruitmentActorResolver actors, IDateTimeProvider clock, IUnitOfWork unitOfWork,
-        ITenantContext tenant, ITokenService tokens, IAppLinkBuilder links, IEmailService email, ISender sender, ICompanySettings settings)
+        ITenantContext tenant, ITokenService tokens, IAppLinkBuilder links, IEmailService email, ISender sender, ICompanySettings settings,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _settings = settings;
         _recruitment = recruitment;
         _departments = departments;
@@ -95,10 +99,10 @@ public class RecruitmentCommandHandlers :
             candidates.Select(c => CandidateDto.From(c, actor, now)).ToList()), message);
     }
 
-    private async Task<string?> CheckDepartmentAsync(int departmentId, int companyId, CancellationToken cancellationToken)
+    private async Task<(string? Error, int DepartmentId)> CheckDepartmentAsync(Guid departmentId, int companyId, CancellationToken cancellationToken)
     {
-        var department = await _departments.GetByIdAsync(departmentId, cancellationToken);
-        return department == null || department.CompanyId != companyId ? RecruitmentMessages.ChooseDepartmentOfThisCompany : null;
+        var department = await _departments.GetByUuidAsync(departmentId, cancellationToken);
+        return department == null || department.CompanyId != companyId ? (RecruitmentMessages.ChooseDepartmentOfThisCompany, 0) : (null, department.Id);
     }
 
     /// <inheritdoc />
@@ -107,10 +111,11 @@ public class RecruitmentCommandHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var companyId = _tenant.ResolveCompanyId();
         if (!actor.CanEditJobs || companyId == null) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.ActionNotAllowed);
-        if (await CheckDepartmentAsync(request.DepartmentId, companyId.Value, cancellationToken) is { } error)
-            return FieldFail<JobDetailDto>("departmentId", error);
+        var (error, departmentId) = await CheckDepartmentAsync(request.DepartmentId, companyId.Value, cancellationToken);
+        if (error != null)
+            return FieldFail<JobDetailDto>(nameof(request.DepartmentId), error);
 
-        var job = JobPosting.Create(companyId.Value, request.DepartmentId, request.Title, request.Description, request.Requirements,
+        var job = JobPosting.Create(companyId.Value, departmentId, request.Title, request.Description, request.Requirements,
             request.EmploymentType, request.Location, request.ExperienceYearsMin, request.ExperienceYearsMax,
             request.SalaryMin, request.SalaryMax, request.Openings, request.ClosingDate);
         await _recruitment.AddAsync(job, cancellationToken);
@@ -124,10 +129,11 @@ public class RecruitmentCommandHandlers :
         var job = await _recruitment.GetJobAsync(request.Id, cancellationToken);
         if (job == null) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         if (!actor.Actions(job).Edit) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.ActionNotAllowed);
-        if (await CheckDepartmentAsync(request.DepartmentId, job.CompanyId, cancellationToken) is { } error)
-            return FieldFail<JobDetailDto>("departmentId", error);
+        var (error, departmentId) = await CheckDepartmentAsync(request.DepartmentId, job.CompanyId, cancellationToken);
+        if (error != null)
+            return FieldFail<JobDetailDto>(nameof(request.DepartmentId), error);
 
-        job.Update(request.DepartmentId, request.Title, request.Description, request.Requirements, request.EmploymentType, request.Location,
+        job.Update(departmentId, request.Title, request.Description, request.Requirements, request.EmploymentType, request.Location,
             request.ExperienceYearsMin, request.ExperienceYearsMax, request.SalaryMin, request.SalaryMax, request.Openings, request.ClosingDate);
         return await JobSavedAsync(job, actor, RecruitmentMessages.JobPostingUpdated, cancellationToken);
     }
@@ -313,10 +319,11 @@ public class RecruitmentCommandHandlers :
 
     // ---- offers ----
 
-    private async Task<string?> CheckOfferAsync(int designationId, DateOnly joiningDate, CancellationToken cancellationToken)
+    private async Task<(string? Field, int DesignationId)> CheckOfferAsync(Guid designationId, DateOnly joiningDate, CancellationToken cancellationToken)
     {
-        if (joiningDate < Today) return "joiningDate";
-        return await _designations.GetByIdAsync(designationId, cancellationToken) == null ? "designationId" : null;
+        if (joiningDate < Today) return ("joiningDate", 0);
+        var designation = await _designations.GetByUuidAsync(designationId, cancellationToken);
+        return designation == null ? ("DesignationId", 0) : (null, designation.Id);
     }
 
     private static ApiResponse<CandidateDetailDto> OfferFieldFail(string field) =>
@@ -330,9 +337,10 @@ public class RecruitmentCommandHandlers :
         if (!actor.CanOffer) return NotAllowed();
         if (candidate.LiveOffer != null) return ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.CandidateHasLiveOffer);
         if (!actor.Actions(candidate).Offer) return ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.CandidateNotReadyForOffer);
-        if (await CheckOfferAsync(request.DesignationId, request.JoiningDate, cancellationToken) is { } field) return OfferFieldFail(field);
+        var (field, designationId) = await CheckOfferAsync(request.DesignationId, request.JoiningDate, cancellationToken);
+        if (field != null) return OfferFieldFail(field);
 
-        candidate.DraftOffer(request.DesignationId, request.OfferedSalary, request.JoiningDate, request.Notes);
+        candidate.DraftOffer(designationId, request.OfferedSalary, request.JoiningDate, request.Notes);
         Log(candidate, actor, RecruitmentMessages.DraftedOffer);
         return await SavedAsync(candidate, actor, RecruitmentMessages.OfferCreated, cancellationToken);
     }
@@ -351,8 +359,9 @@ public class RecruitmentCommandHandlers :
         var (candidate, offer, actor) = await LoadOfferAsync(request.Id, cancellationToken);
         if (candidate == null || offer == null) return ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.OfferNotFound);
         if (!actor.Actions(offer).Edit) return NotAllowed();
-        if (await CheckOfferAsync(request.DesignationId, request.JoiningDate, cancellationToken) is { } field) return OfferFieldFail(field);
-        offer.Update(request.DesignationId, request.OfferedSalary, request.JoiningDate, request.Notes);
+        var (field, designationId) = await CheckOfferAsync(request.DesignationId, request.JoiningDate, cancellationToken);
+        if (field != null) return OfferFieldFail(field);
+        offer.Update(designationId, request.OfferedSalary, request.JoiningDate, request.Notes);
         return await SavedAsync(candidate, actor, RecruitmentMessages.OfferUpdated, cancellationToken);
     }
 
@@ -409,12 +418,14 @@ public class RecruitmentCommandHandlers :
         if (!actor.CanOffer) return NotAllowed();
         if (!actor.Actions(candidate).Hire) return ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.NoAcceptedOffer);
         var offer = candidate.LiveOffer!;
-        if (offer.DesignationId is not int designationId) return FieldFail<CandidateDetailDto>("designationId", RecruitmentMessages.ChooseDesignation);
+        if (offer.DesignationId is not int designationId) return FieldFail<CandidateDetailDto>("DesignationId", RecruitmentMessages.ChooseDesignation);
 
-        // The employee is created the usual way: same checks, employee code and seat cap (FR-14.5).
+        // The employee is created the usual way: same checks, employee code and seat cap (FR-14.5). It takes uuids.
+        var departmentUuid = (await _ids.FindUuidsAsync<Department>([candidate.JobPosting.DepartmentId], cancellationToken)).GetValueOrDefault(candidate.JobPosting.DepartmentId);
+        var designationUuid = (await _ids.FindUuidsAsync<Designation>([designationId], cancellationToken)).GetValueOrDefault(designationId);
         var created = await _sender.Send(new CreateEmployeeCommand(
             candidate.FirstName, candidate.LastName, candidate.Email.Value, candidate.Phone, request.NationalId, request.DateOfBirth,
-            request.Gender, request.MaritalStatus, offer.JoiningDate, candidate.JobPosting.DepartmentId, designationId, request.BranchId,
+            request.Gender, request.MaritalStatus, offer.JoiningDate, departmentUuid, designationUuid, request.BranchId,
             request.ManagerId, request.EmploymentType ?? candidate.JobPosting.EmploymentType, request.Address), cancellationToken);
         if (!created.IsSuccess || created.Data == null)
             return ApiResponse<CandidateDetailDto>.Fail(created.Message ?? RecruitmentMessages.ActionNotAllowed, created.Errors, created.ErrorCode);

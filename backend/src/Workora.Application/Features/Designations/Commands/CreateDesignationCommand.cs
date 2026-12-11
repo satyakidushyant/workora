@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Designations.Commands;
 /// Command to create a new designation / job title.
 /// </summary>
 public record CreateDesignationCommand(
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     int Level,
     string? Grade,

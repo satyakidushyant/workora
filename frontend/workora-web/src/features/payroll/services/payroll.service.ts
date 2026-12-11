@@ -24,7 +24,7 @@ async function saveFile(url: string, fallbackName: string) {
 export const payrollService = {
   runs: async (q: PayrollRunQuery) => unwrap(await api.get<ApiResponse<PagedResult<PayrollRun>>>(`${base}/runs`, { params: q })),
   run: async (id: number) => unwrap(await api.get<ApiResponse<PayrollRunDetail>>(`${base}/runs/${id}`)),
-  createRun: async (companyId: number, periodMonth: number, periodYear: number, branchId: number | null = null) =>
+  createRun: async (companyId: string, periodMonth: number, periodYear: number, branchId: string | null = null) =>
     unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs`, { companyId, periodMonth, periodYear, branchId }, silent)),
   /** Which branches of a month already have a run (FR-28.1). */
   coverage: async (year: number, month: number) => unwrap(await api.get<ApiResponse<PayrollCoverage>>(`${base}/runs/coverage`, { params: { year, month } })),
@@ -40,7 +40,7 @@ export const payrollService = {
   payslipPdf: (runId: number, employeeId: number) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
 
   structures: async () => unwrap(await api.get<ApiResponse<SalaryStructure[]>>(`${base}/structures`)),
-  createStructure: async (companyId: number, input: SalaryStructureInput) =>
+  createStructure: async (companyId: string, input: SalaryStructureInput) =>
     unwrap(await api.post<ApiResponse<SalaryStructure>>(`${base}/structures`, { companyId, ...input }, silent)),
   updateStructure: async (id: number, input: SalaryStructureInput) =>
     unwrap(await api.put<ApiResponse<SalaryStructure>>(`${base}/structures/${id}`, { id, ...input }, silent)),

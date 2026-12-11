@@ -15,7 +15,7 @@ public record BulkEmployeeItemDto(
     DateOnly JoiningDate,
     Gender Gender,
     EmploymentType EmploymentType,
-    int BranchId,
-    int DepartmentId,
-    int DesignationId,
+    Guid BranchId,
+    Guid DepartmentId,
+    Guid DesignationId,
     string? Phone = null);

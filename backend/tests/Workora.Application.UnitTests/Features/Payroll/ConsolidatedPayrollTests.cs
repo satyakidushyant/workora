@@ -1,20 +1,21 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.Handlers;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Application.Features.Payroll.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Payroll;
 
 public class ConsolidatedPayrollTests
 {
-    private static readonly ConsolidatedCompanyRow[] Companies = { new(1, "Acme"), new(2, "Beta") };
+    private static readonly ConsolidatedCompanyRow[] Companies = { new(1, "Acme", FakeEntityIdResolver.Uuid(1)), new(2, "Beta", FakeEntityIdResolver.Uuid(2)) };
 
     private static ConsolidatedPayslipRow Slip(int run, decimal gross, decimal pfEmployee = 0, decimal esiEmployee = 0, decimal? pfWages = null,
         decimal? esiWages = null, decimal basic = 0, decimal reimbursement = 0) =>
@@ -62,12 +63,12 @@ public class ConsolidatedPayrollTests
         view.Months.Select(m => m.Month).Should().Equal("2026-04", "2026-05", "2026-06");
         view.Months.Should().OnlyContain(m => m.Companies.Count == 2);
 
-        var april = view.Months[0].Companies.First(c => c.CompanyId == 1);
+        var april = view.Months[0].Companies.First(c => c.CompanyId == FakeEntityIdResolver.Uuid(1));
         april.Figures.Gross.Should().Be(85000m);
         april.Figures.Payslips.Should().Be(3);
         april.HasOffCycle.Should().BeTrue();
 
-        var may = view.Months[1].Companies.First(c => c.CompanyId == 2);
+        var may = view.Months[1].Companies.First(c => c.CompanyId == FakeEntityIdResolver.Uuid(2));
         may.Figures.Gross.Should().Be(0m, "a calculated run is not approved yet");
         may.PendingRuns.Should().Be(1);
 

@@ -16,7 +16,7 @@ import { holidaysService as svc } from '../services/holidays.service';
 import { HolidayType, type Holiday, type HolidayTypeCode } from '../types';
 import { BranchSelect } from './branch-select';
 
-export type HolidayTarget = { holiday: Holiday } | { date: string; branchId: number | null };
+export type HolidayTarget = { holiday: Holiday } | { date: string; branchId: string | null };
 
 /** Add a holiday, or change one. */
 export function HolidayModal({ target, onOpenChange }: { target: HolidayTarget | null; onOpenChange: (v: boolean) => void }) {

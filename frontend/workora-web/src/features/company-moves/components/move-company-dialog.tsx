@@ -19,7 +19,8 @@ import { companyMovesService as svc } from '../services/company-moves.service';
 
 const fields = ['targetCompanyId', 'moveDate', 'departmentId', 'designationId', 'branchId', 'managerId', 'salaryStructureId', 'baseSalary', 'reason'] as const;
 const numberOrNull = (v: unknown) => (v === '' || v == null ? null : Number(v));
-const numberOrZero = (v: unknown) => (v === '' || v == null ? 0 : Number(v));
+/** A select's uuid value; the "Choose" option is ''. */
+const ref = (v: unknown) => (v == null ? '' : String(v));
 
 /** Moves an employee to another company of the organization: an exit here and a linked rehire there. */
 export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { employeeId: number; name: string; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -34,14 +35,14 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
   useEffect(() => {
     if (open && options) {
       const first = options.targets[0];
-      reset({ targetCompanyId: first?.companyId ?? 0, moveDate: first ? defaultMoveDate(today, first.earliestDate) : today, departmentId: 0,
-        designationId: 0, branchId: 0, managerId: null, salaryStructureId: null, baseSalary: null, reason: '' });
+      reset({ targetCompanyId: first?.companyId ?? '', moveDate: first ? defaultMoveDate(today, first.earliestDate) : today, departmentId: '',
+        designationId: '', branchId: '', managerId: null, salaryStructureId: null, baseSalary: null, reason: '' });
       setFormError(null);
     }
   }, [open, options, reset, today]);
 
-  const target = options?.targets.find((t) => t.companyId === Number(watch('targetCompanyId')));
-  const departmentId = Number(watch('departmentId'));
+  const target = options?.targets.find((t) => t.companyId === watch('targetCompanyId'));
+  const departmentId = watch('departmentId');
   const designations = target?.designations.filter((d) => d.departmentId === departmentId) ?? [];
   const blocked = !!options && (options.blockers.length > 0 || options.targets.length === 0);
 
@@ -58,7 +59,7 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
   };
 
   const clearPlacement = () => {
-    for (const f of ['departmentId', 'designationId', 'branchId'] as const) setValue(f, 0);
+    for (const f of ['departmentId', 'designationId', 'branchId'] as const) setValue(f, '');
     setValue('managerId', null);
     setValue('salaryStructureId', null);
   };
@@ -78,7 +79,7 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
           <form id="move-company" className="grid gap-4 sm:grid-cols-2" onSubmit={handleSubmit(onSubmit)} noValidate>
             {formError && <div className="sm:col-span-2"><Alert tone="danger" title={formError} /></div>}
             <Field label={Msg.Company} htmlFor="mv-company" error={errors.targetCompanyId?.message}>
-              <Select id="mv-company" {...register('targetCompanyId', { setValueAs: numberOrZero, onChange: clearPlacement })}>
+              <Select id="mv-company" {...register('targetCompanyId', { setValueAs: ref, onChange: clearPlacement })}>
                 {options.targets.map((t) => <option key={t.companyId} value={t.companyId}>{t.name}</option>)}
               </Select>
             </Field>
@@ -87,20 +88,20 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
               <Input id="mv-date" type="date" min={target?.earliestDate} max={options.latestDate} aria-invalid={!!errors.moveDate} {...register('moveDate')} />
             </Field>
             <Field label={Msg.Department} htmlFor="mv-dept" error={errors.departmentId?.message}>
-              <Select id="mv-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', { setValueAs: numberOrZero, onChange: () => setValue('designationId', 0) })}>
-                <option value={0}>{Msg.Choose}</option>
+              <Select id="mv-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', { setValueAs: ref, onChange: () => setValue('designationId', '') })}>
+                <option value="">{Msg.Choose}</option>
                 {target?.departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
             </Field>
             <Field label={Msg.Designation} htmlFor="mv-desig" error={errors.designationId?.message}>
-              <Select id="mv-desig" aria-invalid={!!errors.designationId} {...register('designationId', { setValueAs: numberOrZero })}>
-                <option value={0}>{Msg.Choose}</option>
+              <Select id="mv-desig" aria-invalid={!!errors.designationId} {...register('designationId', { setValueAs: ref })}>
+                <option value="">{Msg.Choose}</option>
                 {designations.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
               </Select>
             </Field>
             <Field label={Msg.Branch} htmlFor="mv-branch" error={errors.branchId?.message}>
-              <Select id="mv-branch" aria-invalid={!!errors.branchId} {...register('branchId', { setValueAs: numberOrZero })}>
-                <option value={0}>{Msg.Choose}</option>
+              <Select id="mv-branch" aria-invalid={!!errors.branchId} {...register('branchId', { setValueAs: ref })}>
+                <option value="">{Msg.Choose}</option>
                 {target?.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </Select>
             </Field>

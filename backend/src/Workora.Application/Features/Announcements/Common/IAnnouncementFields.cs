@@ -10,7 +10,7 @@ public interface IAnnouncementFields
     string Body { get; }
 
     /// <summary>The branch it is for; null means the whole company.</summary>
-    int? BranchId { get; }
+    Guid? BranchId { get; }
 
     /// <summary>The first day it is shown.</summary>
     DateOnly StartsOn { get; }

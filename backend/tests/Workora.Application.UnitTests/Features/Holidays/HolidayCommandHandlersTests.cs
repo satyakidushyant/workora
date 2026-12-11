@@ -30,7 +30,7 @@ public class HolidayCommandHandlersTests
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
         _holidays.Setup(h => h.AddAsync(It.IsAny<Holiday>(), It.IsAny<CancellationToken>()))
             .Callback<Holiday, CancellationToken>((h, _) => _added.Add(h)).ReturnsAsync((Holiday h, CancellationToken _) => h);
-        _holidays.Setup(h => h.GetDetailAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _added.LastOrDefault());
+        _holidays.Setup(h => h.GetDetailAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _added.LastOrDefault());
     }
 
     private HolidayCommandHandlers Handler() => new(_holidays.Object, _branches.Object, _settings.Object, _unitOfWork.Object, _tenant.Object);
@@ -64,23 +64,26 @@ public class HolidayCommandHandlersTests
     [Fact]
     public async Task A_branch_of_another_company_is_refused()
     {
-        _branches.Setup(b => b.GetByIdAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(Branch.Create(99, "Elsewhere", "ELS", "X"));
+        var elsewhere = Branch.Create(99, "Elsewhere", "ELS", "X");
+        _branches.Setup(b => b.GetByUuidAsync(elsewhere.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(elsewhere);
 
-        var result = await Handler().Handle(new CreateHolidayCommand("Pongal", new DateOnly(2027, 1, 15), HolidayType.Optional, 9, null), CancellationToken.None);
+        var result = await Handler().Handle(new CreateHolidayCommand("Pongal", new DateOnly(2027, 1, 15), HolidayType.Optional, elsewhere.Uuid, null),
+            CancellationToken.None);
 
-        result.Errors.Should().ContainSingle(e => e.Field == "branchId");
+        result.Errors.Should().ContainSingle(e => e.Field == "BranchId");
         _added.Should().BeEmpty();
     }
 
     [Fact]
     public async Task A_holiday_of_another_company_is_not_found()
     {
-        _holidays.Setup(h => h.GetDetailAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(Holiday.Create(99, "Other", new DateOnly(2026, 12, 25)));
-        _holidays.Setup(h => h.GetByIdAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(Holiday.Create(99, "Other", new DateOnly(2026, 12, 25)));
+        var other = Holiday.Create(99, "Other", new DateOnly(2026, 12, 25));
+        _holidays.Setup(h => h.GetDetailAsync(other.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(other);
+        _holidays.Setup(h => h.GetByUuidAsync(other.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(other);
 
-        (await Handler().Handle(new UpdateHolidayCommand(5, "X", new DateOnly(2026, 12, 25), HolidayType.Public, null, null), CancellationToken.None))
+        (await Handler().Handle(new UpdateHolidayCommand(other.Uuid, "X", new DateOnly(2026, 12, 25), HolidayType.Public, null, null), CancellationToken.None))
             .Message.Should().Be(HolidayMessages.NotFound);
-        (await Handler().Handle(new DeleteHolidayCommand(5), CancellationToken.None)).Message.Should().Be(HolidayMessages.NotFound);
+        (await Handler().Handle(new DeleteHolidayCommand(other.Uuid), CancellationToken.None)).Message.Should().Be(HolidayMessages.NotFound);
         _holidays.Verify(h => h.Remove(It.IsAny<Holiday>()), Times.Never);
     }
 

@@ -39,7 +39,7 @@ public class PayrollController : ControllerBase
     /// <returns>A list of salary structures.</returns>
     [HttpGet("structures")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<SalaryStructureDto>>> GetStructures([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetSalaryStructuresListQuery(companyId), cancellationToken);
 
     /// <summary>

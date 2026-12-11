@@ -17,9 +17,9 @@ export type PaymentStatusCode = keyof typeof PaymentStatus;
 export interface PayrollRun {
   id: number;
   uuid: string;
-  companyId: number;
+  companyId: string;
   /** Null for a run of the whole company (FR-28.1). */
-  branchId?: number | null;
+  branchId?: string | null;
   branchName?: string | null;
   periodMonth: number;
   periodYear: number;
@@ -99,7 +99,7 @@ export interface SalaryStructure {
   uuid: string;
   /** Row version; sent back on save so a save over someone else's change is refused. */
   version: number;
-  companyId: number;
+  companyId: string;
   name: string;
   description: string | null;
   components: SalaryComponent[];
@@ -210,6 +210,6 @@ export interface PayrollCoverage {
   month: number;
   mode: 'none' | 'company' | 'branches';
   companyRun: CoverageRun | null;
-  branches: { branchId: number; branchName: string; employeeCount: number; run: CoverageRun | null }[];
+  branches: { branchId: string; branchName: string; employeeCount: number; run: CoverageRun | null }[];
   employeesWithoutBranch: number;
 }

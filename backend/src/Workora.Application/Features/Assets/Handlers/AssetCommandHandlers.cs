@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Assets.Commands;
 using Workora.Application.Features.Assets.DTOs;
@@ -28,11 +29,14 @@ public class AssetCommandHandlers :
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public AssetCommandHandlers(IAssetRepository assets, IEmployeeRepository employees, ISelfServiceEmployeeResolver self,
-        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        ITenantContext tenant, IDateTimeProvider clock, IUnitOfWork unitOfWork,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _assets = assets;
         _employees = employees;
         _self = self;
@@ -73,7 +77,7 @@ public class AssetCommandHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(CreateAssetCommand request, CancellationToken cancellationToken)
     {
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId);
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
         if (companyId is null or <= 0)
         {
             return ApiResponse<AssetDetailDto>.Fail(CompanyMessages.NotFound);

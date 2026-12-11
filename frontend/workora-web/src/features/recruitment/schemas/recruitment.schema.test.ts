@@ -3,14 +3,15 @@ import { candidateSchema, feedbackSchema, hireSchema, interviewSchema, jobSchema
 
 describe('recruitment schemas', () => {
   const job = {
-    title: 'Backend developer', departmentId: 2, employmentType: 1, location: 'Pune', experienceYearsMin: 2, experienceYearsMax: 5,
+    title: 'Backend developer', departmentId: '00000000-0000-0000-0000-000000000002', employmentType: 1, location: 'Pune', experienceYearsMin: 2, experienceYearsMax: 5,
     salaryMin: 800000, salaryMax: 1400000, openings: 2, closingDate: '', description: 'Build APIs', requirements: '.NET, SQL',
   };
 
   it('checks job postings', () => {
     expect(jobSchema.safeParse(job).success).toBe(true);
     expect(jobSchema.safeParse({ ...job, salaryMin: null, salaryMax: null }).success).toBe(true);
-    expect(jobSchema.safeParse({ ...job, departmentId: 0 }).success).toBe(false);
+    expect(jobSchema.safeParse({ ...job, departmentId: '' }).success).toBe(false);
+    expect(jobSchema.safeParse({ ...job, departmentId: 2 }).success).toBe(false);
     expect(jobSchema.safeParse({ ...job, experienceYearsMax: 1 }).success).toBe(false);
     expect(jobSchema.safeParse({ ...job, salaryMax: 100 }).success).toBe(false);
     expect(jobSchema.safeParse({ ...job, openings: 0 }).success).toBe(false);
@@ -34,10 +35,10 @@ describe('recruitment schemas', () => {
     expect(interviewSchema.safeParse({ interviewerEmployeeId: 4, scheduledAt: '', locationOrLink: 'Room 2' }).success).toBe(false);
     expect(feedbackSchema.safeParse({ result: 1, rating: 4, feedback: 'Strong on SQL' }).success).toBe(true);
     expect(feedbackSchema.safeParse({ result: 1, rating: 0, feedback: 'x' }).success).toBe(false);
-    expect(offerSchema.safeParse({ designationId: 9, offeredSalary: 1200000, joiningDate: '2027-01-04' }).success).toBe(true);
-    expect(offerSchema.safeParse({ designationId: 9, offeredSalary: 0, joiningDate: '2027-01-04' }).success).toBe(false);
-    const hire = { branchId: 1, managerId: null, employmentType: 0, nationalId: 'ABCD1234', dateOfBirth: '1995-04-01', gender: 2, maritalStatus: 1 };
+    expect(offerSchema.safeParse({ designationId: '00000000-0000-0000-0000-000000000009', offeredSalary: 1200000, joiningDate: '2027-01-04' }).success).toBe(true);
+    expect(offerSchema.safeParse({ designationId: '00000000-0000-0000-0000-000000000009', offeredSalary: 0, joiningDate: '2027-01-04' }).success).toBe(false);
+    const hire = { branchId: '00000000-0000-0000-0000-000000000001', managerId: null, employmentType: 0, nationalId: 'ABCD1234', dateOfBirth: '1995-04-01', gender: 2, maritalStatus: 1 };
     expect(hireSchema.safeParse(hire).success).toBe(true);
-    expect(hireSchema.safeParse({ ...hire, branchId: 0 }).success).toBe(false);
+    expect(hireSchema.safeParse({ ...hire, branchId: '' }).success).toBe(false);
   });
 });

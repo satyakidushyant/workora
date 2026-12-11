@@ -40,9 +40,9 @@ public class HolidayRepository : GenericRepository<Holiday>, IHolidayRepository
     }
 
     /// <inheritdoc />
-    public async Task<Holiday?> GetDetailAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Holiday?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<Holiday>().Include(h => h.Branch).FirstOrDefaultAsync(h => h.Id == id, cancellationToken);
+        return await _dbContext.Set<Holiday>().Include(h => h.Branch).FirstOrDefaultAsync(h => h.Uuid == uuid, cancellationToken);
     }
 
     /// <inheritdoc />

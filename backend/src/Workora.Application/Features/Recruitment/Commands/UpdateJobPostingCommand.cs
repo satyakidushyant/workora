@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Recruitment.Commands;
 /// <summary>Changes a job posting that is not closed.</summary>
 public record UpdateJobPostingCommand(
     int Id,
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     string Description,
     string Requirements,

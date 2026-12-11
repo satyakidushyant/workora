@@ -1,9 +1,11 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Overtime.DTOs;
 using Workora.Application.Features.Overtime.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -18,10 +20,12 @@ public class OvertimeQueryHandlers :
     private readonly IOvertimeReviewerResolver _reviewers;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OvertimeQueryHandlers(IOvertimeRequestRepository requests, IOvertimeReviewerResolver reviewers, ISelfServiceEmployeeResolver self, ITenantContext tenant)
+    public OvertimeQueryHandlers(IOvertimeRequestRepository requests, IOvertimeReviewerResolver reviewers, ISelfServiceEmployeeResolver self, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _requests = requests;
         _reviewers = reviewers;
         _self = self;
@@ -37,7 +41,7 @@ public class OvertimeQueryHandlers :
             return ApiResponse<OvertimePageDto>.Success(new OvertimePageDto(new List<OvertimeRequestDto>(), 0, request.PageNumber, request.PageSize, 0));
         }
 
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         var (items, total, hours) = await _requests.GetPagedAsync(companyId, request.Status, request.FromDate, request.ToDate,
             reviewer.IsHr ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<OvertimePageDto>.Success(new OvertimePageDto(

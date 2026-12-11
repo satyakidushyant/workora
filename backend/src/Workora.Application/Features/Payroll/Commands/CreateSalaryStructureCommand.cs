@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// Command to create a salary structure with itemized components.
 /// </summary>
 public record CreateSalaryStructureCommand(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string? Description,
     IReadOnlyList<CreateSalaryComponentDto> Components) : IRequest<ApiResponse<SalaryStructureDto>>;

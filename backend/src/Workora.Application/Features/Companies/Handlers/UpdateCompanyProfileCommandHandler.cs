@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Commands;
 using Workora.Application.Features.Companies.DTOs;
@@ -18,6 +19,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
     private readonly ITenantContext _tenantContext;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateCompanyProfileCommandHandler"/> class.
@@ -26,19 +28,21 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
         ICompanyRepository companyRepository,
         ITenantContext tenantContext,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
         _companyRepository = companyRepository;
         _tenantContext = tenantContext;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
+        _ids = ids;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<CompanyDto>> Handle(UpdateCompanyProfileCommand request, CancellationToken cancellationToken)
     {
         // The active company, or another one the caller may open; never the organization's first company by default.
-        var company = _tenantContext.ResolveCompanyId(request.CompanyId) is int companyId and > 0
+        var company = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Domain.Entities.Company>(request.CompanyId, cancellationToken)) is int companyId and > 0
             ? await _companyRepository.GetByIdAsync(companyId, cancellationToken)
             : null;
 

@@ -13,5 +13,5 @@ public record GetDepartmentsListQuery : PagedQueryBase, IRequest<ApiResponse<Pag
     /// <summary>
     /// Gets or init optional filter for target company ID.
     /// </summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

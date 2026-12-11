@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Designations.Queries;
@@ -14,27 +13,24 @@ namespace Workora.Application.Features.Designations.Handlers;
 public class GetDesignationByIdQueryHandler : IRequestHandler<GetDesignationByIdQuery, ApiResponse<DesignationDto>>
 {
     private readonly IDesignationRepository _designationRepository;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDesignationByIdQueryHandler"/> class.
     /// </summary>
-    public GetDesignationByIdQueryHandler(IDesignationRepository designationRepository, IMapper mapper)
+    public GetDesignationByIdQueryHandler(IDesignationRepository designationRepository)
     {
         _designationRepository = designationRepository;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<DesignationDto>> Handle(GetDesignationByIdQuery request, CancellationToken cancellationToken)
     {
-        var designation = await _designationRepository.GetByIdAsync(request.Id, cancellationToken);
+        var designation = await _designationRepository.GetDetailAsync(request.Id, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<DesignationDto>.Fail(DesignationMessages.NotFound);
         }
 
-        var dto = _mapper.Map<DesignationDto>(designation);
-        return ApiResponse<DesignationDto>.Success(dto);
+        return ApiResponse<DesignationDto>.Success(DesignationDto.From(designation));
     }
 }

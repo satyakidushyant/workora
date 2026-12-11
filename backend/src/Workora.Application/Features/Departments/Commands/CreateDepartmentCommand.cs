@@ -8,8 +8,8 @@ namespace Workora.Application.Features.Departments.Commands;
 /// Command to create a new organizational department.
 /// </summary>
 public record CreateDepartmentCommand(
-    int CompanyId,
+    Guid CompanyId,
     string Code,
     string Name,
     int? HeadEmployeeId,
-    int? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;
+    Guid? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;

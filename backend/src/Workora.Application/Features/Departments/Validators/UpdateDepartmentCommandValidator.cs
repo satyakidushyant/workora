@@ -1,5 +1,8 @@
 using FluentValidation;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.Commands;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Departments.Validators;
@@ -12,9 +15,11 @@ public class UpdateDepartmentCommandValidator : AbstractValidator<UpdateDepartme
     /// <summary>
     /// Initializes validation rules for <see cref="UpdateDepartmentCommand"/>.
     /// </summary>
-    public UpdateDepartmentCommandValidator()
+    /// <param name="ids">Looks the parent department uuid up.</param>
+    public UpdateDepartmentCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(DepartmentMessages.ValidDepartmentIDIsRequired);
+        RuleFor(x => x.ParentDepartmentId).MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(DepartmentMessages.ValidDepartmentIDIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(DepartmentMessages.DepartmentCodeIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(DepartmentMessages.DepartmentNameIsRequired);
     }

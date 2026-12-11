@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Employees.Queries;
 /// </summary>
 public record ExportEmployeesQuery(
     string? SearchTerm = null,
-    int? DepartmentId = null,
-    int? DesignationId = null,
-    int? BranchId = null,
+    Guid? DepartmentId = null,
+    Guid? DesignationId = null,
+    Guid? BranchId = null,
     EmploymentStatus? Status = null) : IRequest<ApiResponse<IReadOnlyList<EmployeeDto>>>;

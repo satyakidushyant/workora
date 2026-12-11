@@ -2,6 +2,7 @@ using FluentAssertions;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Branches.Validators;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
@@ -62,11 +63,12 @@ public class ProfessionalTaxTests
     [InlineData("ka", true)]
     [InlineData("XX", false)]
     [InlineData("Maharashtra", false)]
-    public void The_branch_state_must_be_a_known_code(string? state, bool valid)
+    public async Task The_branch_state_must_be_a_known_code(string? state, bool valid)
     {
-        new CreateBranchCommandValidator().Validate(new CreateBranchCommand(1, "Pune", "PUN", "Pune", null, "UTC", false, state))
+        (await new CreateBranchCommandValidator(new FakeEntityIdResolver())
+                .ValidateAsync(new CreateBranchCommand(FakeEntityIdResolver.Uuid(1), "Pune", "PUN", "Pune", null, "UTC", false, state)))
             .IsValid.Should().Be(valid);
-        new UpdateBranchCommandValidator().Validate(new UpdateBranchCommand(1, "Pune", "PUN", "Pune", null, "UTC", false, state))
+        new UpdateBranchCommandValidator().Validate(new UpdateBranchCommand(FakeEntityIdResolver.Uuid(1), "Pune", "PUN", "Pune", null, "UTC", false, state))
             .IsValid.Should().Be(valid);
     }
 }

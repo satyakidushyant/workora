@@ -14,11 +14,11 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// <param name="PeriodYear">The year.</param>
 /// <param name="BranchId">The branch to run, or null for the whole company.</param>
 public record CreatePayrollRunCommand(
-    int CompanyId,
+    Guid CompanyId,
     int PeriodMonth,
     int PeriodYear,
-    int? BranchId = null) : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
+    Guid? BranchId = null) : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
 {
     /// <inheritdoc />
-    int? IPayrollPeriodCommand.LockedCompanyId => CompanyId;
+    Guid? IPayrollPeriodCommand.LockedCompanyId => CompanyId;
 }

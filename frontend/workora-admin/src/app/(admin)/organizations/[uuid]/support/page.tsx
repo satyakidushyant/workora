@@ -89,7 +89,7 @@ export default function SupportViewPage({ params }: { params: Promise<{ uuid: st
           {COMPANY_TABS.includes(tab) && companies.data && companies.data.length > 1 && (
             <Select aria-label="Company" className="my-2 w-56" value={target.companyUuid ?? ''} onChange={(e) => setCompany(uuid, e.target.value)}>
               <option value="">Default company</option>
-              {companies.data.map((c) => <option key={c.uuid} value={c.uuid}>{c.name}</option>)}
+              {companies.data.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </Select>
           )}
         </div>
@@ -97,7 +97,7 @@ export default function SupportViewPage({ params }: { params: Promise<{ uuid: st
           tab={tab}
           target={target}
           canWrite={canWrite}
-          companies={<DataTable columns={companyColumns} rows={companies.data} rowKey={(c) => c.uuid} loading={companies.isLoading} error={companies.error?.message} onRetry={() => companies.mutate()} />}
+          companies={<DataTable columns={companyColumns} rows={companies.data} rowKey={(c) => c.id} loading={companies.isLoading} error={companies.error?.message} onRetry={() => companies.mutate()} />}
         />
       </Card>
     </>

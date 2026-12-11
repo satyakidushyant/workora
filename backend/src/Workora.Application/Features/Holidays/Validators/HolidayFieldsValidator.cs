@@ -17,7 +17,7 @@ public abstract class HolidayFieldsValidator<T> : AbstractValidator<T> where T :
             .MaximumLength(HolidayLimits.NameMaxLength).WithMessage(HolidayMessages.NameTooLong);
         RuleFor(x => x.Date).Must(d => d.Year >= HolidayLimits.MinYear && d.Year <= HolidayLimits.MaxYear).WithMessage(HolidayMessages.DateOutOfRange);
         RuleFor(x => x.Type).IsInEnum().WithMessage(HolidayMessages.TypeInvalid);
-        RuleFor(x => x.BranchId).GreaterThan(0).When(x => x.BranchId.HasValue).WithMessage(HolidayMessages.BranchNotFound);
+        RuleFor(x => x.BranchId).NotEqual(Guid.Empty).When(x => x.BranchId.HasValue).WithMessage(HolidayMessages.BranchNotFound);
         RuleFor(x => x.Description).MaximumLength(HolidayLimits.DescriptionMaxLength).WithMessage(HolidayMessages.DescriptionTooLong);
     }
 }
@@ -31,7 +31,7 @@ public class UpdateHolidayCommandValidator : HolidayFieldsValidator<UpdateHolida
     /// <summary>Initializes the rules.</summary>
     public UpdateHolidayCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(HolidayMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(HolidayMessages.ValidIdIsRequired);
     }
 }
 
@@ -72,6 +72,6 @@ public class GetHolidaysQueryValidator : AbstractValidator<Queries.GetHolidaysQu
     public GetHolidaysQueryValidator()
     {
         RuleFor(x => x.Year).InclusiveBetween(HolidayLimits.MinYear, HolidayLimits.MaxYear).WithMessage(HolidayMessages.YearOutOfRange);
-        RuleFor(x => x.BranchId).GreaterThan(0).When(x => x.BranchId.HasValue).WithMessage(HolidayMessages.BranchNotFound);
+        RuleFor(x => x.BranchId).NotEqual(Guid.Empty).When(x => x.BranchId.HasValue).WithMessage(HolidayMessages.BranchNotFound);
     }
 }

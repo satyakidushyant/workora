@@ -13,5 +13,5 @@ namespace Workora.Application.Features.Announcements.Commands;
 /// <param name="StartsOn">The first day it is shown.</param>
 /// <param name="EndsOn">The last day it is shown, or null.</param>
 /// <param name="IsPinned">Whether it is shown first.</param>
-public sealed record UpdateAnnouncementCommand(Guid Uuid, string Title, string Body, int? BranchId, DateOnly StartsOn, DateOnly? EndsOn, bool IsPinned)
+public sealed record UpdateAnnouncementCommand(Guid Uuid, string Title, string Body, Guid? BranchId, DateOnly StartsOn, DateOnly? EndsOn, bool IsPinned)
     : IRequest<ApiResponse<AnnouncementDto>>, IAnnouncementFields;

@@ -25,7 +25,7 @@ type Confirm = { kind: 'close' | 'remove'; year: FinancialYear };
 export default function FinancialYearsPage() {
   const [editing, setEditing] = useState<FinancialYearTarget | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
   const refresh = useRefreshFinancialYears();
   const { data, error, isLoading, mutate } = useFinancialYears();
   const canManage = data?.canManage ?? false;

@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Designations.DTOs;
 /// Request payload for creating a designation.
 /// </summary>
 public record CreateDesignationRequestDto(
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     int Level,
     string? Grade,

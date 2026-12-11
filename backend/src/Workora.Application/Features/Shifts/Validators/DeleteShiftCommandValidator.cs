@@ -14,6 +14,6 @@ public class DeleteShiftCommandValidator : AbstractValidator<DeleteShiftCommand>
     /// </summary>
     public DeleteShiftCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(ShiftMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(ShiftMessages.ValidIdIsRequired);
     }
 }

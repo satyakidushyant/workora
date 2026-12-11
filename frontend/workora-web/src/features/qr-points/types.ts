@@ -4,7 +4,7 @@ import type { AttendanceRecord } from '@/features/attendance/types';
 export interface QrPoint {
   uuid: string;
   name: string;
-  branchId: number | null;
+  branchId: string | null;
   branchName: string | null;
   /** The lookup part of the display key, to tell links apart. */
   keyPrefix: string;
@@ -22,7 +22,7 @@ export interface IssuedQrLink {
 
 export interface QrPointInput {
   name: string;
-  branchId: number | null;
+  branchId: string | null;
 }
 
 /** What the gate screen shows. */

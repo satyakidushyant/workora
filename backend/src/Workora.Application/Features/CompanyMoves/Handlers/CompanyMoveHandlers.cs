@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.CompanyMoves.Commands;
@@ -37,12 +38,15 @@ public class CompanyMoveHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public CompanyMoveHandlers(ICompanyMoveRepository moves, ISalaryStructureRepository structures, IUserRepository users,
         IUserCompanyAccessRepository access, ITenantSnapshotProvider snapshots, ISelfServiceEmployeeResolver self, ITenantContext tenant,
-        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork)
+        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _moves = moves;
         _structures = structures;
         _users = users;
@@ -120,12 +124,12 @@ public class CompanyMoveHandlers :
         var targets = companies.Select(c =>
         {
             var deps = departments.Where(d => d.CompanyId == c.Id).ToList();
-            var depIds = deps.Select(d => d.Id).ToHashSet();
-            return new MoveTargetDto(c.Id, c.Name, c.Code, Paid(c.Id) is int p ? CompanyMoveRules.MonthName(p) : null,
+            var depIds = deps.ToDictionary(d => d.Id, d => d.Uuid);
+            return new MoveTargetDto(c.Uuid, c.Name, c.Code, Paid(c.Id) is int p ? CompanyMoveRules.MonthName(p) : null,
                 CompanyMoveRules.EarliestDate(e.HireDate, Today, Paid(e.CompanyId), Paid(c.Id)),
-                deps.Select(d => new MoveChoiceDto(d.Id, d.Name)).ToList(),
-                designations.Where(d => depIds.Contains(d.DepartmentId)).Select(d => new MoveDesignationDto(d.Id, d.Title, d.DepartmentId)).ToList(),
-                branches.Where(b => b.CompanyId == c.Id).Select(b => new MoveChoiceDto(b.Id, b.Name)).ToList(),
+                deps.Select(d => new MoveRefDto(d.Uuid, d.Name)).ToList(),
+                designations.Where(d => depIds.ContainsKey(d.DepartmentId)).Select(d => new MoveDesignationDto(d.Uuid, d.Title, depIds[d.DepartmentId])).ToList(),
+                branches.Where(b => b.CompanyId == c.Id).Select(b => new MoveRefDto(b.Uuid, b.Name)).ToList(),
                 people.Where(p => p.CompanyId == c.Id).Select(p => new MoveChoiceDto(p.Id, $"{FullName(p)} ({p.EmployeeCode})")).ToList(),
                 structures.Where(s => s.CompanyId == c.Id).Select(s => new MoveChoiceDto(s.Id, s.Name)).ToList());
         }).ToList();
@@ -155,7 +159,7 @@ public class CompanyMoveHandlers :
             forward = newer;
         }
 
-        var list = chain.Select(r => new EmployeeRecordDto(r.Id, r.EmployeeCode, r.CompanyId, r.Company.Name, r.HireDate,
+        var list = chain.Select(r => new EmployeeRecordDto(r.Id, r.EmployeeCode, r.Company.Uuid, r.Company.Name, r.HireDate,
             HasLeft(r) ? r.TerminationDate : null, r.EmploymentStatus, r.Id == start.Id)).ToList();
         return ApiResponse<IReadOnlyList<EmployeeRecordDto>>.Success(list, CompanyMoveMessages.RecordsRetrieved);
     }
@@ -170,18 +174,20 @@ public class CompanyMoveHandlers :
         var blockers = await BlockersAsync(old!, cancellationToken);
         if (blockers.Count > 0) return ApiResponse<CompanyMoveResultDto>.Fail(blockers[0]);
 
-        if (!OtherCompanies(old!.CompanyId).Contains(request.TargetCompanyId))
-            return FieldFail<CompanyMoveResultDto>("targetCompanyId", CompanyMoveMessages.CompanyNotAllowed);
-        var target = (await _moves.GetCompaniesAsync(new[] { request.TargetCompanyId }, cancellationToken)).SingleOrDefault();
-        if (target == null) return FieldFail<CompanyMoveResultDto>("targetCompanyId", CompanyMoveMessages.CompanyNotAllowed);
+        var targetCompanyId = await _ids.FindIdAsync<Company>(request.TargetCompanyId, cancellationToken);
+        if (targetCompanyId is not int targetId || !OtherCompanies(old!.CompanyId).Contains(targetId))
+            return FieldFail<CompanyMoveResultDto>(nameof(request.TargetCompanyId), CompanyMoveMessages.CompanyNotAllowed);
+        var target = (await _moves.GetCompaniesAsync(new[] { targetId }, cancellationToken)).SingleOrDefault();
+        if (target == null) return FieldFail<CompanyMoveResultDto>(nameof(request.TargetCompanyId), CompanyMoveMessages.CompanyNotAllowed);
 
         var there = new[] { target.Id };
-        var department = (await _moves.GetDepartmentsAsync(there, cancellationToken)).FirstOrDefault(d => d.Id == request.DepartmentId);
-        if (department == null) return FieldFail<CompanyMoveResultDto>("departmentId", CompanyMoveMessages.DepartmentNotThere);
-        var designation = (await _moves.GetDesignationsAsync(new[] { department.Id }, cancellationToken)).FirstOrDefault(d => d.Id == request.DesignationId);
-        if (designation == null) return FieldFail<CompanyMoveResultDto>("designationId", CompanyMoveMessages.DesignationNotThere);
-        if ((await _moves.GetBranchesAsync(there, cancellationToken)).All(b => b.Id != request.BranchId))
-            return FieldFail<CompanyMoveResultDto>("branchId", CompanyMoveMessages.BranchNotThere);
+        var department = (await _moves.GetDepartmentsAsync(there, cancellationToken)).FirstOrDefault(d => d.Uuid == request.DepartmentId);
+        if (department == null) return FieldFail<CompanyMoveResultDto>(nameof(request.DepartmentId), CompanyMoveMessages.DepartmentNotThere);
+        var designation = (await _moves.GetDesignationsAsync(new[] { department.Id }, cancellationToken)).FirstOrDefault(d => d.Uuid == request.DesignationId);
+        if (designation == null) return FieldFail<CompanyMoveResultDto>(nameof(request.DesignationId), CompanyMoveMessages.DesignationNotThere);
+        var branch = (await _moves.GetBranchesAsync(there, cancellationToken)).FirstOrDefault(b => b.Uuid == request.BranchId);
+        if (branch == null)
+            return FieldFail<CompanyMoveResultDto>(nameof(request.BranchId), CompanyMoveMessages.BranchNotThere);
         if (request.ManagerId is int m && (await _moves.GetCurrentEmployeesAsync(there, cancellationToken)).All(p => p.Id != m))
             return FieldFail<CompanyMoveResultDto>("managerId", CompanyMoveMessages.ManagerNotThere);
         if (request.SalaryStructureId is int s && (await _moves.GetStructuresAsync(there, cancellationToken)).All(x => x.Id != s))
@@ -201,7 +207,7 @@ public class CompanyMoveHandlers :
 
         var code = await _moves.NextEmployeeCodeAsync(target.Id, request.MoveDate.Year, cancellationToken);
         var moved = Employee.Create(target.Id, code, old.FirstName, old.LastName, old.Email, old.Phone, old.NationalId, old.DateOfBirth, old.Gender,
-            old.MaritalStatus, request.MoveDate, department.Id, designation.Id, request.BranchId, request.ManagerId, userId,
+            old.MaritalStatus, request.MoveDate, department.Id, designation.Id, branch.Id, request.ManagerId, userId,
             EmploymentStatus.Active, old.EmploymentType, old.Address);
         moved.ContinueFrom(old, request.MoveDate, string.Format(CompanyMoveMessages.MovedInNotesFormat, old.Company.Name, old.EmployeeCode, reason));
         await _moves.AddEmployeeAsync(moved, cancellationToken);
@@ -224,7 +230,7 @@ public class CompanyMoveHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<CompanyMoveResultDto>.Success(
-            new CompanyMoveResultDto(old.Id, moved.Id, moved.EmployeeCode, target.Id, target.Name, request.MoveDate),
+            new CompanyMoveResultDto(old.Id, moved.Id, moved.EmployeeCode, target.Uuid, target.Name, request.MoveDate),
             string.Format(CompanyMoveMessages.Moved, FullName(old), target.Name, moved.EmployeeCode));
     }
     #endregion

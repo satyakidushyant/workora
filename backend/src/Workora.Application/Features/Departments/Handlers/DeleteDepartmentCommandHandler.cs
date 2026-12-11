@@ -26,7 +26,7 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var department = await _departmentRepository.GetByIdAsync(request.Id, cancellationToken);
+        var department = await _departmentRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (department == null)
         {
             return ApiResponse<bool>.Fail(DepartmentMessages.NotFound);

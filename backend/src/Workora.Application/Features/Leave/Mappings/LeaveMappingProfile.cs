@@ -14,7 +14,8 @@ public class LeaveMappingProfile : Profile
     /// </summary>
     public LeaveMappingProfile()
     {
-        CreateMap<LeaveType, LeaveTypeDto>();
+        CreateMap<LeaveType, LeaveTypeDto>()
+            .ForMember(d => d.CompanyId, opt => opt.Ignore());
         CreateMap<LeaveApproval, LeaveApprovalDto>();
 
         CreateMap<LeaveRequest, LeaveRequestDto>()

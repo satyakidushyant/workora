@@ -27,7 +27,7 @@ public static class PayrollCoverage
             .OrderBy(b => b.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
         var shownIds = shown.Select(b => b.Id).ToHashSet();
-        var rows = shown.Select(b => new PayrollCoverageBranchDto(b.Id, b.Name, people.Count(e => e.BranchId == b.Id),
+        var rows = shown.Select(b => new PayrollCoverageBranchDto(b.Uuid, b.Name, people.Count(e => e.BranchId == b.Id),
             byBranch.TryGetValue(b.Id, out var run) ? PayrollCoverageRunDto.From(run) : null)).ToList();
 
         var mode = whole != null ? PayrollRunLimits.ModeCompany : byBranch.Count > 0 ? PayrollRunLimits.ModeBranches : PayrollRunLimits.ModeNone;

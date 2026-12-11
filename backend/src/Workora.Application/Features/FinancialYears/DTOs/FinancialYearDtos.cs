@@ -4,12 +4,12 @@ using Workora.Domain.Entities;
 namespace Workora.Application.Features.FinancialYears.DTOs;
 
 /// <summary>A financial year with its status and what the caller may do.</summary>
-public sealed record FinancialYearDto(int Id, string Name, DateOnly StartDate, DateOnly EndDate, int Months, bool IsCurrent, bool IsClosed,
+public sealed record FinancialYearDto(Guid Id, string Name, DateOnly StartDate, DateOnly EndDate, int Months, bool IsCurrent, bool IsClosed,
     bool ContainsToday, string Status, FinancialYearActions Actions)
 {
     /// <summary>Maps a year.</summary>
     public static FinancialYearDto From(FinancialYear y, IReadOnlyCollection<FinancialYear> all, DateOnly today, bool canManage) =>
-        new(y.Id, y.Name, y.StartDate, y.EndDate, FinancialYearRules.Months(y.StartDate, y.EndDate), y.IsCurrent, y.IsClosed,
+        new(y.Uuid, y.Name, y.StartDate, y.EndDate, FinancialYearRules.Months(y.StartDate, y.EndDate), y.IsCurrent, y.IsClosed,
             y.StartDate <= today && today <= y.EndDate, FinancialYearRules.Status(y, today), FinancialYearRules.Actions(all, y, today, canManage));
 }
 

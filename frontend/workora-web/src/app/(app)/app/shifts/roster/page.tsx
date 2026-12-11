@@ -29,7 +29,7 @@ export default function RosterPage() {
   const [search, setSearch] = useState('');
   const { year, month: m } = monthRange(month);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const [departmentId, setDepartmentId] = useState<number | null>(null);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
   const { data, error, isLoading, mutate } = useRoster(year, m);
   const grid = useRosterGrid(year, m, departmentId);
   const { data: shiftData } = useShiftOptions();
@@ -113,7 +113,7 @@ export default function RosterPage() {
           {view === 'grid' && (
             <label className="text-sm">
               <span className="mb-1 block text-xs font-medium text-slate-500">Department</span>
-              <Select aria-label="Department" className="w-48" value={departmentId ?? ''} onChange={(e) => setDepartmentId(e.target.value ? Number(e.target.value) : null)}>
+              <Select aria-label="Department" className="w-48" value={departmentId ?? ''} onChange={(e) => setDepartmentId(e.target.value || null)}>
                 <option value="">All departments</option>
                 {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>

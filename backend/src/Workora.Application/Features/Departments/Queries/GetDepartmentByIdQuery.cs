@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Departments.Queries;
 /// <summary>
 /// Query to retrieve detailed information for a department.
 /// </summary>
-public record GetDepartmentByIdQuery(int Id) : IRequest<ApiResponse<DepartmentDetailDto>>;
+public record GetDepartmentByIdQuery(Guid Id) : IRequest<ApiResponse<DepartmentDetailDto>>;

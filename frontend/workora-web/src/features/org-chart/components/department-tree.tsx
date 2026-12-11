@@ -11,7 +11,7 @@ import { forest, openToLevel, search } from '../tree';
 import type { OrgChart, OrgChartDepartment } from '../types';
 import { TreeView, useOpenNodes } from './tree-view';
 
-type Node = OrgChartDepartment & { parentId: number | null };
+type Node = OrgChartDepartment;
 
 function DepartmentCard({ d, link }: { d: Node; link: boolean }) {
   return (

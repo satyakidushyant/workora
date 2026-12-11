@@ -28,23 +28,23 @@ export const companySetupService = {
     unwrap(await api.put<ApiResponse<CompanyRecord>>('/api/v1/companies/current', body, silent)),
 
   departments: (q: MasterQuery) => list<Department>('/api/v1/departments', q),
-  createDepartment: async (companyId: number, input: DepartmentInput) =>
+  createDepartment: async (companyId: string, input: DepartmentInput) =>
     unwrap(await api.post<ApiResponse<Department>>('/api/v1/departments', { companyId, ...input }, silent)),
-  updateDepartment: async (id: number, input: DepartmentInput) =>
+  updateDepartment: async (id: string, input: DepartmentInput) =>
     unwrap(await api.put<ApiResponse<Department>>(`/api/v1/departments/${id}`, { id, ...input }, silent)),
-  deleteDepartment: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/departments/${id}`, silent)),
+  deleteDepartment: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/departments/${id}`, silent)),
 
   designations: (q: MasterQuery) => list<Designation>('/api/v1/designations', q),
   createDesignation: async (input: DesignationInput) =>
     unwrap(await api.post<ApiResponse<Designation>>('/api/v1/designations', input, silent)),
-  updateDesignation: async (id: number, input: DesignationInput) =>
+  updateDesignation: async (id: string, input: DesignationInput) =>
     unwrap(await api.put<ApiResponse<Designation>>(`/api/v1/designations/${id}`, { id, ...input }, silent)),
-  deleteDesignation: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/designations/${id}`, silent)),
+  deleteDesignation: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/designations/${id}`, silent)),
 
   branches: (q: MasterQuery) => list<Branch>('/api/v1/branches', q),
-  createBranch: async (companyId: number, input: BranchInput) =>
+  createBranch: async (companyId: string, input: BranchInput) =>
     unwrap(await api.post<ApiResponse<Branch>>('/api/v1/branches', { companyId, ...input }, silent)),
-  updateBranch: async (id: number, input: BranchInput) =>
+  updateBranch: async (id: string, input: BranchInput) =>
     unwrap(await api.put<ApiResponse<Branch>>(`/api/v1/branches/${id}`, { id, ...input }, silent)),
-  deleteBranch: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/branches/${id}`, silent)),
+  deleteBranch: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`/api/v1/branches/${id}`, silent)),
 };

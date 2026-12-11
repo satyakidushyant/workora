@@ -42,8 +42,8 @@ public class WeeklyOffPolicyHandlers :
     public static WeeklyOffPolicyDto ToDto(WeeklyOffPolicy policy, IEnumerable<Branch> branches)
     {
         var days = WeeklyOff.Parse(policy.Days);
-        return new WeeklyOffPolicyDto(policy.Id, policy.Name, days.Days, days.AlternateSaturdays,
-            branches.OrderBy(b => b.Name).Select(b => new WeeklyOffPolicyBranchDto(b.Id, b.Name)).ToList());
+        return new WeeklyOffPolicyDto(policy.Uuid, policy.Name, days.Days, days.AlternateSaturdays,
+            branches.OrderBy(b => b.Name).Select(b => new WeeklyOffPolicyBranchDto(b.Uuid, b.Name)).ToList());
     }
 
     /// <inheritdoc />
@@ -92,7 +92,7 @@ public class WeeklyOffPolicyHandlers :
     public async Task<ApiResponse<WeeklyOffPolicyDto>> Handle(UpdateWeeklyOffPolicyCommand request, CancellationToken cancellationToken)
     {
         var companyId = _tenant.ResolveCompanyId();
-        var policy = await _policies.GetByIdAsync(request.Id, cancellationToken);
+        var policy = await _policies.GetByUuidAsync(request.Id, cancellationToken);
         if (companyId == null || policy == null || policy.CompanyId != companyId)
         {
             return ApiResponse<WeeklyOffPolicyDto>.Fail(HolidayMessages.PolicyNotFound);
@@ -129,7 +129,7 @@ public class WeeklyOffPolicyHandlers :
     public async Task<ApiResponse<bool>> Handle(DeleteWeeklyOffPolicyCommand request, CancellationToken cancellationToken)
     {
         var companyId = _tenant.ResolveCompanyId();
-        var policy = await _policies.GetByIdAsync(request.Id, cancellationToken);
+        var policy = await _policies.GetByUuidAsync(request.Id, cancellationToken);
         if (companyId == null || policy == null || policy.CompanyId != companyId)
         {
             return ApiResponse<bool>.Fail(HolidayMessages.PolicyNotFound);
@@ -146,10 +146,10 @@ public class WeeklyOffPolicyHandlers :
     }
 
     // The company's branches with the given ids, or null when one is not the company's.
-    private static List<Branch>? Chosen(IReadOnlyList<Branch> branches, IReadOnlyList<int>? ids)
+    private static List<Branch>? Chosen(IReadOnlyList<Branch> branches, IReadOnlyList<Guid>? ids)
     {
         var wanted = (ids ?? []).ToHashSet();
-        var chosen = branches.Where(b => wanted.Contains(b.Id)).ToList();
+        var chosen = branches.Where(b => wanted.Contains(b.Uuid)).ToList();
         return chosen.Count == wanted.Count ? chosen : null;
     }
 }

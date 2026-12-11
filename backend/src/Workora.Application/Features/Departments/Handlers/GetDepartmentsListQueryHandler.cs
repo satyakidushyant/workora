@@ -1,8 +1,9 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Departments.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -15,7 +16,7 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly ITenantContext _tenantContext;
-    private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDepartmentsListQueryHandler"/> class.
@@ -23,17 +24,17 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
     public GetDepartmentsListQueryHandler(
         IDepartmentRepository departmentRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IEntityIdResolver ids)
     {
         _departmentRepository = departmentRepository;
         _tenantContext = tenantContext;
-        _mapper = mapper;
+        _ids = ids;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<DepartmentDto>>> Handle(GetDepartmentsListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Company>(request.CompanyId, cancellationToken));
 
         var departments = await _departmentRepository.GetPagedListAsync(
             request.PageNumber,
@@ -47,9 +48,8 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
             targetCompanyId,
             cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<DepartmentDto>>(departments);
+        var dtos = departments.Select(DepartmentDto.From).ToList();
         var paged = new PagedResponse<DepartmentDto>(dtos, totalCount, request.PageNumber, request.PageSize);
-
         return ApiResponse<PagedResponse<DepartmentDto>>.Success(paged);
     }
 }

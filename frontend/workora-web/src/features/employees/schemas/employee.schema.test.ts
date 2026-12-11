@@ -5,7 +5,7 @@ import { employeeSchema } from './employee.schema';
 const valid = {
   firstName: 'Asha', lastName: 'Rao', email: 'asha@globex.test', phone: '', nationalId: 'ABCD1234',
   dateOfBirth: '1995-04-01', gender: 2, maritalStatus: 1, hireDate: '2026-01-05',
-  departmentId: 1, designationId: 1, branchId: 1, employmentType: 1, managerId: null, address: '',
+  departmentId: '00000000-0000-0000-0000-000000000001', designationId: '00000000-0000-0000-0000-000000000002', branchId: '00000000-0000-0000-0000-000000000003', employmentType: 1, managerId: null, address: '',
 };
 
 describe('employeeSchema national ID', () => {

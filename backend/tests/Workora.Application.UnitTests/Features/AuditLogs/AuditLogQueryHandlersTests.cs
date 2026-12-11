@@ -1,14 +1,15 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.AuditLogs.Handlers;
 using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Application.Features.AuditLogs.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.AuditLogs;
 
@@ -28,7 +29,7 @@ public class AuditLogQueryHandlersTests
         _clock.Setup(c => c.UtcNow).Returns(new DateTimeOffset(2026, 4, 1, 20, 0, 0, TimeSpan.Zero));
     }
 
-    private AuditLogQueryHandlers Handler() => new(_logs.Object, _tenant.Object, _clock.Object);
+    private AuditLogQueryHandlers Handler() => new(_logs.Object, _tenant.Object, _clock.Object, new FakeEntityIdResolver());
 
     private static AuditLog Entry(string action = AuditLimits.Updated) =>
         AuditLog.Create(action, "Employee", "12", 4, "hr@acme.test", "{\"City\":\"Pune\"}", "{\"City\":\"Mumbai\"}", "10.0.0.1", "tests", Company);
@@ -47,6 +48,7 @@ public class AuditLogQueryHandlersTests
         result.IsSuccess.Should().BeTrue();
         result.Data!.TotalCount.Should().Be(11);
         result.Data.Items.Single().Changes.Single().Should().Be(new Workora.Application.Common.Auditing.AuditChange("City", "Pune", "Mumbai"));
+        result.Data.Items.Single().CompanyId.Should().Be(FakeEntityIdResolver.Uuid(Company), "only the company uuid leaves the API");
         seen!.From.Should().Be(new DateTimeOffset(2026, 3, 31, 18, 30, 0, TimeSpan.Zero));
         seen.To.Should().Be(new DateTimeOffset(2026, 4, 1, 18, 30, 0, TimeSpan.Zero));
         seen.From!.Value.Offset.Should().Be(TimeSpan.Zero);

@@ -37,7 +37,7 @@ export default function ShiftsPage() {
   const canManage = useHasPermission(Permissions.ShiftsManage);
   const [modal, setModal] = useState<{ open: boolean; editing: Shift | null }>({ open: false, editing: null });
   const [deleting, setDeleting] = useState<Shift | null>(null);
-  const branchName = (id: number | null) => (id == null ? 'All branches' : branches?.find((b) => b.id === id)?.name ?? '—');
+  const branchName = (id: string | null) => (id == null ? 'All branches' : branches?.find((b) => b.id === id)?.name ?? '—');
 
   const columns: Column<Shift>[] = [
     { key: 'code', header: 'Code', cell: (s) => <code className="text-xs">{s.code}</code> },
@@ -83,7 +83,7 @@ export default function ShiftsPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(s) => s.uuid}
+          rowKey={(s) => s.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

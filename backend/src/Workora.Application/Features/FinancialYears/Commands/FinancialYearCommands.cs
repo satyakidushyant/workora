@@ -22,17 +22,17 @@ public sealed record CreateFinancialYearCommand(string? Name, DateOnly StartDate
     : IFinancialYearFields, IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Changes an open year's name and dates.</summary>
-public sealed record UpdateFinancialYearCommand(int Id, string? Name, DateOnly StartDate, DateOnly EndDate)
+public sealed record UpdateFinancialYearCommand(Guid Id, string? Name, DateOnly StartDate, DateOnly EndDate)
     : IFinancialYearFields, IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Makes an open year the current one.</summary>
-public sealed record MakeFinancialYearCurrentCommand(int Id) : IRequest<ApiResponse<FinancialYearDto>>;
+public sealed record MakeFinancialYearCurrentCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Closes a year that has ended; the current year hands over to the next one.</summary>
-public sealed record CloseFinancialYearCommand(int Id) : IRequest<ApiResponse<FinancialYearDto>>;
+public sealed record CloseFinancialYearCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Reopens the most recently closed year.</summary>
-public sealed record ReopenFinancialYearCommand(int Id) : IRequest<ApiResponse<FinancialYearDto>>;
+public sealed record ReopenFinancialYearCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Removes an open year that is not current.</summary>
-public sealed record DeleteFinancialYearCommand(int Id) : IRequest<ApiResponse<bool>>;
+public sealed record DeleteFinancialYearCommand(Guid Id) : IRequest<ApiResponse<bool>>;

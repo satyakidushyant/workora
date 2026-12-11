@@ -15,7 +15,7 @@ public interface IHolidayRepository : IRepository<Holiday>
     /// <summary>
     /// Gets a holiday with its branch.
     /// </summary>
-    Task<Holiday?> GetDetailAsync(int id, CancellationToken cancellationToken = default);
+    Task<Holiday?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Finds a holiday on the same date for some of the same people: a company-wide holiday clashes with any holiday that day,

@@ -6,4 +6,4 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// <summary>
 /// Command to delete a shift.
 /// </summary>
-public record DeleteShiftCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteShiftCommand(Guid Id) : IRequest<ApiResponse<bool>>;

@@ -38,9 +38,10 @@ function NewEmployeeForm() {
     resolver: zodResolver(employeeSchema),
     defaultValues: { employmentType: 1, managerId: null, gender: undefined, hireDate: new Date().toISOString().slice(0, 10) },
   });
-  const departmentId = Number(watch('departmentId'));
+  const departmentId = watch('departmentId');
   const designationOptions = designations?.filter((d) => !departmentId || d.departmentId === departmentId);
   const num = { setValueAs: (v: string) => (v === '' ? undefined : Number(v)) };
+  const ref = { setValueAs: (v: string) => (v === '' ? undefined : v) };
 
   const onSubmit = async (values: EmployeeForm) => {
     setFormError(null);
@@ -90,19 +91,19 @@ function NewEmployeeForm() {
               <Select id="employmentType" {...register('employmentType', num)}><Options map={EmploymentType} /></Select>
             </Field>
             <Field label="Department" htmlFor="departmentId" error={errors.departmentId?.message}>
-              <Select id="departmentId" defaultValue="" aria-invalid={!!errors.departmentId} {...register('departmentId', num)}>
+              <Select id="departmentId" defaultValue="" aria-invalid={!!errors.departmentId} {...register('departmentId', ref)}>
                 <option value="">Choose</option>
                 {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
             </Field>
             <Field label="Designation" htmlFor="designationId" error={errors.designationId?.message}>
-              <Select id="designationId" defaultValue="" aria-invalid={!!errors.designationId} {...register('designationId', num)}>
+              <Select id="designationId" defaultValue="" aria-invalid={!!errors.designationId} {...register('designationId', ref)}>
                 <option value="">Choose</option>
                 {designationOptions?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </Select>
             </Field>
             <Field label="Branch" htmlFor="branchId" error={errors.branchId?.message}>
-              <Select id="branchId" defaultValue="" aria-invalid={!!errors.branchId} {...register('branchId', num)}>
+              <Select id="branchId" defaultValue="" aria-invalid={!!errors.branchId} {...register('branchId', ref)}>
                 <option value="">Choose</option>
                 {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </Select>

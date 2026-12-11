@@ -5,6 +5,6 @@ namespace Workora.Application.Features.Shifts.DTOs;
 /// </summary>
 public record AssignShiftRequestDto(
     int EmployeeId,
-    int ShiftId,
+    Guid ShiftId,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo);

@@ -36,7 +36,7 @@ export function DeviceFormModal({ open, device, onOpenChange, onIssued }: {
     if (!name.trim()) { setError(Msg.NameRequired); return; }
     setSaving(true);
     setError(null);
-    const input = { name: name.trim(), serialNumber: serial.trim() || null, branchId: branchId ? Number(branchId) : null };
+    const input = { name: name.trim(), serialNumber: serial.trim() || null, branchId: branchId || null };
     try {
       if (device) {
         await svc.update(device.id, input);

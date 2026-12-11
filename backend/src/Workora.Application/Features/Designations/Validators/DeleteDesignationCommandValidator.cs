@@ -14,6 +14,6 @@ public class DeleteDesignationCommandValidator : AbstractValidator<DeleteDesigna
     /// </summary>
     public DeleteDesignationCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(DesignationMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(DesignationMessages.ValidIdIsRequired);
     }
 }

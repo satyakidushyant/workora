@@ -1,5 +1,7 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
@@ -26,6 +28,7 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPayrollApprovalNotices _notices;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreatePayrollRunCommandHandler"/> class.
@@ -44,8 +47,10 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IPayrollApprovalNotices notices)
+        IPayrollApprovalNotices notices,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _branchRepository = branchRepository;
         _notices = notices;
         _payrollRepository = payrollRepository;
@@ -58,13 +63,13 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
     /// <inheritdoc />
     public async Task<ApiResponse<PayrollRunDetailDto>> Handle(CreatePayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
+        var company = await _companyRepository.GetByUuidAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<PayrollRunDetailDto>.Fail(CompanyMessages.NotFound);
         }
 
-        var closed = await _payrollRepository.GetClosedFinancialYearNameAsync(request.CompanyId, request.PeriodYear, request.PeriodMonth, cancellationToken);
+        var closed = await _payrollRepository.GetClosedFinancialYearNameAsync(company.Id, request.PeriodYear, request.PeriodMonth, cancellationToken);
         if (closed != null)
         {
             var message = string.Format(PayrollMessages.FinancialYearClosedFormat, closed);
@@ -72,20 +77,22 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         }
 
         string? branchName = null;
-        if (request.BranchId is int branchId)
+        int? branchId = null;
+        if (request.BranchId is Guid branchUuid)
         {
-            var branch = await _branchRepository.GetByIdAsync(branchId, cancellationToken);
-            if (branch == null || branch.CompanyId != request.CompanyId || !branch.IsActive)
+            var branch = await _branchRepository.GetByUuidAsync(branchUuid, cancellationToken);
+            if (branch == null || branch.CompanyId != company.Id || !branch.IsActive)
             {
                 return ApiResponse<PayrollRunDetailDto>.Fail(PayrollMessages.ChooseActiveBranch,
                     [new FieldError(nameof(CreatePayrollRunCommand.BranchId), PayrollMessages.ChooseActiveBranch)]);
             }
 
             branchName = branch.Name;
+            branchId = branch.Id;
         }
 
-        var runs = await _payrollRepository.GetRegularRunsForPeriodAsync(request.CompanyId, request.PeriodMonth, request.PeriodYear, cancellationToken);
-        var conflict = PayrollRunScope.Conflict(runs, request.BranchId, branchName, request.PeriodYear, request.PeriodMonth);
+        var runs = await _payrollRepository.GetRegularRunsForPeriodAsync(company.Id, request.PeriodMonth, request.PeriodYear, cancellationToken);
+        var conflict = PayrollRunScope.Conflict(runs, branchId, branchName, request.PeriodYear, request.PeriodMonth);
         if (conflict != null)
         {
             var field = request.BranchId.HasValue ? nameof(CreatePayrollRunCommand.BranchId) : nameof(CreatePayrollRunCommand.PeriodMonth);
@@ -93,9 +100,9 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         }
 
         // A cancelled run of the same company or branch is calculated again rather than another added beside it.
-        var cancelled = runs.Where(r => r.Status == PayrollStatus.Cancelled && r.BranchId == request.BranchId).MaxBy(r => r.Id);
+        var cancelled = runs.Where(r => r.Status == PayrollStatus.Cancelled && r.BranchId == branchId).MaxBy(r => r.Id);
         var existing = cancelled == null ? null : await _payrollRepository.GetWithPayslipsAsync(cancelled.Id, cancellationToken);
-        var run = existing ?? PayrollRun.Create(request.CompanyId, request.PeriodMonth, request.PeriodYear, request.BranchId);
+        var run = existing ?? PayrollRun.Create(company.Id, request.PeriodMonth, request.PeriodYear, branchId);
         var withoutSalary = await _builder.BuildAsync(run, cancellationToken);
 
         if (existing == null)
@@ -114,7 +121,7 @@ public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCo
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _payrollRepository.GetWithPayslipsAsync(run.Id, cancellationToken);
-        var dto = _mapper.Map<PayrollRunDetailDto>(loaded ?? run) with { EmployeesWithoutSalary = withoutSalary };
+        var dto = (await _mapper.Map<PayrollRunDetailDto>(loaded ?? run).WithUuidsAsync(loaded ?? run, _ids, cancellationToken)) with { EmployeesWithoutSalary = withoutSalary };
         return ApiResponse<PayrollRunDetailDto>.Success(dto, PayrollMessages.RunCreated);
     }
 }

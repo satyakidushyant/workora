@@ -1,16 +1,17 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
+using static Workora.Application.UnitTests.Features.FinancialYears.FinancialYearRulesTests;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FinancialYears.Commands;
 using Workora.Application.Features.FinancialYears.Handlers;
 using Workora.Application.Features.FinancialYears.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
-using Xunit;
-using static Workora.Application.UnitTests.Features.FinancialYears.FinancialYearRulesTests;
 
 namespace Workora.Application.UnitTests.Features.FinancialYears;
 
@@ -82,7 +83,7 @@ public class FinancialYearHandlersTests
         _stored.Add(Year(1, 2026, current: true));
         _stored.Add(Year(2, 2027));
 
-        var result = await Handler().Handle(new MakeFinancialYearCurrentCommand(2), default);
+        var result = await Handler().Handle(new MakeFinancialYearCurrentCommand(FakeEntityIdResolver.Uuid(2)), default);
 
         result.IsSuccess.Should().BeTrue();
         _stored.Select(y => y.IsCurrent).Should().Equal(false, true);
@@ -95,7 +96,7 @@ public class FinancialYearHandlersTests
         _stored.Add(Year(1, 2025, current: true));
         _stored.Add(Year(2, 2026));
 
-        var result = await Handler().Handle(new CloseFinancialYearCommand(1), default);
+        var result = await Handler().Handle(new CloseFinancialYearCommand(FakeEntityIdResolver.Uuid(1)), default);
 
         result.IsSuccess.Should().BeTrue();
         result.Data!.IsClosed.Should().BeTrue();
@@ -109,10 +110,10 @@ public class FinancialYearHandlersTests
         _stored.Add(Year(1, 2024, closed: true));
         _stored.Add(Year(2, 2026, current: true));
 
-        (await Handler().Handle(new UpdateFinancialYearCommand(1, "Old", new DateOnly(2024, 4, 1), new DateOnly(2025, 3, 31)), default))
+        (await Handler().Handle(new UpdateFinancialYearCommand(FakeEntityIdResolver.Uuid(1), "Old", new DateOnly(2024, 4, 1), new DateOnly(2025, 3, 31)), default))
             .Message.Should().Be(FinancialYearMessages.IsClosed);
-        (await Handler().Handle(new ReopenFinancialYearCommand(1), default)).IsSuccess.Should().BeTrue();
-        (await Handler().Handle(new UpdateFinancialYearCommand(1, "Old", new DateOnly(2024, 4, 1), new DateOnly(2025, 3, 31)), default))
+        (await Handler().Handle(new ReopenFinancialYearCommand(FakeEntityIdResolver.Uuid(1)), default)).IsSuccess.Should().BeTrue();
+        (await Handler().Handle(new UpdateFinancialYearCommand(FakeEntityIdResolver.Uuid(1), "Old", new DateOnly(2024, 4, 1), new DateOnly(2025, 3, 31)), default))
             .Data!.Name.Should().Be("Old");
     }
 
@@ -121,8 +122,8 @@ public class FinancialYearHandlersTests
     {
         _stored.Add(Year(1, 2026, current: true));
 
-        (await Handler().Handle(new CloseFinancialYearCommand(99), default)).Message.Should().Be(FinancialYearMessages.NotFound);
-        (await Handler().Handle(new DeleteFinancialYearCommand(99), default)).Message.Should().Be(FinancialYearMessages.NotFound);
+        (await Handler().Handle(new CloseFinancialYearCommand(FakeEntityIdResolver.Uuid(99)), default)).Message.Should().Be(FinancialYearMessages.NotFound);
+        (await Handler().Handle(new DeleteFinancialYearCommand(FakeEntityIdResolver.Uuid(99)), default)).Message.Should().Be(FinancialYearMessages.NotFound);
     }
 
     [Fact]
@@ -131,8 +132,8 @@ public class FinancialYearHandlersTests
         _stored.Add(Year(1, 2026, current: true));
         _stored.Add(Year(2, 2027));
 
-        (await Handler().Handle(new DeleteFinancialYearCommand(1), default)).Message.Should().Be(FinancialYearMessages.CurrentCannotBeDeleted);
-        (await Handler().Handle(new DeleteFinancialYearCommand(2), default)).IsSuccess.Should().BeTrue();
+        (await Handler().Handle(new DeleteFinancialYearCommand(FakeEntityIdResolver.Uuid(1)), default)).Message.Should().Be(FinancialYearMessages.CurrentCannotBeDeleted);
+        (await Handler().Handle(new DeleteFinancialYearCommand(FakeEntityIdResolver.Uuid(2)), default)).IsSuccess.Should().BeTrue();
         _years.Verify(y => y.Remove(_stored[1]), Times.Once);
     }
 
@@ -155,7 +156,7 @@ public class FinancialYearHandlersTests
         var result = await Handler().Handle(new GetFinancialYearsQuery(), default);
 
         result.Data!.Suggested.Name.Should().Be("FY 2027-28");
-        result.Data.Current!.Id.Should().Be(1);
+        result.Data.Current!.Id.Should().Be(FakeEntityIdResolver.Uuid(1));
         result.Data.CanManage.Should().BeFalse();
         result.Data.Items.Single().Actions.CanEdit.Should().BeFalse();
         result.Data.Items.Single().ContainsToday.Should().BeTrue();

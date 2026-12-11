@@ -19,9 +19,19 @@ public class EmployeeMappingProfile : Profile
 
         CreateMap<EmployeeEmergencyContact, EmergencyContactDto>();
         CreateMap<EmployeeBankDetail, BankDetailDto>();
-        CreateMap<EmployeeEmploymentHistory, EmploymentHistoryDto>();
+        // The department, designation and branch uuids are filled afterwards by EmploymentHistoryUuids (the row has no navigations).
+        CreateMap<EmployeeEmploymentHistory, EmploymentHistoryDto>()
+            .ForMember(d => d.PreviousDepartmentId, opt => opt.Ignore())
+            .ForMember(d => d.NewDepartmentId, opt => opt.Ignore())
+            .ForMember(d => d.PreviousDesignationId, opt => opt.Ignore())
+            .ForMember(d => d.NewDesignationId, opt => opt.Ignore())
+            .ForMember(d => d.PreviousBranchId, opt => opt.Ignore())
+            .ForMember(d => d.NewBranchId, opt => opt.Ignore());
 
         CreateMap<Employee, EmployeeDto>()
+            .ForMember(d => d.DepartmentId, opt => opt.MapFrom(s => s.Department.Uuid))
+            .ForMember(d => d.DesignationId, opt => opt.MapFrom(s => s.Designation.Uuid))
+            .ForMember(d => d.BranchId, opt => opt.MapFrom(s => s.Branch.Uuid))
             .ForMember(d => d.FullName, opt => opt.MapFrom(s => $"{s.FirstName} {s.LastName}".Trim()))
             .ForMember(d => d.Email, opt => opt.MapFrom(s => s.Email != null ? s.Email.Value : string.Empty))
             .ForMember(d => d.DepartmentName, opt => opt.MapFrom(s => s.Department != null ? s.Department.Name : null))
@@ -30,6 +40,9 @@ public class EmployeeMappingProfile : Profile
             .ForMember(d => d.ManagerName, opt => opt.MapFrom(s => s.Manager != null ? $"{s.Manager.FirstName} {s.Manager.LastName}".Trim() : null));
 
         CreateMap<Employee, EmployeeDetailDto>()
+            .ForMember(d => d.DepartmentId, opt => opt.MapFrom(s => s.Department.Uuid))
+            .ForMember(d => d.DesignationId, opt => opt.MapFrom(s => s.Designation.Uuid))
+            .ForMember(d => d.BranchId, opt => opt.MapFrom(s => s.Branch.Uuid))
             .ForMember(d => d.FullName, opt => opt.MapFrom(s => $"{s.FirstName} {s.LastName}".Trim()))
             .ForMember(d => d.Email, opt => opt.MapFrom(s => s.Email != null ? s.Email.Value : string.Empty))
             .ForMember(d => d.DepartmentName, opt => opt.MapFrom(s => s.Department != null ? s.Department.Name : null))

@@ -23,8 +23,8 @@ public interface IPayrollRunCommand
 /// <summary>A command that creates a payroll run for a month; it runs under that month's lock.</summary>
 public interface IPayrollPeriodCommand
 {
-    /// <summary>Gets the company, or null for the active company.</summary>
-    int? LockedCompanyId { get; }
+    /// <summary>Gets the company's uuid, or null for the active company.</summary>
+    Guid? LockedCompanyId { get; }
 
     /// <summary>Gets the year.</summary>
     int PeriodYear { get; }

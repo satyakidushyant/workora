@@ -26,7 +26,7 @@ function useShiftCodes() {
   const shifts = data?.items;
   const codeOf = useMemo(() => {
     const byId = new Map((shifts ?? []).map((s) => [s.id, s.code]));
-    return (id: number) => byId.get(id) ?? '?';
+    return (id: string) => byId.get(id) ?? '?';
   }, [shifts]);
   return { shifts, codeOf };
 }
@@ -110,7 +110,7 @@ export function RotationModal({ open, rotation, onOpenChange }: { open: boolean;
                 </div>
                 <span className="text-sm text-slate-500">day{b.count === 1 ? '' : 's'} of</span>
                 <Select aria-label={`Shift in part ${i + 1}`} className="w-auto min-w-48" value={b.shiftId ?? ''}
-                  onChange={(e) => setBlock(i, { shiftId: e.target.value === '' ? null : Number(e.target.value) })}>
+                  onChange={(e) => setBlock(i, { shiftId: e.target.value === '' ? null : e.target.value })}>
                   <option value="">Day off</option>
                   {active.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.code}) · {formatShiftTimes(s)}</option>)}
                 </Select>
@@ -132,7 +132,7 @@ export function RotationModal({ open, rotation, onOpenChange }: { open: boolean;
 }
 
 /** Current employees (active, probation, on leave) of a department; up to 500. */
-async function departmentEmployees(departmentId: number): Promise<{ id: number; label: string }[]> {
+async function departmentEmployees(departmentId: string): Promise<{ id: number; label: string }[]> {
   const out: { id: number; label: string }[] = [];
   for (let page = 1; page <= 5; page++) {
     const res = await employeesService.list({ pageNumber: page, pageSize: 100, departmentId });
@@ -150,7 +150,7 @@ export function AssignRotationModal({ rotation, onOpenChange }: { rotation: Rota
   const [target, setTarget] = useState<'people' | 'department'>('people');
   const [people, setPeople] = useState<{ id: number; label: string }[]>([]);
   const pickLabel = useRef('');
-  const [departmentId, setDepartmentId] = useState<number | null>(null);
+  const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [startDate, setStartDate] = useState(localToday());
   const [startDay, setStartDay] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -222,7 +222,7 @@ export function AssignRotationModal({ rotation, onOpenChange }: { rotation: Rota
           </div>
         ) : (
           <Field label="Department" htmlFor="ra-dept" className="sm:col-span-2">
-            <Select id="ra-dept" value={departmentId ?? ''} onChange={(e) => setDepartmentId(e.target.value ? Number(e.target.value) : null)}>
+            <Select id="ra-dept" value={departmentId ?? ''} onChange={(e) => setDepartmentId(e.target.value || null)}>
               <option value="">Choose a department</option>
               {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </Select>

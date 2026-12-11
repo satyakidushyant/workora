@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Assets.Queries;
 public record GetAssetsQuery : PagedQueryBase, IRequest<ApiResponse<AssetPageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>Optional status filter.</summary>
     public AssetStatus? Status { get; init; }

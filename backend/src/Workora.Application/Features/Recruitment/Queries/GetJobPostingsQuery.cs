@@ -10,11 +10,11 @@ namespace Workora.Application.Features.Recruitment.Queries;
 public record GetJobPostingsQuery : PagedQueryBase, IRequest<ApiResponse<JobPageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>One status.</summary>
     public JobStatus? Status { get; init; }
 
     /// <summary>One department.</summary>
-    public int? DepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 }

@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Holidays.DTOs;
 /// <param name="AlternateSaturdays">Whether the 2nd and 4th Saturday are off too.</param>
 /// <param name="Branches">The branches assigned, by name.</param>
 public record WeeklyOffPolicyDto(
-    int Id,
+    Guid Id,
     string Name,
     IReadOnlyList<DayOfWeek> Days,
     bool AlternateSaturdays,
@@ -20,7 +20,7 @@ public record WeeklyOffPolicyDto(
 /// </summary>
 /// <param name="Id">The branch.</param>
 /// <param name="Name">The branch's name.</param>
-public record WeeklyOffPolicyBranchDto(int Id, string Name);
+public record WeeklyOffPolicyBranchDto(Guid Id, string Name);
 
 /// <summary>
 /// The company's weekly days off and its policies for branches.

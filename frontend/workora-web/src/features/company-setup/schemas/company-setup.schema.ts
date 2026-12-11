@@ -1,18 +1,18 @@
 import { z } from 'zod';
+import { optionalUuidRef, uuidRef } from '@workora/shared/validations/ids';
 import { CompanySetupMessages } from '@/features/company-setup/messages';
 
 const code = z.string().trim().min(1, CompanySetupMessages.Required).max(50).regex(/^[A-Za-z0-9_-]+$/, CompanySetupMessages.LettersDigitsAndOnly);
-const optionalId = z.number().int().positive().nullable();
 
 export const departmentSchema = z.object({
   code,
   name: z.string().trim().min(1, CompanySetupMessages.Required).max(200),
-  parentDepartmentId: optionalId,
+  parentDepartmentId: optionalUuidRef,
 });
 export type DepartmentForm = z.infer<typeof departmentSchema>;
 
 export const designationSchema = z.object({
-  departmentId: z.number({ error: CompanySetupMessages.ChooseDepartment }).int().positive(CompanySetupMessages.ChooseDepartment),
+  departmentId: uuidRef(CompanySetupMessages.ChooseDepartment),
   title: z.string().trim().min(1, CompanySetupMessages.Required).max(200),
   level: z.number({ error: CompanySetupMessages.EnterLevel }).int(CompanySetupMessages.WholeNumber).min(1, CompanySetupMessages.AtLeast1).max(99),
   grade: z.string().trim().max(20).optional(),

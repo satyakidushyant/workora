@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
@@ -21,10 +22,12 @@ public class TaskQueryHandlers :
     private readonly ITaskActorResolver _actors;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public TaskQueryHandlers(ITaskItemRepository tasks, ITaskActorResolver actors, ITenantContext tenant, IDateTimeProvider clock)
+    public TaskQueryHandlers(ITaskItemRepository tasks, ITaskActorResolver actors, ITenantContext tenant, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _tasks = tasks;
         _actors = actors;
         _tenant = tenant;
@@ -37,7 +40,7 @@ public class TaskQueryHandlers :
     public async Task<ApiResponse<TaskPageDto>> Handle(GetTeamTasksQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var scope = new TaskScope(_tenant.ResolveCompanyId(request.CompanyId) ?? -1, actor.IsHr,
+        var scope = new TaskScope(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, actor.IsHr,
             actor.CanAssignTeam ? actor.EmployeeId : null, actor.UserUuid);
         var filter = new TaskFilter(request.Status, request.OpenOnly, request.Priority, request.AssigneeId,
             request.OverdueOnly ? Today : null, request.SearchTerm);

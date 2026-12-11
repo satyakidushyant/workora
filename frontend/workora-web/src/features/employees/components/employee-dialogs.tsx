@@ -21,6 +21,8 @@ import { ManagerSelect } from './manager-select';
 import { EmployeeMessages } from '@/features/employees/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
+/** A select's uuid value (department, designation, branch); the "Choose" option is ''. */
+const ref = { setValueAs: (v: string) => (v === '' || v == null ? undefined : v) };
 const today = () => new Date().toISOString().slice(0, 10);
 
 function Options({ map }: { map: Record<number, string> }) {
@@ -132,19 +134,19 @@ export function PlacementDialog({ employee: e, open, onOpenChange, mode }: Dialo
       <form id="emp-place" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-2">
         {formError && <div className="sm:col-span-2"><Alert tone="danger" title={formError} /></div>}
         <Field label="Department" htmlFor="ep-dept" error={errors.departmentId?.message}>
-          <Select id="ep-dept" {...register('departmentId', { ...num, onChange: () => setValue('designationId', undefined as unknown as number) })}>
+          <Select id="ep-dept" {...register('departmentId', { ...ref, onChange: () => setValue('designationId', undefined as unknown as string) })}>
             <option value="">Choose</option>
             {departments?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
         </Field>
         <Field label="Designation" htmlFor="ep-desig" error={errors.designationId?.message}>
-          <Select id="ep-desig" {...register('designationId', num)}>
+          <Select id="ep-desig" {...register('designationId', ref)}>
             <option value="">Choose</option>
             {options?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
         </Field>
         <Field label="Branch" htmlFor="ep-branch" error={errors.branchId?.message}>
-          <Select id="ep-branch" {...register('branchId', num)}>
+          <Select id="ep-branch" {...register('branchId', ref)}>
             <option value="">Choose</option>
             {branches?.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
           </Select>
@@ -191,7 +193,7 @@ export function PromoteDialog({ employee: e, open, onOpenChange }: DialogProps) 
         {formError && <Alert tone="danger" title={formError} />}
         <Field label="New designation" htmlFor="pr-desig" error={errors.newDesignationId?.message}
           hint={options && options.length === 0 ? 'No other designations in this department yet.' : undefined}>
-          <Select id="pr-desig" defaultValue="" {...register('newDesignationId', num)}>
+          <Select id="pr-desig" defaultValue="" {...register('newDesignationId', ref)}>
             <option value="">Choose</option>
             {options?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>

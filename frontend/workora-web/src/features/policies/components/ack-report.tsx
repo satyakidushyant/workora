@@ -25,7 +25,7 @@ export function AckReport({ policy: p }: { policy: PolicyDetail }) {
   const { data, error, isLoading, mutate } = usePolicyAcknowledgments(p.id, {
     pageNumber: page, pageSize: PAGE_SIZE,
     filter: filter ? (Number(filter) as PolicyAckFilterCode) : undefined,
-    departmentId: departmentId ? Number(departmentId) : undefined,
+    departmentId: departmentId || undefined,
     searchTerm: searchTerm || undefined,
   }, true);
 

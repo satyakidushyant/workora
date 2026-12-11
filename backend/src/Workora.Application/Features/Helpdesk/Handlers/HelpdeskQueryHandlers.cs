@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Helpdesk.DTOs;
@@ -20,10 +21,12 @@ public class HelpdeskQueryHandlers :
     private readonly IHelpdeskTicketRepository _tickets;
     private readonly IHelpdeskActorResolver _actors;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public HelpdeskQueryHandlers(IHelpdeskTicketRepository tickets, IHelpdeskActorResolver actors, ITenantContext tenant)
+    public HelpdeskQueryHandlers(IHelpdeskTicketRepository tickets, IHelpdeskActorResolver actors, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _tickets = tickets;
         _actors = actors;
         _tenant = tenant;
@@ -33,7 +36,7 @@ public class HelpdeskQueryHandlers :
     public async Task<ApiResponse<TicketPageDto>> Handle(GetTicketQueueQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         var assignee = request.MineOnly ? actor.EmployeeId ?? -1 : request.AssigneeId;
         var filter = new TicketFilter(request.Status, request.OpenOnly, request.UnassignedOnly, request.Category, request.Priority, assignee, request.SearchTerm);
         var (items, total) = await _tickets.GetPagedAsync(companyId, filter, request.PageNumber, request.PageSize, cancellationToken);

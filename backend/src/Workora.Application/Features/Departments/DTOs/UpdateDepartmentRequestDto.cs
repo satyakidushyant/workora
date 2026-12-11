@@ -7,4 +7,4 @@ public record UpdateDepartmentRequestDto(
     string Code,
     string Name,
     int? HeadEmployeeId,
-    int? ParentDepartmentId);
+    Guid? ParentDepartmentId);

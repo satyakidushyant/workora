@@ -9,6 +9,6 @@ namespace Workora.Application.Features.Employees.Commands;
 /// </summary>
 public record PromoteEmployeeCommand(
     int Id,
-    int NewDesignationId,
+    Guid NewDesignationId,
     decimal? NewBasicSalary = null,
     string? Remarks = null) : IRequest<ApiResponse<EmployeeDto>>;

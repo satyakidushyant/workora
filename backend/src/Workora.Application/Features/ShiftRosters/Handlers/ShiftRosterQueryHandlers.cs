@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.ShiftRosters.DTOs;
 using Workora.Application.Features.ShiftRosters.Queries;
@@ -26,13 +27,16 @@ public class ShiftRosterQueryHandlers :
     private readonly IEmployeeDaysOff _daysOff;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ShiftRosterQueryHandlers"/> class.
     /// </summary>
     public ShiftRosterQueryHandlers(IShiftRosterRepository rosters, IShiftRepository shifts, IHolidayRepository holidays, IEmployeeDaysOff daysOff,
-        ITenantContext tenant, IDateTimeProvider clock)
+        ITenantContext tenant, IDateTimeProvider clock,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _rosters = rosters;
         _shifts = shifts;
         _holidays = holidays;
@@ -89,7 +93,7 @@ public class ShiftRosterQueryHandlers :
             .GroupBy(h => h.Date).ToDictionary(g => g.Key, g => g.First().Name);
         var days = dates.Select(d => new RosterGridDayDto(d, holidays.ContainsKey(d), holidays.GetValueOrDefault(d))).ToList();
 
-        var employees = await _rosters.GetCurrentEmployeesAsync(companyId, request.DepartmentId, cancellationToken);
+        var employees = await _rosters.GetCurrentEmployeesAsync(companyId, await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), cancellationToken);
         if (employees.Count == 0)
         {
             return ApiResponse<RosterGridDto>.Success(new RosterGridDto(request.Year, request.Month, days, []), ShiftRosterMessages.GridRetrieved);
@@ -117,7 +121,7 @@ public class ShiftRosterQueryHandlers :
     private static RosterGridCellDto Cell(DateOnly date, EmployeeShiftAssignment? assignment, bool off)
     {
         var kind = off ? RosterLimits.CellOff : assignment != null ? RosterLimits.CellShift : RosterLimits.CellNone;
-        return new RosterGridCellDto(date, kind, assignment?.ShiftId, assignment?.Shift?.Code, assignment?.Shift?.Name);
+        return new RosterGridCellDto(date, kind, assignment?.Shift?.Uuid, assignment?.Shift?.Code, assignment?.Shift?.Name);
     }
 
     // The roster covering most days of the month; on a tie the one that started last.

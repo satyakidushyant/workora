@@ -1,17 +1,18 @@
 using FluentAssertions;
 using Moq;
-using Workora.Application.Common;
+using Xunit;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Common;
 using Workora.Application.Features.CompanyMoves.Commands;
 using Workora.Application.Features.CompanyMoves.Handlers;
 using Workora.Application.Features.CompanyMoves.Queries;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.CompanyMoves;
 
@@ -69,11 +70,12 @@ public class CompanyMoveHandlersTests
     }
 
     private CompanyMoveHandlers Handler() => new(_moves.Object, _structures.Object, _users.Object, _access.Object, _snapshots.Object, _self.Object,
-        _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
+        _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver());
 
     private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.CompanyMoves.DTOs.CompanyMoveResultDto>> Move(int target = Beta,
         int department = 21, DateOnly? date = null) =>
-        Handler().Handle(new MoveEmployeeToCompanyCommand(_asha.Id, target, date ?? MoveDate, department, 31, 41, null, null, null, "Joining the Beta team"), default);
+        Handler().Handle(new MoveEmployeeToCompanyCommand(_asha.Id, FakeEntityIdResolver.Uuid(target), date ?? MoveDate, FakeEntityIdResolver.Uuid(department),
+            FakeEntityIdResolver.Uuid(31), FakeEntityIdResolver.Uuid(41), null, null, null, "Joining the Beta team"), default);
 
     [Fact]
     public async Task Moving_ends_the_old_record_and_starts_a_linked_one_with_the_same_person_and_sign_in()
@@ -116,10 +118,10 @@ public class CompanyMoveHandlersTests
     public async Task Only_companies_the_caller_can_use_and_their_own_departments()
     {
         var other = await Move(Gamma);
-        other.Errors!.Single().Field.Should().Be("targetCompanyId");
+        other.Errors!.Single().Field.Should().Be("TargetCompanyId");
 
         var dept = await Move(department: 99);
-        dept.Errors!.Single().Field.Should().Be("departmentId");
+        dept.Errors!.Single().Field.Should().Be("DepartmentId");
         _added.Should().BeEmpty();
     }
 
@@ -143,7 +145,8 @@ public class CompanyMoveHandlersTests
         var result = await Handler().Handle(new GetCompanyMoveOptionsQuery(_asha.Id), default);
 
         result.Data!.Targets.Select(t => t.Name).Should().Equal("Beta Labs");
-        result.Data.Targets[0].Departments.Single().Id.Should().Be(21);
+        result.Data.Targets[0].Departments.Single().Id.Should().Be(FakeEntityIdResolver.Uuid(21));
+        result.Data.Targets[0].CompanyId.Should().Be(FakeEntityIdResolver.Uuid(Beta));
         result.Data.Blockers.Should().ContainSingle(b => b.Contains("3 people"));
     }
 
@@ -169,6 +172,7 @@ public class CompanyMoveHandlersTests
     {
         var c = (Company)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Company));
         Set(c, "Id", id);
+        Set(c, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(c, "Name", name);
         Set(c, "Code", name[..1]);
         return c;
@@ -178,6 +182,7 @@ public class CompanyMoveHandlersTests
     {
         var d = (Department)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Department));
         Set(d, "Id", id);
+        Set(d, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(d, "CompanyId", company);
         Set(d, "Name", "Engineering");
         return d;
@@ -187,6 +192,7 @@ public class CompanyMoveHandlersTests
     {
         var d = (Designation)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Designation));
         Set(d, "Id", id);
+        Set(d, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(d, "DepartmentId", department);
         Set(d, "Title", "Engineer");
         return d;
@@ -196,6 +202,7 @@ public class CompanyMoveHandlersTests
     {
         var b = (Branch)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Branch));
         Set(b, "Id", id);
+        Set(b, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(b, "CompanyId", company);
         Set(b, "Name", "Pune");
         return b;

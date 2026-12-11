@@ -15,7 +15,7 @@ public interface IHolidayFields
     HolidayType Type { get; }
 
     /// <summary>The branch it is for; empty means the whole company.</summary>
-    int? BranchId { get; }
+    Guid? BranchId { get; }
 
     /// <summary>Optional note.</summary>
     string? Description { get; }

@@ -4,8 +4,8 @@ namespace Workora.Application.Features.Employees.DTOs;
 /// Request payload for transfer / promotion of an employee.
 /// </summary>
 public record TransferEmployeeRequestDto(
-    int DepartmentId,
-    int DesignationId,
-    int BranchId,
+    Guid DepartmentId,
+    Guid DesignationId,
+    Guid BranchId,
     int? ManagerId,
     string? Notes);

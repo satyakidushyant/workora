@@ -26,6 +26,14 @@ public class BranchRepository : GenericRepository<Branch>, IBranchRepository
     }
 
     /// <inheritdoc />
+    public async Task<Branch?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Branches
+            .Include(b => b.Company)
+            .FirstOrDefaultAsync(b => b.Uuid == uuid, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsCodeUniqueAsync(int companyId, string code, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalizedCode = code.Trim().ToUpperInvariant();

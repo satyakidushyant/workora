@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Compliance.Queries;
 /// <summary>
 /// Gets the month's statutory dues from the company's approved payroll.
 /// </summary>
-public record GetStatutoryReportQuery(int Month, int Year, int? CompanyId) : IRequest<ApiResponse<StatutoryReportDto>>;
+public record GetStatutoryReportQuery(int Month, int Year, Guid? CompanyId) : IRequest<ApiResponse<StatutoryReportDto>>;

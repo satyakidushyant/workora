@@ -11,7 +11,7 @@ public record UpdateShiftRequestDto(
     bool SpansMidnight,
     int GracePeriodMinutes,
     int BreakMinutes,
-    int? BranchId,
+    Guid? BranchId,
     string? Description,
     decimal? HalfDayHours = null,
     decimal? FullDayHours = null);

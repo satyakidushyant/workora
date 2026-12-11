@@ -33,10 +33,10 @@ public class CompanyActivationTests
         _tenant.Setup(t => t.CompanyId).Returns(1);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { 1 });
         _companies.Setup(r => r.GetAllCompaniesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => _all);
-        _mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(0, Guid.Empty, "", "", null, null, null, null, null, false,
+        _mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(Guid.Empty, "", "", null, null, null, null, null, false,
             4, "INR", null, null, null, null, null, null, null, true, DateTimeOffset.UtcNow));
         _mapper.Setup(m => m.Map<IReadOnlyList<CompanyDto>>(It.IsAny<object>())).Returns<object>(o =>
-            ((IEnumerable<Company>)o).Select(c => new CompanyDto(c.Id, c.Uuid, c.Name, c.Code, null, null, null, null, null, false, 4, "INR", null,
+            ((IEnumerable<Company>)o).Select(c => new CompanyDto(c.Uuid, c.Name, c.Code, null, null, null, null, null, false, 4, "INR", null,
                 null, null, null, null, null, null, c.IsActive, DateTimeOffset.UtcNow)).ToList());
     }
 
@@ -109,9 +109,9 @@ public class CompanyActivationTests
         var handler = new GetCompaniesListQueryHandler(_companies.Object, _tenant.Object, _me.Object, _mapper.Object);
 
         _me.Setup(m => m.IsInRole(It.IsAny<string>())).Returns<string>(r => r == RoleNames.TenantAdmin);
-        (await handler.Handle(new GetCompaniesListQuery(), CancellationToken.None)).Data!.Select(c => c.Id).Should().BeEquivalentTo(new[] { 1, 2, 3 });
+        (await handler.Handle(new GetCompaniesListQuery(), CancellationToken.None)).Data!.Select(c => c.Id).Should().BeEquivalentTo(_all.Select(c => c.Uuid));
 
         _me.Setup(m => m.IsInRole(It.IsAny<string>())).Returns<string>(r => r == RoleNames.HRAdmin);
-        (await handler.Handle(new GetCompaniesListQuery(), CancellationToken.None)).Data!.Select(c => c.Id).Should().BeEquivalentTo(new[] { 1 });
+        (await handler.Handle(new GetCompaniesListQuery(), CancellationToken.None)).Data!.Select(c => c.Id).Should().BeEquivalentTo(new[] { _all[0].Uuid });
     }
 }

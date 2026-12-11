@@ -34,14 +34,14 @@ public class DepartmentRepository : GenericRepository<Department>, IDepartmentRe
     }
 
     /// <inheritdoc />
-    public async Task<Department?> GetWithDetailsAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Department?> GetWithDetailsAsync(Guid uuid, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Departments
             .Include(d => d.Company)
             .Include(d => d.ParentDepartment)
             .Include(d => d.SubDepartments)
             .Include(d => d.Designations)
-            .FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(d => d.Uuid == uuid, cancellationToken);
     }
 
     /// <inheritdoc />

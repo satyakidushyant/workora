@@ -18,11 +18,11 @@ export interface Employee {
   gender: keyof typeof Gender;
   maritalStatus: keyof typeof MaritalStatus;
   hireDate: string;
-  departmentId: number;
+  departmentId: string;
   departmentName: string | null;
-  designationId: number;
+  designationId: string;
   designationTitle: string | null;
-  branchId: number;
+  branchId: string;
   branchName: string | null;
   managerId: number | null;
   managerName: string | null;
@@ -58,12 +58,12 @@ export interface EmploymentHistory {
   id: number;
   effectiveDate: string;
   eventType: string;
-  previousDepartmentId: number | null;
-  newDepartmentId: number | null;
-  previousDesignationId: number | null;
-  newDesignationId: number | null;
-  previousBranchId: number | null;
-  newBranchId: number | null;
+  previousDepartmentId: string | null;
+  newDepartmentId: string | null;
+  previousDesignationId: string | null;
+  newDesignationId: string | null;
+  previousBranchId: string | null;
+  newBranchId: string | null;
   notes: string | null;
 }
 
@@ -79,18 +79,18 @@ export interface EmployeeDetail extends Employee {
 }
 
 export interface Lookup {
-  id: number;
-  uuid: string;
+  /** The uuid of the department, designation or branch (FR-AC.17). */
+  id: string;
   name: string;
-  departmentId?: number;
+  departmentId?: string;
 }
 
 export interface EmployeeQuery {
   pageNumber: number;
   pageSize: number;
   searchTerm?: string;
-  departmentId?: number;
-  branchId?: number;
+  departmentId?: string;
+  branchId?: string;
   status?: number;
 }
 
@@ -109,9 +109,9 @@ export interface UpdateEmployeeInput {
 
 /** Transfer and rehire take the same placement. */
 export interface PlacementInput {
-  departmentId: number;
-  designationId: number;
-  branchId: number;
+  departmentId: string;
+  designationId: string;
+  branchId: string;
   managerId: number | null;
   notes?: string | null;
 }
@@ -147,9 +147,9 @@ export interface CreateEmployeeInput {
   gender: number;
   maritalStatus: number;
   hireDate: string;
-  departmentId: number;
-  designationId: number;
-  branchId: number;
+  departmentId: string;
+  designationId: string;
+  branchId: string;
   managerId?: number | null;
   employmentType: number;
   address?: string;

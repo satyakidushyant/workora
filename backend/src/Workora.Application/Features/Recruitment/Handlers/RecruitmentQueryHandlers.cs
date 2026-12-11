@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.Recruitment.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -22,10 +24,12 @@ public class RecruitmentQueryHandlers :
     private readonly IRecruitmentActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public RecruitmentQueryHandlers(IRecruitmentRepository recruitment, IRecruitmentActorResolver actors, IDateTimeProvider clock, ITenantContext tenant)
+    public RecruitmentQueryHandlers(IRecruitmentRepository recruitment, IRecruitmentActorResolver actors, IDateTimeProvider clock, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _recruitment = recruitment;
         _actors = actors;
         _clock = clock;
@@ -36,8 +40,8 @@ public class RecruitmentQueryHandlers :
     public async Task<ApiResponse<JobPageDto>> Handle(GetJobPostingsQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var companyId = actor.SeesPipeline ? _tenant.ResolveCompanyId(request.CompanyId) ?? -1 : -1;
-        var (items, total) = await _recruitment.GetJobsPagedAsync(companyId, request.Status, request.DepartmentId, request.SearchTerm,
+        var companyId = actor.SeesPipeline ? await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1 : -1;
+        var (items, total) = await _recruitment.GetJobsPagedAsync(companyId, request.Status, await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);
         var counts = await _recruitment.GetStageCountsAsync(items.Select(j => j.Id).ToList(), cancellationToken);
         var (open, active, interviews, offers) = await _recruitment.CountAsync(companyId, _clock.UtcNow, cancellationToken);
@@ -64,7 +68,7 @@ public class RecruitmentQueryHandlers :
     public async Task<ApiResponse<CandidatePageDto>> Handle(GetCandidatesQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var companyId = actor.SeesPipeline ? _tenant.ResolveCompanyId(request.CompanyId) ?? -1 : -1;
+        var companyId = actor.SeesPipeline ? await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1 : -1;
         var (items, total) = await _recruitment.GetCandidatesPagedAsync(companyId, request.JobPostingId, request.Stage, request.ActiveOnly,
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         var now = _clock.UtcNow;
@@ -86,7 +90,7 @@ public class RecruitmentQueryHandlers :
     public async Task<ApiResponse<OfferPageDto>> Handle(GetOffersQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var companyId = actor.SeesOffers ? _tenant.ResolveCompanyId(request.CompanyId) ?? -1 : -1;
+        var companyId = actor.SeesOffers ? await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1 : -1;
         var now = _clock.UtcNow;
         var (items, total) = await _recruitment.GetOffersPagedAsync(companyId, request.Status, now, request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);

@@ -1,9 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -18,6 +20,7 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
     private readonly ICorrectionReviewerResolver _reviewers;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetAttendanceCorrectionsListQueryHandler"/> class.
@@ -26,8 +29,10 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
         IAttendanceRepository attendanceRepository,
         ITenantContext tenantContext,
         IMapper mapper,
-        ICorrectionReviewerResolver reviewers)
+        ICorrectionReviewerResolver reviewers,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendanceRepository = attendanceRepository;
         _tenantContext = tenantContext;
         _mapper = mapper;
@@ -37,7 +42,7 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<AttendanceCorrectionDto>>> Handle(GetAttendanceCorrectionsListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
 
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
         var queue = request.AwaitingMe ? reviewer.Queue() : null;

@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 public record SalaryStructureDto(
     int Id,
     Guid Uuid,
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string? Description,
     IReadOnlyList<SalaryComponentDto> Components,

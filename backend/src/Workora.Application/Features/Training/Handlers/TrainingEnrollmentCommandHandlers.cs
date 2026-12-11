@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.Common;
@@ -23,10 +24,12 @@ public class TrainingEnrollmentCommandHandlers :
     private readonly ITrainingActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public TrainingEnrollmentCommandHandlers(ITrainingRepository training, ITrainingActorResolver actors, IDateTimeProvider clock, IUnitOfWork unitOfWork)
+    public TrainingEnrollmentCommandHandlers(ITrainingRepository training, ITrainingActorResolver actors, IDateTimeProvider clock, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _training = training;
         _actors = actors;
         _clock = clock;
@@ -72,7 +75,8 @@ public class TrainingEnrollmentCommandHandlers :
                 return FieldFail("employeeIds", TrainingMessages.OnlyYourReports);
         }
 
-        var eligible = await _training.GetEligibleEmployeeIdsAsync(program.CompanyId, request.EmployeeIds, request.DepartmentId, cancellationToken);
+        var eligible = await _training.GetEligibleEmployeeIdsAsync(program.CompanyId, request.EmployeeIds,
+            await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), cancellationToken);
         if (request.EmployeeIds.Except(eligible).Any())
             return FieldFail("employeeIds", TrainingMessages.ChooseEmployeesOfThisCompany);
         if (eligible.All(id => program.LiveEnrollmentOf(id) != null))

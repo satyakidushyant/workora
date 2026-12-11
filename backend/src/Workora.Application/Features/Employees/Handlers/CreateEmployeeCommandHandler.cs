@@ -71,19 +71,19 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NationalIdAlreadyExists);
         }
 
-        var department = await _departmentRepository.GetByIdAsync(request.DepartmentId, cancellationToken);
+        var department = await _departmentRepository.GetByUuidAsync(request.DepartmentId, cancellationToken);
         if (department == null)
         {
             return ApiResponse<EmployeeDto>.Fail(DepartmentMessages.NotFound);
         }
 
-        var designation = await _designationRepository.GetByIdAsync(request.DesignationId, cancellationToken);
+        var designation = await _designationRepository.GetByUuidAsync(request.DesignationId, cancellationToken);
         if (designation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(DesignationMessages.NotFound);
         }
 
-        var branch = await _branchRepository.GetByIdAsync(request.BranchId, cancellationToken);
+        var branch = await _branchRepository.GetByUuidAsync(request.BranchId, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<EmployeeDto>.Fail(BranchMessages.NotFound);
@@ -112,9 +112,9 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             request.Gender,
             request.MaritalStatus,
             request.HireDate,
-            request.DepartmentId,
-            request.DesignationId,
-            request.BranchId,
+            department.Id,
+            designation.Id,
+            branch.Id,
             request.ManagerId,
             null,
             EmploymentStatus.Active,

@@ -30,7 +30,7 @@ export function LogoCard({ company, canEdit, onSaved }: { company: CompanyRecord
       setUrl(null);
     }
     return () => { live = false; if (current) URL.revokeObjectURL(current); };
-  }, [company.hasLogo, company.uuid, version]);
+  }, [company.hasLogo, company.id, version]);
 
   const upload = async (file: File | undefined) => {
     if (!file) return;

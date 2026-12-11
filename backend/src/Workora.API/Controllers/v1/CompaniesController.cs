@@ -42,7 +42,7 @@ public class CompaniesController : ControllerBase
     /// <returns>The company profile details.</returns>
     [HttpGet("current")]
     [Authorize(Policy = PolicyNames.Company.View)]
-    public async Task<ApiResponse<CompanyDto>> GetCompanyProfile([FromQuery] int? id = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CompanyDto>> GetCompanyProfile([FromQuery] Guid? id = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompanyProfileQuery(id), cancellationToken);
 
     /// <summary>
@@ -54,7 +54,7 @@ public class CompaniesController : ControllerBase
     /// <returns>The updated company profile.</returns>
     [HttpPut("current")]
     [Authorize(Policy = PolicyNames.Company.Manage)]
-    public async Task<ApiResponse<CompanyDto>> UpdateCompanyProfile([FromBody] UpdateCompanyProfileCommand command, [FromQuery] int? id = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CompanyDto>> UpdateCompanyProfile([FromBody] UpdateCompanyProfileCommand command, [FromQuery] Guid? id = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(id.HasValue ? command with { CompanyId = id } : command, cancellationToken);
 
     /// <summary>
@@ -98,15 +98,15 @@ public class CompaniesController : ControllerBase
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of companies.</returns>
-    [HttpPost("{uuid:guid}/deactivate")]
+    [HttpPost("{id:guid}/deactivate")]
     [Authorize(Policy = PolicyNames.Company.Create)]
-    public async Task<ApiResponse<CompanyDto>> DeactivateCompany(Guid uuid, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new SetCompanyActiveCommand(uuid, false), cancellationToken);
+    public async Task<ApiResponse<CompanyDto>> DeactivateCompany(Guid id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetCompanyActiveCommand(id, false), cancellationToken);
 
-    [HttpPost("{uuid:guid}/reactivate")]
+    [HttpPost("{id:guid}/reactivate")]
     [Authorize(Policy = PolicyNames.Company.Create)]
-    public async Task<ApiResponse<CompanyDto>> ReactivateCompany(Guid uuid, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new SetCompanyActiveCommand(uuid, true), cancellationToken);
+    public async Task<ApiResponse<CompanyDto>> ReactivateCompany(Guid id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new SetCompanyActiveCommand(id, true), cancellationToken);
 
     [HttpGet]
     [Authorize(Policy = PolicyNames.Company.View)]

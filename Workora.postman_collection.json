@@ -1621,7 +1621,7 @@
             "description": "Creates a new login account and binds system roles.\n\n**Module**: Users\n**Auth**: Bearer Token Required\n**Policy / Permission**: `users.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"vikram.singh@workora.com\",\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Singh\",\n  \"password\": \"User@Password123\",\n  \"roleIds\": [\n    2\n  ],\n  \"employeeId\": null,\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"email\": \"vikram.singh@workora.com\",\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Singh\",\n  \"password\": \"User@Password123\",\n  \"roleIds\": [\n    2\n  ],\n  \"employeeId\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2182,7 +2182,7 @@
             "description": "Creates a new custom role with assigned permission IDs.\n\n**Module**: Roles\n**Auth**: Bearer Token Required\n**Policy / Permission**: `roles.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Team Lead\",\n  \"description\": \"Supervisory role with attendance approval, leave review, and task assignment rights.\",\n  \"permissionIds\": [\n    1,\n    2,\n    5,\n    8,\n    12,\n    15,\n    20\n  ],\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"name\": \"Team Lead\",\n  \"description\": \"Supervisory role with attendance approval, leave review, and task assignment rights.\",\n  \"permissionIds\": [\n    1,\n    2,\n    5,\n    8,\n    12,\n    15,\n    20\n  ],\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2899,7 +2899,7 @@
             "description": "Adds a new regional branch office.\n\n**Module**: Branches\n**Auth**: Bearer Token Required\n**Policy / Permission**: `branches.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Bengaluru Tech Hub\",\n  \"code\": \"BLR-01\",\n  \"address\": \"Prestige Tech Park, Outer Ring Road, Kadubeesanahalli\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"country\": \"India\",\n  \"postalCode\": \"560103\",\n  \"phone\": \"+91 80 9876 5432\",\n  \"email\": \"bangalore@workora.com\",\n  \"isHeadOffice\": false,\n  \"companyId\": 1,\n  \"timezone\": \"Asia/Kolkata\"\n}",
+              "raw": "{\n  \"name\": \"Bengaluru Tech Hub\",\n  \"code\": \"BLR-01\",\n  \"address\": \"Prestige Tech Park, Outer Ring Road, Kadubeesanahalli\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"country\": \"India\",\n  \"postalCode\": \"560103\",\n  \"phone\": \"+91 80 9876 5432\",\n  \"email\": \"bangalore@workora.com\",\n  \"isHeadOffice\": false,\n  \"companyId\": \"{{companyId}}\",\n  \"timezone\": \"Asia/Kolkata\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3196,7 +3196,7 @@
             "description": "Creates a new department in the organization.\n\n**Module**: Departments\n**Auth**: Bearer Token Required\n**Policy / Permission**: `departments.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Product Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Core software engineering, architecture, and quality assurance.\",\n  \"companyId\": 1,\n  \"branchId\": 1,\n  \"parentDepartmentId\": null,\n  \"headOfDepartmentId\": null\n}",
+              "raw": "{\n  \"name\": \"Product Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Core software engineering, architecture, and quality assurance.\",\n  \"companyId\": \"{{companyId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"parentDepartmentId\": null,\n  \"headOfDepartmentId\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3261,7 +3261,7 @@
             "description": "Updates department title, code, and parent hierarchy.\n\n**Module**: Departments\n**Auth**: Bearer Token Required\n**Policy / Permission**: `departments.update`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Product & Cloud Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Core software engineering, Cloud DevOps, and QA.\",\n  \"branchId\": 1,\n  \"parentDepartmentId\": null,\n  \"headOfDepartmentId\": null,\n  \"isActive\": true\n}",
+              "raw": "{\n  \"name\": \"Product & Cloud Engineering\",\n  \"code\": \"ENG\",\n  \"description\": \"Core software engineering, Cloud DevOps, and QA.\",\n  \"branchId\": \"{{branchId}}\",\n  \"parentDepartmentId\": null,\n  \"headOfDepartmentId\": null,\n  \"isActive\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3553,7 +3553,7 @@
             "description": "Creates a new corporate job designation/title.\n\n**Module**: Designations\n**Auth**: Bearer Token Required\n**Policy / Permission**: `designations.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Senior Software Engineer\",\n  \"code\": \"SWE-III\",\n  \"description\": \"Builds scalable backend cloud microservices and distributed data pipelines.\",\n  \"departmentId\": 1,\n  \"level\": 3,\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"title\": \"Senior Software Engineer\",\n  \"code\": \"SWE-III\",\n  \"description\": \"Builds scalable backend cloud microservices and distributed data pipelines.\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"level\": 3,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3618,7 +3618,7 @@
             "description": "Updates designation title, level, and department mapping.\n\n**Module**: Designations\n**Auth**: Bearer Token Required\n**Policy / Permission**: `designations.update`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Lead Software Engineer\",\n  \"code\": \"SWE-LEAD\",\n  \"description\": \"Leads engineering pod, architectural design, and code quality standards.\",\n  \"departmentId\": 1,\n  \"level\": 4,\n  \"isActive\": true\n}",
+              "raw": "{\n  \"title\": \"Lead Software Engineer\",\n  \"code\": \"SWE-LEAD\",\n  \"description\": \"Leads engineering pod, architectural design, and code quality standards.\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"level\": 4,\n  \"isActive\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4026,7 +4026,7 @@
             "description": "Onboards a new employee into the workforce and provisions their ESS user login.\n\n**Module**: Employees\n**Auth**: Bearer Token Required\n**Policy / Permission**: `employees.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"middleName\": \"Kumar\",\n  \"officialEmail\": \"aarav.sharma@workora.com\",\n  \"personalEmail\": \"aarav.sharma.dev@gmail.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"dateOfBirth\": \"1995-08-15\",\n  \"gender\": 1,\n  \"joiningDate\": \"2026-01-10\",\n  \"departmentId\": 1,\n  \"designationId\": 1,\n  \"branchId\": 1,\n  \"companyId\": 1,\n  \"employmentType\": 1,\n  \"managerId\": null,\n  \"probationPeriodDays\": 90,\n  \"createLoginUser\": true,\n  \"userPassword\": \"User@Aarav123\",\n  \"userRoleIds\": [\n    5\n  ]\n}",
+              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"middleName\": \"Kumar\",\n  \"officialEmail\": \"aarav.sharma@workora.com\",\n  \"personalEmail\": \"aarav.sharma.dev@gmail.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"dateOfBirth\": \"1995-08-15\",\n  \"gender\": 1,\n  \"joiningDate\": \"2026-01-10\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"companyId\": \"{{companyId}}\",\n  \"employmentType\": 1,\n  \"managerId\": null,\n  \"probationPeriodDays\": 90,\n  \"createLoginUser\": true,\n  \"userPassword\": \"User@Aarav123\",\n  \"userRoleIds\": [\n    5\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4157,7 +4157,7 @@
             "description": "Transfers employee to a new branch, department, or manager.\n\n**Module**: Employees\n**Auth**: Bearer Token Required\n**Policy / Permission**: `employees.transfer`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"departmentId\": 1,\n  \"designationId\": 1,\n  \"branchId\": 1,\n  \"managerId\": null,\n  \"effectiveDate\": \"2026-09-01\",\n  \"reason\": \"Internal restructuring and project reallocation.\"\n}",
+              "raw": "{\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"managerId\": null,\n  \"effectiveDate\": \"2026-09-01\",\n  \"reason\": \"Internal restructuring and project reallocation.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4223,7 +4223,7 @@
             "description": "Promotes employee with upgraded title and compensation hike.\n\n**Module**: Employees\n**Auth**: Bearer Token Required\n**Policy / Permission**: `employees.update`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"newDesignationId\": 1,\n  \"newDepartmentId\": 1,\n  \"salaryIncreasePercentage\": 15,\n  \"effectiveDate\": \"2026-10-01\",\n  \"promotionNotes\": \"Outstanding performance in Q3 cloud migration project.\"\n}",
+              "raw": "{\n  \"newDesignationId\": \"{{designationId}}\",\n  \"newDepartmentId\": \"{{departmentId}}\",\n  \"salaryIncreasePercentage\": 15,\n  \"effectiveDate\": \"2026-10-01\",\n  \"promotionNotes\": \"Outstanding performance in Q3 cloud migration project.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4693,7 +4693,7 @@
             "description": "Bulk provisions multiple employee records in a single transactional batch.\n\n**Module**: Employees\n**Auth**: Bearer Token Required\n**Policy / Permission**: `employees.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employees\": [\n    {\n      \"firstName\": \"Neha\",\n      \"lastName\": \"Verma\",\n      \"officialEmail\": \"neha.verma@workora.com\",\n      \"phone\": \"+91 98111 22233\",\n      \"gender\": 2,\n      \"joiningDate\": \"2026-02-01\",\n      \"departmentId\": 1,\n      \"designationId\": 1,\n      \"branchId\": 1,\n      \"companyId\": 1,\n      \"employmentType\": 1\n    },\n    {\n      \"firstName\": \"Rahul\",\n      \"lastName\": \"Kapoor\",\n      \"officialEmail\": \"rahul.kapoor@workora.com\",\n      \"phone\": \"+91 98222 33344\",\n      \"gender\": 1,\n      \"joiningDate\": \"2026-02-01\",\n      \"departmentId\": 1,\n      \"designationId\": 1,\n      \"branchId\": 1,\n      \"companyId\": 1,\n      \"employmentType\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"employees\": [\n    {\n      \"firstName\": \"Neha\",\n      \"lastName\": \"Verma\",\n      \"officialEmail\": \"neha.verma@workora.com\",\n      \"phone\": \"+91 98111 22233\",\n      \"gender\": 2,\n      \"joiningDate\": \"2026-02-01\",\n      \"departmentId\": \"{{departmentId}}\",\n      \"designationId\": \"{{designationId}}\",\n      \"branchId\": \"{{branchId}}\",\n      \"companyId\": \"{{companyId}}\",\n      \"employmentType\": 1\n    },\n    {\n      \"firstName\": \"Rahul\",\n      \"lastName\": \"Kapoor\",\n      \"officialEmail\": \"rahul.kapoor@workora.com\",\n      \"phone\": \"+91 98222 33344\",\n      \"gender\": 1,\n      \"joiningDate\": \"2026-02-01\",\n      \"departmentId\": \"{{departmentId}}\",\n      \"designationId\": \"{{designationId}}\",\n      \"branchId\": \"{{branchId}}\",\n      \"companyId\": \"{{companyId}}\",\n      \"employmentType\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4879,7 +4879,7 @@
             "description": "Defines a new work shift timing policy.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"General Day Shift\",\n  \"code\": \"GEN-09\",\n  \"startTime\": \"09:00:00\",\n  \"endTime\": \"18:00:00\",\n  \"breakDurationMinutes\": 60,\n  \"gracePeriodMinutes\": 15,\n  \"halfDayHours\": 4.5,\n  \"fullDayHours\": 9,\n  \"companyId\": 1,\n  \"isNightShift\": false,\n  \"colorCode\": \"#2563EB\"\n}",
+              "raw": "{\n  \"name\": \"General Day Shift\",\n  \"code\": \"GEN-09\",\n  \"startTime\": \"09:00:00\",\n  \"endTime\": \"18:00:00\",\n  \"breakDurationMinutes\": 60,\n  \"gracePeriodMinutes\": 15,\n  \"halfDayHours\": 4.5,\n  \"fullDayHours\": 9,\n  \"companyId\": \"{{companyId}}\",\n  \"isNightShift\": false,\n  \"colorCode\": \"#2563EB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5055,7 +5055,7 @@
             "description": "Assigns an active shift schedule to an individual employee.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": 1,\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": null\n}",
+              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5120,7 +5120,7 @@
             "description": "Ends an employee shift assignment.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": 1,\n  \"effectiveDate\": \"2026-09-30\"\n}",
+              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": \"{{shiftId}}\",\n  \"effectiveDate\": \"2026-09-30\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5251,7 +5251,7 @@
             "description": "Applies rotational shifts across a group of employees.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"employeeIds\": [\n    1,\n    2,\n    3\n  ],\n  \"shiftId\": 1,\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"rotationPattern\": \"Weekly\"\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"employeeIds\": [\n    1,\n    2,\n    3\n  ],\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"rotationPattern\": \"Weekly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5497,7 +5497,7 @@
             "description": "Adds a holiday to the annual corporate calendar.\n\n**Module**: Holidays\n**Auth**: Bearer Token Required\n**Policy / Permission**: `holidays.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Independence Day\",\n  \"date\": \"2026-08-15\",\n  \"description\": \"National Public Holiday\",\n  \"isRestricted\": false,\n  \"companyId\": 1,\n  \"branchId\": null\n}",
+              "raw": "{\n  \"name\": \"Independence Day\",\n  \"date\": \"2026-08-15\",\n  \"description\": \"National Public Holiday\",\n  \"isRestricted\": false,\n  \"companyId\": \"{{companyId}}\",\n  \"branchId\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5673,7 +5673,7 @@
             "description": "Batch imports the annual holiday schedule.\n\n**Module**: Holidays\n**Auth**: Bearer Token Required\n**Policy / Permission**: `holidays.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"holidays\": [\n    {\n      \"name\": \"Republic Day\",\n      \"date\": \"2026-01-26\",\n      \"isRestricted\": false,\n      \"description\": \"National Holiday\"\n    },\n    {\n      \"name\": \"Holi\",\n      \"date\": \"2026-03-04\",\n      \"isRestricted\": false,\n      \"description\": \"Festival Holiday\"\n    },\n    {\n      \"name\": \"Diwali\",\n      \"date\": \"2026-11-08\",\n      \"isRestricted\": false,\n      \"description\": \"Festival of Lights\"\n    }\n  ]\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"holidays\": [\n    {\n      \"name\": \"Republic Day\",\n      \"date\": \"2026-01-26\",\n      \"isRestricted\": false,\n      \"description\": \"National Holiday\"\n    },\n    {\n      \"name\": \"Holi\",\n      \"date\": \"2026-03-04\",\n      \"isRestricted\": false,\n      \"description\": \"Festival Holiday\"\n    },\n    {\n      \"name\": \"Diwali\",\n      \"date\": \"2026-11-08\",\n      \"isRestricted\": false,\n      \"description\": \"Festival of Lights\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5789,7 +5789,7 @@
             "description": "Configures working days and weekend off policies.\n\n**Module**: Holidays\n**Auth**: Bearer Token Required\n**Policy / Permission**: `settings.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"mondayOff\": false,\n  \"tuesdayOff\": false,\n  \"wednesdayOff\": false,\n  \"thursdayOff\": false,\n  \"fridayOff\": false,\n  \"saturdayOff\": true,\n  \"sundayOff\": true,\n  \"alternateSaturdayType\": 0\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"mondayOff\": false,\n  \"tuesdayOff\": false,\n  \"wednesdayOff\": false,\n  \"thursdayOff\": false,\n  \"fridayOff\": false,\n  \"saturdayOff\": true,\n  \"sundayOff\": true,\n  \"alternateSaturdayType\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6425,7 +6425,7 @@
             "description": "Bulk loads attendance punch data from external systems or spreadsheets.\n\n**Module**: Attendance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `attendance.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"records\": [\n    {\n      \"employeeId\": 1,\n      \"date\": \"2026-08-25\",\n      \"checkIn\": \"2026-08-25T09:05:00Z\",\n      \"checkOut\": \"2026-08-25T18:15:00Z\",\n      \"status\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"records\": [\n    {\n      \"employeeId\": 1,\n      \"date\": \"2026-08-25\",\n      \"checkIn\": \"2026-08-25T09:05:00Z\",\n      \"checkOut\": \"2026-08-25T18:15:00Z\",\n      \"status\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7124,7 +7124,7 @@
             "description": "Configures a new leave type rule and quota policy.\n\n**Module**: Leave\n**Auth**: Bearer Token Required\n**Policy / Permission**: `leave.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Earned Privilege Leave\",\n  \"code\": \"PL\",\n  \"description\": \"Annual accrued privilege leave entitlement.\",\n  \"annualQuota\": 18,\n  \"isCarryForwardEnabled\": true,\n  \"maxCarryForwardDays\": 45,\n  \"isPaid\": true,\n  \"isEncashable\": true,\n  \"applicableGender\": null,\n  \"requiresProof\": false,\n  \"proofAfterDays\": null,\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"name\": \"Earned Privilege Leave\",\n  \"code\": \"PL\",\n  \"description\": \"Annual accrued privilege leave entitlement.\",\n  \"annualQuota\": 18,\n  \"isCarryForwardEnabled\": true,\n  \"maxCarryForwardDays\": 45,\n  \"isPaid\": true,\n  \"isEncashable\": true,\n  \"applicableGender\": null,\n  \"requiresProof\": false,\n  \"proofAfterDays\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7383,7 +7383,7 @@
             "description": "Defines a new earnings or deductions payhead.\n\n**Module**: Payroll\n**Auth**: Bearer Token Required\n**Policy / Permission**: `salary.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Special Performance Allowance\",\n  \"code\": \"SPA\",\n  \"type\": 1,\n  \"calculationType\": 1,\n  \"isStatutory\": false,\n  \"isTaxable\": true,\n  \"description\": \"Discretionary monthly performance compensation component.\",\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"name\": \"Special Performance Allowance\",\n  \"code\": \"SPA\",\n  \"type\": 1,\n  \"calculationType\": 1,\n  \"isStatutory\": false,\n  \"isTaxable\": true,\n  \"description\": \"Discretionary monthly performance compensation component.\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7619,7 +7619,7 @@
             "description": "Creates a master CTC compensation breakdown template.\n\n**Module**: Payroll\n**Auth**: Bearer Token Required\n**Policy / Permission**: `payroll.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Standard Indian IT Grade A CTC Structure\",\n  \"description\": \"Standard 40% Basic, 20% HRA, PF 12%, Professional Tax and Special Allowance balance.\",\n  \"companyId\": 1,\n  \"components\": [\n    {\n      \"payheadId\": 1,\n      \"componentName\": \"Basic Salary\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 40,\n      \"fixedAmount\": 0,\n      \"isStatutory\": true\n    },\n    {\n      \"payheadId\": 2,\n      \"componentName\": \"House Rent Allowance (HRA)\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 20,\n      \"fixedAmount\": 0,\n      \"isStatutory\": false\n    },\n    {\n      \"payheadId\": 3,\n      \"componentName\": \"Special Allowance\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 28,\n      \"fixedAmount\": 0,\n      \"isStatutory\": false\n    },\n    {\n      \"payheadId\": 4,\n      \"componentName\": \"Provident Fund (Employee PF)\",\n      \"type\": 2,\n      \"calculationType\": 2,\n      \"percentageValue\": 12,\n      \"fixedAmount\": 0,\n      \"isStatutory\": true\n    }\n  ]\n}",
+              "raw": "{\n  \"name\": \"Standard Indian IT Grade A CTC Structure\",\n  \"description\": \"Standard 40% Basic, 20% HRA, PF 12%, Professional Tax and Special Allowance balance.\",\n  \"companyId\": \"{{companyId}}\",\n  \"components\": [\n    {\n      \"payheadId\": 1,\n      \"componentName\": \"Basic Salary\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 40,\n      \"fixedAmount\": 0,\n      \"isStatutory\": true\n    },\n    {\n      \"payheadId\": 2,\n      \"componentName\": \"House Rent Allowance (HRA)\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 20,\n      \"fixedAmount\": 0,\n      \"isStatutory\": false\n    },\n    {\n      \"payheadId\": 3,\n      \"componentName\": \"Special Allowance\",\n      \"type\": 1,\n      \"calculationType\": 2,\n      \"percentageValue\": 28,\n      \"fixedAmount\": 0,\n      \"isStatutory\": false\n    },\n    {\n      \"payheadId\": 4,\n      \"componentName\": \"Provident Fund (Employee PF)\",\n      \"type\": 2,\n      \"calculationType\": 2,\n      \"percentageValue\": 12,\n      \"fixedAmount\": 0,\n      \"isStatutory\": true\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7993,7 +7993,7 @@
             "description": "Initializes a draft monthly payroll run cycle for the company.\n\n**Module**: Payroll\n**Auth**: Bearer Token Required\n**Policy / Permission**: `payroll.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"month\": 8,\n  \"year\": 2026,\n  \"notes\": \"Monthly payroll run for August 2026.\"\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"month\": 8,\n  \"year\": 2026,\n  \"notes\": \"Monthly payroll run for August 2026.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9489,7 +9489,7 @@
             "description": "Submits a new reimbursement claim with bill receipt.\n\n**Module**: Expenses\n**Auth**: Bearer Token Required\n**Policy / Permission**: `expenses.submit`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"Client Meeting Travel & Dinner\",\n  \"description\": \"Flight tickets and client dinner at Bengaluru tech conference.\",\n  \"category\": 1,\n  \"claimDate\": \"2026-08-20\",\n  \"amount\": 4850,\n  \"receiptAttachmentUrl\": \"https://workora-storage.s3.amazonaws.com/receipts/bill_4850.pdf\",\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"Client Meeting Travel & Dinner\",\n  \"description\": \"Flight tickets and client dinner at Bengaluru tech conference.\",\n  \"category\": 1,\n  \"claimDate\": \"2026-08-20\",\n  \"amount\": 4850,\n  \"receiptAttachmentUrl\": \"https://workora-storage.s3.amazonaws.com/receipts/bill_4850.pdf\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10621,7 +10621,7 @@
             "description": "Registers a new IT asset item into the corporate inventory database.\n\n**Module**: Assets\n**Auth**: Bearer Token Required\n**Policy / Permission**: `assets.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Apple MacBook Pro 16-inch M3 Pro\",\n  \"assetTag\": \"AST-LPT-2026-042\",\n  \"serialNumber\": \"C02G80AAMD6T\",\n  \"category\": 1,\n  \"modelNumber\": \"A2991\",\n  \"manufacturer\": \"Apple Inc.\",\n  \"purchaseDate\": \"2026-02-15\",\n  \"purchasePrice\": 249900,\n  \"warrantyExpiryDate\": \"2029-02-14\",\n  \"companyId\": 1,\n  \"description\": \"Engineering development workstation (36GB Unified Memory, 512GB SSD).\"\n}",
+              "raw": "{\n  \"name\": \"Apple MacBook Pro 16-inch M3 Pro\",\n  \"assetTag\": \"AST-LPT-2026-042\",\n  \"serialNumber\": \"C02G80AAMD6T\",\n  \"category\": 1,\n  \"modelNumber\": \"A2991\",\n  \"manufacturer\": \"Apple Inc.\",\n  \"purchaseDate\": \"2026-02-15\",\n  \"purchasePrice\": 249900,\n  \"warrantyExpiryDate\": \"2029-02-14\",\n  \"companyId\": \"{{companyId}}\",\n  \"description\": \"Engineering development workstation (36GB Unified Memory, 512GB SSD).\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11101,7 +11101,7 @@
             "description": "Creates a new task assignment.\n\n**Module**: Tasks\n**Auth**: Bearer Token Required\n**Policy / Permission**: `tasks.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Conduct Statutory Audit Data Verification\",\n  \"description\": \"Prepare and cross-verify EPF and ESIC returns documentation for annual statutory audit.\",\n  \"assignedToEmployeeId\": 1,\n  \"priority\": 3,\n  \"dueDate\": \"2026-09-15\",\n  \"companyId\": 1,\n  \"estimatedHours\": 16\n}",
+              "raw": "{\n  \"title\": \"Conduct Statutory Audit Data Verification\",\n  \"description\": \"Prepare and cross-verify EPF and ESIC returns documentation for annual statutory audit.\",\n  \"assignedToEmployeeId\": 1,\n  \"priority\": 3,\n  \"dueDate\": \"2026-09-15\",\n  \"companyId\": \"{{companyId}}\",\n  \"estimatedHours\": 16\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11371,7 +11371,7 @@
             "description": "Initializes a new corporate appraisal cycle with deadlines.\n\n**Module**: Performance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `performance.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Annual Appraisal Cycle 2026-27\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"selfReviewDeadline\": \"2026-09-10\",\n  \"managerReviewDeadline\": \"2026-09-20\",\n  \"companyId\": 1,\n  \"description\": \"Comprehensive annual performance evaluation and 360 appraisal review.\"\n}",
+              "raw": "{\n  \"name\": \"Annual Appraisal Cycle 2026-27\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"selfReviewDeadline\": \"2026-09-10\",\n  \"managerReviewDeadline\": \"2026-09-20\",\n  \"companyId\": \"{{companyId}}\",\n  \"description\": \"Comprehensive annual performance evaluation and 360 appraisal review.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12135,7 +12135,7 @@
             "description": "Schedules a new professional development training program.\n\n**Module**: Training\n**Auth**: Bearer Token Required\n**Policy / Permission**: `training.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Cloud Native Microservices with .NET 9 & Kubernetes\",\n  \"description\": \"Advanced masterclass on containerization, gRPC, and service mesh architecture.\",\n  \"trainerName\": \"Dr. Sanjay Mehta\",\n  \"trainerOrganization\": \"Cloud Architecture Institute\",\n  \"startDate\": \"2026-10-01\",\n  \"endDate\": \"2026-10-15\",\n  \"durationHours\": 30,\n  \"location\": \"Virtual Classroom (MS Teams)\",\n  \"maxCapacity\": 40,\n  \"trainingType\": 1,\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"title\": \"Cloud Native Microservices with .NET 9 & Kubernetes\",\n  \"description\": \"Advanced masterclass on containerization, gRPC, and service mesh architecture.\",\n  \"trainerName\": \"Dr. Sanjay Mehta\",\n  \"trainerOrganization\": \"Cloud Architecture Institute\",\n  \"startDate\": \"2026-10-01\",\n  \"endDate\": \"2026-10-15\",\n  \"durationHours\": 30,\n  \"location\": \"Virtual Classroom (MS Teams)\",\n  \"maxCapacity\": 40,\n  \"trainingType\": 1,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12505,7 +12505,7 @@
             "description": "Raises a new support ticket.\n\n**Module**: Helpdesk\n**Auth**: Bearer Token Required\n**Policy / Permission**: `helpdesk.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"VPN Access Configuration Issue\",\n  \"description\": \"Unable to connect to internal AWS staging cluster via corporate WireGuard VPN.\",\n  \"category\": 1,\n  \"priority\": 2,\n  \"attachmentUrl\": null,\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"VPN Access Configuration Issue\",\n  \"description\": \"Unable to connect to internal AWS staging cluster via corporate WireGuard VPN.\",\n  \"category\": 1,\n  \"priority\": 2,\n  \"attachmentUrl\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12942,7 +12942,7 @@
             "description": "Records an uploaded digital document in the system.\n\n**Module**: Documents\n**Auth**: Bearer Token Required\n**Policy / Permission**: `documents.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Passport Copy & Visa Documentation\",\n  \"documentType\": 1,\n  \"category\": \"Compliance\",\n  \"fileName\": \"passport_scan_aarav.pdf\",\n  \"fileUrl\": \"https://workora-storage.s3.amazonaws.com/docs/emp1/passport.pdf\",\n  \"fileSize\": 1048576,\n  \"mimeType\": \"application/pdf\",\n  \"expiryDate\": \"2034-05-20\",\n  \"employeeId\": 1,\n  \"companyId\": 1,\n  \"isConfidential\": true\n}",
+              "raw": "{\n  \"title\": \"Passport Copy & Visa Documentation\",\n  \"documentType\": 1,\n  \"category\": \"Compliance\",\n  \"fileName\": \"passport_scan_aarav.pdf\",\n  \"fileUrl\": \"https://workora-storage.s3.amazonaws.com/docs/emp1/passport.pdf\",\n  \"fileSize\": 1048576,\n  \"mimeType\": \"application/pdf\",\n  \"expiryDate\": \"2034-05-20\",\n  \"employeeId\": 1,\n  \"companyId\": \"{{companyId}}\",\n  \"isConfidential\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13274,7 +13274,7 @@
             "description": "Publishes a new corporate policy handbook requiring digital employee acknowledgment.\n\n**Module**: Policies\n**Auth**: Bearer Token Required\n**Policy / Permission**: `policies.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Information Security & Data Protection Policy\",\n  \"code\": \"POL-SEC-01\",\n  \"category\": \"Information Security\",\n  \"content\": \"Comprehensive guidelines on password management, device encryption, zero trust access, and data privacy.\",\n  \"effectiveDate\": \"2026-09-01\",\n  \"version\": \"v1.0\",\n  \"companyId\": 1,\n  \"requiresAcknowledgment\": true,\n  \"documentUrl\": \"https://workora-storage.s3.amazonaws.com/policies/infosec_v1.pdf\"\n}",
+              "raw": "{\n  \"title\": \"Information Security & Data Protection Policy\",\n  \"code\": \"POL-SEC-01\",\n  \"category\": \"Information Security\",\n  \"content\": \"Comprehensive guidelines on password management, device encryption, zero trust access, and data privacy.\",\n  \"effectiveDate\": \"2026-09-01\",\n  \"version\": \"v1.0\",\n  \"companyId\": \"{{companyId}}\",\n  \"requiresAcknowledgment\": true,\n  \"documentUrl\": \"https://workora-storage.s3.amazonaws.com/policies/infosec_v1.pdf\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13642,7 +13642,7 @@
             "description": "Creates a new draft job opening.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Senior Full Stack .NET & Angular Engineer\",\n  \"jobCode\": \"JOB-2026-088\",\n  \"departmentId\": 1,\n  \"designationId\": 1,\n  \"branchId\": 1,\n  \"openingsCount\": 3,\n  \"employmentType\": 1,\n  \"experienceMinYears\": 4,\n  \"experienceMaxYears\": 7,\n  \"salaryMin\": 1400000,\n  \"salaryMax\": 2000000,\n  \"jobDescription\": \"Looking for a seasoned Full Stack Engineer to architect high-performance HRMS microservices.\",\n  \"requirements\": \"4+ years hands-on experience in ASP.NET Core, C# 13, EF Core, PostgreSQL, and Angular 19+.\",\n  \"skills\": [\n    \"C#\",\n    \".NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"Docker\",\n    \"REST API\"\n  ],\n  \"closingDate\": \"2026-10-31\",\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"title\": \"Senior Full Stack .NET & Angular Engineer\",\n  \"jobCode\": \"JOB-2026-088\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"openingsCount\": 3,\n  \"employmentType\": 1,\n  \"experienceMinYears\": 4,\n  \"experienceMaxYears\": 7,\n  \"salaryMin\": 1400000,\n  \"salaryMax\": 2000000,\n  \"jobDescription\": \"Looking for a seasoned Full Stack Engineer to architect high-performance HRMS microservices.\",\n  \"requirements\": \"4+ years hands-on experience in ASP.NET Core, C# 13, EF Core, PostgreSQL, and Angular 19+.\",\n  \"skills\": [\n    \"C#\",\n    \".NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"Docker\",\n    \"REST API\"\n  ],\n  \"closingDate\": \"2026-10-31\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13708,7 +13708,7 @@
             "description": "Updates vacancy details and CTC salary bands.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Senior Full Stack .NET & Angular Engineer (Lead Track)\",\n  \"departmentId\": 1,\n  \"designationId\": 1,\n  \"branchId\": 1,\n  \"openingsCount\": 4,\n  \"employmentType\": 1,\n  \"experienceMinYears\": 5,\n  \"experienceMaxYears\": 8,\n  \"salaryMin\": 1600000,\n  \"salaryMax\": 2400000,\n  \"jobDescription\": \"Updated description for lead engineering track.\",\n  \"requirements\": \"5+ years experience in ASP.NET Core, CQRS, and Angular.\",\n  \"skills\": [\n    \"C#\",\n    \".NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"Docker\",\n    \"Microservices\"\n  ],\n  \"closingDate\": \"2026-11-15\"\n}",
+              "raw": "{\n  \"title\": \"Senior Full Stack .NET & Angular Engineer (Lead Track)\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"openingsCount\": 4,\n  \"employmentType\": 1,\n  \"experienceMinYears\": 5,\n  \"experienceMaxYears\": 8,\n  \"salaryMin\": 1600000,\n  \"salaryMax\": 2400000,\n  \"jobDescription\": \"Updated description for lead engineering track.\",\n  \"requirements\": \"5+ years experience in ASP.NET Core, CQRS, and Angular.\",\n  \"skills\": [\n    \"C#\",\n    \".NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"Docker\",\n    \"Microservices\"\n  ],\n  \"closingDate\": \"2026-11-15\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -14421,7 +14421,7 @@
             "description": "Drafts formal employment offer package.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"candidateId\": 1,\n  \"offeredDesignationId\": 1,\n  \"offeredDepartmentId\": 1,\n  \"offeredCtc\": 1800000,\n  \"joiningDate\": \"2026-10-01\",\n  \"expiryDate\": \"2026-09-10\",\n  \"termsAndConditions\": \"Standard 3-month probation period. Annual performance review cycle in April.\"\n}",
+              "raw": "{\n  \"candidateId\": 1,\n  \"offeredDesignationId\": \"{{designationId}}\",\n  \"offeredDepartmentId\": \"{{departmentId}}\",\n  \"offeredCtc\": 1800000,\n  \"joiningDate\": \"2026-10-01\",\n  \"expiryDate\": \"2026-09-10\",\n  \"termsAndConditions\": \"Standard 3-month probation period. Annual performance review cycle in April.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -14893,7 +14893,7 @@
             "description": "Defines a new mandatory or optional joining task.\n\n**Module**: Onboarding\n**Auth**: Bearer Token Required\n**Policy / Permission**: `onboarding.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Submit Signed NDA and Non-Compete Agreement\",\n  \"description\": \"Employee must upload physically signed copy of Non-Disclosure Agreement on joining day.\",\n  \"departmentId\": null,\n  \"category\": \"Legal Compliance\",\n  \"dueDaysFromJoining\": 3,\n  \"isMandatory\": true,\n  \"assignedRole\": \"HRAdmin\",\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"title\": \"Submit Signed NDA and Non-Compete Agreement\",\n  \"description\": \"Employee must upload physically signed copy of Non-Disclosure Agreement on joining day.\",\n  \"departmentId\": null,\n  \"category\": \"Legal Compliance\",\n  \"dueDaysFromJoining\": 3,\n  \"isMandatory\": true,\n  \"assignedRole\": \"HRAdmin\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15354,7 +15354,7 @@
             "description": "Generates an ad-hoc custom Excel dataset with selected database fields.\n\n**Module**: Reports\n**Auth**: Bearer Token Required\n**Policy / Permission**: `reports.export`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"module\": \"Payroll\",\n  \"selectedFields\": [\n    \"EmployeeCode\",\n    \"FullName\",\n    \"Department\",\n    \"Designation\",\n    \"GrossSalary\",\n    \"NetSalary\",\n    \"PFNumber\",\n    \"BankName\"\n  ],\n  \"dateRange\": {\n    \"startDate\": \"2026-08-01\",\n    \"endDate\": \"2026-08-31\"\n  },\n  \"format\": \"Excel\"\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"module\": \"Payroll\",\n  \"selectedFields\": [\n    \"EmployeeCode\",\n    \"FullName\",\n    \"Department\",\n    \"Designation\",\n    \"GrossSalary\",\n    \"NetSalary\",\n    \"PFNumber\",\n    \"BankName\"\n  ],\n  \"dateRange\": {\n    \"startDate\": \"2026-08-01\",\n    \"endDate\": \"2026-08-31\"\n  },\n  \"format\": \"Excel\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15753,7 +15753,7 @@
             "description": "Updates batch system configuration settings.\n\n**Module**: Settings\n**Auth**: Bearer Token Required\n**Policy / Permission**: `settings.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": 1,\n  \"settings\": [\n    {\n      \"key\": \"CurrencyCode\",\n      \"value\": \"INR\",\n      \"description\": \"Primary corporate billing currency\",\n      \"group\": \"General\"\n    },\n    {\n      \"key\": \"DateFormat\",\n      \"value\": \"DD-MM-YYYY\",\n      \"description\": \"Display date format for UI and payslips\",\n      \"group\": \"General\"\n    },\n    {\n      \"key\": \"MaxConsecutiveLeaves\",\n      \"value\": \"14\",\n      \"description\": \"Maximum consecutive leave days permitted\",\n      \"group\": \"Leave\"\n    },\n    {\n      \"key\": \"AttendanceGraceMinutes\",\n      \"value\": \"15\",\n      \"description\": \"Allowed grace period for morning clock-in\",\n      \"group\": \"Attendance\"\n    }\n  ]\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"settings\": [\n    {\n      \"key\": \"CurrencyCode\",\n      \"value\": \"INR\",\n      \"description\": \"Primary corporate billing currency\",\n      \"group\": \"General\"\n    },\n    {\n      \"key\": \"DateFormat\",\n      \"value\": \"DD-MM-YYYY\",\n      \"description\": \"Display date format for UI and payslips\",\n      \"group\": \"General\"\n    },\n    {\n      \"key\": \"MaxConsecutiveLeaves\",\n      \"value\": \"14\",\n      \"description\": \"Maximum consecutive leave days permitted\",\n      \"group\": \"Leave\"\n    },\n    {\n      \"key\": \"AttendanceGraceMinutes\",\n      \"value\": \"15\",\n      \"description\": \"Allowed grace period for morning clock-in\",\n      \"group\": \"Attendance\"\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15868,7 +15868,7 @@
             "description": "Initializes a new fiscal year period.\n\n**Module**: Settings\n**Auth**: Bearer Token Required\n**Policy / Permission**: `settings.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"FY 2026-2027\",\n  \"startDate\": \"2026-04-01\",\n  \"endDate\": \"2027-03-31\",\n  \"companyId\": 1\n}",
+              "raw": "{\n  \"name\": \"FY 2026-2027\",\n  \"startDate\": \"2026-04-01\",\n  \"endDate\": \"2027-03-31\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

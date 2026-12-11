@@ -28,7 +28,7 @@ public record UserProfileDto(
     IReadOnlyList<string> Permissions,
     int? UserId = null,
     Guid? TenantId = null,
-    int? CompanyId = null,
+    Guid? CompanyId = null,
     string? CompanyName = null,
     string? CompanyCode = null,
     string? EmployeeCode = null,

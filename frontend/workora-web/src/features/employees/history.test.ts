@@ -4,17 +4,17 @@ import type { EmploymentHistory } from './types';
 
 const entry = (over: Partial<EmploymentHistory>): EmploymentHistory => ({
   id: 1, effectiveDate: '2026-12-01', eventType: 'Transfer', notes: null,
-  previousDepartmentId: 1, newDepartmentId: 1, previousDesignationId: 10, newDesignationId: 10, previousBranchId: 5, newBranchId: 5, ...over,
+  previousDepartmentId: 'd-1', newDepartmentId: 'd-1', previousDesignationId: 'g-10', newDesignationId: 'g-10', previousBranchId: 'b-5', newBranchId: 'b-5', ...over,
 });
 const names = {
-  departments: [{ id: 1, uuid: 'a', name: 'Engineering' }, { id: 2, uuid: 'b', name: 'Sales' }],
-  designations: [{ id: 10, uuid: 'c', name: 'Engineer' }, { id: 11, uuid: 'd', name: 'Senior Engineer' }],
-  branches: [{ id: 5, uuid: 'e', name: 'Pune' }],
+  departments: [{ id: 'd-1', name: 'Engineering' }, { id: 'd-2', name: 'Sales' }],
+  designations: [{ id: 'g-10', name: 'Engineer' }, { id: 'g-11', name: 'Senior Engineer' }],
+  branches: [{ id: 'b-5', name: 'Pune' }],
 };
 
 describe('historyChanges', () => {
   it('lists only what changed, by name', () => {
-    expect(historyChanges(entry({ newDepartmentId: 2, newDesignationId: 11 }), names)).toEqual([
+    expect(historyChanges(entry({ newDepartmentId: 'd-2', newDesignationId: 'g-11' }), names)).toEqual([
       'Department: Engineering → Sales',
       'Designation: Engineer → Senior Engineer',
     ]);
@@ -24,7 +24,7 @@ describe('historyChanges', () => {
     expect(historyChanges(entry({ eventType: 'Termination' }), names)).toEqual([]);
   });
 
-  it('falls back to the id when a record is no longer listed', () => {
-    expect(historyChanges(entry({ newBranchId: 9 }), names)).toEqual(['Branch: Pune → #9']);
+  it('does not show a uuid when a record is no longer listed', () => {
+    expect(historyChanges(entry({ newBranchId: 'b-9' }), names)).toEqual(['Branch: Pune → a removed record']);
   });
 });

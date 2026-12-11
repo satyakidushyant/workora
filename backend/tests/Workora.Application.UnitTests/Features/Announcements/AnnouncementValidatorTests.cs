@@ -12,7 +12,7 @@ public class AnnouncementValidatorTests
 {
     private static readonly DateOnly Start = new(2026, 12, 11);
 
-    private static CreateAnnouncementCommand Create(string title = "Office closed", string body = "The office is closed on Friday.", int? branchId = null,
+    private static CreateAnnouncementCommand Create(string title = "Office closed", string body = "The office is closed on Friday.", Guid? branchId = null,
         DateOnly? startsOn = null, DateOnly? endsOn = null) =>
         new(title, body, branchId, startsOn ?? Start, endsOn, false);
 
@@ -46,8 +46,8 @@ public class AnnouncementValidatorTests
         validator.Validate(Create(endsOn: Start.AddDays(-1))).Errors
             .Should().ContainSingle(e => e.PropertyName == "EndsOn" && e.ErrorMessage == AnnouncementMessages.EndsBeforeStart);
         validator.Validate(Create(endsOn: Start)).IsValid.Should().BeTrue();
-        validator.Validate(Create(branchId: 0)).Errors.Should().ContainSingle(e => e.PropertyName == "BranchId");
-        validator.Validate(Create(branchId: 4, endsOn: Start.AddDays(30))).IsValid.Should().BeTrue();
+        validator.Validate(Create(branchId: Guid.Empty)).Errors.Should().ContainSingle(e => e.PropertyName == "BranchId");
+        validator.Validate(Create(branchId: Guid.NewGuid(), endsOn: Start.AddDays(30))).IsValid.Should().BeTrue();
     }
 
     [Fact]

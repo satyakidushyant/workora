@@ -34,7 +34,7 @@ export interface StageCounts {
 export interface Job {
   id: number;
   title: string;
-  departmentId: number;
+  departmentId: string;
   departmentName: string;
   employmentType: EmploymentTypeCode;
   location: string;
@@ -109,7 +109,7 @@ export interface Offer {
   candidateId: number;
   candidateName: string;
   jobTitle: string;
-  designationId: number | null;
+  designationId: string | null;
   designationTitle: string | null;
   offeredSalary: number;
   joiningDate: string;
@@ -156,12 +156,12 @@ export interface OfferLetter {
   canRespond: boolean;
 }
 
-export interface JobQuery { pageNumber: number; pageSize: number; status?: JobStatusCode; departmentId?: number; searchTerm?: string }
+export interface JobQuery { pageNumber: number; pageSize: number; status?: JobStatusCode; departmentId?: string; searchTerm?: string }
 export interface CandidateQuery { pageNumber: number; pageSize: number; jobPostingId?: number; stage?: CandidateStageCode; activeOnly?: boolean; searchTerm?: string }
 export interface OfferQuery { pageNumber: number; pageSize: number; status?: OfferStatusCode; searchTerm?: string }
 
 export interface JobInput {
-  departmentId: number;
+  departmentId: string;
   title: string;
   description: string;
   requirements: string;
@@ -178,9 +178,9 @@ export interface JobInput {
 export interface CandidateInput { firstName: string; lastName: string; email: string; phone: string | null; source: string | null; resumeUrl: string | null }
 export interface InterviewInput { interviewerEmployeeId: number; scheduledAt: string; locationOrLink: string }
 export interface FeedbackInput { result: InterviewResultCode; rating: number; feedback: string }
-export interface OfferInput { designationId: number; offeredSalary: number; joiningDate: string; notes: string | null }
+export interface OfferInput { designationId: string; offeredSalary: number; joiningDate: string; notes: string | null }
 export interface HireInput {
-  branchId: number;
+  branchId: string;
   managerId: number | null;
   employmentType: EmploymentTypeCode | null;
   nationalId: string;

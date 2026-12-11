@@ -14,7 +14,7 @@ namespace Workora.Application.Features.Announcements.DTOs;
 /// <param name="IsCurrent">Whether it is shown today (by date; the branch is not considered).</param>
 /// <param name="CreatedAt">When it was posted.</param>
 /// <param name="CreatedByName">Who posted it.</param>
-public sealed record AnnouncementDto(Guid Uuid, string Title, string Body, int? BranchId, string? BranchName, DateOnly StartsOn, DateOnly? EndsOn,
+public sealed record AnnouncementDto(Guid Uuid, string Title, string Body, Guid? BranchId, string? BranchName, DateOnly StartsOn, DateOnly? EndsOn,
     bool IsPinned, bool IsCurrent, DateTimeOffset CreatedAt, string CreatedByName)
 {
     /// <summary>Maps an announcement (with its branch, when loaded).</summary>
@@ -22,5 +22,5 @@ public sealed record AnnouncementDto(Guid Uuid, string Title, string Body, int? 
     /// <param name="today">Today, to tell whether it is current.</param>
     /// <returns>The DTO.</returns>
     public static AnnouncementDto From(Announcement a, DateOnly today) =>
-        new(a.Uuid, a.Title, a.Body, a.BranchId, a.Branch?.Name, a.StartsOn, a.EndsOn, a.IsPinned, a.IsCurrentOn(today), a.CreatedAt, a.CreatedByName);
+        new(a.Uuid, a.Title, a.Body, a.Branch?.Uuid, a.Branch?.Name, a.StartsOn, a.EndsOn, a.IsPinned, a.IsCurrentOn(today), a.CreatedAt, a.CreatedByName);
 }

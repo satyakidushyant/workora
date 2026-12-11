@@ -17,7 +17,7 @@ export const keys = {
   announcements: (companyUuid: string) => ['c', companyUuid, 'announcements'] as const,
   shifts: (companyUuid: string, q: object) => ['c', companyUuid, 'shifts', q] as const,
   roster: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'roster', year, month] as const,
-  rosterGrid: (companyUuid: string, year: number, month: number, departmentId: number | null) => ['c', companyUuid, 'roster-grid', year, month, departmentId ?? 'all'] as const,
+  rosterGrid: (companyUuid: string, year: number, month: number, departmentId: string | null) => ['c', companyUuid, 'roster-grid', year, month, departmentId ?? 'all'] as const,
   rotations: (companyUuid: string) => ['c', companyUuid, 'rotations'] as const,
   rotationMembers: (companyUuid: string, uuid: string) => ['c', companyUuid, 'rotation-members', uuid] as const,
   shiftSwaps: (companyUuid: string, status: number | undefined) => ['c', companyUuid, 'shift-swaps', status ?? 'all'] as const,
@@ -155,7 +155,7 @@ export const keys = {
   // Every financial year key starts with 'fy-'.
   financialYears: (companyUuid: string) => ['c', companyUuid, 'fy-list'] as const,
   // Every holiday key starts with 'hol' so a change refreshes the calendar and the weekly days off.
-  holidays: (companyUuid: string, year: number, branchId: number | null) => ['c', companyUuid, 'hol-list', year, branchId] as const,
+  holidays: (companyUuid: string, year: number, branchId: string | null) => ['c', companyUuid, 'hol-list', year, branchId] as const,
   weeklyOffPolicies: (companyUuid: string) => ['c', companyUuid, 'hol-weekly-policies'] as const,
   // Every notification key starts with 'notif' so reading one refreshes the bell and the page.
   notifications: (companyUuid: string, q: object) => ['c', companyUuid, 'notif-list', q] as const,

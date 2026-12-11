@@ -19,8 +19,8 @@ public class QrPointValidatorTests
         validator.Validate(new CreateQrPointCommand("", null)).Errors.Should().ContainSingle(e => e.PropertyName == "Name" && e.ErrorMessage == QrPointMessages.NameRequired);
         validator.Validate(new CreateQrPointCommand(" A ", null)).Errors.Should().ContainSingle(e => e.PropertyName == "Name");
         validator.Validate(new CreateQrPointCommand(new string('a', 101), null)).Errors.Should().ContainSingle(e => e.PropertyName == "Name");
-        validator.Validate(new CreateQrPointCommand("Main gate", 0)).Errors.Should().ContainSingle(e => e.PropertyName == "BranchId");
-        validator.Validate(new CreateQrPointCommand("Main gate", 4)).IsValid.Should().BeTrue();
+        validator.Validate(new CreateQrPointCommand("Main gate", Guid.Empty)).Errors.Should().ContainSingle(e => e.PropertyName == "BranchId");
+        validator.Validate(new CreateQrPointCommand("Main gate", Guid.NewGuid())).IsValid.Should().BeTrue();
         new UpdateQrPointCommandValidator().Validate(new UpdateQrPointCommand(Guid.NewGuid(), "x", null)).Errors.Should().ContainSingle(e => e.PropertyName == "Name");
     }
 

@@ -13,7 +13,7 @@ export function useRotationMembers(uuid: string | null) {
   return useSWR(uuid ? keys.rotationMembers(company, uuid) : null, () => rotationsService.members(uuid!));
 }
 
-export function useRosterGrid(year: number, month: number, departmentId: number | null) {
+export function useRosterGrid(year: number, month: number, departmentId: string | null) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.rosterGrid(company, year, month, departmentId), () => rotationsService.grid(year, month, departmentId), { keepPreviousData: true });
 }

@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Training.Commands;
 
 /// <summary>Gives seats to chosen employees and/or a whole department (HR), or to the caller's reports (managers).</summary>
-public record NominateForTrainingCommand(int ProgramId, IReadOnlyList<int> EmployeeIds, int? DepartmentId) : IRequest<ApiResponse<TrainingProgramDetailDto>>;
+public record NominateForTrainingCommand(int ProgramId, IReadOnlyList<int> EmployeeIds, Guid? DepartmentId) : IRequest<ApiResponse<TrainingProgramDetailDto>>;

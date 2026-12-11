@@ -48,7 +48,7 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.OnlyActiveEmployeesCanBePromoted);
         }
 
-        var newDesignation = await _designationRepository.GetByIdAsync(request.NewDesignationId, cancellationToken);
+        var newDesignation = await _designationRepository.GetByUuidAsync(request.NewDesignationId, cancellationToken);
         if (newDesignation == null)
         {
             return ApiResponse<EmployeeDto>.Fail(DesignationMessages.NotFound);
@@ -59,14 +59,14 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.ChooseDesignationInEmployeesDepartmentOr);
         }
 
-        if (employee.DesignationId == request.NewDesignationId)
+        if (employee.DesignationId == newDesignation.Id)
         {
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.AlreadyAtDesignation);
         }
 
         employee.Transfer(
             employee.DepartmentId,
-            request.NewDesignationId,
+            newDesignation.Id,
             employee.BranchId,
             employee.ManagerId,
             request.Remarks ?? $"Promoted to {newDesignation.Title}");

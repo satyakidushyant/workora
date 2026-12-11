@@ -43,7 +43,7 @@ function AnnouncementModal({ open, item, onOpenChange }: { open: boolean; item: 
 
   useEffect(() => {
     if (!open) return;
-    setF({ title: item?.title ?? '', body: item?.body ?? '', branchId: item?.branchId ? String(item.branchId) : '', startsOn: item?.startsOn ?? localToday(), endsOn: item?.endsOn ?? '', isPinned: item?.isPinned ?? false });
+    setF({ title: item?.title ?? '', body: item?.body ?? '', branchId: item?.branchId ?? '', startsOn: item?.startsOn ?? localToday(), endsOn: item?.endsOn ?? '', isPinned: item?.isPinned ?? false });
     setErrors({});
   }, [open, item]);
 
@@ -56,7 +56,7 @@ function AnnouncementModal({ open, item, onOpenChange }: { open: boolean; item: 
     setErrors(e);
     if (Object.keys(e).length) return;
     setSaving(true);
-    const input = { title: f.title.trim(), body: f.body.trim(), branchId: f.branchId ? Number(f.branchId) : null, startsOn: f.startsOn, endsOn: f.endsOn || null, isPinned: f.isPinned };
+    const input = { title: f.title.trim(), body: f.body.trim(), branchId: f.branchId || null, startsOn: f.startsOn, endsOn: f.endsOn || null, isPinned: f.isPinned };
     try {
       if (item) await svc.update(item.uuid, input);
       else await svc.create(input);

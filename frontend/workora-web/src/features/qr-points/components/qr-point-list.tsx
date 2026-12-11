@@ -41,7 +41,7 @@ function QrPointFormModal({ open, point, onOpenChange, onIssued }: {
     if (!name.trim()) { setError(Msg.NameRequired); return; }
     setSaving(true);
     setError(null);
-    const input = { name: name.trim(), branchId: branchId ? Number(branchId) : null };
+    const input = { name: name.trim(), branchId: branchId || null };
     try {
       if (point) {
         await svc.update(point.uuid, input);

@@ -1,26 +1,29 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.OrgChart.Common;
 using Workora.Application.Features.OrgChart.DTOs;
 using Workora.Application.Features.OrgChart.Handlers;
 using Workora.Application.Features.OrgChart.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.OrgChart;
 
 public class OrgChartTests
 {
-    private static readonly OrgChartCompanyRow[] Companies = { new(1, "Acme"), new(2, "Beta") };
+    private static readonly OrgChartCompanyRow[] Companies = { new(1, U(1), "Acme"), new(2, U(2), "Beta") };
+
+    private static Guid U(int id) => FakeEntityIdResolver.Uuid(id);
 
     private static OrgChartPersonRow P(int id, int? manager, int department = 10, int company = 1, string first = "P") =>
-        new(id, company, $"E{id}", $"{first}{id}", "K", "Engineer", department, manager, "Pune");
+        new(id, company, $"E{id}", $"{first}{id}", "K", "Engineer", department, manager, "Pune", U(company), U(department));
 
     private static OrgChartDepartmentRow D(int id, int? parent, int? head = null, int company = 1) =>
-        new(id, company, $"D{id}", $"Dept{id}", parent, head);
+        new(id, company, $"D{id}", $"Dept{id}", parent, head, U(id), U(company));
 
     [Fact]
     public void Reporting_lines_have_levels_direct_reports_and_team_sizes()
@@ -72,12 +75,12 @@ public class OrgChartTests
         var chart = OrgChartBuilder.Build(Companies, people, departments, false, false);
         var by = chart.Departments.ToDictionary(d => d.Id);
 
-        by[10].Should().Match<OrgChartDepartmentDto>(d => d.People == 1 && d.Headcount == 4 && d.HeadEmployeeId == null && d.Level == 0);
-        by[11].Should().Match<OrgChartDepartmentDto>(d => d.Headcount == 3 && d.HeadName == "P2 K" && d.ParentId == 10);
-        by[12].Should().Match<OrgChartDepartmentDto>(d => d.People == 2 && d.Level == 2);
-        by[13].ParentId.Should().BeNull();
-        by[14].ParentId.Should().Be(13);
-        by[13].Headcount.Should().Be(1);
+        by[U(10)].Should().Match<OrgChartDepartmentDto>(d => d.People == 1 && d.Headcount == 4 && d.HeadEmployeeId == null && d.Level == 0);
+        by[U(11)].Should().Match<OrgChartDepartmentDto>(d => d.Headcount == 3 && d.HeadName == "P2 K" && d.ParentId == U(10));
+        by[U(12)].Should().Match<OrgChartDepartmentDto>(d => d.People == 2 && d.Level == 2);
+        by[U(13)].ParentId.Should().BeNull();
+        by[U(14)].ParentId.Should().Be(U(13));
+        by[U(13)].Headcount.Should().Be(1);
     }
 
     [Fact]
@@ -87,7 +90,8 @@ public class OrgChartTests
             new[] { D(2, null), D(1, null) }, false, false);
 
         chart.People.Select(p => p.Id).Should().Equal(1, 2);
-        chart.Departments.Select(d => d.Id).Should().Equal(1, 2);
+        chart.Departments.Select(d => d.Id).Should().Equal(U(1), U(2));
+        chart.People.Select(p => p.CompanyId).Should().AllBeEquivalentTo(U(1), "only uuids of companies leave the API");
         chart.Companies.Select(c => c.Name).Should().Equal("Acme", "Beta");
     }
 

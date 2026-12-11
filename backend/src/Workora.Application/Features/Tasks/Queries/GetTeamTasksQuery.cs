@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Tasks.Queries;
 public record GetTeamTasksQuery : PagedQueryBase, IRequest<ApiResponse<TaskPageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>One status.</summary>
     public TaskItemStatus? Status { get; init; }

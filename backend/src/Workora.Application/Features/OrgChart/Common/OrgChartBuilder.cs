@@ -35,20 +35,21 @@ public static class OrgChartBuilder
 
         static string Name(OrgChartPersonRow p) => $"{p.FirstName} {p.LastName}".Trim();
         var personDtos = people
-            .Select(p => new OrgChartPersonDto(p.Id, p.CompanyId, p.EmployeeCode, Name(p), p.DesignationTitle, p.DepartmentId,
+            .Select(p => new OrgChartPersonDto(p.Id, p.CompanyUuid, p.EmployeeCode, Name(p), p.DesignationTitle, p.DepartmentUuid,
                 departmentById.TryGetValue(p.DepartmentId, out var d) ? d.Name : null, p.BranchName, managers[p.Id], reports[p.Id], team[p.Id],
                 personLevel[p.Id]))
             .OrderBy(p => p.FullName, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id).ToList();
         var departmentDtos = departments
+            .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Id)
             .Select(d =>
             {
                 var head = d.HeadEmployeeId is int h && personById.TryGetValue(h, out var hp) && hp.CompanyId == d.CompanyId ? hp : null;
-                return new OrgChartDepartmentDto(d.Id, d.CompanyId, d.Code, d.Name, parents[d.Id], head?.Id, head is null ? null : Name(head),
-                    own.GetValueOrDefault(d.Id), headcount[d.Id], departmentLevel[d.Id]);
+                return new OrgChartDepartmentDto(d.Uuid, d.CompanyUuid, d.Code, d.Name, parents[d.Id] is int parent ? departmentById[parent].Uuid : null,
+                    head?.Id, head is null ? null : Name(head), own.GetValueOrDefault(d.Id), headcount[d.Id], departmentLevel[d.Id]);
             })
-            .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Id).ToList();
+            .ToList();
 
-        return new OrgChartDto(allCompanies, canSeeAllCompanies, companies.Select(c => new OrgChartCompanyDto(c.Id, c.Name)).ToList(),
+        return new OrgChartDto(allCompanies, canSeeAllCompanies, companies.Select(c => new OrgChartCompanyDto(c.Uuid, c.Name)).ToList(),
             personDtos, departmentDtos);
     }
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { RecruitmentMessages as M } from '@/features/recruitment/messages';
 
 const id = (message: string) => z.number({ error: message }).int().positive(message);
@@ -10,7 +11,7 @@ const optionalAmount = z.number({ error: M.AmountNotNegative }).min(0, M.AmountN
 export const jobSchema = z
   .object({
     title: z.string().trim().min(1, M.EnterJobTitle).max(200),
-    departmentId: id(M.ChooseDepartment),
+    departmentId: uuidRef(M.ChooseDepartment),
     employmentType: id(M.ChooseEmploymentType),
     location: z.string().trim().min(1, M.EnterLocation).max(150),
     experienceYearsMin: z.number({ error: M.WholeYears }).int(M.WholeYears).min(0, M.WholeYears),
@@ -59,7 +60,7 @@ export const feedbackSchema = z.object({
 export type FeedbackForm = z.infer<typeof feedbackSchema>;
 
 export const offerSchema = z.object({
-  designationId: id(M.ChooseDesignation),
+  designationId: uuidRef(M.ChooseDesignation),
   offeredSalary: z.number({ error: M.EnterSalary }).positive(M.EnterSalary),
   joiningDate: date(M.ChooseJoiningDate),
   notes: optionalText(2000),
@@ -67,7 +68,7 @@ export const offerSchema = z.object({
 export type OfferForm = z.infer<typeof offerSchema>;
 
 export const hireSchema = z.object({
-  branchId: id(M.ChooseBranch),
+  branchId: uuidRef(M.ChooseBranch),
   managerId: z.number().int().positive().nullable(),
   employmentType: z.number().int().min(0).max(4),
   nationalId: z.string().trim().min(4, M.EnterNationalId).max(50),

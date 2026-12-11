@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Performance.Queries;
 // ---------------------------------------------------------------- cycles
 
 /// <summary>Cycles of the active company.</summary>
-public record GetCyclesQuery(int? CompanyId = null) : IRequest<ApiResponse<IReadOnlyList<CycleDto>>>;
+public record GetCyclesQuery(Guid? CompanyId = null) : IRequest<ApiResponse<IReadOnlyList<CycleDto>>>;

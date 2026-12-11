@@ -3,6 +3,7 @@ using Moq;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Common;
 using Workora.Application.Features.Shifts.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
@@ -66,17 +67,17 @@ public class ShiftPlacementTests
     [InlineData("22:00", "23:00", true, 60, "EndTime")]
     [InlineData("09:00", "09:00", false, 0, "EndTime")]
     [InlineData("09:00", "10:00", false, 60, "BreakMinutes")]
-    public void Validator_rejects_bad_timings(string start, string end, bool night, int brk, string field)
+    public async Task Validator_rejects_bad_timings(string start, string end, bool night, int brk, string field)
     {
-        var cmd = new CreateShiftCommand(1, "Shift", "S1", TimeOnly.Parse(start), TimeOnly.Parse(end), night, 15, brk, null, null);
-        var result = new CreateShiftCommandValidator().Validate(cmd);
+        var cmd = new CreateShiftCommand(FakeEntityIdResolver.Uuid(1), "Shift", "S1", TimeOnly.Parse(start), TimeOnly.Parse(end), night, 15, brk, null, null);
+        var result = await new CreateShiftCommandValidator(new FakeEntityIdResolver()).ValidateAsync(cmd);
         result.Errors.Should().Contain(e => e.PropertyName == field);
     }
 
     [Fact]
-    public void Validator_accepts_a_night_shift()
+    public async Task Validator_accepts_a_night_shift()
     {
-        var cmd = new CreateShiftCommand(1, "Night", "N", new TimeOnly(22, 0), new TimeOnly(6, 0), true, 15, 30, null, null);
-        new CreateShiftCommandValidator().Validate(cmd).IsValid.Should().BeTrue();
+        var cmd = new CreateShiftCommand(FakeEntityIdResolver.Uuid(1), "Night", "N", new TimeOnly(22, 0), new TimeOnly(6, 0), true, 15, 30, null, null);
+        (await new CreateShiftCommandValidator(new FakeEntityIdResolver()).ValidateAsync(cmd)).IsValid.Should().BeTrue();
     }
 }

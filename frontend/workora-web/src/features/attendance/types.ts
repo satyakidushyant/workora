@@ -33,7 +33,7 @@ export interface DailyQuery {
   pageNumber: number;
   pageSize: number;
   searchTerm?: string;
-  departmentId?: number;
+  departmentId?: string;
 }
 
 export interface LiveStatus {
@@ -54,7 +54,7 @@ export interface AttendanceRecord extends PunchFields {
   status: AttendanceStatusCode;
   workingHours: number;
   overtimeHours: number;
-  shiftId: number | null;
+  shiftId: string | null;
   shiftName: string | null;
   remarks: string | null;
 }

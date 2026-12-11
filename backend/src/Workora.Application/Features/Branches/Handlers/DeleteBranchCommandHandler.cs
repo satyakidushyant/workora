@@ -26,7 +26,7 @@ public class DeleteBranchCommandHandler : IRequestHandler<DeleteBranchCommand, A
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(DeleteBranchCommand request, CancellationToken cancellationToken)
     {
-        var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
+        var branch = await _branchRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<bool>.Fail(BranchMessages.NotFound);

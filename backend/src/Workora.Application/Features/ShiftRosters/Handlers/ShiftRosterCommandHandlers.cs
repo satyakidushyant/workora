@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.ShiftRosters.Commands;
 using Workora.Application.Features.ShiftRosters.DTOs;
@@ -58,12 +59,13 @@ public class ShiftRosterCommandHandlers :
             return FieldFail<ShiftRosterDto>(nameof(request.Name), ShiftRosterMessages.NameTaken);
         }
 
-        if (!await ShiftsAvailableAsync(companyId, request.Days, cancellationToken))
+        var (days, available) = await DaysAsync(companyId, request.Days, cancellationToken);
+        if (!available)
         {
             return FieldFail<ShiftRosterDto>(nameof(request.Days), ShiftRosterMessages.ShiftNotAvailable);
         }
 
-        var roster = ShiftRoster.Create(companyId, request.Name, request.Description, request.Days);
+        var roster = ShiftRoster.Create(companyId, request.Name, request.Description, days);
         await _rosters.AddAsync(roster, cancellationToken);
         return await SavedAsync(roster, companyId, ShiftRosterMessages.Created, cancellationToken);
     }
@@ -79,7 +81,8 @@ public class ShiftRosterCommandHandlers :
             return FieldFail<ShiftRosterDto>(nameof(request.Name), ShiftRosterMessages.NameTaken);
         }
 
-        if (!roster.HasDays(request.Days))
+        var (days, available) = await DaysAsync(companyId, request.Days, cancellationToken);
+        if (!roster.HasDays(days))
         {
             // Past days off are read from these days, so once anyone has worked the roster they stay as they are.
             if (await _rosters.EverUsedAsync(roster.Id, cancellationToken))
@@ -87,12 +90,12 @@ public class ShiftRosterCommandHandlers :
                 return FieldFail<ShiftRosterDto>(nameof(request.Days), ShiftRosterMessages.DaysInUse);
             }
 
-            if (!await ShiftsAvailableAsync(companyId, request.Days, cancellationToken))
+            if (!available)
             {
                 return FieldFail<ShiftRosterDto>(nameof(request.Days), ShiftRosterMessages.ShiftNotAvailable);
             }
 
-            roster.SetDays(request.Days);
+            roster.SetDays(days);
         }
 
         roster.Update(request.Name, request.Description);
@@ -200,10 +203,13 @@ public class ShiftRosterCommandHandlers :
         return ApiResponse<RosterEmployeeDto>.Success(RosterEmployeeDto.From(employeeRoster), ShiftRosterMessages.AssignmentEnded);
     }
 
-    private async Task<bool> ShiftsAvailableAsync(int companyId, IReadOnlyCollection<int?> days, CancellationToken cancellationToken)
+    // The shift id of each day, looked up by uuid among the company's shifts (an unknown uuid becomes NoMatch, so it never equals a
+    // saved day), and whether every shift named is an active shift of the company.
+    private async Task<(List<int?> Days, bool Available)> DaysAsync(int companyId, IReadOnlyCollection<Guid?> days, CancellationToken cancellationToken)
     {
-        var active = (await _shifts.GetByCompanyIdAsync(companyId, cancellationToken)).Where(s => s.IsActive).Select(s => s.Id).ToHashSet();
-        return days.OfType<int>().All(active.Contains);
+        var byUuid = (await _shifts.GetByCompanyIdAsync(companyId, cancellationToken)).ToDictionary(s => s.Uuid);
+        var ids = days.Select(d => d is Guid uuid ? byUuid.TryGetValue(uuid, out var shift) ? shift.Id : EntityIdResolverExtensions.NoMatch : (int?)null).ToList();
+        return (ids, days.OfType<Guid>().All(uuid => byUuid.TryGetValue(uuid, out var shift) && shift.IsActive));
     }
 
     private async Task<ApiResponse<ShiftRosterDto>> SavedAsync(ShiftRoster roster, int companyId, string message, CancellationToken cancellationToken)

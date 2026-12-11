@@ -10,7 +10,7 @@ public record OfferDto(
     int CandidateId,
     string CandidateName,
     string JobTitle,
-    int? DesignationId,
+    Guid? DesignationId,
     string? DesignationTitle,
     decimal OfferedSalary,
     DateOnly JoiningDate,
@@ -25,6 +25,6 @@ public record OfferDto(
 {
     /// <summary>Maps an offer of a candidate loaded with the posting; the designation must be loaded.</summary>
     public static OfferDto From(JobOffer o, Candidate c, RecruitmentActor actor, DateTimeOffset now) => new(
-        o.Id, c.Id, c.FullName, c.JobPosting?.Title ?? string.Empty, o.DesignationId, o.Designation?.Title, o.OfferedSalary, o.JoiningDate,
+        o.Id, c.Id, c.FullName, c.JobPosting?.Title ?? string.Empty, o.Designation?.Uuid, o.Designation?.Title, o.OfferedSalary, o.JoiningDate,
         o.Notes, o.StatusAt(now), o.SentAt, o.LinkExpiresAt, o.RespondedAt, o.DeclineReason, o.CreatedAt, actor.Actions(o));
 }

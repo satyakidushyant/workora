@@ -1,6 +1,6 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using AutoMapper;
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
@@ -9,6 +9,7 @@ using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Handlers;
 using Workora.Application.Features.Payroll.Mappings;
 using Workora.Application.Features.Payroll.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -67,7 +68,8 @@ public class OffCycleRunTests
         _payroll.Setup(p => p.GetRegularRunsForPeriodAsync(Company, 3, 2027, It.IsAny<CancellationToken>())).ReturnsAsync(new[] { run });
     }
 
-    private CreateOffCycleRunCommandHandler Handler() => new(_payroll.Object, _tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>());
+    private CreateOffCycleRunCommandHandler Handler() => new(_payroll.Object, _tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
+        new FakeEntityIdResolver());
 
     private static CreateOffCycleRunCommand Command(params OffCycleLineInput[] lines) => new(3, 2027, " Missed March arrears ", lines);
 
@@ -150,7 +152,8 @@ public class OffCycleRunTests
         _payroll.Setup(p => p.GetWithPayslipsAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(run);
         var builder = new Mock<IPayrollRunBuilder>();
 
-        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>())
+        var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
+            new FakeEntityIdResolver())
             .Handle(new ProcessPayrollRunCommand(9), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();

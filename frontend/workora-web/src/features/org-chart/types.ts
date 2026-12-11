@@ -1,16 +1,17 @@
 export interface OrgChartCompany {
-  id: number;
+  /** The company's uuid (FR-AC.17). */
+  id: string;
   name: string;
 }
 
 /** A person who has not left; `managerId` is null at the top of a reporting line. */
 export interface OrgChartPerson {
   id: number;
-  companyId: number;
+  companyId: string;
   employeeCode: string;
   fullName: string;
   designation: string | null;
-  departmentId: number;
+  departmentId: string;
   departmentName: string | null;
   branch: string | null;
   managerId: number | null;
@@ -21,11 +22,12 @@ export interface OrgChartPerson {
 
 /** A department; `people` are its own, `headcount` includes the departments below. */
 export interface OrgChartDepartment {
-  id: number;
-  companyId: number;
+  /** The department's uuid. */
+  id: string;
+  companyId: string;
   code: string;
   name: string;
-  parentId: number | null;
+  parentId: string | null;
   headEmployeeId: number | null;
   headName: string | null;
   people: number;

@@ -12,7 +12,7 @@ internal static class WeeklyOffPolicyRules
     public const int MaxNameLength = 100;
 
     public static void Apply<T>(AbstractValidator<T> v, Func<T, string> name, Func<T, IReadOnlyList<DayOfWeek>> days,
-        Func<T, bool> alternate, Func<T, IReadOnlyList<int>> branches)
+        Func<T, bool> alternate, Func<T, IReadOnlyList<Guid>> branches)
     {
         v.RuleFor(x => name(x)).NotEmpty().MaximumLength(MaxNameLength).WithMessage(HolidayMessages.PolicyNameRequired).OverridePropertyName("Name");
         v.RuleFor(x => days(x)).NotEmpty().WithMessage(HolidayMessages.WeeklyOffDaysRequired)
@@ -22,7 +22,7 @@ internal static class WeeklyOffPolicyRules
             .OverridePropertyName("Days");
         v.RuleFor(x => alternate(x)).Must((c, alt) => !alt || days(c) == null || !days(c).Contains(DayOfWeek.Saturday))
             .WithMessage(HolidayMessages.AlternateSaturdayWithSaturday).OverridePropertyName("AlternateSaturdays");
-        v.RuleFor(x => branches(x)).Must(b => b == null || (b.All(id => id > 0) && b.Distinct().Count() == b.Count))
+        v.RuleFor(x => branches(x)).Must(b => b == null || (b.All(id => id != Guid.Empty) && b.Distinct().Count() == b.Count))
             .WithMessage(HolidayMessages.PolicyBranchesInvalid).OverridePropertyName("BranchIds");
     }
 }
@@ -41,7 +41,7 @@ public class UpdateWeeklyOffPolicyCommandValidator : AbstractValidator<UpdateWee
     /// <summary>Initializes validation rules.</summary>
     public UpdateWeeklyOffPolicyCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(HolidayMessages.PolicyNotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(HolidayMessages.PolicyNotFound);
         WeeklyOffPolicyRules.Apply(this, x => x.Name, x => x.Days, x => x.AlternateSaturdays, x => x.BranchIds);
     }
 }

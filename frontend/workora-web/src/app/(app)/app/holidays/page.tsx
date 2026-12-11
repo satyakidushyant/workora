@@ -28,7 +28,7 @@ const typeTone = { [HolidayType.Public]: 'info', [HolidayType.Optional]: 'warnin
 
 export default function HolidaysPage() {
   const [year, setYear] = useState(() => new Date().getFullYear());
-  const [branchId, setBranchId] = useState<number | null>(null);
+  const [branchId, setBranchId] = useState<string | null>(null);
   const [editing, setEditing] = useState<HolidayTarget | null>(null);
   const [removing, setRemoving] = useState<Holiday | null>(null);
   const [importing, setImporting] = useState(false);

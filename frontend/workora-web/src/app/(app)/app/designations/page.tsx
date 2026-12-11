@@ -29,9 +29,10 @@ import type { Department, Designation } from '@/features/company-setup/types';
 const PAGE_SIZE = 20;
 const fields = ['departmentId', 'title', 'level', 'grade', 'description'] as const;
 const toNumber = (v: string) => (v === '' || v == null ? undefined : Number(v));
+const toRef = (v: string) => (v === '' || v == null ? undefined : v);
 
 function DesignationModal({ open, onOpenChange, editing, departments, defaultDepartmentId }: {
-  open: boolean; onOpenChange: (v: boolean) => void; editing: Designation | null; departments: Department[]; defaultDepartmentId?: number;
+  open: boolean; onOpenChange: (v: boolean) => void; editing: Designation | null; departments: Department[]; defaultDepartmentId?: string;
 }) {
   const refresh = useRefreshMasters();
   const [formError, setFormError] = useState<string | null>(null);
@@ -70,7 +71,7 @@ function DesignationModal({ open, onOpenChange, editing, departments, defaultDep
       <form id="desig-form" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4 sm:grid-cols-3">
         {formError && <p role="alert" className="text-sm text-red-600 sm:col-span-3">{formError}</p>}
         <Field label="Department" htmlFor="g-dept" error={errors.departmentId?.message} className="sm:col-span-3">
-          <Select id="g-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', { setValueAs: toNumber })}>
+          <Select id="g-dept" aria-invalid={!!errors.departmentId} {...register('departmentId', { setValueAs: toRef })}>
             <option value="">Choose a department</option>
             {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
@@ -89,7 +90,7 @@ function DesignationModal({ open, onOpenChange, editing, departments, defaultDep
 function DesignationsContent() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [departmentId, setDepartmentId] = useState<number | undefined>();
+  const [departmentId, setDepartmentId] = useState<string | undefined>();
   const searchTerm = useDebounce(search.trim());
   const { data, error, isLoading, mutate } = useDesignations({ pageNumber: page, pageSize: PAGE_SIZE, searchTerm: searchTerm || undefined, departmentId });
   const { data: departments } = useDepartments({ pageNumber: 1, pageSize: 100 });
@@ -135,7 +136,7 @@ function DesignationsContent() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input aria-label="Search designations" placeholder="Search by title" className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           </div>
-          <Select aria-label="Department" className="w-56" value={departmentId ?? ''} onChange={(e) => { setDepartmentId(toNumber(e.target.value)); setPage(1); }}>
+          <Select aria-label="Department" className="w-56" value={departmentId ?? ''} onChange={(e) => { setDepartmentId(toRef(e.target.value)); setPage(1); }}>
             <option value="">All departments</option>
             {departments?.items.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </Select>
@@ -143,7 +144,7 @@ function DesignationsContent() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(d) => d.uuid}
+          rowKey={(d) => d.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

@@ -1,14 +1,15 @@
 namespace Workora.Domain.Interfaces;
 
-/// <summary>A company on the organization chart.</summary>
-public sealed record OrgChartCompanyRow(int Id, string Name);
+/// <summary>A company on the organization chart, with its uuid (the only id the API shows, FR-AC.17).</summary>
+public sealed record OrgChartCompanyRow(int Id, Guid Uuid, string Name);
 
-/// <summary>A person on the organization chart: an employee who has not left.</summary>
+/// <summary>A person on the organization chart: an employee who has not left, with the uuids of their company and department.</summary>
 public sealed record OrgChartPersonRow(int Id, int CompanyId, string EmployeeCode, string FirstName, string LastName, string? DesignationTitle,
-    int DepartmentId, int? ManagerId, string? BranchName);
+    int DepartmentId, int? ManagerId, string? BranchName, Guid CompanyUuid, Guid DepartmentUuid);
 
-/// <summary>A department on the organization chart.</summary>
-public sealed record OrgChartDepartmentRow(int Id, int CompanyId, string Code, string Name, int? ParentDepartmentId, int? HeadEmployeeId);
+/// <summary>A department on the organization chart, with its own and its company's uuid.</summary>
+public sealed record OrgChartDepartmentRow(int Id, int CompanyId, string Code, string Name, int? ParentDepartmentId, int? HeadEmployeeId,
+    Guid Uuid, Guid CompanyUuid);
 
 /// <summary>Reads what the organization chart (FR-08.3) shows, for the given companies of the caller's tenant.</summary>
 public interface IOrgChartReader

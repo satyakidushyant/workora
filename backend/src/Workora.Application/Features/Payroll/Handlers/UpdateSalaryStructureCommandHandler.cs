@@ -1,6 +1,9 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
+using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -17,6 +20,7 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
     private readonly ISalaryStructureRepository _salaryStructureRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateSalaryStructureCommandHandler"/> class.
@@ -24,8 +28,10 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
     public UpdateSalaryStructureCommandHandler(
         ISalaryStructureRepository salaryStructureRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _salaryStructureRepository = salaryStructureRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
@@ -67,7 +73,7 @@ public class UpdateSalaryStructureCommandHandler : IRequestHandler<UpdateSalaryS
         _unitOfWork.ExpectVersion(structure, request.Version);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<SalaryStructureDto>(structure);
+        var dto = await _mapper.Map<SalaryStructureDto>(structure).WithUuidsAsync(structure, _ids, cancellationToken);
         return ApiResponse<SalaryStructureDto>.Success(dto, PayrollMessages.SalaryStructureUpdated);
     }
 }

@@ -47,9 +47,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="id">The department ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The department details.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Departments.View)]
-    public async Task<ApiResponse<DepartmentDetailDto>> GetDepartmentById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DepartmentDetailDto>> GetDepartmentById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetDepartmentByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -70,9 +70,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="command">The update department command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated department.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Departments.Update)]
-    public async Task<ApiResponse<DepartmentDto>> UpdateDepartment(int id, [FromBody] UpdateDepartmentCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DepartmentDto>> UpdateDepartment(Guid id, [FromBody] UpdateDepartmentCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -82,9 +82,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="command">The assign head command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated department.</returns>
-    [HttpPatch("{id:int}/assign-head")]
+    [HttpPatch("{id:guid}/assign-head")]
     [Authorize(Policy = PolicyNames.Departments.Update)]
-    public async Task<ApiResponse<DepartmentDto>> AssignDepartmentHead(int id, [FromBody] AssignDepartmentHeadCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DepartmentDto>> AssignDepartmentHead(Guid id, [FromBody] AssignDepartmentHeadCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -93,9 +93,9 @@ public class DepartmentsController : ControllerBase
     /// <param name="id">The department ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Departments.Delete)]
-    public async Task<ApiResponse<bool>> DeleteDepartment(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteDepartment(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDepartmentCommand(id), cancellationToken);
 
     #endregion

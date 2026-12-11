@@ -1,8 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -21,6 +24,7 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPayrollApprovalNotices _notices;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ProcessPayrollRunCommandHandler"/> class.
@@ -30,8 +34,10 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
         IPayrollRunBuilder builder,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IPayrollApprovalNotices notices)
+        IPayrollApprovalNotices notices,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _notices = notices;
         _payrollRepository = payrollRepository;
         _builder = builder;
@@ -79,7 +85,7 @@ public class ProcessPayrollRunCommandHandler : IRequestHandler<ProcessPayrollRun
         await _notices.RunCalculatedAsync(run, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<PayrollRunDto>(run) with { EmployeesWithoutSalary = withoutSalary };
+        var dto = (await _mapper.Map<PayrollRunDto>(run).WithUuidsAsync(run, _ids, cancellationToken)) with { EmployeesWithoutSalary = withoutSalary };
         return ApiResponse<PayrollRunDto>.Success(dto, PayrollMessages.RunCalculated);
     }
 }

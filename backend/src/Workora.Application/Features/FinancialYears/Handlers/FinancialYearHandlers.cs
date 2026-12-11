@@ -62,12 +62,12 @@ public class FinancialYearHandlers :
     private FinancialYearDto Dto(FinancialYear y, IReadOnlyCollection<FinancialYear> all) => FinancialYearDto.From(y, all, Today, CanManage);
 
     /// <summary>The company's years and the one asked for; a year of another company is not found.</summary>
-    private async Task<(List<FinancialYear> All, FinancialYear? Year, string? Error)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(List<FinancialYear> All, FinancialYear? Year, string? Error)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return (new(), null, FinancialYearMessages.NoCompany);
         var all = await _years.GetForCompanyAsync(companyId.Value, cancellationToken);
-        var year = all.FirstOrDefault(y => y.Id == id);
+        var year = all.FirstOrDefault(y => y.Uuid == id);
         return (all, year, year == null ? FinancialYearMessages.NotFound : null);
     }
 

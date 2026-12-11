@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Leave.Commands;
 /// Command to configure a new leave type.
 /// </summary>
 public record CreateLeaveTypeCommand(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string Code,
     decimal AnnualQuota,

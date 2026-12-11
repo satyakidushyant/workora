@@ -136,7 +136,7 @@ public class ShiftRosterCommandHandlerTests
     {
         _rosters.Setup(r => r.EverUsedAsync(_roster.Id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-        var result = await _handlers.Handle(new UpdateShiftRosterCommand(_roster.Uuid, "Roster 10", null, new List<int?> { DayShift, null }),
+        var result = await _handlers.Handle(new UpdateShiftRosterCommand(_roster.Uuid, "Roster 10", null, Days(DayShift, null)),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
@@ -151,7 +151,7 @@ public class ShiftRosterCommandHandlerTests
         _rosters.Setup(r => r.EverUsedAsync(_roster.Id, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var result = await _handlers.Handle(new UpdateShiftRosterCommand(_roster.Uuid, "Night crew", "Gate team",
-            new List<int?> { DayShift, DayShift, NightShift, null }), CancellationToken.None);
+            Days(DayShift, DayShift, NightShift, null)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         result.Data!.Name.Should().Be("Night crew");
@@ -162,7 +162,7 @@ public class ShiftRosterCommandHandlerTests
     [Fact]
     public async Task Days_change_in_place_when_nobody_is_on_the_roster()
     {
-        var result = await _handlers.Handle(new UpdateShiftRosterCommand(_roster.Uuid, "Roster 10", null, new List<int?> { NightShift, null }),
+        var result = await _handlers.Handle(new UpdateShiftRosterCommand(_roster.Uuid, "Roster 10", null, Days(NightShift, null)),
             CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
@@ -173,7 +173,7 @@ public class ShiftRosterCommandHandlerTests
     [Fact]
     public async Task A_shift_of_another_company_is_refused()
     {
-        var result = await _handlers.Handle(new CreateShiftRosterCommand("Gate", null, new List<int?> { DayShift, 77 }), CancellationToken.None);
+        var result = await _handlers.Handle(new CreateShiftRosterCommand("Gate", null, Days(DayShift, 77)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Errors.Should().ContainSingle(e => e.Field == "Days" && e.Message == ShiftRosterMessages.ShiftNotAvailable);
@@ -208,11 +208,11 @@ public class ShiftRosterCommandHandlerTests
     {
         var validator = new CreateShiftRosterCommandValidator();
 
-        validator.Validate(new CreateShiftRosterCommand("Gate", null, new List<int?>())).Errors.Should().Contain(e => e.PropertyName == "Days");
-        validator.Validate(new CreateShiftRosterCommand("Gate", null, new List<int?> { null, null })).Errors.Should()
+        validator.Validate(new CreateShiftRosterCommand("Gate", null, new List<Guid?>())).Errors.Should().Contain(e => e.PropertyName == "Days");
+        validator.Validate(new CreateShiftRosterCommand("Gate", null, Days(null, null))).Errors.Should()
             .Contain(e => e.ErrorMessage == ShiftRosterMessages.NeedsWorkingDay);
-        validator.Validate(new CreateShiftRosterCommand("Gate", null, Enumerable.Repeat<int?>(DayShift, 57).ToList())).IsValid.Should().BeFalse();
-        validator.Validate(new CreateShiftRosterCommand("Gate", null, Enumerable.Repeat<int?>(DayShift, 56).ToList())).IsValid.Should().BeTrue();
+        validator.Validate(new CreateShiftRosterCommand("Gate", null, Days(Enumerable.Repeat<int?>(DayShift, 57).ToArray()))).IsValid.Should().BeFalse();
+        validator.Validate(new CreateShiftRosterCommand("Gate", null, Days(Enumerable.Repeat<int?>(DayShift, 56).ToArray()))).IsValid.Should().BeTrue();
     }
 
     [Fact]

@@ -1,5 +1,6 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Domain.Entities;
@@ -15,42 +16,35 @@ namespace Workora.Application.Features.Branches.Handlers;
 public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, ApiResponse<BranchDto>>
 {
     private readonly IBranchRepository _branchRepository;
-    private readonly ICompanyRepository _companyRepository;
+    private readonly IEntityIdResolver _ids;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateBranchCommandHandler"/> class.
     /// </summary>
     public CreateBranchCommandHandler(
         IBranchRepository branchRepository,
-        ICompanyRepository companyRepository,
-        IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IEntityIdResolver ids,
+        IUnitOfWork unitOfWork)
     {
         _branchRepository = branchRepository;
-        _companyRepository = companyRepository;
+        _ids = ids;
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<BranchDto>> Handle(CreateBranchCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
-        if (company == null)
-        {
-            return ApiResponse<BranchDto>.Fail(CompanyMessages.NotFound);
-        }
+        var companyId = await _ids.RequireIdAsync<Company>(request.CompanyId, cancellationToken);
 
-        var isUnique = await _branchRepository.IsCodeUniqueAsync(request.CompanyId, request.Code, null, cancellationToken);
+        var isUnique = await _branchRepository.IsCodeUniqueAsync(companyId, request.Code, null, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<BranchDto>.Fail(BranchMessages.CodeAlreadyExists);
         }
 
         var branch = Branch.Create(
-            request.CompanyId,
+            companyId,
             request.Name,
             request.Code,
             request.Location,
@@ -63,7 +57,7 @@ public class CreateBranchCommandHandler : IRequestHandler<CreateBranchCommand, A
         await _branchRepository.AddAsync(branch, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<BranchDto>(branch);
-        return ApiResponse<BranchDto>.Success(dto, BranchMessages.Created);
+        var saved = await _branchRepository.GetDetailAsync(branch.Uuid, cancellationToken);
+        return ApiResponse<BranchDto>.Success(BranchDto.From(saved!), BranchMessages.Created);
     }
 }

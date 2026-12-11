@@ -1,5 +1,8 @@
 using FluentValidation;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Recruitment.Commands;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Recruitment.Validators;
@@ -8,10 +11,13 @@ namespace Workora.Application.Features.Recruitment.Validators;
 public class UpdateJobPostingCommandValidator : AbstractValidator<UpdateJobPostingCommand>
 {
     /// <summary>Initializes a new instance of the <see cref="UpdateJobPostingCommandValidator"/> class.</summary>
-    public UpdateJobPostingCommandValidator()
+    /// <param name="ids">Looks the department uuid up.</param>
+    public UpdateJobPostingCommandValidator(IEntityIdResolver ids)
     {
         RuleFor(x => x.Id).GreaterThan(0);
-        RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidDepartmentIDIsRequired);
+        RuleFor(x => x.DepartmentId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(RecruitmentMessages.ValidDepartmentIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
         RuleFor(x => x.Title).NotEmpty().WithMessage(RecruitmentMessages.JobTitleIsRequired).MaximumLength(200).WithMessage(RecruitmentMessages.TextTooLong);
         RuleFor(x => x.Description).NotEmpty().WithMessage(RecruitmentMessages.JobDescriptionIsRequired).MaximumLength(4000).WithMessage(RecruitmentMessages.TextTooLong);
         RuleFor(x => x.Requirements).NotEmpty().WithMessage(RecruitmentMessages.RequirementsAreRequired).MaximumLength(4000).WithMessage(RecruitmentMessages.TextTooLong);

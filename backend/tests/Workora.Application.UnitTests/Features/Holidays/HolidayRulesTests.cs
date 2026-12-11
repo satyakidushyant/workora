@@ -48,7 +48,7 @@ public class HolidayRulesTests
     {
         var v = new CreateHolidayCommandValidator();
         v.Validate(new CreateHolidayCommand("Diwali", new DateOnly(2026, 11, 8), HolidayType.Public, null, null)).IsValid.Should().BeTrue();
-        var bad = v.Validate(new CreateHolidayCommand(" ", new DateOnly(1999, 1, 1), (HolidayType)9, 0, new string('x', 501)));
+        var bad = v.Validate(new CreateHolidayCommand(" ", new DateOnly(1999, 1, 1), (HolidayType)9, Guid.Empty, new string('x', 501)));
         bad.Errors.Select(e => e.ErrorMessage).Should().Contain(new[]
         {
             HolidayMessages.NameRequired, HolidayMessages.DateOutOfRange, HolidayMessages.TypeInvalid, HolidayMessages.BranchNotFound, HolidayMessages.DescriptionTooLong

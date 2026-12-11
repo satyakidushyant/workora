@@ -41,7 +41,7 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
-        var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
+        var shift = await _shiftRepository.GetByUuidAsync(request.ShiftId, cancellationToken);
         if (shift == null)
         {
             return ApiResponse<bool>.Fail(ShiftMessages.NotFound);

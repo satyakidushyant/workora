@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
@@ -20,6 +21,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
     private readonly ICompanyRepository _companyRepository;
     private readonly ITenantContext _tenantContext;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetUsersListQueryHandler"/> class.
@@ -29,8 +31,10 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
         IEmployeeRepository employeeRepository,
         ICompanyRepository companyRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _userRepository = userRepository;
         _employeeRepository = employeeRepository;
         _companyRepository = companyRepository;
@@ -41,7 +45,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<UserDto>>> Handle(GetUsersListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
 
         var users = await _userRepository.GetPagedListAsync(
             request.PageNumber,
@@ -94,7 +98,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
                 var cid = emp.Department?.CompanyId ?? emp.Branch?.CompanyId;
                 if (cid.HasValue && companyMap.TryGetValue(cid.Value, out var comp))
                 {
-                    dto.CompanyId = comp.Id;
+                    dto.CompanyId = comp.Uuid;
                     dto.CompanyName = comp.Name;
                     dto.CompanyCode = comp.Code;
                 }
@@ -104,7 +108,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
                 var compByEmail = await _companyRepository.GetByEmailOrDomainAsync(user.Email.Value, cancellationToken);
                 if (compByEmail != null)
                 {
-                    dto.CompanyId = compByEmail.Id;
+                    dto.CompanyId = compByEmail.Uuid;
                     dto.CompanyName = compByEmail.Name;
                     dto.CompanyCode = compByEmail.Code;
                 }

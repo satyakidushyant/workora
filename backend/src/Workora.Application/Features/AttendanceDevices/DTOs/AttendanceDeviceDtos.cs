@@ -4,10 +4,10 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.AttendanceDevices.DTOs;
 
 /// <summary>A registered device, without its key.</summary>
-public sealed record AttendanceDeviceDto(int Id, Guid Uuid, string Name, string? SerialNumber, int? BranchId, string? BranchName,
+public sealed record AttendanceDeviceDto(int Id, Guid Uuid, string Name, string? SerialNumber, Guid? BranchId, string? BranchName,
     string KeyPrefix, DateTimeOffset KeyIssuedAt, DateTimeOffset? LastSeenAt, DateTimeOffset? LastPunchAt, bool IsActive, DateTimeOffset CreatedAt)
 {
-    public static AttendanceDeviceDto From(AttendanceDevice d) => new(d.Id, d.Uuid, d.Name, d.SerialNumber, d.BranchId, d.Branch?.Name,
+    public static AttendanceDeviceDto From(AttendanceDevice d) => new(d.Id, d.Uuid, d.Name, d.SerialNumber, d.Branch?.Uuid, d.Branch?.Name,
         d.KeyPrefix, d.KeyIssuedAt, d.LastSeenAt, d.LastPunchAt, d.IsActive, d.CreatedAt);
 }
 

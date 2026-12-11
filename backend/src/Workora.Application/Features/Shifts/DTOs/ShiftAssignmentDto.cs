@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Shifts.DTOs;
 public record ShiftAssignmentDto(
     int Id,
     int EmployeeId,
-    int ShiftId,
+    Guid ShiftId,
     string ShiftName,
     TimeOnly StartTime,
     TimeOnly EndTime,

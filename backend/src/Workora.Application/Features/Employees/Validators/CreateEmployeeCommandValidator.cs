@@ -1,5 +1,8 @@
 using FluentValidation;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Employees.Validators;
@@ -12,15 +15,22 @@ public class CreateEmployeeCommandValidator : AbstractValidator<CreateEmployeeCo
     /// <summary>
     /// Initializes validation rules for onboarding an employee.
     /// </summary>
-    public CreateEmployeeCommandValidator()
+    /// <param name="ids">Looks the department, designation and branch uuids up.</param>
+    public CreateEmployeeCommandValidator(IEntityIdResolver ids)
     {
         RuleFor(x => x.FirstName).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.FirstNameIsRequired);
         RuleFor(x => x.LastName).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.LastNameIsRequired);
         RuleFor(x => x.Email).NotEmpty().EmailAddress().WithMessage(EmployeeMessages.ValidEmailIsRequired);
         RuleFor(x => x.NationalId).NotEmpty().MaximumLength(50).WithMessage(EmployeeMessages.NationalIDIsRequired);
-        RuleFor(x => x.DepartmentId).GreaterThan(0).WithMessage(EmployeeMessages.ValidDepartmentIDIsRequired);
-        RuleFor(x => x.DesignationId).GreaterThan(0).WithMessage(EmployeeMessages.ValidDesignationIDIsRequired);
-        RuleFor(x => x.BranchId).GreaterThan(0).WithMessage(EmployeeMessages.ValidBranchIDIsRequired);
+        RuleFor(x => x.DepartmentId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidDepartmentIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
+        RuleFor(x => x.DesignationId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidDesignationIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Designation>).WithMessage(ReferenceMessages.DesignationNotFound);
+        RuleFor(x => x.BranchId).Cascade(CascadeMode.Stop)
+            .NotEmpty().WithMessage(EmployeeMessages.ValidBranchIDIsRequired)
+            .MustAsync(ids.ExistsAsync<Branch>).WithMessage(ReferenceMessages.BranchNotFound);
         RuleFor(x => x.DateOfBirth)
             .Must((cmd, dob) => dob <= cmd.HireDate.AddYears(-18))
             .WithMessage(EmployeeMessages.EmployeeMustBeAtLeast18);

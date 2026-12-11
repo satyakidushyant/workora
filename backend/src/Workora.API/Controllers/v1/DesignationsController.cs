@@ -47,9 +47,9 @@ public class DesignationsController : ControllerBase
     /// <param name="id">The designation ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The designation details.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Designations.View)]
-    public async Task<ApiResponse<DesignationDto>> GetDesignationById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DesignationDto>> GetDesignationById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetDesignationByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -70,9 +70,9 @@ public class DesignationsController : ControllerBase
     /// <param name="command">The update designation command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated designation.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Designations.Update)]
-    public async Task<ApiResponse<DesignationDto>> UpdateDesignation(int id, [FromBody] UpdateDesignationCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DesignationDto>> UpdateDesignation(Guid id, [FromBody] UpdateDesignationCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -81,9 +81,9 @@ public class DesignationsController : ControllerBase
     /// <param name="id">The designation ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Designations.Delete)]
-    public async Task<ApiResponse<bool>> DeleteDesignation(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteDesignation(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDesignationCommand(id), cancellationToken);
 
     #endregion

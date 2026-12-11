@@ -11,7 +11,8 @@ export interface FinancialYearActions {
 }
 
 export interface FinancialYear {
-  id: number;
+  /** The year's uuid (FR-AC.17). */
+  id: string;
   name: string;
   startDate: string;
   endDate: string;

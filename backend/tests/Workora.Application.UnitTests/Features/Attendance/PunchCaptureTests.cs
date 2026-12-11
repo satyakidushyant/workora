@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Attendance.Commands;
@@ -9,11 +10,11 @@ using Workora.Application.Features.Attendance.Validators;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Branches.Validators;
 using Workora.Application.Features.SystemSettings.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Attendance;
 
@@ -218,7 +219,7 @@ public class PunchCaptureTests
     }
 
     [Fact]
-    public void A_branch_radius_needs_a_place()
+    public async Task A_branch_radius_needs_a_place()
     {
         var branch = Branch.Create(Company, "Pune", "PUN", "Pune");
         branch.SetGeofence(null, null, 300);
@@ -227,14 +228,15 @@ public class PunchCaptureTests
         branch.SetGeofence(18.52040000m, 73.85670000m, 300);
         branch.GeofenceRadiusMeters.Should().Be(300);
 
-        var validator = new CreateBranchCommandValidator();
-        validator.Validate(new CreateBranchCommand(Company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, null, null, 300))
+        var validator = new CreateBranchCommandValidator(new FakeEntityIdResolver());
+        var company = FakeEntityIdResolver.Uuid(Company);
+        (await validator.ValidateAsync(new CreateBranchCommand(company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, null, null, 300)))
             .Errors.Should().Contain(e => e.ErrorMessage == PunchCaptureMessages.RadiusNeedsLocation);
-        validator.Validate(new CreateBranchCommand(Company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, 73.8m, 10))
+        (await validator.ValidateAsync(new CreateBranchCommand(company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, 73.8m, 10)))
             .Errors.Should().Contain(e => e.ErrorMessage.StartsWith("The radius must be"));
-        validator.Validate(new CreateBranchCommand(Company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, null, null))
+        (await validator.ValidateAsync(new CreateBranchCommand(company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, null, null)))
             .Errors.Should().Contain(e => e.ErrorMessage == PunchCaptureMessages.LocationIncomplete);
-        validator.Validate(new CreateBranchCommand(Company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, 73.8m, 300))
+        (await validator.ValidateAsync(new CreateBranchCommand(company, "Pune", "PUN", "Pune", null, "Asia/Kolkata", false, null, 18.5m, 73.8m, 300)))
             .IsValid.Should().BeTrue();
     }
 

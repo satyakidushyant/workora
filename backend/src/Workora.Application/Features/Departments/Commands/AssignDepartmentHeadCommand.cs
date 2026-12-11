@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Departments.Commands;
 /// <summary>
 /// Command to assign or change a department head.
 /// </summary>
-public record AssignDepartmentHeadCommand(int Id, int? HeadEmployeeId) : IRequest<ApiResponse<DepartmentDto>>;
+public record AssignDepartmentHeadCommand(Guid Id, int? HeadEmployeeId) : IRequest<ApiResponse<DepartmentDto>>;

@@ -16,7 +16,7 @@ public class UpdateBranchCommandValidator : AbstractValidator<UpdateBranchComman
     /// </summary>
     public UpdateBranchCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(BranchMessages.ValidBranchIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(BranchMessages.ValidBranchIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.BranchNameIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(BranchMessages.BranchCodeIsRequired);
         RuleFor(x => x.Location).NotEmpty().MaximumLength(200).WithMessage(BranchMessages.LocationIsRequired);

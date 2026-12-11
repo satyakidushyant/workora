@@ -74,8 +74,11 @@ const payrollColumns: Column<SupportPayrollRun>[] = [
   { key: 'status', header: 'Status', cell: (p) => { const s = M.PayrollStatus[p.status] ?? '—'; return <Badge tone={p.status === 4 ? 'success' : p.status === 5 ? 'neutral' : 'info'}>{s}</Badge>; } },
 ];
 
+/** The row key: the uuid, which company-structure rows carry as their id (FR-AC.17). */
+const rowKeyOf = (r: { uuid: string } | { id: string }) => ('uuid' in r ? r.uuid : r.id);
+
 /** One read-only paged list of the organization, in the selected company. */
-function PagedList<T extends { uuid: string }>({ target, path, columns, searchable, before }: {
+function PagedList<T extends { uuid: string } | { id: string }>({ target, path, columns, searchable, before }: {
   target: SupportTarget; path: string; columns: Column<T>[]; searchable?: string; before?: ReactNode;
 }) {
   const [page, setPage] = useState(1);
@@ -95,7 +98,7 @@ function PagedList<T extends { uuid: string }>({ target, path, columns, searchab
           <Input placeholder={searchable} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="max-w-sm" aria-label={searchable} />
         </div>
       )}
-      <DataTable columns={columns} rows={data?.items} rowKey={(r) => r.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+      <DataTable columns={columns} rows={data?.items} rowKey={rowKeyOf} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
     </>
   );

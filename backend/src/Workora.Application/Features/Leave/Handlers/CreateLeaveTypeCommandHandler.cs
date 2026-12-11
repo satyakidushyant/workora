@@ -38,19 +38,19 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveTypeDto>> Handle(CreateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var company = await _companyRepository.GetByIdAsync(request.CompanyId, cancellationToken);
+        var company = await _companyRepository.GetByUuidAsync(request.CompanyId, cancellationToken);
         if (company == null)
         {
             return ApiResponse<LeaveTypeDto>.Fail(CompanyMessages.NotFound);
         }
 
-        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(request.CompanyId, request.Code, null, cancellationToken))
+        if (await _leaveRequestRepository.IsLeaveTypeCodeTakenAsync(company.Id, request.Code, null, cancellationToken))
         {
             return ApiResponse<LeaveTypeDto>.Fail(CodeTaken, [new FieldError("Code", CodeTaken)]);
         }
 
         var leaveType = LeaveType.Create(
-            request.CompanyId,
+            company.Id,
             request.Name.Trim(),
             request.Code.Trim(),
             request.AnnualQuota,
@@ -65,6 +65,7 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var dto = _mapper.Map<LeaveTypeDto>(leaveType);
+        dto.CompanyId = company.Uuid;
         return ApiResponse<LeaveTypeDto>.Success(dto, LeaveMessages.TypeCreated);
     }
 }

@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Branches.Commands;
 /// Command to create a new branch.
 /// </summary>
 public record CreateBranchCommand(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string Code,
     string Location,

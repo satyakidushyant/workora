@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Branches.Commands;
 /// Command to update an existing branch.
 /// </summary>
 public record UpdateBranchCommand(
-    int Id,
+    Guid Id,
     string Name,
     string Code,
     string Location,

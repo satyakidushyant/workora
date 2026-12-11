@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Dashboard.Queries;
 /// <summary>
 /// Query to retrieve today's real-time attendance KPIs for the dashboard.
 /// </summary>
-public record GetTodayAttendanceDashboardQuery(int? CompanyId = null) : IRequest<ApiResponse<TodayAttendanceDashboardDto>>;
+public record GetTodayAttendanceDashboardQuery(Guid? CompanyId = null) : IRequest<ApiResponse<TodayAttendanceDashboardDto>>;

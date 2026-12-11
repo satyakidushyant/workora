@@ -2,10 +2,12 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Infrastructure;
@@ -22,12 +24,14 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
     private readonly IPayrollRepository _payrollRepository;
     private readonly ITenantContext _tenantContext;
     private readonly ICompanyRepository _companies;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the handler.
     /// </summary>
-    public ExportStatutoryReturnQueryHandler(IPayrollRepository payrollRepository, ITenantContext tenantContext, ICompanyRepository companies)
+    public ExportStatutoryReturnQueryHandler(IPayrollRepository payrollRepository, ITenantContext tenantContext, ICompanyRepository companies, IEntityIdResolver ids)
     {
+        _ids = ids;
         _companies = companies;
         _payrollRepository = payrollRepository;
         _tenantContext = tenantContext;
@@ -36,7 +40,7 @@ public class ExportStatutoryReturnQueryHandler : IRequestHandler<ExportStatutory
     /// <inheritdoc />
     public async Task<ApiResponse<StatutoryExportFileDto>> Handle(ExportStatutoryReturnQuery request, CancellationToken cancellationToken)
     {
-        var companyId = _tenantContext.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
 
         // Each return is filed under the company's own registration (FR-29.6).
         var company = await _companies.GetByIdAsync(companyId, cancellationToken);

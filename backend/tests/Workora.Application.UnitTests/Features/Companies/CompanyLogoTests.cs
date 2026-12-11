@@ -122,7 +122,7 @@ public class CompanyLogoTests
         _storage.Setup(s => s.UploadAsync(It.IsAny<Stream>(), It.IsAny<string>(), CompanyLimits.LogoStorageModule, It.IsAny<CancellationToken>()))
             .ReturnsAsync("company-logos/new.png");
         var mapper = new Mock<IMapper>();
-        mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(1, Guid.Empty, "Acme", "ACME", null, null, null, null, null,
+        mapper.Setup(m => m.Map<CompanyDto>(It.IsAny<Company>())).Returns(new CompanyDto(Guid.Empty, "Acme", "ACME", null, null, null, null, null,
             true, 4, "INR", null, null, null, null, null, null, null, true, Now));
         return new CompanyLogoHandlers(_companies.Object, _tenant.Object, _storage.Object, new CompanyLogoStore(_storage.Object),
             new Mock<IUnitOfWork>().Object, mapper.Object);

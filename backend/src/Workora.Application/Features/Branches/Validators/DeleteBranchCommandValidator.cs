@@ -14,6 +14,6 @@ public class DeleteBranchCommandValidator : AbstractValidator<DeleteBranchComman
     /// </summary>
     public DeleteBranchCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(BranchMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(BranchMessages.ValidIdIsRequired);
     }
 }

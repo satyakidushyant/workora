@@ -1151,6 +1151,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 | FR-AC.19 | **New (3.0)** Background jobs, cached data, stored files, domain events and log entries shall carry and respect the tenant (and company) of the data they process. | Must — Critical |
 | FR-AC.20 | **New (3.0)** Tenant status (FR-02.8) and module licensing (FR-01.8) shall be checked on every authenticated request in this order: authenticated → tenant resolved and status allows → module licensed → permission → handler. | Must |
 
+**As built (2026-12-11), uuid ids step 1 (FR-AC.17, FR-04.10):** companies, branches, departments, designations, holidays (with weekly-off policies), financial years and shifts are now known outside the API by their uuid only. Their addresses, the data the API sends and the forms that refer to them, in every module and in the web and admin apps, use the uuid; the database is unchanged. A record that does not exist, or belongs to another organization or a company the user may not see, is reported as not found ("That branch doesn't exist." on a form). Still to do in later steps: employees, users, roles, leave, payroll runs and salary structures and the remaining modules' own records.
+
 ### 4.5 Navigation Map by Tier
 
 | Tier | Sidebar sections visible |

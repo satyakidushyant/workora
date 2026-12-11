@@ -46,7 +46,7 @@ public class DashboardController : ControllerBase
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Executive dashboard summary.</returns>
     [HttpGet("summary")]
-    public async Task<ApiResponse<DashboardSummaryDto>> GetSummary([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DashboardSummaryDto>> GetSummary([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetDashboardSummaryQuery(companyId), cancellationToken);
 
     /// <summary>
@@ -56,7 +56,7 @@ public class DashboardController : ControllerBase
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Headcount counts by department.</returns>
     [HttpGet("headcount-by-department")]
-    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> GetHeadcountByDepartment([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<DepartmentHeadcountDto>>> GetHeadcountByDepartment([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetHeadcountByDepartmentQuery(companyId), cancellationToken);
 
     /// <summary>
@@ -77,7 +77,7 @@ public class DashboardController : ControllerBase
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Upcoming leaves list.</returns>
     [HttpGet("upcoming-leaves")]
-    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves([FromQuery] int? companyId = null, [FromQuery] int daysAhead = 7, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<UpcomingLeaveDto>>> GetUpcomingLeaves([FromQuery] Guid? companyId = null, [FromQuery] int daysAhead = 7, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetUpcomingLeavesQuery(companyId, daysAhead), cancellationToken);
 
     /// <summary>
@@ -87,7 +87,7 @@ public class DashboardController : ControllerBase
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Today's attendance metrics.</returns>
     [HttpGet("attendance-today")]
-    public async Task<ApiResponse<TodayAttendanceDashboardDto>> GetTodayAttendance([FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TodayAttendanceDashboardDto>> GetTodayAttendance([FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTodayAttendanceDashboardQuery(companyId), cancellationToken);
 
     #endregion

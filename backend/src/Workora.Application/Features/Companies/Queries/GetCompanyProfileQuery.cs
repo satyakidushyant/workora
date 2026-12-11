@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Companies.Queries;
 /// <summary>
 /// Query to get the default or primary company profile.
 /// </summary>
-public record GetCompanyProfileQuery(int? CompanyId = null) : IRequest<ApiResponse<CompanyDto>>;
+public record GetCompanyProfileQuery(Guid? CompanyId = null) : IRequest<ApiResponse<CompanyDto>>;

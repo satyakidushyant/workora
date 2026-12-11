@@ -86,7 +86,7 @@ public static class ConsolidatedPayroll
             {
                 var mine = runById.Values.Where(r => r.CompanyId == c.Id && r.PeriodYear == month.Year && r.PeriodMonth == month.Month).ToList();
                 var figures = mine.Where(IsFinal).Aggregate(ConsolidatedFiguresDto.Zero, (sum, r) => sum + byRun.GetValueOrDefault(r.Id, ConsolidatedFiguresDto.Zero));
-                return new ConsolidatedCellDto(c.Id, figures, mine.Any(r => IsFinal(r) && r.RunType == PayrollRunType.OffCycle), mine.Count(r => !IsFinal(r)));
+                return new ConsolidatedCellDto(c.Uuid, figures, mine.Any(r => IsFinal(r) && r.RunType == PayrollRunType.OffCycle), mine.Count(r => !IsFinal(r)));
             }).ToList();
             months.Add(new ConsolidatedMonthDto(month.ToString(ConsolidatedPayrollLimits.MonthFormat, CultureInfo.InvariantCulture), cells,
                 cells.Aggregate(ConsolidatedFiguresDto.Zero, (sum, c) => sum + c.Figures), cells.Sum(c => c.PendingRuns)));
@@ -94,8 +94,8 @@ public static class ConsolidatedPayroll
 
         var companyDtos = companies.Select(c =>
         {
-            var cells = months.Select(m => m.Companies.First(x => x.CompanyId == c.Id)).ToList();
-            return new ConsolidatedCompanyDto(c.Id, c.Name, cells.Aggregate(ConsolidatedFiguresDto.Zero, (sum, x) => sum + x.Figures), cells.Sum(x => x.PendingRuns));
+            var cells = months.Select(m => m.Companies.First(x => x.CompanyId == c.Uuid)).ToList();
+            return new ConsolidatedCompanyDto(c.Uuid, c.Name, cells.Aggregate(ConsolidatedFiguresDto.Zero, (sum, x) => sum + x.Figures), cells.Sum(x => x.PendingRuns));
         }).ToList();
 
         return new ConsolidatedPayrollDto(from.ToString(ConsolidatedPayrollLimits.MonthFormat, CultureInfo.InvariantCulture),

@@ -1,7 +1,9 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Dashboard.DTOs;
 using Workora.Application.Features.Dashboard.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -14,6 +16,7 @@ public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSumma
 {
     private readonly IAnalyticsRepository _analyticsRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDashboardSummaryQueryHandler"/> class.
@@ -22,8 +25,10 @@ public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSumma
     /// <param name="tenantContext">The tenant context.</param>
     public GetDashboardSummaryQueryHandler(
         IAnalyticsRepository analyticsRepository,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _analyticsRepository = analyticsRepository;
         _tenantContext = tenantContext;
     }
@@ -31,7 +36,7 @@ public class GetDashboardSummaryQueryHandler : IRequestHandler<GetDashboardSumma
     /// <inheritdoc />
     public async Task<ApiResponse<DashboardSummaryDto>> Handle(GetDashboardSummaryQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
         var effectiveCompanyId = targetCompanyId ?? 0;
 
         if (effectiveCompanyId <= 0 && targetCompanyId.HasValue)

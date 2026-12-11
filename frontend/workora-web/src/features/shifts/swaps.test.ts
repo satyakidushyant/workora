@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDaysIso, slotText, swapActions, takesNote } from './swaps';
 
-const slot = (startTime: string, endTime: string) => ({ shiftId: 1, name: 'Night', code: 'N', startTime, endTime });
+const slot = (startTime: string, endTime: string) => ({ shiftId: 's-1', name: 'Night', code: 'N', startTime, endTime });
 
 describe('shift swaps', () => {
   it('writes a shift with its times', () => {

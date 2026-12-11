@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Recruitment.Commands;
 
 /// <summary>Creates a draft job posting in the active company.</summary>
 public record CreateJobPostingCommand(
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     string Description,
     string Requirements,

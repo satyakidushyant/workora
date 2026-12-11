@@ -8,8 +8,8 @@ namespace Workora.Application.Features.Departments.Commands;
 /// Command to update an existing department.
 /// </summary>
 public record UpdateDepartmentCommand(
-    int Id,
+    Guid Id,
     string Code,
     string Name,
     int? HeadEmployeeId,
-    int? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;
+    Guid? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;

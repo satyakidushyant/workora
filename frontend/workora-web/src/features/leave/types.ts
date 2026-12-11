@@ -13,7 +13,7 @@ export const isPending = (s: LeaveStatusCode) => s === 1 || s === 2;
 export interface LeaveType {
   id: number;
   uuid: string;
-  companyId: number;
+  companyId: string;
   name: string;
   code: string;
   annualQuota: number;

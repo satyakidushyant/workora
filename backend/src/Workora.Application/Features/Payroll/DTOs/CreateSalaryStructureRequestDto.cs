@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// Request payload for creating a salary structure.
 /// </summary>
 public record CreateSalaryStructureRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string? Description,
     IReadOnlyList<CreateSalaryComponentDto> Components);

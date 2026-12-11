@@ -14,8 +14,8 @@ public record GetDailyAttendanceQuery : PagedQueryBase, IRequest<ApiResponse<Pag
     public DateOnly Date { get; init; }
 
     /// <summary>Optional department filter.</summary>
-    public int? DepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 
     /// <summary>Company to show; the active company when omitted or not allowed.</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

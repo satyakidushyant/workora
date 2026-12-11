@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Recruitment.Queries;
 public record GetOffersQuery : PagedQueryBase, IRequest<ApiResponse<OfferPageDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>One status (<c>Sent</c> means still answerable, <c>Expired</c> means the link lapsed).</summary>
     public OfferStatus? Status { get; init; }

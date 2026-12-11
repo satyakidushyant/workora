@@ -8,6 +8,6 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// </summary>
 public record AssignRotationalRosterCommand(
     List<int> EmployeeIds,
-    int ShiftId,
+    Guid ShiftId,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo = null) : IRequest<ApiResponse<bool>>;

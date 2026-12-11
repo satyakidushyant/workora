@@ -55,8 +55,8 @@ export default function EmployeesPage() {
     pageNumber: page,
     pageSize: PAGE_SIZE,
     searchTerm: searchTerm || undefined,
-    departmentId: departmentId ? Number(departmentId) : undefined,
-    branchId: branchId ? Number(branchId) : undefined,
+    departmentId: departmentId || undefined,
+    branchId: branchId || undefined,
     status: status ? Number(status) : undefined,
   });
 

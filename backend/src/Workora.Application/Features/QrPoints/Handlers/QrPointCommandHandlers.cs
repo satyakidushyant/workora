@@ -54,13 +54,14 @@ public class QrPointCommandHandlers :
             return FieldFail<IssuedQrPointKeyDto>(nameof(request.Name), QrPointMessages.NameTaken);
         }
 
-        if (!await BranchOkAsync(request.BranchId, companyId, cancellationToken))
+        var (branchOk, branchId) = await BranchAsync(request.BranchId, companyId, cancellationToken);
+        if (!branchOk)
         {
             return FieldFail<IssuedQrPointKeyDto>(nameof(request.BranchId), QrPointMessages.BranchNotFound);
         }
 
         var (key, prefix, hash) = QrPointKeys.Issue();
-        var point = QrPoint.Create(companyId, request.BranchId, name, prefix, hash, _clock.UtcNow);
+        var point = QrPoint.Create(companyId, branchId, name, prefix, hash, _clock.UtcNow);
         await _points.AddAsync(point, cancellationToken);
         var saved = await SavedAsync(point, cancellationToken);
         return ApiResponse<IssuedQrPointKeyDto>.Success(new IssuedQrPointKeyDto(saved, key), QrPointMessages.Created);
@@ -79,12 +80,13 @@ public class QrPointCommandHandlers :
             return FieldFail<QrPointDto>(nameof(request.Name), QrPointMessages.NameTaken);
         }
 
-        if (!await BranchOkAsync(request.BranchId, companyId, cancellationToken))
+        var (branchOk, branchId) = await BranchAsync(request.BranchId, companyId, cancellationToken);
+        if (!branchOk)
         {
             return FieldFail<QrPointDto>(nameof(request.BranchId), QrPointMessages.BranchNotFound);
         }
 
-        point.Update(request.BranchId, name);
+        point.Update(branchId, name);
         return ApiResponse<QrPointDto>.Success(await SavedAsync(point, cancellationToken), QrPointMessages.Updated);
     }
 
@@ -122,10 +124,11 @@ public class QrPointCommandHandlers :
         return QrPointDto.From(saved, used.TryGetValue(saved.Id, out var at) ? at : null);
     }
 
-    private async Task<bool> BranchOkAsync(int? branchId, int companyId, CancellationToken cancellationToken)
+    // The branch's internal id when it is one of the company's (null for every branch); Ok is false otherwise.
+    private async Task<(bool Ok, int? BranchId)> BranchAsync(Guid? branchUuid, int companyId, CancellationToken cancellationToken)
     {
-        if (branchId is not int id) return true;
-        var branch = await _branches.GetByIdAsync(id, cancellationToken);
-        return branch != null && branch.CompanyId == companyId;
+        if (branchUuid is not Guid uuid) return (true, null);
+        var branch = await _branches.GetFirstOrDefaultAsync(b => b.Uuid == uuid, cancellationToken);
+        return branch != null && branch.CompanyId == companyId ? (true, branch.Id) : (false, null);
     }
 }

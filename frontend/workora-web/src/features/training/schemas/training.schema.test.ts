@@ -26,9 +26,9 @@ describe('training schemas', () => {
   });
 
   it('needs someone to nominate', () => {
-    expect(nominateSchema.safeParse({ employeeIds: [4], departmentId: 0 }).success).toBe(true);
-    expect(nominateSchema.safeParse({ employeeIds: [], departmentId: 2 }).success).toBe(true);
-    expect(nominateSchema.safeParse({ employeeIds: [], departmentId: 0 }).success).toBe(false);
+    expect(nominateSchema.safeParse({ employeeIds: [4], departmentId: '' }).success).toBe(true);
+    expect(nominateSchema.safeParse({ employeeIds: [], departmentId: '00000000-0000-0000-0000-000000000002' }).success).toBe(true);
+    expect(nominateSchema.safeParse({ employeeIds: [], departmentId: '' }).success).toBe(false);
   });
 
   it('checks an outcome and feedback', () => {

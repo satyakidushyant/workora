@@ -14,7 +14,7 @@ const OTHER = 'bg-slate-200 text-slate-900 dark:bg-slate-600 dark:text-slate-50'
 export const OFF_TONE = 'bg-hatch text-slate-500 ring-1 ring-inset ring-slate-900/10 dark:text-slate-400 dark:ring-white/10';
 
 /** Colour classes for a shift, stable per company: the shift's position among the company's shifts sorted by code. */
-export function shiftTone(shiftId: number | null, shifts: Pick<Shift, 'id' | 'code'>[] | undefined): string {
+export function shiftTone(shiftId: string | null, shifts: Pick<Shift, 'id' | 'code'>[] | undefined): string {
   if (shiftId === null) return OFF_TONE;
   const order = [...(shifts ?? [])].sort((a, b) => a.code.localeCompare(b.code)).findIndex((s) => s.id === shiftId);
   return order >= 0 && order < TONES.length ? TONES[order]! : OTHER;
@@ -22,9 +22,9 @@ export function shiftTone(shiftId: number | null, shifts: Pick<Shift, 'id' | 'co
 
 /** One chip per cycle day: the shift code, or "Off". */
 export function CycleStrip({ days, shifts, codeOf, highlight, size = 'md' }: {
-  days: (number | null)[];
+  days: (string | null)[];
   shifts: Pick<Shift, 'id' | 'code'>[] | undefined;
-  codeOf: (shiftId: number) => string;
+  codeOf: (shiftId: string) => string;
   /** 0-based day to ring, e.g. the start day. */
   highlight?: number;
   size?: 'sm' | 'md';

@@ -70,9 +70,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="request">Name, start and end.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The year.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.FinancialYears.Manage)]
-    public async Task<ApiResponse<FinancialYearDto>> UpdateFinancialYear(int id, [FromBody] CreateFinancialYearCommand request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FinancialYearDto>> UpdateFinancialYear(Guid id, [FromBody] CreateFinancialYearCommand request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateFinancialYearCommand(id, request.Name, request.StartDate, request.EndDate), cancellationToken);
 
     /// <summary>
@@ -81,9 +81,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="id">The year id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The year.</returns>
-    [HttpPatch("{id:int}/current")]
+    [HttpPatch("{id:guid}/current")]
     [Authorize(Policy = PolicyNames.FinancialYears.Manage)]
-    public async Task<ApiResponse<FinancialYearDto>> MakeCurrent(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FinancialYearDto>> MakeCurrent(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MakeFinancialYearCurrentCommand(id), cancellationToken);
 
     /// <summary>
@@ -92,9 +92,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="id">The year id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The year.</returns>
-    [HttpPatch("{id:int}/close")]
+    [HttpPatch("{id:guid}/close")]
     [Authorize(Policy = PolicyNames.FinancialYears.Manage)]
-    public async Task<ApiResponse<FinancialYearDto>> CloseFinancialYear(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FinancialYearDto>> CloseFinancialYear(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CloseFinancialYearCommand(id), cancellationToken);
 
     /// <summary>
@@ -103,9 +103,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="id">The year id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The year.</returns>
-    [HttpPatch("{id:int}/reopen")]
+    [HttpPatch("{id:guid}/reopen")]
     [Authorize(Policy = PolicyNames.FinancialYears.Manage)]
-    public async Task<ApiResponse<FinancialYearDto>> Reopen(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FinancialYearDto>> Reopen(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReopenFinancialYearCommand(id), cancellationToken);
 
     /// <summary>
@@ -114,9 +114,9 @@ public class FinancialYearsController : ControllerBase
     /// <param name="id">The year id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when removed.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.FinancialYears.Manage)]
-    public async Task<ApiResponse<bool>> DeleteFinancialYear(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteFinancialYear(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteFinancialYearCommand(id), cancellationToken);
 
     #endregion

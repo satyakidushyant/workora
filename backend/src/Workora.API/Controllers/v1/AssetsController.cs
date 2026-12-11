@@ -47,7 +47,7 @@ public class AssetsController : ControllerBase
     /// <returns>An API response with the category names.</returns>
     [HttpGet("categories")]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<IReadOnlyList<string>>> GetCategories([FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<string>>> GetCategories([FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAssetCategoriesQuery(companyId), cancellationToken);
 
     /// <summary>
@@ -62,7 +62,7 @@ public class AssetsController : ControllerBase
     /// <param name="cancellationToken">Cancels the request.</param>
     [HttpGet("repairs")]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<AssetRepairLogDto>> GetRepairs([FromQuery] int? companyId, [FromQuery] bool openOnly = false, [FromQuery] int? year = null,
+    public async Task<ApiResponse<AssetRepairLogDto>> GetRepairs([FromQuery] Guid? companyId, [FromQuery] bool openOnly = false, [FromQuery] int? year = null,
         CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAssetRepairsQuery(companyId, openOnly, year), cancellationToken);
 

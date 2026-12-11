@@ -15,7 +15,7 @@ public class CreateLeaveTypeCommandValidator : AbstractValidator<CreateLeaveType
     /// </summary>
     public CreateLeaveTypeCommandValidator()
     {
-        RuleFor(x => x.CompanyId).GreaterThan(0).WithMessage(LeaveMessages.ValidCompanyIDIsRequired);
+        RuleFor(x => x.CompanyId).NotEmpty().WithMessage(LeaveMessages.ValidCompanyIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100).WithMessage(LeaveMessages.LeaveTypeNameIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(LeaveMessages.LeaveTypeCodeIsRequired);
         RuleFor(x => x.AnnualQuota).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.AnnualQuotaCannotBeNegative)

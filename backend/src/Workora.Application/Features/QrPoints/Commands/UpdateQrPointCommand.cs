@@ -8,4 +8,4 @@ namespace Workora.Application.Features.QrPoints.Commands;
 /// <param name="Uuid">The point.</param>
 /// <param name="Name">The point name.</param>
 /// <param name="BranchId">The branch, or null for every branch.</param>
-public sealed record UpdateQrPointCommand(Guid Uuid, string Name, int? BranchId) : IRequest<ApiResponse<QrPointDto>>;
+public sealed record UpdateQrPointCommand(Guid Uuid, string Name, Guid? BranchId) : IRequest<ApiResponse<QrPointDto>>;

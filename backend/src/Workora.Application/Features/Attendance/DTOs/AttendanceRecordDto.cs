@@ -56,7 +56,7 @@ public class AttendanceRecordDto
 
     /// <summary>The QR point scanned to check out, when the check-out method is Qr.</summary>
     public int? CheckOutQrPointId { get; set; }
-    public int? ShiftId { get; set; }
+    public Guid? ShiftId { get; set; }
     public string? ShiftName { get; set; }
     public string? Remarks { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

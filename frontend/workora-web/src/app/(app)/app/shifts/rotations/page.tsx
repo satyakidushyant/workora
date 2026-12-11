@@ -67,7 +67,7 @@ export default function RotationsPage() {
   const [openUuid, setOpenUuid] = useState<string | null>(null);
   const codeOf = useMemo(() => {
     const byId = new Map((shifts ?? []).map((s) => [s.id, s.code]));
-    return (id: number) => byId.get(id) ?? '?';
+    return (id: string) => byId.get(id) ?? '?';
   }, [shifts]);
   const open = data?.find((r) => r.uuid === openUuid) ?? null;
 

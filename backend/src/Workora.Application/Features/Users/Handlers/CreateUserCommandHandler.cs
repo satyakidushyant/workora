@@ -169,7 +169,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
                     var comp = await _companyRepository.GetByIdAsync(cid.Value, cancellationToken);
                     if (comp != null)
                     {
-                        dto.CompanyId = comp.Id;
+                        dto.CompanyId = comp.Uuid;
                         dto.CompanyName = comp.Name;
                         dto.CompanyCode = comp.Code;
                     }

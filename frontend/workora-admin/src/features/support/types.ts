@@ -1,5 +1,6 @@
 export interface SupportCompany {
-  uuid: string;
+  /** The company's uuid (FR-AC.17). */
+  id: string;
   name: string;
   code: string;
   currency: string;
@@ -30,9 +31,9 @@ export interface SupportUser {
   isLockedOut: boolean;
 }
 
-export interface SupportDepartment { uuid: string; code: string; name: string; companyName: string | null; parentDepartmentName: string | null; designationsCount: number; isActive: boolean }
-export interface SupportDesignation { uuid: string; title: string; departmentName: string | null; level: number; grade: string | null; isActive: boolean }
-export interface SupportBranch { uuid: string; code: string; name: string; location: string; timezone: string; isHeadOffice: boolean; isActive: boolean }
+export interface SupportDepartment { id: string; code: string; name: string; companyName: string | null; parentDepartmentName: string | null; designationsCount: number; isActive: boolean }
+export interface SupportDesignation { id: string; title: string; departmentName: string | null; level: number; grade: string | null; isActive: boolean }
+export interface SupportBranch { id: string; code: string; name: string; location: string; timezone: string; isHeadOffice: boolean; isActive: boolean }
 export interface SupportLeaveRequest {
   uuid: string; employeeName: string | null; employeeCode: string | null; leaveTypeName: string | null;
   startDate: string; endDate: string; daysCount: number; status: number;

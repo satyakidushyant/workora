@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Assets.Commands;
 public record CreateAssetCommand : AssetFields, IRequest<ApiResponse<AssetDetailDto>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 }

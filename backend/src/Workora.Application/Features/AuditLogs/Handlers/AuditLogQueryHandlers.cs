@@ -1,9 +1,11 @@
 using System.Globalization;
 using MediatR;
 using Workora.Application.Common.Export;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.AuditLogs.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Messages;
@@ -25,10 +27,12 @@ public class AuditLogQueryHandlers :
     private readonly IAuditLogRepository _logs;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public AuditLogQueryHandlers(IAuditLogRepository logs, ITenantContext tenant, IDateTimeProvider clock)
+    public AuditLogQueryHandlers(IAuditLogRepository logs, ITenantContext tenant, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _logs = logs;
         _tenant = tenant;
         _clock = clock;
@@ -46,12 +50,20 @@ public class AuditLogQueryHandlers :
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
+    // Maps entries with their company uuids (one query for the page).
+    private async Task<List<AuditLogDto>> DtosAsync(IEnumerable<AuditLog> entries, CancellationToken cancellationToken)
+    {
+        var list = entries.ToList();
+        var companies = await _ids.FindUuidsAsync<Company>(list.Where(a => a.CompanyId.HasValue).Select(a => a.CompanyId!.Value), cancellationToken);
+        return list.Select(a => AuditLogDto.From(a, companies)).ToList();
+    }
+
     /// <inheritdoc />
     public async Task<ApiResponse<AuditLogPageDto>> Handle(GetAuditLogsQuery request, CancellationToken cancellationToken)
     {
         if (!_tenant.HasTenant) return ApiResponse<AuditLogPageDto>.Fail(AuditLogMessages.NoTenant);
         var (items, total) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, Filter(request), request.PageNumber, request.PageSize, cancellationToken);
-        return ApiResponse<AuditLogPageDto>.Success(new AuditLogPageDto(items.Select(AuditLogDto.From).ToList(), total, request.PageNumber, request.PageSize));
+        return ApiResponse<AuditLogPageDto>.Success(new AuditLogPageDto(await DtosAsync(items, cancellationToken), total, request.PageNumber, request.PageSize));
     }
 
     /// <inheritdoc />
@@ -62,7 +74,7 @@ public class AuditLogQueryHandlers :
         if (total > AuditLimits.MaxExportRows) return ApiResponse<AuditExportFile>.Fail(AuditLogMessages.ExportTooLarge);
 
         var rows = new List<IReadOnlyList<object?>>();
-        foreach (var a in items.Select(AuditLogDto.From))
+        foreach (var a in await DtosAsync(items, cancellationToken))
         {
             var changes = string.Join("; ", a.Changes.Select(c => a.Action == AuditLimits.Updated ? $"{c.Field}: {c.Old} → {c.New}" : $"{c.Field}: {c.New ?? c.Old}"));
             rows.Add(new object?[] { a.At.ToOffset(India).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture), a.ActorEmail, a.ViaSupport ? "Yes" : "",
@@ -78,7 +90,7 @@ public class AuditLogQueryHandlers :
     {
         if (!_tenant.HasTenant) return ApiResponse<AuditLogDto>.Fail(AuditLogMessages.NoTenant);
         var entry = await _logs.GetAsync(_tenant.TenantId!.Value, request.Id, cancellationToken);
-        return entry == null ? ApiResponse<AuditLogDto>.Fail(AuditLogMessages.NotFound) : ApiResponse<AuditLogDto>.Success(AuditLogDto.From(entry));
+        return entry == null ? ApiResponse<AuditLogDto>.Fail(AuditLogMessages.NotFound) : ApiResponse<AuditLogDto>.Success((await DtosAsync([entry], cancellationToken))[0]);
     }
 
     /// <inheritdoc />
@@ -95,7 +107,7 @@ public class AuditLogQueryHandlers :
         if (!_tenant.HasTenant) return ApiResponse<IReadOnlyList<AuditLogDto>>.Fail(AuditLogMessages.NoTenant);
         var (items, _) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, new AuditLogFilter(EntityName: request.EntityName.Trim(), EntityId: request.EntityId.Trim()),
             1, HistoryLimit, cancellationToken);
-        return ApiResponse<IReadOnlyList<AuditLogDto>>.Success(items.Select(AuditLogDto.From).ToList());
+        return ApiResponse<IReadOnlyList<AuditLogDto>>.Success(await DtosAsync(items, cancellationToken));
     }
 
     /// <inheritdoc />

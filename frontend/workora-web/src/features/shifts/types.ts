@@ -1,8 +1,8 @@
 export interface Shift {
-  id: number;
-  uuid: string;
-  companyId: number;
-  branchId: number | null;
+  /** The shift's uuid (FR-AC.17). */
+  id: string;
+  companyId: string;
+  branchId: string | null;
   name: string;
   code: string;
   /** "HH:mm:ss" */
@@ -31,7 +31,7 @@ export interface ShiftInput {
   breakMinutes: number;
   halfDayHours: number | null;
   fullDayHours: number | null;
-  branchId: number | null;
+  branchId: string | null;
   description: string | null;
 }
 
@@ -49,7 +49,7 @@ export interface RosterRow {
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
-  shiftId: number;
+  shiftId: string;
   shiftName: string;
   shiftCode: string;
   startTime: string;
@@ -65,7 +65,7 @@ export type ShiftSwapStatusCode = keyof typeof ShiftSwapStatus;
 
 /** A shift as shown on a swap; times are "HH:mm:ss". */
 export interface ShiftSlot {
-  shiftId: number;
+  shiftId: string;
   name: string;
   code: string;
   startTime: string;
@@ -136,7 +136,7 @@ export type SwapAction = 'accept' | 'decline' | 'approve' | 'reject' | 'cancel';
 
 
 /** One day of a rotation's cycle; no shift means a day off. */
-export interface RotationDay { day: number; shiftId: number | null; shiftCode: string | null; shiftName: string | null }
+export interface RotationDay { day: number; shiftId: string | null; shiftCode: string | null; shiftName: string | null }
 
 /** A repeating cycle of shifts and days off (FR-20.2, FR-20.4). */
 export interface Rotation {
@@ -151,7 +151,7 @@ export interface Rotation {
   createdAt: string;
 }
 
-export interface RotationInput { name: string; description: string | null; days: (number | null)[] }
+export interface RotationInput { name: string; description: string | null; days: (string | null)[] }
 
 /** A person on a rotation. */
 export interface RotationMember {
@@ -172,7 +172,7 @@ export interface RotationAssignInput { employeeIds: number[]; startDate: string;
 
 export type RosterCellKind = 'shift' | 'off' | 'none';
 
-export interface RosterGridCell { date: string; kind: RosterCellKind; shiftId: number | null; shiftCode: string | null; shiftName: string | null }
+export interface RosterGridCell { date: string; kind: RosterCellKind; shiftId: string | null; shiftCode: string | null; shiftName: string | null }
 
 export interface RosterGridEmployee {
   employeeId: number;

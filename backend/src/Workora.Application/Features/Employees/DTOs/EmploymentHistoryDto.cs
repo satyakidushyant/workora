@@ -14,23 +14,23 @@ public class EmploymentHistoryDto
     /// <summary>Event type description.</summary>
     public string EventType { get; set; } = string.Empty;
 
-    /// <summary>Previous department ID.</summary>
-    public int? PreviousDepartmentId { get; set; }
+    /// <summary>Previous department uuid.</summary>
+    public Guid? PreviousDepartmentId { get; set; }
 
-    /// <summary>New department ID.</summary>
-    public int? NewDepartmentId { get; set; }
+    /// <summary>New department uuid.</summary>
+    public Guid? NewDepartmentId { get; set; }
 
-    /// <summary>Previous designation ID.</summary>
-    public int? PreviousDesignationId { get; set; }
+    /// <summary>Previous designation uuid.</summary>
+    public Guid? PreviousDesignationId { get; set; }
 
-    /// <summary>New designation ID.</summary>
-    public int? NewDesignationId { get; set; }
+    /// <summary>New designation uuid.</summary>
+    public Guid? NewDesignationId { get; set; }
 
-    /// <summary>Previous branch ID.</summary>
-    public int? PreviousBranchId { get; set; }
+    /// <summary>Previous branch uuid.</summary>
+    public Guid? PreviousBranchId { get; set; }
 
-    /// <summary>New branch ID.</summary>
-    public int? NewBranchId { get; set; }
+    /// <summary>New branch uuid.</summary>
+    public Guid? NewBranchId { get; set; }
 
     /// <summary>Notes on transition.</summary>
     public string? Notes { get; set; }

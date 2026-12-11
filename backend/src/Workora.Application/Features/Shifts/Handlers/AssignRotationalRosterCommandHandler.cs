@@ -36,7 +36,7 @@ public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotati
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AssignRotationalRosterCommand request, CancellationToken cancellationToken)
     {
-        var shift = await _shiftRepository.GetByIdAsync(request.ShiftId, cancellationToken);
+        var shift = await _shiftRepository.GetByUuidAsync(request.ShiftId, cancellationToken);
         if (shift == null)
         {
             return ApiResponse<bool>.Fail(ShiftMessages.NotFound);

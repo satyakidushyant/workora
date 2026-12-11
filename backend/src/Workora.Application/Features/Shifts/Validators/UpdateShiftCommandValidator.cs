@@ -15,7 +15,7 @@ public class UpdateShiftCommandValidator : AbstractValidator<UpdateShiftCommand>
     /// </summary>
     public UpdateShiftCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(ShiftMessages.ValidShiftIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(ShiftMessages.ValidShiftIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100).WithMessage(ShiftMessages.ShiftNameIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(ShiftMessages.ShiftCodeIsRequired);
         RuleFor(x => x.Description).MaximumLength(500);

@@ -49,20 +49,20 @@ public class EmployeeDto
     /// <summary>Date of hire.</summary>
     public DateOnly HireDate { get; set; }
 
-    /// <summary>Department ID.</summary>
-    public int DepartmentId { get; set; }
+    /// <summary>Department uuid.</summary>
+    public Guid DepartmentId { get; set; }
 
     /// <summary>Department name.</summary>
     public string? DepartmentName { get; set; }
 
-    /// <summary>Designation ID.</summary>
-    public int DesignationId { get; set; }
+    /// <summary>Designation uuid.</summary>
+    public Guid DesignationId { get; set; }
 
     /// <summary>Designation title.</summary>
     public string? DesignationTitle { get; set; }
 
-    /// <summary>Branch ID.</summary>
-    public int BranchId { get; set; }
+    /// <summary>Branch uuid.</summary>
+    public Guid BranchId { get; set; }
 
     /// <summary>Branch name.</summary>
     public string? BranchName { get; set; }

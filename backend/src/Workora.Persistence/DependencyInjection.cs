@@ -61,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<ITenantDataPurger, TenantDataPurger>();
         services.AddScoped<IPlatformMetricsReader, PlatformMetricsReader>();
         services.AddScoped<ISupportHandoffStore, SupportHandoffStore>();
+        services.AddScoped<IEntityIdResolver, EntityIdResolver>();
 
         services.AddScoped<IUnitOfWork>(provider => provider.GetRequiredService<AppDbContext>());
 

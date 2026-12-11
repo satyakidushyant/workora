@@ -1,9 +1,11 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.Expenses.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Constants.Messages;
@@ -23,11 +25,14 @@ public class ExpenseQueryHandlers :
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly ITenantContext _tenant;
     private readonly IFileStorageService _storage;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public ExpenseQueryHandlers(IExpenseClaimRepository claims, IExpenseReviewerResolver reviewers, ISelfServiceEmployeeResolver self,
-        ITenantContext tenant, IFileStorageService storage)
+        ITenantContext tenant, IFileStorageService storage,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _claims = claims;
         _reviewers = reviewers;
         _self = self;
@@ -39,7 +44,7 @@ public class ExpenseQueryHandlers :
     public async Task<ApiResponse<PagedResponse<ExpenseClaimDto>>> Handle(GetExpenseClaimsListQuery request, CancellationToken cancellationToken)
     {
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
-        var companyId = _tenant.ResolveCompanyId(request.CompanyId) ?? -1;
+        var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         if (!reviewer.IsFinance && reviewer.EmployeeId == null)
         {
             return ApiResponse<PagedResponse<ExpenseClaimDto>>.Success(

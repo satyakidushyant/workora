@@ -9,14 +9,14 @@ const silent = { silent: true };
 /** Shift definitions and assignments of the active company. */
 export const shiftsService = {
   list: async (q: ShiftQuery) => unwrap(await api.get<ApiResponse<PagedResult<Shift>>>(base, { params: q })),
-  create: async (companyId: number, input: ShiftInput) => unwrap(await api.post<ApiResponse<Shift>>(base, { companyId, ...input }, silent)),
-  update: async (id: number, input: ShiftInput) => unwrap(await api.put<ApiResponse<Shift>>(`${base}/${id}`, { id, ...input }, silent)),
-  remove: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/${id}`, silent)),
+  create: async (companyId: string, input: ShiftInput) => unwrap(await api.post<ApiResponse<Shift>>(base, { companyId, ...input }, silent)),
+  update: async (id: string, input: ShiftInput) => unwrap(await api.put<ApiResponse<Shift>>(`${base}/${id}`, { id, ...input }, silent)),
+  remove: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/${id}`, silent)),
 
   roster: async (year: number, month: number) => unwrap(await api.get<ApiResponse<RosterRow[]>>(`${base}/roster`, { params: { year, month } })),
-  assign: async (employeeId: number, shiftId: number, effectiveFrom: string, effectiveTo: string | null) =>
+  assign: async (employeeId: number, shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/assign`, { employeeId, shiftId, effectiveFrom, effectiveTo }, silent)),
-  assignMany: async (employeeIds: number[], shiftId: number, effectiveFrom: string, effectiveTo: string | null) =>
+  assignMany: async (employeeIds: number[], shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/roster/assign`, { employeeIds, shiftId, effectiveFrom, effectiveTo }, silent)),
   unassign: async (employeeId: number, effectiveTo: string) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/unassign`, { employeeId, effectiveTo }, silent)),

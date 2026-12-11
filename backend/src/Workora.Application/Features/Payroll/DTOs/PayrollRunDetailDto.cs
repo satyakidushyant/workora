@@ -11,7 +11,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 public record PayrollRunDetailDto(
     int Id,
     Guid Uuid,
-    int CompanyId,
+    Guid CompanyId,
     int PeriodMonth,
     int PeriodYear,
     PayrollStatus Status,
@@ -26,7 +26,7 @@ public record PayrollRunDetailDto(
     DateTimeOffset CreatedAt,
     PayrollRunType RunType = PayrollRunType.Regular,
     string? Reason = null,
-    int? BranchId = null,
+    Guid? BranchId = null,
     string? BranchName = null)
 {
     /// <summary>

@@ -4,29 +4,29 @@ import { ChevronRight } from 'lucide-react';
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@workora/shared/lib/utils';
 import { OrgChartMessages as Msg } from '../messages';
-import type { TreeNode } from '../tree';
+import type { NodeId, TreeNode } from '../tree';
 
 /**
  * Which nodes are open: the ones opened by hand plus the ones a search opens, minus the ones closed by hand. Open all and close all reset it; a search still opens the way to its matches.
  */
-export function useOpenNodes(initial: () => Set<number>, forced: Set<number>) {
+export function useOpenNodes(initial: () => Set<NodeId>, forced: Set<NodeId>) {
   const [open, setOpen] = useState(initial);
-  const [closed, setClosed] = useState<Set<number>>(() => new Set());
+  const [closed, setClosed] = useState<Set<NodeId>>(() => new Set());
   const shown = useMemo(() => new Set([...open, ...forced].filter((id) => !closed.has(id))), [open, forced, closed]);
-  const toggle = (id: number) => {
+  const toggle = (id: NodeId) => {
     const close = shown.has(id);
     setOpen((s) => { const n = new Set(s); if (close) n.delete(id); else n.add(id); return n; });
     setClosed((s) => { const n = new Set(s); if (close) n.add(id); else n.delete(id); return n; });
   };
-  const all = (ids: Iterable<number>) => { setOpen(new Set(ids)); setClosed(new Set()); };
+  const all = (ids: Iterable<NodeId>) => { setOpen(new Set(ids)); setClosed(new Set()); };
   const none = () => { setOpen(new Set()); setClosed(new Set()); };
   return { shown, toggle, all, none };
 }
 
 /** A keyboard-friendly nested list: each node with children has an open/close button; matches are marked and the focused node is scrolled to. */
 export function TreeView<T extends TreeNode>({ roots, childrenOf, open, onToggle, render, matches, focusId, label }: {
-  roots: T[]; childrenOf: Map<number, T[]>; open: Set<number>; onToggle: (id: number) => void; render: (node: T) => ReactNode;
-  matches: Set<number>; focusId: number | null; label: string;
+  roots: T[]; childrenOf: Map<NodeId, T[]>; open: Set<NodeId>; onToggle: (id: NodeId) => void; render: (node: T) => ReactNode;
+  matches: Set<NodeId>; focusId: NodeId | null; label: string;
 }) {
   const focused = useRef<HTMLDivElement | null>(null);
   useEffect(() => { focused.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, [focusId]);

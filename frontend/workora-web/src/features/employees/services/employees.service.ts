@@ -5,8 +5,8 @@ import type {
   BankDetailInput, CreateEmployeeInput, EmergencyContactInput, Employee, EmployeeDetail, EmployeeQuery, Lookup, PlacementInput, UpdateEmployeeInput,
 } from '../types';
 
-type Raw = { id: number; uuid: string; name?: string; title?: string; departmentId?: number };
-const toLookup = (r: Raw): Lookup => ({ id: r.id, uuid: r.uuid, name: r.name ?? r.title ?? '', departmentId: r.departmentId });
+type Raw = { id: string; name?: string; title?: string; departmentId?: string };
+const toLookup = (r: Raw): Lookup => ({ id: r.id, name: r.name ?? r.title ?? '', departmentId: r.departmentId });
 const base = '/api/v1/employees';
 const silent = { silent: true };
 
@@ -17,7 +17,7 @@ export const employeesService = {
   create: async (input: CreateEmployeeInput) => unwrap(await api.post<ApiResponse<Employee>>(base, input, silent)),
   update: async (id: number, input: UpdateEmployeeInput) => unwrap(await api.put<ApiResponse<Employee>>(`${base}/${id}`, { id, ...input }, silent)),
   transfer: async (id: number, input: PlacementInput) => unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/transfer`, { id, ...input }, silent)),
-  promote: async (id: number, newDesignationId: number, remarks?: string | null) =>
+  promote: async (id: number, newDesignationId: string, remarks?: string | null) =>
     unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/promote`, { id, newDesignationId, remarks: remarks || null }, silent)),
   terminate: async (id: number, terminationDate: string, reason?: string | null) =>
     unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/terminate`, { id, terminationDate, reason: reason || null }, silent)),

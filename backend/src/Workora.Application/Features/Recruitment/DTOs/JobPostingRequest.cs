@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 
 /// <summary>Body to create or change a job posting.</summary>
 public record JobPostingRequest(
-    int DepartmentId,
+    Guid DepartmentId,
     string Title,
     string Description,
     string Requirements,

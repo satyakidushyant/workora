@@ -4,10 +4,10 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.Shifts.DTOs;
 
 /// <summary>A shift as shown on a swap.</summary>
-public sealed record ShiftSlotDto(int ShiftId, string Name, string Code, TimeOnly StartTime, TimeOnly EndTime)
+public sealed record ShiftSlotDto(Guid ShiftId, string Name, string Code, TimeOnly StartTime, TimeOnly EndTime)
 {
     /// <summary>Maps a shift.</summary>
-    public static ShiftSlotDto From(Shift s) => new(s.Id, s.Name, s.Code, s.StartTime, s.EndTime);
+    public static ShiftSlotDto From(Shift s) => new(s.Uuid, s.Name, s.Code, s.StartTime, s.EndTime);
 }
 
 /// <summary>A swap request and what the caller may do with it.</summary>

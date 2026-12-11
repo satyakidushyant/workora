@@ -49,9 +49,9 @@ public class ShiftsController : ControllerBase
     /// <param name="id">The shift ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The shift details.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<ShiftDto>> GetShiftById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftDto>> GetShiftById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetShiftByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -72,9 +72,9 @@ public class ShiftsController : ControllerBase
     /// <param name="command">The update shift command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated shift.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
-    public async Task<ApiResponse<ShiftDto>> UpdateShift(int id, [FromBody] UpdateShiftCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftDto>> UpdateShift(Guid id, [FromBody] UpdateShiftCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -83,9 +83,9 @@ public class ShiftsController : ControllerBase
     /// <param name="id">The shift ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
-    public async Task<ApiResponse<bool>> DeleteShift(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteShift(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteShiftCommand(id), cancellationToken);
 
     /// <summary>
@@ -120,7 +120,7 @@ public class ShiftsController : ControllerBase
     /// <returns>List of employee shift roster entries.</returns>
     [HttpGet("roster")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] int? companyId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeRosterDto>>> GetRoster([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? companyId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetMonthlyShiftRosterQuery(companyId, month, year), cancellationToken);
 
     /// <summary>
@@ -133,7 +133,7 @@ public class ShiftsController : ControllerBase
     /// <returns>The days of the month and one row per employee, by name.</returns>
     [HttpGet("roster/grid")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<RosterGridDto>> GetRosterGrid([FromQuery] int month, [FromQuery] int year, [FromQuery] int? departmentId = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<RosterGridDto>> GetRosterGrid([FromQuery] int month, [FromQuery] int year, [FromQuery] Guid? departmentId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetRosterGridQuery(month, year, departmentId), cancellationToken);
 
     /// <summary>

@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { byMonth, nextHoliday, parseImport, policyBranchesText, weeklyDaysProblem, weeklyOffText } from './format';
 import type { Holiday } from './types';
 
-const h = (id: number, date: string, name = `H${id}`): Holiday => ({ id, name, date, type: 1, branchId: null, branchName: null, description: null });
+const h = (n: number, date: string, name = `H${n}`): Holiday => ({ id: `h-${n}`, name, date, type: 1, branchId: null, branchName: null, description: null });
 
 describe('byMonth', () => {
   it('groups by month in date order', () => {
     expect(byMonth([h(1, '2027-03-22'), h(2, '2027-01-26'), h(3, '2027-01-14')]).map(([m, list]) => [m, list.map((x) => x.id)]))
-      .toEqual([['January', [3, 2]], ['March', [1]]]);
+      .toEqual([['January', ['h-3', 'h-2']], ['March', ['h-1']]]);
   });
 });
 
@@ -22,7 +22,7 @@ describe('weeklyOffText', () => {
 
 describe('nextHoliday', () => {
   it('is the first one from today', () => {
-    expect(nextHoliday([h(1, '2027-03-22'), h(2, '2027-01-26')], '2027-01-26')?.id).toBe(2);
+    expect(nextHoliday([h(1, '2027-03-22'), h(2, '2027-01-26')], '2027-01-26')?.id).toBe('h-2');
     expect(nextHoliday([h(1, '2027-03-22')], '2027-04-01')).toBeNull();
   });
 });

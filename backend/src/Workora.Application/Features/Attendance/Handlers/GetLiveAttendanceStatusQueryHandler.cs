@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
@@ -19,6 +20,7 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
     private readonly IGenericRepository<AttendanceRecord> _attendanceRepository;
     private readonly IGenericRepository<Employee> _employeeRepository;
     private readonly ITenantContext _tenantContext;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetLiveAttendanceStatusQueryHandler"/> class.
@@ -26,8 +28,10 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
     public GetLiveAttendanceStatusQueryHandler(
         IGenericRepository<AttendanceRecord> attendanceRepository,
         IGenericRepository<Employee> employeeRepository,
-        ITenantContext tenantContext)
+        ITenantContext tenantContext,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
         _tenantContext = tenantContext;
@@ -38,7 +42,7 @@ public class GetLiveAttendanceStatusQueryHandler : IRequestHandler<GetLiveAttend
     /// </summary>
     public async Task<ApiResponse<LiveAttendanceStatusDto>> Handle(GetLiveAttendanceStatusQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = await _tenantContext.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
         var employeeQuery = _employeeRepository.GetQueryable().Where(e => e.IsActive);

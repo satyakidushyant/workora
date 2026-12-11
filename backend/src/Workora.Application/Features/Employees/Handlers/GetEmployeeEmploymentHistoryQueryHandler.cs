@@ -1,5 +1,7 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
 using Workora.Domain.Interfaces;
@@ -15,12 +17,14 @@ public class GetEmployeeEmploymentHistoryQueryHandler : IRequestHandler<GetEmplo
 {
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetEmployeeEmploymentHistoryQueryHandler"/> class.
     /// </summary>
-    public GetEmployeeEmploymentHistoryQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper)
+    public GetEmployeeEmploymentHistoryQueryHandler(IEmployeeRepository employeeRepository, IMapper mapper, IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _mapper = mapper;
     }
@@ -34,7 +38,9 @@ public class GetEmployeeEmploymentHistoryQueryHandler : IRequestHandler<GetEmplo
             return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Fail(EmployeeMessages.NotFound);
         }
 
-        var dtos = _mapper.Map<IReadOnlyList<EmploymentHistoryDto>>(employee.EmploymentHistory);
+        var rows = employee.EmploymentHistory.ToList();
+        var dtos = _mapper.Map<IReadOnlyList<EmploymentHistoryDto>>(rows);
+        await EmploymentHistoryUuids.FillAsync(_ids, rows, dtos, cancellationToken);
         return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Success(dtos);
     }
 }

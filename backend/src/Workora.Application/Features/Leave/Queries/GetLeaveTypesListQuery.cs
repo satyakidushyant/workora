@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Leave.Queries;
 /// <summary>
 /// Query to list all configured leave types.
 /// </summary>
-public record GetLeaveTypesListQuery(int? CompanyId = null) : IRequest<ApiResponse<IReadOnlyList<LeaveTypeDto>>>;
+public record GetLeaveTypesListQuery(Guid? CompanyId = null) : IRequest<ApiResponse<IReadOnlyList<LeaveTypeDto>>>;

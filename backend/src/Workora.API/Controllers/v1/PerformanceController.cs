@@ -38,7 +38,7 @@ public class PerformanceController : ControllerBase
     /// <returns>An API response with the review cycles.</returns>
     [HttpGet("cycles")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<IReadOnlyList<CycleDto>>> GetCycles([FromQuery] int? companyId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<CycleDto>>> GetCycles([FromQuery] Guid? companyId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCyclesQuery(companyId), cancellationToken);
 
     /// <summary>

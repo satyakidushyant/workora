@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Loans.Queries;
 public record GetLoansListQuery : PagedQueryBase, IRequest<ApiResponse<PagedResponse<LoanDto>>>
 {
     /// <summary>Company (defaults to the active one).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>Optional status filter.</summary>
     public LoanStatus? Status { get; init; }

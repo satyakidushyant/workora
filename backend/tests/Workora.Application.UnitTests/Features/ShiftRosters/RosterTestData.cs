@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 
@@ -50,8 +51,12 @@ internal static class RosterTestData
     {
         var shift = Domain.Entities.Shift.Create(ActiveCompany, code, code, new TimeOnly(9, 0), new TimeOnly(18, 0));
         shift.Id = id;
+        shift.Uuid = FakeEntityIdResolver.Uuid(id);
         return shift;
     }
+
+    /// <summary>The shift uuids of cycle days given by shift id (null for a day off).</summary>
+    public static List<Guid?> Days(params int?[] shiftIds) => shiftIds.Select(id => FakeEntityIdResolver.Uuid(id)).ToList();
 
     public static ShiftRoster Roster(int id, params int?[] days)
     {

@@ -130,7 +130,7 @@ export interface PolicyAckQuery {
   pageSize: number;
   searchTerm?: string;
   filter?: PolicyAckFilterCode;
-  departmentId?: number;
+  departmentId?: string;
 }
 
 export interface PolicyDetailsInput {

@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// Request payload for creating a leave type.
 /// </summary>
 public record CreateLeaveTypeRequestDto(
-    int CompanyId,
+    Guid CompanyId,
     string Name,
     string Code,
     decimal AnnualQuota,

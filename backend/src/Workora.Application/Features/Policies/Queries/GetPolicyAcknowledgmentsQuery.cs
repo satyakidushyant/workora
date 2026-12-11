@@ -16,5 +16,5 @@ public record GetPolicyAcknowledgmentsQuery : PagedQueryBase, IRequest<ApiRespon
     public PolicyAcknowledgmentFilter? Filter { get; init; }
 
     /// <summary>Only this department.</summary>
-    public int? DepartmentId { get; init; }
+    public Guid? DepartmentId { get; init; }
 }

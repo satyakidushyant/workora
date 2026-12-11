@@ -27,6 +27,14 @@ public class DesignationRepository : GenericRepository<Designation>, IDesignatio
     }
 
     /// <inheritdoc />
+    public async Task<Designation?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Designations
+            .Include(d => d.Department)
+            .FirstOrDefaultAsync(d => d.Uuid == uuid, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsTitleUniqueAsync(int departmentId, string title, int? excludeId = null, CancellationToken cancellationToken = default)
     {
         var normalizedTitle = title.Trim().ToLower();

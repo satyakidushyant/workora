@@ -14,6 +14,6 @@ public class AssignDepartmentHeadCommandValidator : AbstractValidator<AssignDepa
     /// </summary>
     public AssignDepartmentHeadCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(DepartmentMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(DepartmentMessages.ValidIdIsRequired);
     }
 }

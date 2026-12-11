@@ -2,8 +2,8 @@ using Workora.Domain.Enums;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>A company in the consolidated payroll view.</summary>
-public sealed record ConsolidatedCompanyRow(int Id, string Name);
+/// <summary>A company in the consolidated payroll view, with its uuid (the only id the API shows, FR-AC.17).</summary>
+public sealed record ConsolidatedCompanyRow(int Id, string Name, Guid Uuid);
 
 /// <summary>A payroll run of a company and month.</summary>
 public sealed record ConsolidatedRunRow(int Id, int CompanyId, int PeriodYear, int PeriodMonth, PayrollStatus Status, PayrollRunType RunType);

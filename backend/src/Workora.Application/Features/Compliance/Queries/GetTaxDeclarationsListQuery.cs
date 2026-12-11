@@ -12,7 +12,7 @@ namespace Workora.Application.Features.Compliance.Queries;
 public record GetTaxDeclarationsListQuery : PagedQueryBase, IRequest<ApiResponse<PagedResponse<TaxDeclarationDto>>>
 {
     /// <summary>Company to list (defaults to the active company).</summary>
-    public int? CompanyId { get; init; }
+    public Guid? CompanyId { get; init; }
 
     /// <summary>Tax year by its starting year (defaults to the current one).</summary>
     public int? FinancialYear { get; init; }

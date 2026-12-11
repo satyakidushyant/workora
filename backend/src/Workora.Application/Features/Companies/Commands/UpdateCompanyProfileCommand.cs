@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Companies.Commands;
 /// Command to update the primary company profile.
 /// </summary>
 public record UpdateCompanyProfileCommand(
-    int? CompanyId,
+    Guid? CompanyId,
     string Name,
     string? RegistrationNumber,
     string? TaxId,

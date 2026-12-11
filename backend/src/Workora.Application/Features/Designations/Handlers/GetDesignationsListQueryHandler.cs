@@ -1,8 +1,9 @@
-using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Designations.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -15,7 +16,7 @@ public class GetDesignationsListQueryHandler : IRequestHandler<GetDesignationsLi
 {
     private readonly IDesignationRepository _designationRepository;
     private readonly ITenantContext _tenantContext;
-    private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetDesignationsListQueryHandler"/> class.
@@ -23,33 +24,34 @@ public class GetDesignationsListQueryHandler : IRequestHandler<GetDesignationsLi
     public GetDesignationsListQueryHandler(
         IDesignationRepository designationRepository,
         ITenantContext tenantContext,
-        IMapper mapper)
+        IEntityIdResolver ids)
     {
         _designationRepository = designationRepository;
         _tenantContext = tenantContext;
-        _mapper = mapper;
+        _ids = ids;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<PagedResponse<DesignationDto>>> Handle(GetDesignationsListQuery request, CancellationToken cancellationToken)
     {
-        var targetCompanyId = _tenantContext.ResolveCompanyId(request.CompanyId);
+        var targetCompanyId = _tenantContext.ResolveCompanyId(await _ids.FilterIdAsync<Company>(request.CompanyId, cancellationToken));
+        var departmentId = await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken);
 
         var designations = await _designationRepository.GetPagedListAsync(
             request.PageNumber,
             request.PageSize,
             request.SearchTerm,
-            request.DepartmentId,
+            departmentId,
             targetCompanyId,
             cancellationToken);
 
         var totalCount = await _designationRepository.GetCountAsync(
             request.SearchTerm,
-            request.DepartmentId,
+            departmentId,
             targetCompanyId,
             cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<DesignationDto>>(designations);
+        var dtos = designations.Select(DesignationDto.From).ToList();
         var paged = new PagedResponse<DesignationDto>(dtos, totalCount, request.PageNumber, request.PageSize);
 
         return ApiResponse<PagedResponse<DesignationDto>>.Success(paged);

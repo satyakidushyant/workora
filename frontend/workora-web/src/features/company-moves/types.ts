@@ -3,15 +3,21 @@ export interface MoveChoice {
   name: string;
 }
 
+/** A department or branch to choose, by uuid (FR-AC.17). */
+export interface MoveRef {
+  id: string;
+  name: string;
+}
+
 export interface MoveTarget {
-  companyId: number;
+  companyId: string;
   name: string;
   code: string;
   lastPaidMonth: string | null;
   earliestDate: string;
-  departments: MoveChoice[];
-  designations: { id: number; title: string; departmentId: number }[];
-  branches: MoveChoice[];
+  departments: MoveRef[];
+  designations: { id: string; title: string; departmentId: string }[];
+  branches: MoveRef[];
   managers: MoveChoice[];
   structures: MoveChoice[];
 }
@@ -31,7 +37,7 @@ export interface CompanyMoveResult {
   previousEmployeeId: number;
   employeeId: number;
   employeeCode: string;
-  companyId: number;
+  companyId: string;
   companyName: string;
   moveDate: string;
 }
@@ -39,7 +45,7 @@ export interface CompanyMoveResult {
 export interface EmployeeRecord {
   employeeId: number;
   employeeCode: string;
-  companyId: number;
+  companyId: string;
   companyName: string;
   hireDate: string;
   leftOn: string | null;
@@ -48,11 +54,11 @@ export interface EmployeeRecord {
 }
 
 export interface MoveEmployeeInput {
-  targetCompanyId: number;
+  targetCompanyId: string;
   moveDate: string;
-  departmentId: number;
-  designationId: number;
-  branchId: number;
+  departmentId: string;
+  designationId: string;
+  branchId: string;
   managerId: number | null;
   salaryStructureId: number | null;
   baseSalary: number | null;

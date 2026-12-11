@@ -6,6 +6,7 @@ using Workora.Application.Features.Holidays.Commands;
 using Workora.Application.Features.Holidays.Common;
 using Workora.Application.Features.Holidays.Handlers;
 using Workora.Application.Features.Holidays.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 
@@ -45,13 +46,17 @@ public class WeeklyOffPolicyTests
     {
         var b = Domain.Entities.Branch.Create(Company, name, name[..3], name);
         Set(b, "Id", id);
+        b.Uuid = FakeEntityIdResolver.Uuid(id);
         return b;
     }
+
+    private static Guid[] U(params int[] ids) => ids.Select(FakeEntityIdResolver.Uuid).ToArray();
 
     private static WeeklyOffPolicy Policy(int id, string name, string days, int company = Company)
     {
         var p = WeeklyOffPolicy.Create(company, name, days);
         Set(p, "Id", id);
+        p.Uuid = FakeEntityIdResolver.Uuid(id);
         return p;
     }
 
@@ -60,7 +65,7 @@ public class WeeklyOffPolicyTests
     [Fact]
     public async Task Adding_a_policy_assigns_its_branches()
     {
-        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand(" Six-day week ", new[] { DayOfWeek.Sunday }, true, new[] { 2, 1 }), CancellationToken.None);
+        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand(" Six-day week ", new[] { DayOfWeek.Sunday }, true, U(2, 1)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         result.Data!.Name.Should().Be("Six-day week");
@@ -72,7 +77,7 @@ public class WeeklyOffPolicyTests
     [Fact]
     public async Task A_branch_of_another_company_is_refused()
     {
-        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand("Ops", new[] { DayOfWeek.Sunday }, false, new[] { 1, 99 }), CancellationToken.None);
+        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand("Ops", new[] { DayOfWeek.Sunday }, false, U(1, 99)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Errors.Should().Contain(e => e.Field == "BranchIds");
@@ -84,7 +89,7 @@ public class WeeklyOffPolicyTests
     {
         _policies.Setup(p => p.IsNameTakenAsync(Company, "Ops", null, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand("Ops", new[] { DayOfWeek.Sunday }, false, Array.Empty<int>()), CancellationToken.None);
+        var result = await Handler().Handle(new CreateWeeklyOffPolicyCommand("Ops", new[] { DayOfWeek.Sunday }, false, Array.Empty<Guid>()), CancellationToken.None);
 
         result.Errors.Should().Contain(e => e.Field == "Name");
     }
@@ -93,12 +98,12 @@ public class WeeklyOffPolicyTests
     public async Task Saving_moves_branches_left_out_back_to_the_company_days()
     {
         var policy = Policy(7, "Ops", "Sunday");
-        _policies.Setup(p => p.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(policy);
+        _policies.Setup(p => p.GetByUuidAsync(policy.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(policy);
         _branches[0].AssignWeeklyOffPolicy(7);
         _branches[1].AssignWeeklyOffPolicy(7);
         _branches[2].AssignWeeklyOffPolicy(8);
 
-        var result = await Handler().Handle(new UpdateWeeklyOffPolicyCommand(7, "Ops", new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }, false, new[] { 2, 3 }), CancellationToken.None);
+        var result = await Handler().Handle(new UpdateWeeklyOffPolicyCommand(policy.Uuid, "Ops", new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }, false, U(2, 3)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         policy.Days.Should().Be("Saturday,Sunday");
@@ -108,11 +113,12 @@ public class WeeklyOffPolicyTests
     [Fact]
     public async Task Another_companys_policy_is_not_found()
     {
-        _policies.Setup(p => p.GetByIdAsync(9, It.IsAny<CancellationToken>())).ReturnsAsync(Policy(9, "Theirs", "Sunday", company: 4));
+        var theirs = Policy(9, "Theirs", "Sunday", company: 4);
+        _policies.Setup(p => p.GetByUuidAsync(theirs.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(theirs);
 
-        (await Handler().Handle(new UpdateWeeklyOffPolicyCommand(9, "Mine", new[] { DayOfWeek.Sunday }, false, Array.Empty<int>()), CancellationToken.None))
+        (await Handler().Handle(new UpdateWeeklyOffPolicyCommand(theirs.Uuid, "Mine", new[] { DayOfWeek.Sunday }, false, Array.Empty<Guid>()), CancellationToken.None))
             .IsSuccess.Should().BeFalse();
-        (await Handler().Handle(new DeleteWeeklyOffPolicyCommand(9), CancellationToken.None)).IsSuccess.Should().BeFalse();
+        (await Handler().Handle(new DeleteWeeklyOffPolicyCommand(theirs.Uuid), CancellationToken.None)).IsSuccess.Should().BeFalse();
         _policies.Verify(p => p.Remove(It.IsAny<WeeklyOffPolicy>()), Times.Never);
     }
 
@@ -120,11 +126,11 @@ public class WeeklyOffPolicyTests
     public async Task Removing_a_policy_frees_its_branches()
     {
         var policy = Policy(7, "Ops", "Sunday");
-        _policies.Setup(p => p.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(policy);
+        _policies.Setup(p => p.GetByUuidAsync(policy.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(policy);
         _branches[0].AssignWeeklyOffPolicy(7);
         _branches[2].AssignWeeklyOffPolicy(8);
 
-        var result = await Handler().Handle(new DeleteWeeklyOffPolicyCommand(7), CancellationToken.None);
+        var result = await Handler().Handle(new DeleteWeeklyOffPolicyCommand(policy.Uuid), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         _branches.Select(b => b.WeeklyOffPolicyId).Should().Equal(null, null, 8);
@@ -167,9 +173,9 @@ public class WeeklyOffPolicyTests
     [InlineData("Ops", new[] { DayOfWeek.Sunday }, false, new[] { 1, 1 }, "BranchIds")]
     public void Checks_the_name_days_and_branches(string name, DayOfWeek[] days, bool alternate, int[] branches, string field)
     {
-        new CreateWeeklyOffPolicyCommandValidator().Validate(new CreateWeeklyOffPolicyCommand(name, days, alternate, branches))
+        new CreateWeeklyOffPolicyCommandValidator().Validate(new CreateWeeklyOffPolicyCommand(name, days, alternate, U(branches)))
             .Errors.Should().Contain(e => e.PropertyName == field);
-        new UpdateWeeklyOffPolicyCommandValidator().Validate(new UpdateWeeklyOffPolicyCommand(1, name, days, alternate, branches))
+        new UpdateWeeklyOffPolicyCommandValidator().Validate(new UpdateWeeklyOffPolicyCommand(FakeEntityIdResolver.Uuid(1), name, days, alternate, U(branches)))
             .Errors.Should().Contain(e => e.PropertyName == field);
     }
 }

@@ -8,4 +8,4 @@ namespace Workora.Application.Features.ShiftRosters.Queries;
 /// <param name="Month">The month (1-12).</param>
 /// <param name="Year">The year.</param>
 /// <param name="DepartmentId">Only this department, when given.</param>
-public record GetRosterGridQuery(int Month, int Year, int? DepartmentId) : IRequest<ApiResponse<RosterGridDto>>;
+public record GetRosterGridQuery(int Month, int Year, Guid? DepartmentId) : IRequest<ApiResponse<RosterGridDto>>;

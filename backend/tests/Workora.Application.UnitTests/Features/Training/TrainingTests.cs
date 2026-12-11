@@ -160,7 +160,7 @@ public class TrainingTests
         new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(1, TrainingProgramMove.Cancel, " ")).IsValid.Should().BeFalse();
         new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(1, TrainingProgramMove.Publish)).IsValid.Should().BeTrue();
         new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(1, Array.Empty<int>(), null)).IsValid.Should().BeFalse();
-        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(1, Array.Empty<int>(), 2)).IsValid.Should().BeTrue();
+        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(1, Array.Empty<int>(), Guid.NewGuid())).IsValid.Should().BeTrue();
         new GiveTrainingFeedbackCommandValidator().Validate(new GiveTrainingFeedbackCommand(1, 0, null)).IsValid.Should().BeFalse();
         new RecordTrainingOutcomeCommandValidator().Validate(new RecordTrainingOutcomeCommand(1, true, -1)).IsValid.Should().BeFalse();
     }

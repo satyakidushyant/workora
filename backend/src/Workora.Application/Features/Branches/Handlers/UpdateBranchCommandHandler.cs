@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Branches.Commands;
 using Workora.Application.Features.Branches.DTOs;
@@ -15,31 +14,28 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, A
 {
     private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly IMapper _mapper;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateBranchCommandHandler"/> class.
     /// </summary>
     public UpdateBranchCommandHandler(
         IBranchRepository branchRepository,
-        IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IUnitOfWork unitOfWork)
     {
         _branchRepository = branchRepository;
         _unitOfWork = unitOfWork;
-        _mapper = mapper;
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<BranchDto>> Handle(UpdateBranchCommand request, CancellationToken cancellationToken)
     {
-        var branch = await _branchRepository.GetByIdAsync(request.Id, cancellationToken);
+        var branch = await _branchRepository.GetDetailAsync(request.Id, cancellationToken);
         if (branch == null)
         {
             return ApiResponse<BranchDto>.Fail(BranchMessages.NotFound);
         }
 
-        var isUnique = await _branchRepository.IsCodeUniqueAsync(branch.CompanyId, request.Code, request.Id, cancellationToken);
+        var isUnique = await _branchRepository.IsCodeUniqueAsync(branch.CompanyId, request.Code, branch.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<BranchDto>.Fail(BranchMessages.CodeAlreadyExists);
@@ -58,7 +54,6 @@ public class UpdateBranchCommandHandler : IRequestHandler<UpdateBranchCommand, A
         _branchRepository.Update(branch);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<BranchDto>(branch);
-        return ApiResponse<BranchDto>.Success(dto, BranchMessages.Updated);
+        return ApiResponse<BranchDto>.Success(BranchDto.From(branch), BranchMessages.Updated);
     }
 }

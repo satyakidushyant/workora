@@ -211,7 +211,7 @@ function BranchesContent() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(b) => b.uuid}
+          rowKey={(b) => b.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}
