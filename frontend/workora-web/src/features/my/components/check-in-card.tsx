@@ -65,10 +65,10 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
   const note = captureNote(options);
 
   return (
-    <Card className="p-5">
+    <Card className="h-full p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{fromYesterday ? `Shift of ${formatDate(record!.attendanceDate, 'EEE dd MMM')}` : 'Today'}</h2>
+          <h2 className="text-xl font-normal tracking-tight text-slate-900 dark:text-slate-100">{fromYesterday ? `Shift of ${formatDate(record!.attendanceDate, 'EEE dd MMM')}` : 'Today'}</h2>
           <p className="text-xs text-slate-500">{record?.shiftName ? `${record.shiftName} shift` : 'No shift assigned'}</p>
         </div>
         {record && <AttendanceBadge status={record.status} />}
@@ -81,12 +81,12 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
         <p className="mt-4 text-sm text-red-600">{error.message} <button type="button" className="underline" onClick={() => mutate()}>Try again</button></p>
       ) : (
         <>
-          <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
-            <div><dt className="text-xs text-slate-500">In</dt><dd className="text-lg font-semibold tabular-nums">{formatTime(record?.checkInTime)}</dd></div>
-            <div><dt className="text-xs text-slate-500">Out</dt><dd className="text-lg font-semibold tabular-nums">{record ? formatCheckOut(record.checkOutTime, record.attendanceDate) : '—'}</dd></div>
-            <div><dt className="text-xs text-slate-500">Worked</dt><dd className="text-lg font-semibold tabular-nums">{formatHours(record?.workingHours)}</dd></div>
+          <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
+            <div><dt className="text-xs text-slate-500">In</dt><dd className="text-3xl font-extralight tracking-tight tabular-nums">{formatTime(record?.checkInTime)}</dd></div>
+            <div><dt className="text-xs text-slate-500">Out</dt><dd className="text-3xl font-extralight tracking-tight tabular-nums">{record ? formatCheckOut(record.checkOutTime, record.attendanceDate) : '—'}</dd></div>
+            <div><dt className="text-xs text-slate-500">Worked</dt><dd className="text-3xl font-extralight tracking-tight tabular-nums">{formatHours(record?.workingHours)}</dd></div>
           </dl>
-          <div className="mt-4">
+          <div className="mt-6">
             {!checkedIn && <Button onClick={() => punch('in')} loading={busy && !camera}><LogIn className="h-4 w-4" /> Check in</Button>}
             {checkedIn && !checkedOut && <Button onClick={() => punch('out')} loading={busy && !camera}><LogOut className="h-4 w-4" /> Check out</Button>}
             {checkedOut && (

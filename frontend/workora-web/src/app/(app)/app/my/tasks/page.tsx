@@ -57,7 +57,7 @@ function MyTasks() {
         <div role="tablist" aria-label="Which tasks" className="mb-4 inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-800">
           {([['assigned', 'Assigned to me'], ['created', 'Assigned by me']] as const).map(([v, label]) => (
             <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
-              className={cn('rounded-md px-3 py-1.5 text-sm', view === v ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
+              className={cn('rounded-full px-3 py-1.5 text-sm', view === v ? 'bg-brand-600 text-white on-brand' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
               {label}
             </button>
           ))}

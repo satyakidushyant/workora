@@ -5,7 +5,7 @@ import useSWR from 'swr';
 import { ChevronRight, Download } from 'lucide-react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
-import { Card, CardHeader } from '@workora/shared/components/ui/card';
+import { Card, CardArrow, CardHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
@@ -29,20 +29,20 @@ import { dashboardService, type MyDashboard } from '../services/dashboard.servic
 function PayslipCard({ d }: { d: MyDashboard }) {
   const p = d.latestPayslip;
   return (
-    <Card>
+    <Card className="flex h-full flex-col">
       <CardHeader title="Latest payslip" description={p ? periodLabel(p.month, p.year) : 'No payslip yet.'}
-        actions={<Link href="/app/my/payslips" className="text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">All payslips</Link>} />
+        actions={<CardArrow href="/app/my/payslips" label="All payslips" />} />
       {p && (
-        <div className="space-y-3 p-4">
+        <div className="flex flex-1 flex-col gap-4 p-6">
           <div>
             <p className="text-sm text-slate-500">Net pay</p>
-            <p className="text-2xl font-semibold tabular-nums text-slate-900 dark:text-slate-50">{formatMoney(p.netPay)}</p>
+            <p className="text-4xl font-extralight tracking-tight tabular-nums text-slate-900 dark:text-slate-50">{formatMoney(p.netPay)}</p>
           </div>
           <dl className="grid grid-cols-2 gap-2 text-sm">
             <dt className="text-slate-500">Gross</dt><dd className="text-right tabular-nums">{formatMoney(p.grossPay)}</dd>
             <dt className="text-slate-500">Deductions</dt><dd className="text-right tabular-nums">{formatMoney(p.deductions)}</dd>
           </dl>
-          <div className="flex items-center justify-between">
+          <div className="mt-auto flex items-center justify-between">
             <Badge tone={p.paymentStatus === 2 ? 'success' : p.paymentStatus === 3 ? 'danger' : 'warning'}>{PaymentStatus[p.paymentStatus]}</Badge>
             <Button variant="secondary" size="sm" onClick={() => payrollService.myPayslipPdf(p.id)}>
               <Download className="h-4 w-4" aria-hidden /> PDF
@@ -60,12 +60,12 @@ function RequestsCard({ d }: { d: MyDashboard }) {
   return (
     <Card>
       <CardHeader title="My requests waiting" description={d.pending.total === 0 ? 'Nothing is waiting for a decision.' : `${formatNumber(d.pending.total)} waiting for a decision`} />
-      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+      <ul className="p-2">
         {rows.map((r) => {
           const count = d.pending[r.key];
           return (
             <li key={r.key}>
-              <Link href={r.href} className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-slate-900">
+              <Link href={r.href} className="flex items-center justify-between rounded-2xl px-4 py-2.5 text-sm hover:bg-brand-50 dark:hover:bg-white/5">
                 <span className={count > 0 ? 'text-slate-900 dark:text-slate-100' : 'text-slate-500'}>{r.label}</span>
                 <span className="flex items-center gap-2">
                   {count > 0 ? <Badge tone="warning">{formatNumber(count)}</Badge> : <span className="text-slate-400">0</span>}
@@ -96,14 +96,14 @@ export function EmployeeDashboard() {
   if (!linked) return <NotLinked />;
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         {hasAttendance && <div className="lg:col-span-2"><CheckInCard canPunch={canPunch} /></div>}
         {hasPayroll && canSeePay && (error ? null : isLoading || !data ? <Skeleton className="h-48" /> : <PayslipCard d={data} />)}
       </div>
       {error && <ErrorState message={error.message} onRetry={() => mutate()} />}
       {hasLeave && canApply && (
         <section aria-labelledby="my-leave-title" className="space-y-3">
-          <h2 id="my-leave-title" className="text-sm font-semibold text-slate-900 dark:text-slate-100">Leave balance {balances.data?.[0]?.yearName ?? ''}</h2>
+          <h2 id="my-leave-title" className="text-lg font-normal tracking-tight text-slate-900 dark:text-slate-100">Leave balance {balances.data?.[0]?.yearName ?? ''}</h2>
           {balances.error ? <p className="text-sm text-red-600">{balances.error.message}</p> : <BalanceCards balances={balances.data} loading={balances.isLoading} />}
         </section>
       )}

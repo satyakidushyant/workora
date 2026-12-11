@@ -8,28 +8,35 @@ import { RoleBadge } from './role-badge';
 import { Sidebar } from './sidebar';
 import { UserMenu } from './user-menu';
 
+/** Round white button used in the header (menu, bell, account). */
+export const roundButton =
+  'relative flex h-10 w-10 shrink-0 items-center justify-center glass-thin rounded-full text-slate-700 transition hover:bg-white/80 dark:text-slate-200 dark:hover:bg-white/15';
+
 /**
- * Page frame used by both apps: sidebar, optional banners, top bar and content.
+ * Page frame used by both apps: the floating sidebar (a drawer on narrow screens), optional banners, the header
+ * and the content. `headerStart` sits at the left of the header (the tenant portal puts the organization and
+ * company switcher there); `headerEnd` sits before the account menu (the portal puts the notification bell there).
  * `contentKey` remounts the page when it changes (the tenant portal passes the active company).
- * `headerEnd` sits before the account menu (the tenant portal puts the notification bell there).
  */
 export function AppShell({ navigation, homeLabel, banners, headerStart, headerEnd, contentKey, children }: {
   navigation: NavGroup[]; homeLabel: string; banners?: ReactNode; headerStart?: ReactNode; headerEnd?: ReactNode; contentKey?: string; children: ReactNode;
 }) {
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen">
       <Sidebar groups={navigation} homeLabel={homeLabel} />
-      <div className="lg:pl-64">
+      <div className="lg:pl-[17.5rem]">
         {banners}
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur dark:border-slate-800 dark:bg-slate-950/90 sm:px-6">
-          <button onClick={toggleSidebar} className="rounded-md p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Open menu">
-            <Menu className="h-5 w-5" />
-          </button>
-          {headerStart}
-          <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
+        <header className="sticky top-0 z-20 px-3 pt-3 sm:px-5 lg:pl-2 lg:pr-5">
+          <div className="flex h-16 items-center gap-3 glass rounded-full pl-3 pr-2 sm:pl-5">
+            <button onClick={toggleSidebar} className={`${roundButton} lg:hidden`} aria-label="Open menu">
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="flex min-w-0 items-center gap-3">{headerStart ?? <span className="truncate text-sm text-slate-600 dark:text-slate-300">{homeLabel}</span>}</div>
+            <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
+          </div>
         </header>
-        <main key={contentKey} className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
+        <main key={contentKey} className="mx-auto max-w-[1400px] px-4 pb-12 pt-7 sm:px-6 lg:pl-3 lg:pr-6 lg:pt-8">{children}</main>
       </div>
     </div>
   );

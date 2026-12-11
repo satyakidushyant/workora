@@ -28,14 +28,14 @@ export function NotificationBell() {
   return (
     <Menu.Root open={open} onOpenChange={setOpen}>
       <Menu.Trigger aria-label={badge ? Msg.OpenWithUnread(unread) : Msg.Open}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+        className="relative flex h-10 w-10 items-center justify-center glass-thin rounded-full text-slate-700 hover:bg-white/80 dark:text-slate-200 dark:hover:bg-white/15">
         <Bell className="h-5 w-5" />
         {badge && (
           <span className="absolute -right-0.5 -top-0.5 min-w-[1.125rem] rounded-full bg-red-600 px-1 text-center text-[10px] font-semibold leading-[1.125rem] text-white">{badge}</span>
         )}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className="z-50 w-[22rem] max-w-[calc(100vw-1rem)] rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <Menu.Content align="end" sideOffset={6} className="z-50 w-[22rem] max-w-[calc(100vw-1rem)] glass-thick overflow-hidden rounded-3xl">
           <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2 dark:border-slate-700">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{Msg.Title}</p>
             {unread > 0 && (

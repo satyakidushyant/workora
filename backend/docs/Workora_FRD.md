@@ -1115,6 +1115,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 
 **As built (2026-12-10), employee dashboard (employee part of FR-AC.11):** every employee's Dashboard shows the punch clock, their latest payslip (net, gross, deductions, payment status, PDF), their leave balances and their own requests still waiting for a decision, each linking to their own list. Admin users who are also employees see the same under "Your day" below the organization dashboard.
 
+**As built (2026-12-11), new look for the portal and admin panel (FR-AC.10, FR-AC.11):** both apps use frosted-glass panels on a soft colour background, the Outfit font, rounded cards, pill buttons and tabs, charcoal for main actions and honey yellow as the accent, with a matching dark theme. The menu is a floating glass sidebar whose groups fold (the group of the open page starts open; a drawer on phones), beside a rounded header with the organization, company switcher, bell, role and account. The organization dashboard now shows today's attendance as one strip (in today, on leave, not in yet), large figures for employees, requests waiting and open vacancies, an attendance ring, the latest payroll with open job postings, plan usage for the owner, and the requests waiting in one dark card. Only figures the dashboard already had are shown.
+
 ### 4.4 Data Isolation Requirements
 
 | FR ID | Requirement Description | Priority |

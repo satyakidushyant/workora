@@ -28,7 +28,7 @@ export function SubscriptionBanner() {
   if (!text) return null;
 
   return (
-    <div className={danger ? 'bg-red-600 px-4 py-2 text-sm text-white' : 'bg-brand-600 px-4 py-2 text-sm text-white'}>
+    <div className={danger ? 'bg-red-600 px-4 py-2 text-sm text-white' : 'bg-brand-300 px-4 py-2 text-sm text-slate-900'}>
       {text}{' '}
       {isAdmin && <Link href="/app/organization" className="font-medium underline">See subscription</Link>}
     </div>

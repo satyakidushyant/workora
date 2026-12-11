@@ -13,15 +13,15 @@ export function UserMenu() {
   const { theme, toggleTheme } = useUiStore();
   if (!me) return null;
 
-  const item = 'flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-slate-100 dark:text-slate-200 dark:data-[highlighted]:bg-slate-800';
+  const item = 'flex cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-brand-100 dark:text-slate-200 dark:data-[highlighted]:bg-white/10';
 
   return (
     <Menu.Root>
-      <Menu.Trigger aria-label="Account menu" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700 dark:bg-brand-900 dark:text-brand-200">
+      <Menu.Trigger aria-label="Account menu" className="flex h-10 w-10 items-center justify-center glass-thin rounded-full text-sm font-medium text-slate-800 hover:bg-white/80 dark:text-slate-100">
         {initials(me.firstName, me.lastName)}
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className="z-50 min-w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
+        <Menu.Content align="end" sideOffset={6} className="z-50 min-w-60 glass-thick rounded-3xl p-2">
           <div className="px-2 py-2">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{me.firstName} {me.lastName}</p>
             <p className="truncate text-xs text-slate-500">{me.email}</p>

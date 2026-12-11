@@ -8,7 +8,7 @@ import { cn } from '../../lib/utils';
 export function LinkTabs({ tabs, label }: { tabs: { href: string; label: string; prefix?: boolean }[]; label: string }) {
   const pathname = usePathname();
   return (
-    <nav aria-label={label} className="mb-6 flex gap-1 border-b border-slate-200 dark:border-slate-800">
+    <nav aria-label={label} className="mb-6 inline-flex max-w-full flex-wrap gap-1 glass-thin rounded-full p-1">
       {tabs.map((t) => {
         const current = t.prefix ? pathname.startsWith(t.href) : pathname === t.href;
         return (
@@ -17,10 +17,10 @@ export function LinkTabs({ tabs, label }: { tabs: { href: string; label: string;
             href={t.href}
             aria-current={current ? 'page' : undefined}
             className={cn(
-              '-mb-px border-b-2 px-3 py-2 text-sm font-medium',
+              'rounded-full px-4 py-1.5 text-sm transition-colors',
               current
-                ? 'border-brand-600 text-brand-700 dark:text-brand-300'
-                : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-700 dark:hover:text-slate-300',
+                ? 'bg-brand-600 text-white on-brand shadow-sm'
+                : 'text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-300 dark:hover:bg-white/10',
             )}
           >
             {t.label}

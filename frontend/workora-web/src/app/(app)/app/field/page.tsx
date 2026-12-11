@@ -117,7 +117,7 @@ function FieldTeam() {
         <div role="tablist" className="inline-flex rounded-md border border-slate-200 p-0.5 dark:border-slate-800">
           {(['board', 'map', 'visits', 'travel'] as const).map((t) => (
             <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
-              className={cn('rounded px-3 py-1.5 text-sm font-medium', tab === t ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
+              className={cn('rounded-full px-3 py-1.5 text-sm font-medium', tab === t ? 'bg-brand-600 text-white on-brand' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800')}>
               {t === 'board' ? Msg.Board : t === 'map' ? Msg.MapTab : t === 'visits' ? Msg.VisitList : Msg.TravelTab}
             </button>
           ))}

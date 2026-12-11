@@ -7,7 +7,7 @@ export function Spinner({ className, label = 'Loading' }: { className?: string; 
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-slate-200 dark:bg-slate-800', className)} />;
+  return <div className={cn('animate-pulse rounded-2xl bg-slate-900/[0.06] dark:bg-white/[0.06]', className)} />;
 }
 
 export function FullPageSpinner() {
@@ -44,10 +44,10 @@ export function Alert({ tone = 'warning', title, children, action }: { tone?: 'w
   const styles = {
     warning: 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200',
     danger: 'border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
-    info: 'border-brand-200 bg-brand-50 text-brand-900 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-200',
+    info: 'border-brand-200 bg-brand-50 text-slate-900 dark:border-brand-900 dark:bg-brand-950 dark:text-brand-200',
   }[tone];
   return (
-    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm', styles)}>
+    <div role="alert" className={cn('flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm', styles)}>
       <div>
         <p className="font-medium">{title}</p>
         {children && <div className="mt-0.5 opacity-90">{children}</div>}
