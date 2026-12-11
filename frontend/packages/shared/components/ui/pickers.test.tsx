@@ -68,3 +68,28 @@ describe('glass date', () => {
     expect(screen.getByLabelText('From')).toHaveValue('2026-12-24');
   });
 });
+
+describe('glass time', () => {
+  it('reads times', async () => {
+    const { parseTime, timeValue } = await import('./pickers');
+    expect(parseTime('18:05')).toEqual({ h: 18, m: 5, rest: '' });
+    expect(parseTime('24:00')).toBeNull();
+    expect(timeValue(7, 3)).toBe('07:03');
+  });
+  it('writes picked hour, minute and AM/PM into the input', () => {
+    const changed = vi.fn();
+    render(<Input type="time" aria-label="Start" defaultValue="09:30" onChange={(e) => changed(e.target.value)} />);
+    fireEvent.keyDown(screen.getByLabelText('Start'), { key: 'ArrowDown', altKey: true });
+    const minute = screen.getByRole('listbox', { name: 'Minute' });
+    fireEvent.click(within(minute).getByRole('option', { name: '45' }));
+    expect(changed).toHaveBeenLastCalledWith('09:45');
+    const half = screen.queryByRole('listbox', { name: 'AM or PM' });
+    if (half) {
+      fireEvent.click(within(half).getByRole('option', { name: 'PM' }));
+      expect(changed).toHaveBeenLastCalledWith('21:45');
+    } else {
+      fireEvent.click(within(screen.getByRole('listbox', { name: 'Hour' })).getByRole('option', { name: '21' }));
+      expect(changed).toHaveBeenLastCalledWith('21:45');
+    }
+  });
+});

@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useRef, type ForwardedRef, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
-import { useCoarsePointer, useGlassDate, useGlassSelect } from './pickers';
+import { useCoarsePointer, useGlassDate, useGlassSelect, useGlassTime } from './pickers';
 
 /** One ref for our own use that also feeds the caller's ref (react-hook-form's register passes one). */
 function useMergedRef<T>(outer: ForwardedRef<T>) {
@@ -20,21 +20,26 @@ const control =
 
 const calendar = "[&::-webkit-calendar-picker-indicator]:hidden bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9 bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E\")]";
 
+const clock = "[&::-webkit-calendar-picker-indicator]:hidden bg-[length:16px] bg-[right_0.75rem_center] bg-no-repeat pr-9 bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E\")]";
+
 const chevron = "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]";
 
-/** A text-like field. A date field opens the glass calendar on desktop; phones keep their own date picker. */
+/** A text-like field. Date and time fields open glass pickers on desktop; phones keep their own. */
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, onMouseDown, onKeyDown, ...props }, ref) => {
   const [inner, setRef] = useMergedRef(ref);
   const coarse = useCoarsePointer();
-  const glass = props.type === 'date' && !coarse;
-  const { inputProps, panel } = useGlassDate(inner, glass);
+  const date = props.type === 'date' && !coarse;
+  const time = props.type === 'time' && !coarse;
+  const d = useGlassDate(inner, date);
+  const t = useGlassTime(inner, time);
+  const picker = date ? d : t;
   return (
     <>
-      <input ref={setRef} className={cn(control, 'h-10', glass && calendar, className)}
-        onMouseDown={(e) => { onMouseDown?.(e); inputProps.onMouseDown?.(e); }}
-        onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) inputProps.onKeyDown?.(e); }}
+      <input ref={setRef} className={cn(control, 'h-10', date && calendar, time && clock, className)}
+        onMouseDown={(e) => { onMouseDown?.(e); picker.inputProps.onMouseDown?.(e); }}
+        onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) picker.inputProps.onKeyDown?.(e); }}
         {...props} />
-      {panel}
+      {d.panel}{t.panel}
     </>
   );
 });

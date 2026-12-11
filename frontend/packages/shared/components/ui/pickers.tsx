@@ -325,3 +325,103 @@ export function useGlassDate(ref: RefObject<HTMLInputElement | null>, enabled: b
   ) : null;
   return { inputProps, panel };
 }
+
+// ---------- Time picker
+
+/** Whether this browser's language shows times on a 24-hour clock. */
+export function uses24Hour(): boolean {
+  try {
+    const cycle = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
+    return cycle === 'h23' || cycle === 'h24';
+  } catch {
+    return false;
+  }
+}
+
+/** "18:05" (or "18:05:30") as hours and minutes, or null. */
+export function parseTime(s: string | undefined | null): { h: number; m: number; rest: string } | null {
+  const t = /^(\d{2}):(\d{2})(:\d{2}(?:\.\d+)?)?$/.exec(s ?? '');
+  if (!t) return null;
+  const h = Number(t[1]);
+  const m = Number(t[2]);
+  return h < 24 && m < 60 ? { h, m, rest: t[3] ?? '' } : null;
+}
+
+/** Hours and minutes as the input's "HH:mm" value. */
+export const timeValue = (h: number, m: number) => `${pad(h)}:${pad(m)}`;
+
+function TimeColumn({ label, items, selected, onPick }: { label: string; items: { value: number; text: string }[]; selected: number | null; onPick: (v: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (el && ref.current) ref.current.scrollTop = el.offsetTop - ref.current.clientHeight / 2 + el.clientHeight / 2;
+  }, [selected]);
+  return (
+    <div ref={ref} role="listbox" aria-label={label} className="h-56 w-16 overflow-y-auto scroll-smooth px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {items.map((it) => (
+        <button key={it.value} type="button" role="option" aria-selected={it.value === selected} onClick={() => onPick(it.value)}
+          className={cn('my-0.5 flex h-9 w-full items-center justify-center rounded-xl text-sm tabular-nums transition-colors',
+            it.value === selected ? 'bg-brand-600 text-white on-brand shadow-sm' : 'text-slate-700 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10')}>
+          {it.text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Hour, minute and (on a 12-hour clock) AM/PM columns; every pick writes the time at once. */
+export function TimePanel({ value, onPick, onDone, h24 }: { value: string; onPick: (v: string) => void; onDone: () => void; h24: boolean }) {
+  const parsed = parseTime(value);
+  const [t, setT] = useState(parsed ? { h: parsed.h, m: parsed.m } : null);
+  const set = (h: number, m: number) => { setT({ h, m }); onPick(timeValue(h, m)); };
+  const hour = t?.h ?? null;
+  const pm = hour !== null && hour >= 12;
+  const hours = h24
+    ? Array.from({ length: 24 }, (_, i) => ({ value: i, text: pad(i) }))
+    : Array.from({ length: 12 }, (_, i) => ({ value: i === 0 ? 12 : i, text: pad(i === 0 ? 12 : i) }));
+  const shownHour = hour === null ? null : h24 ? hour : hour % 12 === 0 ? 12 : hour % 12;
+  const minutes = Array.from({ length: 60 }, (_, i) => ({ value: i, text: pad(i) }));
+  const pickHour = (v: number) => set(h24 ? v : (v % 12) + (pm ? 12 : 0), t?.m ?? 0);
+  const pickHalf = (v: number) => { const base = hour ?? 9; set((base % 12) + (v === 1 ? 12 : 0), t?.m ?? 0); };
+  const now = () => { const d = new Date(); set(d.getHours(), d.getMinutes()); };
+  return (
+    <div className="p-1">
+      <div className="flex gap-1">
+        <TimeColumn label="Hour" items={hours} selected={shownHour} onPick={pickHour} />
+        <TimeColumn label="Minute" items={minutes} selected={t?.m ?? null} onPick={(m) => set(hour ?? (h24 ? 9 : 9), m)} />
+        {!h24 && <TimeColumn label="AM or PM" items={[{ value: 0, text: 'AM' }, { value: 1, text: 'PM' }]} selected={hour === null ? null : pm ? 1 : 0} onPick={pickHalf} />}
+      </div>
+      <div className="mt-1.5 flex justify-between border-t border-slate-900/5 px-1 pt-2 dark:border-white/10">
+        <button type="button" className="rounded-full px-3 py-1 text-xs text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10" onClick={now}>Now</button>
+        <button type="button" className="rounded-full bg-brand-600 px-3 py-1 text-xs font-medium text-white on-brand" onClick={onDone}>Done</button>
+      </div>
+    </div>
+  );
+}
+
+/** Opens the glass time panel for a time input (click, Alt+Down or F4); typing in the input still works. */
+export function useGlassTime(ref: RefObject<HTMLInputElement | null>, enabled: boolean) {
+  const [open, setOpen] = useState(false);
+  const [start, setStart] = useState('');
+  const h24 = useRef(uses24Hour());
+  const show = () => {
+    const el = ref.current;
+    if (!el || el.disabled || el.readOnly) return;
+    setStart(el.value);
+    setOpen(true);
+  };
+  const write = (v: string) => { const el = ref.current; if (el && el.value !== v) setNativeValue(el, v); };
+  const inputProps = enabled ? {
+    onMouseDown: (e: React.MouseEvent<HTMLInputElement>) => { if (e.button === 0 && !open) show(); },
+    onKeyDown: (e: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); show(); }
+      else if (e.key === 'Enter' && open) { e.preventDefault(); setOpen(false); }
+    },
+  } : {};
+  const panel = enabled ? (
+    <FloatingPanel open={open} onClose={() => setOpen(false)} anchor={ref} label="Choose a time" height={290}>
+      {open && <TimePanel value={start} onPick={write} onDone={() => setOpen(false)} h24={h24.current} />}
+    </FloatingPanel>
+  ) : null;
+  return { inputProps, panel };
+}
