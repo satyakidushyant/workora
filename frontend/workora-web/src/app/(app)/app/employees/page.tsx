@@ -1,6 +1,6 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Upload } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -65,7 +65,14 @@ export default function EmployeesPage() {
       <PageHeader
         title="Employees"
         description="People in the active company."
-        actions={<Can permission={Permissions.EmployeesCreate}><Button asChild><Link href="/app/employees/new"><Plus className="h-4 w-4" /> Add employee</Link></Button></Can>}
+        actions={(
+          <Can permission={Permissions.EmployeesCreate}>
+            <div className="flex gap-2">
+              <Button variant="secondary" asChild><Link href="/app/employees/import"><Upload className="h-4 w-4" /> Import</Link></Button>
+              <Button asChild><Link href="/app/employees/new"><Plus className="h-4 w-4" /> Add employee</Link></Button>
+            </div>
+          </Can>
+        )}
       />
       <Card>
         <div className="flex flex-wrap gap-3 border-b border-slate-200 p-4 dark:border-slate-800">

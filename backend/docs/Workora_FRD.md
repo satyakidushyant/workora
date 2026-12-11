@@ -611,6 +611,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-13.8 | **New (3.0)** Every employee shall belong to exactly one company. Department, branch, manager, shift and salary structure referenced by an employee shall belong to the same company; designation shall belong to the same tenant. | Must — Critical |
 | FR-13.9 | **New (3.0)** Employee code shall be unique within the company; employee email shall be unique within the tenant. | Must |
 
+*As built (2026-12-11), employee import (FR-13.5, FR-02.6): Employees has an Import page. HR downloads a template (an Employees sheet with the 15 columns, an Instructions sheet, and the company's branches, departments and designations), fills it in Excel or as a CSV and uploads it (.xlsx or .csv, at most 2 MB and 1,000 rows). Every row is checked first and shown with its problems in plain words per column: required values, lengths, dates (day first, or Excel dates), gender, marital status and employment type, branch, department and designation by code or name, a manager who must already be an employee of the company, and emails and PANs already used or repeated in the file. Import is allowed only when every row is fine and the seats allow the whole file; then all rows are added together with codes EMP-year-number, or none are. The old `POST /employees/bulk-import` is deprecated (sunset 2027-06-30) in favour of `POST /employees/import`. Export was already available.*
+
 ---
 
 ### 3.14 Pre-Boarding, Offer Management & E-Sign

@@ -78,6 +78,7 @@ public static class DependencyInjection
         services.AddScoped<Features.TextMessages.Common.ISmsDispatcher, Features.TextMessages.Common.SmsDispatcher>();
         services.AddScoped<Common.Interfaces.IEmailService, Features.Emails.Common.QueuedEmailService>();
         services.AddScoped<IReminderSender, ReminderSender>();
+        services.AddScoped<Features.Employees.Import.EmployeeImportPlanner>();
         services.AddScoped<ITenantSubscriptionReader, TenantSubscriptionReader>();
 
         services.AddMediatR(cfg =>

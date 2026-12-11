@@ -49,6 +49,12 @@ public interface IEmployeeRepository : IRepository<Employee>
     /// </summary>
     Task<int> GetCountForCodeGenerationAsync(int year, CancellationToken cancellationToken = default);
 
+    /// <summary>Employees whose email is one of <paramref name="emails"/> (read-only); invalid addresses are ignored.</summary>
+    Task<IReadOnlyList<Employee>> FindByEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken cancellationToken = default);
+
+    /// <summary>Which of <paramref name="nationalIds"/> (upper case) already belong to an employee.</summary>
+    Task<IReadOnlySet<string>> GetTakenNationalIdsAsync(IReadOnlyCollection<string> nationalIds, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets a paginated list of employees with comprehensive filtering.
     /// </summary>

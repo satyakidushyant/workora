@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MediatR;
+using Workora.API.Extensions;
 using Workora.API.Filters;
+using Workora.API.Models;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
@@ -18,6 +20,9 @@ namespace Workora.API.Controllers.v1;
 [RequiresModule(ModuleCodes.Employee)]
 public class EmployeesController : ControllerBase
 {
+    /// <summary>An import file (2 MB) plus multipart overhead.</summary>
+    private const long MaxImportRequestBytes = (2 * 1024 * 1024) + (256 * 1024);
+
     private readonly IMediator _mediator;
 
     /// <summary>
@@ -220,8 +225,47 @@ public class EmployeesController : ControllerBase
     /// <returns>Number of created employee records.</returns>
     [HttpPost("bulk-import")]
     [Authorize(Policy = PolicyNames.Employees.Create)]
+    [Deprecated("2026-12-11", "2027-06-30", "/api/v1/employees/import")]
     public async Task<ApiResponse<int>> BulkImport([FromBody] BulkImportEmployeesCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command, cancellationToken);
+
+    /// <summary>
+    /// Downloads the employee import template (FR-13.5) with the active company's branches, departments and designations.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>An .xlsx workbook.</returns>
+    [HttpGet("import/template")]
+    [Authorize(Policy = PolicyNames.Employees.Create)]
+    public async Task<IActionResult> ImportTemplate(CancellationToken cancellationToken = default)
+        => this.ToFileResult(await _mediator.Send(new GetEmployeeImportTemplateQuery(), cancellationToken));
+
+    /// <summary>
+    /// Checks an .xlsx or .csv file of new employees and lists each row's problems, without saving anything (FR-13.5).
+    /// </summary>
+    /// <param name="form">The uploaded file.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>What importing the file would do.</returns>
+    [HttpPost("import/preview")]
+    [Authorize(Policy = PolicyNames.Employees.Create)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxImportRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxImportRequestBytes)]
+    public async Task<ApiResponse<EmployeeImportPreviewDto>> PreviewImport([FromForm] EmployeeImportForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new PreviewEmployeeImportCommand(form.File.ToUploadedFile()), cancellationToken);
+
+    /// <summary>
+    /// Adds every employee in the file to the active company, or none if any row has a problem; seats are checked for the whole file (FR-13.5, FR-02.6).
+    /// </summary>
+    /// <param name="form">The uploaded file.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>How many employees were added.</returns>
+    [HttpPost("import")]
+    [Authorize(Policy = PolicyNames.Employees.Create)]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(MaxImportRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxImportRequestBytes)]
+    public async Task<ApiResponse<EmployeeImportResultDto>> Import([FromForm] EmployeeImportForm form, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ImportEmployeesCommand(form.File.ToUploadedFile()), cancellationToken);
 
     /// <summary>
     /// Promotes an employee to a new designation.

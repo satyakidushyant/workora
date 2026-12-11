@@ -96,6 +96,43 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<Employee>> FindByEmailsAsync(IReadOnlyCollection<string> emails, CancellationToken cancellationToken = default)
+    {
+        var values = new List<EmailAddress>();
+        foreach (var email in emails)
+        {
+            try
+            {
+                values.Add(EmailAddress.Create(email));
+            }
+            catch (ArgumentException)
+            {
+                // Not an address: it cannot match anyone.
+            }
+        }
+
+        if (values.Count == 0)
+        {
+            return [];
+        }
+
+        return await _dbContext.Employees.AsNoTracking().Where(e => values.Contains(e.Email)).ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlySet<string>> GetTakenNationalIdsAsync(IReadOnlyCollection<string> nationalIds, CancellationToken cancellationToken = default)
+    {
+        if (nationalIds.Count == 0)
+        {
+            return new HashSet<string>();
+        }
+
+        var ids = nationalIds.ToList();
+        var taken = await _dbContext.Employees.AsNoTracking().Where(e => ids.Contains(e.NationalId)).Select(e => e.NationalId).ToListAsync(cancellationToken);
+        return taken.ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<Employee>> GetPagedListAsync(
         int pageNumber,
         int pageSize,
