@@ -97,7 +97,7 @@ export function RotationModal({ open, rotation, onOpenChange }: { open: boolean;
         <Field label="Description (optional)" htmlFor="r-desc"><Textarea id="r-desc" value={description} maxLength={500} rows={1} onChange={(e) => setDescription(e.target.value)} /></Field>
         <fieldset className="sm:col-span-2" disabled={locked} aria-describedby={locked ? 'r-locked' : undefined}>
           <legend className="mb-2 text-sm font-medium text-slate-700 dark:text-slate-300">Cycle · {days.length} day{days.length === 1 ? '' : 's'}</legend>
-          {locked && <p id="r-locked" className="mb-3 rounded-2xl bg-brand-100/70 px-3 py-2 text-sm text-slate-800 dark:bg-brand-950 dark:text-brand-200">{rotation!.employees} {rotation!.employees === 1 ? 'person is' : 'people are'} on this rotation, so its days can't change. Their days off depend on them; create a new rotation for a different cycle.</p>}
+          {locked && <p id="r-locked" className="mb-3 rounded-2xl bg-brand-100/70 px-3 py-2 text-sm text-slate-800 dark:bg-brand-950 dark:text-brand-200">{rotation!.employees} {rotation!.employees === 1 ? 'person is' : 'people are'} on this rotation, so its days can’t change. Their days off depend on them; create a new rotation for a different cycle.</p>}
           {active.length === 0 && <p className="mb-3 text-sm text-slate-500">Add a shift on the Shifts tab first.</p>}
           <ul className="space-y-2">
             {blocks.map((b, i) => (

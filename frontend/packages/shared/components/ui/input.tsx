@@ -2,7 +2,7 @@
 
 import { forwardRef, useCallback, useRef, type ForwardedRef, type InputHTMLAttributes, type LabelHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from '../../lib/utils';
-import { useCoarsePointer, useGlassDate, useGlassSelect, useGlassTime } from './pickers';
+import { useCoarsePointer, useGlassDate, useGlassDateTime, useGlassMonth, useGlassSelect, useGlassTime } from './pickers';
 
 /** One ref for our own use that also feeds the caller's ref (react-hook-form's register passes one). */
 function useMergedRef<T>(outer: ForwardedRef<T>) {
@@ -24,22 +24,26 @@ const clock = "[&::-webkit-calendar-picker-indicator]:hidden bg-[length:16px] bg
 
 const chevron = "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]";
 
-/** A text-like field. Date and time fields open glass pickers on desktop; phones keep their own. */
+/** A text-like field. Date, time, month and date-time fields open glass pickers on desktop; phones keep their own. */
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, onMouseDown, onKeyDown, ...props }, ref) => {
   const [inner, setRef] = useMergedRef(ref);
   const coarse = useCoarsePointer();
   const date = props.type === 'date' && !coarse;
   const time = props.type === 'time' && !coarse;
+  const month = props.type === 'month' && !coarse;
+  const dateTime = props.type === 'datetime-local' && !coarse;
   const d = useGlassDate(inner, date);
   const t = useGlassTime(inner, time);
-  const picker = date ? d : t;
+  const mo = useGlassMonth(inner, month);
+  const dt = useGlassDateTime(inner, dateTime);
+  const picker = date ? d : time ? t : month ? mo : dt;
   return (
     <>
-      <input ref={setRef} className={cn(control, 'h-10', date && calendar, time && clock, className)}
+      <input ref={setRef} className={cn(control, 'h-10', (date || month || dateTime) && calendar, time && clock, className)}
         onMouseDown={(e) => { onMouseDown?.(e); picker.inputProps.onMouseDown?.(e); }}
         onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented) picker.inputProps.onKeyDown?.(e); }}
         {...props} />
-      {d.panel}{t.panel}
+      {d.panel}{t.panel}{mo.panel}{dt.panel}
     </>
   );
 });

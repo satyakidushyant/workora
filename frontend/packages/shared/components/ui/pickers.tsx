@@ -55,6 +55,27 @@ function useAnchoredStyle(anchor: RefObject<HTMLElement | null>, open: boolean, 
 }
 
 /**
+ * Scrolls the panel's own scroll areas with the mouse wheel. A modal dialog blocks wheel scrolling outside itself and this
+ * panel is portaled outside it, so the panel scrolls by hand: the innermost scroll area under the pointer takes the wheel,
+ * and the page behind never does.
+ */
+function wheelScroll(panel: HTMLElement | null) {
+  if (!panel) return undefined;
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    const step = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * panel.clientHeight : e.deltaY;
+    for (let el = e.target as HTMLElement | null; el && panel.contains(el); el = el.parentElement) {
+      const scrollable = el.scrollHeight > el.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowY);
+      const atEdge = step < 0 ? el.scrollTop <= 0 : el.scrollTop + el.clientHeight >= el.scrollHeight - 1;
+      if (scrollable && !atEdge) { el.scrollTop += step; return; }
+      if (el === panel) return;
+    }
+  };
+  panel.addEventListener('wheel', onWheel, { passive: false });
+  return () => panel.removeEventListener('wheel', onWheel);
+}
+
+/**
  * A glass panel floating next to a field. Built on a non-modal Radix dialog so it works inside modal dialogs too
  * (Radix layers stack: clicks in it don't close the dialog underneath). Closes on outside click and Escape.
  */
@@ -62,10 +83,12 @@ function FloatingPanel({ open, onClose, anchor, label, height, matchWidth, child
   open: boolean; onClose: () => void; anchor: RefObject<HTMLElement | null>; label: string; height: number; matchWidth?: boolean; children: ReactNode; className?: string;
 }) {
   const style = useAnchoredStyle(anchor, open, height, !!matchWidth);
+  const detach = useRef<(() => void) | undefined>(undefined);
+  const contentRef = useCallback((el: HTMLDivElement | null) => { detach.current?.(); detach.current = wheelScroll(el); }, []);
   return (
     <Dialog.Root open={open} onOpenChange={(v) => !v && onClose()} modal={false}>
       <Dialog.Portal>
-        <Dialog.Content style={style} aria-describedby={undefined}
+        <Dialog.Content ref={contentRef} style={style} aria-describedby={undefined}
           onOpenAutoFocus={(e) => e.preventDefault()}
           onCloseAutoFocus={(e) => { e.preventDefault(); anchor.current?.focus(); }}
           onInteractOutside={(e) => { if (anchor.current?.contains(e.target as Node)) e.preventDefault(); }}
@@ -357,7 +380,7 @@ function TimeColumn({ label, items, selected, onPick }: { label: string; items: 
     if (el && ref.current) ref.current.scrollTop = el.offsetTop - ref.current.clientHeight / 2 + el.clientHeight / 2;
   }, [selected]);
   return (
-    <div ref={ref} role="listbox" aria-label={label} className="h-56 w-16 overflow-y-auto scroll-smooth px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div ref={ref} role="listbox" aria-label={label} className="h-56 w-[4.5rem] overflow-y-auto overscroll-contain px-1">
       {items.map((it) => (
         <button key={it.value} type="button" role="option" aria-selected={it.value === selected} onClick={() => onPick(it.value)}
           className={cn('my-0.5 flex h-9 w-full items-center justify-center rounded-xl text-sm tabular-nums transition-colors',
@@ -424,4 +447,98 @@ export function useGlassTime(ref: RefObject<HTMLInputElement | null>, enabled: b
     </FloatingPanel>
   ) : null;
   return { inputProps, panel };
+}
+
+// ---------- Month and date-time pickers
+
+/** A glass year-and-month grid for a month input ("2026-12"). */
+export function MonthPanel({ value, min, max, onPick }: { value: string; min?: string; max?: string; onPick: (v: string) => void }) {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+  const m = /^(\d{4})-(\d{2})$/.exec(value);
+  const [year, setYear] = useState(m ? Number(m[1]) : now.getFullYear());
+  const allowed = (v: string) => (!min || v >= min) && (!max || v <= max);
+  const navBtn = 'flex h-8 w-8 items-center justify-center rounded-full text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10';
+  return (
+    <div className="w-72 p-2">
+      <div className="mb-2 flex items-center justify-between">
+        <button type="button" className={navBtn} aria-label="Previous year" onClick={() => setYear((y) => y - 1)}><ChevronLeft className="h-4 w-4" /></button>
+        <span className="text-sm font-medium tabular-nums text-slate-900 dark:text-slate-100">{year}</span>
+        <button type="button" className={navBtn} aria-label="Next year" onClick={() => setYear((y) => y + 1)}><ChevronRight className="h-4 w-4" /></button>
+      </div>
+      <div role="grid" aria-label={`Months of ${year}`} className="grid grid-cols-3 gap-1">
+        {MONTHS.map((name, i) => {
+          const v = `${year}-${pad(i + 1)}`;
+          const on = v === value;
+          return (
+            <button key={name} type="button" role="gridcell" aria-selected={on} aria-label={`${name} ${year}`} disabled={!allowed(v)} onClick={() => onPick(v)}
+              className={cn('rounded-xl py-2.5 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-30',
+                on ? 'bg-brand-600 text-white on-brand' : v === thisMonth ? 'font-semibold text-slate-900 ring-1 ring-brand-600/40 dark:text-slate-100' : 'text-slate-700 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10')}>
+              {name.slice(0, 3)}
+            </button>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex justify-between border-t border-slate-900/5 pt-2 dark:border-white/10">
+        <button type="button" className="rounded-full px-3 py-1 text-xs text-slate-600 hover:bg-white dark:text-slate-300 dark:hover:bg-white/10" onClick={() => onPick('')}>Clear</button>
+        <button type="button" disabled={!allowed(thisMonth)} className="rounded-full px-3 py-1 text-xs font-medium text-slate-900 hover:bg-white disabled:opacity-40 dark:text-slate-100 dark:hover:bg-white/10" onClick={() => onPick(thisMonth)}>This month</button>
+      </div>
+    </div>
+  );
+}
+
+/** A calendar beside hour and minute columns for a date-time input ("2026-12-11T14:30"). */
+export function DateTimePanel({ value, min, max, onPick, onDone, h24 }: { value: string; min?: string; max?: string; onPick: (v: string) => void; onDone: () => void; h24: boolean }) {
+  const [date, setDate] = useState(value.slice(0, 10));
+  const [time, setTime] = useState(value.slice(11, 16));
+  const write = (d: string, t: string) => { setDate(d); setTime(t); onPick(d ? `${d}T${t || '09:00'}` : ''); };
+  return (
+    <div className="flex flex-col sm:flex-row">
+      <DateCalendar value={date} min={min?.slice(0, 10)} max={max?.slice(0, 10)} onPick={(d) => write(d, time)} />
+      <div className="border-t border-slate-900/5 sm:border-l sm:border-t-0 dark:border-white/10">
+        <TimePanel value={time} h24={h24} onDone={onDone} onPick={(t) => write(date || isoDate(new Date()), t)} />
+      </div>
+    </div>
+  );
+}
+
+/** Shared open/close wiring for a glass panel on an input (click, Alt+Down or F4); typing in the input still works. */
+function useGlassPanel(ref: RefObject<HTMLInputElement | null>, enabled: boolean, label: string, height: number,
+  render: (s: { value: string; min?: string; max?: string }, write: (v: string) => void, close: () => void) => ReactNode) {
+  const [open, setOpen] = useState(false);
+  const [snapshot, setSnapshot] = useState<{ value: string; min?: string; max?: string }>({ value: '' });
+  const show = () => {
+    const el = ref.current;
+    if (!el || el.disabled || el.readOnly) return;
+    setSnapshot({ value: el.value, min: el.min || undefined, max: el.max || undefined });
+    setOpen(true);
+  };
+  const close = () => setOpen(false);
+  const write = (v: string) => { const el = ref.current; if (el && el.value !== v) setNativeValue(el, v); };
+  const inputProps = enabled ? {
+    onMouseDown: (e: React.MouseEvent<HTMLInputElement>) => { if (e.button === 0 && !open) show(); },
+    onKeyDown: (e: ReactKeyboardEvent<HTMLInputElement>) => {
+      if (e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); show(); }
+      else if (e.key === 'Enter' && open) { e.preventDefault(); close(); }
+    },
+  } : {};
+  const panel = enabled ? (
+    <FloatingPanel open={open} onClose={close} anchor={ref} label={label} height={height}>
+      {open && render(snapshot, write, close)}
+    </FloatingPanel>
+  ) : null;
+  return { inputProps, panel };
+}
+
+/** Glass month grid for a month input. */
+export function useGlassMonth(ref: RefObject<HTMLInputElement | null>, enabled: boolean) {
+  return useGlassPanel(ref, enabled, 'Choose a month', 260, (s, write, close) =>
+    <MonthPanel value={s.value} min={s.min} max={s.max} onPick={(v) => { write(v); close(); }} />);
+}
+
+/** Glass calendar and time columns for a date-time input. */
+export function useGlassDateTime(ref: RefObject<HTMLInputElement | null>, enabled: boolean) {
+  const h24 = useRef(uses24Hour());
+  return useGlassPanel(ref, enabled, 'Choose a date and time', 360, (s, write, close) =>
+    <DateTimePanel value={s.value} min={s.min} max={s.max} onPick={write} onDone={close} h24={h24.current} />);
 }

@@ -26,8 +26,8 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, headerEn
     <div className="min-h-screen">
       <Sidebar groups={navigation} homeLabel={homeLabel} />
       <div className="lg:pl-[17.5rem]">
-        {banners}
-        <header className="sticky top-0 z-20 px-3 pt-3 sm:px-5 lg:pl-2 lg:pr-5">
+        {/* Fixed, not sticky, so no wrapper's overflow can make it scroll away; the spacer keeps its room in the flow. */}
+        <header className="fixed inset-x-0 top-0 z-20 px-3 pt-3 sm:px-5 lg:left-[17.5rem] lg:pl-2 lg:pr-5">
           <div className="flex h-16 items-center gap-3 glass rounded-full pl-3 pr-2 sm:pl-5">
             <button onClick={toggleSidebar} className={`${roundButton} lg:hidden`} aria-label="Open menu">
               <Menu className="h-5 w-5" />
@@ -36,6 +36,8 @@ export function AppShell({ navigation, homeLabel, banners, headerStart, headerEn
             <div className="ml-auto flex items-center gap-2">{headerEnd}<RoleBadge /><UserMenu /></div>
           </div>
         </header>
+        <div aria-hidden className="h-[4.75rem]" />
+        {banners}
         <main key={contentKey} className="mx-auto max-w-[1400px] px-3 pb-5 pt-4 sm:px-5 lg:pl-2 lg:pr-5">
           {/* Every page sits on one glass panel, like the sidebar and header. */}
           <div className="glass min-h-[calc(100vh-7.5rem)] rounded-[2rem] px-4 py-6 sm:px-7 sm:py-8">{children}</div>
