@@ -48,7 +48,7 @@ public class PunchCaptureHandlers :
         var branch = employee.Branch;
         var hasPlace = branch is { Latitude: not null, Longitude: not null };
         return ApiResponse<CheckInOptionsDto>.Success(new CheckInOptionsDto(rules.Location, rules.Selfie, branch?.Name, hasPlace,
-            hasPlace ? branch!.GeofenceRadiusMeters : null));
+            hasPlace ? branch!.GeofenceRadiusMeters : null, hasPlace ? branch!.Latitude : null, hasPlace ? branch!.Longitude : null));
     }
 
     public async Task<ApiResponse<AttendanceSelfieContent>> Handle(GetAttendanceSelfieQuery request, CancellationToken cancellationToken)

@@ -12,11 +12,12 @@ import { AttendanceBadge } from '@/features/attendance/components/attendance-sta
 import { formatCheckOut, formatHours, formatTime } from '@/features/attendance/format';
 import { captureNote } from '@/features/attendance/punch';
 import { coord, currentPosition } from '@/features/field/geo';
+import type { Position } from '@/features/field/types';
 import { localToday } from '@/lib/dates';
 import { useCheckInOptions, useMyToday, useRefreshMine } from '../hooks/useMy';
 import { myService, type PunchCaptureInput } from '../services/my.service';
 import { SelfServiceMessages } from '@/features/my/messages';
-import { SelfieCamera } from './selfie-camera';
+import { PunchDialog } from './punch-dialog';
 
 type Action = 'in' | 'out';
 
@@ -31,12 +32,12 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
   const [busy, setBusy] = useState(false);
   const [camera, setCamera] = useState<Action | null>(null);
 
-  const send = async (action: Action, selfie: Blob | null) => {
+  const send = async (action: Action, selfie: Blob | null, position: Position | null = null) => {
     setBusy(true);
     try {
       const capture: PunchCaptureInput = { selfie };
       if (options?.location) {
-        const p = await currentPosition();
+        const p = position ?? await currentPosition();
         capture.latitude = coord(p.latitude);
         capture.longitude = coord(p.longitude);
         capture.accuracy = p.accuracy == null ? null : Math.round(p.accuracy);
@@ -55,8 +56,8 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
     }
   };
 
-  // With a selfie the camera opens first; the location is taken when the photo is sent.
-  const punch = (action: Action) => (options?.selfie ? setCamera(action) : void send(action, null));
+  // With a selfie or location the punch screen opens first, showing the camera and the distance from the office.
+  const punch = (action: Action) => (options?.selfie || options?.location ? setCamera(action) : void send(action, null));
 
   const checkedIn = !!record?.checkInTime;
   const checkedOut = !!record?.checkOutTime;
@@ -87,8 +88,16 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
             <div><dt className="text-xs text-slate-500">Worked</dt><dd className="text-3xl font-extralight tracking-tight tabular-nums">{formatHours(record?.workingHours)}</dd></div>
           </dl>
           <div className="mt-6">
-            {!checkedIn && <Button onClick={() => punch('in')} loading={busy && !camera}><LogIn className="h-4 w-4" /> Check in</Button>}
-            {checkedIn && !checkedOut && <Button onClick={() => punch('out')} loading={busy && !camera}><LogOut className="h-4 w-4" /> Check out</Button>}
+            {!checkedOut && (
+              <div className="grid grid-cols-2 gap-3 sm:max-w-md">
+                <Button onClick={() => punch('in')} loading={busy && !camera && !checkedIn} disabled={checkedIn} variant={checkedIn ? 'secondary' : 'primary'} className="h-12">
+                  <LogIn className="h-4 w-4" /> {SelfServiceMessages.PunchIn}
+                </Button>
+                <Button onClick={() => punch('out')} loading={busy && !camera && checkedIn} disabled={!checkedIn} variant={checkedIn ? 'primary' : 'secondary'} className="h-12">
+                  <LogOut className="h-4 w-4" /> {SelfServiceMessages.PunchOut}
+                </Button>
+              </div>
+            )}
             {checkedOut && (
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 Done for the day. Left later than this?{' '}
@@ -99,13 +108,8 @@ export function CheckInCard({ canPunch }: { canPunch: boolean }) {
           {note && <p className="mt-3 flex items-start gap-1.5 text-xs text-slate-500"><MapPin className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />{note}</p>}
         </>
       )}
-      <SelfieCamera
-        open={camera != null}
-        title={camera === 'out' ? SelfServiceMessages.SelfieToCheckOut : SelfServiceMessages.SelfieToCheckIn}
-        busy={busy}
-        onCancel={() => setCamera(null)}
-        onTaken={(photo) => { if (camera) void send(camera, photo); }}
-      />
+      <PunchDialog action={camera} options={options} busy={busy} onCancel={() => setCamera(null)}
+        onPunch={(selfie, position) => { if (camera) void send(camera, selfie, position); }} />
     </Card>
   );
 }

@@ -37,6 +37,8 @@ public static class DependencyInjection
         services.AddSingleton<IEmailTransport>(sp => EmailTransportFactory.Create(email, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
         // Texts are queued by the application and sent by the background sender through this transport (Sms:Delivery, FR-37.2).
         var sms = configuration.GetSection(SmsDeliverySettings.SectionName).Get<SmsDeliverySettings>() ?? new SmsDeliverySettings();
+        services.AddSingleton(configuration.GetSection("PlaceLookup").Get<Geo.PlaceLookupSettings>() ?? new Geo.PlaceLookupSettings());
+        services.AddSingleton<IPlaceLookup, Geo.OpenStreetMapPlaceLookup>();
         services.AddSingleton<ISmsTransport>(sp => SmsTransportFactory.Create(sms, sp.GetRequiredService<Microsoft.Extensions.Logging.ILoggerFactory>()));
         // Browser push (Push:PublicKey and Push:PrivateKey; off without them). Messages wait in memory for PushHostedService (FR-37.2).
         var push = configuration.GetSection(PushSettings.SectionName).Get<PushSettings>() ?? new PushSettings();

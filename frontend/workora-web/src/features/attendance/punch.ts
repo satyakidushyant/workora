@@ -64,6 +64,8 @@ export interface CheckInOptions {
   branchName: string | null;
   branchHasLocation: boolean;
   radiusMeters: number | null;
+  branchLatitude?: number | null;
+  branchLongitude?: number | null;
 }
 
 /** The line under the check-in buttons saying what is taken, or null when nothing is. */
@@ -72,3 +74,30 @@ export function captureNote(o: CheckInOptions | undefined): string | null {
   const what = o.location && o.selfie ? Msg.TakesLocationAndSelfie : o.location ? Msg.TakesLocation : Msg.TakesSelfie;
   return o.location && o.radiusMeters && o.branchName ? `${what} ${Msg.WithinRadius(o.radiusMeters, o.branchName)}` : what;
 }
+
+/** Same rule as the server: metres along the earth between two points. */
+export function distanceMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const r = 6_371_000;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+  return Math.round(2 * r * Math.asin(Math.min(1, Math.sqrt(a))));
+}
+
+/** The server forgives up to 100 m of GPS error and refuses a fix rougher than 1000 m. */
+export const ACCURACY_ALLOWANCE_METERS = 100;
+export const MAX_ACCURACY_METERS = 1000;
+
+export type Range = { kind: 'inside' | 'outside' | 'rough' | 'noPlace'; distance: number | null };
+
+/** Where a position stands against the branch's place and radius, judged as the server will. */
+export function rangeCheck(o: Pick<CheckInOptions, 'branchLatitude' | 'branchLongitude' | 'radiusMeters'>, p: { latitude: number; longitude: number; accuracy: number | null }): Range {
+  if (p.accuracy != null && p.accuracy > MAX_ACCURACY_METERS) return { kind: 'rough', distance: null };
+  if (o.branchLatitude == null || o.branchLongitude == null) return { kind: 'noPlace', distance: null };
+  const distance = distanceMeters(o.branchLatitude, o.branchLongitude, p.latitude, p.longitude);
+  if (!o.radiusMeters) return { kind: 'inside', distance };
+  const allowance = Math.min(Math.round(p.accuracy ?? 0), ACCURACY_ALLOWANCE_METERS);
+  return { kind: distance - allowance > o.radiusMeters ? 'outside' : 'inside', distance };
+}
+
+/** "46 m" or "1.2 km". */
+export const metres = (m: number) => (m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1)} km`);

@@ -112,6 +112,18 @@ public class AttendanceController : ControllerBase
             form.Selfie.ToUploadedFile()), cancellationToken);
 
     /// <summary>
+    /// Gets the street address near the employee's position for the check-in screen (from OpenStreetMap; null when not found).
+    /// </summary>
+    /// <param name="latitude">Latitude.</param>
+    /// <param name="longitude">Longitude.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The address or null.</returns>
+    [HttpGet("place")]
+    [Authorize(Policy = PolicyNames.Attendance.Self)]
+    public async Task<ApiResponse<PlaceDto>> GetPlace([FromQuery] decimal latitude, [FromQuery] decimal longitude, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new GetPlaceQuery(latitude, longitude), cancellationToken);
+
+    /// <summary>
     /// Gets what the current employee's company asks for with a check-in: the location and a selfie, with their branch's radius.
     /// </summary>
     /// <param name="cancellationToken">Cancels the request.</param>

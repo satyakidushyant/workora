@@ -3,6 +3,7 @@ namespace Workora.Shared.Constants.Messages;
 /// <summary>Messages for the location and selfie taken with a web check-in or check-out (FR-17.1).</summary>
 public static class PunchCaptureMessages
 {
+    public const string PositionInvalid = "That is not a position on the map.";
     public const string LocationNeeded = "Your company records where you check in and out. Allow this browser to use your location and try again.";
     public const string LocationTooRoughFormat = "Your location is only known to within {0} m. Move to a spot with a better signal, or turn on precise location, and try again.";
     public const string TooFarFormat = "You are about {0} m from {1}. Check in and out within {2} m of it.";

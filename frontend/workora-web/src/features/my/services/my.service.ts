@@ -39,6 +39,8 @@ export const myService = {
   checkInOptions: async () => unwrap(await api.get<ApiResponse<CheckInOptions>>('/api/v1/attendance/check-in-options')),
   attendance: async (startDate: string, endDate: string) =>
     unwrap(await api.get<ApiResponse<AttendanceRecord[]>>('/api/v1/attendance/me', { params: { startDate, endDate } })),
+  place: async (latitude: number, longitude: number) =>
+    unwrap(await api.get<ApiResponse<{ address: string | null }>>('/api/v1/attendance/place', { params: { latitude, longitude }, silent: true })).address,
   calendar: async (year: number, month: number) =>
     unwrap(await api.get<ApiResponse<MyAttendanceCalendar>>('/api/v1/attendance/me/calendar', { params: { year, month } })),
   summary: async (year: number, month: number) =>
