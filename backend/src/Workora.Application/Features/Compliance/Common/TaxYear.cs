@@ -5,6 +5,9 @@ namespace Workora.Application.Features.Compliance.Common;
 /// </summary>
 public static class TaxYear
 {
+    /// <summary>India's time zone.</summary>
+    public static readonly TimeSpan India = TimeSpan.FromHours(5.5);
+
     /// <summary>The tax year a date falls in.</summary>
     public static int For(DateOnly date) => date.Month >= 4 ? date.Year : date.Year - 1;
 
@@ -20,5 +23,5 @@ public static class TaxYear
 
     /// <summary>Current tax year in India.</summary>
     public static int Current(DateTimeOffset utcNow) =>
-        For(DateOnly.FromDateTime(utcNow.ToOffset(TimeSpan.FromHours(5.5)).DateTime));
+        For(DateOnly.FromDateTime(utcNow.ToOffset(India).DateTime));
 }

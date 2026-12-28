@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Moq;
 using Workora.Application.Common;
+using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Compliance.Common;
@@ -16,7 +17,7 @@ using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.UnitTests.Features.Compliance;
 
-/// <summary>Form 16 Part A and B and the statutory exports' registration checks (FR-29.6).</summary>
+/// <summary>Form 16 / Form 130 and the statutory exports' registration checks (FR-29.6).</summary>
 public class Form16Tests
 {
     private static readonly IncomeTax.Pay Year = new(1_800_000m, 720_000m, 288_000m, 2_500m);
@@ -61,21 +62,25 @@ public class Form16Tests
     [InlineData(3, 3)]
     public void Months_fall_in_their_quarter(int month, int quarter) => DownloadForm16QueryHandler.Quarter(month).Should().Be(quarter);
 
-    private static Form16Data Data(TaxRegime regime, decimal deducted, (int, int)? through = null) => new(
+    private static Form16Data Data(TaxRegime regime, decimal deducted, (int, int)? through = null, int year = 2026,
+        (int, int)[]? missing = null, TaxDeclarationStatus? declaration = TaxDeclarationStatus.Verified) => new(
         new PayslipIssuer("Acme India", "1 MG Road, Pune", null, null, null, "ABCDE1234F", null, null, "INR", "PNEA12345B"),
-        "Asha Rao", "E001", "AAAPR1234C", 2026, new DateOnly(2026, 6, 15), new DateOnly(2027, 3, 31),
+        "Asha Rao", "E001", "AAAPR1234C", year, new DateOnly(year, 6, 15), new DateOnly(year + 1, 3, 31),
         new[] { (300_000m, 20_000m), (450_000m, 30_000m), (450_000m, 30_000m), (600_000m, 40_000m) },
-        Year, IncomeTax.Compute(regime, Year, new IncomeTax.Declared(150_000m, 25_000m, 360_000m, 0m, 0m)), deducted, 0m, through);
+        Year, IncomeTax.Compute(regime, Year, new IncomeTax.Declared(150_000m, 25_000m, 360_000m, 0m, 0m)), deducted, 0m, through,
+        missing ?? Array.Empty<(int, int)>(), declaration);
+
+    private static string Text(Form16Data data) => string.Join("\n", CompanyLogoTests.Streams(Form16Pdf.Build(data)).Select(s => s.Text()));
 
     [Fact]
     public void Part_a_and_part_b_show_the_employer_the_quarters_and_the_computation()
     {
-        var data = Data(TaxRegime.Old, 120_000m);
+        var data = Data(TaxRegime.Old, 120_000m, year: 2025);
         var pdf = Form16Pdf.Build(data, CompanyLogo.From(TestImages.Png(100, 40)));
         var text = string.Join("\n", CompanyLogoTests.Streams(pdf).Take(2).Select(s => s.Text()));
         foreach (var expected in new[]
                  {
-                     "(Form 16)", "FY 2026-27", "AY 2027-28", "(PNEA12345B)", "(ABCDE1234F)", "(AAAPR1234C)", "(15 Jun 2026 to 31 Mar 2027)",
+                     "(Form 16 \\(working copy\\))", "This is not the tax certificate", "FY 2025-26", "AY 2026-27", "(PNEA12345B)", "(ABCDE1234F)", "(AAAPR1234C)", "(15 Jun 2025 to 31 Mar 2026)",
                      "(January to March)", "(Rs. 18,00,000.00)", "(Rs. 1,20,000.00)", "old tax regime", "HRA exempt under section 10\\(13A\\)",
                      "(\\(a\\) Section 80C)", "(Rs. 1,50,000.00)", "TRACES", "(Total taxable income)"
                  })
@@ -83,16 +88,67 @@ public class Form16Tests
             text.Should().Contain(expected);
         }
 
-        Form16Pdf.FileName(data).Should().Be("form16-2026-27-e001.pdf");
+        Form16Pdf.FileName(data).Should().Be("form16-2025-26-e001.pdf");
     }
 
     [Fact]
-    public void The_new_regime_leaves_out_old_regime_lines_and_a_refund_is_named()
+    public void From_2026_27_it_is_form_130_with_a_tax_year_and_no_1961_act_sections()
+    {
+        var data = Data(TaxRegime.Old, 120_000m);
+        Text(data).Should().Contain("Form 130 \\(working copy\\)").And.Contain("Tax Year 2026-27").And.Contain("Part C, Annexure I")
+            .And.NotContain("Form 16").And.NotContain("AY 20").And.NotContain("10\\(13A\\)").And.NotContain("87A").And.NotContain("Chapter VI-A");
+        Form16Pdf.FileName(data).Should().Be("form130-2026-27-e001.pdf");
+    }
+
+    [Fact]
+    public void Missing_months_are_named_and_no_refund_is_claimed()
+    {
+        var text = Text(Data(TaxRegime.New, 900_000m, year: 2025, missing: new[] { (2025, 9), (2026, 3) }));
+        text.Should().Contain("Incomplete").And.Contain("September 2025, March 2026").And.Contain("Tax on the pay shown")
+            .And.NotContain("refundable").And.NotContain("Balance tax payable");
+    }
+
+    [Theory]
+    [InlineData(TaxDeclarationStatus.Verified, "HR verified it")]
+    [InlineData(TaxDeclarationStatus.Submitted, "HR has not verified it")]
+    [InlineData(TaxDeclarationStatus.Rejected, "sent the employee's tax declaration back")]
+    [InlineData(null, "There is no tax declaration")]
+    public void It_says_where_the_declaration_stands(TaxDeclarationStatus? status, string expected) =>
+        Text(Data(TaxRegime.New, 0m, declaration: status)).Should().Contain(expected);
+
+    [Fact]
+    public void Missing_months_count_only_the_time_in_service()
+    {
+        var paid = new HashSet<(int, int)> { (2025, 7), (2025, 9) };
+        DownloadForm16QueryHandler.MissingMonths(2025, new DateOnly(2025, 6, 20), new DateOnly(2025, 10, 5), paid)
+            .Should().Equal((2025, 6), (2025, 8), (2025, 10));
+    }
+
+    [Fact]
+    public void The_new_regime_leaves_out_old_regime_lines_and_a_refund_is_named_once_the_year_is_complete()
     {
         var c = IncomeTax.Compute(TaxRegime.New, Year, null);
-        var text = string.Join("\n", CompanyLogoTests.Streams(Form16Pdf.Build(Data(TaxRegime.New, c.Total + 5_000m, (2026, 11)))).Select(s => s.Text()));
+        var text = Text(Data(TaxRegime.New, c.Total + 5_000m));
         text.Should().Contain("new tax regime").And.NotContain("Section 80C").And.NotContain("10\\(13A\\)")
-            .And.Contain("Tax deducted in excess \\(refundable\\)").And.Contain("(Rs. 5,000.00)").And.Contain("Year to date, up to November 2026");
+            .And.Contain("Tax deducted in excess \\(refundable\\)").And.Contain("(Rs. 5,000.00)");
+
+        // Part of the way through a year the tax is on the pay so far, so nothing is called refundable.
+        Text(Data(TaxRegime.New, c.Total + 5_000m, (2026, 11))).Should().Contain("Year to date, up to November 2026").And.NotContain("refundable");
+    }
+
+    [Fact]
+    public async Task Support_staff_without_sensitive_access_and_years_without_rates_are_refused()
+    {
+        var tenant = new Mock<ITenantContext>();
+        var handler = new DownloadForm16QueryHandler(new Mock<IEmployeeRepository>().Object, new Mock<IPayrollRepository>().Object,
+            new Mock<ITaxDeclarationRepository>().Object, new Mock<ICompanyRepository>().Object, new Mock<ISelfServiceEmployeeResolver>().Object,
+            new Mock<ICompanyLogoStore>().Object, new Mock<IDateTimeProvider>().Object, tenant.Object);
+        var refused = await FluentActions.Awaiting(() => handler.Handle(new DownloadForm16Query(Guid.NewGuid(), 2025), CancellationToken.None))
+            .Should().ThrowAsync<TenantAccessException>();
+        refused.Which.StatusCode.Should().Be(403);
+
+        tenant.Setup(t => t.CanViewSensitiveData).Returns(true);
+        (await handler.Handle(new DownloadForm16Query(Guid.NewGuid(), 2024), CancellationToken.None)).Message.Should().Be(ComplianceMessages.Form16YearNotSupported);
     }
 
     [Fact]
@@ -106,7 +162,8 @@ public class Form16Tests
         companies.Setup(c => c.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(Company.Create("Acme", "ACME"));
         var payroll = new Mock<IPayrollRepository>();
         var handler = new DownloadForm16QueryHandler(employees.Object, payroll.Object, new Mock<ITaxDeclarationRepository>().Object, companies.Object,
-            new Mock<ISelfServiceEmployeeResolver>().Object, new Mock<ICompanyLogoStore>().Object, new Mock<IDateTimeProvider>().Object);
+            new Mock<ISelfServiceEmployeeResolver>().Object, new Mock<ICompanyLogoStore>().Object, new Mock<IDateTimeProvider>().Object,
+            Mock.Of<ITenantContext>(t => t.CanViewSensitiveData));
 
         (await handler.Handle(new DownloadForm16Query(FakeEntityIdResolver.Uuid(7), 2026), CancellationToken.None)).Message.Should().Be(ComplianceMessages.Form16MissingEmployerIds);
         payroll.VerifyNoOtherCalls();

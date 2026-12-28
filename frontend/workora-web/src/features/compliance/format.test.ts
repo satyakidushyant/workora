@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bonusRate, decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth, proofProblem, proofTone, serviceLabel } from './format';
+import { bonusRate, decodeFile, financialYearLabel, financialYearOf, financialYearOptions, missingIdsSummary, previousMonth, proofProblem, proofTone, serviceLabel, taxFormName } from './format';
 
 describe('financial year helpers', () => {
   it('labels and finds April-to-March years', () => {
@@ -7,6 +7,11 @@ describe('financial year helpers', () => {
     expect(financialYearLabel(2099)).toBe('2099-00');
     expect(financialYearOf('2027-03-31')).toBe(2026);
     expect(financialYearOf('2026-04-01')).toBe(2026);
+  });
+
+  it('names the tax form of a year', () => {
+    expect(taxFormName(2025)).toBe('Form 16');
+    expect(taxFormName(2026)).toBe('Form 130');
   });
 
   it('steps back a month across years', () => {

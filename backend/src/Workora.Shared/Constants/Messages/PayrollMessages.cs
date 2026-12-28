@@ -3,6 +3,7 @@ namespace Workora.Shared.Constants.Messages;
 /// <summary>User-facing messages for payroll.</summary>
 public static class PayrollMessages
 {
+    public const string PayslipFilesNotAvailableInSupport = "Payslip files are not available in support mode without access to sensitive data.";
     public const string SalaryStructureCreated = "Salary structure created successfully.";
     public const string SalaryStructureUpdated = "Salary structure updated successfully.";
     public const string SalaryStructureAssigned = "Salary structure assigned to employee successfully.";

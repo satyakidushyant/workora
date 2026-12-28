@@ -6,7 +6,9 @@ public static class ComplianceMessages
     public const string MissingPfEstablishmentCode = "Add the company's PF establishment code on the Company profile before exporting the EPF ECR.";
     public const string MissingEsicEmployerCode = "Add the company's ESIC employer code on the Company profile before exporting the ESIC return.";
     public const string MissingPtRegistration = "Add the company's professional tax registration number on the Company profile before exporting the PT return.";
-    public const string Form16MissingEmployerIds = "Form 16 needs the company's TAN and PAN. Add them on the Company profile first.";
+    public const string Form16MissingEmployerIds = "The tax form needs the company's TAN and PAN. Add them on the Company profile first.";
+    public const string Form16YearNotSupported = "The tax form is available from the financial year 2025-26 onwards.";
+    public const string Form16NotAvailableInSupport = "Tax forms are not available in support mode without access to sensitive data.";
     public const string Form16NoPayroll = "There is no approved payroll for this employee in that financial year.";
     public const string TaxDeclarationSubmitted = "Tax declaration submitted successfully.";
     public const string EpfEcrGenerated = "EPF ECR text file generated successfully.";

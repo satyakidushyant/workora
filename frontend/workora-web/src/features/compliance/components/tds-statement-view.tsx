@@ -7,15 +7,17 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { toast } from '@workora/shared/store/toast.store';
 import { Card, CardBody, CardHeader, DefinitionList } from '@workora/shared/components/ui/card';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
-import { financialYearLabel } from '../format';
+import { financialYearLabel, TAX_FORM_FROM, taxFormName } from '../format';
 import { ELSEWHERE, RentCity, TaxRegime, type TdsStatement } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
 
 const money = (v: number) => <span className="tabular-nums">{formatMoney(v)}</span>;
 
-/** Yearly salary and tax deducted, month by month, with the declaration on file. Printable; offers Form 16 when onForm16 is given. */
+/** Yearly salary and tax deducted, month by month, with the declaration on file. Printable; offers the working copy of Form 16 / Form 130 when onForm16 is given. */
 export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsStatement; onForm16?: () => Promise<void> }) {
   const d = s.declaration;
+  const form = taxFormName(s.financialYearStart);
+  const hasForm = onForm16 && s.financialYearStart >= TAX_FORM_FROM;
   const [saving, setSaving] = useState(false);
   const form16 = async () => {
     if (!onForm16) return;
@@ -35,7 +37,7 @@ export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsSta
           title={`TDS statement ${financialYearLabel(s.financialYearStart)}`}
           description={`${s.companyName} · April ${s.financialYearStart} to March ${s.financialYearStart + 1}`}
           actions={<div className="flex gap-2 print:hidden">
-            {onForm16 && <Button size="sm" loading={saving} onClick={form16}><FileDown className="h-4 w-4" aria-hidden /> Form 16</Button>}
+            {hasForm && <Button size="sm" loading={saving} onClick={form16}><FileDown className="h-4 w-4" aria-hidden /> {form} working copy</Button>}
             <Button size="sm" variant="secondary" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> Print</Button>
           </div>}
         />
@@ -75,7 +77,7 @@ export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsSta
           </table>
         </div>
         <p className="border-t border-slate-200 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
-          Only months with approved payroll are counted. Form 16 is worked out from the same payroll; the certificate under section 203 (Part A) is also issued from TRACES.
+          Only months with approved payroll are counted. {hasForm ? `The ${form} working copy is worked out from the same payroll; the tax certificate itself is downloaded from TRACES by the employer.` : `The tax certificate (${form}) is downloaded from TRACES by the employer.`}
         </p>
       </Card>
 

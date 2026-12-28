@@ -10,6 +10,14 @@ export function financialYearLabel(start: number): string {
   return `${start}-${String((start + 1) % 100).padStart(2, '0')}`;
 }
 
+/** The first tax year whose tax form can be downloaded; earlier years had other tax rates. */
+export const TAX_FORM_FROM = 2025;
+
+/** The salary tax certificate of a year: Form 130 took over from Form 16 in 2026-27. */
+export function taxFormName(start: number): string {
+  return start >= 2026 ? 'Form 130' : 'Form 16';
+}
+
 /** The tax year (April to March) that a yyyy-MM-dd date falls in. */
 export function financialYearOf(date: string): number {
   const y = Number(date.slice(0, 4));

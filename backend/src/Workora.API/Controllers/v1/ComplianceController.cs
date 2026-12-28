@@ -290,7 +290,7 @@ public class ComplianceController : ControllerBase
         => await _mediator.Send(new GetTdsStatementQuery(employeeId, financialYear), cancellationToken);
 
     /// <summary>
-    /// Downloads the signed-in employee's Form 16 for a financial year as a PDF.
+    /// Downloads the signed-in employee's working copy of Form 16 (Form 130 from 2026-27) as a PDF.
     /// </summary>
     /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
@@ -301,7 +301,7 @@ public class ComplianceController : ControllerBase
         => this.ToFileResult(await _mediator.Send(new DownloadForm16Query(null, financialYear), cancellationToken));
 
     /// <summary>
-    /// Downloads an employee's Form 16 for a financial year as a PDF.
+    /// Downloads an employee's working copy of Form 16 (Form 130 from 2026-27) as a PDF.
     /// </summary>
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>

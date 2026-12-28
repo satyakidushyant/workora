@@ -86,7 +86,7 @@ export const complianceService = {
   closeProofs: async (id: string) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/close`, undefined, silent)),
   reopenProofs: async (id: string) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/reopen`, undefined, silent)),
 
-  /** Form 16 Part A and B for a financial year as a PDF: an employee's, or the signed-in employee's own (FR-29.6). */
+  /** The working copy of Form 16 (Form 130 from 2026-27) as a PDF: an employee's, or the signed-in employee's own (FR-29.6). */
   form16: (employeeId: string | 'mine', financialYear: number) =>
     downloadFile(`${base}/form16/${employeeId}`, { financialYear }, 'form16.pdf'),
   tdsStatement: async (employeeId: string, financialYear: number) =>

@@ -61,6 +61,9 @@ public static class IncomeTax
     /// <summary>The part of the basic that counts for the HRA exemption in the cities named by law.</summary>
     public const decimal HraRateInCity = 0.50m;
 
+    /// <summary>The first tax year these rates are for.</summary>
+    public const int FirstYear = 2025;
+
     /// <summary>The first tax year in which Bengaluru, Hyderabad, Pune and Ahmedabad count as such cities.</summary>
     public const int MoreHraCitiesFrom = 2026;
 
