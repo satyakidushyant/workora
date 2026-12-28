@@ -12,6 +12,7 @@ public class OvertimeRequestConfiguration : IEntityTypeConfiguration<OvertimeReq
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<OvertimeRequest> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
         builder.ToTable("overtime_requests");
         builder.HasKey(e => e.Id);
         builder.Property(e => e.CompanyId).IsRequired();

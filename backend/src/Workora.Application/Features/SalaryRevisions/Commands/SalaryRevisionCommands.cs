@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.SalaryRevisions.DTOs;
 using Workora.Domain.Enums;
 using Workora.Shared.Responses;
@@ -12,8 +13,15 @@ public sealed record ProposeSalaryRevisionCommand(Guid EmployeeId, SalaryRevisio
 /// <summary>HR sends a revision to finance, with an optional note.</summary>
 public sealed record ForwardSalaryRevisionCommand(Guid Id, string? Note) : IRequest<ApiResponse<SalaryRevisionDto>>;
 
-/// <summary>Finance approves a revision, which puts the new salary in place from its date.</summary>
-public sealed record ApproveSalaryRevisionCommand(Guid Id, string? Note) : IRequest<ApiResponse<SalaryRevisionDto>>;
+/// <summary>
+/// Finance approves a revision, which puts the new salary in place from its date. It holds the payroll lock: a month approved at the
+/// same moment would be paid at the old salary with no arrears owed.
+/// </summary>
+public sealed record ApproveSalaryRevisionCommand(Guid Id, string? Note) : IRequest<ApiResponse<SalaryRevisionDto>>, IPayrollCompanyCommand
+{
+    /// <inheritdoc />
+    Guid? IPayrollCompanyCommand.LockedCompanyId => null;
+}
 
 /// <summary>HR or finance rejects a revision with a reason.</summary>
 public sealed record RejectSalaryRevisionCommand(Guid Id, string? Reason) : IRequest<ApiResponse<SalaryRevisionDto>>;

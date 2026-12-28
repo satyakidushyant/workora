@@ -13,8 +13,8 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// <param name="Reason">Why the correction is made.</param>
 /// <param name="Lines">The adjustments; one payslip is made per employee.</param>
 public sealed record CreateOffCycleRunCommand(int PeriodMonth, int PeriodYear, string Reason, IReadOnlyList<OffCycleLineInput> Lines)
-    : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
+    : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollCompanyCommand
 {
     /// <inheritdoc />
-    Guid? IPayrollPeriodCommand.LockedCompanyId => null;
+    Guid? IPayrollCompanyCommand.LockedCompanyId => null;
 }

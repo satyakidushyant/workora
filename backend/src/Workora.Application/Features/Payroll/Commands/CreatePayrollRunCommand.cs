@@ -17,8 +17,8 @@ public record CreatePayrollRunCommand(
     Guid CompanyId,
     int PeriodMonth,
     int PeriodYear,
-    Guid? BranchId = null) : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollPeriodCommand
+    Guid? BranchId = null) : IRequest<ApiResponse<PayrollRunDetailDto>>, IPayrollCompanyCommand
 {
     /// <inheritdoc />
-    Guid? IPayrollPeriodCommand.LockedCompanyId => CompanyId;
+    Guid? IPayrollCompanyCommand.LockedCompanyId => CompanyId;
 }

@@ -10,6 +10,9 @@ namespace Workora.Domain.Entities;
 /// </summary>
 public class OvertimeRequest : TenantAuditableEntity, ICompanyScoped
 {
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); payroll cannot settle it while someone else changes it (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>The company the employee belongs to.</summary>
     public int CompanyId { get; private set; }
 

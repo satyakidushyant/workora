@@ -10,6 +10,7 @@ public class SalaryArrearConfiguration : IEntityTypeConfiguration<SalaryArrear>
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<SalaryArrear> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
         builder.ToTable("salary_arrears");
         builder.HasKey(x => x.Id);
         builder.Property(x => x.PaidDays).HasPrecision(5, 2);

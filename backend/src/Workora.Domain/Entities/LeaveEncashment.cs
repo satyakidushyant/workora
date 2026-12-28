@@ -8,6 +8,9 @@ namespace Workora.Domain.Entities;
 /// <summary>An employee's request to be paid for unused leave days instead of taking them.</summary>
 public class LeaveEncashment : TenantAuditableEntity, ICompanyScoped
 {
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); payroll cannot settle it while someone else changes it (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>The employee's company.</summary>
     public int CompanyId { get; private set; }
 

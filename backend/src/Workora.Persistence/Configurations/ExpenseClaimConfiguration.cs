@@ -12,6 +12,7 @@ public class ExpenseClaimConfiguration : IEntityTypeConfiguration<ExpenseClaim>
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<ExpenseClaim> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
         builder.ToTable("expense_claims");
         builder.HasKey(x => x.Id);
 

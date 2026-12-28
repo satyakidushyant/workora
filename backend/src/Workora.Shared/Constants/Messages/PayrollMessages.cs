@@ -70,7 +70,7 @@ public static class PayrollMessages
     public const string AmountIsTooLarge = "The amount is too large.";
     public const string EmployeeNotInCompany = "One of the employees is not in this company.";
     public const string NetPayBelowZeroFormat = "Recoveries for {0} are more than the amounts paid; net pay cannot be below zero.";
-    public const string RunIsBusy = "Someone else is working on this month's payroll right now. Wait a moment and try again.";
+    public const string RunIsBusy = "Someone else is working on this company's payroll right now. Wait a moment and try again.";
 
     /// <summary>A company-wide run was asked for a month already run for the whole company; {0} is the month.</summary>
     public const string MonthRunForCompanyFormat =

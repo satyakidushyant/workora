@@ -7,7 +7,7 @@ using Workora.Shared.Constants.Messages;
 namespace Workora.Persistence.Services;
 
 /// <summary>
-/// PostgreSQL transaction-scoped advisory lock on a company's payroll month (<c>pg_try_advisory_xact_lock</c>). It is taken
+/// PostgreSQL transaction-scoped advisory lock on a company's payroll (<c>pg_try_advisory_xact_lock</c>). It is taken
 /// inside the command transaction and released when that transaction commits or rolls back, on every API instance.
 /// </summary>
 public sealed class PayrollRunLock : IPayrollRunLock
@@ -21,12 +21,12 @@ public sealed class PayrollRunLock : IPayrollRunLock
     }
 
     /// <inheritdoc />
-    public async Task AcquireAsync(int companyId, int year, int month, CancellationToken cancellationToken)
+    public async Task AcquireAsync(int companyId, CancellationToken cancellationToken)
     {
         await _db.EnsureTransactionAsync(cancellationToken);
-        var (companyKey, periodKey) = PayrollLockKey.For(companyId, year, month);
+        var (companyKey, payrollKey) = PayrollLockKey.For(companyId);
         var taken = await _db.Database
-            .SqlQuery<bool>($"SELECT pg_try_advisory_xact_lock({companyKey}, {periodKey}) AS \"Value\"")
+            .SqlQuery<bool>($"SELECT pg_try_advisory_xact_lock({companyKey}, {payrollKey}) AS \"Value\"")
             .SingleAsync(cancellationToken);
         if (!taken)
         {
@@ -37,13 +37,13 @@ public sealed class PayrollRunLock : IPayrollRunLock
     /// <inheritdoc />
     public async Task AcquireForRunAsync(int payrollRunId, CancellationToken cancellationToken)
     {
-        var period = await _db.PayrollRuns.AsNoTracking()
+        var companyId = await _db.PayrollRuns.AsNoTracking()
             .Where(r => r.Id == payrollRunId)
-            .Select(r => new { r.CompanyId, r.PeriodYear, r.PeriodMonth })
+            .Select(r => (int?)r.CompanyId)
             .FirstOrDefaultAsync(cancellationToken);
-        if (period != null)
+        if (companyId is int id)
         {
-            await AcquireAsync(period.CompanyId, period.PeriodYear, period.PeriodMonth, cancellationToken);
+            await AcquireAsync(id, cancellationToken);
         }
     }
 }

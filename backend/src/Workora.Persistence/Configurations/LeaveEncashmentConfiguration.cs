@@ -11,6 +11,7 @@ public class LeaveEncashmentConfiguration : IEntityTypeConfiguration<LeaveEncash
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<LeaveEncashment> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
         builder.ToTable("leave_encashments");
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Days).HasPrecision(5, 2);

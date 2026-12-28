@@ -13,6 +13,7 @@ public class LoanRecordConfiguration : IEntityTypeConfiguration<LoanRecord>
     /// <inheritdoc />
     public void Configure(EntityTypeBuilder<LoanRecord> builder)
     {
+        builder.Property(x => x.Version).IsRowVersion();
         builder.ToTable("loan_records");
         builder.HasKey(x => x.Id);
 

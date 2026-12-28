@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Shared.Responses;
 
@@ -29,7 +30,11 @@ public sealed record UpdateFinancialYearCommand(Guid Id, string? Name, DateOnly 
 public sealed record MakeFinancialYearCurrentCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;
 
 /// <summary>Closes a year that has ended; the current year hands over to the next one.</summary>
-public sealed record CloseFinancialYearCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;
+public sealed record CloseFinancialYearCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>, IPayrollCompanyCommand
+{
+    /// <inheritdoc />
+    Guid? IPayrollCompanyCommand.LockedCompanyId => null;
+}
 
 /// <summary>Reopens the most recently closed year.</summary>
 public sealed record ReopenFinancialYearCommand(Guid Id) : IRequest<ApiResponse<FinancialYearDto>>;

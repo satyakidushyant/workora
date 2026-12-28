@@ -17,7 +17,7 @@ namespace Workora.Application.Features.Payroll.Handlers;
 /// Handler for <see cref="CreatePayrollRunCommand"/>: creates the month's run for a company, or for one of its branches, and works out
 /// every payslip (FR-28.1). A month is run for the whole company or branch by branch, never both, and a branch once; cancelled runs
 /// do not count, and a cancelled run of the same company or branch is calculated again instead of adding another. The payroll month
-/// lock (<see cref="Workora.Application.Common.Interfaces.IPayrollPeriodCommand"/>) is held, so two runs of one month cannot be made at once.
+/// lock (<see cref="Workora.Application.Common.Interfaces.IPayrollCompanyCommand"/>) is held, so two runs of one month cannot be made at once.
 /// </summary>
 public class CreatePayrollRunCommandHandler : IRequestHandler<CreatePayrollRunCommand, ApiResponse<PayrollRunDetailDto>>
 {

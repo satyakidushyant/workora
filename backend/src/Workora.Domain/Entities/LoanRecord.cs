@@ -10,6 +10,9 @@ namespace Workora.Domain.Entities;
 /// </summary>
 public class LoanRecord : TenantAuditableEntity, ICompanyScoped
 {
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); payroll cannot settle it while someone else changes it (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
     /// <summary>Company of the employee.</summary>
     public int CompanyId { get; private set; }
 
