@@ -13,7 +13,7 @@ public record GetGoalsQuery : PagedQueryBase, IRequest<ApiResponse<GoalPageDto>>
     public Guid? CompanyId { get; init; }
 
     /// <summary>One employee.</summary>
-    public int? EmployeeId { get; init; }
+    public Guid? EmployeeId { get; init; }
 
     /// <summary>One status.</summary>
     public GoalStatus? Status { get; init; }

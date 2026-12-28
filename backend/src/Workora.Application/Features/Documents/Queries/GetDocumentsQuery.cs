@@ -12,7 +12,7 @@ namespace Workora.Application.Features.Documents.Queries;
 public record GetDocumentsQuery : PagedQueryBase, IRequest<ApiResponse<DocumentPageDto>>
 {
     /// <summary>Only this employee's documents.</summary>
-    public int? EmployeeId { get; init; }
+    public Guid? EmployeeId { get; init; }
 
     /// <summary>Only company documents.</summary>
     public bool CompanyOnly { get; init; }

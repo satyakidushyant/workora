@@ -1,7 +1,10 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -15,12 +18,14 @@ public class GetPayslipByIdQueryHandler : IRequestHandler<GetPayslipByIdQuery, A
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPayslipByIdQueryHandler"/> class.
     /// </summary>
-    public GetPayslipByIdQueryHandler(IPayrollRepository payrollRepository, IMapper mapper)
+    public GetPayslipByIdQueryHandler(IPayrollRepository payrollRepository, IMapper mapper, IEntityIdResolver ids)
     {
+        _ids = ids;
         _payrollRepository = payrollRepository;
         _mapper = mapper;
     }
@@ -34,7 +39,10 @@ public class GetPayslipByIdQueryHandler : IRequestHandler<GetPayslipByIdQuery, A
             return ApiResponse<PayslipDto>.Fail(PayrollMessages.PayslipNotFound);
         }
 
-        var dto = _mapper.Map<PayslipDto>(payslip);
+        var dto = _mapper.Map<PayslipDto>(payslip) with
+        {
+            EmployeeId = await _ids.FindUuidAsync<Employee>(payslip.EmployeeId, cancellationToken) ?? Guid.Empty,
+        };
         return ApiResponse<PayslipDto>.Success(dto);
     }
 }

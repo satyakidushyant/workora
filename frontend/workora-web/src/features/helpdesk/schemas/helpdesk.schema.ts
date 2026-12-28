@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { HelpdeskMessages } from '@/features/helpdesk/messages';
 
 export const ticketSchema = z.object({
@@ -30,6 +31,6 @@ export const reopenSchema = z.object({
 export type MoveForm = z.infer<typeof resolveSchema>;
 
 export const assignSchema = z.object({
-  assigneeId: z.number({ error: HelpdeskMessages.ChooseAgent }).int().positive(HelpdeskMessages.ChooseAgent),
+  assigneeId: uuidRef(HelpdeskMessages.ChooseAgent),
 });
 export type AssignForm = z.infer<typeof assignSchema>;

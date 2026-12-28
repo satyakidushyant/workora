@@ -138,9 +138,10 @@ public class AppraisalHandlers :
         var (a, actor) = await LoadAsync(request.Id, cancellationToken);
         if (a == null) return NotFound();
         if (!actor.Actions(a).ChangeReviewer) return NotAllowed();
+        Employee? reviewer = null;
         if (request.ReviewerEmployeeId.HasValue)
         {
-            var reviewer = await _employees.GetByIdAsync(request.ReviewerEmployeeId.Value, cancellationToken);
+            reviewer = await _employees.GetByUuidAsync(request.ReviewerEmployeeId.Value, cancellationToken);
             const string field = "reviewerEmployeeId";
             if (reviewer == null || reviewer.CompanyId != a.CompanyId)
                 return ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ChooseEmployeeOfThisCompany, new List<FieldError> { new(field, PerformanceMessages.ChooseEmployeeOfThisCompany) });
@@ -149,7 +150,7 @@ public class AppraisalHandlers :
             if (reviewer.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)
                 return ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ThatEmployeeHasLeft, new List<FieldError> { new(field, PerformanceMessages.ThatEmployeeHasLeft) });
         }
-        a.ChangeReviewer(request.ReviewerEmployeeId);
+        a.ChangeReviewer(reviewer?.Id);
         return await SavedAsync(a, actor, PerformanceMessages.AppraisalReviewerChanged, cancellationToken);
     }
 

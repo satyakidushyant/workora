@@ -12,7 +12,7 @@ import { ancestors, forest, initials, openToLevel, search } from '../tree';
 import type { OrgChart, OrgChartPerson } from '../types';
 import { TreeView, useOpenNodes } from './tree-view';
 
-type Node = OrgChartPerson & { parentId: number | null };
+type Node = OrgChartPerson & { parentId: string | null };
 
 function PersonCard({ p, link }: { p: Node; link: boolean }) {
   const name = <span className="font-medium text-slate-900 dark:text-slate-100">{p.fullName}</span>;
@@ -36,7 +36,7 @@ function PersonCard({ p, link }: { p: Node; link: boolean }) {
 }
 
 /** Reporting lines: biggest teams first, with people who are in no line listed apart. */
-export function PeopleTree({ chart, focusId }: { chart: OrgChart; focusId: number | null }) {
+export function PeopleTree({ chart, focusId }: { chart: OrgChart; focusId: string | null }) {
   const [query, setQuery] = useState('');
   const term = useDebounce(query);
   const nodes = useMemo<Node[]>(() => chart.people.map((p) => ({ ...p, parentId: p.managerId })), [chart.people]);

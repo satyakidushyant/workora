@@ -152,9 +152,9 @@ public class FieldTrackingController : ControllerBase
     /// <param name="date">The day; today (India time) when empty.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The day.</returns>
-    [HttpGet("days/{employeeId:int}")]
+    [HttpGet("days/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Field.View)]
-    public async Task<ApiResponse<FieldDayDto>> GetDay(int employeeId, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldDayDto>> GetDay(Guid employeeId, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetFieldDayQuery(employeeId, date), cancellationToken);
 
     /// <summary>

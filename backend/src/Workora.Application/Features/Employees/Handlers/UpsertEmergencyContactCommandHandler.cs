@@ -33,9 +33,9 @@ public class UpsertEmergencyContactCommandHandler : IRequestHandler<UpsertEmerge
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
-        if (request.Id.HasValue && request.Id.Value > 0)
+        if (request.Id.HasValue)
         {
-            var contact = employee.EmergencyContacts.FirstOrDefault(c => c.Id == request.Id.Value);
+            var contact = employee.EmergencyContacts.FirstOrDefault(c => c.Uuid == request.Id.Value);
             if (contact != null)
             {
                 contact.Update(request.Name, request.Relationship, request.PhoneNumber, request.AlternativePhoneNumber, request.IsPrimary);
@@ -44,7 +44,7 @@ public class UpsertEmergencyContactCommandHandler : IRequestHandler<UpsertEmerge
         else
         {
             var newContact = EmployeeEmergencyContact.Create(
-                request.EmployeeId,
+                employee.Id,
                 request.Name,
                 request.Relationship,
                 request.PhoneNumber,

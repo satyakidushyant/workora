@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FieldTracking.Common;
 using Workora.Application.Features.FieldTracking.DTOs;
@@ -25,6 +26,7 @@ public class FieldQueryHandlers :
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly ICompanyRepository _companies;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     /// <param name="visits">Field visits and locations.</param>
@@ -34,9 +36,11 @@ public class FieldQueryHandlers :
     /// <param name="tenant">The active company and the companies the caller may use.</param>
     /// <param name="clock">The clock.</param>
     /// <param name="companies">Companies, for the names on the board.</param>
+    /// <param name="ids">The uuid/id resolver.</param>
     public FieldQueryHandlers(IFieldVisitRepository visits, IEmployeeRepository employees, ISelfServiceEmployeeResolver self,
-        IFieldActorResolver actors, ITenantContext tenant, IDateTimeProvider clock, ICompanyRepository companies)
+        IFieldActorResolver actors, ITenantContext tenant, IDateTimeProvider clock, ICompanyRepository companies, IEntityIdResolver ids)
     {
+        _ids = ids;
         _companies = companies;
         _visits = visits;
         _employees = employees;
@@ -68,7 +72,7 @@ public class FieldQueryHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<FieldDayDto>> Handle(GetFieldDayQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null || !_tenant.AllowedCompanyIds.Contains(employee.CompanyId))
             return ApiResponse<FieldDayDto>.Fail(FieldTrackingMessages.EmployeeNotFound);
 
@@ -127,7 +131,7 @@ public class FieldQueryHandlers :
         if (!allowed) return ApiResponse<FieldVisitPageDto>.Fail(FieldTrackingMessages.ActionNotAllowed);
 
         var (from, to) = FieldDay.Bounds(request.From, request.To);
-        var (items, total, km) = await _visits.GetVisitsPagedAsync(_tenant.ResolveCompanyId() ?? -1, managerId, request.EmployeeId, from, to,
+        var (items, total, km) = await _visits.GetVisitsPagedAsync(_tenant.ResolveCompanyId() ?? -1, managerId, await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken), from, to,
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<FieldVisitPageDto>.Success(new FieldVisitPageDto(items.Select(FieldVisitDto.From).ToList(), total, request.PageNumber,
             request.PageSize, km));

@@ -96,7 +96,7 @@ public class RecruitmentCommandHandlers :
         var now = _clock.UtcNow;
         return ApiResponse<JobDetailDto>.Success(new JobDetailDto(
             JobDto.From(saved!, StageCountsDto.From(counts.GetValueOrDefault(job.Id)), actor),
-            candidates.Select(c => CandidateDto.From(c, actor, now)).ToList()), message);
+            await _ids.CandidateDtosAsync(candidates, actor, now, cancellationToken)), message);
     }
 
     private async Task<(string? Error, int DepartmentId)> CheckDepartmentAsync(Guid departmentId, int companyId, CancellationToken cancellationToken)
@@ -171,7 +171,7 @@ public class RecruitmentCommandHandlers :
     {
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _recruitment.GetCandidateDetailAsync(candidate.Id, cancellationToken);
-        return ApiResponse<CandidateDetailDto>.Success(CandidateDetailDto.From(saved!, actor, _clock.UtcNow), message);
+        return ApiResponse<CandidateDetailDto>.Success(CandidateDetailDto.From(saved!, await _ids.FindUuidAsync<Employee>(saved!.EmployeeId, cancellationToken), actor, _clock.UtcNow), message);
     }
 
     private void Log(Candidate c, RecruitmentActor actor, string line) => c.AddNote(CandidateNoteKind.Activity, actor.UserId, actor.Name, line);
@@ -246,9 +246,9 @@ public class RecruitmentCommandHandlers :
 
     // ---- interviews ----
 
-    private async Task<(Employee? Interviewer, string? Error)> CheckInterviewerAsync(int employeeId, Candidate candidate, CancellationToken cancellationToken)
+    private async Task<(Employee? Interviewer, string? Error)> CheckInterviewerAsync(Guid employeeId, Candidate candidate, CancellationToken cancellationToken)
     {
-        var interviewer = await _employees.GetByIdAsync(employeeId, cancellationToken);
+        var interviewer = await _employees.GetByUuidAsync(employeeId, cancellationToken);
         if (interviewer == null || interviewer.CompanyId != candidate.CompanyId) return (null, RecruitmentMessages.ChooseInterviewerOfThisCompany);
         if (interviewer.TerminationDate.HasValue && interviewer.TerminationDate.Value < Today) return (null, RecruitmentMessages.InterviewerHasLeft);
         return (interviewer, null);
@@ -430,7 +430,7 @@ public class RecruitmentCommandHandlers :
         if (!created.IsSuccess || created.Data == null)
             return ApiResponse<CandidateDetailDto>.Fail(created.Message ?? RecruitmentMessages.ActionNotAllowed, created.Errors, created.ErrorCode);
 
-        candidate.Hire(created.Data.Id, _clock.UtcNow);
+        candidate.Hire(await _ids.RequireIdAsync<Employee>(created.Data.Id, cancellationToken), _clock.UtcNow);
         Log(candidate, actor, string.Format(RecruitmentMessages.HiredAsFormat, created.Data.EmployeeCode));
         return await SavedAsync(candidate, actor, RecruitmentMessages.CandidateHired, cancellationToken);
     }

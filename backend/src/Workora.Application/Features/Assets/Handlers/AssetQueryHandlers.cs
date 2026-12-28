@@ -39,7 +39,7 @@ public class AssetQueryHandlers :
     public async Task<ApiResponse<AssetPageDto>> Handle(GetAssetsQuery request, CancellationToken cancellationToken)
     {
         var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
-        var (items, total) = await _assets.GetPagedAsync(companyId, request.Status, request.Category, request.EmployeeId,
+        var (items, total) = await _assets.GetPagedAsync(companyId, request.Status, request.Category, await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken),
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         var counts = await _assets.CountByStatusAsync(companyId, cancellationToken);
         int Count(AssetStatus s) => counts.TryGetValue(s, out var n) ? n : 0;

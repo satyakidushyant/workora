@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Users.Queries;
 /// Query to retrieve a single user's detailed information by ID.
 /// </summary>
 /// <param name="Id">The unique identifier of the user.</param>
-public record GetUserByIdQuery(int Id) : IRequest<ApiResponse<UserDetailDto>>;
+public record GetUserByIdQuery(Guid Id) : IRequest<ApiResponse<UserDetailDto>>;

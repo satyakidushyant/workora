@@ -15,7 +15,7 @@ public class UpdateRoleCommandValidator : AbstractValidator<UpdateRoleCommand>
     public UpdateRoleCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage(RoleMessages.ValidRoleIDIsRequired);
+            .NotEmpty().WithMessage(RoleMessages.ValidRoleIDIsRequired);
 
         RuleFor(x => x.Name)
             .NotEmpty().WithMessage(RoleMessages.RoleNameIsRequired)

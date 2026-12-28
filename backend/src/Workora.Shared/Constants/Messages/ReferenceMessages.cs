@@ -35,4 +35,19 @@ public static class ReferenceMessages
 
     /// <summary>A weekly-off policy uuid that was not found.</summary>
     public const string WeeklyOffPolicyNotFound = "That weekly-off policy doesn't exist.";
+
+    /// <summary>An employee uuid that was not found.</summary>
+    public const string EmployeeNotFound = "That employee doesn't exist.";
+
+    /// <summary>One of several employee uuids that was not found.</summary>
+    public const string EmployeesNotFound = "One or more of those employees don't exist.";
+
+    /// <summary>A role uuid that was not found.</summary>
+    public const string RoleNotFound = "That role doesn't exist.";
+
+    /// <summary>One of several role uuids that was not found.</summary>
+    public const string RolesNotFound = "One or more of those roles don't exist.";
+
+    /// <summary>One of several permission uuids that was not found.</summary>
+    public const string PermissionsNotFound = "One or more of those permissions don't exist.";
 }

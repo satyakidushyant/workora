@@ -18,7 +18,7 @@ import { complianceService as svc } from '../services/compliance.service';
 import { ComplianceMessages } from '@/features/compliance/messages';
 
 interface Props {
-  employeeId: number;
+  employeeId: string;
   pan: string | null;
   uan: string | null;
   esicNumber: string | null;
@@ -50,7 +50,7 @@ export function StatutoryIdsCard({ employeeId, pan, uan, esicNumber, canEdit }: 
 }
 
 function StatutoryIdsDialog({ open, onOpenChange, employeeId, current }: {
-  open: boolean; onOpenChange: (v: boolean) => void; employeeId: number;
+  open: boolean; onOpenChange: (v: boolean) => void; employeeId: string;
   current: { pan: string | null; uan: string | null; esicNumber: string | null };
 }) {
   const refreshEmployees = useRefreshEmployees();

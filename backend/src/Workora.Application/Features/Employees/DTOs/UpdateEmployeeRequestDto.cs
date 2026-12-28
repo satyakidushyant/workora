@@ -12,5 +12,5 @@ public record UpdateEmployeeRequestDto(
     DateOnly DateOfBirth,
     Gender Gender,
     MaritalStatus MaritalStatus,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Address);

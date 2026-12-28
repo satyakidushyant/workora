@@ -1,4 +1,5 @@
 import useSWR from 'swr';
+import { isUuid } from '@workora/shared/lib/ids';
 import { useTenantUuid } from '@/hooks/useTenantUuid';
 import { keys } from '@/lib/swr-keys';
 import { usersService } from '../services/users.service';
@@ -9,12 +10,12 @@ export function useUsers(q: UserQuery) {
   return useSWR(keys.users(tenant, q), () => usersService.list(q), { keepPreviousData: true });
 }
 
-export function useUser(id: number) {
+export function useUser(id: string) {
   const tenant = useTenantUuid();
-  return useSWR(Number.isFinite(id) ? keys.user(tenant, id) : null, () => usersService.get(id));
+  return useSWR(isUuid(id) ? keys.user(tenant, id) : null, () => usersService.get(id));
 }
 
-export function useUserCompanyAccess(id: number) {
+export function useUserCompanyAccess(id: string) {
   const tenant = useTenantUuid();
-  return useSWR(Number.isFinite(id) ? keys.userCompanies(tenant, id) : null, () => usersService.companyAccess(id));
+  return useSWR(isUuid(id) ? keys.userCompanies(tenant, id) : null, () => usersService.companyAccess(id));
 }

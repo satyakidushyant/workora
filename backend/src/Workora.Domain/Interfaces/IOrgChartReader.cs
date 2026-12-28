@@ -3,9 +3,10 @@ namespace Workora.Domain.Interfaces;
 /// <summary>A company on the organization chart, with its uuid (the only id the API shows, FR-AC.17).</summary>
 public sealed record OrgChartCompanyRow(int Id, Guid Uuid, string Name);
 
-/// <summary>A person on the organization chart: an employee who has not left, with the uuids of their company and department.</summary>
+/// <summary>A person on the organization chart: an employee who has not left, with their own uuid and those of their company and department.</summary>
 public sealed record OrgChartPersonRow(int Id, int CompanyId, string EmployeeCode, string FirstName, string LastName, string? DesignationTitle,
-    int DepartmentId, int? ManagerId, string? BranchName, Guid CompanyUuid, Guid DepartmentUuid);
+    int DepartmentId, int? ManagerId, string? BranchName, Guid CompanyUuid, Guid DepartmentUuid,
+    Guid Uuid);
 
 /// <summary>A department on the organization chart, with its own and its company's uuid.</summary>
 public sealed record OrgChartDepartmentRow(int Id, int CompanyId, string Code, string Name, int? ParentDepartmentId, int? HeadEmployeeId,

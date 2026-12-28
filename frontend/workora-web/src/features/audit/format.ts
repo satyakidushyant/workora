@@ -1,6 +1,8 @@
 import { format, parseISO } from 'date-fns';
 import type { BadgeTone } from '@workora/shared/components/ui/badge';
-import type { AuditEntry } from './types';
+import { isUuid } from '@workora/shared/lib/ids';
+import { AuditMessages } from './messages';
+import type { AuditChange, AuditEntry } from './types';
 
 const actionLabels: Record<string, string> = {
   Created: 'Added',
@@ -76,6 +78,17 @@ export const shortHash = (sha256: string) => sha256.slice(0, 12);
 
 /** A field value for display: empty shows as a dash. */
 export const shown = (value: string | null) => (value == null || value === '' ? '—' : value);
+
+/** A record's number, or null when it has none to show: records known by uuid never show it (FR-AC.17). */
+export const recordNumber = (entityId: string | null) => (!entityId || isUuid(entityId) ? null : entityId);
+
+/** A field before and after for display. A uuid points at another record and is not shown; two different ones read differently. */
+export function shownChange({ old, new: now }: Pick<AuditChange, 'old' | 'new'>): { old: string; new: string } {
+  return {
+    old: isUuid(old) ? AuditMessages.LinkedRecord : shown(old),
+    new: isUuid(now) ? (isUuid(old) && old !== now ? AuditMessages.OtherLinkedRecord : AuditMessages.LinkedRecord) : shown(now),
+  };
+}
 
 /** Drops empty filters so they are not sent. */
 export function cleanQuery<T extends object>(q: T): Partial<T> {

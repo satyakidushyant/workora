@@ -7,7 +7,7 @@ import { formatDate } from '@workora/shared/lib/utils';
 import { useAssets } from '../hooks/useAssets';
 
 /** Assets an employee has now, on their profile. */
-export function EmployeeAssetsCard({ employeeId, firstName }: { employeeId: number; firstName: string }) {
+export function EmployeeAssetsCard({ employeeId, firstName }: { employeeId: string; firstName: string }) {
   const { data } = useAssets({ pageNumber: 1, pageSize: 50, employeeId });
   const items = data?.items;
   return (

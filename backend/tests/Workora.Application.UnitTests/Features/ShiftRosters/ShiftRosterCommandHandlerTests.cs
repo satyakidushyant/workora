@@ -5,6 +5,7 @@ using Workora.Application.Features.ShiftRosters.Commands;
 using Workora.Application.Features.ShiftRosters.Handlers;
 using Workora.Application.Features.ShiftRosters.Validators;
 using Workora.Application.Features.Shifts.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -49,14 +50,15 @@ public class ShiftRosterCommandHandlerTests
             .Callback((EmployeeShiftAssignment a, CancellationToken _) => _added.Add(a)).Returns(Task.CompletedTask);
 
         var filler = new RosterFiller(_shifts.Object, _rosters.Object, _clock.Object, _unitOfWork.Object);
-        _handlers = new ShiftRosterCommandHandlers(_rosters.Object, _shifts.Object, filler, _tenant.Object, _clock.Object, _unitOfWork.Object);
+        _handlers = new ShiftRosterCommandHandlers(_rosters.Object, _shifts.Object, filler, _tenant.Object, _clock.Object, _unitOfWork.Object,
+            new FakeEntityIdResolver());
     }
 
     private void Employees(params Employee[] employees) =>
         _rosters.Setup(r => r.GetEmployeesAsync(ActiveCompany, It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(employees.ToList());
 
-    private AssignShiftRosterCommand Assign(DateOnly start, int startDay, params int[] ids) => new(_roster.Uuid, ids.ToList(), start, startDay);
+    private AssignShiftRosterCommand Assign(DateOnly start, int startDay, params int[] ids) => new(_roster.Uuid, ids.Select(FakeEntityIdResolver.Uuid).ToList(), start, startDay);
 
     [Fact]
     public async Task Assigning_is_all_or_nothing()
@@ -220,8 +222,8 @@ public class ShiftRosterCommandHandlerTests
     {
         var validator = new AssignShiftRosterCommandValidator();
 
-        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), new List<int>(), Today, 1)).IsValid.Should().BeFalse();
-        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), Enumerable.Range(1, 501).ToList(), Today, 1)).IsValid.Should().BeFalse();
-        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), Enumerable.Range(1, 500).ToList(), Today, 1)).IsValid.Should().BeTrue();
+        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), new List<Guid>(), Today, 1)).IsValid.Should().BeFalse();
+        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), Enumerable.Range(1, 501).Select(FakeEntityIdResolver.Uuid).ToList(), Today, 1)).IsValid.Should().BeFalse();
+        validator.Validate(new AssignShiftRosterCommand(Guid.NewGuid(), Enumerable.Range(1, 500).Select(FakeEntityIdResolver.Uuid).ToList(), Today, 1)).IsValid.Should().BeTrue();
     }
 }

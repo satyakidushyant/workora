@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 /// Yearly statement of salary and tax deducted at source for one employee.
 /// </summary>
 public record TdsStatementDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     string? Pan,

@@ -33,11 +33,11 @@ public class DeactivateUserCommandHandlerTests
         // Arrange
         var user = User.Create(EmailAddress.Create("user@example.com"), "Jane", "Doe", "Hash123");
         user.Id = 1;
-        _userRepositoryMock.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _userRepositoryMock.Setup(r => r.GetByUuidAsync(user.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _userRepositoryMock.Setup(r => r.HasOtherSuperAdminAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
-        var result = await _handler.Handle(new DeactivateUserCommand(1), CancellationToken.None);
+        var result = await _handler.Handle(new DeactivateUserCommand(user.Uuid), CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
@@ -54,11 +54,11 @@ public class DeactivateUserCommandHandlerTests
         // Arrange
         var user = User.Create(EmailAddress.Create("admin@example.com"), "Admin", "User", "Hash123");
         user.Id = 1;
-        _userRepositoryMock.Setup(r => r.GetByIdAsync(1, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _userRepositoryMock.Setup(r => r.GetByUuidAsync(user.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(user);
         _userRepositoryMock.Setup(r => r.HasOtherSuperAdminAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
         // Act
-        var result = await _handler.Handle(new DeactivateUserCommand(1), CancellationToken.None);
+        var result = await _handler.Handle(new DeactivateUserCommand(user.Uuid), CancellationToken.None);
 
         // Assert
         Assert.False(result.IsSuccess);

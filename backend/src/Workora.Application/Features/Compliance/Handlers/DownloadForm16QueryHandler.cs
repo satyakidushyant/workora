@@ -47,7 +47,7 @@ public class DownloadForm16QueryHandler : IRequestHandler<DownloadForm16Query, A
         Employee? employee;
         if (request.EmployeeId.HasValue)
         {
-            employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            employee = await _employees.GetByUuidAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null) return ApiResponse<Form16File>.Fail(EmployeeMessages.NotFound);
         }
         else

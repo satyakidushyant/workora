@@ -11,5 +11,5 @@ public record CreateDepartmentCommand(
     Guid CompanyId,
     string Code,
     string Name,
-    int? HeadEmployeeId,
+    Guid? HeadEmployeeId,
     Guid? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;

@@ -45,7 +45,7 @@ public class AssignRotationalRosterCommandHandler : IRequestHandler<AssignRotati
         var employees = new List<Domain.Entities.Employee>();
         foreach (var id in request.EmployeeIds.Distinct())
         {
-            var employee = await _employeeRepository.GetByIdAsync(id, cancellationToken);
+            var employee = await _employeeRepository.GetByUuidAsync(id, cancellationToken);
             if (employee == null)
             {
                 return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);

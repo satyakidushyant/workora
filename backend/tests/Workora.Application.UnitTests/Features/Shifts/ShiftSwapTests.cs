@@ -7,6 +7,7 @@ using Workora.Application.Features.Shifts.Commands;
 using Workora.Application.Features.Shifts.Common;
 using Workora.Application.Features.Shifts.Handlers;
 using Workora.Application.Features.Shifts.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -45,7 +46,7 @@ public class ShiftSwapTests
         _tenant.Setup(t => t.CompanyId).Returns(Company);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
         _clock.Setup(c => c.UtcNow).Returns(Now);
-        _employees.Setup(e => e.GetByIdAsync(Ravi, It.IsAny<CancellationToken>())).ReturnsAsync(Person(Ravi, "Ravi"));
+        _employees.Setup(e => e.GetByUuidAsync(FakeEntityIdResolver.Uuid(Ravi), It.IsAny<CancellationToken>())).ReturnsAsync(Person(Ravi, "Ravi"));
         _swaps.Setup(s => s.GetEmployeesWithOpenSwapAsync(Company, It.IsAny<DateOnly>(), It.IsAny<CancellationToken>())).ReturnsAsync(new HashSet<int>());
         _swaps.Setup(s => s.AddAsync(It.IsAny<ShiftSwap>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((ShiftSwap s, CancellationToken _) => { _saved = s; return s; });
@@ -68,6 +69,7 @@ public class ShiftSwapTests
     {
         var e = (Employee)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Employee));
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(e, "CompanyId", Company);
         Set(e, "FirstName", first);
         Set(e, "LastName", "K");
@@ -127,7 +129,7 @@ public class ShiftSwapTests
             return _saved;
         });
 
-        var result = await Handlers().Handle(new RequestShiftSwapCommand(Ravi, SwapDay, " Exam "), CancellationToken.None);
+        var result = await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Ravi), SwapDay, " Exam "), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         _saved!.Status.Should().Be(ShiftSwapStatus.WithColleague);
@@ -138,12 +140,23 @@ public class ShiftSwapTests
         _notifier.Verify(n => n.NotifyAsync(It.Is<NotificationRecipients>(r => r.EmployeeIds.Contains(Ravi)), It.IsAny<NotificationContent>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task Nobody_swaps_with_themselves_or_with_someone_unknown()
+    {
+        var self = await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Asha), SwapDay, "x"), CancellationToken.None);
+        self.Errors.Should().ContainSingle(e => e.Field == "colleagueId" && e.Message == ShiftSwapMessages.SelfSwap);
+
+        var unknown = await Handlers().Handle(new RequestShiftSwapCommand(Guid.NewGuid(), SwapDay, "x"), CancellationToken.None);
+        unknown.Errors.Should().ContainSingle(e => e.Field == "colleagueId" && e.Message == ShiftSwapMessages.ColleagueNotFound);
+        _saved.Should().BeNull();
+    }
+
     [Theory]
     [InlineData(0, "swapDate")]
     [InlineData(61, "swapDate")]
     public async Task The_day_must_be_ahead_and_within_sixty_days(int daysAhead, string field)
     {
-        var result = await Handlers().Handle(new RequestShiftSwapCommand(Ravi, DateOnly.FromDateTime(Now.UtcDateTime).AddDays(daysAhead), "x"), CancellationToken.None);
+        var result = await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Ravi), DateOnly.FromDateTime(Now.UtcDateTime).AddDays(daysAhead), "x"), CancellationToken.None);
 
         result.Errors.Should().Contain(e => e.Field == field);
     }
@@ -153,10 +166,10 @@ public class ShiftSwapTests
     {
         OnShift(Asha, Day, new DateOnly(2027, 1, 1));
         OnShift(Ravi, Day, new DateOnly(2027, 1, 1));
-        (await Handlers().Handle(new RequestShiftSwapCommand(Ravi, SwapDay, "x"), CancellationToken.None)).Message.Should().Contain("same shift");
+        (await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Ravi), SwapDay, "x"), CancellationToken.None)).Message.Should().Contain("same shift");
 
         _shifts.Setup(s => s.GetActiveAssignmentAsync(Asha, SwapDay, It.IsAny<CancellationToken>())).ReturnsAsync((EmployeeShiftAssignment?)null);
-        (await Handlers().Handle(new RequestShiftSwapCommand(Ravi, SwapDay, "x"), CancellationToken.None)).Message.Should().Contain("no shift");
+        (await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Ravi), SwapDay, "x"), CancellationToken.None)).Message.Should().Contain("no shift");
     }
 
     [Fact]
@@ -166,7 +179,7 @@ public class ShiftSwapTests
         OnShift(Ravi, Night, new DateOnly(2027, 1, 1));
         _swaps.Setup(s => s.GetEmployeesWithOpenSwapAsync(Company, SwapDay, It.IsAny<CancellationToken>())).ReturnsAsync(new HashSet<int> { Ravi });
 
-        (await Handlers().Handle(new RequestShiftSwapCommand(Ravi, SwapDay, "x"), CancellationToken.None)).Errors.Should().Contain(e => e.Field == "swapDate");
+        (await Handlers().Handle(new RequestShiftSwapCommand(FakeEntityIdResolver.Uuid(Ravi), SwapDay, "x"), CancellationToken.None)).Errors.Should().Contain(e => e.Field == "swapDate");
     }
 
     [Fact]
@@ -275,7 +288,7 @@ public class ShiftSwapTests
     [Fact]
     public void The_reason_is_required()
     {
-        new RequestShiftSwapCommandValidator().Validate(new RequestShiftSwapCommand(0, default, " ")).Errors.Select(e => e.PropertyName)
+        new RequestShiftSwapCommandValidator().Validate(new RequestShiftSwapCommand(Guid.Empty, default, " ")).Errors.Select(e => e.PropertyName)
             .Should().Contain(new[] { "ColleagueId", "SwapDate", "Reason" });
     }
 }

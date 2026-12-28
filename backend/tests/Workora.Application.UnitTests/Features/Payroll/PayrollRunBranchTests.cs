@@ -293,14 +293,15 @@ public class PayrollRunBranchTests
         tenant.Setup(t => t.HasTenant).Returns(true);
         tenant.Setup(t => t.CompanyId).Returns(Company);
         tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
+        var employee = Person(1, Pune);
         _payroll.Setup(p => p.GetCompanyEmployeesAsync(Company, It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<Employee> { Person(1, Pune) });
+            .ReturnsAsync(new List<Employee> { employee });
         Existing(Pune, PayrollStatus.Approved);
         Existing(Mumbai);
 
         var result = await new CreateOffCycleRunCommandHandler(_payroll.Object, tenant.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
             new FakeEntityIdResolver())
-            .Handle(new CreateOffCycleRunCommand(Month, Year, "Missed bonus", new[] { new OffCycleLineInput(1, "Bonus", ComponentType.Earning, 100) }),
+            .Handle(new CreateOffCycleRunCommand(Month, Year, "Missed bonus", new[] { new OffCycleLineInput(employee.Uuid, "Bonus", ComponentType.Earning, 100) }),
                 CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();

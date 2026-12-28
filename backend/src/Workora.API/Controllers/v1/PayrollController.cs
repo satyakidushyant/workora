@@ -104,9 +104,9 @@ public class PayrollController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The active salary assignment.</returns>
-    [HttpGet("employee-structure/{employeeId:int}")]
+    [HttpGet("employee-structure/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> GetEmployeeStructure(int employeeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeSalaryAssignmentDto>> GetEmployeeStructure(Guid employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeSalaryStructureQuery(employeeId), cancellationToken);
 
     /// <summary>
@@ -251,9 +251,9 @@ public class PayrollController : ControllerBase
     /// <param name="empId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Single employee payslip details.</returns>
-    [HttpGet("runs/{id:int}/payslips/{empId:int}")]
+    [HttpGet("runs/{id:int}/payslips/{empId:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, int empId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, Guid empId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeePayslipQuery(id, empId), cancellationToken);
 
     /// <summary>
@@ -263,9 +263,9 @@ public class PayrollController : ControllerBase
     /// <param name="empId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The PDF file.</returns>
-    [HttpGet("runs/{id:int}/payslips/{empId:int}/pdf")]
+    [HttpGet("runs/{id:int}/payslips/{empId:guid}/pdf")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<IActionResult> DownloadEmployeePayslipPdf(int id, int empId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadEmployeePayslipPdf(int id, Guid empId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadPayslipPdfQuery(id, empId), cancellationToken));
 
     /// <summary>
@@ -296,10 +296,10 @@ public class PayrollController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of past and present salary assignments.</returns>
-    [HttpGet("structures/history/{employeeId:int}")]
-    [HttpGet("/api/v1/salary-structures/history/{employeeId:int}")]
+    [HttpGet("structures/history/{employeeId:guid}")]
+    [HttpGet("/api/v1/salary-structures/history/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>> GetSalaryStructureHistory(int employeeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeSalaryAssignmentDto>>> GetSalaryStructureHistory(Guid employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetSalaryStructureHistoryQuery(employeeId), cancellationToken);
 
     #endregion

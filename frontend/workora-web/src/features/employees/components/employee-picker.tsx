@@ -7,7 +7,7 @@ import { useEmployees } from '../hooks/useEmployees';
 
 /** Pick one current employee of the active company (searchable, 20 results at a time). */
 export function EmployeePicker({ id, value, onChange, invalid, onLabel, includeLeft, withoutLogin, initialLabel }: {
-  id: string; value: number | null; onChange: (v: number | null) => void; invalid?: boolean;
+  id: string; value: string | null; onChange: (v: string | null) => void; invalid?: boolean;
   /** Also offer people who have left (for statements and history). */
   includeLeft?: boolean;
   /** Offer only people who have no login yet (the chosen one stays). */
@@ -37,7 +37,7 @@ export function EmployeePicker({ id, value, onChange, invalid, onLabel, includeL
           const label = e.target.value ? e.target.selectedOptions[0]?.text ?? null : null;
           setChosenLabel(label);
           onLabel?.(label);
-          onChange(e.target.value ? Number(e.target.value) : null);
+          onChange(e.target.value || null);
         }}
       >
         <option value="">{isLoading ? 'Loading…' : options.length ? 'Choose an employee' : 'No employees found'}</option>

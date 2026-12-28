@@ -18,7 +18,7 @@ public class UnlockUserCommandHandler : IRequestHandler<UnlockUserCommand, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(UnlockUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
+        var user = await _userRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (user == null) return ApiResponse<bool>.Fail(UserMessages.NotFound);
 
         user.ResetFailedLogin();

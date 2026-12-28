@@ -31,7 +31,7 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(DeleteRoleCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdAsync(request.Id, cancellationToken);
+        var role = await _roleRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (role == null)
         {
             return ApiResponse<bool>.Fail(RoleMessages.NotFound);
@@ -44,13 +44,13 @@ public class DeleteRoleCommandHandler : IRequestHandler<DeleteRoleCommand, ApiRe
             return ApiResponse<bool>.Fail(RoleMessages.SystemRoleImmutable);
         }
 
-        var inUse = await _roleRepository.IsInUseAsync(request.Id, cancellationToken);
+        var inUse = await _roleRepository.IsInUseAsync(role.Id, cancellationToken);
         if (inUse)
         {
             return ApiResponse<bool>.Fail(RoleMessages.InUseCannotBeDeleted);
         }
 
-        if (await _payrollApprovals.IsRoleUsedAsync(request.Id, cancellationToken))
+        if (await _payrollApprovals.IsRoleUsedAsync(role.Id, cancellationToken))
         {
             return ApiResponse<bool>.Fail(RoleMessages.UsedByPayrollApproval);
         }

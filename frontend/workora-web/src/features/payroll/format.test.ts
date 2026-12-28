@@ -51,11 +51,11 @@ describe('payroll format', () => {
 
   it('totals off-cycle adjustments per employee', () => {
     const t = offCycleTotals([
-      { employeeId: 1, type: 1, amount: 2000 }, { employeeId: 1, type: 2, amount: 500 },
-      { employeeId: 2, type: 1, amount: 100 }, { employeeId: 2, type: 2, amount: 300 }, { employeeId: 0, type: 1, amount: 9 },
+      { employeeId: 'e-1', type: 1, amount: 2000 }, { employeeId: 'e-1', type: 2, amount: 500 },
+      { employeeId: 'e-2', type: 1, amount: 100 }, { employeeId: 'e-2', type: 2, amount: 300 }, { employeeId: '', type: 1, amount: 9 },
     ]);
-    expect(t).toEqual({ paid: 2100, recovered: 800, net: 1300, employees: 2, belowZero: [2] });
-    expect(offCycleTotals([{ employeeId: 3, type: 1, amount: Number.NaN }]).net).toBe(0);
+    expect(t).toEqual({ paid: 2100, recovered: 800, net: 1300, employees: 2, belowZero: ['e-2'] });
+    expect(offCycleTotals([{ employeeId: 'e-3', type: 1, amount: Number.NaN }]).net).toBe(0);
   });
 
   it('offers approved or paid regular runs to correct, newest first', () => {

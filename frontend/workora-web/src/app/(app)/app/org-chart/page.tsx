@@ -8,6 +8,7 @@ import { Checkbox } from '@workora/shared/components/ui/checkbox';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { isUuid } from '@workora/shared/lib/ids';
 import { cn } from '@workora/shared/lib/utils';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { DepartmentTree } from '@/features/org-chart/components/department-tree';
@@ -20,8 +21,8 @@ const tabLabels: Record<Tab, string> = { people: Msg.People, departments: Msg.De
 
 function OrgChartPage() {
   const params = useSearchParams();
-  const focus = Number(params.get('focus'));
-  const focusId = Number.isInteger(focus) && focus > 0 ? focus : null;
+  const focus = params.get('focus');
+  const focusId = isUuid(focus) ? focus : null;
   const [tab, setTab] = useState<Tab>('people');
   const [allCompanies, setAllCompanies] = useState(false);
   const { data, error, isLoading, mutate } = useOrgChart(allCompanies);

@@ -18,9 +18,9 @@ export const attendanceService = {
   },
   daily: async (q: DailyQuery) => unwrap(await api.get<ApiResponse<PagedResult<DailyRow>>>(`${base}/daily`, { params: q })),
   live: async () => unwrap(await api.get<ApiResponse<LiveStatus>>(`${base}/live-status`)),
-  history: async (employeeId: number, startDate: string, endDate: string) =>
+  history: async (employeeId: string, startDate: string, endDate: string) =>
     unwrap(await api.get<ApiResponse<AttendanceRecord[]>>(`${base}/${employeeId}`, { params: { startDate, endDate } })),
-  summary: async (employeeId: number, year: number, month: number) =>
+  summary: async (employeeId: string, year: number, month: number) =>
     unwrap(await api.get<ApiResponse<AttendanceSummary>>(`${base}/summary`, { params: { employeeId, year, month } })),
   corrections: async (q: CorrectionQuery) => unwrap(await api.get<ApiResponse<PagedResult<Correction>>>(`${base}/corrections`, { params: q })),
   /** Approves; the message says whether the day was corrected or the request now waits for HR. */

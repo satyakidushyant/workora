@@ -110,7 +110,7 @@ public class ShiftSwapHandlers :
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
     private static ShiftSwapDto ToDto(ShiftSwap s, Caller c) => new(
-        s.Id, s.RequesterId, FullName(s.Requester), s.Requester.EmployeeCode, s.ColleagueId, FullName(s.Colleague), s.Colleague.EmployeeCode,
+        s.Id, s.Requester.Uuid, FullName(s.Requester), s.Requester.EmployeeCode, s.Colleague.Uuid, FullName(s.Colleague), s.Colleague.EmployeeCode,
         s.SwapDate, ShiftSlotDto.From(s.RequesterShift), ShiftSlotDto.From(s.ColleagueShift), s.Reason, s.Status, s.RequestedAt,
         s.ColleagueAnsweredAt, s.ColleagueNote, s.DecidedByName, s.DecidedAt, s.DecisionNote,
         c.CanAnswer(s), c.CanApprove(s), c.CanReject(s), c.CanCancel(s));
@@ -174,7 +174,7 @@ public class ShiftSwapHandlers :
             ? new List<SwapColleagueDto>()
             : onDay
                 .Where(a => a.EmployeeId != me.Id && a.ShiftId != mine.ShiftId && !busy.Contains(a.EmployeeId) && !HasLeft(a.Employee, request.Date))
-                .Select(a => new SwapColleagueDto(a.EmployeeId, FullName(a.Employee), a.Employee.EmployeeCode, a.Employee.Department?.Name,
+                .Select(a => new SwapColleagueDto(a.Employee.Uuid, FullName(a.Employee), a.Employee.EmployeeCode, a.Employee.Department?.Name,
                     ShiftSlotDto.From(a.Shift)))
                 .OrderBy(c => c.Name)
                 .ToList();
@@ -191,9 +191,9 @@ public class ShiftSwapHandlers :
         var caller = await CallerAsync(cancellationToken);
         var me = caller.Employee;
         if (me == null) return ApiResponse<ShiftSwapDto>.Fail(ShiftSwapMessages.NoEmployee);
-        if (request.ColleagueId == me.Id) return FieldFail<ShiftSwapDto>("colleagueId", ShiftSwapMessages.SelfSwap);
+        if (request.ColleagueId == me.Uuid) return FieldFail<ShiftSwapDto>("colleagueId", ShiftSwapMessages.SelfSwap);
 
-        var colleague = await _employees.GetByIdAsync(request.ColleagueId, cancellationToken);
+        var colleague = await _employees.GetByUuidAsync(request.ColleagueId, cancellationToken);
         if (colleague == null || colleague.CompanyId != me.CompanyId) return FieldFail<ShiftSwapDto>("colleagueId", ShiftSwapMessages.ColleagueNotFound);
         if (HasLeft(colleague, request.SwapDate))
             return FieldFail<ShiftSwapDto>("colleagueId", string.Format(ShiftSwapMessages.ColleagueLeftFormat, FullName(colleague)));

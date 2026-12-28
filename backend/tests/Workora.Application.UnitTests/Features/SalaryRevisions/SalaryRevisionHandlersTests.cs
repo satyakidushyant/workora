@@ -1,17 +1,18 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.SalaryRevisions.Commands;
 using Workora.Application.Features.SalaryRevisions.Handlers;
 using Workora.Application.Features.SalaryRevisions.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.SalaryRevisions;
 
@@ -55,8 +56,8 @@ public class SalaryRevisionHandlersTests
         _user.Setup(u => u.UserId).Returns(Guid.Parse("00000000-0000-0000-0000-000000000001"));
         _user.Setup(u => u.HasPermission(It.IsAny<string>())).Returns((string p) => _permissions.Contains(p));
         _self.Setup(s => s.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => (_me, (string?)null));
-        _employees.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((int id, CancellationToken _) => new[] { _manager, _asha, _ravi }.FirstOrDefault(e => e.Id == id));
+        _employees.Setup(r => r.GetByUuidAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new[] { _manager, _asha, _ravi }.FirstOrDefault(e => e.Uuid == id));
         _structures.Setup(r => r.GetActiveEmployeeAssignmentAsync(It.IsAny<int>(), It.IsAny<DateOnly?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _current);
         _structures.Setup(r => r.AssignStructureAsync(It.IsAny<EmployeeSalaryAssignment>(), It.IsAny<CancellationToken>()))
@@ -82,7 +83,7 @@ public class SalaryRevisionHandlersTests
     }
 
     private SalaryRevisionHandlers Handler() => new(_revisions.Object, _structures.Object, _employees.Object, _users.Object, _self.Object,
-        _user.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _payroll.Object);
+        _user.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _payroll.Object, new FakeEntityIdResolver());
 
     private void As(Employee? me, params string[] permissions)
     {
@@ -91,7 +92,7 @@ public class SalaryRevisionHandlersTests
         _permissions.UnionWith(permissions);
     }
 
-    private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.SalaryRevisions.DTOs.SalaryRevisionDto>> Propose(int employeeId,
+    private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.SalaryRevisions.DTOs.SalaryRevisionDto>> Propose(Guid employeeId,
         decimal percent = 10m, DateOnly? from = null) =>
         Handler().Handle(new ProposeSalaryRevisionCommand(employeeId, SalaryRevisionKind.Percentage, percent, from ?? July, "Annual increment"), default);
 
@@ -100,7 +101,7 @@ public class SalaryRevisionHandlersTests
     {
         As(_manager, PolicyNames.Salary.Propose);
 
-        var result = await Propose(_asha.Id);
+        var result = await Propose(_asha.Uuid);
 
         result.IsSuccess.Should().BeTrue();
         result.Data!.Status.Should().Be(SalaryRevisionStatus.PendingHr);
@@ -116,10 +117,10 @@ public class SalaryRevisionHandlersTests
     public async Task A_manager_cannot_propose_for_someone_else_s_report_and_nobody_for_themselves()
     {
         As(_manager, PolicyNames.Salary.Propose);
-        (await Propose(_ravi.Id)).Message.Should().Be(SalaryRevisionMessages.NotYourReport);
+        (await Propose(_ravi.Uuid)).Message.Should().Be(SalaryRevisionMessages.NotYourReport);
 
         As(_asha, PolicyNames.Salary.Propose, PolicyNames.Salary.Review, PolicyNames.Salary.Manage);
-        (await Propose(_asha.Id)).Message.Should().Be(SalaryRevisionMessages.NotYourOwn);
+        (await Propose(_asha.Uuid)).Message.Should().Be(SalaryRevisionMessages.NotYourOwn);
         _stored.Should().BeEmpty();
     }
 
@@ -128,8 +129,8 @@ public class SalaryRevisionHandlersTests
     {
         As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
 
-        (await Propose(_ravi.Id)).Data!.Status.Should().Be(SalaryRevisionStatus.PendingFinance);
-        var again = await Propose(_ravi.Id);
+        (await Propose(_ravi.Uuid)).Data!.Status.Should().Be(SalaryRevisionStatus.PendingFinance);
+        var again = await Propose(_ravi.Uuid);
 
         again.IsSuccess.Should().BeFalse();
         again.Errors!.Single().Field.Should().Be("employeeId");
@@ -141,14 +142,14 @@ public class SalaryRevisionHandlersTests
         As(_manager, PolicyNames.Salary.Propose);
         _revisions.Setup(r => r.GetLastPaidPeriodAsync(Company, It.IsAny<CancellationToken>())).ReturnsAsync(2026 * 12 + 5);
 
-        var cut = await Propose(_asha.Id, percent: -10m, from: new DateOnly(2026, 6, 1));
+        var cut = await Propose(_asha.Uuid, percent: -10m, from: new DateOnly(2026, 6, 1));
         cut.Message.Should().Be(string.Format(SalaryRevisionMessages.PayrollPaidFormat, "June 2026", "1 Jul 2026"));
         cut.Errors!.Single().Field.Should().Be("effectiveFrom");
 
-        var tooEarly = await Propose(_asha.Id, from: new DateOnly(2025, 5, 31));
+        var tooEarly = await Propose(_asha.Uuid, from: new DateOnly(2025, 5, 31));
         tooEarly.Message.Should().Be(string.Format(SalaryRevisionMessages.TooFarBackFormat, 12, "1 Jun 2025"));
 
-        (await Propose(_asha.Id, from: new DateOnly(2025, 6, 1))).IsSuccess.Should().BeTrue();
+        (await Propose(_asha.Uuid, from: new DateOnly(2025, 6, 1))).IsSuccess.Should().BeTrue();
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public class SalaryRevisionHandlersTests
         _paid.Add(Slip(_asha.Id, 2026, 6, 30m, PayrollStatus.Approved, offCycle: true));
         _paid.Add(Slip(_asha.Id, 2026, 4, 30m, PayrollStatus.Approved));
         As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
-        var id = (await Propose(_asha.Id, from: new DateOnly(2026, 5, 20))).Data!.Id;
+        var id = (await Propose(_asha.Uuid, from: new DateOnly(2026, 5, 20))).Data!.Id;
         As(_ravi, PolicyNames.Salary.Propose, PolicyNames.Salary.Manage);
 
         var result = await Handler().Handle(new ApproveSalaryRevisionCommand(id, null), default);
@@ -177,7 +178,7 @@ public class SalaryRevisionHandlersTests
     public async Task Finance_approval_ends_the_old_salary_the_day_before_and_starts_the_new_one()
     {
         As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
-        var id = (await Propose(_asha.Id)).Data!.Id;
+        var id = (await Propose(_asha.Uuid)).Data!.Id;
         As(_ravi, PolicyNames.Salary.Propose, PolicyNames.Salary.Manage);
 
         var result = await Handler().Handle(new ApproveSalaryRevisionCommand(id, null), default);
@@ -193,7 +194,7 @@ public class SalaryRevisionHandlersTests
     public async Task Approval_is_refused_when_the_salary_changed_since_and_HR_cannot_approve()
     {
         As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
-        var id = (await Propose(_asha.Id)).Data!.Id;
+        var id = (await Propose(_asha.Uuid)).Data!.Id;
 
         (await Handler().Handle(new ApproveSalaryRevisionCommand(id, null), default)).Message.Should().Be(SalaryRevisionMessages.CannotDecide);
 
@@ -207,14 +208,14 @@ public class SalaryRevisionHandlersTests
     public async Task A_manager_sees_only_their_reports_revisions()
     {
         As(_manager, PolicyNames.Salary.Propose, PolicyNames.Salary.Review);
-        await Propose(_asha.Id);
-        await Propose(_ravi.Id);
+        await Propose(_asha.Uuid);
+        await Propose(_ravi.Uuid);
 
         As(_manager, PolicyNames.Salary.Propose);
         _user.Setup(u => u.UserId).Returns(Guid.NewGuid());
         var list = await Handler().Handle(new GetSalaryRevisionsQuery(), default);
 
-        list.Data!.Items.Select(i => i.EmployeeId).Should().Equal(_asha.Id);
+        list.Data!.Items.Select(i => i.EmployeeId).Should().Equal(_asha.Uuid);
         list.Data.Items.Single().CanCancel.Should().BeFalse();
     }
 
@@ -255,6 +256,7 @@ public class SalaryRevisionHandlersTests
     {
         var e = (Employee)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Employee));
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(e, "CompanyId", Company);
         Set(e, "ManagerId", managerId);
         Set(e, "FirstName", first);

@@ -1,7 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -16,6 +20,7 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateEmployeeCommandHandler"/> class.
@@ -23,8 +28,10 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
     public UpdateEmployeeCommandHandler(
         IEmployeeRepository employeeRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
         _mapper = mapper;
@@ -33,13 +40,14 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
     /// <inheritdoc />
     public async Task<ApiResponse<EmployeeDto>> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.Id, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.NotFound);
         }
 
-        if (request.ManagerId.HasValue && request.ManagerId.Value == request.Id)
+        var managerId = await _ids.RequireIdOrKeepHiddenAsync<Employee>(request.ManagerId, employee.ManagerId, cancellationToken);
+        if (managerId == employee.Id)
         {
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.CannotBeOwnManager);
         }
@@ -51,7 +59,7 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
             request.DateOfBirth,
             request.Gender,
             request.MaritalStatus,
-            request.ManagerId,
+            managerId,
             request.Address);
 
         _employeeRepository.Update(employee);
@@ -59,7 +67,8 @@ public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeComman
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
-        var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
+        var saved = fullyLoaded ?? employee;
+        var dto = await _mapper.Map<EmployeeDto>(saved).WithUuidsAsync(saved, _ids, cancellationToken);
         return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

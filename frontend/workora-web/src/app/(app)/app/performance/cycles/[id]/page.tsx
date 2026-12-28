@@ -38,7 +38,7 @@ function CycleDetail({ id }: { id: number }) {
 
   const c = data.cycle;
   const open = c.status === 1;
-  const add = async (v: { everyone: boolean; employeeIds?: number[] }) => {
+  const add = async (v: { everyone: boolean; employeeIds?: string[] }) => {
     try {
       const { message } = await svc.addParticipants(c.id, v);
       toast.success(message ?? PerformanceMessages.Added);

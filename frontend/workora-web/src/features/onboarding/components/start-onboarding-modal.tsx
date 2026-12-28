@@ -26,7 +26,7 @@ const CHECKLIST_EMPTY = 'ONBOARDING_CHECKLIST_EMPTY';
  * With `employeeId` the joiner is fixed (from their profile); without it HR picks one.
  */
 export function StartOnboardingModal({ employeeId, employeeName, open, onOpenChange }: {
-  employeeId?: number; employeeName?: string; open: boolean; onOpenChange: (v: boolean) => void;
+  employeeId?: string; employeeName?: string; open: boolean; onOpenChange: (v: boolean) => void;
 }) {
   const router = useRouter();
   const refresh = useRefreshOnboarding();
@@ -36,7 +36,7 @@ export function StartOnboardingModal({ employeeId, employeeName, open, onOpenCha
     useForm<StartForm>({ resolver: zodResolver(startSchema) });
 
   useEffect(() => {
-    if (open) { reset({ employeeId: employeeId ?? (undefined as unknown as number), startDate: '' }); setFormError(null); setChecklistEmpty(false); }
+    if (open) { reset({ employeeId: employeeId ?? (undefined as unknown as string), startDate: '' }); setFormError(null); setChecklistEmpty(false); }
   }, [open, employeeId, reset]);
 
   const onSubmit = async (v: StartForm) => {

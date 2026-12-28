@@ -28,7 +28,7 @@ export interface LoanInstalment {
 
 export interface Loan {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   loanType: LoanTypeCode;

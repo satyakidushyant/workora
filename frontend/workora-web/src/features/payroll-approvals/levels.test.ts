@@ -13,11 +13,11 @@ describe('payroll approval levels', () => {
 
   it('finds what is wrong before saving', () => {
     expect(levelsProblem([])).toBeNull();
-    expect(levelsProblem([{ name: 'HR', roleId: 1 }, { name: 'Finance', roleId: 2 }])).toBeNull();
-    expect(levelsProblem([{ name: ' ', roleId: 1 }])).toBe('name');
-    expect(levelsProblem([{ name: 'HR', roleId: 1 }, { name: ' hr', roleId: 2 }])).toBe('repeated');
-    expect(levelsProblem([{ name: 'HR', roleId: 0 }])).toBe('role');
-    expect(levelsProblem(Array.from({ length: 6 }, (_, i) => ({ name: `L${i}`, roleId: 1 })))).toBe('too-many');
+    expect(levelsProblem([{ name: 'HR', roleId: 'r-1' }, { name: 'Finance', roleId: 'r-2' }])).toBeNull();
+    expect(levelsProblem([{ name: ' ', roleId: 'r-1' }])).toBe('name');
+    expect(levelsProblem([{ name: 'HR', roleId: 'r-1' }, { name: ' hr', roleId: 'r-2' }])).toBe('repeated');
+    expect(levelsProblem([{ name: 'HR', roleId: '' }])).toBe('role');
+    expect(levelsProblem(Array.from({ length: 6 }, (_, i) => ({ name: `L${i}`, roleId: 'r-1' })))).toBe('too-many');
   });
 
   it('says which level waits after the next signature', () => {

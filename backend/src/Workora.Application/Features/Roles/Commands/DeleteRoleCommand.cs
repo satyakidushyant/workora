@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Roles.Commands;
 /// Command to delete a role.
 /// </summary>
 /// <param name="Id">The role ID to delete.</param>
-public record DeleteRoleCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeleteRoleCommand(Guid Id) : IRequest<ApiResponse<bool>>;

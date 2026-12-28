@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// <summary>A leave encashment request with what the caller may do with it.</summary>
 public record LeaveEncashmentDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeName,
     string EmployeeCode,
     int LeaveTypeId,

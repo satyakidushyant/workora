@@ -33,7 +33,7 @@ function toInput(v: DocumentForm): DocumentInput {
  */
 export function DocumentModal({ document, employeeId, self, open, onOpenChange }: {
   document: DocumentRecord | null;
-  employeeId?: number;
+  employeeId?: string;
   /** The employee hands in their own document: it waits for HR. */
   self?: boolean;
   open: boolean;

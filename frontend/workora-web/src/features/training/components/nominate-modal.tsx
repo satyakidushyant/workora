@@ -24,7 +24,7 @@ export function NominateModal({ program, canPickDepartment, open, onOpenChange }
 }) {
   const refresh = useRefreshTraining();
   const [search, setSearch] = useState('');
-  const [chosen, setChosen] = useState<Map<number, string>>(new Map());
+  const [chosen, setChosen] = useState<Map<string, string>>(new Map());
   const [departmentId, setDepartmentId] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export function NominateModal({ program, canPickDepartment, open, onOpenChange }
     if (open) { setSearch(''); setChosen(new Map()); setDepartmentId(''); setProblem(null); }
   }, [open]);
 
-  const toggle = (id: number, name: string) => setChosen((prev) => {
+  const toggle = (id: string, name: string) => setChosen((prev) => {
     const next = new Map(prev);
     if (next.has(id)) next.delete(id); else next.set(id, name);
     return next;

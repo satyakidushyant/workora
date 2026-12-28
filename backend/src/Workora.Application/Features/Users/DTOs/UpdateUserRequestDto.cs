@@ -18,5 +18,5 @@ public class UpdateUserRequestDto
     /// <summary>
     /// Optional updated employee ID.
     /// </summary>
-    public int? EmployeeId { get; set; }
+    public Guid? EmployeeId { get; set; }
 }

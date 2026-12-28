@@ -33,7 +33,7 @@ export interface Me {
   email: string;
   firstName: string;
   lastName: string;
-  employeeId: number | null;
+  employeeId: string | null;
   employeeCode?: string | null;
   departmentName?: string | null;
   designationTitle?: string | null;

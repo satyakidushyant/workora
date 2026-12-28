@@ -15,7 +15,7 @@ public class AssignUserRolesCommandValidator : AbstractValidator<AssignUserRoles
     public AssignUserRolesCommandValidator()
     {
         RuleFor(x => x.UserId)
-            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
+            .NotEmpty().WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.RoleIds)
             .NotNull().WithMessage(UserMessages.RoleIDsListCannotBeNull);

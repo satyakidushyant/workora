@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
@@ -32,6 +33,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplyLeaveCommandHandler"/> class.
@@ -46,8 +48,10 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         INotifier notifier,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
         _leaveYears = leaveYears;
@@ -67,14 +71,14 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
         var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
 
         Employee? employee;
-        if (request.EmployeeId.HasValue && request.EmployeeId.Value != self?.Id)
+        if (request.EmployeeId.HasValue && request.EmployeeId.Value != self?.Uuid)
         {
             if (!_currentUserService.HasPermission(PolicyNames.Leave.Manage))
             {
                 return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YouCanOnlyApplyForYour);
             }
 
-            employee = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
                 return ApiResponse<LeaveRequestDto>.Fail(EmployeeMessages.NotFound);
@@ -166,13 +170,13 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             request.Reason.Trim());
 
         await _leaveRequestRepository.AddAsync(leaveRequest, cancellationToken);
-        await _notifier.NotifyAsync(NotificationRecipients.Approvers(PolicyNames.Leave.Approve, employee.CompanyId, employee.ManagerId),
+        await _notifier.NotifyAsync(NotificationRecipients.Approvers(PolicyNames.Leave.Approve, employee.CompanyId, employee.ManagerId, PolicyNames.Leave.Manage),
             NotificationTexts.LeaveApplied($"{employee.FirstName} {employee.LastName}".Trim(), leaveType.Name, request.StartDate, request.EndDate, days),
             cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var loaded = await _leaveRequestRepository.GetWithDetailsAsync(leaveRequest.Id, cancellationToken);
-        var dto = _mapper.Map<LeaveRequestDto>(loaded ?? leaveRequest);
+        var dto = await _mapper.ToDtoAsync(loaded ?? leaveRequest, _ids, cancellationToken);
         return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Applied);
     }
 }

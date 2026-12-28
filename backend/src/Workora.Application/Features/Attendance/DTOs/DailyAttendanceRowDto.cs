@@ -8,10 +8,7 @@ namespace Workora.Application.Features.Attendance.DTOs;
 public class DailyAttendanceRowDto
 {
     /// <summary>Employee id.</summary>
-    public int EmployeeId { get; set; }
-
-    /// <summary>Employee uuid, used in links.</summary>
-    public Guid EmployeeUuid { get; set; }
+    public Guid EmployeeId { get; set; }
 
     /// <summary>Employee code.</summary>
     public string EmployeeCode { get; set; } = string.Empty;

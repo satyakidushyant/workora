@@ -20,10 +20,10 @@ export const onboardingService = {
   list: async (q: OnboardingQuery) => unwrap(await api.get<ApiResponse<OnboardingPage>>(base, { params: q })),
   get: async (id: number) => unwrap(await api.get<ApiResponse<OnboardingDetail>>(`${base}/${id}`)),
   /** Silent: the profile card hides itself when the caller may not see it. */
-  forEmployee: async (employeeId: number) => unwrap(await api.get<ApiResponse<EmployeeOnboarding>>(`${base}/employee/${employeeId}`, silent)),
+  forEmployee: async (employeeId: string) => unwrap(await api.get<ApiResponse<EmployeeOnboarding>>(`${base}/employee/${employeeId}`, silent)),
   mine: async () => unwrap(await api.get<ApiResponse<EmployeeOnboarding>>(`${base}/me`)),
   /** Without a start date the employee's hire date is used. */
-  start: async (employeeId: number, startDate?: string) =>
+  start: async (employeeId: string, startDate?: string) =>
     unwrap(await api.post<ApiResponse<OnboardingDetail>>(base, { employeeId, startDate: startDate || null }, silent)),
   addItem: async (id: number, v: ExtraItemInput) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/items`, v, silent)),
   cancel: async (id: number, reason: string) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/cancel`, { reason }, silent)),

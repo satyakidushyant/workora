@@ -79,7 +79,7 @@ public class GetFieldDayQueryValidator : AbstractValidator<GetFieldDayQuery>
     /// <summary>Initializes the rules.</summary>
     public GetFieldDayQueryValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
     }
 }
 
@@ -92,7 +92,7 @@ public class GetFieldVisitsQueryValidator : AbstractValidator<GetFieldVisitsQuer
         RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).WithMessage(FieldTrackingMessages.RangeInvalid);
         RuleFor(x => x.To).Must((q, to) => to.DayNumber - q.From.DayNumber < FieldLimits.MaxRangeDays).When(q => q.To >= q.From)
             .WithMessage(FieldTrackingMessages.RangeTooLong);
-        RuleFor(x => x.EmployeeId).GreaterThan(0).When(x => x.EmployeeId.HasValue).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().When(x => x.EmployeeId.HasValue).WithMessage(FieldTrackingMessages.ValidIdRequired);
         RuleFor(x => x.PageNumber).GreaterThan(0).WithMessage(FieldTrackingMessages.PageInvalid);
         RuleFor(x => x.PageSize).InclusiveBetween(1, FieldLimits.MaxPageSize).WithMessage(FieldTrackingMessages.PageInvalid);
     }

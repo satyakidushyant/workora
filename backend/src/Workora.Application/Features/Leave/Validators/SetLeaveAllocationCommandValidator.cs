@@ -14,7 +14,7 @@ public class SetLeaveAllocationCommandValidator : AbstractValidator<SetLeaveAllo
     /// </summary>
     public SetLeaveAllocationCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0);
+        RuleFor(x => x.EmployeeId).NotEmpty();
         RuleFor(x => x.LeaveTypeId).GreaterThan(0);
         RuleFor(x => x.Year).InclusiveBetween(2000, 2100).WithMessage(LeaveMessages.EnterValidYear);
         RuleFor(x => x.AllocatedDays).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.AllocatedDaysCannotBeNegative)

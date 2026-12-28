@@ -41,7 +41,7 @@ public class SalaryRevisionsController : ControllerBase
     [HttpGet]
     [Authorize(Policy = PolicyNames.Salary.Propose)]
     public async Task<ApiResponse<SalaryRevisionListDto>> GetRevisions([FromQuery] SalaryRevisionStatus? status = null,
-        [FromQuery] int? employeeId = null, CancellationToken cancellationToken = default)
+        [FromQuery] Guid? employeeId = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetSalaryRevisionsQuery(status, employeeId), cancellationToken);
 
     /// <summary>

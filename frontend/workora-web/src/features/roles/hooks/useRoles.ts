@@ -1,4 +1,5 @@
 import useSWR from 'swr';
+import { isUuid } from '@workora/shared/lib/ids';
 import { useTenantUuid } from '@/hooks/useTenantUuid';
 import { keys } from '@/lib/swr-keys';
 import { rolesService } from '../services/roles.service';
@@ -8,9 +9,9 @@ export function useRoles() {
   return useSWR(keys.roles(tenant), rolesService.list);
 }
 
-export function useRole(id: number) {
+export function useRole(id: string) {
   const tenant = useTenantUuid();
-  return useSWR(Number.isFinite(id) ? keys.role(tenant, id) : null, () => rolesService.get(id));
+  return useSWR(isUuid(id) ? keys.role(tenant, id) : null, () => rolesService.get(id));
 }
 
 export function usePermissionCatalog(enabled = true) {

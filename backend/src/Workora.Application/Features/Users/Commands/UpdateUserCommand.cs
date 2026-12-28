@@ -12,8 +12,8 @@ namespace Workora.Application.Features.Users.Commands;
 /// <param name="LastName">The updated last name.</param>
 /// <param name="EmployeeId">Optional updated employee ID.</param>
 public record UpdateUserCommand(
-    int Id,
+    Guid Id,
     string FirstName,
     string LastName,
-    int? EmployeeId = null
+    Guid? EmployeeId = null
 ) : IRequest<ApiResponse<UserDto>>;

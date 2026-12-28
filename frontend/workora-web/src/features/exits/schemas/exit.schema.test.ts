@@ -11,10 +11,10 @@ describe('resignSchema', () => {
 });
 
 describe('startExitSchema', () => {
-  const ok = { employeeId: 2, type: 2 as const, lastWorkingDay: '2026-07-10', reason: 'Role made redundant' };
+  const ok = { employeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', type: 2 as const, lastWorkingDay: '2026-07-10', reason: 'Role made redundant' };
   it('accepts a usual exit and refuses no employee', () => {
     expect(startExitSchema.safeParse(ok).success).toBe(true);
-    expect(startExitSchema.safeParse({ ...ok, employeeId: 0 }).success).toBe(false);
+    expect(startExitSchema.safeParse({ ...ok, employeeId: '' }).success).toBe(false);
     expect(startExitSchema.safeParse({ ...ok, type: 3 }).success).toBe(false);
   });
 });

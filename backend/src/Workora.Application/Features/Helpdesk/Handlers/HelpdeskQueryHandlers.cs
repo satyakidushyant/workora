@@ -37,7 +37,7 @@ public class HelpdeskQueryHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
-        var assignee = request.MineOnly ? actor.EmployeeId ?? -1 : request.AssigneeId;
+        var assignee = request.MineOnly ? actor.EmployeeId ?? -1 : await _ids.FilterIdAsync<Employee>(request.AssigneeId, cancellationToken);
         var filter = new TicketFilter(request.Status, request.OpenOnly, request.UnassignedOnly, request.Category, request.Priority, assignee, request.SearchTerm);
         var (items, total) = await _tickets.GetPagedAsync(companyId, filter, request.PageNumber, request.PageSize, cancellationToken);
         var (unassigned, open, mine) = await _tickets.CountAsync(companyId, actor.EmployeeId, cancellationToken);

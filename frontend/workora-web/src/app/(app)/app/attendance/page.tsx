@@ -129,7 +129,7 @@ export default function DailyAttendancePage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(r) => r.employeeUuid}
+          rowKey={(r) => r.employeeId}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

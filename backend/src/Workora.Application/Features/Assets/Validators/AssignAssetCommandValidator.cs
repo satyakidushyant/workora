@@ -10,7 +10,7 @@ public class AssignAssetCommandValidator : AbstractValidator<AssignAssetCommand>
     /// <summary>Initializes the rules.</summary>
     public AssignAssetCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(AssetMessages.ChooseEmployee);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(AssetMessages.ChooseEmployee);
         RuleFor(x => x.AssignedDate).NotEmpty().WithMessage(AssetMessages.EnterDate);
         RuleFor(x => x.Notes).MaximumLength(500);
     }

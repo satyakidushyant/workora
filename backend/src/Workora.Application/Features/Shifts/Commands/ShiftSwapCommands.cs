@@ -5,7 +5,7 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Shifts.Commands;
 
 /// <summary>The signed-in employee asks a colleague to swap shifts on a day.</summary>
-public sealed record RequestShiftSwapCommand(int ColleagueId, DateOnly SwapDate, string? Reason) : IRequest<ApiResponse<ShiftSwapDto>>;
+public sealed record RequestShiftSwapCommand(Guid ColleagueId, DateOnly SwapDate, string? Reason) : IRequest<ApiResponse<ShiftSwapDto>>;
 
 /// <summary>The colleague accepts or declines.</summary>
 public sealed record AnswerShiftSwapCommand(int Id, bool Accept, string? Note) : IRequest<ApiResponse<ShiftSwapDto>>;

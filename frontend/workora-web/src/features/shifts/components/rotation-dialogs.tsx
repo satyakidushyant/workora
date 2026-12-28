@@ -132,8 +132,8 @@ export function RotationModal({ open, rotation, onOpenChange }: { open: boolean;
 }
 
 /** Current employees (active, probation, on leave) of a department; up to 500. */
-async function departmentEmployees(departmentId: string): Promise<{ id: number; label: string }[]> {
-  const out: { id: number; label: string }[] = [];
+async function departmentEmployees(departmentId: string): Promise<{ id: string; label: string }[]> {
+  const out: { id: string; label: string }[] = [];
   for (let page = 1; page <= 5; page++) {
     const res = await employeesService.list({ pageNumber: page, pageSize: 100, departmentId });
     out.push(...res.items.filter((e) => e.employmentStatus <= 3).map((e) => ({ id: e.id, label: `${e.firstName} ${e.lastName}` })));
@@ -148,7 +148,7 @@ export function AssignRotationModal({ rotation, onOpenChange }: { rotation: Rota
   const { shifts, codeOf } = useShiftCodes();
   const { data: departments } = useLookup('departments');
   const [target, setTarget] = useState<'people' | 'department'>('people');
-  const [people, setPeople] = useState<{ id: number; label: string }[]>([]);
+  const [people, setPeople] = useState<{ id: string; label: string }[]>([]);
   const pickLabel = useRef('');
   const [departmentId, setDepartmentId] = useState<string | null>(null);
   const [startDate, setStartDate] = useState(localToday());
@@ -166,8 +166,8 @@ export function AssignRotationModal({ rotation, onOpenChange }: { rotation: Rota
   const preview = rotation ? upcoming(days, startDate || localToday(), startDay, Math.min(14, Math.max(7, days.length))) : [];
 
   // The picker reports the chosen option's text just before its id; each choice is added to the list and the picker clears.
-  const addPick = (id: number | null) => {
-    if (id && !people.some((p) => p.id === id)) setPeople((all) => [...all, { id, label: pickLabel.current || `Employee ${id}` }]);
+  const addPick = (id: string | null) => {
+    if (id && !people.some((p) => p.id === id)) setPeople((all) => [...all, { id, label: pickLabel.current || 'Employee' }]);
   };
 
   const submit = async () => {

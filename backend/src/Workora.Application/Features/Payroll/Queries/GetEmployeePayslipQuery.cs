@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to download employee payslip for a specific payroll run.
 /// </summary>
-public record GetEmployeePayslipQuery(int PayrollRunId, int EmployeeId) : IRequest<ApiResponse<PayslipDto>>;
+public record GetEmployeePayslipQuery(int PayrollRunId, Guid EmployeeId) : IRequest<ApiResponse<PayslipDto>>;

@@ -23,7 +23,7 @@ public class StartExitCommandValidator : AbstractValidator<StartExitCommand>
     /// <summary>Initializes the rules.</summary>
     public StartExitCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(ExitMessages.ChooseEmployee);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(ExitMessages.ChooseEmployee);
         RuleFor(x => x.Type).IsInEnum().WithMessage(ExitMessages.ChooseType);
         RuleFor(x => x.LastWorkingDay).NotEqual(default(DateOnly)).WithMessage(ExitMessages.ChooseDate);
         RuleFor(x => x.Reason).NotEmpty().WithMessage(ExitMessages.EnterReason)

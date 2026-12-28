@@ -46,7 +46,7 @@ public class GetUpcomingLeavesQueryHandler : IRequestHandler<GetUpcomingLeavesQu
 
         var dtos = leaves.Select(l => new UpcomingLeaveDto(
             l.Id,
-            l.EmployeeId,
+            l.Employee?.Uuid ?? Guid.Empty,
             l.Employee != null ? $"{l.Employee.FirstName} {l.Employee.LastName}".Trim() : string.Empty,
             l.LeaveType != null ? l.LeaveType.Name : string.Empty,
             l.StartDate,

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { AssetMessages } from '@/features/assets/messages';
 
 const optionalText = (max: number) => z.string().trim().max(max).optional().or(z.literal(''));
@@ -16,7 +17,7 @@ export const assetSchema = z.object({
 export type AssetForm = z.infer<typeof assetSchema>;
 
 export const assignSchema = z.object({
-  employeeId: z.number({ error: AssetMessages.ChooseEmployee }).int().positive(AssetMessages.ChooseEmployee),
+  employeeId: uuidRef(AssetMessages.ChooseEmployee),
   assignedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, AssetMessages.EnterDate),
   notes: optionalText(500),
 });

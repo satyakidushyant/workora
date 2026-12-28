@@ -46,7 +46,7 @@ public sealed class SendPasswordLinkCommandHandler : IRequestHandler<SendPasswor
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(SendPasswordLinkCommand request, CancellationToken cancellationToken)
     {
-        var user = await _users.GetByIdAsync(request.UserId, cancellationToken);
+        var user = await _users.GetByUuidAsync(request.UserId, cancellationToken);
         if (user?.TenantId is not { } tenantId)
         {
             throw new NotFoundException(UserMessages.NotFound);

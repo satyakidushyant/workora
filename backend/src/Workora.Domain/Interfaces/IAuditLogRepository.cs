@@ -2,7 +2,9 @@ using Workora.Domain.Entities;
 
 namespace Workora.Domain.Interfaces;
 
-/// <summary>Filters of the audit log; every one is optional.</summary>
+/// <summary>
+/// Filters of the audit log; every one is optional. <c>EntityId</c> is the internal key; <c>ExceptEntityNames</c> leaves kinds of record out.
+/// </summary>
 public sealed record AuditLogFilter(
     DateTimeOffset? From = null,
     DateTimeOffset? To = null,
@@ -11,7 +13,8 @@ public sealed record AuditLogFilter(
     string? Action = null,
     int? UserId = null,
     int? CompanyId = null,
-    string? Search = null);
+    string? Search = null,
+    IReadOnlyCollection<string>? ExceptEntityNames = null);
 
 /// <summary>
 /// Repository for the audit trail and sign-in history. Every read names the tenant; rows of other tenants and platform rows

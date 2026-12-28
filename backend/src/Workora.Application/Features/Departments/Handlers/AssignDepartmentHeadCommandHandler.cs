@@ -1,6 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.Commands;
+using Workora.Application.Features.Departments.Common;
 using Workora.Application.Features.Departments.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -14,14 +18,17 @@ public class AssignDepartmentHeadCommandHandler : IRequestHandler<AssignDepartme
 {
     private readonly IDepartmentRepository _departmentRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AssignDepartmentHeadCommandHandler"/> class.
     /// </summary>
     public AssignDepartmentHeadCommandHandler(
         IDepartmentRepository departmentRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _departmentRepository = departmentRepository;
         _unitOfWork = unitOfWork;
     }
@@ -35,10 +42,10 @@ public class AssignDepartmentHeadCommandHandler : IRequestHandler<AssignDepartme
             return ApiResponse<DepartmentDto>.Fail(DepartmentMessages.NotFound);
         }
 
-        department.AssignHead(request.HeadEmployeeId);
+        department.AssignHead(await _ids.RequireIdAsync<Employee>(request.HeadEmployeeId, cancellationToken));
         _departmentRepository.Update(department);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(department), DepartmentMessages.Updated);
+        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(department, await _ids.HeadUuidsAsync([department], cancellationToken)), DepartmentMessages.Updated);
     }
 }

@@ -18,7 +18,7 @@ import { localToday } from '@/lib/dates';
 function TdsStatements() {
   const current = financialYearOf(localToday());
   const [year, setYear] = useState(current);
-  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
   const { data, error, isLoading, mutate } = useTdsStatement(employeeId, year);
   const canExport = useHasPermission(Permissions.ComplianceExport);
 

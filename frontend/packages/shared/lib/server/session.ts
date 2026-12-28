@@ -1,6 +1,7 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { CommonMessages } from '../../constants/messages';
+import { isUuid } from '../ids';
 
 /**
  * Session route handlers (BFF, Comprehensive Docs §5.1), shared by both apps. Each app has its own cookie
@@ -75,8 +76,7 @@ export function userTypeOf(accessToken: string): 'platform' | 'tenant' {
   }
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const isUuid = (value: string | undefined | null): value is string => !!value && UUID.test(value);
+export { isUuid };
 
 /** Rejects cross-site calls to the session handlers (defence in depth on top of SameSite=Strict). */
 export function isSameOrigin(request: NextRequest): boolean {

@@ -78,7 +78,7 @@ public class GoalHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var scope = new PerformanceScope(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, actor.IsHr, actor.EmployeeId);
-        var (items, total) = await _repo.GetGoalsPagedAsync(scope, request.EmployeeId, request.Status, request.SearchTerm,
+        var (items, total) = await _repo.GetGoalsPagedAsync(scope, await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken), request.Status, request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<GoalPageDto>.Success(new GoalPageDto(items.Select(g => GoalDto.From(g, actor, Today)).ToList(),
             total, request.PageNumber, request.PageSize));
@@ -89,7 +89,7 @@ public class GoalHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (request.TargetDate < Today) return FieldFail("targetDate", PerformanceMessages.TargetDateCannotBeInPast);
-        var id = request.EmployeeId ?? actor.EmployeeId;
+        var id = await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken) ?? actor.EmployeeId;
         if (id == null) return FieldFail("employeeId", PerformanceMessages.ChooseWhoseGoalItIs);
         var employee = await _employees.GetByIdAsync(id.Value, cancellationToken);
         if (employee == null || employee.CompanyId != (_tenant.ResolveCompanyId() ?? -1))

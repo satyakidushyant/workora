@@ -6,6 +6,7 @@ using Workora.Application.Features.Compliance.Handlers;
 using Workora.Application.Features.Compliance.Validators;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.ValueObjects;
@@ -174,7 +175,7 @@ public class StatutoryRulesTests
     [InlineData(null, null, "123456789012", false)]
     public void Statutory_numbers_are_checked(string? pan, string? uan, string? esic, bool valid)
     {
-        var result = new SetStatutoryIdsCommandValidator().Validate(new SetStatutoryIdsCommand(1, pan, uan, esic));
+        var result = new SetStatutoryIdsCommandValidator().Validate(new SetStatutoryIdsCommand(FakeEntityIdResolver.Uuid(1), pan, uan, esic));
         result.IsValid.Should().Be(valid);
     }
 

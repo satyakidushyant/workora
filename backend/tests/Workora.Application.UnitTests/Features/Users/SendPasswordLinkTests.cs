@@ -1,13 +1,14 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Users;
 
@@ -37,7 +38,7 @@ public class SendPasswordLinkTests
         user.Id = 40;
         user.AssignTenant(tenantId);
         user.IsActive = active;
-        _users.Setup(u => u.GetByIdAsync(40, It.IsAny<CancellationToken>())).ReturnsAsync(user);
+        _users.Setup(u => u.GetByUuidAsync(FakeEntityIdResolver.Uuid(40), It.IsAny<CancellationToken>())).ReturnsAsync(user);
         return user;
     }
 
@@ -49,7 +50,7 @@ public class SendPasswordLinkTests
         _resetTokens.Setup(r => r.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()))
             .Callback<PasswordResetToken, CancellationToken>((t, _) => saved = t);
 
-        var result = await Handler().Handle(new SendPasswordLinkCommand(40), CancellationToken.None);
+        var result = await Handler().Handle(new SendPasswordLinkCommand(FakeEntityIdResolver.Uuid(40)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         saved!.TokenHash.Should().Be("hashed");
@@ -66,7 +67,7 @@ public class SendPasswordLinkTests
     {
         Member(active: false);
 
-        var result = await Handler().Handle(new SendPasswordLinkCommand(40), CancellationToken.None);
+        var result = await Handler().Handle(new SendPasswordLinkCommand(FakeEntityIdResolver.Uuid(40)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         _resetTokens.Verify(r => r.AddAsync(It.IsAny<PasswordResetToken>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -76,8 +77,8 @@ public class SendPasswordLinkTests
     public async Task Handle_ForAStaffAccountOrUnknownUser_IsNotFound()
     {
         Member(tenantId: null);
-        var staff = () => Handler().Handle(new SendPasswordLinkCommand(40), CancellationToken.None);
-        var unknown = () => Handler().Handle(new SendPasswordLinkCommand(41), CancellationToken.None);
+        var staff = () => Handler().Handle(new SendPasswordLinkCommand(FakeEntityIdResolver.Uuid(40)), CancellationToken.None);
+        var unknown = () => Handler().Handle(new SendPasswordLinkCommand(FakeEntityIdResolver.Uuid(41)), CancellationToken.None);
 
         await staff.Should().ThrowAsync<NotFoundException>();
         await unknown.Should().ThrowAsync<NotFoundException>();

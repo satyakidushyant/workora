@@ -22,8 +22,8 @@ describe('onboarding schemas', () => {
   });
 
   it('needs the new joiner to start, the date is optional', () => {
-    expect(startSchema.safeParse({ employeeId: 4, startDate: '' }).success).toBe(true);
-    expect(startSchema.safeParse({ employeeId: 0, startDate: '' }).success).toBe(false);
+    expect(startSchema.safeParse({ employeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', startDate: '' }).success).toBe(true);
+    expect(startSchema.safeParse({ employeeId: '', startDate: '' }).success).toBe(false);
     expect(startSchema.safeParse({ startDate: '2026-12-10' }).success).toBe(false);
   });
 

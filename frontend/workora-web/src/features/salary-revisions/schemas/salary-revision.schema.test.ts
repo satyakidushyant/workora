@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { proposeRevisionSchema } from './salary-revision.schema';
 
-const ok = { employeeId: 2, kind: 1 as const, value: 10, effectiveFrom: '2026-07-01', reason: 'Annual increment', newStructureId: null };
+const ok = { employeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', kind: 1 as const, value: 10, effectiveFrom: '2026-07-01', reason: 'Annual increment', newStructureId: null };
 
 describe('proposeRevisionSchema', () => {
   it('accepts a usual revision', () => {

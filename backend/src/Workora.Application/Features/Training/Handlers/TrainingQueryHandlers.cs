@@ -95,7 +95,7 @@ public class TrainingQueryHandlers :
     public async Task<ApiResponse<IReadOnlyList<TrainingRecordDto>>> Handle(GetEmployeeTrainingQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         var companyId = _tenant.ResolveCompanyId();
         var allowed = employee != null && employee.CompanyId == companyId
             && (actor.SeesAll || actor.ReportIds.Contains(employee.Id) || actor.EmployeeId == employee.Id);
@@ -116,7 +116,7 @@ public class TrainingQueryHandlers :
         var employees = await _training.GetNomineesAsync(program.CompanyId, actor.CanManage ? null : actor.ReportIds, request.SearchTerm,
             TrainingLimits.NomineesShown, cancellationToken);
         return ApiResponse<IReadOnlyList<TrainingNomineeDto>>.Success(employees
-            .Select(e => new TrainingNomineeDto(e.Id, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, e.Department?.Name,
+            .Select(e => new TrainingNomineeDto(e.Uuid, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, e.Department?.Name,
                 program.LiveEnrollmentOf(e.Id) != null))
             .ToList());
     }

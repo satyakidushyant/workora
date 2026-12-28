@@ -4,7 +4,7 @@ export type OvertimeStatusCode = 1 | 3 | 4 | 5;
 
 export interface OvertimeRequest {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   overtimeDate: string;
@@ -62,7 +62,7 @@ export interface OvertimeRegisterLine {
 
 /** An employee's approved overtime in the register's month. */
 export interface OvertimeRegisterRow {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;

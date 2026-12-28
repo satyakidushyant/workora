@@ -54,7 +54,7 @@ export interface TrainingEnrollmentActions {
 
 export interface TrainingEnrollment {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   departmentName: string | null;
@@ -131,7 +131,7 @@ export interface TrainingProgramInput {
 
 /** Someone the caller may nominate. */
 export interface TrainingNominee {
-  employeeId: number;
+  employeeId: string;
   name: string;
   employeeCode: string;
   departmentName: string | null;

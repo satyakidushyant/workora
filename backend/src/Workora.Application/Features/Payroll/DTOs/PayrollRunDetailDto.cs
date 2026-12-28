@@ -19,7 +19,7 @@ public record PayrollRunDetailDto(
     decimal TotalDeductions,
     decimal TotalNetPay,
     DateTimeOffset? ProcessedAt,
-    int? ApprovedBy,
+    Guid? ApprovedBy,
     DateTimeOffset? ApprovedAt,
     DateTimeOffset? DisbursedAt,
     IReadOnlyList<PayslipDto> Payslips,

@@ -18,7 +18,7 @@ public class PromoteEmployeeCommandValidator : AbstractValidator<PromoteEmployee
     /// <param name="ids">Looks the designation uuid up.</param>
     public PromoteEmployeeCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
         RuleFor(x => x.NewDesignationId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(EmployeeMessages.ValidNewDesignationIDIsRequired)
             .MustAsync(ids.ExistsAsync<Designation>).WithMessage(ReferenceMessages.DesignationNotFound);

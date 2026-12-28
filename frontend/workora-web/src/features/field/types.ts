@@ -22,7 +22,7 @@ export interface FieldVisitFile {
 
 export interface FieldVisit {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   clientName: string;
@@ -49,7 +49,7 @@ export interface FieldPoint {
 
 export interface FieldDay {
   date: string;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   visits: FieldVisit[];
   openVisit: FieldVisit | null;
@@ -60,7 +60,7 @@ export interface FieldDay {
 }
 
 export interface FieldPerson {
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   lastSeenAt: string;
@@ -97,7 +97,7 @@ export interface FieldVisitPage {
 export interface FieldVisitQuery {
   from: string;
   to: string;
-  employeeId?: number;
+  employeeId?: string;
   searchTerm?: string;
   pageNumber: number;
   pageSize: number;
@@ -120,7 +120,7 @@ export interface TravelClaim {
 }
 
 export interface TravelAllowanceRow {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   visits: number;

@@ -20,11 +20,11 @@ export function useMyDeclaration(financialYear: number) {
 }
 
 /** 'mine' for the signed-in employee's own statement; null to load nothing. */
-export function useTdsStatement(employeeId: number | null | 'mine', financialYear: number) {
+export function useTdsStatement(employeeId: string | null | 'mine', financialYear: number) {
   const company = useActiveCompanyUuid();
   return useSWR(
     employeeId ? keys.tdsStatement(company, employeeId, financialYear) : null,
-    () => (employeeId === 'mine' ? svc.myTdsStatement(financialYear) : svc.tdsStatement(employeeId as number, financialYear)),
+    () => (employeeId === 'mine' ? svc.myTdsStatement(financialYear) : svc.tdsStatement(employeeId!, financialYear)),
   );
 }
 

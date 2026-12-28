@@ -1,6 +1,7 @@
 using AutoMapper;
 using MediatR;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -40,7 +41,7 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
     /// <inheritdoc />
     public async Task<ApiResponse<AttendanceRecordDto>> Handle(MarkAttendanceCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceRecordDto>.Fail(EmployeeMessages.NotFound);
@@ -79,6 +80,6 @@ public class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanceComman
         record.ApplyCorrection(request.CheckInTime, request.CheckOutTime, request.Status, expectedHours);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<AttendanceRecordDto>.Success(_mapper.Map<AttendanceRecordDto>(record), AttendanceMessages.AttendanceSaved);
+        return ApiResponse<AttendanceRecordDto>.Success(_mapper.ToDto(record, employee.Uuid), AttendanceMessages.AttendanceSaved);
     }
 }

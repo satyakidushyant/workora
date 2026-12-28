@@ -8,5 +8,5 @@ public class AssignRolesDto
     /// <summary>
     /// The list of role IDs to assign to the user.
     /// </summary>
-    public List<int> RoleIds { get; set; } = new();
+    public List<Guid> RoleIds { get; set; } = new();
 }

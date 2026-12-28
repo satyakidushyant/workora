@@ -9,6 +9,6 @@ namespace Workora.Application.Features.Roles.Commands;
 /// <param name="RoleId">The target role ID.</param>
 /// <param name="PermissionIds">The complete list of permission IDs to assign.</param>
 public record SetRolePermissionsCommand(
-    int RoleId,
-    List<int> PermissionIds
+    Guid RoleId,
+    List<Guid> PermissionIds
 ) : IRequest<ApiResponse<bool>>;

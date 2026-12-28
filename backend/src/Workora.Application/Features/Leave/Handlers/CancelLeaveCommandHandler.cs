@@ -1,10 +1,12 @@
 using AutoMapper;
 using MediatR;
-using Workora.Application.Features.Leave.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
@@ -28,6 +30,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CancelLeaveCommandHandler"/> class.
@@ -39,8 +42,10 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
         _leaveYears = leaveYears;
@@ -65,9 +70,9 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.RequestAlreadyClosed);
         }
 
-        var self = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
-        var isOwner = self != null && self.Id == leaveRequest.EmployeeId;
-        var isApprover = _currentUserService.HasPermission(PolicyNames.Leave.Approve) || _currentUserService.HasPermission(PolicyNames.Leave.Manage);
+        var reviewer = await LeaveReviewer.ResolveAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
+        var isOwner = reviewer.IsOwn(leaveRequest);
+        var isApprover = reviewer.CanCancelFor(leaveRequest);
         var wasApproved = leaveRequest.Status == LeaveRequestStatus.Approved;
 
         if (!isOwner && !isApprover)
@@ -99,7 +104,7 @@ public class CancelLeaveCommandHandler : IRequestHandler<CancelLeaveCommand, Api
         _leaveRequestRepository.Update(leaveRequest);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
+        var dto = await _mapper.ToDtoAsync(leaveRequest, _ids, cancellationToken);
         return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Cancelled);
     }
 }

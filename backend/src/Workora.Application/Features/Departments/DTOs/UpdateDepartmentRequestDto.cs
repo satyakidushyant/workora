@@ -6,5 +6,5 @@ namespace Workora.Application.Features.Departments.DTOs;
 public record UpdateDepartmentRequestDto(
     string Code,
     string Name,
-    int? HeadEmployeeId,
+    Guid? HeadEmployeeId,
     Guid? ParentDepartmentId);

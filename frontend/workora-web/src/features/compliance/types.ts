@@ -2,7 +2,7 @@ import type { PayrollStatusCode } from '@/features/payroll/types';
 
 export interface StatutoryRow {
   payslipId: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   pan: string | null;
@@ -101,7 +101,7 @@ export interface TaxProofInput {
 
 export interface TaxDeclaration {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   financialYearStart: number;
@@ -156,7 +156,7 @@ export interface TdsMonth {
 }
 
 export interface TdsStatement {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   pan: string | null;
@@ -175,7 +175,7 @@ export interface StatutoryIdsInput {
 }
 
 export interface GratuityRow {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -199,7 +199,7 @@ export interface GratuityReport {
 }
 
 export interface BonusRow {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   months: number;

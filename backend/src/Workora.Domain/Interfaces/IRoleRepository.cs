@@ -24,6 +24,14 @@ public interface IRoleRepository : IRepository<Role>
     Task<Role?> GetByIdWithPermissionsAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets a role by uuid including assigned permissions.
+    /// </summary>
+    /// <param name="uuid">The role's uuid.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The role with its permissions, or null when there is none the caller can see.</returns>
+    Task<Role?> GetByUuidWithPermissionsAsync(Guid uuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Checks if a role name is unique.
     /// </summary>
     /// <param name="name">The role name.</param>

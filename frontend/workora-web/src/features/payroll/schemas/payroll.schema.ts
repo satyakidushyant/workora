@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { PayrollMessages } from '@/features/payroll/messages';
 import { offCycleTotals } from '../format';
 
@@ -56,7 +57,7 @@ export const offCycleSchema = z
     runId: z.number({ error: PayrollMessages.ChooseLockedMonth }).int().positive(PayrollMessages.ChooseLockedMonth),
     reason: z.string().trim().min(1, PayrollMessages.Required).max(500),
     lines: z.array(z.object({
-      employeeId: z.number({ error: PayrollMessages.ChooseEmployee }).int().positive(PayrollMessages.ChooseEmployee),
+      employeeId: uuidRef(PayrollMessages.ChooseEmployee),
       name: z.string().trim().min(1, PayrollMessages.Required).max(100),
       type: z.union([z.literal(1), z.literal(2)]),
       amount: amount('the amount').positive(PayrollMessages.MustBeAboveZero).max(100_000_000, PayrollMessages.TooLarge),

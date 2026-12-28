@@ -4,6 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
@@ -49,7 +50,8 @@ public class CreateUserCommandHandlerTests
             _mapperMock.Object,
             _companyAccessRepositoryMock.Object,
             _tenantContextMock.Object,
-            new Mock<ICurrentUserService>().Object);
+            new Mock<ICurrentUserService>().Object,
+            new FakeEntityIdResolver());
     }
 
     /// <summary>
@@ -71,7 +73,7 @@ public class CreateUserCommandHandlerTests
 
         _mapperMock
             .Setup(m => m.Map<UserDto>(It.IsAny<User>()))
-            .Returns(new UserDto { Id = 1, Email = "john.doe@example.com", FirstName = "John", LastName = "Doe" });
+            .Returns(new UserDto { Id = FakeEntityIdResolver.Uuid(1), Email = "john.doe@example.com", FirstName = "John", LastName = "Doe" });
 
         // Act
         var result = await _handler.Handle(command, CancellationToken.None);

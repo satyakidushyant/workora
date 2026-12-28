@@ -18,5 +18,5 @@ public class CreateRoleRequestDto
     /// <summary>
     /// Gets or sets the initial list of permission IDs to assign.
     /// </summary>
-    public List<int> PermissionIds { get; set; } = new();
+    public List<Guid> PermissionIds { get; set; } = new();
 }

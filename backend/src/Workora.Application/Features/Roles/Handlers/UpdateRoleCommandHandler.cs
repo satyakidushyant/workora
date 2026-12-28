@@ -33,7 +33,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
     /// <inheritdoc />
     public async Task<ApiResponse<RoleDto>> Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
+        var role = await _roleRepository.GetByUuidWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
             return ApiResponse<RoleDto>.Fail(RoleMessages.NotFound);
@@ -41,7 +41,7 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand, ApiRe
 
         _roleGuard.EnsureEditable(role);
 
-        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, request.Id, cancellationToken);
+        var isUnique = await _roleRepository.IsNameUniqueAsync(request.Name, role.Id, cancellationToken);
         if (!isUnique)
         {
             return ApiResponse<RoleDto>.Fail(RoleMessages.NameAlreadyExists);

@@ -21,6 +21,7 @@ public class CreateDepartmentCommandValidator : AbstractValidator<CreateDepartme
         RuleFor(x => x.CompanyId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(DepartmentMessages.ValidCompanyIDIsRequired)
             .MustAsync(ids.ExistsAsync<Company>).WithMessage(ReferenceMessages.CompanyNotFound);
+        RuleFor(x => x.HeadEmployeeId).MustAsync(ids.ExistsAsync<Employee>).WithMessage(ReferenceMessages.EmployeeNotFound);
         RuleFor(x => x.ParentDepartmentId).MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(DepartmentMessages.DepartmentCodeIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(200).WithMessage(DepartmentMessages.DepartmentNameIsRequired);

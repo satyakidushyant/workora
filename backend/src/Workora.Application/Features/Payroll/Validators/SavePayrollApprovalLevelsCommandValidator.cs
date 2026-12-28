@@ -16,7 +16,7 @@ public sealed class SavePayrollApprovalLevelsCommandValidator : AbstractValidato
         {
             level.RuleFor(l => l.Name).Must(n => !string.IsNullOrWhiteSpace(n)).WithMessage(PayrollApprovalMessages.NameRequired)
                 .Must(n => (n ?? "").Trim().Length <= PayrollApprovalLimits.NameMaxLength).WithMessage(PayrollApprovalMessages.NameTooLong);
-            level.RuleFor(l => l.RoleId).GreaterThan(0).WithMessage(PayrollApprovalMessages.RoleNotApprover);
+            level.RuleFor(l => l.RoleId).NotEmpty().WithMessage(PayrollApprovalMessages.RoleNotApprover);
         });
         RuleFor(x => x.Levels)
             .Must(l => l == null || l.Select(x => (x.Name ?? "").Trim().ToUpperInvariant()).Distinct().Count() == l.Count)

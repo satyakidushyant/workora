@@ -113,6 +113,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
         Guid? companyUuid = null;
         string? companyName = null;
         string? companyCode = null;
+        Guid? employeeUuid = null;
         string? employeeCode = null;
         string? departmentName = null;
         string? designationTitle = null;
@@ -122,6 +123,7 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             var employee = await _employeeRepository.GetWithFullDetailsAsync(user.EmployeeId.Value, cancellationToken);
             if (employee != null)
             {
+                employeeUuid = employee.Uuid;
                 employeeCode = employee.EmployeeCode;
                 departmentName = employee.Department?.Name;
                 designationTitle = employee.Designation?.Title;
@@ -221,10 +223,10 @@ public class GetMyProfileQueryHandler : IRequestHandler<GetMyProfileQuery, ApiRe
             user.Email.Value,
             user.FirstName,
             user.LastName,
-            user.EmployeeId,
+            employeeUuid,
             roles,
             permissions,
-            user.Id,
+            user.Uuid,
             tenantDto?.Uuid,
             companyUuid,
             companyName,

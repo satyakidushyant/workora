@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidRef } from '@workora/shared/validations/ids';
+import { optionalUuidRef, uuidRef } from '@workora/shared/validations/ids';
 import { RecruitmentMessages as M } from '@/features/recruitment/messages';
 
 const id = (message: string) => z.number({ error: message }).int().positive(message);
@@ -46,7 +46,7 @@ export const noteSchema = z.object({ body: z.string().trim().min(1, M.WriteSomet
 export type NoteForm = z.infer<typeof noteSchema>;
 
 export const interviewSchema = z.object({
-  interviewerEmployeeId: id(M.ChooseInterviewer),
+  interviewerEmployeeId: uuidRef(M.ChooseInterviewer),
   scheduledAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, M.ChooseTime),
   locationOrLink: z.string().trim().min(1, M.EnterLocationOrLink).max(500),
 });
@@ -69,7 +69,7 @@ export type OfferForm = z.infer<typeof offerSchema>;
 
 export const hireSchema = z.object({
   branchId: uuidRef(M.ChooseBranch),
-  managerId: z.number().int().positive().nullable(),
+  managerId: optionalUuidRef,
   employmentType: z.number().int().min(0).max(4),
   nationalId: z.string().trim().min(4, M.EnterNationalId).max(50),
   dateOfBirth: date(M.EnterDateOfBirth),

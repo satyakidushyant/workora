@@ -37,7 +37,7 @@ export const payrollService = {
   /** Every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4). */
   payslipsZip: (id: number) => saveFile(`${base}/runs/${id}/payslips/zip`, `payslips-${id}.zip`),
   /** One employee's payslip of an approved or paid run as a PDF (FR-28.4). */
-  payslipPdf: (runId: number, employeeId: number) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
+  payslipPdf: (runId: number, employeeId: string) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
 
   structures: async () => unwrap(await api.get<ApiResponse<SalaryStructure[]>>(`${base}/structures`)),
   createStructure: async (companyId: string, input: SalaryStructureInput) =>
@@ -49,7 +49,7 @@ export const payrollService = {
   previewStructure: async (monthlyBasic: number, components: SalaryComponentInput[]) =>
     unwrap(await api.post<ApiResponse<SalaryPreview>>(`${base}/structures/preview`, { monthlyBasic, components }, silent)),
 
-  salaryHistory: async (employeeId: number) => unwrap(await api.get<ApiResponse<SalaryAssignment[]>>(`${base}/structures/history/${employeeId}`)),
+  salaryHistory: async (employeeId: string) => unwrap(await api.get<ApiResponse<SalaryAssignment[]>>(`${base}/structures/history/${employeeId}`)),
   assignSalary: async (input: AssignSalaryInput) => unwrap(await api.post<ApiResponse<boolean>>(`${base}/assign-structure`, input, silent)),
 
   myPayslips: async (year: number) => unwrap(await api.get<ApiResponse<Payslip[]>>(`${base}/my-payslips`, { params: { year } })),

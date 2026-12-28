@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Loans.DTOs;
 /// </summary>
 public record LoanDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     LoanType LoanType,
@@ -41,7 +41,7 @@ public record LoanDto(
         var next = l.Status == LoanStatus.Active ? schedule.FirstOrDefault(e => !e.IsPaid && e.SettledOn == null) : null;
         return new LoanDto(
             l.Id,
-            l.EmployeeId,
+            l.Employee?.Uuid ?? Guid.Empty,
             l.Employee?.EmployeeCode ?? string.Empty,
             l.Employee != null ? $"{l.Employee.FirstName} {l.Employee.LastName}".Trim() : string.Empty,
             l.LoanType,

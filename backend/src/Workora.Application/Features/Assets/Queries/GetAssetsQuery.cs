@@ -19,5 +19,5 @@ public record GetAssetsQuery : PagedQueryBase, IRequest<ApiResponse<AssetPageDto
     public string? Category { get; init; }
 
     /// <summary>Only assets this employee has now.</summary>
-    public int? EmployeeId { get; init; }
+    public Guid? EmployeeId { get; init; }
 }

@@ -1,4 +1,6 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Shifts.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -14,12 +16,14 @@ public class SwapEmployeeShiftsCommandHandler : IRequestHandler<SwapEmployeeShif
 {
     private readonly IShiftRepository _shiftRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SwapEmployeeShiftsCommandHandler"/> class.
     /// </summary>
-    public SwapEmployeeShiftsCommandHandler(IShiftRepository shiftRepository, IUnitOfWork unitOfWork)
+    public SwapEmployeeShiftsCommandHandler(IShiftRepository shiftRepository, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _shiftRepository = shiftRepository;
         _unitOfWork = unitOfWork;
     }
@@ -27,8 +31,10 @@ public class SwapEmployeeShiftsCommandHandler : IRequestHandler<SwapEmployeeShif
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(SwapEmployeeShiftsCommand request, CancellationToken cancellationToken)
     {
-        var a1 = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId1, request.SwapDate, cancellationToken);
-        var a2 = await _shiftRepository.GetActiveAssignmentAsync(request.EmployeeId2, request.SwapDate, cancellationToken);
+        var first = await _ids.IdOrNoMatchAsync<Employee>(request.EmployeeId1, cancellationToken);
+        var second = await _ids.IdOrNoMatchAsync<Employee>(request.EmployeeId2, cancellationToken);
+        var a1 = await _shiftRepository.GetActiveAssignmentAsync(first, request.SwapDate, cancellationToken);
+        var a2 = await _shiftRepository.GetActiveAssignmentAsync(second, request.SwapDate, cancellationToken);
         if (a1 == null || a2 == null)
         {
             return ApiResponse<bool>.Fail(ShiftMessages.SwapInvalidAssignments);
@@ -41,8 +47,8 @@ public class SwapEmployeeShiftsCommandHandler : IRequestHandler<SwapEmployeeShif
 
         Replace(a1, request.SwapDate);
         Replace(a2, request.SwapDate);
-        await _shiftRepository.AssignShiftAsync(EmployeeShiftAssignment.Create(request.EmployeeId1, a2.ShiftId, request.SwapDate, a1.EffectiveTo), cancellationToken);
-        await _shiftRepository.AssignShiftAsync(EmployeeShiftAssignment.Create(request.EmployeeId2, a1.ShiftId, request.SwapDate, a2.EffectiveTo), cancellationToken);
+        await _shiftRepository.AssignShiftAsync(EmployeeShiftAssignment.Create(first, a2.ShiftId, request.SwapDate, a1.EffectiveTo), cancellationToken);
+        await _shiftRepository.AssignShiftAsync(EmployeeShiftAssignment.Create(second, a1.ShiftId, request.SwapDate, a2.EffectiveTo), cancellationToken);
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         return ApiResponse<bool>.Success(true, ShiftMessages.Swapped);

@@ -15,7 +15,7 @@ namespace Workora.Application.Features.Attendance.Commands;
 /// <param name="CheckOutTime">Check-out time.</param>
 /// <param name="Remarks">Optional note.</param>
 public record MarkAttendanceCommand(
-    int EmployeeId,
+    Guid EmployeeId,
     DateOnly Date,
     AttendanceStatus Status,
     DateTimeOffset? CheckInTime,

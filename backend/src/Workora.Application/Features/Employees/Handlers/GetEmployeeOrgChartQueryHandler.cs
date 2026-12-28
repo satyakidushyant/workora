@@ -34,22 +34,22 @@ public class GetEmployeeOrgChartQueryHandler : IRequestHandler<GetEmployeeOrgCha
         var directReports = await _employeeRepository.GetDirectReportsAsync(employee.Id, cancellationToken);
 
         var directReportsNodes = directReports.Select(dr => new OrgChartNodeDto(
-            dr.Id,
+            dr.Uuid,
             dr.EmployeeCode,
             $"{dr.FirstName} {dr.LastName}".Trim(),
             dr.Designation?.Title,
             dr.Department?.Name,
-            dr.ManagerId,
+            employee.Uuid,
             new List<OrgChartNodeDto>()
         )).ToList();
 
         var rootNode = new OrgChartNodeDto(
-            employee.Id,
+            employee.Uuid,
             employee.EmployeeCode,
             $"{employee.FirstName} {employee.LastName}".Trim(),
             employee.Designation?.Title,
             employee.Department?.Name,
-            employee.ManagerId,
+            employee.Manager?.Uuid,
             directReportsNodes
         );
 

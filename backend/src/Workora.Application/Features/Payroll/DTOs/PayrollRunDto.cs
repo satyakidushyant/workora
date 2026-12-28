@@ -20,7 +20,7 @@ public record PayrollRunDto(
     decimal TotalNetPay,
     int TotalEmployees,
     DateTimeOffset? ProcessedAt,
-    int? ApprovedBy,
+    Guid? ApprovedBy,
     DateTimeOffset? ApprovedAt,
     DateTimeOffset? DisbursedAt,
     DateTimeOffset CreatedAt,

@@ -8,12 +8,7 @@ public class UserDto
     /// <summary>
     /// The unique identifier of the user.
     /// </summary>
-    public int Id { get; set; }
-
-    /// <summary>
-    /// The global unique identifier.
-    /// </summary>
-    public string Uuid { get; set; } = string.Empty;
+    public Guid Id { get; set; }
 
     /// <summary>
     /// The user's email address.
@@ -38,7 +33,7 @@ public class UserDto
     /// <summary>
     /// The linked employee ID, if any.
     /// </summary>
-    public int? EmployeeId { get; set; }
+    public Guid? EmployeeId { get; set; }
 
     /// <summary>
     /// The uuid of the user's company.

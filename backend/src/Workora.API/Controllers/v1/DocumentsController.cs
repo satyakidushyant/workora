@@ -68,9 +68,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the document.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<DocumentDto>> GetDocument(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentDto>> GetDocument(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetDocumentQuery(id), cancellationToken);
 
     /// <summary>
@@ -80,9 +80,9 @@ public class DocumentsController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the document.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<DocumentDto>> Update(int id, [FromBody] DocumentDetailsRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentDto>> Update(Guid id, [FromBody] DocumentDetailsRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateDocumentCommand(id, body.Title, body.Category, body.IssueDate, body.ExpiryDate, body.IsShared), cancellationToken);
 
     /// <summary>
@@ -92,12 +92,12 @@ public class DocumentsController : ControllerBase
     /// <param name="form">The new file.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the document.</returns>
-    [HttpPost("{id:int}/file")]
+    [HttpPost("{id:guid}/file")]
     [Authorize]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<ApiResponse<DocumentDto>> ReplaceFile(int id, [FromForm] DocumentFileForm form, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentDto>> ReplaceFile(Guid id, [FromForm] DocumentFileForm form, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReplaceDocumentFileCommand(id, form.File.ToUploadedFile()), cancellationToken);
 
     /// <summary>
@@ -106,10 +106,10 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("{id:int}/file")]
+    [HttpGet("{id:guid}/file")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
-    public async Task<IActionResult> Download(int id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Download(Guid id, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetDocumentFileQuery(id), cancellationToken));
 
     /// <summary>
@@ -118,9 +118,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the document.</returns>
-    [HttpPost("{id:int}/verify")]
+    [HttpPost("{id:guid}/verify")]
     [Authorize(Policy = PolicyNames.Documents.Manage)]
-    public async Task<ApiResponse<DocumentDto>> Verify(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentDto>> Verify(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewDocumentCommand(id, true), cancellationToken);
 
     /// <summary>
@@ -130,9 +130,9 @@ public class DocumentsController : ControllerBase
     /// <param name="body">The reason.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the document.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Documents.Manage)]
-    public async Task<ApiResponse<DocumentDto>> Reject(int id, [FromBody] RejectDocumentRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<DocumentDto>> Reject(Guid id, [FromBody] RejectDocumentRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewDocumentCommand(id, false, body.Reason), cancellationToken);
 
     /// <summary>
@@ -141,9 +141,9 @@ public class DocumentsController : ControllerBase
     /// <param name="id">The document ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<bool>> Delete(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> Delete(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteDocumentCommand(id), cancellationToken);
     #endregion
 
@@ -164,9 +164,9 @@ public class DocumentsController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the documents.</returns>
-    [HttpGet("employee/{employeeId:int}")]
+    [HttpGet("employee/{employeeId:guid}")]
     [Authorize]
-    public async Task<ApiResponse<EmployeeDocumentsDto>> GetForEmployee(int employeeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDocumentsDto>> GetForEmployee(Guid employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeDocumentsQuery(employeeId), cancellationToken);
     #endregion
 }

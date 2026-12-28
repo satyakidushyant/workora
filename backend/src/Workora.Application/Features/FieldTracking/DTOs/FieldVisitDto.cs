@@ -5,7 +5,7 @@ namespace Workora.Application.Features.FieldTracking.DTOs;
 /// <summary>A client visit.</summary>
 public sealed record FieldVisitDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeName,
     string EmployeeCode,
     string ClientName,
@@ -24,7 +24,7 @@ public sealed record FieldVisitDto(
 {
     /// <summary>Maps a visit loaded with its employee and files: the signature first, then the photos in the order taken.</summary>
     public static FieldVisitDto From(FieldVisit v) => new(
-        v.Id, v.EmployeeId,
+        v.Id, v.Employee?.Uuid ?? Guid.Empty,
         v.Employee != null ? $"{v.Employee.FirstName} {v.Employee.LastName}".Trim() : string.Empty,
         v.Employee?.EmployeeCode ?? string.Empty,
         v.ClientName, v.VisitPurpose, string.IsNullOrEmpty(v.CheckInAddress) ? null : v.CheckInAddress,

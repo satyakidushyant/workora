@@ -11,7 +11,7 @@ public class RequestShiftSwapCommandValidator : AbstractValidator<RequestShiftSw
     /// <summary>Initializes the rules.</summary>
     public RequestShiftSwapCommandValidator()
     {
-        RuleFor(x => x.ColleagueId).GreaterThan(0).WithMessage(ShiftSwapMessages.ChooseColleague);
+        RuleFor(x => x.ColleagueId).NotEmpty().WithMessage(ShiftSwapMessages.ChooseColleague);
         RuleFor(x => x.SwapDate).NotEqual(default(DateOnly)).WithMessage(ShiftSwapMessages.ChooseDate);
         RuleFor(x => x.Reason).NotEmpty().WithMessage(ShiftSwapMessages.EnterReason)
             .MaximumLength(ShiftSwapLimits.ReasonMaxLength)

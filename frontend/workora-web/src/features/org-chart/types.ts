@@ -6,7 +6,7 @@ export interface OrgChartCompany {
 
 /** A person who has not left; `managerId` is null at the top of a reporting line. */
 export interface OrgChartPerson {
-  id: number;
+  id: string;
   companyId: string;
   employeeCode: string;
   fullName: string;
@@ -14,7 +14,7 @@ export interface OrgChartPerson {
   departmentId: string;
   departmentName: string | null;
   branch: string | null;
-  managerId: number | null;
+  managerId: string | null;
   directReports: number;
   teamSize: number;
   level: number;
@@ -28,7 +28,7 @@ export interface OrgChartDepartment {
   code: string;
   name: string;
   parentId: string | null;
-  headEmployeeId: number | null;
+  headEmployeeId: string | null;
   headName: string | null;
   people: number;
   headcount: number;

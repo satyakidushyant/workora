@@ -7,8 +7,8 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to add or update an emergency contact for an employee.
 /// </summary>
 public record UpsertEmergencyContactCommand(
-    int EmployeeId,
-    int? Id,
+    Guid EmployeeId,
+    Guid? Id,
     string Name,
     string Relationship,
     string PhoneNumber,

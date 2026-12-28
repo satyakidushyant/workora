@@ -10,5 +10,5 @@ namespace Workora.Application.Features.Users.Commands;
 /// <param name="UserId">The user id (route).</param>
 /// <param name="CompanyUuids">Every company the user may use.</param>
 /// <param name="DefaultCompanyUuid">The company the user starts in; must be in <paramref name="CompanyUuids"/>.</param>
-public record SetUserCompanyAccessCommand(int UserId, List<Guid> CompanyUuids, Guid DefaultCompanyUuid)
+public record SetUserCompanyAccessCommand(Guid UserId, List<Guid> CompanyUuids, Guid DefaultCompanyUuid)
     : IRequest<ApiResponse<List<UserCompanyAccessDto>>>;

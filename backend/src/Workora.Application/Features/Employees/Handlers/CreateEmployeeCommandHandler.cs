@@ -1,7 +1,9 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -24,6 +26,7 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
     private readonly IPlanLimitService _planLimits;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateEmployeeCommandHandler"/> class.
@@ -35,8 +38,10 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
         IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
         IMapper mapper,
-        IPlanLimitService planLimits)
+        IPlanLimitService planLimits,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _planLimits = planLimits;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
@@ -115,7 +120,7 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
             department.Id,
             designation.Id,
             branch.Id,
-            request.ManagerId,
+            await _ids.RequireIdAsync<Employee>(request.ManagerId, cancellationToken),
             null,
             EmploymentStatus.Active,
             request.EmploymentType,
@@ -125,7 +130,8 @@ public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeComman
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
-        var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
+        var saved = fullyLoaded ?? employee;
+        var dto = await _mapper.Map<EmployeeDto>(saved).WithUuidsAsync(saved, _ids, cancellationToken);
         return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Created);
     }
 }

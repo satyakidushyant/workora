@@ -44,8 +44,7 @@ export interface ShiftQuery {
 /** One assignment in the monthly roster. */
 export interface RosterRow {
   assignmentId: number;
-  employeeId: number;
-  employeeUuid: string;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -74,10 +73,10 @@ export interface ShiftSlot {
 
 export interface ShiftSwap {
   id: number;
-  requesterId: number;
+  requesterId: string;
   requesterName: string;
   requesterCode: string;
-  colleagueId: number;
+  colleagueId: string;
   colleagueName: string;
   colleagueCode: string;
   swapDate: string;
@@ -108,7 +107,7 @@ export interface ShiftSwapList {
 }
 
 export interface SwapColleague {
-  employeeId: number;
+  employeeId: string;
   name: string;
   employeeCode: string;
   department: string | null;
@@ -126,7 +125,7 @@ export interface ShiftSwapOptions {
 }
 
 export interface ShiftSwapInput {
-  colleagueId: number;
+  colleagueId: string;
   swapDate: string;
   reason: string;
 }
@@ -156,8 +155,7 @@ export interface RotationInput { name: string; description: string | null; days:
 /** A person on a rotation. */
 export interface RotationMember {
   id: number;
-  employeeId: number;
-  employeeUuid: string;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -168,15 +166,14 @@ export interface RotationMember {
   filledUntil: string;
 }
 
-export interface RotationAssignInput { employeeIds: number[]; startDate: string; startDay: number }
+export interface RotationAssignInput { employeeIds: string[]; startDate: string; startDay: number }
 
 export type RosterCellKind = 'shift' | 'off' | 'none';
 
 export interface RosterGridCell { date: string; kind: RosterCellKind; shiftId: string | null; shiftCode: string | null; shiftName: string | null }
 
 export interface RosterGridEmployee {
-  employeeId: number;
-  employeeUuid: string;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;

@@ -29,7 +29,7 @@ export function StartExitModal({ open, onOpenChange }: { open: boolean; onOpenCh
 
   useEffect(() => {
     if (open) {
-      reset({ employeeId: 0, type: 1, lastWorkingDay: addDays(today, 30), reason: '' });
+      reset({ employeeId: '', type: 1, lastWorkingDay: addDays(today, 30), reason: '' });
       setFormError(null);
     }
   }, [open, reset, today]);
@@ -58,8 +58,8 @@ export function StartExitModal({ open, onOpenChange }: { open: boolean; onOpenCh
           <form id="start-exit" className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             {formError && <Alert tone="danger" title={formError} />}
             <Field label={Msg.Employee} htmlFor="ex-employee" error={errors.employeeId?.message}>
-              <Select id="ex-employee" aria-invalid={!!errors.employeeId} {...register('employeeId', { valueAsNumber: true })}>
-                <option value={0}>{Msg.ChooseEmployee}</option>
+              <Select id="ex-employee" aria-invalid={!!errors.employeeId} {...register('employeeId')}>
+                <option value="">{Msg.ChooseEmployee}</option>
                 {people.map((p) => (
                   <option key={p.employeeId} value={p.employeeId} disabled={p.hasOpenExit}>
                     {p.name} ({p.employeeCode}){p.hasOpenExit ? ` · ${Msg.HasOpen}` : ''}

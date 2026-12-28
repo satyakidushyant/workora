@@ -2,6 +2,7 @@ using MediatR;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Departments.Commands;
+using Workora.Application.Features.Departments.Common;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -48,11 +49,13 @@ public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCo
         }
 
         var parentId = await _ids.RequireIdAsync<Department>(request.ParentDepartmentId, cancellationToken);
-        department.Update(request.Code, request.Name, request.HeadEmployeeId, parentId);
+        // A head the caller may not see was sent to them as null; saving that back must not remove them.
+        var headId = await _ids.RequireIdOrKeepHiddenAsync<Employee>(request.HeadEmployeeId, department.HeadEmployeeId, cancellationToken);
+        department.Update(request.Code, request.Name, headId, parentId);
         _departmentRepository.Update(department);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _departmentRepository.GetWithDetailsAsync(department.Uuid, cancellationToken);
-        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(saved!), DepartmentMessages.Updated);
+        return ApiResponse<DepartmentDto>.Success(DepartmentDto.From(saved!, await _ids.HeadUuidsAsync([saved!], cancellationToken)), DepartmentMessages.Updated);
     }
 }

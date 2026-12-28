@@ -28,7 +28,7 @@ import { PayrollMessages } from '@/features/payroll/messages';
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 
 function SalaryModal({ open, onOpenChange, employeeId, hireDate, current }: {
-  open: boolean; onOpenChange: (v: boolean) => void; employeeId: number; hireDate: string; current: SalaryAssignment | null;
+  open: boolean; onOpenChange: (v: boolean) => void; employeeId: string; hireDate: string; current: SalaryAssignment | null;
 }) {
   const refresh = useRefreshPayroll();
   const { data: structures } = useSalaryStructures(open);
@@ -105,7 +105,7 @@ function SalaryModal({ open, onOpenChange, employeeId, hireDate, current }: {
 }
 
 /** Salary section of the employee profile: the current salary, its history and a way to change it. */
-export function SalaryCard({ employeeId, hireDate, canChange }: { employeeId: number; hireDate: string; canChange: boolean }) {
+export function SalaryCard({ employeeId, hireDate, canChange }: { employeeId: string; hireDate: string; canChange: boolean }) {
   const { data: history, error } = useSalaryHistory(employeeId);
   const canManage = useHasPermission(Permissions.PayrollManage);
   const [open, setOpen] = useState(false);

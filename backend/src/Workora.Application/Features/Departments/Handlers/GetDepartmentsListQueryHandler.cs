@@ -1,6 +1,7 @@
 using MediatR;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Departments.Common;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Departments.Queries;
 using Workora.Domain.Entities;
@@ -48,7 +49,8 @@ public class GetDepartmentsListQueryHandler : IRequestHandler<GetDepartmentsList
             targetCompanyId,
             cancellationToken);
 
-        var dtos = departments.Select(DepartmentDto.From).ToList();
+        var heads = await _ids.HeadUuidsAsync(departments, cancellationToken);
+        var dtos = departments.Select(d => DepartmentDto.From(d, heads)).ToList();
         var paged = new PagedResponse<DepartmentDto>(dtos, totalCount, request.PageNumber, request.PageSize);
         return ApiResponse<PagedResponse<DepartmentDto>>.Success(paged);
     }

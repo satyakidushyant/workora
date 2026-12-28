@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.Common;
@@ -27,11 +28,13 @@ public class HelpdeskCommandHandlers :
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public HelpdeskCommandHandlers(IHelpdeskTicketRepository tickets, IEmployeeRepository employees, IHelpdeskActorResolver actors,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier, IEntityIdResolver ids)
     {
+        _ids = ids;
         _tickets = tickets;
         _employees = employees;
         _actors = actors;
@@ -106,10 +109,11 @@ public class HelpdeskCommandHandlers :
         var (ticket, actor) = await LoadAsync(request.Id, cancellationToken);
         if (ticket == null) return NotFound();
         var can = actor.Actions(ticket);
-        var taking = request.AssigneeId == null || request.AssigneeId == actor.EmployeeId;
+        var assigneeId = await _ids.FilterIdAsync<Employee>(request.AssigneeId, cancellationToken);
+        var taking = assigneeId == null || assigneeId == actor.EmployeeId;
         if (taking ? !can.Take : !can.Assign) return NotAllowed();
 
-        var id = request.AssigneeId ?? actor.EmployeeId!.Value;
+        var id = assigneeId ?? actor.EmployeeId!.Value;
         if (id == ticket.AssignedToEmployeeId)
             return FieldFail("assigneeId", HelpdeskMessages.AlreadyAssignedToThem);
         if (id == ticket.RaisedByEmployeeId)

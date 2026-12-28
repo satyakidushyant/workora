@@ -83,9 +83,9 @@ export const complianceService = {
   reopenProofs: async (id: number) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/reopen`, undefined, silent)),
 
   /** Form 16 Part A and B for a financial year as a PDF: an employee's, or the signed-in employee's own (FR-29.6). */
-  form16: (employeeId: number | 'mine', financialYear: number) =>
+  form16: (employeeId: string | 'mine', financialYear: number) =>
     downloadFile(`${base}/form16/${employeeId}`, { financialYear }, 'form16.pdf'),
-  tdsStatement: async (employeeId: number, financialYear: number) =>
+  tdsStatement: async (employeeId: string, financialYear: number) =>
     unwrap(await api.get<ApiResponse<TdsStatement>>(`${base}/tds-statement/${employeeId}`, { params: { financialYear } })),
   myTdsStatement: async (financialYear: number) =>
     unwrap(await api.get<ApiResponse<TdsStatement>>(`${base}/tds-statement/mine`, { params: { financialYear } })),
@@ -95,6 +95,6 @@ export const complianceService = {
   bonus: async (financialYear: number, rate: number) =>
     unwrap(await api.get<ApiResponse<BonusReport>>(`${base}/bonus`, { params: { financialYear, rate } })),
 
-  saveStatutoryIds: async (employeeId: number, input: StatutoryIdsInput) =>
+  saveStatutoryIds: async (employeeId: string, input: StatutoryIdsInput) =>
     unwrap(await api.put<ApiResponse<boolean>>(`/api/v1/employees/${employeeId}/statutory-ids`, { employeeId, ...input }, silent)),
 };

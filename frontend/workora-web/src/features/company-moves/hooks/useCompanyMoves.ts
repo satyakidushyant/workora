@@ -4,12 +4,12 @@ import { keys } from '@/lib/swr-keys';
 import { companyMovesService as svc } from '../services/company-moves.service';
 
 /** Loaded only while the move dialog is open. */
-export function useMoveOptions(employeeId: number, open: boolean) {
+export function useMoveOptions(employeeId: string, open: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(open ? keys.moveOptions(company, employeeId) : null, () => svc.options(employeeId));
 }
 
-export function useEmployeeRecords(employeeId: number, enabled: boolean) {
+export function useEmployeeRecords(employeeId: string, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.employeeRecords(company, employeeId) : null, () => svc.records(employeeId));
 }

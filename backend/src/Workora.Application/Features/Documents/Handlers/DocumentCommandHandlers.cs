@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Documents.Commands;
@@ -30,11 +31,13 @@ public class DocumentCommandHandlers :
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public DocumentCommandHandlers(IDocumentRepository documents, IEmployeeRepository employees, IDocumentActorResolver actors, IFileStorageService storage,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier, IEntityIdResolver ids)
     {
+        _ids = ids;
         _documents = documents;
         _employees = employees;
         _actors = actors;
@@ -61,7 +64,7 @@ public class DocumentCommandHandlers :
         return ApiResponse<DocumentDto>.Success(DocumentDto.From(saved!, actor, Today), message);
     }
 
-    private async Task<(Document? Document, DocumentActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(Document? Document, DocumentActor Actor)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var document = await _documents.GetDetailAsync(id, cancellationToken);
@@ -81,10 +84,12 @@ public class DocumentCommandHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var companyId = _tenant.ResolveCompanyId();
-        if (companyId == null || !actor.CanUploadFor(request.EmployeeId)) return NotAllowed();
-        if (request.EmployeeId.HasValue)
+        // An employee the caller cannot see becomes NoMatch, never null: null means a company document.
+        var employeeId = await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken);
+        if (companyId == null || !actor.CanUploadFor(employeeId)) return NotAllowed();
+        if (employeeId.HasValue)
         {
-            var employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            var employee = await _employees.GetByIdAsync(employeeId.Value, cancellationToken);
             if (employee == null || employee.CompanyId != companyId) return FieldFail("employeeId", DocumentMessages.EmployeeNotFound);
         }
 
@@ -92,8 +97,8 @@ public class DocumentCommandHandlers :
         Document document;
         try
         {
-            document = Document.Create(companyId.Value, request.EmployeeId, request.Title, request.Category, request.IssueDate, request.ExpiryDate,
-                request.IsShared, key, name, contentType, request.File!.Length, actor.Name, actor.UploadsVerified(request.EmployeeId), _clock.UtcNow);
+            document = Document.Create(companyId.Value, employeeId, request.Title, request.Category, request.IssueDate, request.ExpiryDate,
+                request.IsShared, key, name, contentType, request.File!.Length, actor.Name, actor.UploadsVerified(employeeId), _clock.UtcNow);
         }
         catch (DomainException e)
         {

@@ -273,9 +273,9 @@ public class ComplianceController : ControllerBase
     /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the TDS statement.</returns>
-    [HttpGet("tds-statement/{employeeId:int}")]
+    [HttpGet("tds-statement/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
-    public async Task<ApiResponse<TdsStatementDto>> GetTdsStatement(int employeeId, [FromQuery] int? financialYear, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TdsStatementDto>> GetTdsStatement(Guid employeeId, [FromQuery] int? financialYear, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTdsStatementQuery(employeeId, financialYear), cancellationToken);
 
     /// <summary>
@@ -296,9 +296,9 @@ public class ComplianceController : ControllerBase
     /// <param name="financialYear">The financial year it starts in (defaults to the current one).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The PDF, or an API response saying why not.</returns>
-    [HttpGet("form16/{employeeId:int}")]
+    [HttpGet("form16/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Compliance.Export)]
-    public async Task<IActionResult> DownloadForm16(int employeeId, [FromQuery] int? financialYear, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadForm16(Guid employeeId, [FromQuery] int? financialYear, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadForm16Query(employeeId, financialYear), cancellationToken));
 
     #endregion

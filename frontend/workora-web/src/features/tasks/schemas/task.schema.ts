@@ -6,7 +6,7 @@ export const taskSchema = z.object({
   description: z.string().trim().max(2000).optional().or(z.literal('')),
   priority: z.number().int().min(1).max(4),
   dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, TaskMessages.EnterDueDate),
-  assigneeId: z.number().int().positive().optional(),
+  assigneeId: z.guid().optional(),
 });
 export type TaskForm = z.infer<typeof taskSchema>;
 

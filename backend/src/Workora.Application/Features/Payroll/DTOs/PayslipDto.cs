@@ -11,7 +11,7 @@ public record PayslipDto(
     int PayrollRunId,
     int PeriodMonth,
     int PeriodYear,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     decimal GrossSalary,

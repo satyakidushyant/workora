@@ -1,5 +1,8 @@
 using FluentValidation;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Roles.Commands;
+using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Application.Features.Roles.Validators;
@@ -12,12 +15,16 @@ public class SetRolePermissionsCommandValidator : AbstractValidator<SetRolePermi
     /// <summary>
     /// Initializes validation rules.
     /// </summary>
-    public SetRolePermissionsCommandValidator()
+    /// <param name="ids">Checks the permissions exist.</param>
+    public SetRolePermissionsCommandValidator(IEntityIdResolver ids)
     {
         RuleFor(x => x.RoleId)
-            .GreaterThan(0).WithMessage(RoleMessages.ValidRoleIDIsRequired);
+            .NotEmpty().WithMessage(RoleMessages.ValidRoleIDIsRequired);
 
         RuleFor(x => x.PermissionIds)
             .NotNull().WithMessage(RoleMessages.PermissionIDsListMustNotBe);
+
+        RuleFor(x => x.PermissionIds)
+            .MustAsync((permissionIds, ct) => ids.AllExistAsync<Permission>(permissionIds, ct)).WithMessage(ReferenceMessages.PermissionsNotFound);
     }
 }

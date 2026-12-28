@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Overtime.DTOs;
 /// <summary>An overtime request, with what the caller may do with it.</summary>
 public record OvertimeRequestDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     DateOnly OvertimeDate,
@@ -27,7 +27,7 @@ public record OvertimeRequestDto(
     /// <summary>Maps a request; <paramref name="reviewer"/> null for the employee's own view.</summary>
     public static OvertimeRequestDto From(OvertimeRequest o, OvertimeReviewer? reviewer, bool own = false) => new(
         o.Id,
-        o.EmployeeId,
+        o.Employee?.Uuid ?? Guid.Empty,
         o.Employee?.EmployeeCode ?? string.Empty,
         o.Employee != null ? $"{o.Employee.FirstName} {o.Employee.LastName}".Trim() : string.Empty,
         o.OvertimeDate,

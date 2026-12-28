@@ -24,7 +24,7 @@ public record OvertimeRegisterDto(
 
 /// <summary>An employee's approved overtime in the month.</summary>
 public record OvertimeRegisterRowDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     string? DepartmentName,

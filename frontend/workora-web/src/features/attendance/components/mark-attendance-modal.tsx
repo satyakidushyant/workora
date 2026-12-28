@@ -20,7 +20,7 @@ import { AttendanceStatus, WorkedStatuses, type AttendanceStatusCode } from '../
 import { AttendanceMessages } from '@/features/attendance/messages';
 
 export interface MarkTarget {
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   date: string;
   status: AttendanceStatusCode | null;

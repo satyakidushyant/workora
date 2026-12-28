@@ -22,24 +22,24 @@ function uploadForm(v: DocumentUpload, file: File): FormData {
 /** Documents of the active company: employees' documents and company documents. Files are served only through the API. */
 export const documentService = {
   list: async (q: DocumentQuery) => unwrap(await api.get<ApiResponse<DocumentPage>>(base, { params: q })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<DocumentRecord>>(`${base}/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<DocumentRecord>>(`${base}/${id}`)),
   upload: async (v: DocumentUpload, file: File) => unwrap(await api.post<ApiResponse<DocumentRecord>>(base, uploadForm(v, file), upload)),
-  update: async (id: number, v: DocumentInput) => unwrap(await api.put<ApiResponse<DocumentRecord>>(`${base}/${id}`, v, silent)),
-  replaceFile: async (id: number, file: File) => {
+  update: async (id: string, v: DocumentInput) => unwrap(await api.put<ApiResponse<DocumentRecord>>(`${base}/${id}`, v, silent)),
+  replaceFile: async (id: string, file: File) => {
     const form = new FormData();
     form.append('file', file, file.name);
     return unwrap(await api.post<ApiResponse<DocumentRecord>>(`${base}/${id}/file`, form, upload));
   },
-  verify: async (id: number) => unwrap(await api.post<ApiResponse<DocumentRecord>>(`${base}/${id}/verify`, null, silent)),
-  reject: async (id: number, reason: string) => unwrap(await api.post<ApiResponse<DocumentRecord>>(`${base}/${id}/reject`, { reason }, silent)),
-  remove: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/${id}`, silent)),
+  verify: async (id: string) => unwrap(await api.post<ApiResponse<DocumentRecord>>(`${base}/${id}/verify`, null, silent)),
+  reject: async (id: string, reason: string) => unwrap(await api.post<ApiResponse<DocumentRecord>>(`${base}/${id}/reject`, { reason }, silent)),
+  remove: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/${id}`, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<EmployeeDocuments>>(`${base}/me`)),
   /** Silent: the profile card hides itself when the caller may not see it. */
-  forEmployee: async (employeeId: number) => unwrap(await api.get<ApiResponse<EmployeeDocuments>>(`${base}/employee/${employeeId}`, silent)),
+  forEmployee: async (employeeId: string) => unwrap(await api.get<ApiResponse<EmployeeDocuments>>(`${base}/employee/${employeeId}`, silent)),
 
   /** Opens the file in a new tab. */
-  open: async (id: number) => {
+  open: async (id: string) => {
     // Open the tab first so the browser does not treat it as a pop-up after the await.
     const tab = window.open('', '_blank');
     try {

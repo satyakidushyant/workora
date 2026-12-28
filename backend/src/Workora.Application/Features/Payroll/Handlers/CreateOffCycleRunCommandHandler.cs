@@ -71,8 +71,8 @@ public sealed class CreateOffCycleRunCommandHandler : IRequestHandler<CreateOffC
                 [new FieldError("PeriodMonth", PayrollMessages.OffCycleNeedsLockedRun)]);
         }
 
-        var ids = request.Lines.Select(l => l.EmployeeId).Distinct().ToList();
-        var employees = (await _payroll.GetCompanyEmployeesAsync(companyId.Value, ids, cancellationToken)).ToDictionary(e => e.Id);
+        var ids = await _ids.IdsOrNoMatchAsync<Employee>(request.Lines.Select(l => l.EmployeeId), cancellationToken);
+        var employees = (await _payroll.GetCompanyEmployeesAsync(companyId.Value, ids, cancellationToken)).ToDictionary(e => e.Uuid);
         if (employees.Count != ids.Count)
         {
             return ApiResponse<PayrollRunDetailDto>.Fail(PayrollMessages.EmployeeNotInCompany,

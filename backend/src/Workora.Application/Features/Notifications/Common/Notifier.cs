@@ -70,7 +70,12 @@ public class Notifier : INotifier
                 {
                     // The named employees only if they can act; otherwise everyone who can.
                     userIds.IntersectWith(holders);
-                    if (userIds.Count == 0) userIds.UnionWith(holders);
+                    if (userIds.Count == 0)
+                    {
+                        userIds.UnionWith(to.FallbackPermission == null
+                            ? holders
+                            : await _notifications.GetUserIdsWithPermissionAsync(to.FallbackPermission, to.CompanyId.Value, cancellationToken));
+                    }
                 }
                 else
                 {

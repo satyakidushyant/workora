@@ -28,7 +28,7 @@ public class OrgChartReader : IOrgChartReader
             .Where(e => companyIds.Contains(e.CompanyId) && e.IsActive
                 && e.EmploymentStatus != EmploymentStatus.Resigned && e.EmploymentStatus != EmploymentStatus.Terminated)
             .Select(e => new OrgChartPersonRow(e.Id, e.CompanyId, e.EmployeeCode, e.FirstName, e.LastName, e.Designation.Title,
-                e.DepartmentId, e.ManagerId, e.Branch.Name, e.Company.Uuid, e.Department.Uuid))
+                e.DepartmentId, e.ManagerId, e.Branch.Name, e.Company.Uuid, e.Department.Uuid, e.Uuid))
             .ToListAsync(cancellationToken);
 
     /// <inheritdoc />

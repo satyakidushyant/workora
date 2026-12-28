@@ -7,8 +7,8 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to create or update an employee's bank disbursement details.
 /// </summary>
 public record UpsertBankDetailsCommand(
-    int EmployeeId,
-    int? Id,
+    Guid EmployeeId,
+    Guid? Id,
     string BankName,
     string AccountNumber,
     string AccountHolderName,

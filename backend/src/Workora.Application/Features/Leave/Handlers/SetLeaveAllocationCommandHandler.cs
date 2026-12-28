@@ -40,7 +40,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveBalanceDto>> Handle(SetLeaveAllocationCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<LeaveBalanceDto>.Fail(EmployeeMessages.NotFound);
@@ -76,7 +76,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = new LeaveBalanceDto(balance.Id, employee.Id, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
+        var dto = new LeaveBalanceDto(balance.Id, employee.Uuid, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
             balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
         {
             CarriedForwardDays = balance.CarriedForwardDays ?? 0,

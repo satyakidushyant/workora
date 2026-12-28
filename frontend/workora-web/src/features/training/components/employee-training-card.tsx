@@ -6,7 +6,7 @@ import { useEmployeeTraining } from '../hooks/useTraining';
 import { TrainingRecords } from './training-records';
 
 /** Training history of one employee, on their profile. Hidden when the caller may not see it. */
-export function EmployeeTrainingCard({ employeeId, firstName }: { employeeId: number; firstName: string }) {
+export function EmployeeTrainingCard({ employeeId, firstName }: { employeeId: string; firstName: string }) {
   const { data, error } = useEmployeeTraining(employeeId, true);
   if (error) return null;
   const completed = data?.filter((r) => r.enrollment.status === 2).length ?? 0;

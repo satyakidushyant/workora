@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 public record InterviewDto(
     int Id,
     int Round,
-    int InterviewerId,
+    Guid InterviewerId,
     string InterviewerName,
     DateTimeOffset ScheduledAt,
     string LocationOrLink,
@@ -21,6 +21,6 @@ public record InterviewDto(
 {
     /// <summary>Maps a round loaded with its interviewer.</summary>
     public static InterviewDto From(Interview i, RecruitmentActor actor) => new(
-        i.Id, i.Round, i.InterviewerEmployeeId, i.Interviewer != null ? $"{i.Interviewer.FirstName} {i.Interviewer.LastName}".Trim() : string.Empty,
+        i.Id, i.Round, i.Interviewer?.Uuid ?? Guid.Empty, i.Interviewer != null ? $"{i.Interviewer.FirstName} {i.Interviewer.LastName}".Trim() : string.Empty,
         i.ScheduledAt, i.LocationOrLink, i.Status, i.Result, i.Rating, i.Feedback, i.ConductedAt, actor.Actions(i));
 }

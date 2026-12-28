@@ -14,6 +14,6 @@ public class DeleteUserCommandValidator : AbstractValidator<DeleteUserCommand>
     /// </summary>
     public DeleteUserCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(UserMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(UserMessages.ValidIdIsRequired);
     }
 }

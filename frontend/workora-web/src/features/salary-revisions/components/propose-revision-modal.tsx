@@ -30,12 +30,12 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
 
   useEffect(() => {
     if (open && options) {
-      reset({ employeeId: 0, kind: 1, value: 10, effectiveFrom: defaultEffectiveFrom(today, options.earliestDate), reason: '', newStructureId: null });
+      reset({ employeeId: '', kind: 1, value: 10, effectiveFrom: defaultEffectiveFrom(today, options.earliestDate), reason: '', newStructureId: null });
       setFormError(null);
     }
   }, [open, options, reset, today]);
 
-  const employeeId = Number(watch('employeeId'));
+  const employeeId = watch('employeeId');
   const kind = Number(watch('kind')) as 1 | 2;
   const value = Number(watch('value'));
   const person = options?.employees.find((e) => e.employeeId === employeeId);
@@ -69,8 +69,8 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
             {formError && <Alert tone="danger" title={formError} />}
             <Field label={Msg.Employee} htmlFor="sr-employee" error={errors.employeeId?.message}
               hint={person ? `${Msg.Current}: ${person.currentSalary != null ? `₹${formatMoney(person.currentSalary)} · ${person.structureName}` : Msg.NoSalary}` : undefined}>
-              <Select id="sr-employee" aria-invalid={!!errors.employeeId} {...register('employeeId', { valueAsNumber: true })}>
-                <option value={0}>{Msg.ChooseEmployee}</option>
+              <Select id="sr-employee" aria-invalid={!!errors.employeeId} {...register('employeeId')}>
+                <option value="">{Msg.ChooseEmployee}</option>
                 {options.employees.map((e) => (
                   <option key={e.employeeId} value={e.employeeId} disabled={e.hasOpenRevision}>
                     {e.name} ({e.employeeCode}){e.hasOpenRevision ? ` · ${Msg.OpenAlready}` : ''}

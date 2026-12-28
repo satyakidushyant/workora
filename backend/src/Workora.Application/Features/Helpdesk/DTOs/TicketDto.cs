@@ -13,10 +13,10 @@ public record TicketDto(
     TicketCategory Category,
     TicketPriority Priority,
     TicketStatus Status,
-    int RaisedById,
+    Guid RaisedById,
     string RaisedByCode,
     string RaisedByName,
-    int? AssigneeId,
+    Guid? AssigneeId,
     string? AssigneeName,
     string? ResolutionNotes,
     DateTimeOffset CreatedAt,
@@ -29,7 +29,7 @@ public record TicketDto(
     /// <summary>Maps a ticket loaded with its people.</summary>
     public static TicketDto From(HelpdeskTicket t, HelpdeskActor actor) => new(
         t.Id, t.TicketNumber, t.Subject, t.Description, t.Category, t.Priority, t.Status,
-        t.RaisedByEmployeeId, t.RaisedByEmployee?.EmployeeCode ?? string.Empty, t.RaisedByEmployee != null ? NameOf(t.RaisedByEmployee) : string.Empty,
-        t.AssignedToEmployeeId, t.AssignedToEmployee != null ? NameOf(t.AssignedToEmployee) : null,
+        t.RaisedByEmployee?.Uuid ?? Guid.Empty, t.RaisedByEmployee?.EmployeeCode ?? string.Empty, t.RaisedByEmployee != null ? NameOf(t.RaisedByEmployee) : string.Empty,
+        t.AssignedToEmployee?.Uuid, t.AssignedToEmployee != null ? NameOf(t.AssignedToEmployee) : null,
         t.ResolutionNotes, t.CreatedAt, t.ResolvedAt, t.ClosedAt, actor.Actions(t));
 }

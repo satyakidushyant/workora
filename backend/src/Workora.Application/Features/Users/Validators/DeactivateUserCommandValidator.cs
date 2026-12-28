@@ -14,6 +14,6 @@ public class DeactivateUserCommandValidator : AbstractValidator<DeactivateUserCo
     /// </summary>
     public DeactivateUserCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(UserMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(UserMessages.ValidIdIsRequired);
     }
 }

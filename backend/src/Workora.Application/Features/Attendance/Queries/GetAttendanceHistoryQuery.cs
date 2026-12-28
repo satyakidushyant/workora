@@ -8,6 +8,6 @@ namespace Workora.Application.Features.Attendance.Queries;
 /// Query to get attendance logs for an employee across a date range.
 /// </summary>
 public record GetAttendanceHistoryQuery(
-    int EmployeeId,
+    Guid EmployeeId,
     DateOnly StartDate,
     DateOnly EndDate) : IRequest<ApiResponse<IReadOnlyList<AttendanceRecordDto>>>;

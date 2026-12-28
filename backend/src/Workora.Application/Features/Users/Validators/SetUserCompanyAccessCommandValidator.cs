@@ -14,7 +14,7 @@ public class SetUserCompanyAccessCommandValidator : AbstractValidator<SetUserCom
     /// </summary>
     public SetUserCompanyAccessCommandValidator()
     {
-        RuleFor(x => x.UserId).GreaterThan(0);
+        RuleFor(x => x.UserId).NotEmpty();
         RuleFor(x => x.CompanyUuids).NotEmpty().WithMessage(UserMessages.AtLeastOneCompanyIsRequired);
         RuleFor(x => x.DefaultCompanyUuid).NotEmpty()
             .Must((cmd, uuid) => cmd.CompanyUuids != null && cmd.CompanyUuids.Contains(uuid))

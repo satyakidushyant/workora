@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Expenses.DTOs;
 /// </summary>
 public record ExpenseClaimDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     ExpenseCategory Category,
@@ -35,7 +35,7 @@ public record ExpenseClaimDto(
         var actions = reviewer?.ActionsFor(c) ?? default;
         return new ExpenseClaimDto(
             c.Id,
-            c.EmployeeId,
+            c.Employee?.Uuid ?? Guid.Empty,
             c.Employee?.EmployeeCode ?? string.Empty,
             c.Employee != null ? $"{c.Employee.FirstName} {c.Employee.LastName}".Trim() : string.Empty,
             c.Category,

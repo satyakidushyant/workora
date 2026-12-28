@@ -8,6 +8,6 @@ namespace Workora.Application.Features.Attendance.Queries;
 /// Query to compute monthly attendance summary for an employee.
 /// </summary>
 public record GetAttendanceSummaryQuery(
-    int EmployeeId,
+    Guid EmployeeId,
     int Month,
     int Year) : IRequest<ApiResponse<AttendanceSummaryDto>>;

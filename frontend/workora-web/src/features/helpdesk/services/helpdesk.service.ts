@@ -16,7 +16,7 @@ export const helpdeskService = {
   triage: async (id: number, category: TicketCategoryCode, priority: TicketPriorityCode) =>
     unwrap(await api.put<ApiResponse<TicketDetail>>(`${base}/${id}`, { category, priority }, silent)),
   /** Without an agent the caller takes the ticket. */
-  assign: async (id: number, assigneeId?: number) =>
+  assign: async (id: number, assigneeId?: string) =>
     unwrap(await api.post<ApiResponse<TicketDetail>>(`${base}/${id}/assign`, { assigneeId: assigneeId ?? null }, silent)),
   move: async (id: number, move: TicketMove, comment?: string) =>
     unwrap(await api.post<ApiResponse<TicketDetail>>(`${base}/${id}/${move}`, { comment: comment || null }, silent)),

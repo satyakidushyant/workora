@@ -6,7 +6,7 @@ export const keys = {
   me: () => ['me'] as const,
   employees: (companyUuid: string, q: object) => ['c', companyUuid, 'employees', q] as const,
   employee: (companyUuid: string, id: string) => ['c', companyUuid, 'employee', id] as const,
-  directReports: (companyUuid: string, id: number) => ['c', companyUuid, 'direct-reports', id] as const,
+  directReports: (companyUuid: string, id: string) => ['c', companyUuid, 'direct-reports', id] as const,
   lookups: (companyUuid: string, kind: 'departments' | 'designations' | 'branches') => ['c', companyUuid, 'lookup', kind] as const,
   /** The active company's own record (its numeric id is needed by some create commands). */
   company: (companyUuid: string) => ['c', companyUuid, 'company'] as const,
@@ -24,9 +24,9 @@ export const keys = {
   swapOptions: (companyUuid: string, date: string) => ['c', companyUuid, 'swap-options', date] as const,
   dailyAttendance: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-daily', q] as const,
   liveAttendance: (companyUuid: string) => ['c', companyUuid, 'attendance-live'] as const,
-  attendanceHistory: (companyUuid: string, employeeId: number, start: string, end: string) =>
+  attendanceHistory: (companyUuid: string, employeeId: string, start: string, end: string) =>
     ['c', companyUuid, 'attendance-history', employeeId, start, end] as const,
-  attendanceSummary: (companyUuid: string, employeeId: number, year: number, month: number) =>
+  attendanceSummary: (companyUuid: string, employeeId: string, year: number, month: number) =>
     ['c', companyUuid, 'attendance-summary', employeeId, year, month] as const,
   corrections: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-corrections', q] as const,
   // Device keys start with 'attendance-dev', so attendance refreshes include them.
@@ -35,7 +35,7 @@ export const keys = {
   attendancePunches: (companyUuid: string, q: object) => ['c', companyUuid, 'attendance-dev-punches', q] as const,
   leaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-requests', q] as const,
   myLeaveRequests: (companyUuid: string, q: object) => ['c', companyUuid, 'leave-my-requests', q] as const,
-  leaveBalances: (companyUuid: string, employeeId: number, year: number | string) => ['c', companyUuid, 'leave-balances', employeeId, year] as const,
+  leaveBalances: (companyUuid: string, employeeId: string, year: number | string) => ['c', companyUuid, 'leave-balances', employeeId, year] as const,
   myLeaveBalances: (companyUuid: string, year: number | string) => ['c', companyUuid, 'leave-my-balances', year] as const,
   leaveTypes: (companyUuid: string) => ['c', companyUuid, 'leave-types'] as const,
   leaveEncashments: (companyUuid: string, status: number | undefined) => ['c', companyUuid, 'leave-encashments', status ?? 0] as const,
@@ -58,11 +58,11 @@ export const keys = {
   salaryStructures: (companyUuid: string) => ['c', companyUuid, 'payroll-structures'] as const,
   structurePreview: (companyUuid: string, basic: number, lines: string) => ['c', companyUuid, 'payroll-structure-preview', basic, lines] as const,
   payheads: (companyUuid: string) => ['c', companyUuid, 'payroll-payheads'] as const,
-  salaryHistory: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'payroll-salary-history', employeeId] as const,
+  salaryHistory: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'payroll-salary-history', employeeId] as const,
   statutoryReport: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'compliance-report', year, month] as const,
   taxDeclarations: (companyUuid: string, q: object) => ['c', companyUuid, 'compliance-declarations', q] as const,
   myTaxDeclaration: (companyUuid: string, financialYear: number) => ['c', companyUuid, 'compliance-my-declaration', financialYear] as const,
-  tdsStatement: (companyUuid: string, employeeId: number | 'mine', financialYear: number) =>
+  tdsStatement: (companyUuid: string, employeeId: string | 'mine', financialYear: number) =>
     ['c', companyUuid, 'compliance-tds', employeeId, financialYear] as const,
   gratuityReport: (companyUuid: string, asOf: string) => ['c', companyUuid, 'compliance-gratuity', asOf] as const,
   bonusReport: (companyUuid: string, financialYear: number, rate: number) => ['c', companyUuid, 'compliance-bonus', financialYear, rate] as const,
@@ -99,17 +99,17 @@ export const keys = {
   onboardingChecklist: (companyUuid: string) => ['c', companyUuid, 'onb-checklist'] as const,
   onboardings: (companyUuid: string, q: object) => ['c', companyUuid, 'onb-list', q] as const,
   onboarding: (companyUuid: string, id: number) => ['c', companyUuid, 'onb', id] as const,
-  employeeOnboarding: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'onb-employee', employeeId] as const,
+  employeeOnboarding: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'onb-employee', employeeId] as const,
   myOnboarding: (companyUuid: string) => ['c', companyUuid, 'onb-mine'] as const,
   // Every training key starts with 'trn' so one change refreshes them all.
   trainingPrograms: (companyUuid: string, q: object) => ['c', companyUuid, 'trn-list', q] as const,
   trainingProgram: (companyUuid: string, id: number) => ['c', companyUuid, 'trn', id] as const,
   trainingNominees: (companyUuid: string, id: number, search: string) => ['c', companyUuid, 'trn-nominees', id, search] as const,
-  employeeTraining: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'trn-employee', employeeId] as const,
+  employeeTraining: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'trn-employee', employeeId] as const,
   myTraining: (companyUuid: string) => ['c', companyUuid, 'trn-mine'] as const,
   // Every document key starts with 'doc' so one change refreshes them all.
   documents: (companyUuid: string, q: object) => ['c', companyUuid, 'doc-list', q] as const,
-  employeeDocuments: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'doc-employee', employeeId] as const,
+  employeeDocuments: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'doc-employee', employeeId] as const,
   myDocuments: (companyUuid: string) => ['c', companyUuid, 'doc-mine'] as const,
   // Every policy key starts with 'pol' so one change refreshes them all.
   policies: (companyUuid: string, q: object) => ['c', companyUuid, 'pol-list', q] as const,
@@ -123,7 +123,7 @@ export const keys = {
   // Every field key starts with 'fld' so a check-in or check-out refreshes the day, the board and the visit list.
   fieldMe: (companyUuid: string, date: string) => ['c', companyUuid, 'fld-me', date] as const,
   fieldBoard: (companyUuid: string, date: string, all = false) => ['c', companyUuid, 'fld-board', date, all ? 'all' : 'one'] as const,
-  fieldDay: (companyUuid: string, employeeId: number, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
+  fieldDay: (companyUuid: string, employeeId: string, date: string) => ['c', companyUuid, 'fld-day', employeeId, date] as const,
   fieldVisits: (companyUuid: string, q: object) => ['c', companyUuid, 'fld-visits', q] as const,
   fieldTravel: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'fld-travel', year, month] as const,
   fieldMyTravel: (companyUuid: string, year: number, month: number) => ['c', companyUuid, 'fld-travel-me', year, month] as const,
@@ -146,8 +146,8 @@ export const keys = {
   salaryRevisions: (companyUuid: string, status: number | null) => ['c', companyUuid, 'srv-list', status] as const,
   salaryRevisionOptions: (companyUuid: string) => ['c', companyUuid, 'srv-options'] as const,
   // Company moves.
-  moveOptions: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'move-options', employeeId] as const,
-  employeeRecords: (companyUuid: string, employeeId: number) => ['c', companyUuid, 'employee-records', employeeId] as const,
+  moveOptions: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'move-options', employeeId] as const,
+  employeeRecords: (companyUuid: string, employeeId: string) => ['c', companyUuid, 'employee-records', employeeId] as const,
   // Every exit key starts with 'exit-'.
   exits: (companyUuid: string, status: number | null) => ['c', companyUuid, 'exit-list', status] as const,
   exitCandidates: (companyUuid: string) => ['c', companyUuid, 'exit-candidates'] as const,
@@ -173,9 +173,9 @@ export const keys = {
   supportLog: (tenantUuid: string, page: number) => ['t', tenantUuid, 'support-log', page] as const,
   // Users and roles belong to the organization, not to one company.
   users: (tenantUuid: string, q: object) => ['t', tenantUuid, 'users', q] as const,
-  user: (tenantUuid: string, id: number) => ['t', tenantUuid, 'user', id] as const,
-  userCompanies: (tenantUuid: string, id: number) => ['t', tenantUuid, 'user-companies', id] as const,
+  user: (tenantUuid: string, id: string) => ['t', tenantUuid, 'user', id] as const,
+  userCompanies: (tenantUuid: string, id: string) => ['t', tenantUuid, 'user-companies', id] as const,
   roles: (tenantUuid: string) => ['t', tenantUuid, 'roles'] as const,
-  role: (tenantUuid: string, id: number) => ['t', tenantUuid, 'role', id] as const,
+  role: (tenantUuid: string, id: string) => ['t', tenantUuid, 'role', id] as const,
   permissions: (tenantUuid: string) => ['t', tenantUuid, 'permissions'] as const,
 };

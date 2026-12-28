@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to promote an employee to a new designation.
 /// </summary>
 public record PromoteEmployeeCommand(
-    int Id,
+    Guid Id,
     Guid NewDesignationId,
     decimal? NewBasicSalary = null,
     string? Remarks = null) : IRequest<ApiResponse<EmployeeDto>>;

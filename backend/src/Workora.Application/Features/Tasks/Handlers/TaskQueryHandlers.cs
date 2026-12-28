@@ -42,7 +42,7 @@ public class TaskQueryHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         var scope = new TaskScope(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, actor.IsHr,
             actor.CanAssignTeam ? actor.EmployeeId : null, actor.UserUuid);
-        var filter = new TaskFilter(request.Status, request.OpenOnly, request.Priority, request.AssigneeId,
+        var filter = new TaskFilter(request.Status, request.OpenOnly, request.Priority, await _ids.FilterIdAsync<Employee>(request.AssigneeId, cancellationToken),
             request.OverdueOnly ? Today : null, request.SearchTerm);
         var (items, total) = await _tasks.GetPagedAsync(scope, filter, request.PageNumber, request.PageSize, cancellationToken);
         var (open, review, overdue) = await _tasks.CountAsync(scope, Today, cancellationToken);

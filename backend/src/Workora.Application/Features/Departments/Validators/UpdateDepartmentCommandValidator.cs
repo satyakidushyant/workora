@@ -18,6 +18,7 @@ public class UpdateDepartmentCommandValidator : AbstractValidator<UpdateDepartme
     /// <param name="ids">Looks the parent department uuid up.</param>
     public UpdateDepartmentCommandValidator(IEntityIdResolver ids)
     {
+        RuleFor(x => x.HeadEmployeeId).MustAsync(ids.ExistsAsync<Employee>).WithMessage(ReferenceMessages.EmployeeNotFound);
         RuleFor(x => x.ParentDepartmentId).MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
         RuleFor(x => x.Id).NotEmpty().WithMessage(DepartmentMessages.ValidDepartmentIDIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(DepartmentMessages.DepartmentCodeIsRequired);

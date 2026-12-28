@@ -61,7 +61,7 @@ public class RecruitmentQueryHandlers :
         var now = _clock.UtcNow;
         return ApiResponse<JobDetailDto>.Success(new JobDetailDto(
             JobDto.From(job, StageCountsDto.From(counts.GetValueOrDefault(job.Id)), actor),
-            candidates.Select(c => CandidateDto.From(c, actor, now)).ToList()));
+            await _ids.CandidateDtosAsync(candidates, actor, now, cancellationToken)));
     }
 
     /// <inheritdoc />
@@ -73,7 +73,7 @@ public class RecruitmentQueryHandlers :
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         var now = _clock.UtcNow;
         return ApiResponse<CandidatePageDto>.Success(new CandidatePageDto(
-            items.Select(c => CandidateDto.From(c, actor, now)).ToList(), total, request.PageNumber, request.PageSize));
+            await _ids.CandidateDtosAsync(items, actor, now, cancellationToken), total, request.PageNumber, request.PageSize));
     }
 
     /// <inheritdoc />
@@ -83,7 +83,7 @@ public class RecruitmentQueryHandlers :
         var candidate = await _recruitment.GetCandidateDetailAsync(request.Id, cancellationToken);
         return candidate == null || !actor.CanSee(candidate)
             ? ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.CandidateNotFound)
-            : ApiResponse<CandidateDetailDto>.Success(CandidateDetailDto.From(candidate, actor, _clock.UtcNow));
+            : ApiResponse<CandidateDetailDto>.Success(CandidateDetailDto.From(candidate, await _ids.FindUuidAsync<Employee>(candidate.EmployeeId, cancellationToken), actor, _clock.UtcNow));
     }
 
     /// <inheritdoc />

@@ -8,7 +8,7 @@ public sealed record FieldPointDto(decimal Latitude, decimal Longitude, DateTime
 /// <summary>One person's field day: visits, route, kilometres and where they were last seen.</summary>
 public sealed record FieldDayDto(
     DateOnly Date,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeName,
     IReadOnlyList<FieldVisitDto> Visits,
     FieldVisitDto? OpenVisit,
@@ -19,7 +19,7 @@ public sealed record FieldDayDto(
 
 /// <summary>One person on the field board, with their company (FR-27.4: the board may cover several companies).</summary>
 public sealed record FieldPersonDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeName,
     string EmployeeCode,
     DateTimeOffset LastSeenAt,

@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { optionalUuidRef } from '@workora/shared/validations/ids';
 import { DocumentMessages } from '@/features/documents/messages';
 
 /** Details of a document. Dates are yyyy-mm-dd or empty. */
 export const documentSchema = z.object({
   /** 'employee' or 'company'; only HR picks it when uploading. */
   owner: z.enum(['employee', 'company']),
-  employeeId: z.number().int().positive().nullable(),
+  employeeId: optionalUuidRef,
   title: z.string().trim().min(1, DocumentMessages.EnterTitle).max(200),
   category: z.number({ error: DocumentMessages.ChooseCategory }).int().min(1, DocumentMessages.ChooseCategory).max(13, DocumentMessages.ChooseCategory),
   issueDate: z.string(),

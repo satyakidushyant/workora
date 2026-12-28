@@ -13,7 +13,7 @@ describe('asset schemas', () => {
 
   it('needs an employee to assign', () => {
     expect(assignSchema.safeParse({ assignedDate: '2026-12-01' }).success).toBe(false);
-    expect(assignSchema.safeParse({ employeeId: 3, assignedDate: '2026-12-01' }).success).toBe(true);
+    expect(assignSchema.safeParse({ employeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', assignedDate: '2026-12-01' }).success).toBe(true);
   });
 
   it('needs a note when returning for repair', () => {

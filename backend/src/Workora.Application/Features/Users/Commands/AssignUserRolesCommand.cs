@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Users.Commands;
 /// </summary>
 /// <param name="UserId">The ID of the target user.</param>
 /// <param name="RoleIds">The collection of role IDs to assign.</param>
-public record AssignUserRolesCommand(int UserId, List<int> RoleIds) : IRequest<ApiResponse<bool>>;
+public record AssignUserRolesCommand(Guid UserId, List<Guid> RoleIds) : IRequest<ApiResponse<bool>>;

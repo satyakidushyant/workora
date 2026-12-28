@@ -111,7 +111,7 @@ public class ShiftRosterQueryHandlers :
             var own = assignments.GetValueOrDefault(e.Id) ?? [];
             var cells = dates.Select(d => Cell(d, own.FirstOrDefault(a => a.EffectiveFrom <= d && (a.EffectiveTo == null || a.EffectiveTo >= d)),
                 isDayOff(e.Id, d))).ToList();
-            return new RosterGridEmployeeDto(e.Id, e.Uuid, e.EmployeeCode, $"{e.FirstName} {e.LastName}".Trim(), e.Department?.Name,
+            return new RosterGridEmployeeDto(e.Uuid, e.EmployeeCode, $"{e.FirstName} {e.LastName}".Trim(), e.Department?.Name,
                 MainRoster(rosters[e.Id], first, last)?.ShiftRoster.Name, cells);
         }).ToList();
 

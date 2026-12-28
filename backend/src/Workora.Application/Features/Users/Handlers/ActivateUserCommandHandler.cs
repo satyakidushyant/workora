@@ -25,7 +25,7 @@ public class ActivateUserCommandHandler : IRequestHandler<ActivateUserCommand, A
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(ActivateUserCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
+        var user = await _userRepository.GetByUuidAsync(request.Id, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(UserMessages.NotFound);

@@ -12,7 +12,7 @@ public class ProposeSalaryRevisionCommandValidator : AbstractValidator<ProposeSa
     /// <summary>Initializes the rules.</summary>
     public ProposeSalaryRevisionCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(SalaryRevisionMessages.ChooseEmployee);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(SalaryRevisionMessages.ChooseEmployee);
         RuleFor(x => x.Kind).IsInEnum().WithMessage(SalaryRevisionMessages.ChooseKind);
         RuleFor(x => x.Value).NotEqual(0m).WithMessage(SalaryRevisionMessages.EnterChange);
         RuleFor(x => x.Value)

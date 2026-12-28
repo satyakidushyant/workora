@@ -53,7 +53,7 @@ export interface LeaveTypeInput {
 
 export interface LeaveApproval {
   id: number;
-  approverEmployeeId: number;
+  approverEmployeeId: string;
   approverRole: string;
   status: string;
   comments: string | null;
@@ -63,7 +63,7 @@ export interface LeaveApproval {
 export interface LeaveRequest {
   id: number;
   uuid: string;
-  employeeId: number;
+  employeeId: string;
   employeeName: string | null;
   employeeCode: string | null;
   leaveTypeId: number;
@@ -75,12 +75,16 @@ export interface LeaveRequest {
   reason: string;
   approvals: LeaveApproval[];
   createdAt: string;
+  /** Whether you may approve or reject it now (request list only). */
+  canDecide: boolean;
+  /** Whether you may cancel it for the employee (request list only). */
+  canCancel: boolean;
 }
 
 export interface LeaveBalance {
   /** 0 when nothing is stored yet and the annual quota applies. */
   id: number;
-  employeeId: number;
+  employeeId: string;
   leaveTypeId: number;
   leaveTypeName: string;
   leaveTypeCode: string;
@@ -104,7 +108,7 @@ export type LeaveYearPick = number | string;
 
 export interface LeaveCalendarItem {
   leaveRequestId: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   leaveTypeName: string;
   startDate: string;
@@ -117,7 +121,7 @@ export interface LeaveRequestQuery {
   pageNumber: number;
   pageSize: number;
   status?: LeaveStatusCode;
-  employeeId?: number;
+  employeeId?: string;
   fromDate?: string;
   toDate?: string;
 }
@@ -129,7 +133,7 @@ export interface ApplyLeaveInput {
   reason: string;
   halfDay: boolean;
   /** Set only when HR applies for someone else. */
-  employeeId?: number | null;
+  employeeId?: string | null;
 }
 
 export type LeaveAccrualMethodCode = 1 | 2;
@@ -141,7 +145,7 @@ export type EncashmentAction = 'approve' | 'reject' | 'cancel';
 
 export interface LeaveEncashment {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   leaveTypeId: number;

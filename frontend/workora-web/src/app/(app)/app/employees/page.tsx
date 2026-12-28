@@ -96,7 +96,7 @@ export default function EmployeesPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(e) => e.uuid}
+          rowKey={(e) => e.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

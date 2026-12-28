@@ -29,7 +29,7 @@ export interface PayrollRun {
   totalNetPay: number;
   totalEmployees: number;
   processedAt: string | null;
-  approvedBy: number | null;
+  approvedBy: string | null;
   approvedAt: string | null;
   disbursedAt: string | null;
   createdAt: string;
@@ -55,7 +55,7 @@ export interface Payslip {
   payrollRunId: number;
   periodMonth: number;
   periodYear: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   grossSalary: number;
@@ -141,7 +141,7 @@ export interface SalaryStructureInput {
 
 export interface SalaryAssignment {
   id: number;
-  employeeId: number;
+  employeeId: string;
   salaryStructureId: number;
   salaryStructureName: string;
   baseSalary: number;
@@ -152,7 +152,7 @@ export interface SalaryAssignment {
 }
 
 export interface AssignSalaryInput {
-  employeeId: number;
+  employeeId: string;
   salaryStructureId: number;
   baseSalary: number;
   effectiveFrom: string;
@@ -188,7 +188,7 @@ export type PayrollRunTypeCode = 1 | 2;
 
 /** One adjustment of an off-cycle run. */
 export interface OffCycleLine {
-  employeeId: number;
+  employeeId: string;
   name: string;
   type: ComponentTypeCode;
   amount: number;

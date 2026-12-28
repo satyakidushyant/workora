@@ -75,7 +75,7 @@ function ApprovalLevelsPage() {
                       onChange={(e) => change(i, { name: e.target.value })} />
                   </Field>
                   <Field label={M.Role} htmlFor={`al-role-${i}`}>
-                    <Select id={`al-role-${i}`} className="w-56" value={l.roleId || ''} disabled={!canEdit} onChange={(e) => change(i, { roleId: Number(e.target.value) })}>
+                    <Select id={`al-role-${i}`} className="w-56" value={l.roleId} disabled={!canEdit} onChange={(e) => change(i, { roleId: e.target.value })}>
                       <option value="">{M.ChooseRole}</option>
                       {data.roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </Select>
@@ -90,7 +90,7 @@ function ApprovalLevelsPage() {
                 </div>
               ))}
               {canEdit && (
-                <Button variant="secondary" disabled={levels.length >= MAX_LEVELS} onClick={() => setLevels([...levels, { name: '', roleId: 0 }])}>
+                <Button variant="secondary" disabled={levels.length >= MAX_LEVELS} onClick={() => setLevels([...levels, { name: '', roleId: '' }])}>
                   <Plus className="h-4 w-4" /> {M.Add}
                 </Button>
               )}

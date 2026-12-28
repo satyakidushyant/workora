@@ -74,9 +74,9 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
-        if (request.Id.HasValue && request.Id.Value > 0)
+        if (request.Id.HasValue)
         {
-            var detail = employee.BankDetails.FirstOrDefault(b => b.Id == request.Id.Value);
+            var detail = employee.BankDetails.FirstOrDefault(b => b.Uuid == request.Id.Value);
             if (detail != null)
             {
                 detail.Update(request.BankName, request.AccountNumber, request.AccountHolderName, request.BranchCode, request.SwiftCode, request.IsPrimary);
@@ -86,7 +86,7 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
         else
         {
             var newDetail = EmployeeBankDetail.Create(
-                request.EmployeeId,
+                employee.Id,
                 request.BankName,
                 request.AccountNumber,
                 request.AccountHolderName,

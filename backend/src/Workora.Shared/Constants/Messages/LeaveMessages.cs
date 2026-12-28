@@ -26,6 +26,8 @@ public static class LeaveMessages
     public const string SelectedDatesAreAllWeeklyOffs = "The selected dates are all weekly offs or holidays.";
     public const string AvailableDaySRequestedFormat = "{0} Available: {1:0.##} day(s), requested: {2:0.##}.";
     public const string YouCannotApproveOrRejectYour = "You cannot approve or reject your own leave request.";
+    public const string OnlyTheirManagerOrHr = "Only the employee's own manager or HR can decide this leave request.";
+    public const string OnlyHrCanDecideNow = "This leave request is waiting for HR. Only HR can decide it now.";
     public const string YouCanOnlyCancelYourOwn = "You can only cancel your own leave requests.";
     public const string ThisLeaveHasAlreadyStartedAsk = "This leave has already started. Ask an approver to cancel it.";
     public const string DaySAreAlreadyUsedOrFormat = "{0:0.##} day(s) are already used or pending. Allocate at least that many.";

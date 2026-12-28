@@ -1,5 +1,5 @@
 export interface Role {
-  id: number;
+  id: string;
   name: string;
   description: string | null;
   isSystemRole: boolean;
@@ -9,7 +9,7 @@ export interface Role {
 }
 
 export interface Permission {
-  id: number;
+  id: string;
   code: string;
   name: string;
   module: string;

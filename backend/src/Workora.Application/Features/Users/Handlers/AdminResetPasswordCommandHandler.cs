@@ -29,7 +29,7 @@ public class AdminResetPasswordCommandHandler : IRequestHandler<AdminResetPasswo
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AdminResetPasswordCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
+        var user = await _userRepository.GetByUuidAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(UserMessages.NotFound);

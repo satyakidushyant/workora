@@ -7,6 +7,6 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// Command to swap assigned shift rosters between two employees.
 /// </summary>
 public record SwapEmployeeShiftsCommand(
-    int EmployeeId1,
-    int EmployeeId2,
+    Guid EmployeeId1,
+    Guid EmployeeId2,
     DateOnly SwapDate) : IRequest<ApiResponse<bool>>;

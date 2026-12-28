@@ -47,9 +47,9 @@ public class RolesController : ControllerBase
     /// <param name="id">The role ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The role detail object.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Roles.View)]
-    public async Task<ApiResponse<RoleDetailDto>> GetRoleById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<RoleDetailDto>> GetRoleById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetRoleByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -70,9 +70,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated role summary.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Roles.Update)]
-    public async Task<ApiResponse<RoleDto>> UpdateRole(int id, [FromBody] UpdateRoleCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<RoleDto>> UpdateRole(Guid id, [FromBody] UpdateRoleCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -81,9 +81,9 @@ public class RolesController : ControllerBase
     /// <param name="id">The role ID to delete.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Roles.Delete)]
-    public async Task<ApiResponse<bool>> DeleteRole(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteRole(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteRoleCommand(id), cancellationToken);
 
     /// <summary>
@@ -93,9 +93,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The permission IDs command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPut("{id:int}/permissions")]
+    [HttpPut("{id:guid}/permissions")]
     [Authorize(Policy = PolicyNames.Roles.ManagePermissions)]
-    public async Task<ApiResponse<bool>> SetRolePermissions(int id, [FromBody] SetRolePermissionsCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> SetRolePermissions(Guid id, [FromBody] SetRolePermissionsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { RoleId = id }, cancellationToken);
 
     /// <summary>
@@ -105,9 +105,9 @@ public class RolesController : ControllerBase
     /// <param name="command">The clone command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The new cloned role summary.</returns>
-    [HttpPost("{id:int}/clone")]
+    [HttpPost("{id:guid}/clone")]
     [Authorize(Policy = PolicyNames.Roles.Create)]
-    public async Task<ApiResponse<RoleDto>> CloneRole(int id, [FromBody] CloneRoleCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<RoleDto>> CloneRole(Guid id, [FromBody] CloneRoleCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { SourceRoleId = id }, cancellationToken);
 
     #endregion

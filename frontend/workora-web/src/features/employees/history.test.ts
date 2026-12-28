@@ -3,7 +3,7 @@ import { historyChanges } from './history';
 import type { EmploymentHistory } from './types';
 
 const entry = (over: Partial<EmploymentHistory>): EmploymentHistory => ({
-  id: 1, effectiveDate: '2026-12-01', eventType: 'Transfer', notes: null,
+  id: 'h-1', effectiveDate: '2026-12-01', eventType: 'Transfer', notes: null,
   previousDepartmentId: 'd-1', newDepartmentId: 'd-1', previousDesignationId: 'g-10', newDesignationId: 'g-10', previousBranchId: 'b-5', newBranchId: 'b-5', ...over,
 });
 const names = {

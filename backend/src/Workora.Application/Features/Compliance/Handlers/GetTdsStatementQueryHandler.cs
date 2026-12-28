@@ -50,7 +50,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
         Employee? employee;
         if (request.EmployeeId.HasValue)
         {
-            employee = await _employees.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            employee = await _employees.GetByUuidAsync(request.EmployeeId.Value, cancellationToken);
             if (employee == null)
             {
                 return ApiResponse<TdsStatementDto>.Fail(EmployeeMessages.NotFound);
@@ -85,7 +85,7 @@ public class GetTdsStatementQueryHandler : IRequestHandler<GetTdsStatementQuery,
         var company = await _companies.GetByIdAsync(employee.CompanyId, cancellationToken);
 
         return ApiResponse<TdsStatementDto>.Success(new TdsStatementDto(
-            employee.Id,
+            employee.Uuid,
             employee.EmployeeCode,
             $"{employee.FirstName} {employee.LastName}".Trim(),
             employee.Pan,

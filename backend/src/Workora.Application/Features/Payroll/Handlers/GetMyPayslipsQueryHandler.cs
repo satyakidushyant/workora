@@ -63,7 +63,7 @@ public class GetMyPayslipsQueryHandler : IRequestHandler<GetMyPayslipsQuery, Api
         var released = payslips
             .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
             .ToList();
-        var dtos = _mapper.Map<IReadOnlyList<PayslipDto>>(released);
+        var dtos = released.Select(p => _mapper.Map<PayslipDto>(p) with { EmployeeId = employee.Uuid }).ToList();
         return ApiResponse<IReadOnlyList<PayslipDto>>.Success(dtos);
     }
 }

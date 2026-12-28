@@ -35,7 +35,7 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> Handle(GetLeaveBalancesQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Fail(EmployeeMessages.NotFound);
@@ -45,6 +45,6 @@ public class GetLeaveBalancesQueryHandler : IRequestHandler<GetLeaveBalancesQuer
         var year = request.Year > 0 ? request.Year : leaveYear.KeyOf(request.Date ?? DateOnly.FromDateTime(DateTime.UtcNow));
         var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
         var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
-        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Id, year, types, balances, leaveYear: leaveYear));
+        return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(LeaveBalanceView.Build(employee.Uuid, year, types, balances, leaveYear: leaveYear));
     }
 }

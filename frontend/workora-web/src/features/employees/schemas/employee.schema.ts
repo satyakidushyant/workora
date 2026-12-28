@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidRef } from '@workora/shared/validations/ids';
+import { optionalUuidRef, uuidRef } from '@workora/shared/validations/ids';
 import { EmployeeMessages } from '@/features/employees/messages';
 
 const id = (message: string) => z.number({ error: message }).int().positive(message);
@@ -20,7 +20,7 @@ export const employeeSchema = z
     designationId: uuidRef(EmployeeMessages.ChooseDesignation),
     branchId: uuidRef(EmployeeMessages.ChooseBranch),
     employmentType: id(EmployeeMessages.ChooseEmploymentType),
-    managerId: z.number().int().positive().nullable().optional(),
+    managerId: optionalUuidRef.optional(),
     address: z.string().trim().max(500).optional(),
   })
   .refine((v) => v.dateOfBirth < v.hireDate, { path: ['hireDate'], message: EmployeeMessages.HireDateMustBeAfter });
@@ -37,7 +37,7 @@ export const updateEmployeeSchema = z.object({
   dateOfBirth: date(EmployeeMessages.EnterDateOfBirth),
   gender: id(EmployeeMessages.ChooseGender),
   maritalStatus: id(EmployeeMessages.ChooseMaritalStatus),
-  managerId: z.number().int().positive().nullable(),
+  managerId: optionalUuidRef,
   address: optionalText(500),
 });
 export type UpdateEmployeeForm = z.infer<typeof updateEmployeeSchema>;
@@ -47,7 +47,7 @@ export const placementSchema = z.object({
   departmentId: uuidRef(EmployeeMessages.ChooseDepartment),
   designationId: uuidRef(EmployeeMessages.ChooseDesignation),
   branchId: uuidRef(EmployeeMessages.ChooseBranch),
-  managerId: z.number().int().positive().nullable(),
+  managerId: optionalUuidRef,
   notes: optionalText(500),
 });
 export type PlacementForm = z.infer<typeof placementSchema>;

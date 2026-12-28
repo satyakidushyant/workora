@@ -31,5 +31,5 @@ public record GetTicketQueueQuery : PagedQueryBase, IRequest<ApiResponse<TicketP
     public TicketPriority? Priority { get; init; }
 
     /// <summary>One agent.</summary>
-    public int? AssigneeId { get; init; }
+    public Guid? AssigneeId { get; init; }
 }

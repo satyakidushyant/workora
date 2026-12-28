@@ -14,11 +14,11 @@ export const shiftsService = {
   remove: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/${id}`, silent)),
 
   roster: async (year: number, month: number) => unwrap(await api.get<ApiResponse<RosterRow[]>>(`${base}/roster`, { params: { year, month } })),
-  assign: async (employeeId: number, shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
+  assign: async (employeeId: string, shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/assign`, { employeeId, shiftId, effectiveFrom, effectiveTo }, silent)),
-  assignMany: async (employeeIds: number[], shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
+  assignMany: async (employeeIds: string[], shiftId: string, effectiveFrom: string, effectiveTo: string | null) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/roster/assign`, { employeeIds, shiftId, effectiveFrom, effectiveTo }, silent)),
-  unassign: async (employeeId: number, effectiveTo: string) =>
+  unassign: async (employeeId: string, effectiveTo: string) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/unassign`, { employeeId, effectiveTo }, silent)),
 
   swaps: async (status?: ShiftSwapStatusCode) => unwrap(await api.get<ApiResponse<ShiftSwapList>>(`${base}/swaps`, { params: { status } })),

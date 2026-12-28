@@ -8,7 +8,7 @@ public class PermissionDto
     /// <summary>
     /// Gets or sets the unique permission ID.
     /// </summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>
     /// Gets or sets the permission code string.

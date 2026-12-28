@@ -21,10 +21,10 @@ export const leaveService = {
     unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/reject`, { id, comments }, silent)),
   cancel: async (id: number) => unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/cancel`, undefined, silent)),
 
-  balances: async (employeeId: number, pick: LeaveYearPick) =>
+  balances: async (employeeId: string, pick: LeaveYearPick) =>
     unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/${employeeId}`, { params: yearParams(pick) })),
   myBalances: async (pick: LeaveYearPick) => unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/me`, { params: yearParams(pick) })),
-  setAllocation: async (employeeId: number, leaveTypeId: number, year: number, allocatedDays: number) =>
+  setAllocation: async (employeeId: string, leaveTypeId: number, year: number, allocatedDays: number) =>
     unwrap(await api.put<ApiResponse<LeaveBalance>>(`${base}/balances/${employeeId}/${leaveTypeId}`, { employeeId, leaveTypeId, year, allocatedDays }, silent)),
 
   types: async () => unwrap(await api.get<ApiResponse<LeaveType[]>>(`${base}/types`)),

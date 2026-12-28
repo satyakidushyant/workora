@@ -15,6 +15,8 @@ public class UserMappingProfile : Profile
     public UserMappingProfile()
     {
         CreateMap<User, UserDto>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Uuid))
+            .ForMember(dest => dest.EmployeeId, opt => opt.Ignore()) // filled by the handler, a user has no employee navigation
             .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email.Value))
             .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => src.CreatedAt))
             .ForMember(dest => dest.IsLockedOut, opt => opt.MapFrom(src => src.IsLockedOut))
@@ -22,6 +24,8 @@ public class UserMappingProfile : Profile
 
         CreateMap<User, UserDetailDto>()
             .IncludeBase<User, UserDto>()
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Uuid))
+            .ForMember(dest => dest.EmployeeId, opt => opt.Ignore()) // filled by the handler, a user has no employee navigation
             .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email.Value))
             .ForMember(dest => dest.Roles, opt => opt.MapFrom(src => src.UserRoles.Where(ur => ur.Role != null).Select(ur => ur.Role.Name)));
 

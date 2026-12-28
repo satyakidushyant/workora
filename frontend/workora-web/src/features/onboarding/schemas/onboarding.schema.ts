@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { OnboardingMessages } from '@/features/onboarding/messages';
 
 const owner = z.number({ error: OnboardingMessages.ChooseOwner }).int().min(1, OnboardingMessages.ChooseOwner).max(5, OnboardingMessages.ChooseOwner);
@@ -27,7 +28,7 @@ export const extraItemSchema = z.object({
 export type ExtraItemForm = z.infer<typeof extraItemSchema>;
 
 export const startSchema = z.object({
-  employeeId: z.number({ error: OnboardingMessages.ChooseEmployee }).int().positive(OnboardingMessages.ChooseEmployee),
+  employeeId: uuidRef(OnboardingMessages.ChooseEmployee),
   /** Empty: the employee's hire date. */
   startDate: z.string(),
 });

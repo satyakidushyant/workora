@@ -7,7 +7,7 @@ public class LeaveApprovalDto
 {
     public int Id { get; set; }
     public int LeaveRequestId { get; set; }
-    public int ApproverEmployeeId { get; set; }
+    public Guid? ApproverEmployeeId { get; set; }
     public string ApproverRole { get; set; } = string.Empty;
     public string Status { get; set; } = string.Empty;
     public string? Comments { get; set; }

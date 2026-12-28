@@ -21,7 +21,7 @@ export const trainingService = {
 
   nominees: async (id: number, search?: string) =>
     unwrap(await api.get<ApiResponse<TrainingNominee[]>>(`${base}/programs/${id}/nominees`, { params: { search: search || undefined }, ...silent })),
-  nominate: async (id: number, employeeIds: number[], departmentId: string | null) =>
+  nominate: async (id: number, employeeIds: string[], departmentId: string | null) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/nominate`, { employeeIds, departmentId }, silent)),
   enrol: async (id: number) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/enrol`, null, silent)),
   withdraw: async (enrollmentId: number) =>
@@ -33,5 +33,5 @@ export const trainingService = {
 
   mine: async () => unwrap(await api.get<ApiResponse<MyTraining>>(`${base}/me`)),
   /** Silent: the profile card hides itself when the caller may not see it. */
-  forEmployee: async (employeeId: number) => unwrap(await api.get<ApiResponse<TrainingRecord[]>>(`${base}/employee/${employeeId}`, silent)),
+  forEmployee: async (employeeId: string) => unwrap(await api.get<ApiResponse<TrainingRecord[]>>(`${base}/employee/${employeeId}`, silent)),
 };

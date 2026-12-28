@@ -1,4 +1,5 @@
 import useSWR, { useSWRConfig } from 'swr';
+import { isUuid } from '@workora/shared/lib/ids';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { attendanceService as svc } from '../services/attendance.service';
@@ -15,14 +16,14 @@ export function useLiveAttendance(enabled: boolean) {
   return useSWR(enabled ? keys.liveAttendance(company) : null, svc.live, { refreshInterval: 60_000 });
 }
 
-export function useAttendanceHistory(employeeId: number, start: string, end: string) {
+export function useAttendanceHistory(employeeId: string, start: string, end: string) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(employeeId) ? keys.attendanceHistory(company, employeeId, start, end) : null, () => svc.history(employeeId, start, end));
+  return useSWR(isUuid(employeeId) ? keys.attendanceHistory(company, employeeId, start, end) : null, () => svc.history(employeeId, start, end));
 }
 
-export function useAttendanceSummary(employeeId: number, year: number, month: number) {
+export function useAttendanceSummary(employeeId: string, year: number, month: number) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(employeeId) ? keys.attendanceSummary(company, employeeId, year, month) : null, () => svc.summary(employeeId, year, month));
+  return useSWR(isUuid(employeeId) ? keys.attendanceSummary(company, employeeId, year, month) : null, () => svc.summary(employeeId, year, month));
 }
 
 export function useCorrections(q: CorrectionQuery) {

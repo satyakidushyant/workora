@@ -17,10 +17,10 @@ export function EmployeeChoiceModal({ open, onOpenChange, title, description, la
   label: string;
   confirmLabel: string;
   allowNone?: string;
-  initial?: number | null;
-  onConfirm: (employeeId: number | null) => Promise<void>;
+  initial?: string | null;
+  onConfirm: (employeeId: string | null) => Promise<void>;
 }) {
-  const [value, setValue] = useState<number | null>(null);
+  const [value, setValue] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

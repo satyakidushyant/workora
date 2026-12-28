@@ -3,6 +3,7 @@ using Workora.Application.Common.Models;
 using Workora.Application.Features.Documents.Commands;
 using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Documents.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -114,7 +115,7 @@ public class DocumentTests
     {
         var file = new UploadedFile(new MemoryStream(new byte[10]), "pan.pdf", "application/pdf", 10);
         var upload = new UploadDocumentCommandValidator();
-        var ok = new UploadDocumentCommand(10, "PAN", DocumentCategory.Pan, null, null, false, file);
+        var ok = new UploadDocumentCommand(FakeEntityIdResolver.Uuid(10), "PAN", DocumentCategory.Pan, null, null, false, file);
         upload.Validate(ok).IsValid.Should().BeTrue();
         upload.Validate(ok with { File = null }).IsValid.Should().BeFalse();
         upload.Validate(ok with { File = file with { FileName = "pan.exe" } }).IsValid.Should().BeFalse();
@@ -123,7 +124,7 @@ public class DocumentTests
         upload.Validate(ok with { EmployeeId = null, IsShared = true }).IsValid.Should().BeTrue();
         upload.Validate(ok with { IssueDate = Today, ExpiryDate = Today.AddDays(-1) }).IsValid.Should().BeFalse();
 
-        new ReviewDocumentCommandValidator().Validate(new ReviewDocumentCommand(1, false, " ")).IsValid.Should().BeFalse();
-        new ReviewDocumentCommandValidator().Validate(new ReviewDocumentCommand(1, true)).IsValid.Should().BeTrue();
+        new ReviewDocumentCommandValidator().Validate(new ReviewDocumentCommand(FakeEntityIdResolver.Uuid(1), false, " ")).IsValid.Should().BeFalse();
+        new ReviewDocumentCommandValidator().Validate(new ReviewDocumentCommand(FakeEntityIdResolver.Uuid(1), true)).IsValid.Should().BeTrue();
     }
 }

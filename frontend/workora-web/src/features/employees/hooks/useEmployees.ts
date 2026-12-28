@@ -1,4 +1,5 @@
 import useSWR, { useSWRConfig } from 'swr';
+import { isUuid } from '@workora/shared/lib/ids';
 import { useActiveCompanyUuid } from '@/hooks/useActiveCompany';
 import { keys } from '@/lib/swr-keys';
 import { employeesService } from '../services/employees.service';
@@ -9,14 +10,14 @@ export function useEmployees(q: EmployeeQuery | null) {
   return useSWR(q ? keys.employees(company, q) : null, () => employeesService.list(q!), { keepPreviousData: true });
 }
 
-export function useEmployee(id: number) {
+export function useEmployee(id: string) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(id) ? keys.employee(company, String(id)) : null, () => employeesService.get(id));
+  return useSWR(isUuid(id) ? keys.employee(company, id) : null, () => employeesService.get(id));
 }
 
-export function useDirectReports(id: number) {
+export function useDirectReports(id: string) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(id) ? keys.directReports(company, id) : null, () => employeesService.directReports(id));
+  return useSWR(isUuid(id) ? keys.directReports(company, id) : null, () => employeesService.directReports(id));
 }
 
 export function useLookup(kind: 'departments' | 'designations' | 'branches') {

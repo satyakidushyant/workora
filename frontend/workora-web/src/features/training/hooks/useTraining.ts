@@ -19,7 +19,7 @@ export function useTrainingNominees(id: number, search: string, enabled: boolean
   return useSWR(enabled ? keys.trainingNominees(company, id, search) : null, () => svc.nominees(id, search), { keepPreviousData: true });
 }
 
-export function useEmployeeTraining(employeeId: number, enabled: boolean) {
+export function useEmployeeTraining(employeeId: string, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.employeeTraining(company, employeeId) : null, () => svc.forEmployee(employeeId));
 }

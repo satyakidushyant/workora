@@ -14,5 +14,5 @@ public record AddParticipantsCommand : IRequest<ApiResponse<CycleDetailDto>>
     public bool Everyone { get; init; }
 
     /// <summary>Chosen employees (when not everyone).</summary>
-    public List<int> EmployeeIds { get; init; } = new();
+    public List<Guid> EmployeeIds { get; init; } = new();
 }

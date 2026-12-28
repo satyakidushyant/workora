@@ -4,7 +4,7 @@ import { History } from 'lucide-react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Modal } from '@workora/shared/components/ui/modal';
-import { actionLabel, actionTone, browserOf, shown, when, words } from '../format';
+import { actionLabel, actionTone, browserOf, recordNumber, shown, shownChange, when, words } from '../format';
 import { AuditMessages as Msg } from '../messages';
 import type { AuditEntry } from '../types';
 
@@ -19,7 +19,7 @@ export function EntryModal({ entry, onOpenChange, onHistory }: {
   const showNew = entry ? entry.changes.some((c) => c.new != null) : false;
   return (
     <Modal open={!!entry} onOpenChange={onOpenChange} wide
-      title={entry ? `${actionLabel(entry.action)} · ${words(entry.entityName)}${entry.entityId ? ` ${entry.entityId}` : ''}` : ''}
+      title={entry ? `${actionLabel(entry.action)} · ${words(entry.entityName)}${recordNumber(entry.entityId) ? ` ${recordNumber(entry.entityId)}` : ''}` : ''}
       description={entry ? `${when(entry.at)} · ${entry.actorEmail ?? Msg.System}` : undefined}
       footer={entry?.entityId && onHistory ? (
         <Button variant="secondary" onClick={() => onHistory(entry.entityName, entry.entityId!)}><History className="h-4 w-4" aria-hidden /> {Msg.RecordHistory}</Button>
@@ -50,8 +50,8 @@ export function EntryModal({ entry, onOpenChange, onHistory }: {
                   {entry.changes.map((c) => (
                     <tr key={c.field}>
                       <th scope="row" className="whitespace-nowrap px-3 py-2 font-medium text-slate-700 dark:text-slate-300">{words(c.field)}</th>
-                      {showOld && <td className="break-all px-3 py-2 text-slate-500">{shown(c.old)}</td>}
-                      {showNew && <td className="break-all px-3 py-2 text-slate-900 dark:text-slate-100">{shown(c.new)}</td>}
+                      {showOld && <td className="break-all px-3 py-2 text-slate-500">{shownChange(c).old}</td>}
+                      {showNew && <td className="break-all px-3 py-2 text-slate-900 dark:text-slate-100">{shownChange(c).new}</td>}
                     </tr>
                   ))}
                 </tbody>

@@ -19,19 +19,24 @@ public record CandidateDto(
     CandidateStage Stage,
     string? RejectionReason,
     DateTimeOffset AppliedAt,
-    int? EmployeeId,
+    Guid? EmployeeId,
     DateTimeOffset? HiredAt,
     DateTimeOffset? NextInterviewAt,
     OfferStatus? OfferStatus,
     CandidateActionsDto Actions)
 {
     /// <summary>Maps a candidate loaded with posting, interviews and offers.</summary>
-    public static CandidateDto From(Candidate c, RecruitmentActor actor, DateTimeOffset now)
+    /// <param name="c">The candidate.</param>
+    /// <param name="employeeId">The uuid of the employee they were hired as, if any.</param>
+    /// <param name="actor">Who is asking.</param>
+    /// <param name="now">The current time.</param>
+    /// <returns>The DTO.</returns>
+    public static CandidateDto From(Candidate c, Guid? employeeId, RecruitmentActor actor, DateTimeOffset now)
     {
         var next = c.Interviews.Where(i => i.Status == InterviewStatus.Scheduled && actor.CanSee(i))
             .OrderBy(i => i.ScheduledAt).Select(i => (DateTimeOffset?)i.ScheduledAt).FirstOrDefault();
         var offer = actor.SeesOffers ? c.Offers.OrderByDescending(o => o.Id).FirstOrDefault()?.StatusAt(now) : null;
         return new(c.Id, c.JobPostingId, c.JobPosting?.Title ?? string.Empty, c.FirstName, c.LastName, c.FullName, c.Email.Value,
-            c.Phone, c.Source, c.ResumeUrl, c.Stage, c.RejectionReason, c.AppliedDate, c.EmployeeId, c.HiredAt, next, offer, actor.Actions(c));
+            c.Phone, c.Source, c.ResumeUrl, c.Stage, c.RejectionReason, c.AppliedDate, employeeId, c.HiredAt, next, offer, actor.Actions(c));
     }
 }

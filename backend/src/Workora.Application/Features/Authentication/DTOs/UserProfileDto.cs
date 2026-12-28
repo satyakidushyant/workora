@@ -7,10 +7,10 @@ namespace Workora.Application.Features.Authentication.DTOs;
 /// <param name="Email">The user's corporate email address.</param>
 /// <param name="FirstName">The user's first name.</param>
 /// <param name="LastName">The user's last name.</param>
-/// <param name="EmployeeId">The internal employee database identifier, if linked.</param>
+/// <param name="EmployeeId">The uuid of the linked employee, if any.</param>
 /// <param name="Roles">The assigned system/security role names.</param>
 /// <param name="Permissions">The discrete permission policy identifiers.</param>
-/// <param name="UserId">The internal integer user account ID.</param>
+/// <param name="UserId">The uuid of the user account; the same as <c>Id</c>.</param>
 /// <param name="TenantId">The tenant organization UUID context.</param>
 /// <param name="CompanyId">The company ID the user or employee belongs to.</param>
 /// <param name="CompanyName">The company name.</param>
@@ -23,10 +23,10 @@ public record UserProfileDto(
     string Email,
     string FirstName,
     string LastName,
-    int? EmployeeId,
+    Guid? EmployeeId,
     IReadOnlyList<string> Roles,
     IReadOnlyList<string> Permissions,
-    int? UserId = null,
+    Guid? UserId = null,
     Guid? TenantId = null,
     Guid? CompanyId = null,
     string? CompanyName = null,

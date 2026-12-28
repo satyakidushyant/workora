@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 /// <summary>What the employee record needs beyond the candidate and the accepted offer.</summary>
 public record HireCandidateRequest(
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     EmploymentType? EmploymentType,
     string NationalId,
     DateOnly DateOfBirth,

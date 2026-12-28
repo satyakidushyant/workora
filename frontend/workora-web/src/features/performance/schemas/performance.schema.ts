@@ -24,7 +24,7 @@ export const goalSchema = z.object({
   title: z.string().trim().min(1, PerformanceMessages.EnterTitle).max(200),
   description: z.string().trim().max(2000).optional().or(z.literal('')),
   targetDate: date(PerformanceMessages.EnterTargetDate),
-  employeeId: z.number().int().positive().optional(),
+  employeeId: z.guid().optional(),
 });
 export type GoalForm = z.infer<typeof goalSchema>;
 

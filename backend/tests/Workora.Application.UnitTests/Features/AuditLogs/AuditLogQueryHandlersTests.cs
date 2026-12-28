@@ -29,7 +29,7 @@ public class AuditLogQueryHandlersTests
         _clock.Setup(c => c.UtcNow).Returns(new DateTimeOffset(2026, 4, 1, 20, 0, 0, TimeSpan.Zero));
     }
 
-    private AuditLogQueryHandlers Handler() => new(_logs.Object, _tenant.Object, _clock.Object, new FakeEntityIdResolver());
+    private AuditLogQueryHandlers Handler() => new(_logs.Object, _tenant.Object, _clock.Object, new FakeEntityIdResolver(), new FakeAuditRecordIds());
 
     private static AuditLog Entry(string action = AuditLimits.Updated) =>
         AuditLog.Create(action, "Employee", "12", 4, "hr@acme.test", "{\"City\":\"Pune\"}", "{\"City\":\"Mumbai\"}", "10.0.0.1", "tests", Company);
@@ -104,7 +104,72 @@ public class AuditLogQueryHandlersTests
         _logs.Setup(l => l.GetPagedAsync(Tenant, It.Is<AuditLogFilter>(f => f.EntityName == "Employee" && f.EntityId == "12" && f.CompanyId == null), 1, 200,
             It.IsAny<CancellationToken>())).ReturnsAsync((new[] { Entry() }, 1));
 
-        (await Handler().Handle(new GetRecordHistoryQuery("Employee", "12"), default)).Data.Should().ContainSingle();
+        var history = await Handler().Handle(new GetRecordHistoryQuery("Employee", FakeEntityIdResolver.Uuid(12).ToString()), default);
+
+        var entry = history.Data.Should().ContainSingle().Subject;
+        entry.EntityId.Should().Be(FakeEntityIdResolver.Uuid(12).ToString(), "the trail keeps the key, the API shows the uuid");
+        entry.UserId.Should().Be(FakeEntityIdResolver.Uuid(4));
+    }
+
+    [Theory]
+    [InlineData("12")]
+    [InlineData("5b0f6b0e-2a55-4a3c-9a4e-0d8f5a1f7c11")]
+    public async Task A_number_or_an_unknown_uuid_finds_no_history_of_a_converted_record(string id)
+    {
+        AuditLogFilter? seen = null;
+        _logs.Setup(l => l.GetPagedAsync(Tenant, It.IsAny<AuditLogFilter>(), 1, 200, It.IsAny<CancellationToken>()))
+            .Callback<int, AuditLogFilter, int, int, CancellationToken>((_, f, _, _, _) => seen = f)
+            .ReturnsAsync((Array.Empty<AuditLog>(), 0));
+
+        await Handler().Handle(new GetRecordHistoryQuery("Employee", id), default);
+
+        (seen!.EntityId == "-1" || seen.ExceptEntityNames!.Contains("Employee")).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Records_still_known_by_number_keep_it()
+    {
+        _logs.Setup(l => l.GetPagedAsync(Tenant, It.Is<AuditLogFilter>(f => f.EntityName == "LeaveRequest" && f.EntityId == "12"), 1, 200,
+            It.IsAny<CancellationToken>())).ReturnsAsync((new[] { AuditLog.Create(AuditLimits.Updated, "LeaveRequest", "12") }, 1));
+
+        (await Handler().Handle(new GetRecordHistoryQuery("LeaveRequest", "12"), default)).Data!.Single().EntityId.Should().Be("12");
+    }
+
+    [Fact]
+    public async Task Field_values_that_point_at_a_converted_record_are_uuids()
+    {
+        var entry = AuditLog.Create(AuditLimits.Updated, "Employee", "12", 4, "hr@acme.test", "{\"ManagerId\":\"5\",\"Grade\":\"3\"}",
+            "{\"ManagerId\":\"6\",\"Grade\":\"4\"}");
+        _logs.Setup(l => l.GetAsync(Tenant, 1, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+
+        var changes = (await Handler().Handle(new GetAuditLogQuery(1), default)).Data!.Changes;
+
+        changes.Should().Equal(
+            new Workora.Application.Common.Auditing.AuditChange("ManagerId", FakeEntityIdResolver.Uuid(5).ToString(), FakeEntityIdResolver.Uuid(6).ToString()),
+            new Workora.Application.Common.Auditing.AuditChange("Grade", "3", "4"));
+    }
+
+    [Fact]
+    public async Task A_link_between_two_records_shows_no_keys()
+    {
+        _logs.Setup(l => l.GetAsync(Tenant, 1, It.IsAny<CancellationToken>())).ReturnsAsync(AuditLog.Create(AuditLimits.Created, "UserRole", "4:2"));
+
+        (await Handler().Handle(new GetAuditLogQuery(1), default)).Data!.EntityId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task The_person_filter_takes_a_uuid_and_an_unknown_one_finds_nothing()
+    {
+        var seen = new List<int?>();
+        _logs.Setup(l => l.GetPagedAsync(Tenant, It.IsAny<AuditLogFilter>(), 1, 25, It.IsAny<CancellationToken>()))
+            .Callback<int, AuditLogFilter, int, int, CancellationToken>((_, f, _, _, _) => seen.Add(f.UserId))
+            .ReturnsAsync((Array.Empty<AuditLog>(), 0));
+
+        await Handler().Handle(new GetAuditLogsQuery(UserId: FakeEntityIdResolver.Uuid(4)), default);
+        await Handler().Handle(new GetAuditLogsQuery(UserId: Guid.NewGuid()), default);
+        await Handler().Handle(new GetAuditLogsQuery(), default);
+
+        seen.Should().Equal(4, -1, null);
     }
 
     [Fact]

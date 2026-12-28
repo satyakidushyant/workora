@@ -52,7 +52,7 @@ export type PunchSourceCode = (typeof PunchSources)[keyof typeof PunchSources];
 export interface AttendancePunch {
   id: number;
   employeeCode: string;
-  employeeId: number | null;
+  employeeId: string | null;
   employeeName: string | null;
   punchedAt: string;
   receivedAt: string;

@@ -7,5 +7,5 @@ public record ReactivateEmployeeRequestDto(
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Notes);

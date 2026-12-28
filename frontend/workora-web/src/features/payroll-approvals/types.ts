@@ -2,13 +2,13 @@
 export interface ApprovalLevel {
   level: number;
   name: string;
-  roleId: number;
+  roleId: string;
   roleName: string;
 }
 
 /** A role that may sign a level (it may approve payroll). */
 export interface ApproverRole {
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -20,7 +20,7 @@ export interface ApprovalSetup {
 /** A level to save. */
 export interface ApprovalLevelInput {
   name: string;
-  roleId: number;
+  roleId: string;
 }
 
 export type ApprovalStepStatus = 'Signed' | 'Waiting' | 'Later';

@@ -1,7 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -18,6 +22,7 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
     private readonly IDesignationRepository _designationRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PromoteEmployeeCommandHandler"/> class.
@@ -26,8 +31,10 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
         IEmployeeRepository employeeRepository,
         IDesignationRepository designationRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _designationRepository = designationRepository;
         _unitOfWork = unitOfWork;
@@ -75,7 +82,8 @@ public class PromoteEmployeeCommandHandler : IRequestHandler<PromoteEmployeeComm
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var fullyLoaded = await _employeeRepository.GetWithFullDetailsAsync(employee.Id, cancellationToken);
-        var dto = _mapper.Map<EmployeeDto>(fullyLoaded ?? employee);
+        var saved = fullyLoaded ?? employee;
+        var dto = await _mapper.Map<EmployeeDto>(saved).WithUuidsAsync(saved, _ids, cancellationToken);
         return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

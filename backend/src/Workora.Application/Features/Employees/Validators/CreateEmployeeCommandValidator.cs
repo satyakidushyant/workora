@@ -34,5 +34,6 @@ public class CreateEmployeeCommandValidator : AbstractValidator<CreateEmployeeCo
         RuleFor(x => x.DateOfBirth)
             .Must((cmd, dob) => dob <= cmd.HireDate.AddYears(-18))
             .WithMessage(EmployeeMessages.EmployeeMustBeAtLeast18);
+        RuleFor(x => x.ManagerId).MustAsync(ids.ExistsAsync<Employee>).WithMessage(ReferenceMessages.EmployeeNotFound);
     }
 }

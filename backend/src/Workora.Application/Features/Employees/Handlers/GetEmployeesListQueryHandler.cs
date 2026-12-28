@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
 using Workora.Domain.Entities;
@@ -63,7 +64,7 @@ public class GetEmployeesListQueryHandler : IRequestHandler<GetEmployeesListQuer
             targetCompanyId,
             cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<EmployeeDto>>(employees);
+        var dtos = await _mapper.Map<IReadOnlyList<EmployeeDto>>(employees).WithUuidsAsync(employees, _ids, cancellationToken);
         var paged = new PagedResponse<EmployeeDto>(dtos, totalCount, request.PageNumber, request.PageSize);
 
         return ApiResponse<PagedResponse<EmployeeDto>>.Success(paged);

@@ -12,7 +12,7 @@ import { OnboardingProgress, OnboardingStatusBadge } from './badges';
 import { StartOnboardingModal } from './start-onboarding-modal';
 
 /** Onboarding of one employee, on their profile. Hidden when the caller may not see it. */
-export function EmployeeOnboardingCard({ employeeId, firstName, fullName }: { employeeId: number; firstName: string; fullName: string }) {
+export function EmployeeOnboardingCard({ employeeId, firstName, fullName }: { employeeId: string; firstName: string; fullName: string }) {
   const { data, error } = useEmployeeOnboarding(employeeId, true);
   const [starting, setStarting] = useState(false);
   if (error) return null;

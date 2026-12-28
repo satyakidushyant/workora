@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Reports.DTOs;
 /// <param name="Voluntary">They resigned; otherwise their employment was ended.</param>
 /// <param name="Reason">Why they left, when recorded; not shown in support mode without sensitive-data access.</param>
 public sealed record LeaverDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string Name,
     string EmployeeCode,
     string Department,

@@ -16,7 +16,7 @@ public class AssignShiftRosterCommandValidator : AbstractValidator<AssignShiftRo
             .NotEmpty().WithMessage(ShiftRosterMessages.ChooseEmployees)
             .Must(ids => ids.Count <= RosterLimits.MaxEmployeesPerAssign)
             .WithMessage(string.Format(ShiftRosterMessages.TooManyEmployeesFormat, RosterLimits.MaxEmployeesPerAssign))
-            .Must(ids => ids.All(id => id > 0)).WithMessage(ShiftRosterMessages.EmployeeNotFound);
+            .Must(ids => ids.All(id => id != Guid.Empty)).WithMessage(ShiftRosterMessages.EmployeeNotFound);
         RuleFor(x => x.StartDate).NotEqual(default(DateOnly)).WithMessage(ShiftRosterMessages.StartDateRequired);
         RuleFor(x => x.StartDay).GreaterThanOrEqualTo(1)
             .WithMessage(string.Format(ShiftRosterMessages.StartDayOutOfRangeFormat, RosterLimits.MaxCycleDays));

@@ -8,10 +8,7 @@ namespace Workora.Application.Features.Employees.DTOs;
 public class EmployeeDto
 {
     /// <summary>Unique identifier.</summary>
-    public int Id { get; set; }
-
-    /// <summary>Global unique identifier.</summary>
-    public Guid Uuid { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>Row version to send back when saving, so a save over someone else's change is refused.</summary>
     public uint Version { get; set; }
@@ -68,13 +65,13 @@ public class EmployeeDto
     public string? BranchName { get; set; }
 
     /// <summary>Manager ID.</summary>
-    public int? ManagerId { get; set; }
+    public Guid? ManagerId { get; set; }
 
     /// <summary>Manager name.</summary>
     public string? ManagerName { get; set; }
 
     /// <summary>Linked user account ID.</summary>
-    public int? UserId { get; set; }
+    public Guid? UserId { get; set; }
 
     /// <summary>Employment status.</summary>
     public EmploymentStatus EmploymentStatus { get; set; }

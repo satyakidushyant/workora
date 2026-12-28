@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Attendance.DTOs;
 /// </summary>
 public class AttendanceSummaryDto
 {
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
     public int Month { get; set; }
     public int Year { get; set; }
     public int TotalWorkingDays { get; set; }
@@ -21,7 +21,7 @@ public class AttendanceSummaryDto
     public AttendanceSummaryDto() { }
 
     public AttendanceSummaryDto(
-        int employeeId,
+        Guid employeeId,
         int month,
         int year,
         int totalWorkingDays,

@@ -6,7 +6,7 @@ export type SalaryRevisionKind = 1 | 2;
 
 export interface SalaryRevision {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -62,7 +62,7 @@ export interface SalaryRevisionList {
 }
 
 export interface SalaryRevisionCandidate {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   name: string;
   departmentName: string | null;
@@ -83,7 +83,7 @@ export interface SalaryRevisionOptions {
 }
 
 export interface ProposeSalaryRevisionInput {
-  employeeId: number;
+  employeeId: string;
   kind: SalaryRevisionKind;
   value: number;
   effectiveFrom: string;

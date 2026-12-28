@@ -108,7 +108,7 @@ export interface PolicyQuery {
 }
 
 export interface PolicyAckRow {
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   departmentName: string | null;

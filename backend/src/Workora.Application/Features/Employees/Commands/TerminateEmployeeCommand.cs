@@ -7,6 +7,6 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to terminate an employee's employment.
 /// </summary>
 public record TerminateEmployeeCommand(
-    int Id,
+    Guid Id,
     DateOnly TerminationDate,
     string? Reason) : IRequest<ApiResponse<bool>>;

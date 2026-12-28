@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Users.Commands;
 /// Command to deactivate a user account.
 /// </summary>
 /// <param name="Id">The ID of the user to deactivate.</param>
-public record DeactivateUserCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record DeactivateUserCommand(Guid Id) : IRequest<ApiResponse<bool>>;

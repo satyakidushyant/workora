@@ -193,7 +193,8 @@ public class TenancyArchitectureTests
         offenders.Should().BeEmpty();
     }
 
-    private static AppDbContext CreateContext()
+    /// <summary>A context for reading the model and the SQL of queries; it never connects.</summary>
+    internal static AppDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql("Host=localhost;Database=model_only")

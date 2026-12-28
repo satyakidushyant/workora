@@ -8,7 +8,7 @@ public class RoleDto
     /// <summary>
     /// Gets or sets the unique role ID.
     /// </summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>
     /// Gets or sets the role name.

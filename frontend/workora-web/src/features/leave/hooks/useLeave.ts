@@ -15,7 +15,7 @@ export function useMyLeaveRequests(q: { pageNumber: number; pageSize: number; st
 }
 
 /** An employee's balances in a leave year (0: the current one; a day: the one it falls in). */
-export function useLeaveBalances(employeeId: number | null, pick: LeaveYearPick) {
+export function useLeaveBalances(employeeId: string | null, pick: LeaveYearPick) {
   const company = useActiveCompanyUuid();
   return useSWR(employeeId ? keys.leaveBalances(company, employeeId, pick) : null, () => leaveService.balances(employeeId!, pick));
 }

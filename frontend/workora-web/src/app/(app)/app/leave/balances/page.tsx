@@ -19,7 +19,7 @@ import type { LeaveBalance } from '@/features/leave/types';
 import { localToday } from '@/lib/dates';
 
 function LeaveBalancesPage() {
-  const [employeeId, setEmployeeId] = useState<number | null>(null);
+  const [employeeId, setEmployeeId] = useState<string | null>(null);
   const [employeeName, setEmployeeName] = useState('the employee');
   // null: the current leave year, which the server works out from the company's settings.
   const [year, setYear] = useState<number | null>(null);

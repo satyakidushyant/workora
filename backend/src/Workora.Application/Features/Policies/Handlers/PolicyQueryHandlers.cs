@@ -114,7 +114,7 @@ public class PolicyQueryHandlers :
             request.PageNumber, request.PageSize, cancellationToken);
         var acknowledged = (await _policies.CountAcknowledgedAsync(policy.CompanyId, new[] { current.Id }, cancellationToken)).GetValueOrDefault(current.Id);
         var audience = await _policies.CountAudienceAsync(policy.CompanyId, cancellationToken);
-        var rows = items.Select(e => new PolicyAcknowledgmentRowDto(e.EmployeeId, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, e.DepartmentName,
+        var rows = items.Select(e => new PolicyAcknowledgmentRowDto(e.EmployeeUuid, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, e.DepartmentName,
             e.AcknowledgedAt)).ToList();
         return ApiResponse<PolicyAcknowledgmentPageDto>.Success(new PolicyAcknowledgmentPageDto(rows, total, request.PageNumber, request.PageSize,
             current.Number, acknowledged, audience));

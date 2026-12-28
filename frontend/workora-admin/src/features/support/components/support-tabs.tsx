@@ -74,7 +74,7 @@ const payrollColumns: Column<SupportPayrollRun>[] = [
   { key: 'status', header: 'Status', cell: (p) => { const s = M.PayrollStatus[p.status] ?? '—'; return <Badge tone={p.status === 4 ? 'success' : p.status === 5 ? 'neutral' : 'info'}>{s}</Badge>; } },
 ];
 
-/** The row key: the uuid, which company-structure rows carry as their id (FR-AC.17). */
+/** The row key: the uuid, which company-structure, employee and user rows carry as their id (FR-AC.17). */
 const rowKeyOf = (r: { uuid: string } | { id: string }) => ('uuid' in r ? r.uuid : r.id);
 
 /** One read-only paged list of the organization, in the selected company. */
@@ -144,7 +144,7 @@ function UsersTab({ target, canWrite }: { target: SupportTarget; canWrite: boole
   return (
     <>
       {!target.allowChanges && canWrite && <p className="border-b border-slate-200 px-4 py-3 text-sm text-slate-500 dark:border-slate-800">{M.ActionsHint}</p>}
-      <DataTable columns={columns} rows={data?.items} rowKey={(u) => u.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
+      <DataTable columns={columns} rows={data?.items} rowKey={(u) => u.id} loading={isLoading} error={error?.message} onRetry={() => mutate()} />
       {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
       {copy && (
         <ConfirmModal

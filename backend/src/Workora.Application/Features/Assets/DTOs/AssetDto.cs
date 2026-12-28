@@ -22,7 +22,7 @@ public record AssetDto(
     {
         var current = a.CurrentAssignment;
         return new AssetDto(a.Id, a.Name, a.AssetTag, a.SerialNumber, a.Category, a.Status, a.PurchaseCost, a.PurchaseDate, a.Notes,
-            current == null ? null : new AssetHolderDto(current.EmployeeId, current.Employee?.EmployeeCode ?? string.Empty,
+            current == null ? null : new AssetHolderDto(current.Employee?.Uuid ?? Guid.Empty, current.Employee?.EmployeeCode ?? string.Empty,
                 AssetAssignmentDto.NameOf(current.Employee), current.AssignedDate),
             a.CreatedAt);
     }

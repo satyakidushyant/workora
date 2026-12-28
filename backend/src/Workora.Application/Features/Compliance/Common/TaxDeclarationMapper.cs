@@ -12,7 +12,7 @@ public static class TaxDeclarationMapper
     /// <summary>Maps a declaration (with its employee loaded) to a DTO.</summary>
     public static TaxDeclarationDto ToDto(TaxDeclaration d) => new(
         d.Id,
-        d.EmployeeId,
+        d.Employee?.Uuid ?? Guid.Empty,
         d.Employee?.EmployeeCode ?? string.Empty,
         d.Employee != null ? $"{d.Employee.FirstName} {d.Employee.LastName}".Trim() : string.Empty,
         d.FinancialYearStart,

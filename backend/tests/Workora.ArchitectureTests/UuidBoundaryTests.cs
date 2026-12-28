@@ -1,20 +1,28 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
-using FluentAssertions;
-using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.EntityFrameworkCore;
+using FluentAssertions;
+using MediatR;
 using Workora.API.Controllers.v1;
+using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.CompanyMoves.DTOs;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Designations.DTOs;
+using Workora.Application.Features.Documents.DTOs;
+using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Application.Features.OrgChart.DTOs;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Permissions.DTOs;
+using Workora.Application.Features.Roles.DTOs;
 using Workora.Application.Features.Shifts.DTOs;
+using Workora.Application.Features.Users.DTOs;
+using Workora.Persistence.Services;
 
 namespace Workora.ArchitectureTests;
 
@@ -26,13 +34,22 @@ public class UuidBoundaryTests
 {
     /// <summary>The entities whose ids are uuids at the API boundary.</summary>
     private static readonly string[] UuidEntities =
-        { "Company", "Branch", "Department", "Designation", "Holiday", "FinancialYear", "Shift", "WeeklyOffPolicy" };
+        { "Company", "Branch", "Department", "Designation", "Holiday", "FinancialYear", "Shift", "WeeklyOffPolicy",
+          "Employee", "User", "Role", "Document", "Permission" };
+
+    /// <summary>
+    /// Names other than the entity's own under which an employee, user or role is referred to (<c>ManagerId</c>, <c>ReviewerId</c>, <c>RaisedById</c>).
+    /// </summary>
+    private static readonly string[] PersonAliases =
+        { "Manager", "Assignee", "Approver", "Reviewer", "Interviewer", "Nominee", "Colleague", "Requester", "Participant", "Owner", "Head", "Actor",
+          "Author", "Creator", "Uploader", "Verifier", "Recipient", "Watcher", "Member", "Person", "Staff", "Assigner", "Reporter", "Counterpart" };
 
     /// <summary>The controllers of those modules: no route of theirs takes an int.</summary>
     private static readonly Type[] UuidControllers =
     {
         typeof(CompaniesController), typeof(BranchesController), typeof(DepartmentsController), typeof(DesignationsController),
-        typeof(HolidaysController), typeof(FinancialYearsController), typeof(ShiftsController)
+        typeof(HolidaysController), typeof(FinancialYearsController), typeof(ShiftsController),
+        typeof(EmployeesController), typeof(UsersController), typeof(RolesController), typeof(DocumentsController), typeof(PermissionsController)
     };
 
     /// <summary>DTOs whose own <c>Id</c> is the id of one of those entities.</summary>
@@ -40,10 +57,15 @@ public class UuidBoundaryTests
     {
         typeof(CompanyDto), typeof(BranchDto), typeof(DepartmentDto), typeof(DepartmentDetailDto), typeof(DesignationDto), typeof(HolidayDto),
         typeof(FinancialYearDto), typeof(ShiftDto), typeof(WeeklyOffPolicyDto), typeof(WeeklyOffPolicyBranchDto), typeof(OrgChartCompanyDto),
-        typeof(OrgChartDepartmentDto), typeof(ConsolidatedCompanyDto), typeof(MoveRefDto), typeof(MoveDesignationDto)
+        typeof(OrgChartDepartmentDto), typeof(ConsolidatedCompanyDto), typeof(MoveRefDto), typeof(MoveDesignationDto),
+        typeof(EmployeeDto), typeof(EmployeeDetailDto), typeof(EmergencyContactDto), typeof(BankDetailDto), typeof(EmploymentHistoryDto),
+        typeof(OrgChartNodeDto), typeof(OrgChartPersonDto), typeof(UserDto), typeof(UserDetailDto), typeof(AuditUserDto), typeof(RoleDto),
+        typeof(RoleDetailDto), typeof(PayrollApproverRoleDto), typeof(PermissionDto), typeof(DocumentDto)
     };
 
-    private static readonly Regex EntityIdName = new($"(?:{string.Join('|', UuidEntities)})Ids?$", RegexOptions.Compiled);
+    /// <summary>An id named after a converted entity or an alias, or a who-did-it field (<c>ApprovedBy</c>, <c>CreatedById</c>, <c>AssignedTo</c>).</summary>
+    private static readonly Regex EntityIdName = new(
+        $"(?:(?:{string.Join('|', UuidEntities.Concat(PersonAliases))}|Emp)Ids?\\d*|[a-z](?:By|To)(?:Ids?)?)$", RegexOptions.Compiled);
 
     private static readonly Assembly ApiAssembly = typeof(BranchesController).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(BranchDto).Assembly;
@@ -65,7 +87,28 @@ public class UuidBoundaryTests
                 || typeof(IBaseRequest).IsAssignableFrom(t))
             .Concat(ApiAssembly.GetTypes().Where(t => t.IsPublic && t.Namespace == "Workora.API.Models"))
             .Where(t => !t.IsAbstract || t.IsInterface)
+            .Concat(ReachableFromActions())
             .Distinct();
+
+    /// <summary>Every Workora type an action returns or takes, however deep, whatever its namespace.</summary>
+    private static HashSet<Type> ReachableFromActions()
+    {
+        var seen = new HashSet<Type>();
+        var queue = new Queue<Type>(Actions().SelectMany(m => m.GetParameters().Select(p => p.ParameterType).Append(m.ReturnType)));
+        while (queue.TryDequeue(out var type))
+        {
+            if (type.HasElementType) queue.Enqueue(type.GetElementType()!);
+            foreach (var argument in type.GetGenericArguments()) queue.Enqueue(argument);
+            if (type.IsEnum || type.Namespace?.StartsWith("Workora", StringComparison.Ordinal) != true || !seen.Add(type)) continue;
+            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance)) queue.Enqueue(property.PropertyType);
+        }
+
+        return seen;
+    }
+
+    private static IEnumerable<MethodInfo> Actions() =>
+        ApiAssembly.GetTypes().Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract)
+            .SelectMany(c => c.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly));
 
     [Fact]
     public void The_converted_modules_routes_take_no_int()
@@ -84,10 +127,8 @@ public class UuidBoundaryTests
     [Fact]
     public void No_action_takes_an_int_id_of_a_converted_entity()
     {
-        var controllers = ApiAssembly.GetTypes().Where(t => typeof(ControllerBase).IsAssignableFrom(t) && !t.IsAbstract);
-        var offenders = controllers
-            .SelectMany(c => c.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly)
-                .SelectMany(m => m.GetParameters().Select(p => (Where: $"{c.Name}.{m.Name}", Parameter: p))))
+        var offenders = Actions()
+            .SelectMany(m => m.GetParameters().Select(p => (Where: $"{m.DeclaringType!.Name}.{m.Name}", Parameter: p)))
             .Where(x => IsIntLike(x.Parameter.ParameterType)
                 && (EntityIdName.IsMatch(Pascal(x.Parameter.Name!))
                     || (x.Parameter.Name == "id" && UuidControllers.Contains(x.Parameter.Member.DeclaringType))))
@@ -114,6 +155,46 @@ public class UuidBoundaryTests
     }
 
     [Fact]
+    public void The_converted_entities_dtos_have_no_second_uuid()
+    {
+        EntityDtos.Where(t => t.GetProperty("Uuid") != null).Select(t => t.Name).Should().BeEmpty("the id is the uuid");
+    }
+
+    [Fact]
+    public void The_audit_trail_knows_every_converted_entity()
+    {
+        using var context = TenancyArchitectureTests.CreateContext();
+        var records = new AuditRecordIds(context);
+
+        records.Records.Should().Contain(UuidEntities, "the trail stores keys, and the API must turn them into uuids");
+        records.ReferenceOf("Employee", "ManagerId").Should().Be("Employee");
+        records.ReferenceOf("Employee", "DepartmentId").Should().Be("Department");
+        records.ReferenceOf("LeaveApproval", "ApproverEmployeeId").Should().Be("Employee");
+        records.ReferenceOf("PayrollRun", "ApprovedBy").Should().Be("User");
+        records.ReferenceOf("UserRole", "RoleId").Should().Be("Role");
+        records.ReferenceOf("LeaveRequest", "LeaveTypeId").Should().BeNull("leave types are still known by number");
+        records.ReferenceOf("Employee", "FirstName").Should().BeNull();
+        records.ReferenceOf("Nothing", "ManagerId").Should().BeNull();
+    }
+
+    [Fact]
+    public void The_audit_lookup_stays_inside_the_tenant()
+    {
+        using var context = TenancyArchitectureTests.CreateContext();
+        var rows = typeof(AuditRecordIds).GetMethod("Rows", BindingFlags.NonPublic | BindingFlags.Static)!;
+        var types = context.Model.GetEntityTypes().Select(t => t.ClrType).Where(t => new AuditRecordIds(context).Records.Contains(t.Name)).ToList();
+        types.Should().HaveCountGreaterThan(UuidEntities.Length - 1);
+
+        foreach (var type in types.Where(t => t.Name is not ("User" or "Permission")))
+        {
+            var sql = ((IQueryable)rows.MakeGenericMethod(type).Invoke(null, [context])!).ToQueryString();
+            var where = sql[sql.IndexOf("WHERE", StringComparison.Ordinal)..];
+            where.Should().Contain("TenantFilter", "{0} of another organization must not be found", type.Name);
+            where.Should().NotContain("is_deleted", "the trail also shows deleted {0} records", type.Name);
+        }
+    }
+
+    [Fact]
     public void The_guard_sees_the_types_it_should()
     {
         // A guard that scans nothing passes for the wrong reason.
@@ -121,7 +202,16 @@ public class UuidBoundaryTests
         EntityIdName.IsMatch("TargetCompanyId").Should().BeTrue();
         EntityIdName.IsMatch("BranchIds").Should().BeTrue();
         EntityIdName.IsMatch("ShiftRosterId").Should().BeFalse();
-        EntityIdName.IsMatch("EmployeeId").Should().BeFalse();
+        foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId" })
+        {
+            EntityIdName.IsMatch(name).Should().BeTrue(name);
+        }
+
+        foreach (var name in new[] { "PayrollRunId", "TaskId", "AssetId", "CandidateId", "Headcount" })
+        {
+            EntityIdName.IsMatch(name).Should().BeFalse(name);
+        }
+
         IsIntLike(typeof(IReadOnlyList<int?>)).Should().BeTrue();
         IsIntLike(typeof(Guid?)).Should().BeFalse();
     }

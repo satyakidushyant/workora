@@ -9,7 +9,7 @@ export function useDocuments(q: DocumentQuery, enabled = true) {
   return useSWR(enabled ? keys.documents(company, q) : null, () => svc.list(q), { keepPreviousData: true });
 }
 
-export function useEmployeeDocuments(employeeId: number, enabled: boolean) {
+export function useEmployeeDocuments(employeeId: string, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.employeeDocuments(company, employeeId) : null, () => svc.forEmployee(employeeId));
 }

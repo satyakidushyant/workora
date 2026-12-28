@@ -13,7 +13,7 @@ import { DocumentModal } from '@/features/documents/components/document-modal';
 import { useDocuments, useMyDocuments } from '@/features/documents/hooks/useDocuments';
 import { NotLinked } from '@/features/my/components/not-linked';
 
-function MyDocuments({ employeeId }: { employeeId: number }) {
+function MyDocuments({ employeeId }: { employeeId: string }) {
   const { data, error, isLoading, mutate } = useMyDocuments(true);
   const { data: company } = useDocuments({ pageNumber: 1, pageSize: 50, companyOnly: true });
   const [uploading, setUploading] = useState(false);

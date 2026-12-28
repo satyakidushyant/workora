@@ -4,8 +4,8 @@ export const Gender = { 1: 'Male', 2: 'Female', 3: 'Other', 4: 'Prefer not to sa
 export const MaritalStatus = { 1: 'Single', 2: 'Married', 3: 'Divorced', 4: 'Widowed' } as const;
 
 export interface Employee {
-  id: number;
-  uuid: string;
+  /** The uuid (FR-AC.17); an employee has no other id outside the API. */
+  id: string;
   /** Row version; sent back on save so a save over someone else's change is refused. */
   version: number;
   employeeCode: string;
@@ -24,19 +24,19 @@ export interface Employee {
   designationTitle: string | null;
   branchId: string;
   branchName: string | null;
-  managerId: number | null;
+  managerId: string | null;
   managerName: string | null;
   employmentStatus: keyof typeof EmploymentStatus;
   employmentType: keyof typeof EmploymentType;
   terminationDate: string | null;
   isActive: boolean;
   /** The linked login, if the employee has one. */
-  userId: number | null;
+  userId: string | null;
   createdAt: string;
 }
 
 export interface EmergencyContact {
-  id: number;
+  id: string;
   name: string;
   relationship: string;
   phoneNumber: string;
@@ -45,7 +45,7 @@ export interface EmergencyContact {
 }
 
 export interface BankDetail {
-  id: number;
+  id: string;
   bankName: string;
   accountNumber: string;
   accountHolderName: string;
@@ -55,7 +55,7 @@ export interface BankDetail {
 }
 
 export interface EmploymentHistory {
-  id: number;
+  id: string;
   effectiveDate: string;
   eventType: string;
   previousDepartmentId: string | null;
@@ -103,7 +103,7 @@ export interface UpdateEmployeeInput {
   dateOfBirth: string;
   gender: number;
   maritalStatus: number;
-  managerId: number | null;
+  managerId: string | null;
   address?: string | null;
 }
 
@@ -112,12 +112,12 @@ export interface PlacementInput {
   departmentId: string;
   designationId: string;
   branchId: string;
-  managerId: number | null;
+  managerId: string | null;
   notes?: string | null;
 }
 
 export interface EmergencyContactInput {
-  id?: number | null;
+  id?: string | null;
   name: string;
   relationship: string;
   phoneNumber: string;
@@ -126,7 +126,7 @@ export interface EmergencyContactInput {
 }
 
 export interface BankDetailInput {
-  id?: number | null;
+  id?: string | null;
   bankName: string;
   accountNumber: string;
   accountHolderName: string;
@@ -150,7 +150,7 @@ export interface CreateEmployeeInput {
   departmentId: string;
   designationId: string;
   branchId: string;
-  managerId?: number | null;
+  managerId?: string | null;
   employmentType: number;
   address?: string;
 }

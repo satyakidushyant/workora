@@ -13,5 +13,5 @@ namespace Workora.Application.Features.Roles.Commands;
 public record CreateRoleCommand(
     string Name,
     string? Description = null,
-    List<int>? PermissionIds = null
+    List<Guid>? PermissionIds = null
 ) : IRequest<ApiResponse<RoleDto>>;

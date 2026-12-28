@@ -10,7 +10,7 @@ public class DownloadForm16QueryValidator : AbstractValidator<DownloadForm16Quer
     /// <summary>Initializes a new instance of the <see cref="DownloadForm16QueryValidator"/> class.</summary>
     public DownloadForm16QueryValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).When(x => x.EmployeeId.HasValue).WithMessage(EmployeeMessages.NotFound);
+        RuleFor(x => x.EmployeeId).NotEmpty().When(x => x.EmployeeId.HasValue).WithMessage(EmployeeMessages.NotFound);
         RuleFor(x => x.FinancialYear).InclusiveBetween(2000, 2100).When(x => x.FinancialYear.HasValue).WithMessage(ComplianceMessages.Form16NoPayroll);
     }
 }

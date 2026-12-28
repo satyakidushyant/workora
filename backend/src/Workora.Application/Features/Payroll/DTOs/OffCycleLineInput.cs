@@ -9,4 +9,4 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// <param name="Name">What it is, e.g. "Arrears for March" (shown on the payslip).</param>
 /// <param name="Type">Earning or deduction.</param>
 /// <param name="Amount">The amount, more than zero.</param>
-public sealed record OffCycleLineInput(int EmployeeId, string Name, ComponentType Type, decimal Amount);
+public sealed record OffCycleLineInput(Guid EmployeeId, string Name, ComponentType Type, decimal Amount);

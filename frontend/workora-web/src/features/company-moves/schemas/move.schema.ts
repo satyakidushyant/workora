@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { uuidRef } from '@workora/shared/validations/ids';
+import { optionalUuidRef, uuidRef } from '@workora/shared/validations/ids';
 import { CompanyMoveMessages as Msg } from '../messages';
 
 export const moveSchema = z.object({
@@ -8,7 +8,7 @@ export const moveSchema = z.object({
   departmentId: uuidRef(Msg.ChooseDepartment),
   designationId: uuidRef(Msg.ChooseDesignation),
   branchId: uuidRef(Msg.ChooseBranch),
-  managerId: z.number().int().positive().nullable(),
+  managerId: optionalUuidRef,
   salaryStructureId: z.number().int().positive().nullable(),
   baseSalary: z.number().positive(Msg.SalaryPositive).nullable(),
   reason: z.string().trim().min(1, Msg.EnterReason).max(300, Msg.TooLong),

@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
-using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.Handlers;
@@ -101,14 +101,14 @@ public class Form16Tests
         var employee = Employee.Create(1, "E001", "Asha", "Rao", Domain.ValueObjects.EmailAddress.Create("asha@example.com"), null, "N1",
             new DateOnly(1990, 1, 1), Gender.Female, MaritalStatus.Single, new DateOnly(2024, 1, 1), 1, 1, 1);
         var employees = new Mock<IEmployeeRepository>();
-        employees.Setup(e => e.GetByIdAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(employee);
+        employees.Setup(e => e.GetByUuidAsync(FakeEntityIdResolver.Uuid(7), It.IsAny<CancellationToken>())).ReturnsAsync(employee);
         var companies = new Mock<ICompanyRepository>();
         companies.Setup(c => c.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(Company.Create("Acme", "ACME"));
         var payroll = new Mock<IPayrollRepository>();
         var handler = new DownloadForm16QueryHandler(employees.Object, payroll.Object, new Mock<ITaxDeclarationRepository>().Object, companies.Object,
             new Mock<ISelfServiceEmployeeResolver>().Object, new Mock<ICompanyLogoStore>().Object, new Mock<IDateTimeProvider>().Object);
 
-        (await handler.Handle(new DownloadForm16Query(7, 2026), CancellationToken.None)).Message.Should().Be(ComplianceMessages.Form16MissingEmployerIds);
+        (await handler.Handle(new DownloadForm16Query(FakeEntityIdResolver.Uuid(7), 2026), CancellationToken.None)).Message.Should().Be(ComplianceMessages.Form16MissingEmployerIds);
         payroll.VerifyNoOtherCalls();
     }
 
@@ -140,7 +140,7 @@ public class Form16Tests
     public void The_file_is_named_with_the_registration()
     {
         var report = StatutoryRules.BuildReport(11, 2026, []);
-        var row = new Workora.Application.Features.Compliance.DTOs.StatutoryRowDto(1, 1, "E1", "Asha Rao", null, "100000000001", null, 30, 30, null,
+        var row = new Workora.Application.Features.Compliance.DTOs.StatutoryRowDto(1, FakeEntityIdResolver.Uuid(1), "E1", "Asha Rao", null, "100000000001", null, 30, 30, null,
             20000m, 10000m, 10000m, 1200m, 833m, 367m, 0m, 0m, 200m, 0m, 0m);
         var with = report with { Rows = new[] { row } };
         ExportStatutoryReturnQueryHandler.BuildEcr(with, "MH/PUN/0012345/000").Data!.FileName.Should().Be("EPF_ECR_MHPUN0012345000_2026_11.txt");

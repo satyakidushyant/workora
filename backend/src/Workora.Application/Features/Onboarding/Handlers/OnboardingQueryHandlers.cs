@@ -73,7 +73,7 @@ public class OnboardingQueryHandlers :
     public async Task<ApiResponse<EmployeeOnboardingDto>> Handle(GetEmployeeOnboardingQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null) return ApiResponse<EmployeeOnboardingDto>.Fail(OnboardingMessages.OnboardingNotFound);
         var isSelf = actor.EmployeeId == employee.Id;
         if (!actor.SeesAll && !isSelf && !actor.IsManagerOf(employee))

@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Users.Queries;
 /// Gets the company access grants of a user.
 /// </summary>
 /// <param name="UserId">The user id.</param>
-public record GetUserCompanyAccessQuery(int UserId) : IRequest<ApiResponse<List<UserCompanyAccessDto>>>;
+public record GetUserCompanyAccessQuery(Guid UserId) : IRequest<ApiResponse<List<UserCompanyAccessDto>>>;

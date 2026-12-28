@@ -69,7 +69,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
 
         foreach (var dto in dtos)
         {
-            var user = users.FirstOrDefault(u => u.Id == dto.Id);
+            var user = users.FirstOrDefault(u => u.Uuid == dto.Id);
             if (user == null) continue;
 
             if (dto.Roles.Contains(RoleNames.SuperAdmin))
@@ -92,7 +92,7 @@ public class GetUsersListQueryHandler : IRequestHandler<GetUsersListQuery, ApiRe
 
             if (emp != null)
             {
-                dto.EmployeeId = emp.Id;
+                dto.EmployeeId = emp.Uuid;
                 dto.EmployeeCode = emp.EmployeeCode;
                 dto.DepartmentName = emp.Department?.Name;
                 var cid = emp.Department?.CompanyId ?? emp.Branch?.CompanyId;

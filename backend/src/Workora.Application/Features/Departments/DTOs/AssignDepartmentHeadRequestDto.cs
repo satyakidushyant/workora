@@ -4,4 +4,4 @@ namespace Workora.Application.Features.Departments.DTOs;
 /// Request payload for assigning a department head.
 /// </summary>
 public record AssignDepartmentHeadRequestDto(
-    int? HeadEmployeeId);
+    Guid? HeadEmployeeId);

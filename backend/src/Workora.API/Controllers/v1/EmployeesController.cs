@@ -84,9 +84,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The employee detail DTO.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Employees.View)]
-    public async Task<ApiResponse<EmployeeDetailDto>> GetEmployeeById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDetailDto>> GetEmployeeById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -107,9 +107,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee summary.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<EmployeeDto>> UpdateEmployee(int id, [FromBody] UpdateEmployeeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDto>> UpdateEmployee(Guid id, [FromBody] UpdateEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -119,9 +119,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The transfer command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee.</returns>
-    [HttpPatch("{id:int}/transfer")]
+    [HttpPatch("{id:guid}/transfer")]
     [Authorize(Policy = PolicyNames.Employees.Transfer)]
-    public async Task<ApiResponse<EmployeeDto>> TransferEmployee(int id, [FromBody] TransferEmployeeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDto>> TransferEmployee(Guid id, [FromBody] TransferEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -131,9 +131,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The termination command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("{id:int}/terminate")]
+    [HttpPatch("{id:guid}/terminate")]
     [Authorize(Policy = PolicyNames.Employees.Terminate)]
-    public async Task<ApiResponse<bool>> TerminateEmployee(int id, [FromBody] TerminateEmployeeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> TerminateEmployee(Guid id, [FromBody] TerminateEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -143,9 +143,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The rehire command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The reactivated employee.</returns>
-    [HttpPatch("{id:int}/reactivate")]
+    [HttpPatch("{id:guid}/reactivate")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<EmployeeDto>> ReactivateEmployee(int id, [FromBody] ReactivateEmployeeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDto>> ReactivateEmployee(Guid id, [FromBody] ReactivateEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -154,9 +154,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The org chart node tree.</returns>
-    [HttpGet("{id:int}/org-chart")]
+    [HttpGet("{id:guid}/org-chart")]
     [Authorize(Policy = PolicyNames.Employees.View)]
-    public async Task<ApiResponse<OrgChartNodeDto>> GetEmployeeOrgChart(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OrgChartNodeDto>> GetEmployeeOrgChart(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeOrgChartQuery(id), cancellationToken);
 
     /// <summary>
@@ -165,9 +165,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of career transition events.</returns>
-    [HttpGet("{id:int}/employment-history")]
+    [HttpGet("{id:guid}/employment-history")]
     [Authorize(Policy = PolicyNames.Employees.View)]
-    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> GetEmploymentHistory(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<EmploymentHistoryDto>>> GetEmploymentHistory(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeEmploymentHistoryQuery(id), cancellationToken);
 
     /// <summary>
@@ -176,9 +176,9 @@ public class EmployeesController : ControllerBase
     /// <param name="id">The manager's employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of reporting employees.</returns>
-    [HttpGet("{id:int}/direct-reports")]
+    [HttpGet("{id:guid}/direct-reports")]
     [Authorize(Policy = PolicyNames.Employees.View)]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> GetDirectReports(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeDto>>> GetDirectReports(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeDirectReportsQuery(id), cancellationToken);
 
     /// <summary>
@@ -188,9 +188,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The contact command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("{id:int}/emergency-contacts")]
+    [HttpPost("{id:guid}/emergency-contacts")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<bool>> UpsertEmergencyContact(int id, [FromBody] UpsertEmergencyContactCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> UpsertEmergencyContact(Guid id, [FromBody] UpsertEmergencyContactCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
@@ -200,9 +200,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The bank details command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPut("{id:int}/bank-details")]
+    [HttpPut("{id:guid}/bank-details")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<bool>> UpsertBankDetails(int id, [FromBody] UpsertBankDetailsCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> UpsertBankDetails(Guid id, [FromBody] UpsertBankDetailsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
@@ -212,9 +212,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The statutory numbers.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPut("{id:int}/statutory-ids")]
+    [HttpPut("{id:guid}/statutory-ids")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<bool>> SetStatutoryIds(int id, [FromBody] SetStatutoryIdsCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> SetStatutoryIds(Guid id, [FromBody] SetStatutoryIdsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { EmployeeId = id }, cancellationToken);
 
     /// <summary>
@@ -274,9 +274,9 @@ public class EmployeesController : ControllerBase
     /// <param name="command">The promotion command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated employee.</returns>
-    [HttpPatch("{id:int}/promote")]
+    [HttpPatch("{id:guid}/promote")]
     [Authorize(Policy = PolicyNames.Employees.Update)]
-    public async Task<ApiResponse<EmployeeDto>> PromoteEmployee(int id, [FromBody] PromoteEmployeeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeDto>> PromoteEmployee(Guid id, [FromBody] PromoteEmployeeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     #endregion

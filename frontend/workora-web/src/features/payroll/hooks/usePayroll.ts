@@ -20,7 +20,7 @@ export function useSalaryStructures(enabled = true) {
   return useSWR(enabled ? keys.salaryStructures(company) : null, () => svc.structures());
 }
 
-export function useSalaryHistory(employeeId: number | null) {
+export function useSalaryHistory(employeeId: string | null) {
   const company = useActiveCompanyUuid();
   return useSWR(employeeId ? keys.salaryHistory(company, employeeId) : null, () => svc.salaryHistory(employeeId!));
 }

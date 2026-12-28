@@ -9,7 +9,7 @@ public class OrgChartNodeDto
     public OrgChartNodeDto() { }
 
     /// <summary>Parameterized constructor.</summary>
-    public OrgChartNodeDto(int id, string employeeCode, string fullName, string? designationTitle, string? departmentName, int? managerId, List<OrgChartNodeDto> directReports)
+    public OrgChartNodeDto(Guid id, string employeeCode, string fullName, string? designationTitle, string? departmentName, Guid? managerId, List<OrgChartNodeDto> directReports)
     {
         Id = id;
         EmployeeCode = employeeCode;
@@ -21,7 +21,7 @@ public class OrgChartNodeDto
     }
 
     /// <summary>Employee ID.</summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>Employee code.</summary>
     public string EmployeeCode { get; set; } = string.Empty;
@@ -36,7 +36,7 @@ public class OrgChartNodeDto
     public string? DepartmentName { get; set; }
 
     /// <summary>Reporting manager ID.</summary>
-    public int? ManagerId { get; set; }
+    public Guid? ManagerId { get; set; }
 
     /// <summary>Subordinate direct reports.</summary>
     public List<OrgChartNodeDto> DirectReports { get; set; } = new();

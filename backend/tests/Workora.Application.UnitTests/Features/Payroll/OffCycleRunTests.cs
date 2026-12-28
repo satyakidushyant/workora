@@ -31,7 +31,7 @@ public class OffCycleRunTests
         _tenant.Setup(t => t.CompanyId).Returns(Company);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
         _payroll.Setup(p => p.GetCompanyEmployeesAsync(Company, It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((int _, IReadOnlyCollection<int> ids, CancellationToken _) => ids.Where(i => i < 100).Select(i => Person(i, $"Person {i}")).ToList());
+            .ReturnsAsync((int _, IReadOnlyCollection<int> ids, CancellationToken _) => ids.Where(i => i is > 0 and < 100).Select(i => Person(i, $"Person {i}")).ToList());
         _payroll.Setup(p => p.GetRegularRunsForPeriodAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PayrollRun>());
         _payroll.Setup(p => p.AddAsync(It.IsAny<PayrollRun>(), It.IsAny<CancellationToken>()))
@@ -52,6 +52,7 @@ public class OffCycleRunTests
     {
         var e = (Employee)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Employee));
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(e, "CompanyId", Company);
         Set(e, "EmployeeCode", $"E{id:000}");
         Set(e, "FirstName", first);
@@ -81,9 +82,9 @@ public class OffCycleRunTests
         Regular(status);
 
         var result = await Handler().Handle(Command(
-            new OffCycleLineInput(1, "Arrears", ComponentType.Earning, 2000),
-            new OffCycleLineInput(1, "Excess paid", ComponentType.Deduction, 500),
-            new OffCycleLineInput(2, "Bonus missed", ComponentType.Earning, 1000.456m)), CancellationToken.None);
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Arrears", ComponentType.Earning, 2000),
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Excess paid", ComponentType.Deduction, 500),
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(2), "Bonus missed", ComponentType.Earning, 1000.456m)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         _added!.RunType.Should().Be(PayrollRunType.OffCycle);
@@ -97,6 +98,7 @@ public class OffCycleRunTests
         first.Items.Select(i => i.ComponentCode).Should().Equal(CreateOffCycleRunCommandHandler.EarningCode, CreateOffCycleRunCommandHandler.DeductionCode);
         _added.Payslips.Single(p => p.EmployeeId == 2).NetSalary.Should().Be(1000.46m);
         _added.TotalNetPay.Should().Be(2500.46m);
+        result.Data!.Payslips.Select(p => (p.EmployeeId, p.EmployeeCode)).Should().BeEquivalentTo(new[] { (FakeEntityIdResolver.Uuid(1), "E001"), (FakeEntityIdResolver.Uuid(2), "E002") });
     }
 
     [Theory]
@@ -106,7 +108,7 @@ public class OffCycleRunTests
     {
         Regular(status);
 
-        var result = await Handler().Handle(Command(new OffCycleLineInput(1, "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
+        var result = await Handler().Handle(Command(new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Errors.Should().Contain(e => e.Field == "PeriodMonth");
@@ -116,7 +118,7 @@ public class OffCycleRunTests
     [Fact]
     public async Task A_month_without_payroll_is_refused()
     {
-        var result = await Handler().Handle(Command(new OffCycleLineInput(1, "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
+        var result = await Handler().Handle(Command(new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
     }
@@ -126,7 +128,20 @@ public class OffCycleRunTests
     {
         Regular(PayrollStatus.Approved);
 
-        var result = await Handler().Handle(Command(new OffCycleLineInput(150, "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
+        var result = await Handler().Handle(Command(new OffCycleLineInput(FakeEntityIdResolver.Uuid(150), "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
+
+        result.Errors.Should().Contain(e => e.Field == "Lines");
+        _added.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task An_unknown_employee_next_to_a_known_one_is_refused()
+    {
+        Regular(PayrollStatus.Approved);
+
+        var result = await Handler().Handle(Command(
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Arrears", ComponentType.Earning, 100),
+            new OffCycleLineInput(Guid.NewGuid(), "Arrears", ComponentType.Earning, 100)), CancellationToken.None);
 
         result.Errors.Should().Contain(e => e.Field == "Lines");
         _added.Should().BeNull();
@@ -138,8 +153,8 @@ public class OffCycleRunTests
         Regular(PayrollStatus.Approved);
 
         var result = await Handler().Handle(Command(
-            new OffCycleLineInput(1, "Arrears", ComponentType.Earning, 100),
-            new OffCycleLineInput(1, "Recovery", ComponentType.Deduction, 300)), CancellationToken.None);
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Arrears", ComponentType.Earning, 100),
+            new OffCycleLineInput(FakeEntityIdResolver.Uuid(1), "Recovery", ComponentType.Deduction, 300)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Contain("Person 1");
@@ -178,7 +193,7 @@ public class OffCycleRunTests
         var validator = new CreateOffCycleRunCommandValidator();
         validator.Validate(new CreateOffCycleRunCommand(13, 2027, " ", Array.Empty<OffCycleLineInput>())).Errors.Select(e => e.PropertyName)
             .Should().Contain(new[] { "PeriodMonth", "Reason", "Lines" });
-        validator.Validate(new CreateOffCycleRunCommand(3, 2027, "Fix", new[] { new OffCycleLineInput(0, "", (ComponentType)9, 0) }))
+        validator.Validate(new CreateOffCycleRunCommand(3, 2027, "Fix", new[] { new OffCycleLineInput(Guid.Empty, "", (ComponentType)9, 0) }))
             .Errors.Select(e => e.PropertyName).Should().Contain(new[] { "Lines[0].EmployeeId", "Lines[0].Name", "Lines[0].Type", "Lines[0].Amount" });
     }
 }

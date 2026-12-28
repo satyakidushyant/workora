@@ -118,7 +118,7 @@ public class PolicyRepository : GenericRepository<Policy>, IPolicyRepository
         // Filtered and sorted as an anonymous shape EF can translate; mapped to the entry once read.
         var rows = employees.Select(e => new
         {
-            e.Id, e.FirstName, e.LastName, e.EmployeeCode,
+            e.Id, e.Uuid, e.FirstName, e.LastName, e.EmployeeCode,
             DepartmentName = e.Department != null ? e.Department.Name : null,
             AcknowledgedAt = acknowledgments.Where(a => a.EmployeeId == e.Id).Select(a => (DateTimeOffset?)a.AcknowledgedAt).FirstOrDefault(),
         });
@@ -131,7 +131,7 @@ public class PolicyRepository : GenericRepository<Policy>, IPolicyRepository
             .OrderBy(r => r.AcknowledgedAt != null).ThenByDescending(r => r.AcknowledgedAt).ThenBy(r => r.FirstName).ThenBy(r => r.LastName).ThenBy(r => r.Id)
             .Skip((pageNumber - 1) * pageSize).Take(pageSize)
             .ToListAsync(cancellationToken);
-        var items = page.Select(r => new PolicyAcknowledgmentEntry(r.Id, r.FirstName, r.LastName, r.EmployeeCode, r.DepartmentName, r.AcknowledgedAt)).ToList();
+        var items = page.Select(r => new PolicyAcknowledgmentEntry(r.Uuid, r.FirstName, r.LastName, r.EmployeeCode, r.DepartmentName, r.AcknowledgedAt)).ToList();
         return (items, total);
     }
 

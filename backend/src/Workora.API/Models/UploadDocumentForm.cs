@@ -8,7 +8,7 @@ namespace Workora.API.Models;
 public class UploadDocumentForm
 {
     /// <summary>The employee it is about; empty for a company document.</summary>
-    public int? EmployeeId { get; set; }
+    public Guid? EmployeeId { get; set; }
 
     /// <summary>Title, e.g. "PAN card".</summary>
     public string? Title { get; set; }

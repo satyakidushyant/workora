@@ -9,4 +9,4 @@ namespace Workora.Application.Features.ShiftRosters.Commands;
 /// <param name="EmployeeIds">The employees.</param>
 /// <param name="StartDate">The first day on the roster.</param>
 /// <param name="StartDay">The cycle day (from 1) worked on the start date.</param>
-public record AssignShiftRosterCommand(Guid Uuid, List<int> EmployeeIds, DateOnly StartDate, int StartDay) : IRequest<ApiResponse<RosterAssignResultDto>>;
+public record AssignShiftRosterCommand(Guid Uuid, List<Guid> EmployeeIds, DateOnly StartDate, int StartDay) : IRequest<ApiResponse<RosterAssignResultDto>>;

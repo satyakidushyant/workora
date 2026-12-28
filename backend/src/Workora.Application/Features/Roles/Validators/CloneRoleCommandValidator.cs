@@ -15,7 +15,7 @@ public class CloneRoleCommandValidator : AbstractValidator<CloneRoleCommand>
     public CloneRoleCommandValidator()
     {
         RuleFor(x => x.SourceRoleId)
-            .GreaterThan(0).WithMessage(RoleMessages.ValidSourceRoleIDIsRequired);
+            .NotEmpty().WithMessage(RoleMessages.ValidSourceRoleIDIsRequired);
 
         RuleFor(x => x.NewName)
             .NotEmpty().WithMessage(RoleMessages.NewRoleNameIsRequired)

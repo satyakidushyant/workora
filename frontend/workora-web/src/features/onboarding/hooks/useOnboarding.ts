@@ -19,7 +19,7 @@ export function useOnboarding(id: number) {
   return useSWR(keys.onboarding(company, id), () => svc.get(id));
 }
 
-export function useEmployeeOnboarding(employeeId: number, enabled: boolean) {
+export function useEmployeeOnboarding(employeeId: string, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.employeeOnboarding(company, employeeId) : null, () => svc.forEmployee(employeeId));
 }

@@ -50,8 +50,7 @@ public class GetMonthlyShiftRosterQueryHandler : IRequestHandler<GetMonthlyShift
         var rows = assignments.Select(a => new EmployeeRosterDto
         {
             AssignmentId = a.Id,
-            EmployeeId = a.EmployeeId,
-            EmployeeUuid = a.Employee.Uuid,
+            EmployeeId = a.Employee.Uuid,
             EmployeeCode = a.Employee.EmployeeCode,
             EmployeeName = $"{a.Employee.FirstName} {a.Employee.LastName}".Trim(),
             DepartmentName = a.Employee.Department?.Name,

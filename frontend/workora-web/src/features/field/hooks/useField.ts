@@ -17,7 +17,7 @@ export function useFieldBoard(date: string, allCompanies = false) {
 }
 
 /** One person's day; pass null to wait. */
-export function useFieldDay(employeeId: number | null, date: string) {
+export function useFieldDay(employeeId: string | null, date: string) {
   const company = useActiveCompanyUuid();
   return useSWR(employeeId ? keys.fieldDay(company, employeeId, date) : null, () => svc.day(employeeId!, date));
 }

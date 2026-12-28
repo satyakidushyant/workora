@@ -35,7 +35,7 @@ public class AssignShiftCommandHandler : IRequestHandler<AssignShiftCommand, Api
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AssignShiftCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);

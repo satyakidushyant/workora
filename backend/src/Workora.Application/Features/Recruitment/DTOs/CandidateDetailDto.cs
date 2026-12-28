@@ -9,8 +9,13 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 public record CandidateDetailDto(CandidateDto Candidate, IReadOnlyList<InterviewDto> Interviews, IReadOnlyList<OfferDto> Offers, IReadOnlyList<CandidateNoteDto> Notes)
 {
     /// <summary>Maps a fully loaded candidate.</summary>
-    public static CandidateDetailDto From(Candidate c, RecruitmentActor actor, DateTimeOffset now) => new(
-        CandidateDto.From(c, actor, now),
+    /// <param name="c">The candidate.</param>
+    /// <param name="employeeId">The uuid of the employee they were hired as, if any.</param>
+    /// <param name="actor">Who is asking.</param>
+    /// <param name="now">The current time.</param>
+    /// <returns>The DTO.</returns>
+    public static CandidateDetailDto From(Candidate c, Guid? employeeId, RecruitmentActor actor, DateTimeOffset now) => new(
+        CandidateDto.From(c, employeeId, actor, now),
         c.Interviews.Where(actor.CanSee).OrderBy(i => i.Round).ThenBy(i => i.Id).Select(i => InterviewDto.From(i, actor)).ToList(),
         actor.SeesOffers ? c.Offers.OrderByDescending(o => o.Id).Select(o => OfferDto.From(o, c, actor, now)).ToList() : new List<OfferDto>(),
         actor.SeesPipeline

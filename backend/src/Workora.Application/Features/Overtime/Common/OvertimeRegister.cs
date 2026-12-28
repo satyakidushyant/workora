@@ -28,7 +28,7 @@ public static class OvertimeRegister
                 }).ToList();
                 var paidLines = lines.Where(l => l.PayrollRunId.HasValue).ToList();
                 return new OvertimeRegisterRowDto(
-                    g.Key,
+                    e?.Uuid ?? Guid.Empty,
                     e?.EmployeeCode ?? string.Empty,
                     e != null ? $"{e.FirstName} {e.LastName}".Trim() : string.Empty,
                     e?.Department?.Name,

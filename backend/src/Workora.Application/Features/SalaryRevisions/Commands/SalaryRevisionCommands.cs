@@ -6,7 +6,7 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.SalaryRevisions.Commands;
 
 /// <summary>Proposes a change to an employee's monthly basic from a date; <c>NewStructureId</c> moves them to another structure too.</summary>
-public sealed record ProposeSalaryRevisionCommand(int EmployeeId, SalaryRevisionKind Kind, decimal Value, DateOnly EffectiveFrom, string? Reason,
+public sealed record ProposeSalaryRevisionCommand(Guid EmployeeId, SalaryRevisionKind Kind, decimal Value, DateOnly EffectiveFrom, string? Reason,
     int? NewStructureId = null) : IRequest<ApiResponse<SalaryRevisionDto>>;
 
 /// <summary>HR sends a revision to finance, with an optional note.</summary>

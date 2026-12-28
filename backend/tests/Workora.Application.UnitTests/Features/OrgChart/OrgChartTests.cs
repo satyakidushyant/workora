@@ -20,7 +20,7 @@ public class OrgChartTests
     private static Guid U(int id) => FakeEntityIdResolver.Uuid(id);
 
     private static OrgChartPersonRow P(int id, int? manager, int department = 10, int company = 1, string first = "P") =>
-        new(id, company, $"E{id}", $"{first}{id}", "K", "Engineer", department, manager, "Pune", U(company), U(department));
+        new(id, company, $"E{id}", $"{first}{id}", "K", "Engineer", department, manager, "Pune", U(company), U(department), U(id));
 
     private static OrgChartDepartmentRow D(int id, int? parent, int? head = null, int company = 1) =>
         new(id, company, $"D{id}", $"Dept{id}", parent, head, U(id), U(company));
@@ -33,13 +33,13 @@ public class OrgChartTests
             new[] { D(10, null) }, false, false);
         var by = chart.People.ToDictionary(p => p.Id);
 
-        by[1].Should().Match<OrgChartPersonDto>(p => p.ManagerId == null && p.Level == 0 && p.DirectReports == 1 && p.TeamSize == 4);
-        by[2].DirectReports.Should().Be(2);
-        by[2].TeamSize.Should().Be(3);
-        by[5].Level.Should().Be(3);
-        by[6].Should().Match<OrgChartPersonDto>(p => p.ManagerId == null && p.TeamSize == 0 && p.Level == 0);
-        by[3].FullName.Should().Be("P3 K");
-        by[3].DepartmentName.Should().Be("Dept10");
+        by[U(1)].Should().Match<OrgChartPersonDto>(p => p.ManagerId == null && p.Level == 0 && p.DirectReports == 1 && p.TeamSize == 4);
+        by[U(2)].DirectReports.Should().Be(2);
+        by[U(2)].TeamSize.Should().Be(3);
+        by[U(5)].Level.Should().Be(3);
+        by[U(6)].Should().Match<OrgChartPersonDto>(p => p.ManagerId == null && p.TeamSize == 0 && p.Level == 0);
+        by[U(3)].FullName.Should().Be("P3 K");
+        by[U(3)].DepartmentName.Should().Be("Dept10");
     }
 
     [Fact]
@@ -50,10 +50,10 @@ public class OrgChartTests
         var by = chart.People.ToDictionary(p => p.Id);
 
         chart.People.Count(p => p.ManagerId == null).Should().Be(1);
-        by[1].ManagerId.Should().BeNull("the loop is cut where it closes, at the lowest id");
-        by[1].TeamSize.Should().Be(3);
-        by[3].ManagerId.Should().Be(2);
-        by[4].Level.Should().Be(2);
+        by[U(1)].ManagerId.Should().BeNull("the loop is cut where it closes, at the lowest id");
+        by[U(1)].TeamSize.Should().Be(3);
+        by[U(3)].ManagerId.Should().Be(U(2));
+        by[U(4)].Level.Should().Be(2);
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class OrgChartTests
         var by = chart.Departments.ToDictionary(d => d.Id);
 
         by[U(10)].Should().Match<OrgChartDepartmentDto>(d => d.People == 1 && d.Headcount == 4 && d.HeadEmployeeId == null && d.Level == 0);
-        by[U(11)].Should().Match<OrgChartDepartmentDto>(d => d.Headcount == 3 && d.HeadName == "P2 K" && d.ParentId == U(10));
+        by[U(11)].Should().Match<OrgChartDepartmentDto>(d => d.Headcount == 3 && d.HeadEmployeeId == U(2) && d.HeadName == "P2 K" && d.ParentId == U(10));
         by[U(12)].Should().Match<OrgChartDepartmentDto>(d => d.People == 2 && d.Level == 2);
         by[U(13)].ParentId.Should().BeNull();
         by[U(14)].ParentId.Should().Be(U(13));
@@ -89,7 +89,7 @@ public class OrgChartTests
         var chart = OrgChartBuilder.Build(Companies, new[] { P(2, null, first: "Zoya"), P(1, null, first: "asha") },
             new[] { D(2, null), D(1, null) }, false, false);
 
-        chart.People.Select(p => p.Id).Should().Equal(1, 2);
+        chart.People.Select(p => p.Id).Should().Equal(U(1), U(2));
         chart.Departments.Select(d => d.Id).Should().Equal(U(1), U(2));
         chart.People.Select(p => p.CompanyId).Should().AllBeEquivalentTo(U(1), "only uuids of companies leave the API");
         chart.Companies.Select(c => c.Name).Should().Equal("Acme", "Beta");

@@ -35,6 +35,12 @@ public static class EmploymentHistoryUuids
         }
     }
 
+    /// <summary>The rows with the newest first; rows of the same day in the reverse of the order they were written.</summary>
+    /// <param name="rows">The history rows.</param>
+    /// <returns>The ordered rows.</returns>
+    public static List<EmployeeEmploymentHistory> NewestFirst(IEnumerable<EmployeeEmploymentHistory> rows) =>
+        rows.OrderByDescending(r => r.EffectiveDate).ThenByDescending(r => r.Id).ToList();
+
     private static IEnumerable<int> Keys(IEnumerable<int?> ids) => ids.Where(i => i.HasValue).Select(i => i!.Value);
 
     private static Guid? Find(IReadOnlyDictionary<int, Guid> uuids, int? id) =>

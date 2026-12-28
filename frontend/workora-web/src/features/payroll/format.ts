@@ -81,7 +81,7 @@ export function payDaysText(paidDays: number | null | undefined, lopDays: number
 
 /** Paid, recovered and net per employee of off-cycle lines, and the employees whose net would be below zero. */
 export function offCycleTotals(lines: Pick<OffCycleLine, 'employeeId' | 'type' | 'amount'>[]) {
-  const byEmployee = new Map<number, number>();
+  const byEmployee = new Map<string, number>();
   let paid = 0;
   let recovered = 0;
   for (const l of lines) {

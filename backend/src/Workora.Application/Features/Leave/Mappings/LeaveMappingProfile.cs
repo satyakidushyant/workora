@@ -16,16 +16,17 @@ public class LeaveMappingProfile : Profile
     {
         CreateMap<LeaveType, LeaveTypeDto>()
             .ForMember(d => d.CompanyId, opt => opt.Ignore());
-        CreateMap<LeaveApproval, LeaveApprovalDto>();
+        // The employee and approver uuids are filled by LeaveDtoMapping.
+        CreateMap<LeaveApproval, LeaveApprovalDto>()
+            .ForMember(d => d.ApproverEmployeeId, opt => opt.Ignore());
 
         CreateMap<LeaveRequest, LeaveRequestDto>()
+            .ForMember(d => d.EmployeeId, opt => opt.Ignore())
             .ForMember(d => d.EmployeeName, opt => opt.MapFrom(s => s.Employee != null ? $"{s.Employee.FirstName} {s.Employee.LastName}".Trim() : null))
             .ForMember(d => d.EmployeeCode, opt => opt.MapFrom(s => s.Employee != null ? s.Employee.EmployeeCode : null))
             .ForMember(d => d.LeaveTypeName, opt => opt.MapFrom(s => s.LeaveType != null ? s.LeaveType.Name : null))
+            .ForMember(d => d.CanDecide, opt => opt.Ignore())
+            .ForMember(d => d.CanCancel, opt => opt.Ignore())
             .ForMember(d => d.Approvals, opt => opt.MapFrom(s => s.Approvals));
-
-        CreateMap<LeaveBalance, LeaveBalanceDto>()
-            .ForMember(d => d.LeaveTypeName, opt => opt.MapFrom(s => s.LeaveType != null ? s.LeaveType.Name : string.Empty))
-            .ForMember(d => d.LeaveTypeCode, opt => opt.MapFrom(s => s.LeaveType != null ? s.LeaveType.Code : string.Empty));
     }
 }

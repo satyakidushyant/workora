@@ -98,7 +98,7 @@ public class CheckOutCommandHandler : IRequestHandler<CheckOutCommand, ApiRespon
             await _storage.DeleteAsync(replacedSelfie, cancellationToken);
         }
 
-        var dto = _mapper.Map<AttendanceRecordDto>(existing);
+        var dto = _mapper.ToDto(existing, employee.Uuid);
         return ApiResponse<AttendanceRecordDto>.Success(dto, PunchRecorder.CheckOutMessage(existing, shortDay));
     }
 }

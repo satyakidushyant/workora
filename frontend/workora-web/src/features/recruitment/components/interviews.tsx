@@ -35,7 +35,7 @@ export function InterviewModal({ open, onOpenChange, candidateId, interview }: {
     setFormError(null);
     reset(interview
       ? { interviewerEmployeeId: interview.interviewerId, scheduledAt: toLocalInput(interview.scheduledAt), locationOrLink: interview.locationOrLink }
-      : { interviewerEmployeeId: undefined as unknown as number, scheduledAt: '', locationOrLink: '' });
+      : { interviewerEmployeeId: undefined as unknown as string, scheduledAt: '', locationOrLink: '' });
   }, [open, interview, reset]);
 
   const onSubmit = async (v: InterviewForm) => {

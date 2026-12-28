@@ -71,11 +71,11 @@ public class CompanyMoveHandlers :
     private static bool HasLeft(Employee e) => e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated;
 
     /// <summary>The employee of the active company, or why not.</summary>
-    private async Task<(Employee? Employee, string? Error)> LoadAsync(int employeeId, CancellationToken cancellationToken)
+    private async Task<(Employee? Employee, string? Error)> LoadAsync(Guid employeeUuid, CancellationToken cancellationToken)
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return (null, CompanyMoveMessages.NoCompany);
-        var employee = await _moves.GetEmployeeAsync(employeeId, cancellationToken);
+        var employee = await _moves.GetEmployeeAsync(await _ids.IdOrNoMatchAsync<Employee>(employeeUuid, cancellationToken), cancellationToken);
         if (employee == null) return (null, CompanyMoveMessages.EmployeeNotFound);
         if (employee.CompanyId != companyId) return (null, CompanyMoveMessages.NotInActiveCompany);
         return (employee, null);
@@ -130,18 +130,18 @@ public class CompanyMoveHandlers :
                 deps.Select(d => new MoveRefDto(d.Uuid, d.Name)).ToList(),
                 designations.Where(d => depIds.ContainsKey(d.DepartmentId)).Select(d => new MoveDesignationDto(d.Uuid, d.Title, depIds[d.DepartmentId])).ToList(),
                 branches.Where(b => b.CompanyId == c.Id).Select(b => new MoveRefDto(b.Uuid, b.Name)).ToList(),
-                people.Where(p => p.CompanyId == c.Id).Select(p => new MoveChoiceDto(p.Id, $"{FullName(p)} ({p.EmployeeCode})")).ToList(),
+                people.Where(p => p.CompanyId == c.Id).Select(p => new MoveRefDto(p.Uuid, $"{FullName(p)} ({p.EmployeeCode})")).ToList(),
                 structures.Where(s => s.CompanyId == c.Id).Select(s => new MoveChoiceDto(s.Id, s.Name)).ToList());
         }).ToList();
 
-        return ApiResponse<CompanyMoveOptionsDto>.Success(new CompanyMoveOptionsDto(e.Id, FullName(e), e.Company.Name, e.HireDate, blockers,
+        return ApiResponse<CompanyMoveOptionsDto>.Success(new CompanyMoveOptionsDto(e.Uuid, FullName(e), e.Company.Name, e.HireDate, blockers,
             Today.AddDays(CompanyMoveLimits.MaxDaysAhead), targets), CompanyMoveMessages.Retrieved);
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<EmployeeRecordDto>>> Handle(GetEmployeeRecordsQuery request, CancellationToken cancellationToken)
     {
-        var start = await _moves.GetRecordAsync(request.EmployeeId, cancellationToken);
+        var start = await _moves.GetRecordAsync(await _ids.IdOrNoMatchAsync<Employee>(request.EmployeeId, cancellationToken), cancellationToken);
         if (start == null) return ApiResponse<IReadOnlyList<EmployeeRecordDto>>.Fail(CompanyMoveMessages.EmployeeNotFound);
 
         var chain = new List<Employee> { start };
@@ -159,7 +159,7 @@ public class CompanyMoveHandlers :
             forward = newer;
         }
 
-        var list = chain.Select(r => new EmployeeRecordDto(r.Id, r.EmployeeCode, r.Company.Uuid, r.Company.Name, r.HireDate,
+        var list = chain.Select(r => new EmployeeRecordDto(r.Uuid, r.EmployeeCode, r.Company.Uuid, r.Company.Name, r.HireDate,
             HasLeft(r) ? r.TerminationDate : null, r.EmploymentStatus, r.Id == start.Id)).ToList();
         return ApiResponse<IReadOnlyList<EmployeeRecordDto>>.Success(list, CompanyMoveMessages.RecordsRetrieved);
     }
@@ -188,7 +188,10 @@ public class CompanyMoveHandlers :
         var branch = (await _moves.GetBranchesAsync(there, cancellationToken)).FirstOrDefault(b => b.Uuid == request.BranchId);
         if (branch == null)
             return FieldFail<CompanyMoveResultDto>(nameof(request.BranchId), CompanyMoveMessages.BranchNotThere);
-        if (request.ManagerId is int m && (await _moves.GetCurrentEmployeesAsync(there, cancellationToken)).All(p => p.Id != m))
+        var manager = request.ManagerId is { } managerUuid
+            ? (await _moves.GetCurrentEmployeesAsync(there, cancellationToken)).FirstOrDefault(p => p.Uuid == managerUuid)
+            : null;
+        if (request.ManagerId != null && manager == null)
             return FieldFail<CompanyMoveResultDto>("managerId", CompanyMoveMessages.ManagerNotThere);
         if (request.SalaryStructureId is int s && (await _moves.GetStructuresAsync(there, cancellationToken)).All(x => x.Id != s))
             return FieldFail<CompanyMoveResultDto>("salaryStructureId", CompanyMoveMessages.StructureNotThere);
@@ -207,7 +210,7 @@ public class CompanyMoveHandlers :
 
         var code = await _moves.NextEmployeeCodeAsync(target.Id, request.MoveDate.Year, cancellationToken);
         var moved = Employee.Create(target.Id, code, old.FirstName, old.LastName, old.Email, old.Phone, old.NationalId, old.DateOfBirth, old.Gender,
-            old.MaritalStatus, request.MoveDate, department.Id, designation.Id, branch.Id, request.ManagerId, userId,
+            old.MaritalStatus, request.MoveDate, department.Id, designation.Id, branch.Id, manager?.Id, userId,
             EmploymentStatus.Active, old.EmploymentType, old.Address);
         moved.ContinueFrom(old, request.MoveDate, string.Format(CompanyMoveMessages.MovedInNotesFormat, old.Company.Name, old.EmployeeCode, reason));
         await _moves.AddEmployeeAsync(moved, cancellationToken);
@@ -230,7 +233,7 @@ public class CompanyMoveHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<CompanyMoveResultDto>.Success(
-            new CompanyMoveResultDto(old.Id, moved.Id, moved.EmployeeCode, target.Uuid, target.Name, request.MoveDate),
+            new CompanyMoveResultDto(old.Uuid, moved.Uuid, moved.EmployeeCode, target.Uuid, target.Name, request.MoveDate),
             string.Format(CompanyMoveMessages.Moved, FullName(old), target.Name, moved.EmployeeCode));
     }
     #endregion

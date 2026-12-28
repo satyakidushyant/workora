@@ -4,6 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
 using Workora.Application.Features.Employees.Handlers;
 using Workora.Application.Features.Employees.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -29,11 +30,11 @@ public class BankDetailsStepUpTests
         _hasher.Setup(h => h.VerifyPassword("right", "HASH")).Returns(true);
         var employee = Employee.Create(1, "E1", "Esha", "K", EmailAddress.Create("esha@example.test"), null, "NID1",
             new DateOnly(1990, 5, 1), Gender.Female, MaritalStatus.Single, new DateOnly(2024, 1, 15), 1, 1, 1, null, null);
-        _employees.Setup(r => r.GetWithFullDetailsAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(employee);
+        _employees.Setup(r => r.GetWithFullDetailsAsync(FakeEntityIdResolver.Uuid(7), It.IsAny<CancellationToken>())).ReturnsAsync(employee);
     }
 
     private static UpsertBankDetailsCommand Command(string? password) =>
-        new(7, null, "HDFC", "50100123456789", "Esha K", "HDFC0001234", null, true, password);
+        new(FakeEntityIdResolver.Uuid(7), null, "HDFC", "50100123456789", "Esha K", "HDFC0001234", null, true, password);
 
     private Task<Workora.Shared.Responses.ApiResponse<bool>> Send(string? password) =>
         new UpsertBankDetailsCommandHandler(_employees.Object, _unitOfWork.Object, _users.Object, _hasher.Object, _current.Object)

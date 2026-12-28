@@ -246,9 +246,9 @@ public class AttendanceController : ControllerBase
     /// <param name="endDate">Last day of the range.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of attendance records.</returns>
-    [HttpGet("{employeeId:int}")]
+    [HttpGet("{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
-    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetAttendanceHistory(int employeeId, [FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> GetAttendanceHistory(Guid employeeId, [FromQuery] DateOnly startDate, [FromQuery] DateOnly endDate, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAttendanceHistoryQuery(employeeId, startDate, endDate), cancellationToken);
 
     /// <summary>
@@ -261,7 +261,7 @@ public class AttendanceController : ControllerBase
     /// <returns>Monthly summary stats.</returns>
     [HttpGet("summary")]
     [Authorize(Policy = PolicyNames.Attendance.View)]
-    public async Task<ApiResponse<AttendanceSummaryDto>> GetSummary([FromQuery] int employeeId, [FromQuery] int month, [FromQuery] int year, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AttendanceSummaryDto>> GetSummary([FromQuery] Guid employeeId, [FromQuery] int month, [FromQuery] int year, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAttendanceSummaryQuery(employeeId, month, year), cancellationToken);
 
     /// <summary>

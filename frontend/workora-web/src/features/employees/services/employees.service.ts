@@ -12,19 +12,19 @@ const silent = { silent: true };
 
 export const employeesService = {
   list: async (q: EmployeeQuery) => unwrap(await api.get<ApiResponse<PagedResult<Employee>>>(base, { params: q })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<EmployeeDetail>>(`${base}/${id}`)),
-  directReports: async (id: number) => unwrap(await api.get<ApiResponse<Employee[]>>(`${base}/${id}/direct-reports`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<EmployeeDetail>>(`${base}/${id}`)),
+  directReports: async (id: string) => unwrap(await api.get<ApiResponse<Employee[]>>(`${base}/${id}/direct-reports`)),
   create: async (input: CreateEmployeeInput) => unwrap(await api.post<ApiResponse<Employee>>(base, input, silent)),
-  update: async (id: number, input: UpdateEmployeeInput) => unwrap(await api.put<ApiResponse<Employee>>(`${base}/${id}`, { id, ...input }, silent)),
-  transfer: async (id: number, input: PlacementInput) => unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/transfer`, { id, ...input }, silent)),
-  promote: async (id: number, newDesignationId: string, remarks?: string | null) =>
+  update: async (id: string, input: UpdateEmployeeInput) => unwrap(await api.put<ApiResponse<Employee>>(`${base}/${id}`, { id, ...input }, silent)),
+  transfer: async (id: string, input: PlacementInput) => unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/transfer`, { id, ...input }, silent)),
+  promote: async (id: string, newDesignationId: string, remarks?: string | null) =>
     unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/promote`, { id, newDesignationId, remarks: remarks || null }, silent)),
-  terminate: async (id: number, terminationDate: string, reason?: string | null) =>
+  terminate: async (id: string, terminationDate: string, reason?: string | null) =>
     unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/terminate`, { id, terminationDate, reason: reason || null }, silent)),
-  reactivate: async (id: number, input: PlacementInput) => unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/reactivate`, { id, ...input }, silent)),
-  saveEmergencyContact: async (employeeId: number, input: EmergencyContactInput) =>
+  reactivate: async (id: string, input: PlacementInput) => unwrap(await api.patch<ApiResponse<Employee>>(`${base}/${id}/reactivate`, { id, ...input }, silent)),
+  saveEmergencyContact: async (employeeId: string, input: EmergencyContactInput) =>
     unwrap(await api.post<ApiResponse<boolean>>(`${base}/${employeeId}/emergency-contacts`, { employeeId, ...input }, silent)),
-  saveBankDetails: async (employeeId: number, input: BankDetailInput) =>
+  saveBankDetails: async (employeeId: string, input: BankDetailInput) =>
     unwrap(await api.put<ApiResponse<boolean>>(`${base}/${employeeId}/bank-details`, { employeeId, ...input }, silent)),
   lookup: async (kind: 'departments' | 'designations' | 'branches') => {
     const page = unwrap(await api.get<ApiResponse<PagedResult<Raw>>>(`/api/v1/${kind}`, { params: { pageSize: 100 } }));

@@ -1,5 +1,5 @@
-/** A node's id: a number for people, a uuid for departments (FR-AC.17). */
-export type NodeId = number | string;
+/** A node's id: the uuid of a person or a department (FR-AC.17). */
+export type NodeId = string;
 
 /** A node of a forest: its id and its parent's (null at the top). */
 export interface TreeNode {

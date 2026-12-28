@@ -1,8 +1,10 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -17,6 +19,7 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
     private readonly ICurrentUserService _currentUserService;
     private readonly IUserRepository _userRepository;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetMyAccountQueryHandler"/> class.
@@ -24,11 +27,14 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
     /// <param name="currentUserService">The current user service.</param>
     /// <param name="userRepository">The user repository.</param>
     /// <param name="mapper">The mapper instance.</param>
+    /// <param name="ids">The uuid/id resolver.</param>
     public GetMyAccountQueryHandler(
         ICurrentUserService currentUserService,
         IUserRepository userRepository,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _currentUserService = currentUserService;
         _userRepository = userRepository;
         _mapper = mapper;
@@ -50,6 +56,7 @@ public class GetMyAccountQueryHandler : IRequestHandler<GetMyAccountQuery, ApiRe
         }
 
         var dto = _mapper.Map<UserDetailDto>(user);
+        dto.EmployeeId = await _ids.FindUuidAsync<Employee>(user.EmployeeId, cancellationToken);
         return ApiResponse<UserDetailDto>.Success(dto);
     }
 }

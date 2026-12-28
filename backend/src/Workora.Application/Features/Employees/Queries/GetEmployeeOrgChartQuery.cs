@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Employees.Queries;
 /// <summary>
 /// Query to retrieve an employee's organizational hierarchy and direct reports.
 /// </summary>
-public record GetEmployeeOrgChartQuery(int Id) : IRequest<ApiResponse<OrgChartNodeDto>>;
+public record GetEmployeeOrgChartQuery(Guid Id) : IRequest<ApiResponse<OrgChartNodeDto>>;

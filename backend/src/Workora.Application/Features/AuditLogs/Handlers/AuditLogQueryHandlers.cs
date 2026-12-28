@@ -3,6 +3,7 @@ using MediatR;
 using Workora.Application.Common.Export;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.AuditLogs.Common;
 using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Domain.Entities;
@@ -23,15 +24,23 @@ public class AuditLogQueryHandlers :
     IRequestHandler<GetSignInsQuery, ApiResponse<SignInPageDto>>
 {
     private const int HistoryLimit = 200;
+    private const string NoRecord = "-1";
     private static readonly TimeSpan India = TimeSpan.FromHours(5.5);
     private readonly IAuditLogRepository _logs;
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly IEntityIdResolver _ids;
+    private readonly IAuditRecordIds _records;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public AuditLogQueryHandlers(IAuditLogRepository logs, ITenantContext tenant, IDateTimeProvider clock, IEntityIdResolver ids)
+    /// <param name="logs">The audit log repository.</param>
+    /// <param name="tenant">The tenant context.</param>
+    /// <param name="clock">The clock.</param>
+    /// <param name="ids">The uuid/id resolver.</param>
+    /// <param name="records">The lookup between the keys in the trail and uuids.</param>
+    public AuditLogQueryHandlers(IAuditLogRepository logs, ITenantContext tenant, IDateTimeProvider clock, IEntityIdResolver ids, IAuditRecordIds records)
     {
+        _records = records;
         _ids = ids;
         _logs = logs;
         _tenant = tenant;
@@ -45,24 +54,43 @@ public class AuditLogQueryHandlers :
 
     private static DateTimeOffset? To(DateOnly? d) => d.HasValue ? DayStart(d.Value.AddDays(1)) : null;
 
-    private AuditLogFilter Filter(IAuditFilter q) => new(From(q.From), To(q.To), Blank(q.EntityName), Blank(q.EntityId), Blank(q.Action), q.UserId,
-        q.CurrentCompanyOnly ? _tenant.CompanyId : null, Blank(q.SearchTerm));
+    private async Task<AuditLogFilter> FilterAsync(IAuditFilter q, CancellationToken cancellationToken)
+    {
+        int? userId = q.UserId is { } user ? (await _records.FindAsync(nameof(User), user, cancellationToken))?.Id ?? EntityIdResolverExtensions.NoMatch : null;
+        return await WithRecordAsync(new AuditLogFilter(From(q.From), To(q.To), Blank(q.EntityName), null, Blank(q.Action), userId,
+            q.CurrentCompanyOnly ? _tenant.CompanyId : null, Blank(q.SearchTerm)), Blank(q.EntityId), cancellationToken);
+    }
+
+    // The trail holds keys. A uuid is looked up; a number is only the id of a record the API still knows by number.
+    private async Task<AuditLogFilter> WithRecordAsync(AuditLogFilter filter, string? entityId, CancellationToken cancellationToken)
+    {
+        if (entityId == null) return filter;
+        if (Guid.TryParse(entityId, out var uuid))
+        {
+            return await _records.FindAsync(filter.EntityName, uuid, cancellationToken) is { } found
+                ? filter with { EntityName = found.Record, EntityId = found.Id.ToString(CultureInfo.InvariantCulture) }
+                : filter with { EntityId = NoRecord };
+        }
+
+        return filter with { EntityId = entityId, ExceptEntityNames = _records.Records };
+    }
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 
-    // Maps entries with their company uuids (one query for the page).
+    // Maps entries with the uuids behind their keys (one query for the page and kind of record).
     private async Task<List<AuditLogDto>> DtosAsync(IEnumerable<AuditLog> entries, CancellationToken cancellationToken)
     {
         var list = entries.ToList();
         var companies = await _ids.FindUuidsAsync<Company>(list.Where(a => a.CompanyId.HasValue).Select(a => a.CompanyId!.Value), cancellationToken);
-        return list.Select(a => AuditLogDto.From(a, companies)).ToList();
+        var ids = await AuditIds.LoadAsync(_records, list, withChanges: true, cancellationToken);
+        return list.Select(a => AuditLogDto.From(a, companies, ids)).ToList();
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<AuditLogPageDto>> Handle(GetAuditLogsQuery request, CancellationToken cancellationToken)
     {
         if (!_tenant.HasTenant) return ApiResponse<AuditLogPageDto>.Fail(AuditLogMessages.NoTenant);
-        var (items, total) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, Filter(request), request.PageNumber, request.PageSize, cancellationToken);
+        var (items, total) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, await FilterAsync(request, cancellationToken), request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<AuditLogPageDto>.Success(new AuditLogPageDto(await DtosAsync(items, cancellationToken), total, request.PageNumber, request.PageSize));
     }
 
@@ -70,7 +98,7 @@ public class AuditLogQueryHandlers :
     public async Task<ApiResponse<AuditExportFile>> Handle(ExportAuditLogsQuery request, CancellationToken cancellationToken)
     {
         if (!_tenant.HasTenant) return ApiResponse<AuditExportFile>.Fail(AuditLogMessages.NoTenant);
-        var (items, total) = await _logs.GetForExportAsync(_tenant.TenantId!.Value, Filter(request), AuditLimits.MaxExportRows, cancellationToken);
+        var (items, total) = await _logs.GetForExportAsync(_tenant.TenantId!.Value, await FilterAsync(request, cancellationToken), AuditLimits.MaxExportRows, cancellationToken);
         if (total > AuditLimits.MaxExportRows) return ApiResponse<AuditExportFile>.Fail(AuditLogMessages.ExportTooLarge);
 
         var rows = new List<IReadOnlyList<object?>>();
@@ -98,15 +126,17 @@ public class AuditLogQueryHandlers :
     {
         if (!_tenant.HasTenant) return ApiResponse<AuditOptionsDto>.Fail(AuditLogMessages.NoTenant);
         var (names, actions, users) = await _logs.GetOptionsAsync(_tenant.TenantId!.Value, cancellationToken);
-        return ApiResponse<AuditOptionsDto>.Success(new AuditOptionsDto(names, actions, users.Select(u => new AuditUserDto(u.Id, u.Email)).ToList()));
+        var uuids = await _records.FindUuidsAsync(users.Select(u => (nameof(User), u.Id)), cancellationToken);
+        return ApiResponse<AuditOptionsDto>.Success(new AuditOptionsDto(names, actions, users.Where(u => uuids.ContainsKey((nameof(User), u.Id)))
+            .Select(u => new AuditUserDto(uuids[(nameof(User), u.Id)], u.Email)).ToList()));
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<IReadOnlyList<AuditLogDto>>> Handle(GetRecordHistoryQuery request, CancellationToken cancellationToken)
     {
         if (!_tenant.HasTenant) return ApiResponse<IReadOnlyList<AuditLogDto>>.Fail(AuditLogMessages.NoTenant);
-        var (items, _) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, new AuditLogFilter(EntityName: request.EntityName.Trim(), EntityId: request.EntityId.Trim()),
-            1, HistoryLimit, cancellationToken);
+        var filter = await WithRecordAsync(new AuditLogFilter(EntityName: request.EntityName.Trim()), request.EntityId.Trim(), cancellationToken);
+        var (items, _) = await _logs.GetPagedAsync(_tenant.TenantId!.Value, filter, 1, HistoryLimit, cancellationToken);
         return ApiResponse<IReadOnlyList<AuditLogDto>>.Success(await DtosAsync(items, cancellationToken));
     }
 

@@ -9,7 +9,7 @@ import { useEmployeeRecords } from '../hooks/useCompanyMoves';
 import { CompanyMoveMessages as Msg } from '../messages';
 
 /** The person's records in other companies of the organization; shown only when they have moved. */
-export function EmployeeRecordsCard({ employeeId }: { employeeId: number }) {
+export function EmployeeRecordsCard({ employeeId }: { employeeId: string }) {
   const { data } = useEmployeeRecords(employeeId, true);
   if (!data || data.length < 2) return null;
 

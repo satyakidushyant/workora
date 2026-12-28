@@ -14,7 +14,7 @@ public class UpsertBankDetailsCommandValidator : AbstractValidator<UpsertBankDet
     /// </summary>
     public UpsertBankDetailsCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
         RuleFor(x => x.BankName).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.BankNameIsRequired);
         RuleFor(x => x.AccountNumber).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.AccountNumberIsRequired);
         RuleFor(x => x.AccountHolderName).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.AccountHolderNameIsRequired);

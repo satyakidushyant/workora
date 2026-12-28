@@ -29,13 +29,15 @@ public class ShiftRosterCommandHandlers :
     private readonly ITenantContext _tenant;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ShiftRosterCommandHandlers"/> class.
     /// </summary>
     public ShiftRosterCommandHandlers(IShiftRosterRepository rosters, IShiftRepository shifts, IRosterFiller filler, ITenantContext tenant,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _rosters = rosters;
         _shifts = shifts;
         _filler = filler;
@@ -141,7 +143,7 @@ public class ShiftRosterCommandHandlers :
                 string.Format(ShiftRosterMessages.StartDayOutOfRangeFormat, roster.CycleDays));
         }
 
-        var ids = request.EmployeeIds.Distinct().ToList();
+        var ids = await _ids.IdsOrNoMatchAsync<Employee>(request.EmployeeIds, cancellationToken);
         var employees = await _rosters.GetEmployeesAsync(companyId, ids, cancellationToken);
         if (employees.Count != ids.Count)
         {

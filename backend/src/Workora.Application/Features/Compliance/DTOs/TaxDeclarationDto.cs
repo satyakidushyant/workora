@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 /// </summary>
 public record TaxDeclarationDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     int FinancialYearStart,

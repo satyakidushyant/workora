@@ -7,4 +7,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Documents.Commands;
 
 /// <summary>HR verifies a document, or sends it back with a reason.</summary>
-public record ReviewDocumentCommand(int Id, bool Verify, string? Reason = null) : IRequest<ApiResponse<DocumentDto>>;
+public record ReviewDocumentCommand(Guid Id, bool Verify, string? Reason = null) : IRequest<ApiResponse<DocumentDto>>;

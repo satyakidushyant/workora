@@ -46,6 +46,14 @@ public interface IEmployeeRepository : IRepository<Employee>
     Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets an employee by uuid with the same relations as <see cref="GetWithFullDetailsAsync(int, CancellationToken)"/>, tracked.
+    /// </summary>
+    /// <param name="uuid">The employee's uuid.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The employee, or null when there is none the caller can see.</returns>
+    Task<Employee?> GetWithFullDetailsAsync(Guid uuid, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets direct reporting employees for a given manager ID.
     /// </summary>
     Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken cancellationToken = default);

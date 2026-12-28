@@ -18,7 +18,7 @@ public class ReactivateEmployeeCommandValidator : AbstractValidator<ReactivateEm
     /// <param name="ids">Looks the department, designation and branch uuids up.</param>
     public ReactivateEmployeeCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
         RuleFor(x => x.DepartmentId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(EmployeeMessages.ValidDepartmentIDIsRequired)
             .MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);
@@ -28,5 +28,6 @@ public class ReactivateEmployeeCommandValidator : AbstractValidator<ReactivateEm
         RuleFor(x => x.BranchId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(EmployeeMessages.ValidBranchIDIsRequired)
             .MustAsync(ids.ExistsAsync<Branch>).WithMessage(ReferenceMessages.BranchNotFound);
+        RuleFor(x => x.ManagerId).MustAsync(ids.ExistsAsync<Employee>).WithMessage(ReferenceMessages.EmployeeNotFound);
     }
 }

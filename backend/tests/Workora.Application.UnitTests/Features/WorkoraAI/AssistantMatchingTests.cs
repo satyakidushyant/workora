@@ -1,10 +1,11 @@
 using FluentAssertions;
+using Xunit;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Tasks.DTOs;
 using Workora.Application.Features.WorkoraAI.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.WorkoraAI;
 
@@ -65,7 +66,7 @@ public class AssistantMatchingTests
     public void Only_open_tasks_are_listed_overdue_first()
     {
         TaskDto Task(string title, TaskItemStatus status, string due, bool overdue) => new(1, title, null, TaskPriority.Medium, status, DateOnly.Parse(due), overdue,
-            1, "E1", "Asha", null, "Asha", true, DateTimeOffset.UnixEpoch, null, default!);
+            FakeEntityIdResolver.Uuid(1), "E1", "Asha", null, "Asha", true, DateTimeOffset.UnixEpoch, null, default!);
 
         var result = AssistantAnswers.Tasks(
         [
@@ -83,7 +84,7 @@ public class AssistantMatchingTests
     [Fact]
     public void Documents_needing_attention_come_first()
     {
-        DocumentDto Doc(string title, DocumentStatus status, int? daysToExpiry) => new(1, 1, "Asha", "E1", title, DocumentCategory.Aadhaar, null, null,
+        DocumentDto Doc(string title, DocumentStatus status, int? daysToExpiry) => new(FakeEntityIdResolver.Uuid(1), FakeEntityIdResolver.Uuid(1), "Asha", "E1", title, DocumentCategory.Aadhaar, null, null,
             daysToExpiry, false, "f.pdf", "application/pdf", 1, status, null, DateTimeOffset.UnixEpoch, null, null, null, true, default!);
 
         var result = AssistantAnswers.Documents([Doc("Degree", DocumentStatus.Verified, null), Doc("Passport", DocumentStatus.Verified, 12),

@@ -39,7 +39,7 @@ export const fieldService = {
     unwrap(await api.post<ApiResponse<{ recorded: number; skipped: number }>>(`${base}/pings`, { pings }, { silent: true })),
   board: async (date: string, allCompanies = false) =>
     unwrap(await api.get<ApiResponse<FieldBoard>>(`${base}/board`, { params: allCompanies ? { date, allCompanies: true } : { date } })),
-  day: async (employeeId: number, date: string) => unwrap(await api.get<ApiResponse<FieldDay>>(`${base}/days/${employeeId}`, { params: { date } })),
+  day: async (employeeId: string, date: string) => unwrap(await api.get<ApiResponse<FieldDay>>(`${base}/days/${employeeId}`, { params: { date } })),
   visits: async (q: FieldVisitQuery) => unwrap(await api.get<ApiResponse<FieldVisitPage>>(`${base}/visits`, { params: q })),
 
   /** Travel allowance (FR-27.3). */

@@ -36,7 +36,8 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
     public async Task<ApiResponse<IReadOnlyList<AttendanceRecordDto>>> Handle(GetAttendanceHistoryQuery request, CancellationToken cancellationToken)
     {
         // The employee lookup applies the company filter, so another company's records stay hidden.
-        if (await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken) == null)
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
+        if (employee == null)
         {
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(EmployeeMessages.NotFound);
         }
@@ -46,8 +47,8 @@ public class GetAttendanceHistoryQueryHandler : IRequestHandler<GetAttendanceHis
             return ApiResponse<IReadOnlyList<AttendanceRecordDto>>.Fail(AttendanceMessages.ChooseDateRangeOfUpTo);
         }
 
-        var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, request.StartDate, request.EndDate, cancellationToken);
-        var dtos = _mapper.Map<IReadOnlyList<AttendanceRecordDto>>(records);
+        var records = await _attendanceRepository.GetHistoryAsync(employee.Id, request.StartDate, request.EndDate, cancellationToken);
+        var dtos = _mapper.ToDtos(records, employee.Uuid);
         if (!PunchPrivacy.SeesOthers(_currentUser))
         {
             foreach (var dto in dtos) PunchPrivacy.Hide(dto);

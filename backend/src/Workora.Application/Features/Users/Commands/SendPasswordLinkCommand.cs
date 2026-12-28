@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Users.Commands;
 /// password, so an owner or Workora support (FR-AC.5) can help someone who never set one or forgot it.
 /// </summary>
 /// <param name="UserId">The user, in the current organization.</param>
-public sealed record SendPasswordLinkCommand(int UserId) : IRequest<ApiResponse<bool>>;
+public sealed record SendPasswordLinkCommand(Guid UserId) : IRequest<ApiResponse<bool>>;

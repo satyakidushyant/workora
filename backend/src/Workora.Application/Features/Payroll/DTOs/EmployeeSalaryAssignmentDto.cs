@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// </summary>
 public record EmployeeSalaryAssignmentDto(
     int Id,
-    int EmployeeId,
+    Guid EmployeeId,
     int SalaryStructureId,
     string SalaryStructureName,
     decimal BaseSalary,

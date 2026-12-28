@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Leave.Commands;
 /// Sets how many days of a leave type an employee gets in a year.
 /// </summary>
 public record SetLeaveAllocationCommand(
-    int EmployeeId,
+    Guid EmployeeId,
     int LeaveTypeId,
     int Year,
     decimal AllocatedDays) : IRequest<ApiResponse<LeaveBalanceDto>>;

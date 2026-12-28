@@ -1,17 +1,18 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Exits.Commands;
 using Workora.Application.Features.Exits.Handlers;
 using Workora.Application.Features.Exits.Queries;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Exits;
 
@@ -46,8 +47,8 @@ public class ExitHandlersTests
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { Company });
         _user.Setup(u => u.HasPermission(It.IsAny<string>())).Returns((string p) => _permissions.Contains(p));
         _self.Setup(s => s.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(() => (_me, (string?)null));
-        _employees.Setup(r => r.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((int id, CancellationToken _) => new[] { _hana, _asha }.FirstOrDefault(e => e.Id == id));
+        _employees.Setup(r => r.GetByUuidAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new[] { _hana, _asha }.FirstOrDefault(e => e.Uuid == id));
         _employees.Setup(r => r.GetWithFullDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((int id, CancellationToken _) => new[] { _hana, _asha }.FirstOrDefault(e => e.Id == id));
         _exits.Setup(r => r.AddAsync(It.IsAny<EmployeeExit>(), It.IsAny<CancellationToken>()))
@@ -84,7 +85,7 @@ public class ExitHandlersTests
     private async Task<EmployeeExit> InClearance()
     {
         As(_hana, PolicyNames.Exits.Manage, PolicyNames.Exits.View);
-        (await Handler().Handle(new StartExitCommand(_asha.Id, ExitType.Resignation, Today, "Moving city"), default)).IsSuccess.Should().BeTrue();
+        (await Handler().Handle(new StartExitCommand(_asha.Uuid, ExitType.Resignation, Today, "Moving city"), default)).IsSuccess.Should().BeTrue();
         return _stored.Single();
     }
 
@@ -131,7 +132,7 @@ public class ExitHandlersTests
     public async Task Nobody_handles_their_own_exit()
     {
         As(_hana, PolicyNames.Exits.Manage);
-        var own = await Handler().Handle(new StartExitCommand(_hana.Id, ExitType.Termination, Today, "x"), default);
+        var own = await Handler().Handle(new StartExitCommand(_hana.Uuid, ExitType.Termination, Today, "x"), default);
         own.Message.Should().Be(ExitMessages.NotOwn);
 
         As(_asha, PolicyNames.Exits.Self);
@@ -193,6 +194,7 @@ public class ExitHandlersTests
     {
         var e = (Employee)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Employee));
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(e, "CompanyId", Company);
         Set(e, "ManagerId", managerId);
         Set(e, "FirstName", first);

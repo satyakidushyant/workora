@@ -13,7 +13,7 @@ export const performanceService = {
   createCycle: async (v: CycleInput) => unwrap(await api.post<ApiResponse<CycleDetail>>(`${base}/cycles`, v, silent)),
   updateCycle: async (id: number, v: CycleInput) => unwrap(await api.put<ApiResponse<CycleDetail>>(`${base}/cycles/${id}`, v, silent)),
   /** Returns the server's message too ("3 employees added to the cycle."). */
-  addParticipants: async (id: number, v: { everyone: boolean; employeeIds?: number[] }) => {
+  addParticipants: async (id: number, v: { everyone: boolean; employeeIds?: string[] }) => {
     const res = await api.post<ApiResponse<CycleDetail>>(`${base}/cycles/${id}/participants`, { employeeIds: [], ...v }, silent);
     return { detail: unwrap(res), message: res.data.message };
   },
@@ -26,7 +26,7 @@ export const performanceService = {
     unwrap(await api.post<ApiResponse<Review>>(`${base}/appraisals/${id}/${step}`, { rating: v.rating, comments: v.comments || null }, silent)),
   move: async (id: number, move: 'skip-self-review' | 'return-to-manager') =>
     unwrap(await api.post<ApiResponse<Review>>(`${base}/appraisals/${id}/${move}`, null, silent)),
-  changeReviewer: async (id: number, reviewerEmployeeId: number | null) =>
+  changeReviewer: async (id: number, reviewerEmployeeId: string | null) =>
     unwrap(await api.put<ApiResponse<Review>>(`${base}/appraisals/${id}/reviewer`, { reviewerEmployeeId }, silent)),
   remove: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/appraisals/${id}`, silent)),
 

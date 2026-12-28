@@ -15,7 +15,7 @@ public class SetStatutoryIdsCommandValidator : AbstractValidator<SetStatutoryIds
     /// </summary>
     public SetStatutoryIdsCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0);
+        RuleFor(x => x.EmployeeId).NotEmpty();
         RuleFor(x => x.Pan)
             .Must(v => Matches(v, "^[A-Z]{5}[0-9]{4}[A-Z]$"))
             .WithMessage(EmployeeMessages.PANIs10CharactersLikeAbcde1234f);

@@ -74,7 +74,7 @@ public class OnboardingCommandHandlers :
         var companyId = _tenant.ResolveCompanyId();
         if (!actor.CanManage || companyId == null) return NotAllowed();
 
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null || employee.CompanyId != companyId.Value)
             return FieldFail<OnboardingDetailDto>("employeeId", OnboardingMessages.ChooseEmployeeOfThisCompany);
         if (employee.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated)

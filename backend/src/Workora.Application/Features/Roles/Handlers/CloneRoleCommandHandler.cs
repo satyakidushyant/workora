@@ -34,7 +34,7 @@ public class CloneRoleCommandHandler : IRequestHandler<CloneRoleCommand, ApiResp
     /// <inheritdoc />
     public async Task<ApiResponse<RoleDto>> Handle(CloneRoleCommand request, CancellationToken cancellationToken)
     {
-        var sourceRole = await _roleRepository.GetByIdWithPermissionsAsync(request.SourceRoleId, cancellationToken);
+        var sourceRole = await _roleRepository.GetByUuidWithPermissionsAsync(request.SourceRoleId, cancellationToken);
         if (sourceRole == null)
         {
             return ApiResponse<RoleDto>.Fail(RoleMessages.NotFound);

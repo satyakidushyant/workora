@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// Command to assign a salary compensation structure and base pay rate to an employee.
 /// </summary>
 public record AssignSalaryStructureCommand(
-    int EmployeeId,
+    Guid EmployeeId,
     int SalaryStructureId,
     decimal BaseSalary,
     DateOnly EffectiveFrom,

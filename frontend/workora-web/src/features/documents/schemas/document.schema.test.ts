@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { documentSchema, rejectSchema } from './document.schema';
 
 describe('document schemas', () => {
-  const doc = { owner: 'employee' as const, employeeId: 4, title: 'PAN card', category: 2, issueDate: '', expiryDate: '', isShared: false };
+  const doc = { owner: 'employee' as const, employeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', title: 'PAN card', category: 2, issueDate: '', expiryDate: '', isShared: false };
 
   it('checks the details', () => {
     expect(documentSchema.safeParse(doc).success).toBe(true);

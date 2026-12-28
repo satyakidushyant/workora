@@ -1,9 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -38,8 +40,8 @@ public class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery,
             return ApiResponse<EmployeeDetailDto>.Fail(EmployeeMessages.NotFound);
         }
 
-        var dto = _mapper.Map<EmployeeDetailDto>(employee);
-        await EmploymentHistoryUuids.FillAsync(_ids, employee.EmploymentHistory.ToList(), dto.EmploymentHistory, cancellationToken);
+        var dto = await _mapper.Map<EmployeeDetailDto>(employee).WithUuidsAsync(employee, _ids, cancellationToken);
+        await EmploymentHistoryUuids.FillAsync(_ids, EmploymentHistoryUuids.NewestFirst(employee.EmploymentHistory), dto.EmploymentHistory, cancellationToken);
         return ApiResponse<EmployeeDetailDto>.Success(dto);
     }
 }

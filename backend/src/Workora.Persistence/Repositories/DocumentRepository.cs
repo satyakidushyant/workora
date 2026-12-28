@@ -21,6 +21,10 @@ public class DocumentRepository : GenericRepository<Document>, IDocumentReposito
         await _dbContext.Set<Document>().Include(d => d.Employee).FirstOrDefaultAsync(d => d.Id == id, cancellationToken);
 
     /// <inheritdoc />
+    public async Task<Document?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<Document>().Include(d => d.Employee).FirstOrDefaultAsync(d => d.Uuid == uuid, cancellationToken);
+
+    /// <inheritdoc />
     public async Task<(IReadOnlyList<Document> Items, int TotalCount)> GetPagedAsync(int companyId, bool sharedOnly, bool companyOnly, int? employeeId,
         DocumentCategory? category, DocumentStatus? status, DocumentExpiryFilter? expiry, string? searchTerm, DateOnly today, int soonDays,
         int pageNumber, int pageSize, CancellationToken cancellationToken = default)

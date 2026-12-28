@@ -31,8 +31,8 @@ describe('recruitment schemas', () => {
   });
 
   it('checks interviews, feedback, offers and hiring', () => {
-    expect(interviewSchema.safeParse({ interviewerEmployeeId: 4, scheduledAt: '2026-12-08T10:30', locationOrLink: 'Room 2' }).success).toBe(true);
-    expect(interviewSchema.safeParse({ interviewerEmployeeId: 4, scheduledAt: '', locationOrLink: 'Room 2' }).success).toBe(false);
+    expect(interviewSchema.safeParse({ interviewerEmployeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', scheduledAt: '2026-12-08T10:30', locationOrLink: 'Room 2' }).success).toBe(true);
+    expect(interviewSchema.safeParse({ interviewerEmployeeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', scheduledAt: '', locationOrLink: 'Room 2' }).success).toBe(false);
     expect(feedbackSchema.safeParse({ result: 1, rating: 4, feedback: 'Strong on SQL' }).success).toBe(true);
     expect(feedbackSchema.safeParse({ result: 1, rating: 0, feedback: 'x' }).success).toBe(false);
     expect(offerSchema.safeParse({ designationId: '00000000-0000-0000-0000-000000000009', offeredSalary: 1200000, joiningDate: '2027-01-04' }).success).toBe(true);

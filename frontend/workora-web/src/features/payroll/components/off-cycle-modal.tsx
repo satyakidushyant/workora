@@ -18,7 +18,7 @@ import { payrollService as svc } from '../services/payroll.service';
 import { PayrollMessages } from '@/features/payroll/messages';
 
 const num = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
-const blank = { employeeId: 0, name: '', type: 1 as const, amount: Number.NaN };
+const blank = { employeeId: '', name: '', type: 1 as const, amount: Number.NaN };
 
 /** Corrects an approved or paid month: amounts paid to or recovered from employees, as a separate run (FR-28.6). */
 export function OffCycleModal({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -40,7 +40,7 @@ export function OffCycleModal({ open, onOpenChange }: { open: boolean; onOpenCha
   const runId = Number(watch('runId'));
   const { data: run } = usePayrollRun(open ? runId : 0);
   const people = (run?.payslips ?? []).map((p) => ({ id: p.employeeId, label: `${p.employeeName} · ${p.employeeCode}` }));
-  const totals = offCycleTotals((watch('lines') ?? []).map((l) => ({ employeeId: Number(l.employeeId), type: Number(l.type) as 1 | 2, amount: Number(l.amount) })));
+  const totals = offCycleTotals((watch('lines') ?? []).map((l) => ({ employeeId: l.employeeId, type: Number(l.type) as 1 | 2, amount: Number(l.amount) })));
 
   const onSubmit = async (v: OffCycleForm) => {
     setFormError(null);
@@ -97,7 +97,7 @@ export function OffCycleModal({ open, onOpenChange }: { open: boolean; onOpenCha
                 return (
                   <tr key={f.id}>
                     <td className={cell}>
-                      <Select aria-label={`Employee of adjustment ${i + 1}`} aria-invalid={!!e?.employeeId} disabled={!run} {...register(`lines.${i}.employeeId`, { valueAsNumber: true })}>
+                      <Select aria-label={`Employee of adjustment ${i + 1}`} aria-invalid={!!e?.employeeId} disabled={!run} {...register(`lines.${i}.employeeId`)}>
                         <option value="">{run ? 'Choose' : 'Choose the month first'}</option>
                         {people.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                       </Select>

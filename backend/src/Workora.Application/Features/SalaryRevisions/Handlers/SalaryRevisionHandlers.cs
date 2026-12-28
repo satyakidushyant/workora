@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Notifications.Common;
@@ -43,12 +44,14 @@ public class SalaryRevisionHandlers :
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IPayrollRepository _payroll;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public SalaryRevisionHandlers(ISalaryRevisionRepository revisions, ISalaryStructureRepository structures, IEmployeeRepository employees,
         IUserRepository users, ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock,
-        INotifier notifier, IUnitOfWork unitOfWork, IPayrollRepository payroll)
+        INotifier notifier, IUnitOfWork unitOfWork, IPayrollRepository payroll, IEntityIdResolver ids)
     {
+        _ids = ids;
         _revisions = revisions;
         _structures = structures;
         _employees = employees;
@@ -109,7 +112,7 @@ public class SalaryRevisionHandlers :
     private static string FullName(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
 
     private static SalaryRevisionDto ToDto(SalaryRevision r, Caller c) => new(
-        r.Id, r.EmployeeId, r.Employee.EmployeeCode, FullName(r.Employee), r.Employee.Department?.Name,
+        r.Id, r.Employee.Uuid, r.Employee.EmployeeCode, FullName(r.Employee), r.Employee.Department?.Name,
         r.Kind, r.Value, r.CurrentSalary, r.NewSalary, r.NewSalary - r.CurrentSalary, SalaryRevisionRules.ChangePercent(r.CurrentSalary, r.NewSalary),
         r.CurrentStructure.Name, r.NewStructure?.Name, r.EffectiveFrom, r.Reason, r.Status,
         r.ProposedByName, r.ProposedAt, r.HrReviewedByName, r.HrReviewedAt, r.HrNote, r.DecidedByName, r.DecidedAt, r.DecisionNote,
@@ -180,7 +183,7 @@ public class SalaryRevisionHandlers :
         var companyId = ActiveCompanyId();
         if (companyId == null) return ApiResponse<SalaryRevisionListDto>.Fail(SalaryRevisionMessages.NoCompany);
         var caller = await CallerAsync(cancellationToken);
-        var visible = (await _revisions.GetForCompanyAsync(companyId.Value, request.Status, request.EmployeeId, cancellationToken))
+        var visible = (await _revisions.GetForCompanyAsync(companyId.Value, request.Status, await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken), cancellationToken))
             .Where(caller.CanSee).ToList();
         var items = visible.Select(r => ToDto(r, caller)).ToList();
         return ApiResponse<SalaryRevisionListDto>.Success(new SalaryRevisionListDto(items, caller.CanSeeAll, caller.CanReview, caller.CanApprove,
@@ -201,7 +204,7 @@ public class SalaryRevisionHandlers :
         var candidates = employees.Select(e =>
         {
             salaries.TryGetValue(e.Id, out var a);
-            return new SalaryRevisionCandidateDto(e.Id, e.EmployeeCode, FullName(e), e.Department?.Name, a?.BaseSalary, a?.SalaryStructureId,
+            return new SalaryRevisionCandidateDto(e.Uuid, e.EmployeeCode, FullName(e), e.Department?.Name, a?.BaseSalary, a?.SalaryStructureId,
                 a?.SalaryStructure?.Name, open.Contains(e.Id));
         }).ToList();
         var structures = (await _structures.GetByCompanyIdAsync(companyId.Value, cancellationToken))
@@ -222,7 +225,7 @@ public class SalaryRevisionHandlers :
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return ApiResponse<SalaryRevisionDto>.Fail(SalaryRevisionMessages.NoCompany);
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null || employee.CompanyId != companyId)
             return FieldFail<SalaryRevisionDto>("employeeId", SalaryRevisionMessages.EmployeeNotFound);
         var caller = await CallerAsync(cancellationToken);

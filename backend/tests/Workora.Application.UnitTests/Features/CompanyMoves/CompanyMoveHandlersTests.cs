@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Moq;
 using Xunit;
-using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.CompanyMoves.Commands;
 using Workora.Application.Features.CompanyMoves.Handlers;
 using Workora.Application.Features.CompanyMoves.Queries;
@@ -74,7 +74,7 @@ public class CompanyMoveHandlersTests
 
     private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.CompanyMoves.DTOs.CompanyMoveResultDto>> Move(int target = Beta,
         int department = 21, DateOnly? date = null) =>
-        Handler().Handle(new MoveEmployeeToCompanyCommand(_asha.Id, FakeEntityIdResolver.Uuid(target), date ?? MoveDate, FakeEntityIdResolver.Uuid(department),
+        Handler().Handle(new MoveEmployeeToCompanyCommand(FakeEntityIdResolver.Uuid(_asha.Id), FakeEntityIdResolver.Uuid(target), date ?? MoveDate, FakeEntityIdResolver.Uuid(department),
             FakeEntityIdResolver.Uuid(31), FakeEntityIdResolver.Uuid(41), null, null, null, "Joining the Beta team"), default);
 
     [Fact]
@@ -142,7 +142,7 @@ public class CompanyMoveHandlersTests
     {
         _moves.Setup(r => r.CountDirectReportsAsync(_asha.Id, It.IsAny<CancellationToken>())).ReturnsAsync(3);
 
-        var result = await Handler().Handle(new GetCompanyMoveOptionsQuery(_asha.Id), default);
+        var result = await Handler().Handle(new GetCompanyMoveOptionsQuery(FakeEntityIdResolver.Uuid(_asha.Id)), default);
 
         result.Data!.Targets.Select(t => t.Name).Should().Equal("Beta Labs");
         result.Data.Targets[0].Departments.Single().Id.Should().Be(FakeEntityIdResolver.Uuid(21));

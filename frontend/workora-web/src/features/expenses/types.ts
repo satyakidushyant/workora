@@ -10,7 +10,7 @@ export type ExpenseStatusCode = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ExpenseClaim {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   category: ExpenseCategoryCode;

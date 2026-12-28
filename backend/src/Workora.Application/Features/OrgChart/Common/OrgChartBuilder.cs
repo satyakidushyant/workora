@@ -34,18 +34,20 @@ public static class OrgChartBuilder
         }
 
         static string Name(OrgChartPersonRow p) => $"{p.FirstName} {p.LastName}".Trim();
+        Guid? UuidOf(int? id) => id is int key ? personById[key].Uuid : null;
         var personDtos = people
-            .Select(p => new OrgChartPersonDto(p.Id, p.CompanyUuid, p.EmployeeCode, Name(p), p.DesignationTitle, p.DepartmentUuid,
-                departmentById.TryGetValue(p.DepartmentId, out var d) ? d.Name : null, p.BranchName, managers[p.Id], reports[p.Id], team[p.Id],
+            .OrderBy(Name, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id)
+            .Select(p => new OrgChartPersonDto(p.Uuid, p.CompanyUuid, p.EmployeeCode, Name(p), p.DesignationTitle, p.DepartmentUuid,
+                departmentById.TryGetValue(p.DepartmentId, out var d) ? d.Name : null, p.BranchName, UuidOf(managers[p.Id]), reports[p.Id], team[p.Id],
                 personLevel[p.Id]))
-            .OrderBy(p => p.FullName, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id).ToList();
+            .ToList();
         var departmentDtos = departments
             .OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ThenBy(d => d.Id)
             .Select(d =>
             {
                 var head = d.HeadEmployeeId is int h && personById.TryGetValue(h, out var hp) && hp.CompanyId == d.CompanyId ? hp : null;
                 return new OrgChartDepartmentDto(d.Uuid, d.CompanyUuid, d.Code, d.Name, parents[d.Id] is int parent ? departmentById[parent].Uuid : null,
-                    head?.Id, head is null ? null : Name(head), own.GetValueOrDefault(d.Id), headcount[d.Id], departmentLevel[d.Id]);
+                    head?.Uuid, head is null ? null : Name(head), own.GetValueOrDefault(d.Id), headcount[d.Id], departmentLevel[d.Id]);
             })
             .ToList();
 

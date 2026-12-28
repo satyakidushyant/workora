@@ -13,7 +13,7 @@ public static class LeaveBalanceView
     /// inactive types only appear when a balance exists. Rows not yet stored have id 0.
     /// </summary>
     public static IReadOnlyList<LeaveBalanceDto> Build(
-        int employeeId,
+        Guid employeeId,
         int year,
         IEnumerable<LeaveType> leaveTypes,
         IEnumerable<LeaveBalance> balances,

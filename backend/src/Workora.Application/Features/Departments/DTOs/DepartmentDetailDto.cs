@@ -1,3 +1,4 @@
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Domain.Entities;
 
@@ -13,7 +14,7 @@ public record DepartmentDetailDto(
     string? CompanyName,
     string Code,
     string Name,
-    int? HeadEmployeeId,
+    Guid? HeadEmployeeId,
     Guid? ParentDepartmentId,
     string? ParentDepartmentName,
     IReadOnlyList<DesignationDto> Designations,
@@ -23,10 +24,11 @@ public record DepartmentDetailDto(
 {
     /// <summary>Maps a department loaded with its company, parent, sub-departments and designations.</summary>
     /// <param name="d">The department.</param>
+    /// <param name="heads">The uuids of the department heads, by employee key.</param>
     /// <returns>The DTO.</returns>
-    public static DepartmentDetailDto From(Department d) => new(d.Uuid, d.Company.Uuid, d.Company.Name, d.Code, d.Name, d.HeadEmployeeId,
+    public static DepartmentDetailDto From(Department d, IReadOnlyDictionary<int, Guid> heads) => new(d.Uuid, d.Company.Uuid, d.Company.Name, d.Code, d.Name, heads.Of(d.HeadEmployeeId),
         d.ParentDepartment?.Uuid, d.ParentDepartment?.Name,
         d.Designations.Select(x => DesignationDto.From(x, d)).ToList(),
-        d.SubDepartments.Select(s => DepartmentDto.From(s, d.Company, d)).ToList(),
+        d.SubDepartments.Select(s => DepartmentDto.From(s, d.Company, d, heads)).ToList(),
         d.IsActive, d.CreatedAt);
 }

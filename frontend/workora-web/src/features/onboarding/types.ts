@@ -70,7 +70,7 @@ export interface OnboardingItem {
 
 export interface Onboarding {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   employeeCode: string;
   departmentName: string | null;

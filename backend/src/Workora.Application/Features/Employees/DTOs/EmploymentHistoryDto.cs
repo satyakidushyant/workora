@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Employees.DTOs;
 public class EmploymentHistoryDto
 {
     /// <summary>Identifier.</summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>Effective transition date.</summary>
     public DateOnly EffectiveDate { get; set; }

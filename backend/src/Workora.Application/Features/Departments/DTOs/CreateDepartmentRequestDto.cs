@@ -7,5 +7,5 @@ public record CreateDepartmentRequestDto(
     Guid CompanyId,
     string Code,
     string Name,
-    int? HeadEmployeeId,
+    Guid? HeadEmployeeId,
     Guid? ParentDepartmentId);

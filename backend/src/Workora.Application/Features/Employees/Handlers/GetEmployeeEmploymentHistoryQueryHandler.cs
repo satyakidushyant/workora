@@ -38,7 +38,7 @@ public class GetEmployeeEmploymentHistoryQueryHandler : IRequestHandler<GetEmplo
             return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Fail(EmployeeMessages.NotFound);
         }
 
-        var rows = employee.EmploymentHistory.ToList();
+        var rows = EmploymentHistoryUuids.NewestFirst(employee.EmploymentHistory);
         var dtos = _mapper.Map<IReadOnlyList<EmploymentHistoryDto>>(rows);
         await EmploymentHistoryUuids.FillAsync(_ids, rows, dtos, cancellationToken);
         return ApiResponse<IReadOnlyList<EmploymentHistoryDto>>.Success(dtos);

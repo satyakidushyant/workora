@@ -69,7 +69,7 @@ public class GetTodayAttendanceStatusQueryHandler : IRequestHandler<GetTodayAtte
                 record = yesterday;
             }
         }
-        var dto = record != null ? _mapper.Map<AttendanceRecordDto>(record) : null;
+        var dto = record != null ? _mapper.ToDto(record, employee.Uuid) : null;
 
         return ApiResponse<AttendanceRecordDto?>.Success(dto);
     }

@@ -1,10 +1,11 @@
 using System.IO.Compression;
 using FluentAssertions;
+using Xunit;
 using Workora.Application.Common.Export;
 using Workora.Application.Features.Reports.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Reports;
 
@@ -18,7 +19,7 @@ public class ReportCalculatorTests
 
     private static ReportPersonEntry Person(int id, string hired, EmploymentStatus status = EmploymentStatus.Active, string? left = null,
         string department = "Engineering", int company = 1, Gender gender = Gender.Female, string? reason = null) =>
-        new(id, company, $"P{id}", "K", $"E{id}", department, "Pune", gender, EmploymentType.FullTime, status, DateOnly.Parse(hired),
+        new(id, FakeEntityIdResolver.Uuid(id), company, $"P{id}", "K", $"E{id}", department, "Pune", gender, EmploymentType.FullTime, status, DateOnly.Parse(hired),
             left == null ? null : DateOnly.Parse(left), reason, null);
 
     [Fact]
@@ -78,7 +79,7 @@ public class ReportCalculatorTests
         r.Months.Should().HaveCount(12);
         r.Months[2].Should().BeEquivalentTo(new { Month = 3, Opening = 13, Leavers = 1, Closing = 12 });
         r.ByDepartment.Should().ContainEquivalentOf(new { Label = "Sales", Opening = 1, Closing = 0, Leavers = 1, Rate = 200m });
-        r.LeaverList.Select(l => l.EmployeeId).Should().Equal(12, 11);
+        r.LeaverList.Select(l => l.EmployeeId).Should().Equal(FakeEntityIdResolver.Uuid(12), FakeEntityIdResolver.Uuid(11));
         r.LeaverList[1].Should().BeEquivalentTo(new { Voluntary = true, Reason = "Moved city", TenureMonths = 26 });
 
         ReportCalculator.Attrition(One, people, 2026, Today, Ist, showReasons: false).LeaverList.Should().OnlyContain(l => l.Reason == null);

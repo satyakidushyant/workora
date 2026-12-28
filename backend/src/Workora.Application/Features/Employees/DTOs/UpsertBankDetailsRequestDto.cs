@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Employees.DTOs;
 /// Request payload for adding or updating bank details.
 /// </summary>
 public record UpsertBankDetailsRequestDto(
-    int? Id,
+    Guid? Id,
     string BankName,
     string AccountNumber,
     string AccountHolderName,

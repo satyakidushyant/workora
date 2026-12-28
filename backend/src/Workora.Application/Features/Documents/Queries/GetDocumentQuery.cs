@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Documents.Queries;
 
 /// <summary>One document.</summary>
-public record GetDocumentQuery(int Id) : IRequest<ApiResponse<DocumentDto>>;
+public record GetDocumentQuery(Guid Id) : IRequest<ApiResponse<DocumentDto>>;

@@ -14,8 +14,8 @@ public class SwapEmployeeShiftsCommandValidator : AbstractValidator<SwapEmployee
     /// </summary>
     public SwapEmployeeShiftsCommandValidator()
     {
-        RuleFor(x => x.EmployeeId1).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployee1IDIsRequired);
-        RuleFor(x => x.EmployeeId2).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployee2IDIsRequired);
+        RuleFor(x => x.EmployeeId1).NotEmpty().WithMessage(ShiftMessages.ValidEmployee1IDIsRequired);
+        RuleFor(x => x.EmployeeId2).NotEmpty().WithMessage(ShiftMessages.ValidEmployee2IDIsRequired);
         RuleFor(x => x.EmployeeId2).NotEqual(x => x.EmployeeId1).WithMessage(ShiftMessages.ChooseTwoDifferentEmployees);
     }
 }

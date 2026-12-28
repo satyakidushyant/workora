@@ -68,16 +68,17 @@ public class TrainingEnrollmentCommandHandlers :
         if (program == null || !actor.CanSee(program)) return ApiResponse<TrainingProgramDetailDto>.Fail(TrainingMessages.ProgramNotFound);
         if (!actor.Actions(program, Today).Nominate) return NotAllowed();
 
+        var employeeIds = await _ids.IdsOrNoMatchAsync<Employee>(request.EmployeeIds, cancellationToken);
         if (!actor.CanManage)
         {
             // Managers nominate only their own reports, one by one.
-            if (request.DepartmentId.HasValue || request.EmployeeIds.Any(id => !actor.ReportIds.Contains(id)))
+            if (request.DepartmentId.HasValue || employeeIds.Any(id => !actor.ReportIds.Contains(id)))
                 return FieldFail("employeeIds", TrainingMessages.OnlyYourReports);
         }
 
-        var eligible = await _training.GetEligibleEmployeeIdsAsync(program.CompanyId, request.EmployeeIds,
+        var eligible = await _training.GetEligibleEmployeeIdsAsync(program.CompanyId, employeeIds,
             await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), cancellationToken);
-        if (request.EmployeeIds.Except(eligible).Any())
+        if (employeeIds.Except(eligible).Any())
             return FieldFail("employeeIds", TrainingMessages.ChooseEmployeesOfThisCompany);
         if (eligible.All(id => program.LiveEnrollmentOf(id) != null))
             return FieldFail("employeeIds", TrainingMessages.NobodyToNominate);

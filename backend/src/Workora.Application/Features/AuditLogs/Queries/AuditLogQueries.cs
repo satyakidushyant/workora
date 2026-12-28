@@ -16,14 +16,14 @@ public interface IAuditFilter
     /// <summary>Kind of record, e.g. Employee.</summary>
     string? EntityName { get; }
 
-    /// <summary>The record's id.</summary>
+    /// <summary>The record's id: its uuid, or its number for a record the API still knows by number.</summary>
     string? EntityId { get; }
 
     /// <summary>Created, Updated, Deleted, Restored, SupportAccess, SupportWrite.</summary>
     string? Action { get; }
 
     /// <summary>Who did it.</summary>
-    int? UserId { get; }
+    Guid? UserId { get; }
 
     /// <summary>Text in the person's email, the record or the values.</summary>
     string? SearchTerm { get; }
@@ -34,12 +34,12 @@ public interface IAuditFilter
 
 /// <summary>A page of the organization's audit entries, newest first.</summary>
 public sealed record GetAuditLogsQuery(DateOnly? From = null, DateOnly? To = null, string? EntityName = null, string? EntityId = null,
-    string? Action = null, int? UserId = null, string? SearchTerm = null, bool CurrentCompanyOnly = false, int PageNumber = 1, int PageSize = 25)
+    string? Action = null, Guid? UserId = null, string? SearchTerm = null, bool CurrentCompanyOnly = false, int PageNumber = 1, int PageSize = 25)
     : IAuditFilter, IRequest<ApiResponse<AuditLogPageDto>>;
 
 /// <summary>The matching entries (at most 10,000) as an Excel file.</summary>
 public sealed record ExportAuditLogsQuery(DateOnly? From = null, DateOnly? To = null, string? EntityName = null, string? EntityId = null,
-    string? Action = null, int? UserId = null, string? SearchTerm = null, bool CurrentCompanyOnly = false)
+    string? Action = null, Guid? UserId = null, string? SearchTerm = null, bool CurrentCompanyOnly = false)
     : IAuditFilter, IRequest<ApiResponse<AuditExportFile>>;
 
 /// <summary>One audit entry.</summary>

@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Employees.DTOs;
 public class EmergencyContactDto
 {
     /// <summary>Identifier.</summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>Contact name.</summary>
     public string Name { get; set; } = string.Empty;

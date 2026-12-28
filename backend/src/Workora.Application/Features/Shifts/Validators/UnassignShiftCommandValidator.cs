@@ -14,6 +14,6 @@ public class UnassignShiftCommandValidator : AbstractValidator<UnassignShiftComm
     /// </summary>
     public UnassignShiftCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(ShiftMessages.ValidEmployeeIDIsRequired);
     }
 }

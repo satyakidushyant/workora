@@ -13,10 +13,10 @@ public sealed record ShiftSlotDto(Guid ShiftId, string Name, string Code, TimeOn
 /// <summary>A swap request and what the caller may do with it.</summary>
 public sealed record ShiftSwapDto(
     int Id,
-    int RequesterId,
+    Guid RequesterId,
     string RequesterName,
     string RequesterCode,
-    int ColleagueId,
+    Guid ColleagueId,
     string ColleagueName,
     string ColleagueCode,
     DateOnly SwapDate,
@@ -39,7 +39,7 @@ public sealed record ShiftSwapDto(
 public sealed record ShiftSwapListDto(IReadOnlyList<ShiftSwapDto> Items, bool CanManage, bool CanAsk, int WaitingForMe);
 
 /// <summary>A colleague who works another shift that day.</summary>
-public sealed record SwapColleagueDto(int EmployeeId, string Name, string EmployeeCode, string? Department, ShiftSlotDto Shift);
+public sealed record SwapColleagueDto(Guid EmployeeId, string Name, string EmployeeCode, string? Department, ShiftSlotDto Shift);
 
 /// <summary>What the request form needs for a day.</summary>
 public sealed record ShiftSwapOptionsDto(DateOnly Date, DateOnly EarliestDate, DateOnly LatestDate, bool CanAsk, ShiftSlotDto? MyShift,

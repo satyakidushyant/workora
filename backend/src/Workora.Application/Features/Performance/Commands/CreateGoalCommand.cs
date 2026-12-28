@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Performance.Commands;
 public record CreateGoalCommand : GoalFields, IRequest<ApiResponse<GoalDto>>
 {
     /// <summary>Whose goal; empty for the caller.</summary>
-    public int? EmployeeId { get; init; }
+    public Guid? EmployeeId { get; init; }
 }

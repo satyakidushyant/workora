@@ -1,13 +1,14 @@
 using FluentAssertions;
+using Xunit;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.Payroll;
 
@@ -117,10 +118,10 @@ public class PayrollApprovalChainTests
     public void Levels_are_checked()
     {
         var validator = new SavePayrollApprovalLevelsCommandValidator();
-        Errors(validator, new PayrollApprovalLevelInput("HR", 1), new PayrollApprovalLevelInput(" hr ", 2)).Should().Contain(PayrollApprovalMessages.NamesRepeated);
-        Errors(validator, new PayrollApprovalLevelInput(" ", 1)).Should().Contain(PayrollApprovalMessages.NameRequired);
-        Errors(validator, new PayrollApprovalLevelInput(new string('a', 51), 1)).Should().Contain(PayrollApprovalMessages.NameTooLong);
-        Errors(validator, Enumerable.Range(1, 6).Select(i => new PayrollApprovalLevelInput($"L{i}", i)).ToArray()).Should().Contain(PayrollApprovalMessages.TooManyLevels);
+        Errors(validator, new PayrollApprovalLevelInput("HR", FakeEntityIdResolver.Uuid(1)), new PayrollApprovalLevelInput(" hr ", FakeEntityIdResolver.Uuid(2))).Should().Contain(PayrollApprovalMessages.NamesRepeated);
+        Errors(validator, new PayrollApprovalLevelInput(" ", FakeEntityIdResolver.Uuid(1))).Should().Contain(PayrollApprovalMessages.NameRequired);
+        Errors(validator, new PayrollApprovalLevelInput(new string('a', 51), FakeEntityIdResolver.Uuid(1))).Should().Contain(PayrollApprovalMessages.NameTooLong);
+        Errors(validator, Enumerable.Range(1, 6).Select(i => new PayrollApprovalLevelInput($"L{i}", FakeEntityIdResolver.Uuid(i))).ToArray()).Should().Contain(PayrollApprovalMessages.TooManyLevels);
         Errors(validator).Should().BeEmpty("an empty chain removes the levels");
 
         var sendBack = new SendBackPayrollRunCommandValidator();

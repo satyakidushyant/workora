@@ -15,7 +15,7 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
     public UpdateUserCommandValidator()
     {
         RuleFor(x => x.Id)
-            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
+            .NotEmpty().WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage(UserMessages.FirstNameIsRequired)

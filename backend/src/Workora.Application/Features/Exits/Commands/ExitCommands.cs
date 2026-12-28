@@ -12,7 +12,7 @@ public sealed record ResignCommand(DateOnly LastWorkingDay, string? Reason) : IR
 public sealed record WithdrawMyResignationCommand : IRequest<ApiResponse<MyExitDto>>;
 
 /// <summary>HR starts an exit: a resignation received another way, or a termination. It goes straight to clearance.</summary>
-public sealed record StartExitCommand(int EmployeeId, ExitType Type, DateOnly LastWorkingDay, string? Reason) : IRequest<ApiResponse<ExitDto>>;
+public sealed record StartExitCommand(Guid EmployeeId, ExitType Type, DateOnly LastWorkingDay, string? Reason) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>HR accepts a resignation with the agreed last working day.</summary>
 public sealed record AcceptExitCommand(int Id, DateOnly LastWorkingDay, string? Note) : IRequest<ApiResponse<ExitDto>>;

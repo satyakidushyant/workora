@@ -7,4 +7,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Documents.Commands;
 
 /// <summary>Puts a new file in place of a document's file.</summary>
-public record ReplaceDocumentFileCommand(int Id, UploadedFile? File) : IRequest<ApiResponse<DocumentDto>>;
+public record ReplaceDocumentFileCommand(Guid Id, UploadedFile? File) : IRequest<ApiResponse<DocumentDto>>;

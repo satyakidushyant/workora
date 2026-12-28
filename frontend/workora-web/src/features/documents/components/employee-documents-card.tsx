@@ -10,7 +10,7 @@ import { DocumentList } from './document-list';
 import { DocumentModal } from './document-modal';
 
 /** One employee's documents, on their profile. Hidden when the caller may not see them. */
-export function EmployeeDocumentsCard({ employeeId, firstName }: { employeeId: number; firstName: string }) {
+export function EmployeeDocumentsCard({ employeeId, firstName }: { employeeId: string; firstName: string }) {
   const { data, error } = useEmployeeDocuments(employeeId, true);
   const [uploading, setUploading] = useState(false);
   if (error) return null;

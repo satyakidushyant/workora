@@ -32,7 +32,7 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AssignSalaryStructureCommand request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
@@ -62,20 +62,20 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
             return ApiResponse<bool>.Fail(ended, [new FieldError("EffectiveFrom", ended)]);
         }
 
-        if (await _salaryStructureRepository.HasAssignmentStartingFromAsync(request.EmployeeId, request.EffectiveFrom, cancellationToken))
+        if (await _salaryStructureRepository.HasAssignmentStartingFromAsync(employee.Id, request.EffectiveFrom, cancellationToken))
         {
             const string later = "A salary already starts on or after this date. Choose a later date.";
             return ApiResponse<bool>.Fail(later, [new FieldError("EffectiveFrom", later)]);
         }
 
-        var activeAssignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(request.EmployeeId, request.EffectiveFrom, cancellationToken);
+        var activeAssignment = await _salaryStructureRepository.GetActiveEmployeeAssignmentAsync(employee.Id, request.EffectiveFrom, cancellationToken);
         if (activeAssignment != null)
         {
             activeAssignment.EndAssignment(request.EffectiveFrom.AddDays(-1));
         }
 
         var assignment = EmployeeSalaryAssignment.Create(
-            request.EmployeeId,
+            employee.Id,
             request.SalaryStructureId,
             request.BaseSalary,
             request.EffectiveFrom,

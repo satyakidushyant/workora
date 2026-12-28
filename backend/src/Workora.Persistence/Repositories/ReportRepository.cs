@@ -38,7 +38,7 @@ public class ReportRepository : IReportRepository
     /// <inheritdoc />
     public async Task<IReadOnlyList<ReportPersonEntry>> GetPeopleAsync(IReadOnlyCollection<int> companyIds, int? managerId, CancellationToken cancellationToken = default) =>
         await People(companyIds, managerId)
-            .Select(e => new ReportPersonEntry(e.Id, e.CompanyId, e.FirstName, e.LastName, e.EmployeeCode, e.Department.Name, e.Branch.Name,
+            .Select(e => new ReportPersonEntry(e.Id, e.Uuid, e.CompanyId, e.FirstName, e.LastName, e.EmployeeCode, e.Department.Name, e.Branch.Name,
                 e.Gender, e.EmploymentType, e.EmploymentStatus, e.HireDate, e.TerminationDate, e.TerminationReason, e.UpdatedAt))
             .ToListAsync(cancellationToken);
 

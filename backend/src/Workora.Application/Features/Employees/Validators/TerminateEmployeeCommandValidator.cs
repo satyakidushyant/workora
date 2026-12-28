@@ -14,6 +14,6 @@ public class TerminateEmployeeCommandValidator : AbstractValidator<TerminateEmpl
     /// </summary>
     public TerminateEmployeeCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
     }
 }

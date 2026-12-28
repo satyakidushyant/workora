@@ -18,6 +18,6 @@ public record CreateUserCommand(
     string FirstName,
     string LastName,
     string Password,
-    int? EmployeeId = null,
-    int? RoleId = null
+    Guid? EmployeeId = null,
+    Guid? RoleId = null
 ) : IRequest<ApiResponse<UserDto>>;

@@ -85,7 +85,7 @@ function AssignModal({ ticket, open, onOpenChange }: { ticket: Ticket; open: boo
   const [formError, setFormError] = useState<string | null>(null);
   const { control, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<AssignForm>({ resolver: zodResolver(assignSchema) });
 
-  useEffect(() => { if (open) { reset({ assigneeId: undefined as unknown as number }); setFormError(null); } }, [open, reset]);
+  useEffect(() => { if (open) { reset({ assigneeId: undefined as unknown as string }); setFormError(null); } }, [open, reset]);
 
   const onSubmit = async (v: AssignForm) => {
     setFormError(null);

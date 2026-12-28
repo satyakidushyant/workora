@@ -7,5 +7,5 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Documents.Commands;
 
 /// <summary>Changes a document's details.</summary>
-public record UpdateDocumentCommand(int Id, string Title, DocumentCategory Category, DateOnly? IssueDate, DateOnly? ExpiryDate, bool IsShared)
+public record UpdateDocumentCommand(Guid Id, string Title, DocumentCategory Category, DateOnly? IssueDate, DateOnly? ExpiryDate, bool IsShared)
     : IRequest<ApiResponse<DocumentDto>>;

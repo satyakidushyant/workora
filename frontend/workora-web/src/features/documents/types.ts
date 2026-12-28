@@ -21,9 +21,9 @@ export interface DocumentActions {
 }
 
 export interface DocumentRecord {
-  id: number;
+  id: string;
   /** Null for a company document. */
-  employeeId: number | null;
+  employeeId: string | null;
   employeeName: string | null;
   employeeCode: string | null;
   title: string;
@@ -72,7 +72,7 @@ export interface DocumentQuery {
   pageNumber: number;
   pageSize: number;
   searchTerm?: string;
-  employeeId?: number;
+  employeeId?: string;
   companyOnly?: boolean;
   category?: DocumentCategoryCode;
   status?: DocumentStatusCode;
@@ -89,5 +89,5 @@ export interface DocumentInput {
 
 export interface DocumentUpload extends DocumentInput {
   /** Null for a company document. */
-  employeeId: number | null;
+  employeeId: string | null;
 }

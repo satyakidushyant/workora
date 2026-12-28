@@ -25,5 +25,5 @@ public record GetTeamTasksQuery : PagedQueryBase, IRequest<ApiResponse<TaskPageD
     public TaskPriority? Priority { get; init; }
 
     /// <summary>One assignee.</summary>
-    public int? AssigneeId { get; init; }
+    public Guid? AssigneeId { get; init; }
 }

@@ -57,9 +57,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The unique identifier of the user.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The user detail DTO.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Users.View)]
-    public async Task<ApiResponse<UserDetailDto>> GetUserById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<UserDetailDto>> GetUserById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetUserByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -80,9 +80,9 @@ public class UsersController : ControllerBase
     /// <param name="dto">The update request parameters.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated user summary.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Users.Update)]
-    public async Task<ApiResponse<UserDto>> UpdateUser(int id, [FromBody] UpdateUserRequestDto dto, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<UserDto>> UpdateUser(Guid id, [FromBody] UpdateUserRequestDto dto, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateUserCommand(id, dto.FirstName, dto.LastName, dto.EmployeeId), cancellationToken);
 
     /// <summary>
@@ -91,9 +91,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("{id:int}/deactivate")]
+    [HttpPatch("{id:guid}/deactivate")]
     [Authorize(Policy = PolicyNames.Users.Deactivate)]
-    public async Task<ApiResponse<bool>> DeactivateUser(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeactivateUser(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeactivateUserCommand(id), cancellationToken);
 
     /// <summary>
@@ -102,9 +102,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("{id:int}/activate")]
+    [HttpPatch("{id:guid}/activate")]
     [Authorize(Policy = PolicyNames.Users.Deactivate)]
-    public async Task<ApiResponse<bool>> ActivateUser(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> ActivateUser(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ActivateUserCommand(id), cancellationToken);
 
     /// <summary>
@@ -113,9 +113,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The target user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("{id:int}/unlock")]
+    [HttpPatch("{id:guid}/unlock")]
     [Authorize(Policy = PolicyNames.Users.Deactivate)]
-    public async Task<ApiResponse<bool>> UnlockUser(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> UnlockUser(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UnlockUserCommand(id), cancellationToken);
 
     /// <summary>
@@ -125,9 +125,9 @@ public class UsersController : ControllerBase
     /// <param name="dto">The role assignment parameters.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("{id:int}/roles")]
+    [HttpPost("{id:guid}/roles")]
     [Authorize(Policy = PolicyNames.Users.AssignRoles)]
-    public async Task<ApiResponse<bool>> AssignRoles(int id, [FromBody] AssignRolesDto dto, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> AssignRoles(Guid id, [FromBody] AssignRolesDto dto, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AssignUserRolesCommand(id, dto.RoleIds), cancellationToken);
 
     /// <summary>
@@ -136,9 +136,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the user's companies.</returns>
-    [HttpGet("{id:int}/company-access")]
+    [HttpGet("{id:guid}/company-access")]
     [Authorize(Policy = PolicyNames.Users.View)]
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> GetCompanyAccess(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetUserCompanyAccessQuery(id), cancellationToken);
 
     /// <summary>
@@ -148,9 +148,9 @@ public class UsersController : ControllerBase
     /// <param name="request">The companies the user may use.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the user's companies.</returns>
-    [HttpPut("{id:int}/company-access")]
+    [HttpPut("{id:guid}/company-access")]
     [Authorize(Policy = PolicyNames.Users.AssignRoles)]
-    public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(int id, [FromBody] SetUserCompanyAccessRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<List<UserCompanyAccessDto>>> SetCompanyAccess(Guid id, [FromBody] SetUserCompanyAccessRequest request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetUserCompanyAccessCommand(id, request.CompanyUuids, request.DefaultCompanyUuid), cancellationToken);
 
     /// <summary>
@@ -159,9 +159,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Users.Delete)]
-    public async Task<ApiResponse<bool>> DeleteUser(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteUser(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteUserCommand(id), cancellationToken);
 
     /// <summary>
@@ -171,9 +171,9 @@ public class UsersController : ControllerBase
     /// <param name="dto">The password reset request parameters.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("{id:int}/reset-password")]
+    [HttpPost("{id:guid}/reset-password")]
     [Authorize(Policy = PolicyNames.Users.Manage)]
-    public async Task<ApiResponse<bool>> AdminResetPassword(int id, [FromBody] AdminResetPasswordRequestDto dto, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> AdminResetPassword(Guid id, [FromBody] AdminResetPasswordRequestDto dto, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AdminResetPasswordCommand(id, dto.NewPassword), cancellationToken);
 
     /// <summary>
@@ -182,9 +182,9 @@ public class UsersController : ControllerBase
     /// <param name="id">The user ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("{id:int}/send-password-link")]
+    [HttpPost("{id:guid}/send-password-link")]
     [Authorize(Policy = PolicyNames.Users.Manage)]
-    public async Task<ApiResponse<bool>> SendPasswordLink(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> SendPasswordLink(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SendPasswordLinkCommand(id), cancellationToken);
 
     #endregion

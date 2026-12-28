@@ -16,17 +16,19 @@ public class PayrollMappingProfile : Profile
     public PayrollMappingProfile()
     {
         CreateMap<SalaryComponent, SalaryComponentDto>();
-        // Company and branch uuids are set after mapping (PayrollUuids), as runs and structures have no company navigation.
+        // Company, branch, employee and approver uuids are set after mapping (PayrollUuids or the handler), as the rows hold only the keys.
         CreateMap<SalaryStructure, SalaryStructureDto>()
             .ForCtorParam(nameof(SalaryStructureDto.CompanyId), opt => opt.MapFrom(_ => Guid.Empty))
             .ForMember(d => d.Components, opt => opt.MapFrom(s => s.Components));
 
         CreateMap<EmployeeSalaryAssignment, EmployeeSalaryAssignmentDto>()
+            .ForCtorParam(nameof(EmployeeSalaryAssignmentDto.EmployeeId), opt => opt.MapFrom(_ => Guid.Empty))
             .ForCtorParam(nameof(EmployeeSalaryAssignmentDto.SalaryStructureName), opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Name : string.Empty))
             .ForCtorParam(nameof(EmployeeSalaryAssignmentDto.Components), opt => opt.MapFrom(s => s.SalaryStructure != null ? s.SalaryStructure.Components : new List<SalaryComponent>()));
 
         CreateMap<PayslipItem, PayslipItemDto>();
         CreateMap<Payslip, PayslipDto>()
+            .ForCtorParam(nameof(PayslipDto.EmployeeId), opt => opt.MapFrom(_ => Guid.Empty))
             .ForCtorParam(nameof(PayslipDto.PeriodMonth), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodMonth : 0))
             .ForCtorParam(nameof(PayslipDto.PeriodYear), opt => opt.MapFrom(s => s.PayrollRun != null ? s.PayrollRun.PeriodYear : 0))
             .ForCtorParam(nameof(PayslipDto.IsOffCycle), opt => opt.MapFrom(s => s.PayrollRun != null && s.PayrollRun.RunType == PayrollRunType.OffCycle))
@@ -34,12 +36,14 @@ public class PayrollMappingProfile : Profile
 
         CreateMap<PayrollRun, PayrollRunDto>()
             .ForCtorParam(nameof(PayrollRunDto.CompanyId), opt => opt.MapFrom(_ => Guid.Empty))
+            .ForCtorParam(nameof(PayrollRunDto.ApprovedBy), opt => opt.MapFrom(_ => (Guid?)null))
             .ForCtorParam(nameof(PayrollRunDto.BranchId), opt => opt.MapFrom(_ => (Guid?)null))
             .ForCtorParam(nameof(PayrollRunDto.TotalEmployees), opt => opt.MapFrom(s => s.Payslips.Count))
             .ForCtorParam(nameof(PayrollRunDto.BranchName), opt => opt.MapFrom(s => s.Branch != null ? s.Branch.Name : null))
             .ForMember(d => d.EmployeesWithoutSalary, opt => opt.Ignore());
         CreateMap<PayrollRun, PayrollRunDetailDto>()
             .ForCtorParam(nameof(PayrollRunDetailDto.CompanyId), opt => opt.MapFrom(_ => Guid.Empty))
+            .ForCtorParam(nameof(PayrollRunDetailDto.ApprovedBy), opt => opt.MapFrom(_ => (Guid?)null))
             .ForCtorParam(nameof(PayrollRunDetailDto.BranchId), opt => opt.MapFrom(_ => (Guid?)null))
             .ForCtorParam(nameof(PayrollRunDetailDto.BranchName), opt => opt.MapFrom(s => s.Branch != null ? s.Branch.Name : null))
             .ForMember(d => d.Payslips, opt => opt.MapFrom(s => s.Payslips))

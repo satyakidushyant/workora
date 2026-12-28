@@ -28,7 +28,7 @@ public class GetRoleByIdQueryHandler : IRequestHandler<GetRoleByIdQuery, ApiResp
     /// <inheritdoc />
     public async Task<ApiResponse<RoleDetailDto>> Handle(GetRoleByIdQuery request, CancellationToken cancellationToken)
     {
-        var role = await _roleRepository.GetByIdWithPermissionsAsync(request.Id, cancellationToken);
+        var role = await _roleRepository.GetByUuidWithPermissionsAsync(request.Id, cancellationToken);
         if (role == null)
         {
             return ApiResponse<RoleDetailDto>.Fail(RoleMessages.NotFound);

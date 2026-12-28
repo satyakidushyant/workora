@@ -11,7 +11,7 @@ public class StartOnboardingCommandValidator : AbstractValidator<StartOnboarding
     /// <summary>Initializes a new instance of the <see cref="StartOnboardingCommandValidator"/> class.</summary>
     public StartOnboardingCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(OnboardingMessages.ChooseEmployeeOfThisCompany);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(OnboardingMessages.ChooseEmployeeOfThisCompany);
         RuleFor(x => x.StartDate).NotEqual(default(DateOnly)).WithMessage(OnboardingMessages.StartDateIsRequired);
     }
 }

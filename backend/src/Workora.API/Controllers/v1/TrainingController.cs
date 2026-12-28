@@ -134,7 +134,7 @@ public class TrainingController : ControllerBase
     [HttpPost("programs/{id:int}/nominate")]
     [Authorize]
     public async Task<ApiResponse<TrainingProgramDetailDto>> Nominate(int id, [FromBody] NominateForTrainingRequest body, CancellationToken cancellationToken = default)
-        => await _mediator.Send(new NominateForTrainingCommand(id, body.EmployeeIds ?? Array.Empty<int>(), body.DepartmentId), cancellationToken);
+        => await _mediator.Send(new NominateForTrainingCommand(id, body.EmployeeIds ?? Array.Empty<Guid>(), body.DepartmentId), cancellationToken);
 
     /// <summary>
     /// Signs the caller up for an open program that takes sign-ups.
@@ -200,9 +200,9 @@ public class TrainingController : ControllerBase
     /// <param name="employeeId">The employee id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the employee's programs.</returns>
-    [HttpGet("employee/{employeeId:int}")]
+    [HttpGet("employee/{employeeId:guid}")]
     [Authorize]
-    public async Task<ApiResponse<IReadOnlyList<TrainingRecordDto>>> GetForEmployee(int employeeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<TrainingRecordDto>>> GetForEmployee(Guid employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeTrainingQuery(employeeId), cancellationToken);
     #endregion
 }

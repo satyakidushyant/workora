@@ -9,6 +9,6 @@ namespace Workora.Application.Features.Leave.Queries;
 /// <paramref name="Date"/> falls in, else of the current one.
 /// </summary>
 public record GetLeaveBalancesQuery(
-    int EmployeeId,
+    Guid EmployeeId,
     int Year,
     DateOnly? Date = null) : IRequest<ApiResponse<IReadOnlyList<LeaveBalanceDto>>>;

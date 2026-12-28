@@ -6,14 +6,17 @@ import { use } from 'react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
+import { isUuid } from '@workora/shared/lib/ids';
 import { UserAccountCard, UserCompanyAccessCard, UserProfileCard, UserRolesCard } from '@/features/users/components/user-sections';
 import { RecordHistory } from '@/features/audit/components/record-history';
 import { useUser } from '@/features/users/hooks/useUsers';
 
 export default function UserDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data: user, error, isLoading, mutate } = useUser(Number(id));
+  const { data: user, error, isLoading, mutate } = useUser(id);
 
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/users" listLabel="Users" />;
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !user) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-56" /></div>;
 

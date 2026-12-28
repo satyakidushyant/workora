@@ -123,7 +123,7 @@ public static class StatutoryRules
 
         return new StatutoryRowDto(
             payslip.Id,
-            payslip.EmployeeId,
+            employee?.Uuid ?? Guid.Empty,
             payslip.EmployeeCode,
             payslip.EmployeeName,
             employee?.Pan,

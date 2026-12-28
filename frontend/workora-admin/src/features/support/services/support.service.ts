@@ -29,10 +29,10 @@ export const supportService = {
   list: async <T>(t: Target, path: string, q: PageQuery) =>
     unwrap(await api.get<ApiResponse<PagedResult<T>>>(path, { params: q, support: t })),
   /** Fix-it actions; they need a support view opened with Allow changes. Each returns the server's message. */
-  unlock: async (t: Target, userId: number) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/unlock`, undefined, write(t))),
-  activate: async (t: Target, userId: number) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/activate`, undefined, write(t))),
-  deactivate: async (t: Target, userId: number) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/deactivate`, undefined, write(t))),
-  sendPasswordLink: async (t: Target, userId: number) =>
+  unlock: async (t: Target, userId: string) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/unlock`, undefined, write(t))),
+  activate: async (t: Target, userId: string) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/activate`, undefined, write(t))),
+  deactivate: async (t: Target, userId: string) => messageOf(await api.patch<ApiResponse<boolean>>(`/api/v1/users/${userId}/deactivate`, undefined, write(t))),
+  sendPasswordLink: async (t: Target, userId: string) =>
     messageOf(await api.post<ApiResponse<boolean>>(`/api/v1/users/${userId}/send-password-link`, undefined, write(t))),
   log: async (t: Target, pageNumber: number) =>
     unwrap(await api.get<ApiResponse<PagedResult<SupportAccessLog>>>('/api/v1/tenant/support-access-log', { params: { pageNumber, pageSize: 10 }, support: t })),

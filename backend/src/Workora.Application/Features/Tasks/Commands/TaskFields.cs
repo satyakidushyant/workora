@@ -18,5 +18,5 @@ public abstract record TaskFields
     public DateOnly DueDate { get; init; }
 
     /// <summary>Who does it; empty for the caller.</summary>
-    public int? AssigneeId { get; init; }
+    public Guid? AssigneeId { get; init; }
 }

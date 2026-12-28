@@ -8,8 +8,10 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, PageHeader, Stat } from '@workora/shared/components/ui/card';
 import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
 import { Input } from '@workora/shared/components/ui/input';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { AttendanceBadge } from '@/features/attendance/components/attendance-status';
 import { MarkAttendanceModal, type MarkTarget } from '@/features/attendance/components/mark-attendance-modal';
@@ -25,7 +27,7 @@ export default function EmployeeAttendancePage() {
   const params = useParams<{ id: string }>();
   const search = useSearchParams();
   const router = useRouter();
-  const id = Number(params.id);
+  const id = params.id;
   const initial = search.get('month');
   const [month, setMonth] = useState(initial && /^\d{4}-\d{2}$/.test(initial) ? initial : currentMonth());
   const { year, month: m, start, end } = monthRange(month);
@@ -47,6 +49,8 @@ export default function EmployeeAttendancePage() {
     const byDate = new Map(records.map((r) => [r.attendanceDate, r]));
     return daysBetween(from, to).reverse().map((date) => ({ date, record: byDate.get(date) ?? null }));
   }, [records, employee, start, lastDay]);
+
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/attendance" listLabel="Daily register" />;
 
   const changeMonth = (value: string) => {
     setMonth(value);

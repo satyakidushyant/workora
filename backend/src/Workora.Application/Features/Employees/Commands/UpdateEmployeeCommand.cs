@@ -9,13 +9,13 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to update an employee profile by administrative personnel.
 /// </summary>
 public record UpdateEmployeeCommand(
-    int Id,
+    Guid Id,
     string FirstName,
     string LastName,
     string? Phone,
     DateOnly DateOfBirth,
     Gender Gender,
     MaritalStatus MaritalStatus,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Address,
     uint? Version = null) : IRequest<ApiResponse<EmployeeDto>>;

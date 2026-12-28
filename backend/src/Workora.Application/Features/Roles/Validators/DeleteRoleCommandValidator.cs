@@ -14,6 +14,6 @@ public class DeleteRoleCommandValidator : AbstractValidator<DeleteRoleCommand>
     /// </summary>
     public DeleteRoleCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(RoleMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(RoleMessages.ValidIdIsRequired);
     }
 }

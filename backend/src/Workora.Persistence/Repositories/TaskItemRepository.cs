@@ -28,6 +28,7 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
     public async Task<IReadOnlyList<TaskItem>> GetAssignedToAsync(int employeeId, CancellationToken cancellationToken = default) =>
         await OpenFirst(_dbContext.Set<TaskItem>().AsNoTracking()
             .Include(t => t.AssignedToEmployee)
+            .Include(t => t.CreatedByEmployee)
             .Where(t => t.AssignedToEmployeeId == employeeId))
             .Take(500).ToListAsync(cancellationToken);
 
@@ -35,6 +36,7 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
     public async Task<IReadOnlyList<TaskItem>> GetCreatedByAsync(Guid userUuid, int? exceptAssigneeId, CancellationToken cancellationToken = default) =>
         await OpenFirst(_dbContext.Set<TaskItem>().AsNoTracking()
             .Include(t => t.AssignedToEmployee)
+            .Include(t => t.CreatedByEmployee)
             .Where(t => t.CreatedBy == userUuid && t.AssignedToEmployeeId != (exceptAssigneeId ?? 0)))
             .Take(500).ToListAsync(cancellationToken);
 
@@ -76,7 +78,7 @@ public class TaskItemRepository : GenericRepository<TaskItem>, ITaskItemReposito
         }
 
         var total = await q.CountAsync(cancellationToken);
-        var items = await OpenFirst(q.Include(t => t.AssignedToEmployee))
+        var items = await OpenFirst(q.Include(t => t.AssignedToEmployee).Include(t => t.CreatedByEmployee))
             .Skip((pageNumber - 1) * pageSize).Take(pageSize).ToListAsync(cancellationToken);
         return (items, total);
     }

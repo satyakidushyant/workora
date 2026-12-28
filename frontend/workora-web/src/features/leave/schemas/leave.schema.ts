@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalUuidRef } from '@workora/shared/validations/ids';
 import { LeaveMessages } from '@/features/leave/messages';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, LeaveMessages.ChooseDate);
@@ -25,7 +26,7 @@ export type LeaveTypeForm = z.infer<typeof leaveTypeSchema>;
 
 export const applyLeaveSchema = z
   .object({
-    employeeId: z.number().int().positive().nullable(),
+    employeeId: optionalUuidRef,
     forSomeoneElse: z.boolean(),
     leaveTypeId: z.number({ error: LeaveMessages.ChooseLeaveType }).int().positive(LeaveMessages.ChooseLeaveType),
     startDate: date,

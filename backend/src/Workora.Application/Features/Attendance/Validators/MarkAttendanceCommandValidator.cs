@@ -17,7 +17,7 @@ public class MarkAttendanceCommandValidator : AbstractValidator<MarkAttendanceCo
     /// </summary>
     public MarkAttendanceCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(AttendanceMessages.ChooseEmployee);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(AttendanceMessages.ChooseEmployee);
         RuleFor(x => x.Status).IsInEnum().WithMessage(AttendanceMessages.ChooseStatus);
         RuleFor(x => x.Remarks).MaximumLength(500);
         RuleFor(x => x.Date)

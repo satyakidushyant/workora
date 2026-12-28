@@ -2,7 +2,7 @@ export const AssetStatus = { 1: 'Available', 2: 'Assigned', 3: 'In repair', 4: '
 export type AssetStatusCode = 1 | 2 | 3 | 4;
 
 export interface AssetHolder {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   since: string;
@@ -24,7 +24,7 @@ export interface Asset {
 
 export interface AssetAssignment {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   assignedDate: string;
@@ -119,7 +119,7 @@ export interface AssetQuery {
   pageSize: number;
   status?: AssetStatusCode;
   category?: string;
-  employeeId?: number;
+  employeeId?: string;
   searchTerm?: string;
 }
 

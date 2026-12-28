@@ -15,6 +15,8 @@ export const CommonMessages = {
   CannotReachServer: 'Cannot reach the server',
   CheckYourConnectionAndTry: 'Check your connection and try again.',
   WorkoraAPIIsNotReachable: 'The Workora API is not reachable.',
+  NothingHere: 'Nothing found here',
+  LinkOutOfDate: 'The link is out of date or not complete. Open the record from its list instead.',
 } as const;
 
 /** User-facing auth messages: toasts and form validation. */

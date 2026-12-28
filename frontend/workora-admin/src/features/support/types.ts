@@ -8,7 +8,8 @@ export interface SupportCompany {
 }
 
 export interface SupportEmployee {
-  uuid: string;
+  /** The uuid. */
+  id: string;
   employeeCode: string;
   fullName: string;
   email: string;
@@ -21,8 +22,8 @@ export interface SupportEmployee {
 }
 
 export interface SupportUser {
-  id: number;
-  uuid: string;
+  /** The uuid. */
+  id: string;
   email: string;
   fullName: string;
   companyName: string | null;

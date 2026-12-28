@@ -38,6 +38,16 @@ public class RoleRepository : GenericRepository<Role>, IRoleRepository
     }
 
     /// <inheritdoc />
+    public async Task<Role?> GetByUuidWithPermissionsAsync(Guid uuid, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Roles
+            .Include(r => r.RolePermissions)
+            .ThenInclude(rp => rp.Permission)
+            .Include(r => r.UserRoles) // RoleDetailDto.UserCount, same as the list query
+            .FirstOrDefaultAsync(r => r.Uuid == uuid, cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> IsNameUniqueAsync(string name, int? excludeRoleId = null, CancellationToken cancellationToken = default)
     {
         var normalized = name.Trim().ToLower();

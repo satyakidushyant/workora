@@ -17,6 +17,6 @@ describe('helpdesk schemas', () => {
     expect(resolveSchema.safeParse({ comment: '' }).success).toBe(false);
     expect(reopenSchema.safeParse({ comment: 'Still broken' }).success).toBe(true);
     expect(assignSchema.safeParse({ assigneeId: undefined }).success).toBe(false);
-    expect(assignSchema.safeParse({ assigneeId: 4 }).success).toBe(true);
+    expect(assignSchema.safeParse({ assigneeId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3' }).success).toBe(true);
   });
 });

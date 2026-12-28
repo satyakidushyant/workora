@@ -134,7 +134,7 @@ public static class ReportCalculator
         var total = Group(string.Empty, rows);
         var left = started ? rows.Where(r => r.Exit >= yearStart && r.Exit <= yearEnd).ToList() : new();
         var leaverList = left.OrderByDescending(r => r.Exit).ThenBy(r => r.Person.FirstName).Take(ReportLimits.MaxLeaversListed)
-            .Select(r => new LeaverDto(r.Person.Id, $"{r.Person.FirstName} {r.Person.LastName}".Trim(), r.Person.EmployeeCode, r.Person.DepartmentName,
+            .Select(r => new LeaverDto(r.Person.Uuid, $"{r.Person.FirstName} {r.Person.LastName}".Trim(), r.Person.EmployeeCode, r.Person.DepartmentName,
                 r.Person.HireDate, r.Exit!.Value, r.Person.Status == EmploymentStatus.Resigned, showReasons ? r.Person.TerminationReason : null,
                 MonthsBetween(r.Person.HireDate, r.Exit.Value)))
             .ToList();

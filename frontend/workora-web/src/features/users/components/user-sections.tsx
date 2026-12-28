@@ -100,13 +100,13 @@ export function UserRolesCard({ user }: { user: UserDetail }) {
   const mayChangeOwner = canChangeOwnerRole(useSessionStore((s) => s.me?.roles));
   const { data: roles, error, isLoading, mutate } = useRoles();
   const current = useMemo(() => new Set(roles?.filter((r) => user.roles.includes(r.name)).map((r) => r.id) ?? []), [roles, user.roles]);
-  const [selected, setSelected] = useState<Set<number>>(current);
+  const [selected, setSelected] = useState<Set<string>>(current);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => setSelected(new Set(current)), [current]);
 
   const dirty = selected.size !== current.size || [...selected].some((id) => !current.has(id));
-  const toggle = (id: number) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const save = async () => {
     setSaving(true);

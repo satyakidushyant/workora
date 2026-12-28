@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Employees.DTOs;
 public class BankDetailDto
 {
     /// <summary>Identifier.</summary>
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 
     /// <summary>Bank institution name.</summary>
     public string BankName { get; set; } = string.Empty;

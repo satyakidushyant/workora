@@ -2,6 +2,7 @@ using FluentAssertions;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 
 namespace Workora.Application.UnitTests.Features.Leave;
@@ -100,9 +101,10 @@ public class LeaveRulesTests
         var stored = LeaveBalance.Create(7, 10, 2026, 15);
         stored.ReserveDays(2);
 
-        var rows = LeaveBalanceView.Build(7, 2026, [sick, annual, old], [stored]);
+        var rows = LeaveBalanceView.Build(FakeEntityIdResolver.Uuid(7), 2026, [sick, annual, old], [stored]);
 
         rows.Select(r => r.LeaveTypeCode).Should().Equal("AL", "SL");
+        rows.Should().OnlyContain(r => r.EmployeeId == FakeEntityIdResolver.Uuid(7));
         rows[0].AllocatedDays.Should().Be(15);
         rows[0].AvailableDays.Should().Be(13);
         rows[1].Id.Should().Be(0);

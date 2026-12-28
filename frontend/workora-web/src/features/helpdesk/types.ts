@@ -28,10 +28,10 @@ export interface Ticket {
   category: TicketCategoryCode;
   priority: TicketPriorityCode;
   status: TicketStatusCode;
-  raisedById: number;
+  raisedById: string;
   raisedByCode: string;
   raisedByName: string;
-  assigneeId: number | null;
+  assigneeId: string | null;
   assigneeName: string | null;
   resolutionNotes: string | null;
   createdAt: string;

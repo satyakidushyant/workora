@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// Command to assign a shift to an employee.
 /// </summary>
 public record AssignShiftCommand(
-    int EmployeeId,
+    Guid EmployeeId,
     Guid ShiftId,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo) : IRequest<ApiResponse<bool>>;

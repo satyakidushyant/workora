@@ -11,6 +11,9 @@ public interface IDocumentRepository : IRepository<Document>
     /// <summary>A document with its employee, tracked.</summary>
     Task<Document?> GetDetailAsync(int id, CancellationToken cancellationToken = default);
 
+    /// <summary>A document by uuid with its employee, tracked; null when there is none the caller can see.</summary>
+    Task<Document?> GetDetailAsync(Guid uuid, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// A page of the company's documents (employees loaded), latest first.
     /// <paramref name="sharedOnly"/> limits it to company documents shown to everyone; <paramref name="companyOnly"/> to company documents.

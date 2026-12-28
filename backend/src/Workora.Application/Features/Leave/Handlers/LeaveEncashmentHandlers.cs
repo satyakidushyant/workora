@@ -100,7 +100,7 @@ public class LeaveEncashmentHandlers :
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
     private static LeaveEncashmentDto ToDto(LeaveEncashment e, Caller c, LeaveYear leaveYear) => new(
-        e.Id, e.EmployeeId, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveTypeId, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
+        e.Id, e.Employee.Uuid, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveTypeId, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
         e.Reason, e.Status, e.RequestedAt, e.DecidedByName, e.DecidedAt, e.DecisionNote, e.PayrollRunId, e.PaidAmount,
         c.CanDecide(e), c.CanDecide(e), c.CanCancel(e), leaveYear.Name(e.Year));
 

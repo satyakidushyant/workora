@@ -29,7 +29,7 @@ public record BonusReportDto(
 /// <param name="BonusWages">The year's bonus wages.</param>
 /// <param name="Bonus">The bonus.</param>
 public record BonusRowDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     int Months,

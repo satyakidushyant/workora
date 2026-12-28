@@ -14,7 +14,7 @@ public class UpsertEmergencyContactCommandValidator : AbstractValidator<UpsertEm
     /// </summary>
     public UpsertEmergencyContactCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(EmployeeMessages.ValidEmployeeIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.ContactNameIsRequired);
         RuleFor(x => x.Relationship).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.RelationshipIsRequired);
         RuleFor(x => x.PhoneNumber).NotEmpty().MaximumLength(50).WithMessage(EmployeeMessages.PhoneNumberIsRequired);

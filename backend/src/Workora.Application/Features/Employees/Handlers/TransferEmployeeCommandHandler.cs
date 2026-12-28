@@ -1,7 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -19,6 +23,7 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
     private readonly IBranchRepository _branchRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TransferEmployeeCommandHandler"/> class.
@@ -29,8 +34,10 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
         IDesignationRepository designationRepository,
         IBranchRepository branchRepository,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _departmentRepository = departmentRepository;
         _designationRepository = designationRepository;
@@ -72,11 +79,12 @@ public class TransferEmployeeCommandHandler : IRequestHandler<TransferEmployeeCo
             return ApiResponse<EmployeeDto>.Fail(EmployeeMessages.DepartmentAndBranchMustBelongTo);
         }
 
-        employee.Transfer(department.Id, designation.Id, branch.Id, request.ManagerId, request.Notes);
+        employee.Transfer(department.Id, designation.Id, branch.Id,
+            await _ids.RequireIdOrKeepHiddenAsync<Employee>(request.ManagerId, employee.ManagerId, cancellationToken), request.Notes);
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<EmployeeDto>(employee);
+        var dto = await _mapper.Map<EmployeeDto>(employee).WithUuidsAsync(employee, _ids, cancellationToken);
         return ApiResponse<EmployeeDto>.Success(dto, EmployeeMessages.Transferred);
     }
 }

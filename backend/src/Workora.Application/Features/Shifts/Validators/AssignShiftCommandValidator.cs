@@ -14,7 +14,7 @@ public class AssignShiftCommandValidator : AbstractValidator<AssignShiftCommand>
     /// </summary>
     public AssignShiftCommandValidator()
     {
-        RuleFor(x => x.EmployeeId).GreaterThan(0).WithMessage(ShiftMessages.ValidEmployeeIDIsRequired);
+        RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(ShiftMessages.ValidEmployeeIDIsRequired);
         RuleFor(x => x.ShiftId).NotEmpty().WithMessage(ShiftMessages.ValidShiftIDIsRequired);
         RuleFor(x => x.EffectiveTo)
             .Must((x, to) => !to.HasValue || to.Value >= x.EffectiveFrom)

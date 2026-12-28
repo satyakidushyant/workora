@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Roles.Queries;
 /// Query to retrieve detailed role information including assigned permissions by ID.
 /// </summary>
 /// <param name="Id">The role ID.</param>
-public record GetRoleByIdQuery(int Id) : IRequest<ApiResponse<RoleDetailDto>>;
+public record GetRoleByIdQuery(Guid Id) : IRequest<ApiResponse<RoleDetailDto>>;

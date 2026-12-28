@@ -1,11 +1,11 @@
 export interface User {
-  id: number;
-  uuid: string;
+  /** The uuid of the login (FR-AC.17). */
+  id: string;
   email: string;
   firstName: string;
   lastName: string;
   fullName: string;
-  employeeId: number | null;
+  employeeId: string | null;
   employeeCode: string | null;
   departmentName: string | null;
   companyName: string | null;
@@ -39,7 +39,7 @@ export interface CreateUserInput {
   firstName: string;
   lastName: string;
   password: string;
-  roleId?: number;
+  roleId?: string;
   /** Links the login to this employee record. */
-  employeeId?: number;
+  employeeId?: string;
 }

@@ -2,6 +2,7 @@ using AutoMapper;
 using MediatR;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
 using Workora.Application.Features.Employees.Queries;
 using Workora.Domain.Entities;
@@ -41,7 +42,7 @@ public class ExportEmployeesQueryHandler : IRequestHandler<ExportEmployeesQuery,
             companyId: null,
             cancellationToken: cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<EmployeeDto>>(employees);
+        var dtos = await _mapper.Map<IReadOnlyList<EmployeeDto>>(employees).WithUuidsAsync(employees, _ids, cancellationToken);
         return ApiResponse<IReadOnlyList<EmployeeDto>>.Success(dtos);
     }
 }

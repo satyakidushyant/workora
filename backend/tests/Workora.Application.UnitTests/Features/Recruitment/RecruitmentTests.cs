@@ -104,7 +104,7 @@ public class RecruitmentTests
         Interviewer.Actions(mine).Feedback.Should().BeFalse();
         mine.Invoking(x => x.Cancel()).Should().Throw<DomainException>();
 
-        var detail = CandidateDetailDto.From(c, Interviewer, Now);
+        var detail = CandidateDetailDto.From(c, null, Interviewer, Now);
         detail.Interviews.Should().ContainSingle(i => i.Id == mine.Id);
         detail.Offers.Should().BeEmpty();
         detail.Notes.Should().BeEmpty();

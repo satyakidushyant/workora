@@ -9,7 +9,7 @@ import { RouteMap } from './route-map';
 import { VisitList } from './visit-list';
 
 /** One person's field day for the team view. */
-export function DayModal({ person, date, onOpenChange }: { person: { id: number; name: string } | null; date: string; onOpenChange: (v: boolean) => void }) {
+export function DayModal({ person, date, onOpenChange }: { person: { id: string; name: string } | null; date: string; onOpenChange: (v: boolean) => void }) {
   const { data, error, isLoading, mutate } = useFieldDay(person?.id ?? null, date);
   const now = new Date();
   return (

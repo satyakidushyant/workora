@@ -9,7 +9,7 @@ public class AttendanceRecordDto
 {
     public int Id { get; set; }
     public Guid Uuid { get; set; }
-    public int EmployeeId { get; set; }
+    public Guid EmployeeId { get; set; }
     public string? EmployeeName { get; set; }
     public string? EmployeeCode { get; set; }
     public DateOnly AttendanceDate { get; set; }

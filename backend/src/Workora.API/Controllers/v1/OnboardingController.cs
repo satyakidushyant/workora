@@ -133,9 +133,9 @@ public class OnboardingController : ControllerBase
     /// <param name="employeeId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding, if any, and whether one can be started.</returns>
-    [HttpGet("employee/{employeeId:int}")]
+    [HttpGet("employee/{employeeId:guid}")]
     [Authorize]
-    public async Task<ApiResponse<EmployeeOnboardingDto>> GetEmployeeOnboarding(int employeeId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<EmployeeOnboardingDto>> GetEmployeeOnboarding(Guid employeeId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeOnboardingQuery(employeeId), cancellationToken);
 
     /// <summary>

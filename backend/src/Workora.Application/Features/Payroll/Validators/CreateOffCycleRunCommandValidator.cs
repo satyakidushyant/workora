@@ -21,7 +21,7 @@ public sealed class CreateOffCycleRunCommandValidator : AbstractValidator<Create
             .Must(l => l == null || l.Count <= 500).WithMessage(PayrollMessages.TooManyAdjustments);
         RuleForEach(x => x.Lines).ChildRules(line =>
         {
-            line.RuleFor(l => l.EmployeeId).GreaterThan(0).WithMessage(PayrollMessages.ChooseTheEmployee);
+            line.RuleFor(l => l.EmployeeId).NotEmpty().WithMessage(PayrollMessages.ChooseTheEmployee);
             line.RuleFor(l => l.Name).Must(n => !string.IsNullOrWhiteSpace(n)).WithMessage(PayrollMessages.EnterWhatTheAdjustmentIs).MaximumLength(100);
             line.RuleFor(l => l.Type).IsInEnum().WithMessage(PayrollMessages.ChooseEarningOrDeduction);
             line.RuleFor(l => l.Amount).GreaterThan(0).WithMessage(PayrollMessages.AmountMustBeMoreThanZero)

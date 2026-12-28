@@ -46,16 +46,16 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(AssignUserRolesCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
+        var user = await _userRepository.GetByUuidAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<bool>.Fail(UserMessages.NotFound);
         }
 
-        var roleIds = request.RoleIds ?? new List<int>();
+        var roleIds = request.RoleIds ?? new List<Guid>();
 
         // Only roles visible in this scope exist for the caller (own custom roles and shared system roles).
-        var roles = _roleRepository.GetQueryable().Where(r => roleIds.Contains(r.Id)).ToList();
+        var roles = _roleRepository.GetQueryable().Where(r => roleIds.Contains(r.Uuid)).ToList();
         if (roles.Count != roleIds.Distinct().Count())
         {
             return ApiResponse<bool>.Fail(RoleMessages.NotFound);
@@ -71,7 +71,7 @@ public class AssignUserRolesCommandHandler : IRequestHandler<AssignUserRolesComm
             await TenantAdminGuard.EnsureNotLastAdminAsync(user, _userRepository, cancellationToken);
         }
 
-        await _userRepository.AssignUserRolesAsync(request.UserId, roles.Select(r => r.Id).ToList(), cancellationToken);
+        await _userRepository.AssignUserRolesAsync(user.Id, roles.Select(r => r.Id).ToList(), cancellationToken);
 
         // Old access tokens carry the old roles and permissions: end them.
         user.BumpSecurityVersion();

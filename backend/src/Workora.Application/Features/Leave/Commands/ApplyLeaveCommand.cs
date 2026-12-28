@@ -19,4 +19,4 @@ public record ApplyLeaveCommand(
     DateOnly EndDate,
     string Reason,
     bool HalfDay = false,
-    int? EmployeeId = null) : IRequest<ApiResponse<LeaveRequestDto>>;
+    Guid? EmployeeId = null) : IRequest<ApiResponse<LeaveRequestDto>>;

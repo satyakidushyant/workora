@@ -119,11 +119,11 @@ public class CycleHandlers :
         }
         else
         {
-            var byId = eligible.ToDictionary(e => e.Id);
-            var unknown = request.EmployeeIds.Distinct().Where(id => !byId.ContainsKey(id)).ToList();
+            var byUuid = eligible.ToDictionary(e => e.Uuid);
+            var unknown = request.EmployeeIds.Distinct().Where(id => !byUuid.ContainsKey(id)).ToList();
             if (unknown.Count > 0)
                 return FieldFail("employeeIds", PerformanceMessages.ChooseCurrentEmployeesOfThisCompany);
-            chosen = request.EmployeeIds.Distinct().Where(id => !already.Contains(id)).Select(id => byId[id]).ToList();
+            chosen = request.EmployeeIds.Distinct().Select(id => byUuid[id]).Where(e => !already.Contains(e.Id)).ToList();
         }
         if (chosen.Count == 0)
             return ApiResponse<CycleDetailDto>.Fail(request.Everyone ? PerformanceMessages.EveryoneIsAlreadyInThisCycle : PerformanceMessages.TheyAreAlreadyInThisCycle);

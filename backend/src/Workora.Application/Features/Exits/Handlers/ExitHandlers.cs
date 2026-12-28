@@ -102,7 +102,7 @@ public class ExitHandlers :
         var blocked = ExitRules.CompleteBlockedBy(x, mine.Count, Today);
         var items = x.Items.OrderBy(i => i.SortOrder)
             .Select(i => new ExitItemDto(i.Id, i.Area, i.Title, i.IsDone, i.DoneByName, i.DoneAt, i.Note, c.CanTick(x, i))).ToList();
-        return new ExitDto(x.Id, x.EmployeeId, x.Employee.EmployeeCode, FullName(x.Employee), x.Employee.Department?.Name, x.Type, x.Status,
+        return new ExitDto(x.Id, x.Employee.Uuid, x.Employee.EmployeeCode, FullName(x.Employee), x.Employee.Department?.Name, x.Type, x.Status,
             x.RequestedLastDay, x.LastWorkingDay, x.Reason, x.SubmittedByName, x.SubmittedAt, x.AcceptedByName, x.AcceptedAt, x.HrNote,
             x.ClosedByName, x.ClosedAt, items, items.Count(i => i.IsDone),
             mine.Select(a => new ExitAssetDto(a.AssetId, a.Asset.Name, a.Asset.AssetTag, a.Asset.Category, a.AssignedDate)).ToList(),
@@ -152,7 +152,7 @@ public class ExitHandlers :
         var open = (await _exits.GetForCompanyAsync(companyId.Value, null, cancellationToken)).Where(x => x.IsOpen).Select(x => x.EmployeeId).ToHashSet();
         var list = (await _exits.GetCurrentEmployeesAsync(companyId.Value, cancellationToken))
             .Where(e => e.Id != caller.Employee?.Id)
-            .Select(e => new ExitCandidateDto(e.Id, e.EmployeeCode, FullName(e), e.Department?.Name, open.Contains(e.Id))).ToList();
+            .Select(e => new ExitCandidateDto(e.Uuid, e.EmployeeCode, FullName(e), e.Department?.Name, open.Contains(e.Id))).ToList();
         return ApiResponse<IReadOnlyList<ExitCandidateDto>>.Success(list, ExitMessages.Listed);
     }
 
@@ -212,7 +212,7 @@ public class ExitHandlers :
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return ApiResponse<ExitDto>.Fail(ExitMessages.NoCompany);
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null || employee.CompanyId != companyId) return FieldFail<ExitDto>("employeeId", ExitMessages.EmployeeNotFound);
         var caller = await CallerAsync(cancellationToken);
         if (employee.Id == caller.Employee?.Id) return FieldFail<ExitDto>("employeeId", ExitMessages.NotOwn);

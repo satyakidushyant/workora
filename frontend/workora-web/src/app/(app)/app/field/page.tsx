@@ -27,7 +27,7 @@ import type { FieldPerson, FieldVisit } from '@/features/field/types';
 const PAGE_SIZE = 20;
 type Tab = 'board' | 'map' | 'visits' | 'travel';
 
-function Board({ date, all, onOpen }: { date: string; all: boolean; onOpen: (p: { id: number; name: string }, date: string) => void }) {
+function Board({ date, all, onOpen }: { date: string; all: boolean; onOpen: (p: { id: string; name: string }, date: string) => void }) {
   const { data, error, isLoading, mutate } = useFieldBoard(date, all);
   const now = new Date();
   const columns: Column<FieldPerson>[] = [
@@ -71,7 +71,7 @@ function Board({ date, all, onOpen }: { date: string; all: boolean; onOpen: (p: 
   );
 }
 
-function Visits({ onOpen }: { onOpen: (p: { id: number; name: string }, date: string) => void }) {
+function Visits({ onOpen }: { onOpen: (p: { id: string; name: string }, date: string) => void }) {
   const today = dayOf(new Date());
   const [from, setFrom] = useState(dayOf(subDays(new Date(), 6)));
   const [to, setTo] = useState(today);
@@ -112,9 +112,9 @@ function FieldTeam() {
   const manyCompanies = useSessionStore((s) => (s.me?.companies.length ?? 0) > 1);
   const [scope, setScope] = useState<'one' | 'all'>('one');
   const all = manyCompanies && scope === 'all';
-  const [open, setOpen] = useState<{ person: { id: number; name: string }; date: string } | null>(null);
+  const [open, setOpen] = useState<{ person: { id: string; name: string }; date: string } | null>(null);
   const { data } = useFieldBoard(date, all);
-  const show = (person: { id: number; name: string }, d: string) => setOpen({ person, date: d });
+  const show = (person: { id: string; name: string }, d: string) => setOpen({ person, date: d });
   return (
     <>
       <PageHeader title={Msg.TeamTitle} description={data && !data.canManage ? Msg.TeamDescriptionMine : Msg.TeamDescriptionAll} />

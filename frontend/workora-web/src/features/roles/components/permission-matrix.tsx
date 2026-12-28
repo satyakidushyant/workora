@@ -8,7 +8,7 @@ import type { ModulePermissions } from '../types';
 
 /** Permission checkboxes grouped by module, with a per-module "all" toggle and a search box. */
 export function PermissionMatrix({ catalog, selected, onChange, readOnly }: {
-  catalog: ModulePermissions[]; selected: Set<number>; onChange: (next: Set<number>) => void; readOnly?: boolean;
+  catalog: ModulePermissions[]; selected: Set<string>; onChange: (next: Set<string>) => void; readOnly?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -19,7 +19,7 @@ export function PermissionMatrix({ catalog, selected, onChange, readOnly }: {
     [catalog, q],
   );
 
-  const set = (ids: number[], on: boolean) => {
+  const set = (ids: string[], on: boolean) => {
     const next = new Set(selected);
     for (const id of ids) { if (on) next.add(id); else next.delete(id); }
     onChange(next);

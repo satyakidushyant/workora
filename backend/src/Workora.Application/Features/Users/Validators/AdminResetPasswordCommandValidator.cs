@@ -15,7 +15,7 @@ public class AdminResetPasswordCommandValidator : AbstractValidator<AdminResetPa
     public AdminResetPasswordCommandValidator()
     {
         RuleFor(x => x.UserId)
-            .GreaterThan(0).WithMessage(UserMessages.UserIDMustBeGreaterThan);
+            .NotEmpty().WithMessage(UserMessages.UserIDMustBeGreaterThan);
 
         RuleFor(x => x.NewPassword)
             .NotEmpty().WithMessage(UserMessages.NewPasswordIsRequired)

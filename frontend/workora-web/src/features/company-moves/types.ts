@@ -3,7 +3,7 @@ export interface MoveChoice {
   name: string;
 }
 
-/** A department or branch to choose, by uuid (FR-AC.17). */
+/** A department, branch or manager to choose, by uuid (FR-AC.17). */
 export interface MoveRef {
   id: string;
   name: string;
@@ -18,12 +18,12 @@ export interface MoveTarget {
   departments: MoveRef[];
   designations: { id: string; title: string; departmentId: string }[];
   branches: MoveRef[];
-  managers: MoveChoice[];
+  managers: MoveRef[];
   structures: MoveChoice[];
 }
 
 export interface CompanyMoveOptions {
-  employeeId: number;
+  employeeId: string;
   employeeName: string;
   companyName: string;
   hireDate: string;
@@ -34,8 +34,8 @@ export interface CompanyMoveOptions {
 }
 
 export interface CompanyMoveResult {
-  previousEmployeeId: number;
-  employeeId: number;
+  previousEmployeeId: string;
+  employeeId: string;
   employeeCode: string;
   companyId: string;
   companyName: string;
@@ -43,7 +43,7 @@ export interface CompanyMoveResult {
 }
 
 export interface EmployeeRecord {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   companyId: string;
   companyName: string;
@@ -59,7 +59,7 @@ export interface MoveEmployeeInput {
   departmentId: string;
   designationId: string;
   branchId: string;
-  managerId: number | null;
+  managerId: string | null;
   salaryStructureId: number | null;
   baseSalary: number | null;
   reason: string;

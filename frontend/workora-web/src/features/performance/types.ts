@@ -47,10 +47,10 @@ export interface Review {
   periodStart: string;
   periodEnd: string;
   dueDate: string;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
-  reviewerEmployeeId: number | null;
+  reviewerEmployeeId: string | null;
   reviewerName: string | null;
   status: ReviewStatusCode;
   selfRating: number | null;
@@ -97,7 +97,7 @@ export interface GoalActions {
 
 export interface Goal {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   title: string;
@@ -118,7 +118,7 @@ export interface Goal {
 export interface GoalQuery {
   pageNumber: number;
   pageSize: number;
-  employeeId?: number;
+  employeeId?: string;
   status?: GoalStatusCode;
   searchTerm?: string;
 }
@@ -134,7 +134,7 @@ export interface GoalInput {
   title: string;
   description?: string | null;
   targetDate: string;
-  employeeId?: number | null;
+  employeeId?: string | null;
 }
 
 export type ReviewStep = 'self-review' | 'manager-review' | 'finalize';

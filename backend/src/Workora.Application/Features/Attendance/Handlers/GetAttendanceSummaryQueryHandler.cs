@@ -30,7 +30,7 @@ public class GetAttendanceSummaryQueryHandler : IRequestHandler<GetAttendanceSum
     /// <inheritdoc />
     public async Task<ApiResponse<AttendanceSummaryDto>> Handle(GetAttendanceSummaryQuery request, CancellationToken cancellationToken)
     {
-        var employee = await _employeeRepository.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employeeRepository.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null)
         {
             return ApiResponse<AttendanceSummaryDto>.Fail(EmployeeMessages.NotFound);
@@ -40,7 +40,7 @@ public class GetAttendanceSummaryQueryHandler : IRequestHandler<GetAttendanceSum
         var daysInMonth = DateTime.DaysInMonth(request.Year, request.Month);
         var endDate = new DateOnly(request.Year, request.Month, daysInMonth);
 
-        var records = await _attendanceRepository.GetHistoryAsync(request.EmployeeId, startDate, endDate, cancellationToken);
+        var records = await _attendanceRepository.GetHistoryAsync(employee.Id, startDate, endDate, cancellationToken);
 
         var presentDays = records.Count(r => r.Status == AttendanceStatus.Present);
         var lateDays = records.Count(r => r.Status == AttendanceStatus.Late);
@@ -52,7 +52,7 @@ public class GetAttendanceSummaryQueryHandler : IRequestHandler<GetAttendanceSum
         var totalOvertime = records.Sum(r => r.OvertimeHours);
 
         var summary = new AttendanceSummaryDto(
-            request.EmployeeId,
+            employee.Uuid,
             request.Month,
             request.Year,
             daysInMonth,

@@ -8,10 +8,12 @@ import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { ModuleCodes } from '@workora/shared/constants/modules';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasModule } from '@workora/shared/hooks/useModule';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import {
   BankDetailDialog, EditEmployeeDialog, EmergencyContactDialog, PlacementDialog, PromoteDialog, TerminateDialog,
@@ -41,8 +43,7 @@ function EmptyLine({ children }: { children: ReactNode }) {
 }
 
 export default function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const employeeId = Number(id);
+  const { id: employeeId } = use(params);
   const { data: e, error, isLoading, mutate } = useEmployee(employeeId);
   const { data: reports } = useDirectReports(employeeId);
   const { data: departments } = useLookup('departments');
@@ -72,12 +73,14 @@ export default function EmployeeDetailPage({ params }: { params: Promise<{ id: s
   const [bank, setBank] = useState<BankDetail | null>(null);
   const loginFor = useMemo(() => (e ? { id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, fullName: e.fullName } : undefined), [e]);
 
+  if (!isUuid(employeeId)) return <LinkOutOfDate listHref="/app/employees" listLabel="Employees" />;
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !e) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-56" /></div>;
 
   const left = e.employmentStatus === 4 || e.employmentStatus === 5;
   const close = (open: boolean) => { if (!open) setDialog(null); };
-  const history = [...e.employmentHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate) || b.id - a.id);
+  // The API sends the newest first; changes on the same day keep that order.
+  const history = [...e.employmentHistory].sort((a, b) => b.effectiveDate.localeCompare(a.effectiveDate));
   const menuItem = 'flex cursor-pointer items-center rounded-md px-2 py-2 text-sm text-slate-700 outline-none data-[highlighted]:bg-slate-100 dark:text-slate-200 dark:data-[highlighted]:bg-slate-800';
   const hasActions = !left ? canTransfer || canUpdate || canTerminate : canUpdate;
 

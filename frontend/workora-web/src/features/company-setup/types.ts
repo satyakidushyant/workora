@@ -7,7 +7,7 @@ export interface Department {
   companyName: string | null;
   code: string;
   name: string;
-  headEmployeeId: number | null;
+  headEmployeeId: string | null;
   parentDepartmentId: string | null;
   parentDepartmentName: string | null;
   designationsCount: number;
@@ -81,7 +81,7 @@ export interface CompanyRecord {
   isActive: boolean;
 }
 
-export interface DepartmentInput { code: string; name: string; parentDepartmentId: string | null; headEmployeeId: number | null }
+export interface DepartmentInput { code: string; name: string; parentDepartmentId: string | null; headEmployeeId: string | null }
 export interface DesignationInput { departmentId: string; title: string; level: number; grade?: string | null; description?: string | null }
 export interface BranchInput {
   name: string; code: string; location: string; address?: string | null; timezone: string; isHeadOffice: boolean; state?: string | null;

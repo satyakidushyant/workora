@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Shifts.Commands;
 /// Command to bulk assign rotational shift roster for a group of employees.
 /// </summary>
 public record AssignRotationalRosterCommand(
-    List<int> EmployeeIds,
+    List<Guid> EmployeeIds,
     Guid ShiftId,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo = null) : IRequest<ApiResponse<bool>>;

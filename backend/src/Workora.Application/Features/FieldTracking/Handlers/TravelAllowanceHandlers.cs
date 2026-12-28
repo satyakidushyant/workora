@@ -138,7 +138,7 @@ public class TravelAllowanceHandlers :
                 var e = g.First().Employee;
                 var km = TravelAllowance.Km(g);
                 claims.TryGetValue(g.Key, out var claim);
-                return new TravelAllowanceRowDto(e.Id, e.EmployeeCode, $"{e.FirstName} {e.LastName}".Trim(), g.Count(), km, TravelAllowance.Amount(km, rate),
+                return new TravelAllowanceRowDto(e.Uuid, e.EmployeeCode, $"{e.FirstName} {e.LastName}".Trim(), g.Count(), km, TravelAllowance.Amount(km, rate),
                     TravelClaimDto.From(claim));
             })
             .OrderBy(r => r.EmployeeName, StringComparer.OrdinalIgnoreCase).ToList();

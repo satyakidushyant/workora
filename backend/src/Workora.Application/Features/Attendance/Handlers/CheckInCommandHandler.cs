@@ -106,7 +106,7 @@ public class CheckInCommandHandler : IRequestHandler<CheckInCommand, ApiResponse
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<AttendanceRecordDto>(record);
+        var dto = _mapper.ToDto(record, employee.Uuid);
         return ApiResponse<AttendanceRecordDto>.Success(dto, AttendanceMessages.CheckedIn);
     }
 }

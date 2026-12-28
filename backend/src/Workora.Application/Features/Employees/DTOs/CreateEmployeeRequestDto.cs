@@ -18,6 +18,6 @@ public record CreateEmployeeRequestDto(
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     EmploymentType EmploymentType,
     string? Address);

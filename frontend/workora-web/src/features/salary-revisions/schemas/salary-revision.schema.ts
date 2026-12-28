@@ -1,8 +1,9 @@
 import { z } from 'zod';
+import { uuidRef } from '@workora/shared/validations/ids';
 import { SalaryRevisionMessages as Msg } from '../messages';
 
 export const proposeRevisionSchema = z.object({
-  employeeId: z.number({ error: Msg.ChooseEmployee }).int().positive(Msg.ChooseEmployee),
+  employeeId: uuidRef(Msg.ChooseEmployee),
   kind: z.union([z.literal(1), z.literal(2)]),
   value: z.number({ error: Msg.EnterChange }).refine((v) => v !== 0, Msg.EnterChange),
   effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, Msg.ChooseDate),

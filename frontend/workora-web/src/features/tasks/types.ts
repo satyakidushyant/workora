@@ -25,10 +25,10 @@ export interface Task {
   status: TaskStatusCode;
   dueDate: string;
   isOverdue: boolean;
-  assigneeId: number;
+  assigneeId: string;
   assigneeCode: string;
   assigneeName: string;
-  createdByEmployeeId: number | null;
+  createdByEmployeeId: string | null;
   createdByName: string;
   isSelfTask: boolean;
   createdAt: string;
@@ -72,7 +72,7 @@ export interface TaskQuery {
   openOnly?: boolean;
   overdueOnly?: boolean;
   priority?: TaskPriorityCode;
-  assigneeId?: number;
+  assigneeId?: string;
   searchTerm?: string;
 }
 
@@ -81,7 +81,7 @@ export interface TaskInput {
   description?: string | null;
   priority: TaskPriorityCode;
   dueDate: string;
-  assigneeId?: number | null;
+  assigneeId?: string | null;
 }
 
 export type TaskMove = 'start' | 'pause' | 'submit' | 'complete' | 'send-back' | 'reopen' | 'cancel';

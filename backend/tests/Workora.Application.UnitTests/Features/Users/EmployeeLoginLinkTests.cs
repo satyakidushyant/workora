@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -32,9 +33,10 @@ public class EmployeeLoginLinkTests
 
     private CreateUserCommandHandler Create() => new(_users.Object, new Mock<IRoleRepository>().Object, _employees.Object,
         new Mock<ICompanyRepository>().Object, new Mock<IUnitOfWork>().Object, _hasher.Object, _mapper.Object,
-        new Mock<IUserCompanyAccessRepository>().Object, new Mock<ITenantContext>().Object, new Mock<ICurrentUserService>().Object);
+        new Mock<IUserCompanyAccessRepository>().Object, new Mock<ITenantContext>().Object, new Mock<ICurrentUserService>().Object,
+        new FakeEntityIdResolver());
 
-    private UpdateUserCommandHandler Update() => new(_users.Object, _mapper.Object, _employees.Object);
+    private UpdateUserCommandHandler Update() => new(_users.Object, _mapper.Object, _employees.Object, new FakeEntityIdResolver());
 
     private static void Set(object o, string name, object? value) => o.GetType().GetProperty(name)!.SetValue(o, value);
 
@@ -43,6 +45,8 @@ public class EmployeeLoginLinkTests
         var e = Employee.Create(1, "E" + id, "Asha", "Rao", EmailAddress.Create($"e{id}@example.test"), null, "NID" + id,
             new DateOnly(1990, 5, 1), Gender.Female, MaritalStatus.Single, new DateOnly(2024, 1, 15), 1, 1, 1, null, userId);
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
+        _employees.Setup(r => r.GetByUuidAsync(e.Uuid, It.IsAny<CancellationToken>())).ReturnsAsync(e);
         _employees.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(e);
         return e;
     }
@@ -51,11 +55,11 @@ public class EmployeeLoginLinkTests
     {
         var u = User.Create(EmailAddress.Create($"u{id}@example.test"), "Asha", "Rao", "hash", employeeId);
         Set(u, "Id", id);
-        _users.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(u);
+        _users.Setup(r => r.GetByUuidAsync(FakeEntityIdResolver.Uuid(id), It.IsAny<CancellationToken>())).ReturnsAsync(u);
         return u;
     }
 
-    private static CreateUserCommand NewLogin(int employeeId) => new("asha@example.test", "Asha", "Rao", "Secret123!", employeeId);
+    private static CreateUserCommand NewLogin(int employeeId) => new("asha@example.test", "Asha", "Rao", "Secret123!", FakeEntityIdResolver.Uuid(employeeId));
 
     [Fact]
     public async Task New_login_is_linked_to_the_employee()
@@ -98,7 +102,7 @@ public class EmployeeLoginLinkTests
     {
         var user = Login(5, null);
         var employee = Person(10);
-        var result = await Update().Handle(new UpdateUserCommand(5, "Asha", "Rao", 10), CancellationToken.None);
+        var result = await Update().Handle(new UpdateUserCommand(FakeEntityIdResolver.Uuid(5), "Asha", "Rao", FakeEntityIdResolver.Uuid(10)), CancellationToken.None);
         result.IsSuccess.Should().BeTrue();
         user.EmployeeId.Should().Be(10);
         employee.UserId.Should().Be(5);
@@ -110,7 +114,7 @@ public class EmployeeLoginLinkTests
         var user = Login(5, 10);
         var previous = Person(10, userId: 5);
         var next = Person(11);
-        (await Update().Handle(new UpdateUserCommand(5, "Asha", "Rao", 11), CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await Update().Handle(new UpdateUserCommand(FakeEntityIdResolver.Uuid(5), "Asha", "Rao", FakeEntityIdResolver.Uuid(11)), CancellationToken.None)).IsSuccess.Should().BeTrue();
         previous.UserId.Should().BeNull();
         next.UserId.Should().Be(5);
         user.EmployeeId.Should().Be(11);
@@ -121,7 +125,7 @@ public class EmployeeLoginLinkTests
     {
         var user = Login(5, 10);
         var previous = Person(10, userId: 5);
-        (await Update().Handle(new UpdateUserCommand(5, "Asha", "Rao", null), CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await Update().Handle(new UpdateUserCommand(FakeEntityIdResolver.Uuid(5), "Asha", "Rao", null), CancellationToken.None)).IsSuccess.Should().BeTrue();
         previous.UserId.Should().BeNull();
         user.EmployeeId.Should().BeNull();
     }
@@ -131,7 +135,7 @@ public class EmployeeLoginLinkTests
     {
         var user = Login(5, null);
         Person(10, userId: 7);
-        var result = await Update().Handle(new UpdateUserCommand(5, "Asha", "Rao", 10), CancellationToken.None);
+        var result = await Update().Handle(new UpdateUserCommand(FakeEntityIdResolver.Uuid(5), "Asha", "Rao", FakeEntityIdResolver.Uuid(10)), CancellationToken.None);
         result.Message.Should().Be(UserMessages.EmployeeAlreadyHasLogin);
         user.EmployeeId.Should().BeNull();
     }
@@ -141,7 +145,7 @@ public class EmployeeLoginLinkTests
     {
         var user = Login(5, 10);
         Person(10, userId: 5).Resign(new DateOnly(2026, 11, 30), null);
-        var result = await Update().Handle(new UpdateUserCommand(5, "Asha", "R", 10), CancellationToken.None);
+        var result = await Update().Handle(new UpdateUserCommand(FakeEntityIdResolver.Uuid(5), "Asha", "R", FakeEntityIdResolver.Uuid(10)), CancellationToken.None);
         result.IsSuccess.Should().BeTrue();
         user.EmployeeId.Should().Be(10);
     }

@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Employees.Queries;
 /// <summary>
 /// Query to retrieve full profile details for a single employee.
 /// </summary>
-public record GetEmployeeByIdQuery(int Id) : IRequest<ApiResponse<EmployeeDetailDto>>;
+public record GetEmployeeByIdQuery(Guid Id) : IRequest<ApiResponse<EmployeeDetailDto>>;

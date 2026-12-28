@@ -30,7 +30,7 @@ public record GratuityReportDto(
 /// <param name="Amount">The gratuity.</param>
 /// <param name="Payable">True once five years are completed.</param>
 public record GratuityRowDto(
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     string? DepartmentName,

@@ -1,9 +1,11 @@
 using MediatR;
 using Workora.Application.Common.Exceptions;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Documents.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
 using Workora.Shared.Constants.Errors;
@@ -26,11 +28,13 @@ public class DocumentQueryHandlers :
     private readonly IFileStorageService _storage;
     private readonly IDateTimeProvider _clock;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public DocumentQueryHandlers(IDocumentRepository documents, IEmployeeRepository employees, IDocumentActorResolver actors, IFileStorageService storage,
-        IDateTimeProvider clock, ITenantContext tenant)
+        IDateTimeProvider clock, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _documents = documents;
         _employees = employees;
         _actors = actors;
@@ -58,7 +62,7 @@ public class DocumentQueryHandlers :
         var today = Today;
         // Without documents.manage only the company documents shown to everyone are listed.
         var (items, total) = await _documents.GetPagedAsync(companyId.Value, sharedOnly: !actor.CanManage, request.CompanyOnly,
-            actor.CanManage ? request.EmployeeId : null, request.Category, request.Status, request.Expiry, request.SearchTerm,
+            actor.CanManage ? await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken) : null, request.Category, request.Status, request.Expiry, request.SearchTerm,
             today, DocumentLimits.ExpiringWithinDays, request.PageNumber, request.PageSize, cancellationToken);
         var counts = actor.CanManage
             ? await _documents.CountAsync(companyId.Value, today, DocumentLimits.ExpiringWithinDays, cancellationToken)
@@ -100,7 +104,7 @@ public class DocumentQueryHandlers :
     public async Task<ApiResponse<EmployeeDocumentsDto>> Handle(GetEmployeeDocumentsQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         var allowed = employee != null && employee.CompanyId == _tenant.ResolveCompanyId() && (actor.CanManage || actor.EmployeeId == employee.Id);
         if (!allowed) return ApiResponse<EmployeeDocumentsDto>.Fail(DocumentMessages.ActionNotAllowed);
         return ApiResponse<EmployeeDocumentsDto>.Success(await EmployeeDocumentsAsync(employee!.Id, actor, cancellationToken));

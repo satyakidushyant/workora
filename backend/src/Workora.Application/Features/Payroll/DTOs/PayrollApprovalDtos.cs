@@ -1,10 +1,10 @@
 namespace Workora.Application.Features.Payroll.DTOs;
 
 /// <summary>A level of the company's payroll approval chain.</summary>
-public sealed record PayrollApprovalLevelDto(int Level, string Name, int RoleId, string RoleName);
+public sealed record PayrollApprovalLevelDto(int Level, string Name, Guid RoleId, string RoleName);
 
 /// <summary>A role that may sign a level (it grants <c>payroll.approve</c>).</summary>
-public sealed record PayrollApproverRoleDto(int Id, string Name);
+public sealed record PayrollApproverRoleDto(Guid Id, string Name);
 
 /// <summary>The active company's approval chain and the roles a level may use.</summary>
 public sealed record PayrollApprovalSetupDto(IReadOnlyList<PayrollApprovalLevelDto> Levels, IReadOnlyList<PayrollApproverRoleDto> Roles);
@@ -13,7 +13,7 @@ public sealed record PayrollApprovalSetupDto(IReadOnlyList<PayrollApprovalLevelD
 public sealed record PayrollSendBackRequestDto(string Reason);
 
 /// <summary>A level to save.</summary>
-public sealed record PayrollApprovalLevelInput(string Name, int RoleId);
+public sealed record PayrollApprovalLevelInput(string Name, Guid RoleId);
 
 /// <summary>Where a run stands at one level: signed (with who and when), waiting next, or later.</summary>
 public sealed record PayrollApprovalStepDto(int Level, string Name, string RoleName, string Status, string? SignedBy, DateTimeOffset? SignedAt);

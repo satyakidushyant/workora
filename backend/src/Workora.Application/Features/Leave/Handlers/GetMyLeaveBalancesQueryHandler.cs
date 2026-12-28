@@ -54,7 +54,7 @@ public class GetMyLeaveBalancesQueryHandler : IRequestHandler<GetMyLeaveBalances
         var types = await _leaveRequestRepository.GetLeaveTypesAsync(employee.CompanyId, cancellationToken);
         var balances = await _leaveBalanceRepository.GetBalancesAsync(employee.Id, year, cancellationToken);
         return ApiResponse<IReadOnlyList<LeaveBalanceDto>>.Success(
-            LeaveBalanceView.Build(employee.Id, year, types, balances, leaveYear: leaveYear),
+            LeaveBalanceView.Build(employee.Uuid, year, types, balances, leaveYear: leaveYear),
             LeaveMessages.BalancesRetrieved);
     }
 }

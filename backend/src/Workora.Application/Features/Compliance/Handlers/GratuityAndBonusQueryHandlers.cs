@@ -3,6 +3,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Compliance.Common;
 using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Compliance.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -52,7 +53,7 @@ public class GetGratuityReportQueryHandler : IRequestHandler<GetGratuityReportQu
             }
 
             rows.Add(new GratuityRowDto(
-                e.Id,
+                e.Uuid,
                 e.EmployeeCode,
                 $"{e.FirstName} {e.LastName}".Trim(),
                 e.Department?.Name,
@@ -77,12 +78,14 @@ public class GetBonusReportQueryHandler : IRequestHandler<GetBonusReportQuery, A
 {
     private readonly IPayrollRepository _payroll;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetBonusReportQueryHandler"/> class.
     /// </summary>
-    public GetBonusReportQueryHandler(IPayrollRepository payroll, ITenantContext tenant)
+    public GetBonusReportQueryHandler(IPayrollRepository payroll, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _payroll = payroll;
         _tenant = tenant;
     }
@@ -93,6 +96,8 @@ public class GetBonusReportQueryHandler : IRequestHandler<GetBonusReportQuery, A
         var companyId = _tenant.ResolveCompanyId() ?? -1;
         var (from, to) = TaxYear.PeriodRange(request.FinancialYearStart);
         var payslips = await _payroll.GetCompanyPayslipsForPeriodAsync(companyId, from, to, cancellationToken);
+
+        var employees = await _ids.FindUuidsAsync<Employee>(payslips.Select(p => p.EmployeeId).Distinct().ToList(), cancellationToken);
 
         var rows = new List<BonusRowDto>();
         var notEligible = 0;
@@ -107,7 +112,7 @@ public class GetBonusReportQueryHandler : IRequestHandler<GetBonusReportQuery, A
 
             var latest = group.OrderBy(p => p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth).Last();
             var bonusWages = wages.Sum();
-            rows.Add(new BonusRowDto(group.Key, latest.EmployeeCode, latest.EmployeeName, wages.Count, bonusWages, BonusRules.Bonus(bonusWages, request.Rate)));
+            rows.Add(new BonusRowDto(employees.GetValueOrDefault(group.Key), latest.EmployeeCode, latest.EmployeeName, wages.Count, bonusWages, BonusRules.Bonus(bonusWages, request.Rate)));
         }
 
         rows = rows.OrderBy(r => r.EmployeeCode).ToList();

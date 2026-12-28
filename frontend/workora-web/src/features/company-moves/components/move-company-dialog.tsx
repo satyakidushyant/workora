@@ -23,7 +23,7 @@ const numberOrNull = (v: unknown) => (v === '' || v == null ? null : Number(v));
 const ref = (v: unknown) => (v == null ? '' : String(v));
 
 /** Moves an employee to another company of the organization: an exit here and a linked rehire there. */
-export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { employeeId: number; name: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { employeeId: string; name: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const refreshEmployees = useRefreshEmployees();
   const refreshMoves = useRefreshCompanyMoves();
   const { data: options, isLoading } = useMoveOptions(employeeId, open);
@@ -106,7 +106,7 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
               </Select>
             </Field>
             <Field label={Msg.Manager} htmlFor="mv-manager" error={errors.managerId?.message}>
-              <Select id="mv-manager" {...register('managerId', { setValueAs: numberOrNull })}>
+              <Select id="mv-manager" {...register('managerId', { setValueAs: (v: unknown) => v || null })}>
                 <option value="">{Msg.NoManager}</option>
                 {target?.managers.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
               </Select>

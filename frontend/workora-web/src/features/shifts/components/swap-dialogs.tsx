@@ -22,12 +22,12 @@ export function SwapRequestModal({ open, firstDay, onOpenChange }: { open: boole
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, watch, setValue, setError, formState: { errors, isSubmitting } } = useForm<SwapForm>({
     resolver: zodResolver(swapSchema),
-    defaultValues: { swapDate: firstDay, colleagueId: 0, reason: '' },
+    defaultValues: { swapDate: firstDay, colleagueId: '', reason: '' },
   });
-  useEffect(() => { if (open) { setFormError(null); reset({ swapDate: firstDay, colleagueId: 0, reason: '' }); } }, [open, firstDay, reset]);
+  useEffect(() => { if (open) { setFormError(null); reset({ swapDate: firstDay, colleagueId: '', reason: '' }); } }, [open, firstDay, reset]);
   const day = watch('swapDate');
   const { data: options, isLoading } = useSwapOptions(open && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null);
-  useEffect(() => { setValue('colleagueId', 0); }, [day, setValue]);
+  useEffect(() => { setValue('colleagueId', ''); }, [day, setValue]);
 
   const onSubmit = async (v: SwapForm) => {
     setFormError(null);
@@ -65,8 +65,8 @@ export function SwapRequestModal({ open, firstDay, onOpenChange }: { open: boole
           <p className="font-medium">{isLoading ? '…' : options?.myShift ? slotText(options.myShift) : Msg.NoShiftThatDay}</p>
         </div>
         <Field label={Msg.Colleague} htmlFor="swap-colleague" error={errors.colleagueId?.message}>
-          <Select id="swap-colleague" disabled={!options?.colleagues.length} {...register('colleagueId', { valueAsNumber: true })}>
-            <option value={0}>{options && !options.colleagues.length ? Msg.NoColleagues : Msg.ChooseColleague}</option>
+          <Select id="swap-colleague" disabled={!options?.colleagues.length} {...register('colleagueId')}>
+            <option value="">{options && !options.colleagues.length ? Msg.NoColleagues : Msg.ChooseColleague}</option>
             {options?.colleagues.map((c) => (
               <option key={c.employeeId} value={c.employeeId}>{`${c.name} (${c.employeeCode}) · ${slotText(c.shift)}`}</option>
             ))}

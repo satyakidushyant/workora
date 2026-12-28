@@ -61,7 +61,7 @@ public class GetAttendanceCorrectionsListQueryHandler : IRequestHandler<GetAtten
             queue: queue,
             cancellationToken: cancellationToken);
 
-        var dtos = _mapper.Map<IReadOnlyList<AttendanceCorrectionDto>>(corrections);
+        var dtos = await _mapper.ToDtosAsync(corrections, _ids, cancellationToken);
         for (var i = 0; i < dtos.Count; i++)
         {
             dtos[i].CanDecide = reviewer.CanDecide(corrections[i]);

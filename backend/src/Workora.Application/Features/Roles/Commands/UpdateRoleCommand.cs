@@ -11,7 +11,7 @@ namespace Workora.Application.Features.Roles.Commands;
 /// <param name="Name">The updated role name.</param>
 /// <param name="Description">The updated description.</param>
 public record UpdateRoleCommand(
-    int Id,
+    Guid Id,
     string Name,
     string? Description = null
 ) : IRequest<ApiResponse<RoleDto>>;

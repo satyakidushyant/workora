@@ -7,5 +7,5 @@ public record TransferEmployeeRequestDto(
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Notes);

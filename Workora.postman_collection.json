@@ -1621,7 +1621,7 @@
             "description": "Creates a new login account and binds system roles.\n\n**Module**: Users\n**Auth**: Bearer Token Required\n**Policy / Permission**: `users.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"vikram.singh@workora.com\",\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Singh\",\n  \"password\": \"User@Password123\",\n  \"roleIds\": [\n    2\n  ],\n  \"employeeId\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
+              "raw": "{\n  \"email\": \"vikram.singh@workora.com\",\n  \"firstName\": \"Vikram\",\n  \"lastName\": \"Singh\",\n  \"password\": \"User@Password123\",\n  \"roleIds\": [\"{{roleId}}\"],\n  \"employeeId\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1884,7 +1884,7 @@
             "description": "Updates role assignments for a user account.\n\n**Module**: Users\n**Auth**: Bearer Token Required\n**Policy / Permission**: `users.assign-roles`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"roleIds\": [\n    2,\n    4\n  ]\n}",
+              "raw": "{\n  \"roleIds\": [\"{{roleId}}\"]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2182,7 +2182,7 @@
             "description": "Creates a new custom role with assigned permission IDs.\n\n**Module**: Roles\n**Auth**: Bearer Token Required\n**Policy / Permission**: `roles.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Team Lead\",\n  \"description\": \"Supervisory role with attendance approval, leave review, and task assignment rights.\",\n  \"permissionIds\": [\n    1,\n    2,\n    5,\n    8,\n    12,\n    15,\n    20\n  ],\n  \"companyId\": \"{{companyId}}\"\n}",
+              "raw": "{\n  \"name\": \"Team Lead\",\n  \"description\": \"Supervisory role with attendance approval, leave review, and task assignment rights.\",\n  \"permissionIds\": [\"{{permissionId}}\"],\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2313,7 +2313,7 @@
             "description": "Overwrites the permission assignment matrix for a target role.\n\n**Module**: Roles\n**Auth**: Bearer Token Required\n**Policy / Permission**: `roles.manage-permissions`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"permissionIds\": [\n    1,\n    2,\n    3,\n    4,\n    5,\n    6,\n    7,\n    8,\n    9,\n    10,\n    15,\n    20,\n    25\n  ]\n}",
+              "raw": "{\n  \"permissionIds\": [\"{{permissionId}}\"]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3327,7 +3327,7 @@
             "description": "Appoints an employee as the Head of Department (HOD).\n\n**Module**: Departments\n**Auth**: Bearer Token Required\n**Policy / Permission**: `departments.update`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"headOfDepartmentId\": 1\n}",
+              "raw": "{\n  \"headOfDepartmentId\": \"{{employeeId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4026,7 +4026,7 @@
             "description": "Onboards a new employee into the workforce and provisions their ESS user login.\n\n**Module**: Employees\n**Auth**: Bearer Token Required\n**Policy / Permission**: `employees.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"middleName\": \"Kumar\",\n  \"officialEmail\": \"aarav.sharma@workora.com\",\n  \"personalEmail\": \"aarav.sharma.dev@gmail.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"dateOfBirth\": \"1995-08-15\",\n  \"gender\": 1,\n  \"joiningDate\": \"2026-01-10\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"companyId\": \"{{companyId}}\",\n  \"employmentType\": 1,\n  \"managerId\": null,\n  \"probationPeriodDays\": 90,\n  \"createLoginUser\": true,\n  \"userPassword\": \"User@Aarav123\",\n  \"userRoleIds\": [\n    5\n  ]\n}",
+              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"middleName\": \"Kumar\",\n  \"officialEmail\": \"aarav.sharma@workora.com\",\n  \"personalEmail\": \"aarav.sharma.dev@gmail.com\",\n  \"phone\": \"+91 98765 43210\",\n  \"dateOfBirth\": \"1995-08-15\",\n  \"gender\": 1,\n  \"joiningDate\": \"2026-01-10\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"designationId\": \"{{designationId}}\",\n  \"branchId\": \"{{branchId}}\",\n  \"companyId\": \"{{companyId}}\",\n  \"employmentType\": 1,\n  \"managerId\": null,\n  \"probationPeriodDays\": 90,\n  \"createLoginUser\": true,\n  \"userPassword\": \"User@Aarav123\",\n  \"userRoleIds\": [\"{{roleId}}\"]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5055,7 +5055,7 @@
             "description": "Assigns an active shift schedule to an individual employee.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": null\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5120,7 +5120,7 @@
             "description": "Ends an employee shift assignment.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"shiftId\": \"{{shiftId}}\",\n  \"effectiveDate\": \"2026-09-30\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"shiftId\": \"{{shiftId}}\",\n  \"effectiveDate\": \"2026-09-30\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5251,7 +5251,7 @@
             "description": "Applies rotational shifts across a group of employees.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"employeeIds\": [\n    1,\n    2,\n    3\n  ],\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"rotationPattern\": \"Weekly\"\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"employeeIds\": [\"{{employeeId}}\", \"{{otherEmployeeId}}\"],\n  \"shiftId\": \"{{shiftId}}\",\n  \"startDate\": \"2026-09-01\",\n  \"endDate\": \"2026-09-30\",\n  \"rotationPattern\": \"Weekly\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5317,7 +5317,7 @@
             "description": "Swaps scheduled shifts between two employees for a specific date.\n\n**Module**: Shifts\n**Auth**: Bearer Token Required\n**Policy / Permission**: `shifts.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"sourceEmployeeId\": 1,\n  \"targetEmployeeId\": 2,\n  \"date\": \"2026-09-15\",\n  \"reason\": \"Peer duty swap for personal emergency.\"\n}",
+              "raw": "{\n  \"sourceEmployeeId\": \"{{employeeId}}\",\n  \"targetEmployeeId\": \"{{otherEmployeeId}}\",\n  \"date\": \"2026-09-15\",\n  \"reason\": \"Peer duty swap for personal emergency.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6425,7 +6425,7 @@
             "description": "Bulk loads attendance punch data from external systems or spreadsheets.\n\n**Module**: Attendance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `attendance.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"records\": [\n    {\n      \"employeeId\": 1,\n      \"date\": \"2026-08-25\",\n      \"checkIn\": \"2026-08-25T09:05:00Z\",\n      \"checkOut\": \"2026-08-25T18:15:00Z\",\n      \"status\": 1\n    }\n  ]\n}",
+              "raw": "{\n  \"companyId\": \"{{companyId}}\",\n  \"records\": [\n    {\n      \"employeeId\": \"{{employeeId}}\",\n      \"date\": \"2026-08-25\",\n      \"checkIn\": \"2026-08-25T09:05:00Z\",\n      \"checkOut\": \"2026-08-25T18:15:00Z\",\n      \"status\": 1\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6620,7 +6620,7 @@
             "description": "Submits a new formal leave application with leave type and dates.\n\n**Module**: Leave\n**Auth**: Bearer Token Required\n**Policy / Permission**: `leave.apply`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2026-09-10\",\n  \"endDate\": \"2026-09-12\",\n  \"isHalfDay\": false,\n  \"halfDaySession\": null,\n  \"reason\": \"Attending family wedding ceremony.\",\n  \"contactDetailsDuringLeave\": \"+91 98765 43210\",\n  \"handoverEmployeeId\": 2,\n  \"attachmentUrl\": null\n}",
+              "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2026-09-10\",\n  \"endDate\": \"2026-09-12\",\n  \"isHalfDay\": false,\n  \"halfDaySession\": null,\n  \"reason\": \"Attending family wedding ceremony.\",\n  \"contactDetailsDuringLeave\": \"+91 98765 43210\",\n  \"handoverEmployeeId\": \"{{otherEmployeeId}}\",\n  \"attachmentUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7750,7 +7750,7 @@
             "description": "Binds a CTC compensation rate and template to an individual employee.\n\n**Module**: Payroll\n**Auth**: Bearer Token Required\n**Policy / Permission**: `payroll.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"salaryStructureId\": 1,\n  \"baseSalary\": 1200000,\n  \"effectiveFrom\": \"2026-04-01\",\n  \"notes\": \"Annual appraisal increment assignment.\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"salaryStructureId\": 1,\n  \"baseSalary\": 1200000,\n  \"effectiveFrom\": \"2026-04-01\",\n  \"notes\": \"Annual appraisal increment assignment.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8821,7 +8821,7 @@
             "description": "Submits employee Indian income tax deduction declarations for accurate monthly TDS deduction under Old/New Tax Regime.\n\n**Module**: Compliance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `None (Authenticated)`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"financialYear\": \"2026-2027\",\n  \"section80CDeclarations\": [\n    {\n      \"componentName\": \"Life Insurance Premium (LIC)\",\n      \"declaredAmount\": 50000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Public Provident Fund (PPF)\",\n      \"declaredAmount\": 70000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Equity Linked Savings Scheme (ELSS)\",\n      \"declaredAmount\": 30000,\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"section80DDeclarations\": [\n    {\n      \"componentName\": \"Health Insurance (Self & Family)\",\n      \"declaredAmount\": 25000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Health Insurance (Senior Citizen Parents)\",\n      \"declaredAmount\": 50000,\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"hraDeclarations\": [\n    {\n      \"landlordName\": \"Ramesh Patel\",\n      \"landlordPan\": \"AAAPP1234K\",\n      \"annualRentPaid\": 240000,\n      \"rentedAddress\": \"Flat 301, Madhapur, Hyderabad\",\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"otherExemptions\": [\n    {\n      \"section\": \"80CCD(1B)\",\n      \"description\": \"National Pension Scheme (NPS)\",\n      \"declaredAmount\": 50000\n    }\n  ]\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"financialYear\": \"2026-2027\",\n  \"section80CDeclarations\": [\n    {\n      \"componentName\": \"Life Insurance Premium (LIC)\",\n      \"declaredAmount\": 50000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Public Provident Fund (PPF)\",\n      \"declaredAmount\": 70000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Equity Linked Savings Scheme (ELSS)\",\n      \"declaredAmount\": 30000,\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"section80DDeclarations\": [\n    {\n      \"componentName\": \"Health Insurance (Self & Family)\",\n      \"declaredAmount\": 25000,\n      \"proofAttachmentUrl\": null\n    },\n    {\n      \"componentName\": \"Health Insurance (Senior Citizen Parents)\",\n      \"declaredAmount\": 50000,\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"hraDeclarations\": [\n    {\n      \"landlordName\": \"Ramesh Patel\",\n      \"landlordPan\": \"AAAPP1234K\",\n      \"annualRentPaid\": 240000,\n      \"rentedAddress\": \"Flat 301, Madhapur, Hyderabad\",\n      \"proofAttachmentUrl\": null\n    }\n  ],\n  \"otherExemptions\": [\n    {\n      \"section\": \"80CCD(1B)\",\n      \"description\": \"National Pension Scheme (NPS)\",\n      \"declaredAmount\": 50000\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9150,7 +9150,7 @@
             "description": "Submits a new loan or advance application.\n\n**Module**: Loans\n**Auth**: Bearer Token Required\n**Policy / Permission**: `loans.apply`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"loanType\": 1,\n  \"amount\": 60000,\n  \"tenureMonths\": 6,\n  \"reason\": \"Medical emergency hospital expenses.\",\n  \"interestRate\": 0\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"loanType\": 1,\n  \"amount\": 60000,\n  \"tenureMonths\": 6,\n  \"reason\": \"Medical emergency hospital expenses.\",\n  \"interestRate\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9263,7 +9263,7 @@
             "description": "Rejects loan request.\n\n**Module**: Loans\n**Auth**: Bearer Token Required\n**Policy / Permission**: `loans.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rejectedByUserId\": 1,\n  \"rejectionReason\": \"Employee has completed less than 6 months of continuous service.\"\n}",
+              "raw": "{\n  \"rejectedByUserId\": \"{{userId}}\",\n  \"rejectionReason\": \"Employee has completed less than 6 months of continuous service.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9489,7 +9489,7 @@
             "description": "Submits a new reimbursement claim with bill receipt.\n\n**Module**: Expenses\n**Auth**: Bearer Token Required\n**Policy / Permission**: `expenses.submit`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"Client Meeting Travel & Dinner\",\n  \"description\": \"Flight tickets and client dinner at Bengaluru tech conference.\",\n  \"category\": 1,\n  \"claimDate\": \"2026-08-20\",\n  \"amount\": 4850,\n  \"receiptAttachmentUrl\": \"https://workora-storage.s3.amazonaws.com/receipts/bill_4850.pdf\",\n  \"companyId\": \"{{companyId}}\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"Client Meeting Travel & Dinner\",\n  \"description\": \"Flight tickets and client dinner at Bengaluru tech conference.\",\n  \"category\": 1,\n  \"claimDate\": \"2026-08-20\",\n  \"amount\": 4850,\n  \"receiptAttachmentUrl\": \"https://workora-storage.s3.amazonaws.com/receipts/bill_4850.pdf\",\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9649,7 +9649,7 @@
             "description": "Rejects an expense claim with feedback reason.\n\n**Module**: Expenses\n**Auth**: Bearer Token Required\n**Policy / Permission**: `expenses.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"reviewerUserId\": 1,\n  \"reason\": \"Original tax invoice bill missing from attachment.\"\n}",
+              "raw": "{\n  \"reviewerUserId\": \"{{userId}}\",\n  \"reason\": \"Original tax invoice bill missing from attachment.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9725,7 +9725,7 @@
             "description": "Submits an extra working hours overtime claim.\n\n**Module**: Overtime\n**Auth**: Bearer Token Required\n**Policy / Permission**: `overtime.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"date\": \"2026-08-26\",\n  \"hours\": 3.5,\n  \"reason\": \"Production cloud server upgrade and emergency database patch.\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"date\": \"2026-08-26\",\n  \"hours\": 3.5,\n  \"reason\": \"Production cloud server upgrade and emergency database patch.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10291,7 +10291,7 @@
             "description": "Pushes automated background telemetry coordinates from mobile app.\n\n**Module**: FieldTracking\n**Auth**: Bearer Token Required\n**Policy / Permission**: `field.track`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"latitude\": 17.4482,\n  \"longitude\": 78.3839,\n  \"batteryLevel\": 85,\n  \"accuracyMeters\": 5.2,\n  \"activityType\": \"InVehicle\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"latitude\": 17.4482,\n  \"longitude\": 78.3839,\n  \"batteryLevel\": 85,\n  \"accuracyMeters\": 5.2,\n  \"activityType\": \"InVehicle\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10363,7 +10363,7 @@
             "description": "Records geo-tagged check-in at customer client premises.\n\n**Module**: FieldTracking\n**Auth**: Bearer Token Required\n**Policy / Permission**: `field.track`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"clientName\": \"Infosys BPM Campus\",\n  \"purpose\": \"Quarterly HRMS enterprise solution demonstration.\",\n  \"latitude\": 17.4504,\n  \"longitude\": 78.3808,\n  \"address\": \"Infosys SEZ, Pocharam, Hyderabad\",\n  \"notes\": \"Meeting with Head of Human Resources.\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"clientName\": \"Infosys BPM Campus\",\n  \"purpose\": \"Quarterly HRMS enterprise solution demonstration.\",\n  \"latitude\": 17.4504,\n  \"longitude\": 78.3808,\n  \"address\": \"Infosys SEZ, Pocharam, Hyderabad\",\n  \"notes\": \"Meeting with Head of Human Resources.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10751,7 +10751,7 @@
             "description": "Allocates hardware asset to an employee.\n\n**Module**: Assets\n**Auth**: Bearer Token Required\n**Policy / Permission**: `assets.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"assetId\": 1,\n  \"employeeId\": 1,\n  \"assignedDate\": \"2026-02-20\",\n  \"conditionAtHandover\": \"Brand New In Box\",\n  \"notes\": \"Handed over by IT Support with power adapter and laptop sleeve.\"\n}",
+              "raw": "{\n  \"assetId\": 1,\n  \"employeeId\": \"{{employeeId}}\",\n  \"assignedDate\": \"2026-02-20\",\n  \"conditionAtHandover\": \"Brand New In Box\",\n  \"notes\": \"Handed over by IT Support with power adapter and laptop sleeve.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11101,7 +11101,7 @@
             "description": "Creates a new task assignment.\n\n**Module**: Tasks\n**Auth**: Bearer Token Required\n**Policy / Permission**: `tasks.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Conduct Statutory Audit Data Verification\",\n  \"description\": \"Prepare and cross-verify EPF and ESIC returns documentation for annual statutory audit.\",\n  \"assignedToEmployeeId\": 1,\n  \"priority\": 3,\n  \"dueDate\": \"2026-09-15\",\n  \"companyId\": \"{{companyId}}\",\n  \"estimatedHours\": 16\n}",
+              "raw": "{\n  \"title\": \"Conduct Statutory Audit Data Verification\",\n  \"description\": \"Prepare and cross-verify EPF and ESIC returns documentation for annual statutory audit.\",\n  \"assignedToEmployeeId\": \"{{employeeId}}\",\n  \"priority\": 3,\n  \"dueDate\": \"2026-09-15\",\n  \"companyId\": \"{{companyId}}\",\n  \"estimatedHours\": 16\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11554,7 +11554,7 @@
             "description": "Opens an appraisal review for an employee.\n\n**Module**: Performance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `performance.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"performanceCycleId\": 1,\n  \"evaluatorManagerId\": 1\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"performanceCycleId\": 1,\n  \"evaluatorManagerId\": \"{{employeeId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11826,7 +11826,7 @@
             "description": "Sets a measurable Key Performance Indicator (KPI) / OKR goal.\n\n**Module**: Performance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `performance.self`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"Achieve 99.99% Core API Availability\",\n  \"description\": \"Implement distributed health monitoring and automated failover pipelines.\",\n  \"targetMetric\": \"99.99% Uptime\",\n  \"startDate\": \"2026-09-01\",\n  \"dueDate\": \"2026-12-31\",\n  \"weightagePercentage\": 30,\n  \"performanceCycleId\": 1\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"Achieve 99.99% Core API Availability\",\n  \"description\": \"Implement distributed health monitoring and automated failover pipelines.\",\n  \"targetMetric\": \"99.99% Uptime\",\n  \"startDate\": \"2026-09-01\",\n  \"dueDate\": \"2026-12-31\",\n  \"weightagePercentage\": 30,\n  \"performanceCycleId\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12206,7 +12206,7 @@
             "description": "Enrolls an employee into a training course.\n\n**Module**: Training\n**Auth**: Bearer Token Required\n**Policy / Permission**: `training.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"trainingProgramId\": 1,\n  \"employeeId\": 1,\n  \"notes\": \"Nominated by Engineering Manager.\"\n}",
+              "raw": "{\n  \"trainingProgramId\": 1,\n  \"employeeId\": \"{{employeeId}}\",\n  \"notes\": \"Nominated by Engineering Manager.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12505,7 +12505,7 @@
             "description": "Raises a new support ticket.\n\n**Module**: Helpdesk\n**Auth**: Bearer Token Required\n**Policy / Permission**: `helpdesk.create`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"title\": \"VPN Access Configuration Issue\",\n  \"description\": \"Unable to connect to internal AWS staging cluster via corporate WireGuard VPN.\",\n  \"category\": 1,\n  \"priority\": 2,\n  \"attachmentUrl\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"VPN Access Configuration Issue\",\n  \"description\": \"Unable to connect to internal AWS staging cluster via corporate WireGuard VPN.\",\n  \"category\": 1,\n  \"priority\": 2,\n  \"attachmentUrl\": null,\n  \"companyId\": \"{{companyId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12618,7 +12618,7 @@
             "description": "Appends a response message or internal note to the ticket conversation.\n\n**Module**: Helpdesk\n**Auth**: Bearer Token Required\n**Policy / Permission**: `None (Authenticated)`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"commentText\": \"Please re-download the updated client profile certificate from the internal portal.\",\n  \"attachmentUrl\": null,\n  \"isInternalOnly\": false\n}",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"commentText\": \"Please re-download the updated client profile certificate from the internal portal.\",\n  \"attachmentUrl\": null,\n  \"isInternalOnly\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12942,7 +12942,7 @@
             "description": "Records an uploaded digital document in the system.\n\n**Module**: Documents\n**Auth**: Bearer Token Required\n**Policy / Permission**: `documents.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Passport Copy & Visa Documentation\",\n  \"documentType\": 1,\n  \"category\": \"Compliance\",\n  \"fileName\": \"passport_scan_aarav.pdf\",\n  \"fileUrl\": \"https://workora-storage.s3.amazonaws.com/docs/emp1/passport.pdf\",\n  \"fileSize\": 1048576,\n  \"mimeType\": \"application/pdf\",\n  \"expiryDate\": \"2034-05-20\",\n  \"employeeId\": 1,\n  \"companyId\": \"{{companyId}}\",\n  \"isConfidential\": true\n}",
+              "raw": "{\n  \"title\": \"Passport Copy & Visa Documentation\",\n  \"documentType\": 1,\n  \"category\": \"Compliance\",\n  \"fileName\": \"passport_scan_aarav.pdf\",\n  \"fileUrl\": \"https://workora-storage.s3.amazonaws.com/docs/emp1/passport.pdf\",\n  \"fileSize\": 1048576,\n  \"mimeType\": \"application/pdf\",\n  \"expiryDate\": \"2034-05-20\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"companyId\": \"{{companyId}}\",\n  \"isConfidential\": true\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -14230,7 +14230,7 @@
             "description": "Schedules an interview round and sends calendar invites.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"candidateId\": 1,\n  \"interviewerId\": 1,\n  \"roundName\": \"Technical Architecture & Live Coding Round\",\n  \"interviewDate\": \"2026-09-02T10:30:00Z\",\n  \"durationMinutes\": 60,\n  \"interviewType\": 1,\n  \"meetingLinkOrLocation\": \"https://meet.google.com/xyz-workora-interview\",\n  \"instructions\": \"Please be prepared for live system design and concurrency coding.\"\n}",
+              "raw": "{\n  \"candidateId\": 1,\n  \"interviewerId\": \"{{employeeId}}\",\n  \"roundName\": \"Technical Architecture & Live Coding Round\",\n  \"interviewDate\": \"2026-09-02T10:30:00Z\",\n  \"durationMinutes\": 60,\n  \"interviewType\": 1,\n  \"meetingLinkOrLocation\": \"https://meet.google.com/xyz-workora-interview\",\n  \"instructions\": \"Please be prepared for live system design and concurrency coding.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15005,7 +15005,7 @@
             "description": "Marks an onboarding checklist task as verified.\n\n**Module**: Onboarding\n**Auth**: Bearer Token Required\n**Policy / Permission**: `onboarding.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": 1,\n  \"checklistId\": 1,\n  \"verifiedByUserId\": 1,\n  \"notes\": \"Signed NDA document verified and archived in digital repository.\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"checklistId\": 1,\n  \"verifiedByUserId\": \"{{userId}}\",\n  \"notes\": \"Signed NDA document verified and archived in digital repository.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

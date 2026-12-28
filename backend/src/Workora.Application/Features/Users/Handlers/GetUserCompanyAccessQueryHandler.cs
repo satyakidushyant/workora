@@ -33,7 +33,7 @@ public class GetUserCompanyAccessQueryHandler : IRequestHandler<GetUserCompanyAc
     /// <inheritdoc />
     public async Task<ApiResponse<List<UserCompanyAccessDto>>> Handle(GetUserCompanyAccessQuery request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetByIdAsync(request.UserId, cancellationToken);
+        var user = await _userRepository.GetByUuidAsync(request.UserId, cancellationToken);
         if (user == null)
         {
             return ApiResponse<List<UserCompanyAccessDto>>.Fail(UserMessages.NotFound);

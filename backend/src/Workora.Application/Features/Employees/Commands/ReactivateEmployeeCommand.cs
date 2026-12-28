@@ -8,9 +8,9 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to reactivate / rehire a previously terminated employee.
 /// </summary>
 public record ReactivateEmployeeCommand(
-    int Id,
+    Guid Id,
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Notes) : IRequest<ApiResponse<EmployeeDto>>;

@@ -1,5 +1,6 @@
 using MediatR;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.AuditLogs.Common;
 using Workora.Application.Features.Dashboard.DTOs;
 using Workora.Application.Features.Dashboard.Queries;
 using Workora.Domain.Interfaces;
@@ -14,12 +15,17 @@ public class GetRecentActivitiesQueryHandler : IRequestHandler<GetRecentActiviti
 {
     private readonly IAuditLogRepository _auditLogRepository;
     private readonly ITenantContext _tenant;
+    private readonly IAuditRecordIds _records;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetRecentActivitiesQueryHandler"/> class.
     /// </summary>
-    public GetRecentActivitiesQueryHandler(IAuditLogRepository auditLogRepository, ITenantContext tenant)
+    /// <param name="auditLogRepository">The audit log repository.</param>
+    /// <param name="tenant">The tenant context.</param>
+    /// <param name="records">The lookup between the keys in the trail and uuids.</param>
+    public GetRecentActivitiesQueryHandler(IAuditLogRepository auditLogRepository, ITenantContext tenant, IAuditRecordIds records)
     {
+        _records = records;
         _tenant = tenant;
         _auditLogRepository = auditLogRepository;
     }
@@ -36,12 +42,13 @@ public class GetRecentActivitiesQueryHandler : IRequestHandler<GetRecentActiviti
         var (logs, _) = await _auditLogRepository.GetPagedAsync(_tenant.TenantId!.Value, new AuditLogFilter(), 1, Math.Clamp(request.Limit, 1, 50),
             cancellationToken);
 
+        var ids = await AuditIds.LoadAsync(_records, logs, withChanges: false, cancellationToken);
         var dtos = logs.Select(l => new RecentActivityDto(
             l.Id,
             l.ActorEmail,
             l.Action,
             l.EntityName,
-            l.EntityId,
+            ids.RecordId(l),
             l.Timestamp)).ToList();
 
         return ApiResponse<IReadOnlyList<RecentActivityDto>>.Success(dtos);

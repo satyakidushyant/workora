@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalUuidRef } from '@workora/shared/validations/ids';
 import { shiftMinutes } from '../time';
 import { ShiftMessages } from '@/features/shifts/messages';
 
@@ -57,7 +58,7 @@ export const assignSchema = z
   .object({
     shiftId: z.guid({ error: ShiftMessages.ChooseShift }),
     target: z.enum(['employee', 'department']),
-    employeeId: z.number().int().positive().nullable(),
+    employeeId: optionalUuidRef,
     departmentId: z.guid().nullable(),
     effectiveFrom: date,
     effectiveTo: z.string().optional(),

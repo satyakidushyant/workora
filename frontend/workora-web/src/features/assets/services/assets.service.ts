@@ -21,7 +21,7 @@ export const assetsService = {
   mine: async () => unwrap(await api.get<ApiResponse<MyAsset[]>>(`${base}/me`)),
   create: async (v: AssetInput) => unwrap(await api.post<ApiResponse<AssetDetail>>(base, clean(v), silent)),
   update: async (id: number, v: AssetInput) => unwrap(await api.put<ApiResponse<AssetDetail>>(`${base}/${id}`, clean(v), silent)),
-  assign: async (id: number, v: { employeeId: number; assignedDate: string; notes?: string }) =>
+  assign: async (id: number, v: { employeeId: string; assignedDate: string; notes?: string }) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/assign`, { ...v, notes: v.notes || null }, silent)),
   takeBack: async (id: number, v: { returnedDate: string; condition?: string; needsRepair: boolean }) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/return`, { ...v, condition: v.condition || null }, silent)),

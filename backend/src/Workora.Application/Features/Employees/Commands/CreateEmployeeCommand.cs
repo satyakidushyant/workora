@@ -21,6 +21,6 @@ public record CreateEmployeeCommand(
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     EmploymentType EmploymentType,
     string? Address) : IRequest<ApiResponse<EmployeeDto>>;

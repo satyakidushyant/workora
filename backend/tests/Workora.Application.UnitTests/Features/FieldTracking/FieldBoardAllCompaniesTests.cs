@@ -1,16 +1,17 @@
 using FluentAssertions;
 using Moq;
+using Xunit;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FieldTracking.Common;
 using Workora.Application.Features.FieldTracking.Handlers;
 using Workora.Application.Features.FieldTracking.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
 using Workora.Shared.Constants.Messages;
-using Xunit;
 
 namespace Workora.Application.UnitTests.Features.FieldTracking;
 
@@ -48,7 +49,7 @@ public class FieldBoardAllCompaniesTests
     }
 
     private FieldQueryHandlers Handler() =>
-        new(_visits.Object, _employees.Object, Mock.Of<ISelfServiceEmployeeResolver>(), _actors.Object, _tenant.Object, _clock.Object, _companies.Object);
+        new(_visits.Object, _employees.Object, Mock.Of<ISelfServiceEmployeeResolver>(), _actors.Object, _tenant.Object, _clock.Object, _companies.Object, new FakeEntityIdResolver());
 
     [Fact]
     public void Each_company_is_judged_on_its_own()
@@ -78,8 +79,8 @@ public class FieldBoardAllCompaniesTests
         _visits.Verify(v => v.GetPingsAsync(Globex, 70, null, It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Once);
         _visits.Verify(v => v.GetPingsAsync(Initech, It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        result.Data!.People.Select(p => (p.EmployeeId, p.CompanyName)).Should().BeEquivalentTo(new[] { (10, "Acme"), (20, "Globex") });
-        result.Data.People.Single(p => p.EmployeeId == 20).CompanyUuid.Should().NotBeNull();
+        result.Data!.People.Select(p => (p.EmployeeId, p.CompanyName)).Should().BeEquivalentTo(new[] { (FakeEntityIdResolver.Uuid(10), "Acme"), (FakeEntityIdResolver.Uuid(20), "Globex") });
+        result.Data.People.Single(p => p.EmployeeId == FakeEntityIdResolver.Uuid(20)).CompanyUuid.Should().NotBeNull();
         result.Data.CanManage.Should().BeTrue();
     }
 
@@ -123,15 +124,15 @@ public class FieldBoardAllCompaniesTests
         var report = Person(20, Globex, managerId: 70);
         var stranger = Person(21, Globex, managerId: 71);
         var elsewhere = Person(30, 9, managerId: 70);
-        _employees.Setup(e => e.GetByIdAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((int id, CancellationToken _) => new[] { report, stranger, elsewhere }.FirstOrDefault(p => p.Id == id));
+        _employees.Setup(e => e.GetByUuidAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new[] { report, stranger, elsewhere }.FirstOrDefault(p => p.Uuid == id));
         _visits.Setup(v => v.GetPingsAsync(Globex, null, It.IsAny<int?>(), It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<FieldGpsPing>());
         _byCompany[Globex] = new FieldActor(70, CanManage: false, CanView: true);
 
-        (await Handler().Handle(new GetFieldDayQuery(20), CancellationToken.None)).IsSuccess.Should().BeTrue();
-        (await Handler().Handle(new GetFieldDayQuery(21), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.ActionNotAllowed);
-        (await Handler().Handle(new GetFieldDayQuery(30), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.EmployeeNotFound);
+        (await Handler().Handle(new GetFieldDayQuery(report.Uuid), CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await Handler().Handle(new GetFieldDayQuery(stranger.Uuid), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.ActionNotAllowed);
+        (await Handler().Handle(new GetFieldDayQuery(elsewhere.Uuid), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.EmployeeNotFound);
         _actors.Verify(a => a.ResolveAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -177,6 +178,7 @@ public class FieldBoardAllCompaniesTests
     {
         var e = (Employee)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Employee));
         Set(e, "Id", id);
+        Set(e, "Uuid", FakeEntityIdResolver.Uuid(id));
         Set(e, "CompanyId", companyId);
         Set(e, "ManagerId", managerId);
         Set(e, "FirstName", first);

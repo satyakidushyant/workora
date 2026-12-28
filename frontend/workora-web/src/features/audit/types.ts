@@ -8,7 +8,7 @@ export interface AuditEntry {
   action: string;
   entityName: string;
   entityId: string | null;
-  userId: number | null;
+  userId: string | null;
   actorEmail: string | null;
   viaSupport: boolean;
   companyId: string | null;
@@ -19,7 +19,7 @@ export interface AuditEntry {
 
 export interface AuditPage { items: AuditEntry[]; totalCount: number; pageNumber: number; pageSize: number }
 
-export interface AuditOptions { entityNames: string[]; actions: string[]; users: { id: number; email: string }[] }
+export interface AuditOptions { entityNames: string[]; actions: string[]; users: { id: string; email: string }[] }
 
 /** Filters of the audit list and its export; dates are yyyy-MM-dd, both ends included. */
 export interface AuditQuery {
@@ -28,7 +28,7 @@ export interface AuditQuery {
   entityName?: string;
   entityId?: string;
   action?: string;
-  userId?: number;
+  userId?: string;
   searchTerm?: string;
   currentCompanyOnly?: boolean;
   pageNumber?: number;

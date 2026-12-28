@@ -31,7 +31,7 @@ export interface HeadcountReport {
 export interface AttritionMonth { month: number; opening: number; joiners: number; leavers: number; closing: number; rate: number }
 export interface AttritionGroup { label: string; opening: number; closing: number; leavers: number; rate: number }
 export interface Leaver {
-  employeeId: number;
+  employeeId: string;
   name: string;
   employeeCode: string;
   department: string;

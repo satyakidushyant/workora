@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to retrieve an employee's assigned salary structure and base rate.
 /// </summary>
-public record GetEmployeeSalaryStructureQuery(int EmployeeId) : IRequest<ApiResponse<EmployeeSalaryAssignmentDto>>;
+public record GetEmployeeSalaryStructureQuery(Guid EmployeeId) : IRequest<ApiResponse<EmployeeSalaryAssignmentDto>>;

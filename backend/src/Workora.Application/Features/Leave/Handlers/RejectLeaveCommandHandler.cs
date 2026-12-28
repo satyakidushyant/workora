@@ -1,11 +1,13 @@
 using AutoMapper;
 using MediatR;
-using Workora.Application.Features.Leave.Common;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Security;
 using Workora.Application.Features.Leave.Commands;
+using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -28,6 +30,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RejectLeaveCommandHandler"/> class.
@@ -40,8 +43,10 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
         INotifier notifier,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _leaveRequestRepository = leaveRequestRepository;
         _leaveBalanceRepository = leaveBalanceRepository;
         _leaveYears = leaveYears;
@@ -68,14 +73,21 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.OnlyPendingCanBeRejected);
         }
 
-        var approver = await CurrentEmployee.GetAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
-        if (approver != null && approver.Id == leaveRequest.EmployeeId)
+        var reviewer = await LeaveReviewer.ResolveAsync(_currentUserService, _userRepository, _employeeRepository, cancellationToken);
+        if (reviewer.IsOwn(leaveRequest))
         {
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.YouCannotApproveOrRejectYour);
         }
 
+        if (!reviewer.CanDecide(leaveRequest))
+        {
+            return ApiResponse<LeaveRequestDto>.Fail(leaveRequest.Status == LeaveRequestStatus.PendingHrApproval
+                ? LeaveMessages.OnlyHrCanDecideNow
+                : LeaveMessages.OnlyTheirManagerOrHr);
+        }
+
         // 0 means the approver has no employee record (for example an HR admin account).
-        var approverEmpId = approver?.Id ?? 0;
+        var approverEmpId = reviewer.EmployeeId ?? 0;
         var role = leaveRequest.Status == LeaveRequestStatus.PendingHrApproval ? LeaveApprovalRoles.Hr : LeaveApprovalRoles.Manager;
 
         leaveRequest.Reject(approverEmpId, role, request.Comments);
@@ -93,7 +105,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
         _leaveRequestRepository.Update(leaveRequest);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<LeaveRequestDto>(leaveRequest);
+        var dto = await _mapper.ToDtoAsync(leaveRequest, _ids, cancellationToken);
         return ApiResponse<LeaveRequestDto>.Success(dto, LeaveMessages.Rejected);
     }
 }

@@ -14,7 +14,7 @@ namespace Workora.API.Controllers.v1;
 /// Moving an employee to another company of the organization (an exit and a rehire, linked), and the person's records across companies.
 /// </summary>
 [ApiController]
-[Route("api/v1/employees/{id:int}")]
+[Route("api/v1/employees/{id:guid}")]
 [RequiresModule(ModuleCodes.Lifecycle)]
 public class CompanyMovesController : ControllerBase
 {
@@ -39,7 +39,7 @@ public class CompanyMovesController : ControllerBase
     /// <returns>The move options.</returns>
     [HttpGet("move-options")]
     [Authorize(Policy = PolicyNames.Employees.Transfer)]
-    public async Task<ApiResponse<CompanyMoveOptionsDto>> GetMoveOptions(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CompanyMoveOptionsDto>> GetMoveOptions(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCompanyMoveOptionsQuery(id), cancellationToken);
 
     /// <summary>
@@ -52,7 +52,7 @@ public class CompanyMovesController : ControllerBase
     /// <returns>The new record.</returns>
     [HttpPost("move-company")]
     [Authorize(Policy = PolicyNames.Employees.Transfer)]
-    public async Task<ApiResponse<CompanyMoveResultDto>> MoveCompany(int id, [FromBody] MoveEmployeeToCompanyRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CompanyMoveResultDto>> MoveCompany(Guid id, [FromBody] MoveEmployeeToCompanyRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveEmployeeToCompanyCommand(id, body.TargetCompanyId, body.MoveDate, body.DepartmentId, body.DesignationId,
             body.BranchId, body.ManagerId, body.SalaryStructureId, body.BaseSalary, body.Reason), cancellationToken);
 
@@ -64,7 +64,7 @@ public class CompanyMovesController : ControllerBase
     /// <returns>The records.</returns>
     [HttpGet("records")]
     [Authorize(Policy = PolicyNames.Employees.View)]
-    public async Task<ApiResponse<IReadOnlyList<EmployeeRecordDto>>> GetRecords(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<EmployeeRecordDto>>> GetRecords(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeeRecordsQuery(id), cancellationToken);
     #endregion
 }

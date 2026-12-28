@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Notifications.Common;
 /// The person acting is never notified of their own action.
 /// </summary>
 public sealed record NotificationRecipients(IReadOnlyCollection<int> EmployeeIds, string? Permission = null, int? CompanyId = null,
-    bool PreferEmployees = false, bool IncludeActor = false, int? RoleId = null)
+    bool PreferEmployees = false, bool IncludeActor = false, int? RoleId = null, string? FallbackPermission = null)
 {
     /// <summary>The users who hold the role and whose roles grant <paramref name="permission"/> in the company.</summary>
     public static NotificationRecipients RoleHolders(int roleId, string permission, int companyId) =>
@@ -20,8 +20,10 @@ public sealed record NotificationRecipients(IReadOnlyCollection<int> EmployeeIds
 
     /// <summary>
     /// Whoever should act on a request: the employee's manager when the manager holds <paramref name="permission"/>,
-    /// otherwise every user who holds it in the company.
+    /// otherwise every user in the company who holds <paramref name="fallbackPermission"/> (or, without one, <paramref name="permission"/>).
     /// </summary>
-    public static NotificationRecipients Approvers(string permission, int companyId, int? managerEmployeeId) =>
-        new(managerEmployeeId.HasValue ? new[] { managerEmployeeId.Value } : Array.Empty<int>(), permission, companyId, PreferEmployees: true);
+    public static NotificationRecipients Approvers(string permission, int companyId, int? managerEmployeeId,
+        string? fallbackPermission = null) =>
+        new(managerEmployeeId.HasValue ? new[] { managerEmployeeId.Value } : Array.Empty<int>(), permission, companyId, PreferEmployees: true,
+            FallbackPermission: fallbackPermission);
 }

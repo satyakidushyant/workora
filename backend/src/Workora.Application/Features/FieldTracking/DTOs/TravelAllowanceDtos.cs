@@ -13,7 +13,7 @@ public sealed record TravelClaimDto(int Id, ExpenseStatus Status, decimal Amount
 }
 
 /// <summary>One person's month: visits, km, the allowance at the rate, and their claim.</summary>
-public sealed record TravelAllowanceRowDto(int EmployeeId, string EmployeeCode, string EmployeeName, int Visits, decimal Km, decimal Amount,
+public sealed record TravelAllowanceRowDto(Guid EmployeeId, string EmployeeCode, string EmployeeName, int Visits, decimal Km, decimal Amount,
     TravelClaimDto? Claim);
 
 /// <summary>A month's travel allowance for everyone the reader may see (FR-27.3).</summary>

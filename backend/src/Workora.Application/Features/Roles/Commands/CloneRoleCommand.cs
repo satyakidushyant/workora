@@ -11,7 +11,7 @@ namespace Workora.Application.Features.Roles.Commands;
 /// <param name="NewName">The name for the new cloned role.</param>
 /// <param name="Description">Optional description for the new role.</param>
 public record CloneRoleCommand(
-    int SourceRoleId,
+    Guid SourceRoleId,
     string NewName,
     string? Description = null
 ) : IRequest<ApiResponse<RoleDto>>;

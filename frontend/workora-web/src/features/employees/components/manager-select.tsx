@@ -7,7 +7,7 @@ import { useEmployees } from '../hooks/useEmployees';
 
 /** Pick a reporting manager from the active company's employees (searchable, 20 results at a time). */
 export function ManagerSelect({ id, value, onChange, excludeId, currentName }: {
-  id: string; value: number | null; onChange: (v: number | null) => void; excludeId?: number; currentName?: string | null;
+  id: string; value: string | null; onChange: (v: string | null) => void; excludeId?: string; currentName?: string | null;
 }) {
   const [search, setSearch] = useState('');
   const searchTerm = useDebounce(search.trim());
@@ -18,7 +18,7 @@ export function ManagerSelect({ id, value, onChange, excludeId, currentName }: {
   return (
     <div className="space-y-2">
       <Input aria-label="Search managers" placeholder="Search by name or code" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <Select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
+      <Select id={id} value={value ?? ''} onChange={(e) => onChange(e.target.value || null)}>
         <option value="">No manager</option>
         {missing && <option value={value}>{currentName ?? `Current manager`}</option>}
         {options.map((e) => <option key={e.id} value={e.id}>{e.fullName} ({e.employeeCode})</option>)}

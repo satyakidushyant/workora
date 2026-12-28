@@ -72,8 +72,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
             shifts.TryGetValue(e.Id, out var scheduled);
             return new DailyAttendanceRowDto
             {
-                EmployeeId = e.Id,
-                EmployeeUuid = e.Uuid,
+                EmployeeId = e.Uuid,
                 EmployeeCode = e.EmployeeCode,
                 EmployeeName = $"{e.FirstName} {e.LastName}".Trim(),
                 DepartmentName = e.Department?.Name,

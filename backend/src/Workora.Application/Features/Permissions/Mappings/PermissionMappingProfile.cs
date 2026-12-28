@@ -14,6 +14,6 @@ public class PermissionMappingProfile : Profile
     /// </summary>
     public PermissionMappingProfile()
     {
-        CreateMap<Permission, PermissionDto>();
+        CreateMap<Permission, PermissionDto>().ForMember(d => d.Id, opt => opt.MapFrom(s => s.Uuid));
     }
 }

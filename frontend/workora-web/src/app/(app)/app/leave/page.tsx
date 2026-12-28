@@ -10,7 +10,6 @@ import { EmptyState } from '@workora/shared/components/ui/feedback';
 import { Field, Input, Select } from '@workora/shared/components/ui/input';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
-import { useSessionStore } from '@workora/shared/store/session.store';
 import { CompanyNote } from '@/features/company-setup/components/setup-layout';
 import { ApplyLeaveModal } from '@/features/leave/components/apply-leave-modal';
 import { LeaveDecisionModal, type LeaveAction } from '@/features/leave/components/decision-modal';
@@ -18,7 +17,7 @@ import { LeaveStatusCell } from '@/features/leave/components/leave-status';
 import { LeaveTabs } from '@/features/leave/components/leave-tabs';
 import { formatDays, formatLeaveRange } from '@/features/leave/format';
 import { useLeaveRequests } from '@/features/leave/hooks/useLeave';
-import { isPending, LeaveStatus, type LeaveRequest, type LeaveStatusCode } from '@/features/leave/types';
+import { LeaveStatus, type LeaveRequest, type LeaveStatusCode } from '@/features/leave/types';
 
 const PAGE_SIZE = 20;
 
@@ -32,8 +31,6 @@ function LeaveRequestsPage() {
     status: status ? (Number(status) as LeaveStatusCode) : undefined,
     fromDate: fromDate || undefined, toDate: toDate || undefined,
   });
-  const myEmployeeId = useSessionStore((s) => s.me?.employeeId ?? null);
-  const canApprove = useHasPermission(Permissions.LeaveApprove);
   const canManage = useHasPermission(Permissions.LeaveManage);
   const [applyOpen, setApplyOpen] = useState(false);
   const [decision, setDecision] = useState<{ request: LeaveRequest; action: LeaveAction } | null>(null);
@@ -59,12 +56,10 @@ function LeaveRequestsPage() {
       header: '',
       className: 'w-56 text-right',
       cell: (r) => {
-        if (!canApprove) return null;
-        const own = myEmployeeId != null && r.employeeId === myEmployeeId;
         return (
           <div className="flex justify-end gap-1">
-            {(isPending(r.status) || r.status === 3) && <Button size="sm" variant="ghost" onClick={() => setDecision({ request: r, action: 'cancel' })}>Cancel</Button>}
-            {isPending(r.status) && !own && (
+            {r.canCancel && <Button size="sm" variant="ghost" onClick={() => setDecision({ request: r, action: 'cancel' })}>Cancel</Button>}
+            {r.canDecide && (
               <>
                 <Button size="sm" variant="ghost" onClick={() => setDecision({ request: r, action: 'reject' })}>Reject</Button>
                 <Button size="sm" onClick={() => setDecision({ request: r, action: 'approve' })}>Approve</Button>

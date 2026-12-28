@@ -1,5 +1,6 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
@@ -29,6 +30,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
     private readonly IUserCompanyAccessRepository _companyAccessRepository;
     private readonly ITenantContext _tenantContext;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateUserCommandHandler"/> class.
@@ -43,8 +45,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         IMapper mapper,
         IUserCompanyAccessRepository companyAccessRepository,
         ITenantContext tenantContext,
-        ICurrentUserService currentUser)
+        ICurrentUserService currentUser,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _currentUser = currentUser;
         _companyAccessRepository = companyAccessRepository;
         _tenantContext = tenantContext;
@@ -77,9 +81,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         }
 
         // The chosen role must be one this organization can give, and only the owner can make someone an owner.
-        if (request.RoleId is > 0)
+        Role? role = null;
+        if (request.RoleId.HasValue)
         {
-            var role = await _roleRepository.GetByIdAsync(request.RoleId.Value, cancellationToken);
+            role = await _roleRepository.GetByUuidAsync(request.RoleId.Value, cancellationToken);
             if (role == null || (_tenantContext.HasTenant && role.IsPlatformRole))
             {
                 return ApiResponse<UserDto>.Fail(RoleMessages.NotFound, new List<FieldError> { new("roleId", RoleMessages.NotFound) });
@@ -89,9 +94,10 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
                 string.Equals(role.Name, RoleNames.TenantAdmin, StringComparison.OrdinalIgnoreCase));
         }
 
-        if (request.EmployeeId is > 0)
+        var employeeId = await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken);
+        if (employeeId.HasValue)
         {
-            var (_, linkError) = await EmployeeLoginRules.CheckAsync(_employeeRepository, request.EmployeeId.Value, null, cancellationToken);
+            var (_, linkError) = await EmployeeLoginRules.CheckAsync(_employeeRepository, employeeId.Value, null, cancellationToken);
             if (linkError != null)
             {
                 return ApiResponse<UserDto>.Fail(linkError, new List<FieldError> { new("employeeId", linkError) });
@@ -99,15 +105,15 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         }
 
         var hashedPassword = _passwordHasher.HashPassword(request.Password);
-        var user = User.Create(emailObj, request.FirstName, request.LastName, hashedPassword, request.EmployeeId);
+        var user = User.Create(emailObj, request.FirstName, request.LastName, hashedPassword, employeeId);
 
         await _userRepository.AddAsync(user, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         // Assign explicit role if requested, otherwise default to Employee role
-        if (request.RoleId.HasValue && request.RoleId.Value > 0)
+        if (role != null)
         {
-            await _userRepository.AssignUserRolesAsync(user.Id, new[] { request.RoleId.Value }, cancellationToken);
+            await _userRepository.AssignUserRolesAsync(user.Id, new[] { role.Id }, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
         else
@@ -121,9 +127,9 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         }
 
         // Link Employee back to this User if an Employee was specified
-        if (request.EmployeeId.HasValue && request.EmployeeId.Value > 0)
+        if (employeeId.HasValue)
         {
-            var emp = await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken);
+            var emp = await _employeeRepository.GetByIdAsync(employeeId.Value, cancellationToken);
             if (emp != null && emp.UserId != user.Id)
             {
                 emp.LinkUser(user.Id);
@@ -136,9 +142,9 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         if (user.TenantId is not null)
         {
             int? employeeCompanyId = null;
-            if (request.EmployeeId is > 0)
+            if (employeeId.HasValue)
             {
-                employeeCompanyId = (await _employeeRepository.GetByIdAsync(request.EmployeeId.Value, cancellationToken))?.CompanyId;
+                employeeCompanyId = (await _employeeRepository.GetByIdAsync(employeeId.Value, cancellationToken))?.CompanyId;
             }
 
             var companyId = employeeCompanyId
@@ -155,12 +161,12 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, ApiRe
         var dto = _mapper.Map<UserDto>(freshUser);
 
         // Enrich DTO with company metadata
-        if (request.EmployeeId.HasValue)
+        if (employeeId.HasValue)
         {
-            var emp = await _employeeRepository.GetWithFullDetailsAsync(request.EmployeeId.Value, cancellationToken);
+            var emp = await _employeeRepository.GetWithFullDetailsAsync(employeeId.Value, cancellationToken);
             if (emp != null)
             {
-                dto.EmployeeId = emp.Id;
+                dto.EmployeeId = emp.Uuid;
                 dto.EmployeeCode = emp.EmployeeCode;
                 dto.DepartmentName = emp.Department?.Name;
                 var cid = emp.Department?.CompanyId ?? emp.Branch?.CompanyId;

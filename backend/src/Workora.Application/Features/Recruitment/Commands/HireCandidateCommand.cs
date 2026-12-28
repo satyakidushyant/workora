@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Recruitment.Commands;
 public record HireCandidateCommand(
     int Id,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     EmploymentType? EmploymentType,
     string NationalId,
     DateOnly DateOfBirth,

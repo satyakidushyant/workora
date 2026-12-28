@@ -24,8 +24,8 @@ import { ShiftMessages } from '@/features/shifts/messages';
 const optionalRef = { setValueAs: (v: string) => (v === '' || v == null ? null : v) };
 
 /** Current employees (active, probation, on leave) of a department; up to 500. */
-async function departmentEmployeeIds(departmentId: string): Promise<number[]> {
-  const ids: number[] = [];
+async function departmentEmployeeIds(departmentId: string): Promise<string[]> {
+  const ids: string[] = [];
   for (let page = 1; page <= 5; page++) {
     const res = await employeesService.list({ pageNumber: page, pageSize: 100, departmentId });
     ids.push(...res.items.filter((e) => e.employmentStatus <= 3).map((e) => e.id));

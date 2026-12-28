@@ -25,10 +25,10 @@ public sealed record PunchBatchResultDto(int Received, int Applied, int Duplicat
 public sealed record DeviceHelloDto(string Device, string Company, string? Branch, DateTimeOffset ServerTime);
 
 /// <summary>A received punch in the log.</summary>
-public sealed record AttendancePunchDto(int Id, string EmployeeCode, int? EmployeeId, string? EmployeeName, DateTimeOffset PunchedAt,
+public sealed record AttendancePunchDto(int Id, string EmployeeCode, Guid? EmployeeId, string? EmployeeName, DateTimeOffset PunchedAt,
     DateTimeOffset ReceivedAt, PunchSource Source, PunchOutcome Outcome, DateOnly? AttendanceDate, int? DeviceId, string? DeviceName)
 {
-    public static AttendancePunchDto From(AttendancePunch p) => new(p.Id, p.EmployeeCode, p.EmployeeId,
+    public static AttendancePunchDto From(AttendancePunch p) => new(p.Id, p.EmployeeCode, p.Employee?.Uuid,
         p.Employee == null ? null : $"{p.Employee.FirstName} {p.Employee.LastName}".Trim(), p.PunchedAt, p.ReceivedAt, p.Source, p.Outcome,
         p.AttendanceDate, p.DeviceId, p.Device?.Name);
 }

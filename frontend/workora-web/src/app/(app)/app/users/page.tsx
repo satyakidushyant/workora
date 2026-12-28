@@ -75,7 +75,7 @@ export default function UsersPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(u) => u.uuid || String(u.id)}
+          rowKey={(u) => u.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

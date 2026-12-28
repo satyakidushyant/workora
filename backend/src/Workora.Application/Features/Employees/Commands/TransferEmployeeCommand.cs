@@ -8,9 +8,9 @@ namespace Workora.Application.Features.Employees.Commands;
 /// Command to transfer an employee across departments, designations, or branches.
 /// </summary>
 public record TransferEmployeeCommand(
-    int Id,
+    Guid Id,
     Guid DepartmentId,
     Guid DesignationId,
     Guid BranchId,
-    int? ManagerId,
+    Guid? ManagerId,
     string? Notes) : IRequest<ApiResponse<EmployeeDto>>;

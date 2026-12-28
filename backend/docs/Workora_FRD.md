@@ -779,6 +779,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 | FR-22.4 | The system shall provide the caller's real-time balance and a team leave calendar for the active company. | Must |
 | FR-22.5 | Unauthorized absences shall automatically be marked LOP for payroll. | Must |
 
+**As built (2026-12-28), who decides leave (FR-22.2):** At the manager step, only the employee's own direct manager (with the approve-leave permission) or HR (manage-leave) can approve or reject; at the HR step only HR can. Nobody decides their own leave. Cancelling leave for someone else follows the same rule: their manager or HR. A request from someone without a manager who can approve goes to HR.
+
 **As built (2026-12-07), loss of pay from absences (FR-22.5):** Days HR marks absent (a half day counts half) become loss-of-pay days in that month's payroll, unless an approved leave covers the day or it is a holiday or weekly day off. Days without any attendance record are not treated as absences, so companies that do not track attendance are not docked.
 
 ---
@@ -1150,6 +1152,8 @@ A tenant-isolation gap is a data-breach-class defect. These requirements impleme
 | FR-AC.18 | **New (3.0)** Unique business keys shall be scoped per tenant or company (company code, employee code, department/branch code, designation title, role name, leave-type code, payroll month); only user email is platform-unique. | Must |
 | FR-AC.19 | **New (3.0)** Background jobs, cached data, stored files, domain events and log entries shall carry and respect the tenant (and company) of the data they process. | Must — Critical |
 | FR-AC.20 | **New (3.0)** Tenant status (FR-02.8) and module licensing (FR-01.8) shall be checked on every authenticated request in this order: authenticated → tenant resolved and status allows → module licensed → permission → handler. | Must |
+
+**As built (2026-12-28), uuid ids step 2 (FR-AC.17, FR-04.10):** employees, users, roles, permissions and documents are now known outside the API by their uuid only, wherever they appear: as the person a record is about, a manager, an approver, a reviewer, an assignee or the user who made a change. Who may see and do what is unchanged, and an unknown person is never taken for "myself" or "nobody". Notification links keep working. An old bookmark with a number shows that nothing was found, with a link to the list. The audit log keeps its history and shows "A linked record" where a field points at another record. The archived audit files and the organization's own data export still contain internal numbers. Still to do in later steps: the records of leave, payroll, tasks, helpdesk, assets and the remaining modules.
 
 **As built (2026-12-11), uuid ids step 1 (FR-AC.17, FR-04.10):** companies, branches, departments, designations, holidays (with weekly-off policies), financial years and shifts are now known outside the API by their uuid only. Their addresses, the data the API sends and the forms that refer to them, in every module and in the web and admin apps, use the uuid; the database is unchanged. A record that does not exist, or belongs to another organization or a company the user may not see, is reported as not found ("That branch doesn't exist." on a form). Still to do in later steps: employees, users, roles, leave, payroll runs and salary structures and the remaining modules' own records.
 

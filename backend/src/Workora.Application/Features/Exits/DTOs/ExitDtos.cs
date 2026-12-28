@@ -11,7 +11,7 @@ public sealed record ExitAssetDto(int AssetId, string Name, string AssetTag, str
 
 /// <summary>An exit with its clearance, the assets still out and what the caller may do.</summary>
 public sealed record ExitDto(
-    int Id, int EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName, ExitType Type, ExitStatus Status,
+    int Id, Guid EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName, ExitType Type, ExitStatus Status,
     DateOnly RequestedLastDay, DateOnly LastWorkingDay, string Reason, string SubmittedByName, DateTimeOffset SubmittedAt,
     string? AcceptedByName, DateTimeOffset? AcceptedAt, string? HrNote, string? ClosedByName, DateTimeOffset? ClosedAt,
     IReadOnlyList<ExitItemDto> Items, int StepsDone, IReadOnlyList<ExitAssetDto> AssetsOut,
@@ -21,7 +21,7 @@ public sealed record ExitDto(
 public sealed record ExitListDto(IReadOnlyList<ExitDto> Items, bool CanManage, int Submitted, int InClearance);
 
 /// <summary>An employee HR may start an exit for.</summary>
-public sealed record ExitCandidateDto(int EmployeeId, string EmployeeCode, string Name, string? DepartmentName, bool HasOpenExit);
+public sealed record ExitCandidateDto(Guid EmployeeId, string EmployeeCode, string Name, string? DepartmentName, bool HasOpenExit);
 
 /// <summary>The signed-in employee's latest exit, and whether they may resign now.</summary>
 public sealed record MyExitDto(ExitDto? Exit, bool CanResign, bool CanWithdraw);

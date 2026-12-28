@@ -9,8 +9,7 @@ export const CorrectionStatus = { 1: 'Pending', 2: 'Approved', 3: 'Rejected', 4:
 export type CorrectionStatusCode = keyof typeof CorrectionStatus;
 
 export interface DailyRow extends PunchFields {
-  employeeId: number;
-  employeeUuid: string;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -47,7 +46,7 @@ export interface LiveStatus {
 export interface AttendanceRecord extends PunchFields {
   id: number;
   uuid: string;
-  employeeId: number;
+  employeeId: string;
   attendanceDate: string;
   checkInTime: string | null;
   checkOutTime: string | null;
@@ -60,7 +59,7 @@ export interface AttendanceRecord extends PunchFields {
 }
 
 export interface AttendanceSummary {
-  employeeId: number;
+  employeeId: string;
   month: number;
   year: number;
   presentDays: number;
@@ -77,7 +76,7 @@ export interface Correction {
   id: number;
   uuid: string;
   attendanceRecordId: number;
-  employeeId: number;
+  employeeId: string;
   employeeName: string | null;
   employeeCode: string | null;
   attendanceDate: string;
@@ -89,7 +88,7 @@ export interface Correction {
   status: CorrectionStatusCode;
   approverRemarks: string | null;
   /** The manager who approved first, when HR confirms corrections. */
-  managerEmployeeId: number | null;
+  managerEmployeeId: string | null;
   managerApprovedAt: string | null;
   managerRemarks: string | null;
   /** Whether the viewer can approve or reject it now. */
@@ -106,7 +105,7 @@ export interface CorrectionQuery {
 }
 
 export interface MarkInput {
-  employeeId: number;
+  employeeId: string;
   date: string;
   status: AttendanceStatusCode;
   checkInTime: string | null;

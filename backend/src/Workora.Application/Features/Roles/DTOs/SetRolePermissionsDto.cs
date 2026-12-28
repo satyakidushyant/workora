@@ -8,5 +8,5 @@ public class SetRolePermissionsDto
     /// <summary>
     /// Gets or sets the complete list of permission IDs to be assigned to the role.
     /// </summary>
-    public List<int> PermissionIds { get; set; } = new();
+    public List<Guid> PermissionIds { get; set; } = new();
 }

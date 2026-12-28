@@ -1,5 +1,7 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Roles.Commands;
 using Workora.Application.Features.Roles.DTOs;
@@ -19,6 +21,7 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
     private readonly IRoleGuard _roleGuard;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CreateRoleCommandHandler"/> class.
@@ -26,8 +29,10 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
     public CreateRoleCommandHandler(
         IRoleRepository roleRepository, IRoleGuard roleGuard,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _roleRepository = roleRepository;
         _roleGuard = roleGuard;
         _unitOfWork = unitOfWork;
@@ -43,15 +48,16 @@ public class CreateRoleCommandHandler : IRequestHandler<CreateRoleCommand, ApiRe
             return ApiResponse<RoleDto>.Fail(RoleMessages.NameAlreadyExists);
         }
 
-        await _roleGuard.EnsureAssignableAsync(false, request.PermissionIds ?? Enumerable.Empty<int>(), cancellationToken);
+        var permissionIds = await _ids.RequireIdsAsync<Permission>(request.PermissionIds, cancellationToken);
+        await _roleGuard.EnsureAssignableAsync(false, permissionIds, cancellationToken);
 
         var role = Role.Create(request.Name, request.Description);
         await _roleRepository.AddAsync(role, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        if (request.PermissionIds != null && request.PermissionIds.Any())
+        if (permissionIds.Count > 0)
         {
-            await _roleRepository.SetRolePermissionsAsync(role.Id, request.PermissionIds, cancellationToken);
+            await _roleRepository.SetRolePermissionsAsync(role.Id, permissionIds, cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
 

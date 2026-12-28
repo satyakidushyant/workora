@@ -17,6 +17,7 @@ public class HireCandidateCommandValidator : AbstractValidator<HireCandidateComm
         RuleFor(x => x.BranchId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(EmployeeMessages.ValidBranchIDIsRequired)
             .MustAsync(ids.ExistsAsync<Branch>).WithMessage(ReferenceMessages.BranchNotFound);
+        RuleFor(x => x.ManagerId).MustAsync(ids.ExistsAsync<Employee>).WithMessage(ReferenceMessages.EmployeeNotFound);
         RuleFor(x => x.EmploymentType).IsInEnum().When(x => x.EmploymentType.HasValue);
         RuleFor(x => x.NationalId).NotEmpty().WithMessage(EmployeeMessages.NationalIDIsRequired).MaximumLength(50);
         RuleFor(x => x.DateOfBirth).NotEqual(default(DateOnly)).WithMessage(RecruitmentMessages.DateOfBirthIsRequired);

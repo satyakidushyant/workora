@@ -70,9 +70,15 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
-    public async Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default)
-    {
-        return await _dbContext.Employees
+    public async Task<Employee?> GetWithFullDetailsAsync(int id, CancellationToken cancellationToken = default) =>
+        await FullDetails().FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<Employee?> GetWithFullDetailsAsync(Guid uuid, CancellationToken cancellationToken = default) =>
+        await FullDetails().FirstOrDefaultAsync(e => e.Uuid == uuid, cancellationToken);
+
+    private IQueryable<Employee> FullDetails() =>
+        _dbContext.Employees
             .Include(e => e.Department)
             .Include(e => e.Designation)
             .Include(e => e.Branch)
@@ -80,9 +86,7 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
             .Include(e => e.User)
             .Include(e => e.EmergencyContacts)
             .Include(e => e.BankDetails)
-            .Include(e => e.EmploymentHistory)
-            .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
-    }
+            .Include(e => e.EmploymentHistory);
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<Employee>> GetDirectReportsAsync(int managerId, CancellationToken cancellationToken = default)

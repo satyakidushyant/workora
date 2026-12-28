@@ -11,7 +11,9 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, PageHeader } from '@workora/shared/components/ui/card';
 import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
+import { isUuid } from '@workora/shared/lib/ids';
 import { PermissionMatrix } from '@/features/roles/components/permission-matrix';
 import { RoleFormModal } from '@/features/roles/components/role-form-modal';
 import { usePermissionCatalog, useRole } from '@/features/roles/hooks/useRoles';
@@ -30,8 +32,7 @@ function groupByModule(perms: Permission[]): ModulePermissions[] {
 }
 
 export default function RoleDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
-  const roleId = Number(id);
+  const { id: roleId } = use(params);
   const router = useRouter();
   const tenant = useTenantUuid();
   const { mutate: mutateGlobal } = useSWRConfig();
@@ -41,7 +42,7 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
   const { data: catalog } = usePermissionCatalog(canReadCatalog);
 
   const current = useMemo(() => new Set(role?.permissions.map((p) => p.id) ?? []), [role]);
-  const [selected, setSelected] = useState<Set<number>>(current);
+  const [selected, setSelected] = useState<Set<string>>(current);
   useEffect(() => setSelected(new Set(current)), [current]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -51,6 +52,7 @@ export default function RoleDetailPage({ params }: { params: Promise<{ id: strin
 
   const refreshLists = () => mutateGlobal((key) => Array.isArray(key) && key[0] === 't' && key[1] === tenant && ['roles', 'role', 'users', 'user'].includes(key[2]));
 
+  if (!isUuid(roleId)) return <LinkOutOfDate listHref="/app/roles" listLabel="Roles" />;
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !role) return <div className="space-y-4"><Skeleton className="h-10 w-72" /><Skeleton className="h-96" /></div>;
 

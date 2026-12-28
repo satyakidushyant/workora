@@ -26,7 +26,7 @@ public static class FieldDayBuilder
     {
         var points = Points(visits, pings);
         var last = points.LastOrDefault();
-        return new FieldDayDto(date, employee.Id, $"{employee.FirstName} {employee.LastName}".Trim(),
+        return new FieldDayDto(date, employee.Uuid, $"{employee.FirstName} {employee.LastName}".Trim(),
             visits.Select(FieldVisitDto.From).ToList(), openVisit == null ? null : FieldVisitDto.From(openVisit), FieldRoute.RouteKm(points),
             points.Select(p => new FieldPointDto(p.Latitude, p.Longitude, p.At, p.Kind)).ToList(), last?.At,
             pings.LastOrDefault(p => p.BatteryPercentage.HasValue)?.BatteryPercentage);
@@ -55,7 +55,7 @@ public static class FieldDayBuilder
             var last = points[^1];
             var open = mine.LastOrDefault(v => v.IsOpen);
             var company = companies != null && companies.TryGetValue(e.CompanyId, out var c) ? c : null;
-            people.Add(new FieldPersonDto(e.Id, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, last.At, last.Latitude, last.Longitude,
+            people.Add(new FieldPersonDto(e.Uuid, $"{e.FirstName} {e.LastName}".Trim(), e.EmployeeCode, last.At, last.Latitude, last.Longitude,
                 isToday && last.At >= now.AddMinutes(-FieldLimits.OnlineWithinMinutes), open?.ClientName, mine.Count, FieldRoute.RouteKm(points),
                 myPings.LastOrDefault(p => p.BatteryPercentage.HasValue)?.BatteryPercentage, company?.Uuid, company?.Name));
         }

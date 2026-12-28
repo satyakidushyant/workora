@@ -14,7 +14,7 @@ public record GetLeaveRequestsListQuery : PagedQueryBase, IRequest<ApiResponse<P
     /// <summary>
     /// Gets or init optional filter for employee ID.
     /// </summary>
-    public int? EmployeeId { get; init; }
+    public Guid? EmployeeId { get; init; }
 
     /// <summary>
     /// Gets or init optional filter for department ID.

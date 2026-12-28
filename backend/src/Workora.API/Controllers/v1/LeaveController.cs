@@ -109,9 +109,9 @@ public class LeaveController : ControllerBase
     /// <param name="date">A day whose leave year to show; today when left out.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A list of balances by leave type.</returns>
-    [HttpGet("balances/{employeeId:int}")]
+    [HttpGet("balances/{employeeId:guid}")]
     [Authorize(Policy = PolicyNames.Leave.View)]
-    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(int employeeId, [FromQuery] int year = 0, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<LeaveBalanceDto>>> GetLeaveBalances(Guid employeeId, [FromQuery] int year = 0, [FromQuery] DateOnly? date = null, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLeaveBalancesQuery(employeeId, year, date), cancellationToken);
 
     /// <summary>
@@ -122,9 +122,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The allocation payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved balance.</returns>
-    [HttpPut("balances/{employeeId:int}/{leaveTypeId:int}")]
+    [HttpPut("balances/{employeeId:guid}/{leaveTypeId:int}")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
-    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(int employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(Guid employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId }, cancellationToken);
 
     /// <summary>

@@ -18,6 +18,7 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         if (f.From.HasValue) query = query.Where(a => a.Timestamp >= f.From.Value);
         if (f.To.HasValue) query = query.Where(a => a.Timestamp < f.To.Value);
         if (!string.IsNullOrWhiteSpace(f.EntityName)) query = query.Where(a => a.EntityName == f.EntityName);
+        if (f.ExceptEntityNames is { Count: > 0 } except) query = query.Where(a => !except.Contains(a.EntityName));
         if (!string.IsNullOrWhiteSpace(f.EntityId)) query = query.Where(a => a.EntityId == f.EntityId);
         if (!string.IsNullOrWhiteSpace(f.Action)) query = query.Where(a => a.Action == f.Action);
         if (f.UserId.HasValue) query = query.Where(a => a.UserId == f.UserId);

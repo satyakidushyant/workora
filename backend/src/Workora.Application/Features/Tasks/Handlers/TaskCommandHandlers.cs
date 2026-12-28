@@ -1,9 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
+using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.Tasks.Commands;
 using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
-using Workora.Application.Features.Notifications.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -26,11 +27,13 @@ public class TaskCommandHandlers :
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public TaskCommandHandlers(ITaskItemRepository tasks, IEmployeeRepository employees, ITaskActorResolver actors,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, INotifier notifier, IEntityIdResolver ids)
     {
+        _ids = ids;
         _tenant = tenant;
         _tasks = tasks;
         _employees = employees;
@@ -78,7 +81,7 @@ public class TaskCommandHandlers :
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (request.DueDate < Today)
             return FieldFail("dueDate", TaskMessages.DueDateCannotBeInPast);
-        var (employee, error) = await AssigneeAsync(actor, request.AssigneeId, _tenant.ResolveCompanyId() ?? -1, cancellationToken);
+        var (employee, error) = await AssigneeAsync(actor, await _ids.FilterIdAsync<Employee>(request.AssigneeId, cancellationToken), _tenant.ResolveCompanyId() ?? -1, cancellationToken);
         if (employee == null) return error!;
 
         var task = TaskItem.Create(employee.CompanyId, request.Title, request.Description, employee.Id, actor.EmployeeId,
@@ -106,7 +109,7 @@ public class TaskCommandHandlers :
             return FieldFail("dueDate", TaskMessages.DueDateCannotBeInPast);
 
         var changes = new List<string>();
-        var newAssignee = request.AssigneeId ?? task.AssignedToEmployeeId;
+        var newAssignee = await _ids.FilterIdAsync<Employee>(request.AssigneeId, cancellationToken) ?? task.AssignedToEmployeeId;
         if (newAssignee != task.AssignedToEmployeeId)
         {
             if (task.IsSelfTask && !actor.IsOwner(task))

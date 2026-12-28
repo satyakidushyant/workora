@@ -11,5 +11,5 @@ public record UpdateDepartmentCommand(
     Guid Id,
     string Code,
     string Name,
-    int? HeadEmployeeId,
+    Guid? HeadEmployeeId,
     Guid? ParentDepartmentId) : IRequest<ApiResponse<DepartmentDto>>;

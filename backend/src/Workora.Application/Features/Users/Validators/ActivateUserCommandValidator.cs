@@ -14,6 +14,6 @@ public class ActivateUserCommandValidator : AbstractValidator<ActivateUserComman
     /// </summary>
     public ActivateUserCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(UserMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(UserMessages.ValidIdIsRequired);
     }
 }

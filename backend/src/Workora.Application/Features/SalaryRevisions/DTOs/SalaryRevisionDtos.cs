@@ -4,7 +4,7 @@ namespace Workora.Application.Features.SalaryRevisions.DTOs;
 
 /// <summary>A salary revision with what the caller may do with it.</summary>
 public sealed record SalaryRevisionDto(
-    int Id, int EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName,
+    int Id, Guid EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName,
     SalaryRevisionKind Kind, decimal Value, decimal CurrentSalary, decimal NewSalary, decimal Change, decimal ChangePercent,
     string CurrentStructureName, string? NewStructureName, DateOnly EffectiveFrom, string Reason, SalaryRevisionStatus Status,
     string ProposedByName, DateTimeOffset ProposedAt, string? HrReviewedByName, DateTimeOffset? HrReviewedAt, string? HrNote,
@@ -21,7 +21,7 @@ public sealed record SalaryRevisionListDto(
 
 /// <summary>An employee the caller may propose a revision for, with the salary in force today.</summary>
 public sealed record SalaryRevisionCandidateDto(
-    int EmployeeId, string EmployeeCode, string Name, string? DepartmentName, decimal? CurrentSalary, int? StructureId, string? StructureName,
+    Guid EmployeeId, string EmployeeCode, string Name, string? DepartmentName, decimal? CurrentSalary, int? StructureId, string? StructureName,
     bool HasOpenRevision);
 
 /// <summary>A salary structure to move to.</summary>

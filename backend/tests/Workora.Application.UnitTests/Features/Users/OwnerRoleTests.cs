@@ -7,6 +7,7 @@ using Workora.Application.Common.Tenancy;
 using Workora.Application.Features.Users.Commands;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Application.Features.Users.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
@@ -39,7 +40,7 @@ public class OwnerRoleTests
     {
         var role = Role.Create(name, isSystemRole: true, isPlatformRole: platform);
         typeof(Role).GetProperty("Id")!.SetValue(role, id);
-        _roles.Setup(r => r.GetByIdAsync(id, It.IsAny<CancellationToken>())).ReturnsAsync(role);
+        _roles.Setup(r => r.GetByUuidAsync(FakeEntityIdResolver.Uuid(id), It.IsAny<CancellationToken>())).ReturnsAsync(role);
     }
 
     private Task<Workora.Shared.Responses.ApiResponse<UserDto>> Create(int roleId)
@@ -50,8 +51,8 @@ public class OwnerRoleTests
         hasher.Setup(h => h.HashPassword(It.IsAny<string>())).Returns("hash");
         var handler = new CreateUserCommandHandler(_users.Object, _roles.Object, new Mock<IEmployeeRepository>().Object,
             new Mock<ICompanyRepository>().Object, new Mock<IUnitOfWork>().Object, hasher.Object, mapper.Object,
-            new Mock<IUserCompanyAccessRepository>().Object, _tenant.Object, _me.Object);
-        return handler.Handle(new CreateUserCommand("new@example.test", "New", "User", "Secret123!", RoleId: roleId), CancellationToken.None);
+            new Mock<IUserCompanyAccessRepository>().Object, _tenant.Object, _me.Object, new FakeEntityIdResolver());
+        return handler.Handle(new CreateUserCommand("new@example.test", "New", "User", "Secret123!", RoleId: FakeEntityIdResolver.Uuid(roleId)), CancellationToken.None);
     }
 
     [Fact]

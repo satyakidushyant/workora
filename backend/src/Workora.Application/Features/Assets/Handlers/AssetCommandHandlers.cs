@@ -122,7 +122,7 @@ public class AssetCommandHandlers :
             return ApiResponse<AssetDetailDto>.Fail(NotAvailable(asset));
         }
 
-        var employee = await _employees.GetByIdAsync(request.EmployeeId, cancellationToken);
+        var employee = await _employees.GetByUuidAsync(request.EmployeeId, cancellationToken);
         if (employee == null || employee.CompanyId != asset.CompanyId)
             return FieldFail("employeeId", AssetMessages.ChooseEmployeeOfThisCompany);
         if (employee.TerminationDate.HasValue && employee.TerminationDate.Value < request.AssignedDate)

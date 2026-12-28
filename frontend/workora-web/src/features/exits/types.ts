@@ -28,7 +28,7 @@ export interface ExitAsset {
 
 export interface EmployeeExit {
   id: number;
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   employeeName: string;
   departmentName: string | null;
@@ -62,7 +62,7 @@ export interface ExitList {
 }
 
 export interface ExitCandidate {
-  employeeId: number;
+  employeeId: string;
   employeeCode: string;
   name: string;
   departmentName: string | null;
@@ -76,7 +76,7 @@ export interface MyExit {
 }
 
 export interface StartExitInput {
-  employeeId: number;
+  employeeId: string;
   type: ExitType;
   lastWorkingDay: string;
   reason: string;

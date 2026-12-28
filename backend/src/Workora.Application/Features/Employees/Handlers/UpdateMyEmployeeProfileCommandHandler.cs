@@ -1,8 +1,11 @@
 using AutoMapper;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Employees.Commands;
+using Workora.Application.Features.Employees.Common;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -19,6 +22,7 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IMapper _mapper;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="UpdateMyEmployeeProfileCommandHandler"/> class.
@@ -28,8 +32,10 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
-        IMapper mapper)
+        IMapper mapper,
+        IEntityIdResolver ids)
     {
+        _ids = ids;
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _currentUserService = currentUserService;
@@ -61,7 +67,7 @@ public class UpdateMyEmployeeProfileCommandHandler : IRequestHandler<UpdateMyEmp
         _employeeRepository.Update(employee);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = _mapper.Map<EmployeeDetailDto>(employee);
+        var dto = await _mapper.Map<EmployeeDetailDto>(employee).WithUuidsAsync(employee, _ids, cancellationToken);
         return ApiResponse<EmployeeDetailDto>.Success(dto, EmployeeMessages.Updated);
     }
 }

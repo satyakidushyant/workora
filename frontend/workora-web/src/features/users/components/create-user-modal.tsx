@@ -22,7 +22,7 @@ import { UserMessages } from '@/features/users/messages';
 const fields = ['firstName', 'lastName', 'email', 'password', 'roleId', 'employeeId'] as const;
 
 /** The employee a login is created for, when it is opened from their profile. */
-export interface LoginFor { id: number; firstName: string; lastName: string; email: string; fullName: string }
+export interface LoginFor { id: string; firstName: string; lastName: string; email: string; fullName: string }
 
 /**
  * Adds a user. Choosing an employee fills in their name and email and links the login to their record,
@@ -45,12 +45,12 @@ export function CreateUserModal({ open, onOpenChange, onCreated, employee }: {
     if (!open) return;
     setFormError(null);
     reset(employee
-      ? { firstName: employee.firstName, lastName: employee.lastName, email: employee.email, password: '', employeeId: employee.id, roleId: employeeRoleId as number }
-      : { firstName: '', lastName: '', email: '', password: '', employeeId: undefined, roleId: undefined as unknown as number });
+      ? { firstName: employee.firstName, lastName: employee.lastName, email: employee.email, password: '', employeeId: employee.id, roleId: employeeRoleId as string }
+      : { firstName: '', lastName: '', email: '', password: '', employeeId: undefined, roleId: undefined as unknown as string });
   }, [open, employee, employeeRoleId, reset]);
 
   /** Fills the name and email from the chosen employee, and suggests the Employee role. */
-  const pickEmployee = async (id: number | null) => {
+  const pickEmployee = async (id: string | null) => {
     setValue('employeeId', id ?? undefined);
     if (id == null) return;
     const e = await employeesService.get(id).catch(() => null);
@@ -97,7 +97,7 @@ export function CreateUserModal({ open, onOpenChange, onCreated, employee }: {
         <Field label="Email" htmlFor="u-email" error={errors.email?.message} className="sm:col-span-2"><Input id="u-email" type="email" autoComplete="off" aria-invalid={!!errors.email} {...register('email')} /></Field>
         <Field label="Temporary password" htmlFor="u-pass" error={errors.password?.message} className="sm:col-span-2"><Input id="u-pass" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register('password')} /></Field>
         <Field label="Role" htmlFor="u-role" error={errors.roleId?.message} className="sm:col-span-2" hint="You can add more roles after creating the user.">
-          <Select id="u-role" aria-invalid={!!errors.roleId} {...register('roleId', { setValueAs: (v: string) => (v === '' ? undefined : Number(v)) })}>
+          <Select id="u-role" aria-invalid={!!errors.roleId} {...register('roleId', { setValueAs: (v: string) => v || undefined })}>
             <option value="">Choose a role</option>
             {roles?.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
           </Select>

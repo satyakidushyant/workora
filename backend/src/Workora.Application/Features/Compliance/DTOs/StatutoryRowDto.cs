@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 /// </summary>
 public record StatutoryRowDto(
     int PayslipId,
-    int EmployeeId,
+    Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
     [property: SensitiveData] string? Pan,

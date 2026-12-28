@@ -71,7 +71,7 @@ export interface Candidate {
   stage: CandidateStageCode;
   rejectionReason: string | null;
   appliedAt: string;
-  employeeId: number | null;
+  employeeId: string | null;
   hiredAt: string | null;
   nextInterviewAt: string | null;
   offerStatus: OfferStatusCode | null;
@@ -83,7 +83,7 @@ export interface JobDetail { job: Job; candidates: Candidate[] }
 export interface Interview {
   id: number;
   round: number;
-  interviewerId: number;
+  interviewerId: string;
   interviewerName: string;
   scheduledAt: string;
   locationOrLink: string;
@@ -176,12 +176,12 @@ export interface JobInput {
 }
 
 export interface CandidateInput { firstName: string; lastName: string; email: string; phone: string | null; source: string | null; resumeUrl: string | null }
-export interface InterviewInput { interviewerEmployeeId: number; scheduledAt: string; locationOrLink: string }
+export interface InterviewInput { interviewerEmployeeId: string; scheduledAt: string; locationOrLink: string }
 export interface FeedbackInput { result: InterviewResultCode; rating: number; feedback: string }
 export interface OfferInput { designationId: string; offeredSalary: number; joiningDate: string; notes: string | null }
 export interface HireInput {
   branchId: string;
-  managerId: number | null;
+  managerId: string | null;
   employmentType: EmploymentTypeCode | null;
   nationalId: string;
   dateOfBirth: string;
