@@ -74,14 +74,23 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
+        var others = employee.BankDetails.Where(b => b.Uuid != request.Id).ToList();
         if (request.Id.HasValue)
         {
             var detail = employee.BankDetails.FirstOrDefault(b => b.Uuid == request.Id.Value);
-            if (detail != null)
+            if (detail == null)
             {
-                detail.Update(request.BankName, request.AccountNumber, request.AccountHolderName, request.BranchCode, request.SwiftCode, request.IsPrimary);
-                await _employeeRepository.UpsertBankDetailAsync(detail, cancellationToken);
+                return ApiResponse<bool>.Fail(EmployeeMessages.BankAccountNotFound);
             }
+
+            if (detail.IsPrimary && !request.IsPrimary && !others.Any(b => b.IsPrimary))
+            {
+                return ApiResponse<bool>.Fail(EmployeeMessages.ChooseAnotherPrimaryAccount);
+            }
+
+            detail.Update(request.BankName, request.AccountNumber, request.AccountHolderName, request.BranchCode, request.SwiftCode,
+                request.IsPrimary || others.Count == 0);
+            await _employeeRepository.UpsertBankDetailAsync(detail, cancellationToken);
         }
         else
         {
@@ -92,9 +101,19 @@ public class UpsertBankDetailsCommandHandler : IRequestHandler<UpsertBankDetails
                 request.AccountHolderName,
                 request.BranchCode,
                 request.SwiftCode,
-                request.IsPrimary);
+                request.IsPrimary || others.Count == 0);
 
             await _employeeRepository.UpsertBankDetailAsync(newDetail, cancellationToken);
+        }
+
+        // Salary goes to the primary account, so there is only ever one.
+        if (request.IsPrimary)
+        {
+            foreach (var other in others.Where(b => b.IsPrimary))
+            {
+                other.StopBeingPrimary();
+                await _employeeRepository.UpsertBankDetailAsync(other, cancellationToken);
+            }
         }
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);

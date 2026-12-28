@@ -2065,7 +2065,7 @@ Adopted from the JaXmart backend rules and adapted to Workora:
    | `DevicePushPolicy` (planned) | biometric push | 600/min | device key |
 4. **Input:** FluentValidation on every field; `StringSanitizerJsonConverter` strips HTML from all strings; LINQ/parameterised SQL only.
 5. **File uploads:** verify **magic bytes** (PDF `%PDF`, JPEG `FF D8 FF`, PNG `89 50 4E 47`) via `FileSignatureValidator`, not the `Content-Type` header or extension; max 10 MB per document, 25 MB for bulk import files; store **private** in Cloudinary under the tenant folder; serve via API with short-lived signed URLs; never under `wwwroot`.
-6. **Sensitive data:** bank account numbers, PAN, Aadhaar encrypted at rest via `IFieldEncryptionService` (planned); masked in DTOs except for users with `employee.sensitive.view`.
+6. **Sensitive data:** bank account numbers, PAN, Aadhaar encrypted at rest via `EncryptedFields` and `FieldCipher` in `Workora.Persistence/Security`; masked in DTOs except for users with `employee.sensitive.view`.
 7. **Secrets:** from configuration/environment only; never logged.
 8. **Tokens:** `sv` (security stamp) checked at refresh; suspension/role change/company-access change bumps the stamp.
 9. **External calls:** explicit timeouts; failures translated by `GlobalExceptionMiddleware`.

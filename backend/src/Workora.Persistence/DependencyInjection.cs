@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Domain.Interfaces;
 using Workora.Persistence.Interceptors;
 using Workora.Persistence.Repositories;
+using Workora.Persistence.Security;
 using Workora.Persistence.Seeders;
 using Workora.Persistence.Services;
 
@@ -33,11 +34,16 @@ public static class DependencyInjection
         var enableRls = bool.TryParse(configuration["Database:EnableRowLevelSecurity"], out var rls) && rls;
         services.AddSingleton<TenantConnectionInterceptor>();
 
+        // Bank and identity numbers are encrypted (FR-13.3). Without a valid key the API does not start.
+        var cipher = FieldEncryptionOptions.ReadCipher(configuration);
+        services.AddSingleton(cipher);
+
         // Domain events are published first, so rows their handlers add are stamped and checked too.
         services.AddDbContext<AppDbContext>((provider, options) =>
         {
             options.UseNpgsql(configuration.GetConnectionString("DefaultConnection"))
                    .UseSnakeCaseNamingConvention()
+                   .UseFieldEncryption(cipher)
                    .AddInterceptors(
                        provider.GetRequiredService<PublishDomainEventsInterceptor>(),
                        provider.GetRequiredService<TenantStampingInterceptor>(),

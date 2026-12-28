@@ -23,15 +23,13 @@ public class EmployeeBankDetailConfiguration : IEntityTypeConfiguration<Employee
             .HasMaxLength(150);
 
         builder.Property(x => x.AccountNumber)
-            .IsRequired()
-            .HasMaxLength(100);
+            .IsRequired();
 
         builder.Property(x => x.AccountHolderName)
             .IsRequired()
             .HasMaxLength(150);
 
-        builder.Property(x => x.BranchCode).HasMaxLength(50);
-        builder.Property(x => x.SwiftCode).HasMaxLength(50);
+        // AccountNumber, BranchCode and SwiftCode are encrypted: see EncryptedFields.
 
         builder.HasOne(x => x.Employee)
             .WithMany(x => x.BankDetails)

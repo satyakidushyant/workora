@@ -23,7 +23,7 @@ public class EmployeeBankDetail : TenantEntity
     public string BankName { get; private set; } = null!;
 
     /// <summary>
-    /// The bank account number (encrypted at rest).
+    /// The bank account number. Never logged, and encrypted in the database (FR-13.3).
     /// </summary>
     public string AccountNumber { get; private set; } = null!;
 
@@ -89,4 +89,9 @@ public class EmployeeBankDetail : TenantEntity
         SwiftCode = swiftCode;
         IsPrimary = isPrimary;
     }
+
+    /// <summary>
+    /// Takes the salary away from this account, when another one becomes the primary.
+    /// </summary>
+    public void StopBeingPrimary() => IsPrimary = false;
 }

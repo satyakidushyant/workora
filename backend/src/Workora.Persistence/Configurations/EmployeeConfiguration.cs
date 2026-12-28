@@ -47,9 +47,8 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(x => x.Phone).HasMaxLength(50);
 
-        builder.Property(x => x.NationalId)
-            .IsRequired()
-            .HasMaxLength(50);
+        // NationalId, Pan, Uan and EsicNumber are encrypted: see EncryptedFields. Equal numbers encrypt alike, so the index below still works.
+        builder.Property(x => x.NationalId).IsRequired();
 
         builder.HasIndex(x => new { x.TenantId, x.NationalId }).IsUnique().HasFilter("employment_status NOT IN (4, 5) AND is_deleted = false");
 
@@ -59,9 +58,6 @@ public class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 
         builder.Property(x => x.TerminationReason).HasMaxLength(500);
         builder.Property(x => x.Address).HasMaxLength(500);
-        builder.Property(x => x.Pan).HasMaxLength(10);
-        builder.Property(x => x.Uan).HasMaxLength(12);
-        builder.Property(x => x.EsicNumber).HasMaxLength(17);
 
         builder.HasOne(x => x.Company)
             .WithMany()

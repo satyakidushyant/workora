@@ -15,6 +15,13 @@ if (args.Contains("--generate-push-keys"))
     return;
 }
 
+// `--generate-encryption-key` prints a new key for the bank and identity numbers, then stops (FR-13.3).
+if (args.Contains("--generate-encryption-key"))
+{
+    Console.WriteLine($"FieldEncryption__Key={Workora.Persistence.Security.FieldCipher.GenerateKey()}");
+    return;
+}
+
 var logger = LogManager.Setup().LoadConfigurationFromAppSettings().GetCurrentClassLogger();
 logger.Debug("init main");
 

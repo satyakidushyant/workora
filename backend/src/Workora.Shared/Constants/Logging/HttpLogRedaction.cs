@@ -59,6 +59,19 @@ public static class HttpLogRedaction
         "cookie",
         "otpCode",
         "pinCode",
+
+        // Bank and identity numbers (NFR-DATA.2). branchCode is the IFSC of a bank account.
+        "accountNumber",
+        "branchCode",
+        "ifsc",
+        "swiftCode",
+        "pan",
+        "employeePan",
+        "aadhaar",
+        "nationalId",
+        "taxId",
+        "uan",
+        "esicNumber",
     ];
 
     /// <summary>Endings of JSON property names whose values are masked (accessToken, newPassword, fileContentBase64 ...).</summary>

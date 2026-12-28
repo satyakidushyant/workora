@@ -3,6 +3,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Domain.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
+using Workora.Persistence.Security;
 
 namespace Workora.Persistence;
 
@@ -19,9 +20,12 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext) : base(options)
     {
         _tenantContext = tenantContext;
+        _cipher = FieldEncryptionOptions.CipherOf(options);
     }
 
     private readonly ITenantContext _tenantContext;
+
+    private readonly FieldCipher _cipher;
 
     // ---- Values read by the query filters. EF Core re-evaluates them for every query on this context instance. ----
 
@@ -575,6 +579,7 @@ public partial class AppDbContext : DbContext, IUnitOfWork
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+        EncryptedFields.Apply(modelBuilder, _cipher);
         ApplyTenancyConventions(modelBuilder);
         base.OnModelCreating(modelBuilder);
     }

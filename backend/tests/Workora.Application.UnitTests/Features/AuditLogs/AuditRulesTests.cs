@@ -18,6 +18,10 @@ public class AuditRulesTests
     [InlineData("AadhaarNumber")]
     [InlineData("BankAccountNumber")]
     [InlineData("Otp")]
+    [InlineData("NationalId")]
+    [InlineData("Uan")]
+    [InlineData("EsicNumber")]
+    [InlineData("BranchCode")]
     public void Secret_fields_are_masked(string field)
     {
         AuditRules.IsSecret(field).Should().BeTrue();

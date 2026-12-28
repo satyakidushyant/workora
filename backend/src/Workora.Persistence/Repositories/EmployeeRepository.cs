@@ -288,12 +288,13 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
             var term = searchTerm.Trim().ToLower();
+            var nationalId = searchTerm.Trim().ToUpperInvariant(); // Encrypted, so only the whole number is found.
             query = query.Where(e =>
                 e.FirstName.ToLower().Contains(term) ||
                 e.LastName.ToLower().Contains(term) ||
                 e.EmployeeCode.ToLower().Contains(term) ||
                 ((string)(object)e.Email).ToLower().Contains(term) ||
-                e.NationalId.ToLower().Contains(term));
+                e.NationalId == nationalId);
         }
 
         if (departmentId.HasValue)

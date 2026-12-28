@@ -11,6 +11,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Persistence;
+using Workora.Persistence.Security;
 using Workora.Persistence.Services;
 
 namespace Workora.ArchitectureTests;
@@ -198,9 +199,9 @@ public class TenancyArchitectureTests
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql("Host=localhost;Database=model_only")
-            .UseSnakeCaseNamingConvention()
-            .Options;
-        return new AppDbContext(options, new ModelOnlyTenantContext());
+            .UseSnakeCaseNamingConvention();
+        options.UseFieldEncryption(FieldCipher.Create(FieldCipher.GenerateKey()));
+        return new AppDbContext(options.Options, new ModelOnlyTenantContext());
     }
 
     private static IEnumerable<(string FullPath, string RelativePath)> SourceFiles()

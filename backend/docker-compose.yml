@@ -9,6 +9,8 @@ services:
       - "5000:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      # Encrypts bank and identity numbers. Keep it safe: without it they cannot be read.
+      - FieldEncryption__Key=${FIELD_ENCRYPTION_KEY:?Set FIELD_ENCRYPTION_KEY (Workora.API --generate-encryption-key prints one)}
       - ConnectionStrings__DefaultConnection=Host=postgres;Database=workora;Username=postgres;Password=postgres;
     depends_on:
       - postgres

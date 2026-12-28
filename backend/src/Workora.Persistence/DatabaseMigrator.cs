@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
+using Workora.Persistence.Security;
 using Workora.Persistence.Services;
 
 namespace Workora.Persistence;
@@ -10,24 +12,29 @@ namespace Workora.Persistence;
 /// </summary>
 public static class DatabaseMigrator
 {
-    /// <summary>Applies pending migrations.</summary>
+    /// <summary>Applies pending migrations, then encrypts bank and identity numbers that are not under the current key yet.</summary>
     /// <param name="context">The application's context (used when no migration connection is configured).</param>
     /// <param name="configuration">The configuration.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    public static async Task MigrateAsync(AppDbContext context, IConfiguration configuration, CancellationToken cancellationToken = default)
+    /// <returns>What the encryption step changed.</returns>
+    public static async Task<FieldEncryptionResult> MigrateAsync(AppDbContext context, IConfiguration configuration, CancellationToken cancellationToken = default)
     {
+        var cipher = FieldEncryptionOptions.ReadCipher(configuration);
         var migrationConnection = configuration.GetConnectionString("MigrationConnection");
         if (string.IsNullOrWhiteSpace(migrationConnection))
         {
             await context.Database.MigrateAsync(cancellationToken);
-            return;
+            var own = (DbContextOptions<AppDbContext>)context.GetService<IDbContextOptions>();
+            await using var system = new AppDbContext(own, SystemTenantContext.Instance);
+            return await FieldEncryptionUpgrade.RunAsync(system, cipher, cancellationToken);
         }
 
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql(migrationConnection)
-            .UseSnakeCaseNamingConvention()
-            .Options;
-        await using var owner = new AppDbContext(options, SystemTenantContext.Instance);
+            .UseSnakeCaseNamingConvention();
+        options.UseFieldEncryption(cipher);
+        await using var owner = new AppDbContext(options.Options, SystemTenantContext.Instance);
         await owner.Database.MigrateAsync(cancellationToken);
+        return await FieldEncryptionUpgrade.RunAsync(owner, cipher, cancellationToken);
     }
 }

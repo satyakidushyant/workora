@@ -44,6 +44,15 @@ public class HttpLogBodyRedactorTests
     [InlineData("otpCode")]
     [InlineData("cookie")]
     [InlineData("awsCredentials")]
+    [InlineData("accountNumber")]
+    [InlineData("branchCode")]
+    [InlineData("swiftCode")]
+    [InlineData("pan")]
+    [InlineData("employeePan")]
+    [InlineData("nationalId")]
+    [InlineData("taxId")]
+    [InlineData("uan")]
+    [InlineData("esicNumber")]
     public void SecretFields_AreMasked_WhateverTheCase(string field)
     {
         var body = $$$"""{"data":{"{{{field}}}":"s3cr3t-value","userName":"hr@acme.test"}}""";

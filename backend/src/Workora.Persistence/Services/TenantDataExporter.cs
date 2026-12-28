@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Workora.Application.Common.Interfaces;
+using Workora.Persistence.Security;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Persistence.Services;
@@ -17,14 +18,17 @@ namespace Workora.Persistence.Services;
 public sealed class TenantDataExporter : ITenantDataExporter
 {
     private readonly DbContextOptions<AppDbContext> _options;
+    private readonly FieldCipher _cipher;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="TenantDataExporter"/> class.
     /// </summary>
     /// <param name="options">The context options.</param>
-    public TenantDataExporter(DbContextOptions<AppDbContext> options)
+    /// <param name="cipher">Reads the encrypted numbers: the export is the organization's own copy of its data.</param>
+    public TenantDataExporter(DbContextOptions<AppDbContext> options, FieldCipher cipher)
     {
         _options = options;
+        _cipher = cipher;
     }
 
     /// <inheritdoc />
@@ -36,6 +40,7 @@ public sealed class TenantDataExporter : ITenantDataExporter
 
         var catalog = TenantTableCatalog.From(db.Model);
         var tenantTables = catalog.TenantTables.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
+        var encrypted = EncryptedFields.Columns(db.Model).ToDictionary(c => (c.Table, c.Column), c => c.Field);
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
 
         var connection = db.Database.GetDbConnection();
@@ -64,7 +69,8 @@ public sealed class TenantDataExporter : ITenantDataExporter
                 var entry = zip.CreateEntry($"{table.Name}.csv", CompressionLevel.Optimal);
                 await using var entryStream = entry.Open();
                 await using var writer = new StreamWriter(entryStream, new UTF8Encoding(false));
-                counts[table.Name] = await WriteCsvAsync(connection, sql, tenantId, columns, writer, cancellationToken);
+                counts[table.Name] = await WriteCsvAsync(connection, sql, tenantId, columns,
+                    columns.Select(c => encrypted.GetValueOrDefault((table.Name, c))).ToList(), writer, cancellationToken);
             }
 
             var manifest = zip.CreateEntry("manifest.json", CompressionLevel.Optimal);
@@ -88,8 +94,9 @@ public sealed class TenantDataExporter : ITenantDataExporter
         return counts;
     }
 
-    private static async Task<int> WriteCsvAsync(
-        DbConnection connection, string sql, int tenantId, IReadOnlyList<string> columns, TextWriter writer, CancellationToken cancellationToken)
+    private async Task<int> WriteCsvAsync(
+        DbConnection connection, string sql, int tenantId, IReadOnlyList<string> columns, IReadOnlyList<string?> encryptedAs,
+        TextWriter writer, CancellationToken cancellationToken)
     {
         await writer.WriteLineAsync(string.Join(",", columns.Select(Escape)));
 
@@ -107,7 +114,9 @@ public sealed class TenantDataExporter : ITenantDataExporter
         {
             for (var i = 0; i < reader.FieldCount; i++)
             {
-                values[i] = Escape(Format(reader.IsDBNull(i) ? null : reader.GetValue(i)));
+                var value = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                if (encryptedAs[i] is { } field && value is string stored) value = _cipher.Decrypt(field, stored);
+                values[i] = Escape(Format(value));
             }
 
             await writer.WriteLineAsync(string.Join(",", values));

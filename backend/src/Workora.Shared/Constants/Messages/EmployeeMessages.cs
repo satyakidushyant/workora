@@ -12,6 +12,8 @@ public static class EmployeeMessages
     public const string EmergencyContactsUpdated = "Emergency contacts updated successfully.";
     public const string BankDetailsUpdated = "Bank details updated successfully.";
     public const string EnterPasswordForBankDetails = "Enter your password to change bank details.";
+    public const string BankAccountNotFound = "This bank account no longer exists. Refresh the page and try again.";
+    public const string ChooseAnotherPrimaryAccount = "Salary is paid to this account. To change that, make another account the primary one.";
     public const string PasswordNotCorrect = "That password is not correct.";
     public const string NotFound = "Employee not found.";
     public const string EmailAlreadyExists = "An employee with this email already exists.";

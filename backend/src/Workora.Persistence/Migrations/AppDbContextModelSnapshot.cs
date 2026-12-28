@@ -2145,8 +2145,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("employment_type");
 
                     b.Property<string>("EsicNumber")
-                        .HasMaxLength(17)
-                        .HasColumnType("character varying(17)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("esic_number");
 
                     b.Property<string>("FirstName")
@@ -2187,13 +2187,13 @@ namespace Workora.Persistence.Migrations
 
                     b.Property<string>("NationalId")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("national_id");
 
                     b.Property<string>("Pan")
-                        .HasMaxLength(10)
-                        .HasColumnType("character varying(10)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("pan");
 
                     b.Property<string>("Phone")
@@ -2219,8 +2219,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("termination_reason");
 
                     b.Property<string>("Uan")
-                        .HasMaxLength(12)
-                        .HasColumnType("character varying(12)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("uan");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
@@ -2306,8 +2306,8 @@ namespace Workora.Persistence.Migrations
 
                     b.Property<string>("AccountNumber")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("account_number");
 
                     b.Property<string>("BankName")
@@ -2317,8 +2317,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("bank_name");
 
                     b.Property<string>("BranchCode")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("branch_code");
 
                     b.Property<int>("EmployeeId")
@@ -2334,8 +2334,8 @@ namespace Workora.Persistence.Migrations
                         .HasColumnName("is_primary");
 
                     b.Property<string>("SwiftCode")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)")
+                        .HasMaxLength(600)
+                        .HasColumnType("character varying(600)")
                         .HasColumnName("swift_code");
 
                     b.Property<int>("TenantId")

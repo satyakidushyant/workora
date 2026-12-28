@@ -37,6 +37,7 @@ public static class AuditRules
     private static readonly HashSet<string> SecretNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "Hash", "PasswordHash", "Pan", "PanNumber", "Aadhaar", "AadhaarNumber", "AccountNumber", "BankAccountNumber", "Otp", "OtpCode", "FileKey", "KeyHash",
+        "NationalId", "Uan", "EsicNumber", "BranchCode", "SwiftCode",
     };
 
     /// <summary>Whether a field is left out of the trail (keys, tenant and timestamps, sign-in counters).</summary>

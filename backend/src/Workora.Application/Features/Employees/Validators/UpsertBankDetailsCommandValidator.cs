@@ -18,6 +18,8 @@ public class UpsertBankDetailsCommandValidator : AbstractValidator<UpsertBankDet
         RuleFor(x => x.BankName).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.BankNameIsRequired);
         RuleFor(x => x.AccountNumber).NotEmpty().MaximumLength(100).WithMessage(EmployeeMessages.AccountNumberIsRequired);
         RuleFor(x => x.AccountHolderName).NotEmpty().MaximumLength(150).WithMessage(EmployeeMessages.AccountHolderNameIsRequired);
+        RuleFor(x => x.BranchCode).MaximumLength(50);
+        RuleFor(x => x.SwiftCode).MaximumLength(50);
         RuleFor(x => x.CurrentPassword).NotEmpty().WithMessage(EmployeeMessages.EnterPasswordForBankDetails);
     }
 }
