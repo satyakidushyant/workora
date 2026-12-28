@@ -15,7 +15,7 @@ public class AssignSalaryStructureCommandValidator : AbstractValidator<AssignSal
     public AssignSalaryStructureCommandValidator()
     {
         RuleFor(x => x.EmployeeId).NotEmpty().WithMessage(PayrollMessages.ValidEmployeeIDIsRequired);
-        RuleFor(x => x.SalaryStructureId).GreaterThan(0).WithMessage(PayrollMessages.ChooseSalaryStructure);
+        RuleFor(x => x.SalaryStructureId).NotEmpty().WithMessage(PayrollMessages.ChooseSalaryStructure);
         RuleFor(x => x.BaseSalary).GreaterThan(0).WithMessage(PayrollMessages.EnterMonthlyBasicSalaryAboveZero)
             .LessThan(100_000_000m).WithMessage(PayrollMessages.EnterSmallerAmount);
         RuleFor(x => x.EffectiveTo)

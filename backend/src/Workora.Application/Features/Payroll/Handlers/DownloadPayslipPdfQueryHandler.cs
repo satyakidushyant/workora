@@ -32,7 +32,7 @@ public sealed class DownloadPayslipPdfQueryHandler : IRequestHandler<DownloadPay
     /// <inheritdoc />
     public async Task<ApiResponse<PayslipArchiveFile>> Handle(DownloadPayslipPdfQuery request, CancellationToken cancellationToken)
     {
-        var run = await _reader.RunAsync(request.RunId, cancellationToken);
+        var run = await _reader.RunAsync(await _ids.IdOrNoMatchAsync<PayrollRun>(request.RunId, cancellationToken), cancellationToken);
         if (run == null) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.RunNotFound);
         if (run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
         {

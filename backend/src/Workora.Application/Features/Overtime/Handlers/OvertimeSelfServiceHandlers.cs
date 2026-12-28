@@ -74,7 +74,7 @@ public class OvertimeSelfServiceHandlers :
         await _requests.AddAsync(overtime, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _requests.GetWithEmployeeAsync(overtime.Id, cancellationToken);
-        return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(saved!, null, own: true),
+        return ApiResponse<OvertimeRequestDto>.Success(await OvertimeRequestDto.FromAsync(saved!, null, _ids, cancellationToken, own: true),
             OvertimeMessages.RequestCreated);
     }
 
@@ -103,7 +103,7 @@ public class OvertimeSelfServiceHandlers :
         overtime.Cancel();
         _requests.Update(overtime);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(overtime, null, own: true),
+        return ApiResponse<OvertimeRequestDto>.Success(await OvertimeRequestDto.FromAsync(overtime, null, _ids, cancellationToken, own: true),
             OvertimeMessages.RequestCancelled);
     }
 }

@@ -1,9 +1,11 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -20,11 +22,13 @@ public sealed class DownloadMyPayslipPdfQueryHandler : IRequestHandler<DownloadM
     private readonly IUserRepository _users;
     private readonly ICurrentUserService _currentUser;
     private readonly ICompanyLogoStore _logos;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the <see cref="DownloadMyPayslipPdfQueryHandler"/> class.</summary>
     public DownloadMyPayslipPdfQueryHandler(IPayslipArchiveReader reader, IPayrollRepository payroll, IEmployeeRepository employees,
-        IUserRepository users, ICurrentUserService currentUser, ICompanyLogoStore logos)
+        IUserRepository users, ICurrentUserService currentUser, ICompanyLogoStore logos, IEntityIdResolver ids)
     {
+        _ids = ids;
         _logos = logos;
         _reader = reader;
         _payroll = payroll;
@@ -43,7 +47,7 @@ public sealed class DownloadMyPayslipPdfQueryHandler : IRequestHandler<DownloadM
         if (employee == null) return ApiResponse<PayslipArchiveFile>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
 
         // Someone else's payslip, or one not released yet, reads as not found.
-        var payslip = await _payroll.GetPayslipByIdAsync(request.PayslipId, cancellationToken);
+        var payslip = await _payroll.GetPayslipByIdAsync(await _ids.IdOrNoMatchAsync<Payslip>(request.PayslipId, cancellationToken), cancellationToken);
         if (payslip == null || payslip.EmployeeId != employee.Id) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.PayslipNotFound);
         var run = await _reader.RunAsync(payslip.PayrollRunId, cancellationToken);
         if (run == null || run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))

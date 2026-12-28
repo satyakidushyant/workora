@@ -9,8 +9,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// <c>BranchId</c> and <c>BranchName</c> name the branch a regular run pays; both are null for a company-wide run (FR-28.1).
 /// </remarks>
 public record PayrollRunDto(
-    int Id,
-    Guid Uuid,
+    Guid Id,
     Guid CompanyId,
     int PeriodMonth,
     int PeriodYear,

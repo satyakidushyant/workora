@@ -6,4 +6,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Expenses.Commands;
 
 /// <summary>A reviewer acts on a claim.</summary>
-public record ReviewExpenseClaimCommand(int Id, ExpenseReviewAction Action, string? Reason) : IRequest<ApiResponse<ExpenseClaimDto>>;
+public record ReviewExpenseClaimCommand(Guid Id, ExpenseReviewAction Action, string? Reason) : IRequest<ApiResponse<ExpenseClaimDto>>;

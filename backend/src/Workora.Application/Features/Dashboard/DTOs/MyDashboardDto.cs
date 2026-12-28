@@ -6,4 +6,4 @@ namespace Workora.Application.Features.Dashboard.DTOs;
 public sealed record MyDashboardDto(MyLatestPayslipDto? LatestPayslip, PendingApprovalsDto Pending);
 
 /// <summary>The caller's latest payslip of an approved or disbursed payroll run.</summary>
-public sealed record MyLatestPayslipDto(int Id, int Year, int Month, decimal GrossPay, decimal Deductions, decimal NetPay, PaymentStatus PaymentStatus);
+public sealed record MyLatestPayslipDto(Guid Id, int Year, int Month, decimal GrossPay, decimal Deductions, decimal NetPay, PaymentStatus PaymentStatus);

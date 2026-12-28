@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addable, split, valueText } from './format';
 import type { Payhead } from './types';
 
-const p = (id: number, code: string, name: string, type: 1 | 2 = 1, isActive = true) =>
+const p = (id: string, code: string, name: string, type: 1 | 2 = 1, isActive = true) =>
   ({ id, code, name, type, category: 1, calculationType: 1, defaultValue: 0, isTaxable: true, isActive, isStatutory: false, usedIn: 0, canChangeCode: true, canDelete: true }) as Payhead;
 
 describe('valueText', () => {
@@ -16,7 +16,7 @@ describe('valueText', () => {
 
 describe('split', () => {
   it('puts earnings and deductions apart, by name', () => {
-    const { earnings, deductions } = split([p(1, 'PF', 'Provident fund', 2), p(2, 'MED', 'Medical'), p(3, 'HRA', 'House rent')]);
+    const { earnings, deductions } = split([p('p-1', 'PF', 'Provident fund', 2), p('p-2', 'MED', 'Medical'), p('p-3', 'HRA', 'House rent')]);
     expect(earnings.map((x) => x.code)).toEqual(['HRA', 'MED']);
     expect(deductions.map((x) => x.code)).toEqual(['PF']);
   });
@@ -24,7 +24,7 @@ describe('split', () => {
 
 describe('addable', () => {
   it('offers active payheads not in the form yet, earnings first', () => {
-    const items = [p(1, 'PF', 'Provident fund', 2), p(2, 'HRA', 'House rent'), p(3, 'OLD', 'Old', 1, false), p(4, 'MED', 'Medical')];
+    const items = [p('p-1', 'PF', 'Provident fund', 2), p('p-2', 'HRA', 'House rent'), p('p-3', 'OLD', 'Old', 1, false), p('p-4', 'MED', 'Medical')];
     expect(addable(items, [' hra ']).map((x) => x.code)).toEqual(['MED', 'PF']);
   });
 });

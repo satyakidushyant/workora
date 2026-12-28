@@ -1,3 +1,5 @@
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
@@ -18,14 +20,26 @@ public record OvertimeRequestDto(
     OvertimeRequestStatus Status,
     DateTimeOffset? ReviewedAt,
     string? ReviewComments,
-    int? PayrollRunId,
+    Guid? PayrollRunId,
     decimal? PaidAmount,
     DateTimeOffset CreatedAt,
     bool CanReview,
     bool CanCancel)
 {
+    /// <summary>Maps requests; <paramref name="reviewer"/> null for the employee's own view.</summary>
+    public static async Task<IReadOnlyList<OvertimeRequestDto>> FromAsync(IReadOnlyCollection<OvertimeRequest> requests, OvertimeReviewer? reviewer, IEntityIdResolver ids,
+        CancellationToken cancellationToken, bool own = false)
+    {
+        var runs = await ids.FindRunUuidsAsync(requests.Select(o => o.PayrollRunId), cancellationToken);
+        return requests.Select(o => Map(o, reviewer, own, runs)).ToList();
+    }
+
     /// <summary>Maps a request; <paramref name="reviewer"/> null for the employee's own view.</summary>
-    public static OvertimeRequestDto From(OvertimeRequest o, OvertimeReviewer? reviewer, bool own = false) => new(
+    public static async Task<OvertimeRequestDto> FromAsync(OvertimeRequest request, OvertimeReviewer? reviewer, IEntityIdResolver ids,
+        CancellationToken cancellationToken, bool own = false) =>
+        (await FromAsync([request], reviewer, ids, cancellationToken, own))[0];
+
+    private static OvertimeRequestDto Map(OvertimeRequest o, OvertimeReviewer? reviewer, bool own, IReadOnlyDictionary<int, Guid> runs) => new(
         o.Uuid,
         o.Employee?.Uuid ?? Guid.Empty,
         o.Employee?.EmployeeCode ?? string.Empty,
@@ -38,7 +52,7 @@ public record OvertimeRequestDto(
         o.IsPending ? OvertimeRequestStatus.PendingManagerApproval : o.Status,
         o.ReviewedAt,
         o.ReviewComments,
-        o.PayrollRunId,
+        runs.PaidBy(o.PayrollRunId),
         o.PaidAmount,
         o.CreatedAt,
         reviewer?.CanReview(o) ?? false,

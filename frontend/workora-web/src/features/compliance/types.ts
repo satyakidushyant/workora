@@ -1,7 +1,7 @@
 import type { PayrollStatusCode } from '@/features/payroll/types';
 
 export interface StatutoryRow {
-  payslipId: number;
+  payslipId: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -28,7 +28,7 @@ export interface StatutoryRow {
 export interface StatutoryReport {
   month: number;
   year: number;
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   payrollStatus: PayrollStatusCode | null;
   isFinal: boolean;
   employeeCount: number;
@@ -69,7 +69,7 @@ export type TaxProofStatusCode = 1 | 2 | 3;
 
 /** A receipt or certificate uploaded for a section of a declaration, and Finance's check of it (FR-29.5). */
 export interface TaxProof {
-  id: number;
+  id: string;
   section: TaxProofSectionCode;
   amount: number;
   description: string | null;
@@ -100,7 +100,7 @@ export interface TaxProofInput {
 }
 
 export interface TaxDeclaration {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;

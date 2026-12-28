@@ -9,9 +9,9 @@ export function usePayrollRuns(q: PayrollRunQuery) {
   return useSWR(keys.payrollRuns(company, q), () => svc.runs(q), { keepPreviousData: true });
 }
 
-export function usePayrollRun(id: number) {
+export function usePayrollRun(id: string | null) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(id) && id > 0 ? keys.payrollRun(company, id) : null, () => svc.run(id));
+  return useSWR(id ? keys.payrollRun(company, id) : null, () => svc.run(id!));
 }
 
 /** Pass false to skip loading (the list needs payroll.manage). */

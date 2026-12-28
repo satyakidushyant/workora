@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Expenses.Commands;
@@ -20,11 +21,13 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
     private readonly IFileStorageService _storage;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICompanySettings _settings;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public SubmitExpenseClaimCommandHandler(IExpenseClaimRepository claims, ISelfServiceEmployeeResolver self, IFileStorageService storage, IUnitOfWork unitOfWork,
-        ICompanySettings settings)
+        ICompanySettings settings, IEntityIdResolver ids)
     {
+        _ids = ids;
         _settings = settings;
         _claims = claims;
         _self = self;
@@ -68,6 +71,6 @@ public class SubmitExpenseClaimCommandHandler : IRequestHandler<SubmitExpenseCla
         await _claims.AddAsync(claim, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _claims.GetWithEmployeeAsync(claim.Id, cancellationToken);
-        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(saved!, null), ExpenseMessages.ClaimSubmitted);
+        return ApiResponse<ExpenseClaimDto>.Success(await ExpenseClaimDto.FromAsync(saved!, null, _ids, cancellationToken), ExpenseMessages.ClaimSubmitted);
     }
 }

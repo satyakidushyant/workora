@@ -10,9 +10,9 @@ export function useLoans(q: LoanQuery) {
 }
 
 /** One loan with its schedule; null loads nothing. */
-export function useLoan(id: number | null) {
+export function useLoan(id: string | null) {
   const company = useActiveCompanyUuid();
-  return useSWR(id ? keys.loan(company, id) : null, () => svc.get(id as number));
+  return useSWR(id ? keys.loan(company, id) : null, () => svc.get(id!));
 }
 
 export function useMyLoans() {

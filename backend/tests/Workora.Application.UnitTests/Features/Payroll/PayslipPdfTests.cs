@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using FluentAssertions;
 using Workora.Application.Common.Pdf;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Xunit;
@@ -13,7 +14,7 @@ namespace Workora.Application.UnitTests.Features.Payroll;
 public class PayslipPdfTests
 {
     private static PayslipArchiveRun Run(PayrollRunType type = PayrollRunType.Regular, string currency = "INR", string? reason = null) =>
-        new(42, 1, 2026, 11, PayrollStatus.Approved, type, reason,
+        new(42, FakeEntityIdResolver.Uuid(42), 1, 2026, 11, PayrollStatus.Approved, type, reason,
             new PayslipIssuer("Acme & Sons (Pune)", "12 MG Road, Pune", "hr@acme.test", null, null, "GSTIN1", null, null, currency));
 
     private static PayslipArchiveSlip Slip(string name = "Asha Rao", IReadOnlyList<PayslipArchiveLine>? lines = null) =>
@@ -127,6 +128,6 @@ public class PayslipPdfTests
     public void File_names_carry_the_month_and_the_person()
     {
         PayslipPdf.FileName(Run(), Slip()).Should().Be("payslip-2026-11-e001-asha-rao.pdf");
-        PayslipPdf.FileName(Run(PayrollRunType.OffCycle), Slip()).Should().Be("payslip-2026-11-off-cycle-42-e001-asha-rao.pdf");
+        PayslipPdf.FileName(Run(PayrollRunType.OffCycle), Slip()).Should().Be("payslip-2026-11-off-cycle-0000002a-e001-asha-rao.pdf");
     }
 }

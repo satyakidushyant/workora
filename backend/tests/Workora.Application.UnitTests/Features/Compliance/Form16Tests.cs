@@ -140,7 +140,7 @@ public class Form16Tests
     public void The_file_is_named_with_the_registration()
     {
         var report = StatutoryRules.BuildReport(11, 2026, []);
-        var row = new Workora.Application.Features.Compliance.DTOs.StatutoryRowDto(1, FakeEntityIdResolver.Uuid(1), "E1", "Asha Rao", null, "100000000001", null, 30, 30, null,
+        var row = new Workora.Application.Features.Compliance.DTOs.StatutoryRowDto(FakeEntityIdResolver.Uuid(1), FakeEntityIdResolver.Uuid(1), "E1", "Asha Rao", null, "100000000001", null, 30, 30, null,
             20000m, 10000m, 10000m, 1200m, 833m, 367m, 0m, 0m, 200m, 0m, 0m);
         var with = report with { Rows = new[] { row } };
         ExportStatutoryReturnQueryHandler.BuildEcr(with, "MH/PUN/0012345/000").Data!.FileName.Should().Be("EPF_ECR_MHPUN0012345000_2026_11.txt");

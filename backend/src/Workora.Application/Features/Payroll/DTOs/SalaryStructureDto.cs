@@ -4,8 +4,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// DTO representing a salary structure template.
 /// </summary>
 public record SalaryStructureDto(
-    int Id,
-    Guid Uuid,
+    Guid Id,
     Guid CompanyId,
     string Name,
     string? Description,

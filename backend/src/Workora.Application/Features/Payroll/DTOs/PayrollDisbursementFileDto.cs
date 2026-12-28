@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 public class PayrollDisbursementFileDto
 {
     /// <summary>The payroll run id.</summary>
-    public int PayrollRunId { get; set; }
+    public Guid PayrollRunId { get; set; }
 
     /// <summary>The payroll month (1-12).</summary>
     public int PeriodMonth { get; set; }

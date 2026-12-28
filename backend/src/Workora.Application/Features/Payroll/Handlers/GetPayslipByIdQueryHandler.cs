@@ -33,7 +33,7 @@ public class GetPayslipByIdQueryHandler : IRequestHandler<GetPayslipByIdQuery, A
     /// <inheritdoc />
     public async Task<ApiResponse<PayslipDto>> Handle(GetPayslipByIdQuery request, CancellationToken cancellationToken)
     {
-        var payslip = await _payrollRepository.GetPayslipByIdAsync(request.Id, cancellationToken);
+        var payslip = await _payrollRepository.GetPayslipByIdAsync(await _ids.IdOrNoMatchAsync<Payslip>(request.Id, cancellationToken), cancellationToken);
         if (payslip == null)
         {
             return ApiResponse<PayslipDto>.Fail(PayrollMessages.PayslipNotFound);

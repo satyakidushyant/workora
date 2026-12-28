@@ -47,9 +47,9 @@ public class LoansController : ControllerBase
     /// <param name="id">The loan ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the loan.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Loans.View)]
-    public async Task<ApiResponse<LoanDto>> GetLoan(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> GetLoan(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetLoanByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -79,9 +79,9 @@ public class LoansController : ControllerBase
     /// <param name="id">The request ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the result.</returns>
-    [HttpPost("me/{id:int}/withdraw")]
+    [HttpPost("me/{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Loans.Apply)]
-    public async Task<ApiResponse<LoanDto>> Withdraw(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> Withdraw(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new WithdrawLoanCommand(id), cancellationToken);
 
     /// <summary>
@@ -91,9 +91,9 @@ public class LoansController : ControllerBase
     /// <param name="body">The approved amount and instalments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the loan.</returns>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Loans.Approve)]
-    public async Task<ApiResponse<LoanDto>> Approve(int id, [FromBody] ApproveLoanRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> Approve(Guid id, [FromBody] ApproveLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ApproveLoanCommand(id, body.DisbursementDate), cancellationToken);
 
     /// <summary>
@@ -103,9 +103,9 @@ public class LoansController : ControllerBase
     /// <param name="body">A note for finance.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the loan.</returns>
-    [HttpPost("{id:int}/forward")]
+    [HttpPost("{id:guid}/forward")]
     [Authorize(Policy = PolicyNames.Loans.Review)]
-    public async Task<ApiResponse<LoanDto>> Forward(int id, [FromBody] ForwardLoanRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> Forward(Guid id, [FromBody] ForwardLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ForwardLoanCommand(id, body.Note), cancellationToken);
 
     /// <summary>
@@ -115,9 +115,9 @@ public class LoansController : ControllerBase
     /// <param name="body">The approved amount and instalments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the loan.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Loans.View)]
-    public async Task<ApiResponse<LoanDto>> Reject(int id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> Reject(Guid id, [FromBody] RejectLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectLoanCommand(id, body.Reason), cancellationToken);
 
     /// <summary>
@@ -128,9 +128,9 @@ public class LoansController : ControllerBase
     /// <param name="body">How and when it was settled, with a note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the closed loan.</returns>
-    [HttpPost("{id:int}/settle")]
+    [HttpPost("{id:guid}/settle")]
     [Authorize(Policy = PolicyNames.Loans.Approve)]
-    public async Task<ApiResponse<LoanDto>> Settle(int id, [FromBody] SettleLoanRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LoanDto>> Settle(Guid id, [FromBody] SettleLoanRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SettleLoanCommand(id, body.Kind, body.SettledOn, body.Note), cancellationToken);
 
     #endregion

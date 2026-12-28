@@ -15,8 +15,7 @@ export const PaymentStatus = { 1: 'Pending', 2: 'Paid', 3: 'Failed' } as const;
 export type PaymentStatusCode = keyof typeof PaymentStatus;
 
 export interface PayrollRun {
-  id: number;
-  uuid: string;
+  id: string;
   companyId: string;
   /** Null for a run of the whole company (FR-28.1). */
   branchId?: string | null;
@@ -42,7 +41,7 @@ export interface PayrollRun {
 }
 
 export interface PayslipItem {
-  id: number;
+  id: string;
   componentName: string;
   componentCode: string;
   type: ComponentTypeCode;
@@ -50,9 +49,8 @@ export interface PayslipItem {
 }
 
 export interface Payslip {
-  id: number;
-  uuid: string;
-  payrollRunId: number;
+  id: string;
+  payrollRunId: string;
   periodMonth: number;
   periodYear: number;
   employeeId: string;
@@ -78,8 +76,8 @@ export interface PayrollRunDetail extends Omit<PayrollRun, 'totalEmployees'> {
 }
 
 export interface SalaryComponent {
-  id: number;
-  salaryStructureId: number;
+  id: string;
+  salaryStructureId: string;
   name: string;
   code: string;
   type: ComponentTypeCode;
@@ -95,8 +93,7 @@ export interface SalaryComponent {
 }
 
 export interface SalaryStructure {
-  id: number;
-  uuid: string;
+  id: string;
   /** Row version; sent back on save so a save over someone else's change is refused. */
   version: number;
   companyId: string;
@@ -140,9 +137,9 @@ export interface SalaryStructureInput {
 }
 
 export interface SalaryAssignment {
-  id: number;
+  id: string;
   employeeId: string;
-  salaryStructureId: number;
+  salaryStructureId: string;
   salaryStructureName: string;
   baseSalary: number;
   effectiveFrom: string;
@@ -153,7 +150,7 @@ export interface SalaryAssignment {
 
 export interface AssignSalaryInput {
   employeeId: string;
-  salaryStructureId: number;
+  salaryStructureId: string;
   baseSalary: number;
   effectiveFrom: string;
   effectiveTo: string | null;
@@ -170,7 +167,7 @@ export interface DisbursementRow {
 }
 
 export interface DisbursementFile {
-  payrollRunId: number;
+  payrollRunId: string;
   periodMonth: number;
   periodYear: number;
   totalAmount: number;
@@ -202,7 +199,7 @@ export interface OffCycleInput {
 }
 
 /** A run's link and status, as the month's coverage shows it. */
-export interface CoverageRun { runId: number; uuid: string; status: PayrollStatusCode }
+export interface CoverageRun { runId: string; status: PayrollStatusCode }
 
 /** How a month is paid: by one company-wide run, branch by branch, or not yet (FR-28.1). */
 export interface PayrollCoverage {

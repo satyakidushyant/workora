@@ -14,6 +14,7 @@ using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.Companies.Handlers;
 using Workora.Application.Features.Emails.Common;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -75,7 +76,7 @@ public class CompanyLogoTests
     [Fact]
     public void The_payslip_pdf_draws_the_logo_beside_the_company()
     {
-        var run = new PayslipArchiveRun(42, 1, 2026, 11, PayrollStatus.Approved, PayrollRunType.Regular, null,
+        var run = new PayslipArchiveRun(42, FakeEntityIdResolver.Uuid(42), 1, 2026, 11, PayrollStatus.Approved, PayrollRunType.Regular, null,
             new PayslipIssuer("Acme", null, null, null, null, "ABCDE1234F", null, "key", "INR", Gstin: "27ABCDE1234F1Z5"));
         var slip = new PayslipArchiveSlip("E001", "Asha Rao", null, null, null, null, null, 100m, 0m, 100m, PaymentStatus.Pending, null,
             Array.Empty<PayslipArchiveLine>());
@@ -89,7 +90,7 @@ public class CompanyLogoTests
     [Fact]
     public void Every_registration_fits_beside_the_logo_wrapping_at_the_separators()
     {
-        var run = new PayslipArchiveRun(42, 1, 2026, 11, PayrollStatus.Approved, PayrollRunType.Regular, null,
+        var run = new PayslipArchiveRun(42, FakeEntityIdResolver.Uuid(42), 1, 2026, 11, PayrollStatus.Approved, PayrollRunType.Regular, null,
             new PayslipIssuer("Acme India Private Limited", "1 MG Road, Shivajinagar, Pune 411005", "hr@acme.test", "+91 20 4000 1000", "https://acme.test",
                 "ABCDE1234F", "U72200MH2020PTC123456", "key", "INR", "PNEA12345B", "27ABCDE1234F1Z5", "MHPUN0012345000", "12345678901234567"));
         var slip = new PayslipArchiveSlip("E001", "Asha Rao", null, null, null, null, null, 100m, 0m, 100m, PaymentStatus.Pending, null,

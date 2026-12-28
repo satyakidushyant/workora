@@ -14,7 +14,7 @@ public class ReviewTaxDeclarationCommandValidator : AbstractValidator<ReviewTaxD
     /// </summary>
     public ReviewTaxDeclarationCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Comments).MaximumLength(500).WithMessage(ComplianceMessages.KeepCommentUnder500Characters);
         RuleFor(x => x.Comments).NotEmpty().When(x => !x.Accept)
             .WithMessage(ComplianceMessages.AddCommentExplainingWhatEmployeeNeeds);

@@ -9,4 +9,4 @@ namespace Workora.Application.Features.Loans.Commands;
 /// </summary>
 /// <param name="Id">The loan ID.</param>
 /// <param name="Note">A note for finance.</param>
-public record ForwardLoanCommand(int Id, string? Note) : IRequest<ApiResponse<LoanDto>>;
+public record ForwardLoanCommand(Guid Id, string? Note) : IRequest<ApiResponse<LoanDto>>;

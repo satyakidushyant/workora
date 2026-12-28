@@ -42,7 +42,7 @@ public static class PayrollUuids
             CompanyId = companies.GetValueOrDefault(run.CompanyId),
             BranchId = Branch(run, branches),
             ApprovedBy = approvers.Of(run.ApprovedBy),
-            Payslips = dto.Payslips.Select((p, i) => p with { EmployeeId = employees.GetValueOrDefault(payslips[i].EmployeeId) }).ToList(),
+            Payslips = dto.Payslips.Select((p, i) => p with { PayrollRunId = run.Uuid, EmployeeId = employees.GetValueOrDefault(payslips[i].EmployeeId) }).ToList(),
         };
     }
 
@@ -80,7 +80,11 @@ public static class PayrollUuids
         IReadOnlyList<SalaryStructure> structures, IEntityIdResolver ids, CancellationToken cancellationToken)
     {
         var companies = await ids.FindUuidsAsync<Company>(structures.Select(s => s.CompanyId), cancellationToken);
-        return dtos.Select((d, i) => d with { CompanyId = companies.GetValueOrDefault(structures[i].CompanyId) }).ToList();
+        return dtos.Select((d, i) => d with
+        {
+            CompanyId = companies.GetValueOrDefault(structures[i].CompanyId),
+            Components = d.Components.Select(p => p with { SalaryStructureId = structures[i].Uuid }).ToList(),
+        }).ToList();
     }
 
     private static async Task<(IReadOnlyDictionary<int, Guid> Companies, IReadOnlyDictionary<int, Guid> Branches, IReadOnlyDictionary<int, Guid> Approvers)> LoadAsync(

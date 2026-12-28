@@ -73,9 +73,9 @@ public class SalaryRevisionsController : ControllerBase
     /// <param name="body">An optional note for finance.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The revision.</returns>
-    [HttpPost("{id:int}/forward")]
+    [HttpPost("{id:guid}/forward")]
     [Authorize(Policy = PolicyNames.Salary.Review)]
-    public async Task<ApiResponse<SalaryRevisionDto>> Forward(int id, [FromBody] SalaryRevisionNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryRevisionDto>> Forward(Guid id, [FromBody] SalaryRevisionNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ForwardSalaryRevisionCommand(id, body?.Note), cancellationToken);
 
     /// <summary>
@@ -85,9 +85,9 @@ public class SalaryRevisionsController : ControllerBase
     /// <param name="body">An optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The revision.</returns>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Salary.Manage)]
-    public async Task<ApiResponse<SalaryRevisionDto>> Approve(int id, [FromBody] SalaryRevisionNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryRevisionDto>> Approve(Guid id, [FromBody] SalaryRevisionNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ApproveSalaryRevisionCommand(id, body?.Note), cancellationToken);
 
     /// <summary>
@@ -97,9 +97,9 @@ public class SalaryRevisionsController : ControllerBase
     /// <param name="body">The reason.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The revision.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Salary.Propose)]
-    public async Task<ApiResponse<SalaryRevisionDto>> Reject(int id, [FromBody] SalaryRevisionRejectRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryRevisionDto>> Reject(Guid id, [FromBody] SalaryRevisionRejectRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectSalaryRevisionCommand(id, body.Reason), cancellationToken);
 
     /// <summary>
@@ -108,9 +108,9 @@ public class SalaryRevisionsController : ControllerBase
     /// <param name="id">The revision ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The revision.</returns>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Salary.Propose)]
-    public async Task<ApiResponse<SalaryRevisionDto>> Cancel(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryRevisionDto>> Cancel(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelSalaryRevisionCommand(id), cancellationToken);
     #endregion
 }

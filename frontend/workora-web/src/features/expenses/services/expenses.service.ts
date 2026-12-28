@@ -9,14 +9,14 @@ const silent = { silent: true };
 /** Expense claims of the active company. */
 export const expensesService = {
   list: async (q: ExpenseQuery) => unwrap(await api.get<ApiResponse<PagedResult<ExpenseClaim>>>(base, { params: q })),
-  managerApprove: async (id: number) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/approve`, null, silent)),
-  financeApprove: async (id: number) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/finance-approve`, null, silent)),
-  reject: async (id: number, reason: string) =>
+  managerApprove: async (id: string) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/approve`, null, silent)),
+  financeApprove: async (id: string) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/finance-approve`, null, silent)),
+  reject: async (id: string, reason: string) =>
     unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/${id}/reject`, { reason }, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<ExpenseClaim[]>>(`${base}/me`)),
   /** Withdraws the signed-in employee's own claim while it still waits for a decision. */
-  withdraw: async (id: number) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/me/${id}/withdraw`, null, silent)),
+  withdraw: async (id: string) => unwrap(await api.post<ApiResponse<ExpenseClaim>>(`${base}/me/${id}/withdraw`, null, silent)),
   submit: async (input: ExpenseSubmission) => {
     const form = new FormData();
     form.append('category', String(input.category));
@@ -29,7 +29,7 @@ export const expensesService = {
   },
 
   /** Opens a claim's receipt in a new tab. */
-  openReceipt: async (id: number) => {
+  openReceipt: async (id: string) => {
     // Open the tab first so the browser does not treat it as a pop-up after the await.
     const tab = window.open('', '_blank');
     try {

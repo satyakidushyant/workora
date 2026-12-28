@@ -10,6 +10,6 @@ const silent = { silent: true };
 export const payrollApprovalService = {
   setup: async () => unwrap(await api.get<ApiResponse<ApprovalSetup>>(`${base}/approval-levels`)),
   save: async (levels: ApprovalLevelInput[]) => unwrap(await api.put<ApiResponse<ApprovalSetup>>(`${base}/approval-levels`, { levels }, silent)),
-  run: async (id: number) => unwrap(await api.get<ApiResponse<RunApprovals>>(`${base}/runs/${id}/approvals`)),
-  sendBack: async (id: number, reason: string) => unwrap(await api.post<ApiResponse<RunApprovals>>(`${base}/runs/${id}/send-back`, { reason }, silent)),
+  run: async (id: string) => unwrap(await api.get<ApiResponse<RunApprovals>>(`${base}/runs/${id}/approvals`)),
+  sendBack: async (id: string, reason: string) => unwrap(await api.post<ApiResponse<RunApprovals>>(`${base}/runs/${id}/send-back`, { reason }, silent)),
 };

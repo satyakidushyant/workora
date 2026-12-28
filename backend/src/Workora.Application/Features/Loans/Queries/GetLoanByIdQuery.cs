@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Loans.Queries;
 
 /// <summary>Gets one loan with its schedule.</summary>
-public record GetLoanByIdQuery(int Id) : IRequest<ApiResponse<LoanDto>>;
+public record GetLoanByIdQuery(Guid Id) : IRequest<ApiResponse<LoanDto>>;

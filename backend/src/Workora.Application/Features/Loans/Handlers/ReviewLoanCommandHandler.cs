@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Loans.Commands;
@@ -22,10 +23,12 @@ public class ReviewLoanCommandHandler :
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public ReviewLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+    public ReviewLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, ICurrentUserService currentUser, IEntityIdResolver ids)
     {
+        _ids = ids;
         _loans = loans;
         _self = self;
         _unitOfWork = unitOfWork;
@@ -59,7 +62,7 @@ public class ReviewLoanCommandHandler :
         loan.SendToFinance(await _self.CurrentUserIdAsync(cancellationToken), note);
         _loans.Update(loan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(loan, true), LoanMessages.SentToFinance);
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(loan, _ids, cancellationToken), LoanMessages.SentToFinance);
     }
 
     /// <inheritdoc />
@@ -93,7 +96,7 @@ public class ReviewLoanCommandHandler :
         _loans.Update(loan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var saved = await _loans.GetWithSchedulesAsync(loan.Id, cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), LoanMessages.Approved);
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(saved!, _ids, cancellationToken), LoanMessages.Approved);
     }
 
     /// <inheritdoc />
@@ -119,12 +122,12 @@ public class ReviewLoanCommandHandler :
         loan.Reject(await _self.CurrentUserIdAsync(cancellationToken), request.Reason.Trim());
         _loans.Update(loan);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(loan, true), LoanMessages.Rejected);
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(loan, _ids, cancellationToken), LoanMessages.Rejected);
     }
 
-    private async Task<(LoanRecord? Loan, string? Error)> LoadPendingAsync(int id, CancellationToken cancellationToken)
+    private async Task<(LoanRecord? Loan, string? Error)> LoadPendingAsync(Guid id, CancellationToken cancellationToken)
     {
-        var loan = await _loans.GetWithSchedulesAsync(id, cancellationToken);
+        var loan = await _loans.GetWithSchedulesAsync(await _ids.IdOrNoMatchAsync<LoanRecord>(id, cancellationToken), cancellationToken);
         if (loan == null)
         {
             return (null, LoanMessages.NotFound);

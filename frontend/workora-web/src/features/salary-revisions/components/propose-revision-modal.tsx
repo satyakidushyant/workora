@@ -54,7 +54,7 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
     }
   };
 
-  const numberOrNull = (v: unknown) => (v === '' || v == null ? null : Number(v));
+  const uuidOrNull = (v: unknown) => (v ? String(v) : null);
 
   return (
     <Modal open={open} onOpenChange={onOpenChange} title={Msg.ProposeTitle} description={Msg.ProposeDescription}
@@ -101,7 +101,7 @@ export function ProposeRevisionModal({ open, onOpenChange }: { open: boolean; on
                 <Input id="sr-from" type="date" min={options.earliestDate ?? undefined} aria-invalid={!!errors.effectiveFrom} {...register('effectiveFrom')} />
               </Field>
               <Field label={Msg.Structure} htmlFor="sr-structure" error={errors.newStructureId?.message}>
-                <Select id="sr-structure" {...register('newStructureId', { setValueAs: numberOrNull })}>
+                <Select id="sr-structure" {...register('newStructureId', { setValueAs: uuidOrNull })}>
                   <option value="">{Msg.KeepStructure}</option>
                   {options.structures.filter((s) => s.id !== person?.structureId).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </Select>

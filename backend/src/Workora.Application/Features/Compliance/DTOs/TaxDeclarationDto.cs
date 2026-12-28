@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 /// An employee's investment declaration for a financial year, with its proofs (FR-29.5).
 /// </summary>
 public record TaxDeclarationDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,

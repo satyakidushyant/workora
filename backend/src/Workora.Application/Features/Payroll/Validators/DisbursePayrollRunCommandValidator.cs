@@ -14,6 +14,6 @@ public class DisbursePayrollRunCommandValidator : AbstractValidator<DisbursePayr
     /// </summary>
     public DisbursePayrollRunCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayrollMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(PayrollMessages.ValidIdIsRequired);
     }
 }

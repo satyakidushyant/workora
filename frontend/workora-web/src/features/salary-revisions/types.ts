@@ -5,7 +5,7 @@ export type SalaryRevisionStatusCode = 1 | 2 | 3 | 4 | 5;
 export type SalaryRevisionKind = 1 | 2;
 
 export interface SalaryRevision {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -49,7 +49,7 @@ export interface SalaryArrear {
   revisedGross: number;
   amount: number;
   /** The payroll run that paid it; null while owed. */
-  payrollRunId: number | null;
+  payrollRunId: string | null;
 }
 
 export interface SalaryRevisionList {
@@ -67,14 +67,14 @@ export interface SalaryRevisionCandidate {
   name: string;
   departmentName: string | null;
   currentSalary: number | null;
-  structureId: number | null;
+  structureId: string | null;
   structureName: string | null;
   hasOpenRevision: boolean;
 }
 
 export interface SalaryRevisionOptions {
   employees: SalaryRevisionCandidate[];
-  structures: { id: number; name: string }[];
+  structures: { id: string; name: string }[];
   /** The earliest day a revision may start (a raise reaches back 12 months); null when no payroll is approved yet. */
   earliestDate: string | null;
   lastPaidMonth: string | null;
@@ -88,5 +88,5 @@ export interface ProposeSalaryRevisionInput {
   value: number;
   effectiveFrom: string;
   reason: string;
-  newStructureId?: number | null;
+  newStructureId?: string | null;
 }

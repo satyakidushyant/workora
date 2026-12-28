@@ -7,6 +7,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Loans.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -50,12 +51,12 @@ public class LoanTwoStepApprovalTests
     {
         _user.Setup(u => u.HasPermission(PolicyNames.Loans.Review)).Returns(hr);
         _user.Setup(u => u.HasPermission(PolicyNames.Loans.Approve)).Returns(finance);
-        return new ReviewLoanCommandHandler(_loans.Object, _self.Object, new Mock<IUnitOfWork>().Object, _user.Object);
+        return new ReviewLoanCommandHandler(_loans.Object, _self.Object, new Mock<IUnitOfWork>().Object, _user.Object, new FakeEntityIdResolver());
     }
 
-    private Task<ApiResponse<LoanDto>> Forward(ReviewLoanCommandHandler h, string? note = null) => h.Handle(new ForwardLoanCommand(6, note), CancellationToken.None);
-    private Task<ApiResponse<LoanDto>> Approve(ReviewLoanCommandHandler h) => h.Handle(new ApproveLoanCommand(6, Payout), CancellationToken.None);
-    private Task<ApiResponse<LoanDto>> Reject(ReviewLoanCommandHandler h) => h.Handle(new RejectLoanCommand(6, "Too large"), CancellationToken.None);
+    private Task<ApiResponse<LoanDto>> Forward(ReviewLoanCommandHandler h, string? note = null) => h.Handle(new ForwardLoanCommand(FakeEntityIdResolver.Uuid(6), note), CancellationToken.None);
+    private Task<ApiResponse<LoanDto>> Approve(ReviewLoanCommandHandler h) => h.Handle(new ApproveLoanCommand(FakeEntityIdResolver.Uuid(6), Payout), CancellationToken.None);
+    private Task<ApiResponse<LoanDto>> Reject(ReviewLoanCommandHandler h) => h.Handle(new RejectLoanCommand(FakeEntityIdResolver.Uuid(6), "Too large"), CancellationToken.None);
 
     [Fact]
     public async Task Hr_sends_the_request_to_finance_with_a_note()

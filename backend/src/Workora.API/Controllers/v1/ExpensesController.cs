@@ -54,9 +54,9 @@ public class ExpensesController : ControllerBase
     /// <param name="id">The expense claim ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the expense claim.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Expenses.View)]
-    public async Task<ApiResponse<ExpenseClaimDto>> GetClaim(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExpenseClaimDto>> GetClaim(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetExpenseClaimByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -89,9 +89,9 @@ public class ExpensesController : ControllerBase
     /// <param name="id">The request ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the result.</returns>
-    [HttpPost("me/{id:int}/withdraw")]
+    [HttpPost("me/{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Expenses.Submit)]
-    public async Task<ApiResponse<ExpenseClaimDto>> Withdraw(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExpenseClaimDto>> Withdraw(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new WithdrawExpenseClaimCommand(id), cancellationToken);
 
     /// <summary>
@@ -100,10 +100,10 @@ public class ExpensesController : ControllerBase
     /// <param name="id">The expense claim ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("{id:int}/receipt")]
+    [HttpGet("{id:guid}/receipt")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
-    public async Task<IActionResult> GetReceipt(int id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetReceipt(Guid id, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetExpenseReceiptQuery(id), cancellationToken));
 
     /// <summary>
@@ -112,9 +112,9 @@ public class ExpensesController : ControllerBase
     /// <param name="id">The expense claim ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the expense claim.</returns>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Expenses.Approve)]
-    public async Task<ApiResponse<ExpenseClaimDto>> ManagerApprove(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExpenseClaimDto>> ManagerApprove(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.ManagerApprove, null), cancellationToken);
 
     /// <summary>
@@ -123,9 +123,9 @@ public class ExpensesController : ControllerBase
     /// <param name="id">The expense claim ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the expense claim.</returns>
-    [HttpPost("{id:int}/finance-approve")]
+    [HttpPost("{id:guid}/finance-approve")]
     [Authorize(Policy = PolicyNames.Expenses.Finance)]
-    public async Task<ApiResponse<ExpenseClaimDto>> FinanceApprove(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExpenseClaimDto>> FinanceApprove(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.FinanceApprove, null), cancellationToken);
 
     /// <summary>
@@ -135,9 +135,9 @@ public class ExpensesController : ControllerBase
     /// <param name="body">The reason for rejecting it.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the expense claim.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Expenses.View)]
-    public async Task<ApiResponse<ExpenseClaimDto>> Reject(int id, [FromBody] RejectExpenseRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExpenseClaimDto>> Reject(Guid id, [FromBody] RejectExpenseRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewExpenseClaimCommand(id, ExpenseReviewAction.Reject, body.Reason), cancellationToken);
 
     #endregion

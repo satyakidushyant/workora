@@ -7,14 +7,14 @@ const ok = { targetCompanyId: '00000000-0000-0000-0000-000000000004', moveDate: 
 describe('moveSchema', () => {
   it('accepts a move with or without a salary', () => {
     expect(moveSchema.safeParse(ok).success).toBe(true);
-    expect(moveSchema.safeParse({ ...ok, salaryStructureId: 5, baseSalary: 42000 }).success).toBe(true);
+    expect(moveSchema.safeParse({ ...ok, salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', baseSalary: 42000 }).success).toBe(true);
   });
   it('needs a placement and a reason, and the salary in full or not at all', () => {
     expect(moveSchema.safeParse({ ...ok, targetCompanyId: '' }).success).toBe(false);
     expect(moveSchema.safeParse({ ...ok, targetCompanyId: 4 }).success).toBe(false);
     expect(moveSchema.safeParse({ ...ok, branchId: undefined }).success).toBe(false);
     expect(moveSchema.safeParse({ ...ok, reason: ' ' }).success).toBe(false);
-    expect(moveSchema.safeParse({ ...ok, salaryStructureId: 5 }).success).toBe(false);
-    expect(moveSchema.safeParse({ ...ok, salaryStructureId: 5, baseSalary: -1 }).success).toBe(false);
+    expect(moveSchema.safeParse({ ...ok, salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3' }).success).toBe(false);
+    expect(moveSchema.safeParse({ ...ok, salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', baseSalary: -1 }).success).toBe(false);
   });
 });

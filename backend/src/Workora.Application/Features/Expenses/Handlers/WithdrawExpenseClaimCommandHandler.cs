@@ -1,7 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
 using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -16,12 +19,14 @@ public sealed class WithdrawExpenseClaimCommandHandler : IRequestHandler<Withdra
     private readonly IExpenseClaimRepository _claims;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WithdrawExpenseClaimCommandHandler"/> class.
     /// </summary>
-    public WithdrawExpenseClaimCommandHandler(IExpenseClaimRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public WithdrawExpenseClaimCommandHandler(IExpenseClaimRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _claims = repository;
         _self = self;
         _unitOfWork = unitOfWork;
@@ -36,7 +41,7 @@ public sealed class WithdrawExpenseClaimCommandHandler : IRequestHandler<Withdra
             return ApiResponse<ExpenseClaimDto>.Fail(error!);
         }
 
-        var item = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        var item = await _claims.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<ExpenseClaim>(request.Id, cancellationToken), cancellationToken);
         if (item == null || item.EmployeeId != employee.Id)
         {
             return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimNotFound);
@@ -50,6 +55,6 @@ public sealed class WithdrawExpenseClaimCommandHandler : IRequestHandler<Withdra
         item.Withdraw();
         _claims.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(item, null), ExpenseMessages.ClaimWithdrawn);
+        return ApiResponse<ExpenseClaimDto>.Success(await ExpenseClaimDto.FromAsync(item, null, _ids, cancellationToken), ExpenseMessages.ClaimWithdrawn);
     }
 }

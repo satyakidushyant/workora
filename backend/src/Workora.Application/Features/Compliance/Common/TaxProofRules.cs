@@ -32,9 +32,9 @@ public static class TaxProofRules
         _ => "other deductions"
     };
 
-    /// <summary>The name a proof is downloaded under: "proof-12-section-80c.pdf".</summary>
+    /// <summary>The name a proof is downloaded under: "proof-3f2a9c1e-section-80c.pdf", with the start of its uuid.</summary>
     public static string DownloadName(TaxDeclarationProof proof) =>
-        $"proof-{proof.Id}-{Name(proof.Section).ToLowerInvariant().Replace(' ', '-')}{Extension(proof.ContentType)}";
+        $"proof-{proof.Uuid.ToString("N")[..8]}-{Name(proof.Section).ToLowerInvariant().Replace(' ', '-')}{Extension(proof.ContentType)}";
 
     /// <summary>Each section with what was declared, verified, still to check and allowed for tax.</summary>
     public static IReadOnlyList<(TaxProofSection Section, decimal Declared, decimal Verified, decimal Pending, decimal Allowed)> Summary(TaxDeclaration d) =>

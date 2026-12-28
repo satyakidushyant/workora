@@ -16,8 +16,8 @@ public interface IPayrollRunLock
 /// <summary>A command that changes an existing payroll run; it runs under that run's month lock.</summary>
 public interface IPayrollRunCommand
 {
-    /// <summary>Gets the payroll run the command changes.</summary>
-    int LockedRunId { get; }
+    /// <summary>Gets the uuid of the payroll run the command changes.</summary>
+    Guid LockedRunId { get; }
 }
 
 /// <summary>A command that creates a payroll run for a month; it runs under that month's lock.</summary>

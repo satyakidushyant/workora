@@ -68,6 +68,7 @@ public class SalaryRevisionHandlersTests
             .Callback<SalaryRevision, CancellationToken>((r, _) =>
             {
                 Set(r, "Id", _stored.Count + 1);
+                Set(r, "Uuid", FakeEntityIdResolver.Uuid(_stored.Count + 1));
                 Set(r, "Employee", new[] { _manager, _asha, _ravi }.Single(e => e.Id == r.EmployeeId));
                 Set(r, "CurrentStructure", _staff);
                 _stored.Add(r);
@@ -95,6 +96,22 @@ public class SalaryRevisionHandlersTests
     private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.SalaryRevisions.DTOs.SalaryRevisionDto>> Propose(Guid employeeId,
         decimal percent = 10m, DateOnly? from = null) =>
         Handler().Handle(new ProposeSalaryRevisionCommand(employeeId, SalaryRevisionKind.Percentage, percent, from ?? July, "Annual increment"), default);
+
+    [Fact]
+    public async Task An_unknown_structure_is_refused_and_the_present_one_is_no_change()
+    {
+        As(_manager, PolicyNames.Salary.Propose);
+        Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.SalaryRevisions.DTOs.SalaryRevisionDto>> To(Guid structure) => Handler().Handle(
+            new ProposeSalaryRevisionCommand(_asha.Uuid, SalaryRevisionKind.Percentage, 10m, July, "Annual increment", structure), default);
+
+        var unknown = await To(Guid.NewGuid());
+        unknown.IsSuccess.Should().BeFalse();
+        unknown.Errors!.Single().Field.Should().Be("newStructureId");
+        _stored.Should().BeEmpty();
+
+        (await To(FakeEntityIdResolver.Uuid(_staff.Id))).IsSuccess.Should().BeTrue();
+        _stored.Single().NewStructureId.Should().BeNull("it is the structure they already have");
+    }
 
     [Fact]
     public async Task A_manager_proposes_for_a_direct_report_and_HR_reviews_it_first()

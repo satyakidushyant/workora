@@ -9,6 +9,6 @@ public sealed class WithdrawExpenseClaimCommandValidator : AbstractValidator<Wit
     /// <summary>Initializes the validation rules.</summary>
     public WithdrawExpenseClaimCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
     }
 }

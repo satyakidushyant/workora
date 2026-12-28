@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to retrieve a specific salary structure by ID.
 /// </summary>
-public record GetSalaryStructureByIdQuery(int Id) : IRequest<ApiResponse<SalaryStructureDto>>;
+public record GetSalaryStructureByIdQuery(Guid Id) : IRequest<ApiResponse<SalaryStructureDto>>;

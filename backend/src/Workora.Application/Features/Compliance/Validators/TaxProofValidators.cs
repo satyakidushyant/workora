@@ -31,7 +31,7 @@ public class AddMyTaxProofCommandValidator : AbstractValidator<AddMyTaxProofComm
 public class DeleteMyTaxProofCommandValidator : AbstractValidator<DeleteMyTaxProofCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public DeleteMyTaxProofCommandValidator() => RuleFor(x => x.ProofId).GreaterThan(0);
+    public DeleteMyTaxProofCommandValidator() => RuleFor(x => x.ProofId).NotEmpty();
 }
 
 /// <summary>Checks <see cref="ReviewTaxProofCommand"/>.</summary>
@@ -40,8 +40,8 @@ public class ReviewTaxProofCommandValidator : AbstractValidator<ReviewTaxProofCo
     /// <summary>Initializes the rules.</summary>
     public ReviewTaxProofCommandValidator()
     {
-        RuleFor(x => x.DeclarationId).GreaterThan(0);
-        RuleFor(x => x.ProofId).GreaterThan(0);
+        RuleFor(x => x.DeclarationId).NotEmpty();
+        RuleFor(x => x.ProofId).NotEmpty();
         RuleFor(x => x.Comments).MaximumLength(TaxDeclarationLimits.ProofCommentsMaxLength).WithMessage(ComplianceMessages.KeepCommentUnder500Characters);
         RuleFor(x => x.Comments).NotEmpty().When(x => !x.Accept).WithMessage(ComplianceMessages.AddCommentExplainingWhatEmployeeNeeds);
     }
@@ -51,7 +51,7 @@ public class ReviewTaxProofCommandValidator : AbstractValidator<ReviewTaxProofCo
 public class SetTaxProofsClosedCommandValidator : AbstractValidator<SetTaxProofsClosedCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public SetTaxProofsClosedCommandValidator() => RuleFor(x => x.DeclarationId).GreaterThan(0);
+    public SetTaxProofsClosedCommandValidator() => RuleFor(x => x.DeclarationId).NotEmpty();
 }
 
 /// <summary>Checks <see cref="GetTaxProofFileQuery"/>.</summary>
@@ -60,8 +60,8 @@ public class GetTaxProofFileQueryValidator : AbstractValidator<GetTaxProofFileQu
     /// <summary>Initializes the rules.</summary>
     public GetTaxProofFileQueryValidator()
     {
-        RuleFor(x => x.DeclarationId).GreaterThan(0);
-        RuleFor(x => x.ProofId).GreaterThan(0);
+        RuleFor(x => x.DeclarationId).NotEmpty();
+        RuleFor(x => x.ProofId).NotEmpty();
     }
 }
 
@@ -69,5 +69,5 @@ public class GetTaxProofFileQueryValidator : AbstractValidator<GetTaxProofFileQu
 public class GetMyTaxProofFileQueryValidator : AbstractValidator<GetMyTaxProofFileQuery>
 {
     /// <summary>Initializes the rules.</summary>
-    public GetMyTaxProofFileQueryValidator() => RuleFor(x => x.ProofId).GreaterThan(0);
+    public GetMyTaxProofFileQueryValidator() => RuleFor(x => x.ProofId).NotEmpty();
 }

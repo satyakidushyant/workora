@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// </summary>
 public record AssignSalaryStructureRequestDto(
     Guid EmployeeId,
-    int SalaryStructureId,
+    Guid SalaryStructureId,
     decimal BaseSalary,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo);

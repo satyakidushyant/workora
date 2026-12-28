@@ -52,9 +52,9 @@ export const complianceService = {
 
   declarations: async (q: DeclarationQuery) =>
     unwrap(await api.get<ApiResponse<PagedResult<TaxDeclaration>>>(`${base}/declarations`, { params: q })),
-  verify: async (id: number, comments: string | null) =>
+  verify: async (id: string, comments: string | null) =>
     unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/verify`, { comments }, silent)),
-  reject: async (id: number, comments: string) =>
+  reject: async (id: string, comments: string) =>
     unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/reject`, { comments }, silent)),
 
   myDeclaration: async (financialYear: number) =>
@@ -72,15 +72,15 @@ export const complianceService = {
     form.append('file', input.file, input.file.name);
     return unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/mine/proofs`, form, { ...silent, timeout: 120_000 }));
   },
-  deleteMyProof: async (proofId: number) => unwrap(await api.delete<ApiResponse<TaxDeclaration>>(`${base}/declarations/mine/proofs/${proofId}`, silent)),
-  openMyProof: (proofId: number) => openFile(`${base}/declarations/mine/proofs/${proofId}/file`),
-  openProof: (id: number, proofId: number) => openFile(`${base}/declarations/${id}/proofs/${proofId}/file`),
-  verifyProof: async (id: number, proofId: number) =>
+  deleteMyProof: async (proofId: string) => unwrap(await api.delete<ApiResponse<TaxDeclaration>>(`${base}/declarations/mine/proofs/${proofId}`, silent)),
+  openMyProof: (proofId: string) => openFile(`${base}/declarations/mine/proofs/${proofId}/file`),
+  openProof: (id: string, proofId: string) => openFile(`${base}/declarations/${id}/proofs/${proofId}/file`),
+  verifyProof: async (id: string, proofId: string) =>
     unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/${proofId}/verify`, {}, silent)),
-  rejectProof: async (id: number, proofId: number, comments: string) =>
+  rejectProof: async (id: string, proofId: string, comments: string) =>
     unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/${proofId}/reject`, { comments }, silent)),
-  closeProofs: async (id: number) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/close`, undefined, silent)),
-  reopenProofs: async (id: number) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/reopen`, undefined, silent)),
+  closeProofs: async (id: string) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/close`, undefined, silent)),
+  reopenProofs: async (id: string) => unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/proofs/reopen`, undefined, silent)),
 
   /** Form 16 Part A and B for a financial year as a PDF: an employee's, or the signed-in employee's own (FR-29.6). */
   form16: (employeeId: string | 'mine', financialYear: number) =>

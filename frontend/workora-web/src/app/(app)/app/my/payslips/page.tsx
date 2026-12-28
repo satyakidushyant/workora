@@ -53,7 +53,7 @@ function MyPayslips() {
         <DataTable
           columns={columns}
           rows={data}
-          rowKey={(p) => p.uuid}
+          rowKey={(p) => p.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// </summary>
 public record AssignSalaryStructureCommand(
     Guid EmployeeId,
-    int SalaryStructureId,
+    Guid SalaryStructureId,
     decimal BaseSalary,
     DateOnly EffectiveFrom,
     DateOnly? EffectiveTo) : IRequest<ApiResponse<bool>>;

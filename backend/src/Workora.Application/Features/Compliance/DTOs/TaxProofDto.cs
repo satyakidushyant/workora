@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 
 /// <summary>A proof uploaded for a section of a tax declaration, and Finance's check of it (FR-29.5).</summary>
 public record TaxProofDto(
-    int Id,
+    Guid Id,
     TaxProofSection Section,
     decimal Amount,
     string? Description,

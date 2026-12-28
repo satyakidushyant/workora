@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to retrieve a specific payslip by ID with all itemized components.
 /// </summary>
-public record GetPayslipByIdQuery(int Id) : IRequest<ApiResponse<PayslipDto>>;
+public record GetPayslipByIdQuery(Guid Id) : IRequest<ApiResponse<PayslipDto>>;

@@ -9,7 +9,7 @@ export const ExpenseStatus = {
 export type ExpenseStatusCode = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface ExpenseClaim {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -24,7 +24,7 @@ export interface ExpenseClaim {
   managerApprovedAt: string | null;
   financeApprovedAt: string | null;
   rejectionReason: string | null;
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   createdAt: string;
   canManagerApprove: boolean;
   canFinanceApprove: boolean;

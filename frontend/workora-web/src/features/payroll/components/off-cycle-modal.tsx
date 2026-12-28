@@ -34,11 +34,11 @@ export function OffCycleModal({ open, onOpenChange }: { open: boolean; onOpenCha
   useEffect(() => {
     if (!open) return;
     setFormError(null);
-    reset({ runId: Number.NaN, reason: '', lines: [{ ...blank }] });
+    reset({ runId: '', reason: '', lines: [{ ...blank }] });
   }, [open, reset]);
 
-  const runId = Number(watch('runId'));
-  const { data: run } = usePayrollRun(open ? runId : 0);
+  const runId = watch('runId');
+  const { data: run } = usePayrollRun(open && runId ? runId : null);
   const people = (run?.payslips ?? []).map((p) => ({ id: p.employeeId, label: `${p.employeeName} · ${p.employeeCode}` }));
   const totals = offCycleTotals((watch('lines') ?? []).map((l) => ({ employeeId: l.employeeId, type: Number(l.type) as 1 | 2, amount: Number(l.amount) })));
 
@@ -73,7 +73,7 @@ export function OffCycleModal({ open, onOpenChange }: { open: boolean; onOpenCha
         {formError && <p role="alert" className="text-sm text-red-600">{formError}</p>}
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Month corrected" htmlFor="oc-month" error={errors.runId?.message} hint={months.length === 0 ? 'Approve a month\'s payroll first.' : undefined}>
-            <Select id="oc-month" aria-invalid={!!errors.runId} {...register('runId', { valueAsNumber: true })}>
+            <Select id="oc-month" aria-invalid={!!errors.runId} {...register('runId')}>
               <option value="">Choose a month</option>
               {months.map((m) => <option key={m.id} value={m.id}>{periodLabel(m.periodMonth, m.periodYear)}{m.status === 4 ? ' (paid)' : ''}</option>)}
             </Select>

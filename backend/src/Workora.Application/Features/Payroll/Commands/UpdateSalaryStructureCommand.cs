@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// Command to update an existing salary structure.
 /// </summary>
 public record UpdateSalaryStructureCommand(
-    int Id,
+    Guid Id,
     string Name,
     string? Description,
     IReadOnlyList<CreateSalaryComponentDto> Components,

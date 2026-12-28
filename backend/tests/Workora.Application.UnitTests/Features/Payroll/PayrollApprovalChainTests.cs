@@ -125,8 +125,8 @@ public class PayrollApprovalChainTests
         Errors(validator).Should().BeEmpty("an empty chain removes the levels");
 
         var sendBack = new SendBackPayrollRunCommandValidator();
-        sendBack.Validate(new SendBackPayrollRunCommand(1, " ")).Errors.Select(e => e.ErrorMessage).Should().Contain(PayrollApprovalMessages.ReasonRequired);
-        sendBack.Validate(new SendBackPayrollRunCommand(1, new string('a', 501))).Errors.Select(e => e.ErrorMessage).Should().Contain(PayrollApprovalMessages.ReasonTooLong);
+        sendBack.Validate(new SendBackPayrollRunCommand(FakeEntityIdResolver.Uuid(1), " ")).Errors.Select(e => e.ErrorMessage).Should().Contain(PayrollApprovalMessages.ReasonRequired);
+        sendBack.Validate(new SendBackPayrollRunCommand(FakeEntityIdResolver.Uuid(1), new string('a', 501))).Errors.Select(e => e.ErrorMessage).Should().Contain(PayrollApprovalMessages.ReasonTooLong);
     }
 
     private static IEnumerable<string> Errors(SavePayrollApprovalLevelsCommandValidator validator, params PayrollApprovalLevelInput[] levels) =>

@@ -46,7 +46,7 @@ export const structureSchema = z
 export type StructureForm = z.infer<typeof structureSchema>;
 
 export const salarySchema = z.object({
-  salaryStructureId: z.number({ error: PayrollMessages.ChooseStructure }).int().positive(PayrollMessages.ChooseStructure),
+  salaryStructureId: uuidRef(PayrollMessages.ChooseStructure),
   baseSalary: amount('the monthly basic').positive(PayrollMessages.MustBeAboveZero).max(99_999_999, PayrollMessages.TooLarge),
   effectiveFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, PayrollMessages.ChooseDate),
 });
@@ -54,7 +54,7 @@ export type SalaryForm = z.infer<typeof salarySchema>;
 
 export const offCycleSchema = z
   .object({
-    runId: z.number({ error: PayrollMessages.ChooseLockedMonth }).int().positive(PayrollMessages.ChooseLockedMonth),
+    runId: uuidRef(PayrollMessages.ChooseLockedMonth),
     reason: z.string().trim().min(1, PayrollMessages.Required).max(500),
     lines: z.array(z.object({
       employeeId: uuidRef(PayrollMessages.ChooseEmployee),

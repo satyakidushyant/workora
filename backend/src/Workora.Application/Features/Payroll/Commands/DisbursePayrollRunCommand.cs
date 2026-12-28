@@ -8,8 +8,8 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// <summary>
 /// Command to disburse an approved payroll run.
 /// </summary>
-public record DisbursePayrollRunCommand(int Id) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
+public record DisbursePayrollRunCommand(Guid Id) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
 {
     /// <inheritdoc />
-    int IPayrollRunCommand.LockedRunId => Id;
+    Guid IPayrollRunCommand.LockedRunId => Id;
 }

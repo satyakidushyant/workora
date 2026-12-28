@@ -15,7 +15,7 @@ export interface OvertimeRequest {
   status: OvertimeStatusCode;
   reviewedAt: string | null;
   reviewComments: string | null;
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   paidAmount: number | null;
   createdAt: string;
   canReview: boolean;
@@ -55,7 +55,7 @@ export interface OvertimeRegisterLine {
   hours: number;
   /** What payroll paid; null while it waits for a payroll run. */
   amount: number | null;
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   paidInMonth: number | null;
   paidInYear: number | null;
 }

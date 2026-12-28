@@ -9,8 +9,8 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// Cancels a payroll run that has not been paid. The month can then be run again.
 /// </summary>
 /// <param name="Id">The payroll run id.</param>
-public record CancelPayrollRunCommand(int Id) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
+public record CancelPayrollRunCommand(Guid Id) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
 {
     /// <inheritdoc />
-    int IPayrollRunCommand.LockedRunId => Id;
+    Guid IPayrollRunCommand.LockedRunId => Id;
 }

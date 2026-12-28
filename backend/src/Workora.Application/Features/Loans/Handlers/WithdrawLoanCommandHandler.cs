@@ -1,7 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -17,12 +20,14 @@ public sealed class WithdrawLoanCommandHandler : IRequestHandler<WithdrawLoanCom
     private readonly ILoanRepository _loans;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WithdrawLoanCommandHandler"/> class.
     /// </summary>
-    public WithdrawLoanCommandHandler(ILoanRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public WithdrawLoanCommandHandler(ILoanRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _loans = repository;
         _self = self;
         _unitOfWork = unitOfWork;
@@ -37,7 +42,7 @@ public sealed class WithdrawLoanCommandHandler : IRequestHandler<WithdrawLoanCom
             return ApiResponse<LoanDto>.Fail(error!);
         }
 
-        var item = await _loans.GetWithSchedulesAsync(request.Id, cancellationToken);
+        var item = await _loans.GetWithSchedulesAsync(await _ids.IdOrNoMatchAsync<LoanRecord>(request.Id, cancellationToken), cancellationToken);
         if (item == null || item.EmployeeId != employee.Id)
         {
             return ApiResponse<LoanDto>.Fail(LoanMessages.NotFound);
@@ -51,6 +56,6 @@ public sealed class WithdrawLoanCommandHandler : IRequestHandler<WithdrawLoanCom
         item.Withdraw();
         _loans.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(item, withSchedule: true), LoanMessages.LoanWithdrawn);
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(item, _ids, cancellationToken), LoanMessages.LoanWithdrawn);
     }
 }

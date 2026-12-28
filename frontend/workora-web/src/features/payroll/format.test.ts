@@ -23,17 +23,17 @@ describe('payroll format', () => {
   });
 
   it('picks the salary in force, else the next one', () => {
-    const a = (id: number, from: string, to: string | null) => ({ id, effectiveFrom: from, effectiveTo: to }) as SalaryAssignment;
-    const history = [a(3, '2027-01-01', null), a(2, '2026-04-01', '2026-12-31'), a(1, '2025-01-01', '2026-03-31')];
-    expect(currentSalary(history, '2026-12-03')?.id).toBe(2);
-    expect(currentSalary(history, '2027-02-01')?.id).toBe(3);
-    expect(currentSalary([a(9, '2027-01-01', null)], '2026-12-03')?.id).toBe(9);
+    const a = (id: string, from: string, to: string | null) => ({ id, effectiveFrom: from, effectiveTo: to }) as SalaryAssignment;
+    const history = [a('s-3', '2027-01-01', null), a('s-2', '2026-04-01', '2026-12-31'), a('s-1', '2025-01-01', '2026-03-31')];
+    expect(currentSalary(history, '2026-12-03')?.id).toBe('s-2');
+    expect(currentSalary(history, '2027-02-01')?.id).toBe('s-3');
+    expect(currentSalary([a('s-9', '2027-01-01', null)], '2026-12-03')?.id).toBe('s-9');
     expect(currentSalary([], '2026-12-03')).toBeNull();
   });
 
   it('builds a CSV and quotes awkward values', () => {
     const csv = disbursementCsv({
-      payrollRunId: 1, periodMonth: 11, periodYear: 2026, totalAmount: 10, missingBankDetails: 1,
+      payrollRunId: 'r-1', periodMonth: 11, periodYear: 2026, totalAmount: 10, missingBankDetails: 1,
       rows: [
         { employeeCode: 'E1', employeeName: 'Rao, Asha', amount: 10, accountHolderName: 'A "R"', bankName: 'HDFC', accountNumber: '0012', branchCode: null },
       ],
@@ -59,10 +59,10 @@ describe('payroll format', () => {
   });
 
   it('offers approved or paid regular runs to correct, newest first', () => {
-    const run = (id: number, month: number, year: number, status: 1 | 2 | 3 | 4 | 5, runType: 1 | 2 = 1) =>
+    const run = (id: string, month: number, year: number, status: 1 | 2 | 3 | 4 | 5, runType: 1 | 2 = 1) =>
       ({ id, periodMonth: month, periodYear: year, status, runType }) as PayrollRun;
-    const out = lockedRuns([run(1, 1, 2027, 3), run(2, 2, 2027, 2), run(3, 12, 2026, 4), run(4, 3, 2027, 3, 2), run(5, 3, 2027, 5)]);
-    expect(out.map((r) => r.id)).toEqual([1, 3]);
+    const out = lockedRuns([run('r-1', 1, 2027, 3), run('r-2', 2, 2027, 2), run('r-3', 12, 2026, 4), run('r-4', 3, 2027, 3, 2), run('r-5', 3, 2027, 5)]);
+    expect(out.map((r) => r.id)).toEqual(['r-1', 'r-3']);
   });
 });
 

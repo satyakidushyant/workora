@@ -14,7 +14,7 @@ public class UpdateSalaryStructureCommandValidator : AbstractValidator<UpdateSal
     /// </summary>
     public UpdateSalaryStructureCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayrollMessages.ValidStructureIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(PayrollMessages.ValidStructureIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().WithMessage(PayrollMessages.EnterName).MaximumLength(150);
         RuleFor(x => x.Description).MaximumLength(500);
         RuleFor(x => x.Components).NotNull().WithMessage(PayrollMessages.ComponentsAreRequired);

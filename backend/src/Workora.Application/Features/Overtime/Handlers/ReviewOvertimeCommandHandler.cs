@@ -65,7 +65,7 @@ public class ReviewOvertimeCommandHandler : IRequestHandler<ReviewOvertimeComman
 
         _requests.Update(overtime);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<OvertimeRequestDto>.Success(OvertimeRequestDto.From(overtime, reviewer),
+        return ApiResponse<OvertimeRequestDto>.Success(await OvertimeRequestDto.FromAsync(overtime, reviewer, _ids, cancellationToken),
             (request.Approve ? OvertimeMessages.RequestApproved : OvertimeMessages.RequestRejected));
     }
 }

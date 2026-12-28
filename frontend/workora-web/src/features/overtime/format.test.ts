@@ -15,7 +15,7 @@ describe('overtime format', () => {
 
   it('describes the stage and tone', () => {
     expect(overtimeStage({ status: 3, payrollRunId: null })).toMatch(/next payroll/);
-    expect(overtimeStage({ status: 3, payrollRunId: 4 })).toMatch(/Paid/);
+    expect(overtimeStage({ status: 3, payrollRunId: 'r-4' })).toMatch(/Paid/);
     expect(overtimeTone(1)).toBe('warning');
     expect(overtimeTone(5)).toBe('neutral');
   });
@@ -23,8 +23,8 @@ describe('overtime format', () => {
 
 describe('paidInLabel', () => {
   it('names the payroll month that paid a register line', () => {
-    expect(paidInLabel({ payrollRunId: 7, paidInMonth: 12, paidInYear: 2026 })).toBe('Paid in December 2026');
-    expect(paidInLabel({ payrollRunId: 7, paidInMonth: null, paidInYear: null })).toBe('Paid');
+    expect(paidInLabel({ payrollRunId: 'r-7', paidInMonth: 12, paidInYear: 2026 })).toBe('Paid in December 2026');
+    expect(paidInLabel({ payrollRunId: 'r-7', paidInMonth: null, paidInYear: null })).toBe('Paid');
     expect(paidInLabel({ payrollRunId: null, paidInMonth: null, paidInYear: null })).toBe('Awaiting payroll');
   });
 });

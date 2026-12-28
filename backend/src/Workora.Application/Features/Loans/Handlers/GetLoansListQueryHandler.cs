@@ -30,6 +30,6 @@ public class GetLoansListQueryHandler : IRequestHandler<GetLoansListQuery, ApiRe
         var companyId = await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1;
         var (items, total) = await _loans.GetPagedAsync(companyId, request.Status, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<PagedResponse<LoanDto>>.Success(new PagedResponse<LoanDto>(
-            items.Select(l => LoanDto.From(l, false)).ToList(), total, request.PageNumber, request.PageSize));
+            items.Select(LoanDto.Summary).ToList(), total, request.PageNumber, request.PageSize));
     }
 }

@@ -21,13 +21,13 @@ export interface LoanInstalment {
   amount: number;
   isPaid: boolean;
   paidAt: string | null;
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   /** Set when the loan was closed early before this instalment was recovered. */
   settledOn: string | null;
 }
 
 export interface Loan {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;

@@ -143,6 +143,6 @@ public class TaxProofTests
     public void Downloads_are_named_after_the_proof_and_section()
     {
         var p = Add(Declaration(), TaxProofSection.Section80D, 1m);
-        TaxProofRules.DownloadName(p).Should().Be("proof-0-section-80d.pdf");
+        TaxProofRules.DownloadName(p).Should().Be($"proof-{p.Uuid.ToString("N")[..8]}-section-80d.pdf");
     }
 }

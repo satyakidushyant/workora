@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Features.Overtime.DTOs;
 using Workora.Domain.Entities;
 using Workora.Shared.Constants.Messages;
@@ -13,7 +14,7 @@ public static class OvertimeRegister
     /// Groups approved overtime by employee (by name), each line with the payroll month that paid it, if any.
     /// </summary>
     public static OvertimeRegisterDto Build(int year, int month, IEnumerable<OvertimeRequest> approved,
-        IReadOnlyDictionary<int, (int Month, int Year)> runPeriods, int pendingRequests)
+        IReadOnlyDictionary<int, (int Month, int Year)> runPeriods, IReadOnlyDictionary<int, Guid> runs, int pendingRequests)
     {
         var rows = approved
             .GroupBy(o => o.EmployeeId)
@@ -24,7 +25,7 @@ public static class OvertimeRegister
                 {
                     var paid = o.PayrollRunId is int run && runPeriods.TryGetValue(run, out var p) ? p : ((int Month, int Year)?)null;
                     return new OvertimeRegisterLineDto(o.Uuid, o.OvertimeDate, o.StartTime, o.EndTime, o.HoursRequested,
-                        o.PayrollRunId.HasValue ? o.PaidAmount : null, o.PayrollRunId, paid?.Month, paid?.Year);
+                        o.PayrollRunId.HasValue ? o.PaidAmount : null, runs.PaidBy(o.PayrollRunId), paid?.Month, paid?.Year);
                 }).ToList();
                 var paidLines = lines.Where(l => l.PayrollRunId.HasValue).ToList();
                 return new OvertimeRegisterRowDto(

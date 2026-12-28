@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Expenses.Queries;
 
 /// <summary>Gets one claim.</summary>
-public record GetExpenseClaimByIdQuery(int Id) : IRequest<ApiResponse<ExpenseClaimDto>>;
+public record GetExpenseClaimByIdQuery(Guid Id) : IRequest<ApiResponse<ExpenseClaimDto>>;

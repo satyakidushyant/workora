@@ -59,5 +59,5 @@ public sealed class PayrollApprovalNotices : IPayrollApprovalNotices
                 NotificationType.Info, RunUrl(run)), cancellationToken);
 
     /// <summary>The run's page.</summary>
-    public static string RunUrl(PayrollRun run) => $"/app/payroll/runs/{run.Id}";
+    public static string RunUrl(PayrollRun run) => $"/app/payroll/runs/{run.Uuid}";
 }

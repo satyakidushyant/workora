@@ -26,7 +26,7 @@ public class EditConflictTests
     }
 
     private Task Save(uint? version) => new UpdateSalaryStructureCommandHandler(_structures.Object, _unitOfWork.Object, _mapper, new FakeEntityIdResolver())
-        .Handle(new UpdateSalaryStructureCommand(5, "Staff 2026", null, Array.Empty<CreateSalaryComponentDto>(), version), CancellationToken.None);
+        .Handle(new UpdateSalaryStructureCommand(FakeEntityIdResolver.Uuid(5), "Staff 2026", null, Array.Empty<CreateSalaryComponentDto>(), version), CancellationToken.None);
 
     [Fact]
     public async Task The_loaded_version_is_checked_before_saving()

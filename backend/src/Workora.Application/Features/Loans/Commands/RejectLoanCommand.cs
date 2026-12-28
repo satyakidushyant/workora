@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Loans.Commands;
 
 /// <summary>Rejects a pending loan.</summary>
-public record RejectLoanCommand(int Id, string Reason) : IRequest<ApiResponse<LoanDto>>;
+public record RejectLoanCommand(Guid Id, string Reason) : IRequest<ApiResponse<LoanDto>>;

@@ -80,7 +80,7 @@ function PayrollRunsPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(r) => r.uuid}
+          rowKey={(r) => r.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

@@ -86,7 +86,7 @@ public sealed record CompanyKpiData(
 }
 
 /// <summary>An employee's latest payslip that they may see.</summary>
-public sealed record LatestPayslipData(int Id, int Year, int Month, decimal GrossSalary, decimal TotalDeductions, decimal NetSalary,
+public sealed record LatestPayslipData(Guid Uuid, int Year, int Month, decimal GrossSalary, decimal TotalDeductions, decimal NetSalary,
     Enums.PaymentStatus PaymentStatus);
 
 /// <summary>An employee's own dashboard figures; the pending counts are their own requests still waiting for a decision.</summary>

@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
@@ -37,11 +38,13 @@ public class TaxProofHandlers :
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public TaxProofHandlers(ITaxDeclarationRepository declarations, ISelfServiceEmployeeResolver self, ITenantContext tenant,
-        IFileStorageService storage, INotifier notifier, IUnitOfWork unitOfWork, IDateTimeProvider clock)
+        IFileStorageService storage, INotifier notifier, IUnitOfWork unitOfWork, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _declarations = declarations;
         _self = self;
         _tenant = tenant;
@@ -110,9 +113,9 @@ public class TaxProofHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<TaxDeclarationDto>> Handle(ReviewTaxProofCommand request, CancellationToken cancellationToken)
     {
-        var declaration = await _declarations.GetWithEmployeeAsync(request.DeclarationId, cancellationToken);
+        var declaration = await _declarations.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<TaxDeclaration>(request.DeclarationId, cancellationToken), cancellationToken);
         if (declaration == null) return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationNotFound);
-        var proof = declaration.Proofs.FirstOrDefault(p => p.Id == request.ProofId);
+        var proof = declaration.Proofs.FirstOrDefault(p => p.Uuid == request.ProofId);
         if (proof == null) return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxProofNotFound);
 
         var reviewerId = await _self.CurrentUserIdAsync(cancellationToken);
@@ -140,7 +143,7 @@ public class TaxProofHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<TaxDeclarationDto>> Handle(SetTaxProofsClosedCommand request, CancellationToken cancellationToken)
     {
-        var declaration = await _declarations.GetWithEmployeeAsync(request.DeclarationId, cancellationToken);
+        var declaration = await _declarations.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<TaxDeclaration>(request.DeclarationId, cancellationToken), cancellationToken);
         if (declaration == null) return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationNotFound);
 
         var userId = await _self.CurrentUserIdAsync(cancellationToken);
@@ -164,8 +167,8 @@ public class TaxProofHandlers :
     public async Task<ApiResponse<TaxProofFile>> Handle(GetTaxProofFileQuery request, CancellationToken cancellationToken)
     {
         RequireSensitiveData();
-        var declaration = await _declarations.GetWithEmployeeAsync(request.DeclarationId, cancellationToken);
-        var proof = declaration?.Proofs.FirstOrDefault(p => p.Id == request.ProofId);
+        var declaration = await _declarations.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<TaxDeclaration>(request.DeclarationId, cancellationToken), cancellationToken);
+        var proof = declaration?.Proofs.FirstOrDefault(p => p.Uuid == request.ProofId);
         return proof == null ? ApiResponse<TaxProofFile>.Fail(ComplianceMessages.TaxProofNotFound) : await OpenAsync(proof, cancellationToken);
     }
 
@@ -178,13 +181,13 @@ public class TaxProofHandlers :
     }
 
     /// <summary>The signed-in employee's proof with its declaration; anyone else's reads as not found.</summary>
-    private async Task<(TaxDeclaration? Declaration, TaxDeclarationProof? Proof, string? Error)> OwnProofAsync(int proofId, CancellationToken cancellationToken)
+    private async Task<(TaxDeclaration? Declaration, TaxDeclarationProof? Proof, string? Error)> OwnProofAsync(Guid proofId, CancellationToken cancellationToken)
     {
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null) return (null, null, error);
-        var declaration = await _declarations.GetByProofAsync(proofId, cancellationToken);
+        var declaration = await _declarations.GetByProofAsync(await _ids.IdOrNoMatchAsync<TaxDeclarationProof>(proofId, cancellationToken), cancellationToken);
         if (declaration == null || declaration.EmployeeId != employee.Id) return (null, null, ComplianceMessages.TaxProofNotFound);
-        return (declaration, declaration.Proofs.First(p => p.Id == proofId), null);
+        return (declaration, declaration.Proofs.First(p => p.Uuid == proofId), null);
     }
 
     private async Task<ApiResponse<TaxProofFile>> OpenAsync(TaxDeclarationProof proof, CancellationToken cancellationToken)

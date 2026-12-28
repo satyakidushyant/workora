@@ -9,8 +9,8 @@ namespace Workora.Application.Features.CompanyMoves.Commands;
 /// <see cref="MoveDate"/> and a new record (new employee code) starts on it, linked to this one.
 /// </summary>
 public sealed record MoveEmployeeToCompanyCommand(Guid EmployeeId, Guid TargetCompanyId, DateOnly MoveDate, Guid DepartmentId, Guid DesignationId,
-    Guid BranchId, Guid? ManagerId, int? SalaryStructureId, decimal? BaseSalary, string? Reason) : IRequest<ApiResponse<CompanyMoveResultDto>>;
+    Guid BranchId, Guid? ManagerId, Guid? SalaryStructureId, decimal? BaseSalary, string? Reason) : IRequest<ApiResponse<CompanyMoveResultDto>>;
 
 /// <summary>The body of <c>POST /employees/{id}/move-company</c>.</summary>
 public sealed record MoveEmployeeToCompanyRequest(Guid TargetCompanyId, DateOnly MoveDate, Guid DepartmentId, Guid DesignationId, Guid BranchId,
-    Guid? ManagerId, int? SalaryStructureId, decimal? BaseSalary, string? Reason);
+    Guid? ManagerId, Guid? SalaryStructureId, decimal? BaseSalary, string? Reason);

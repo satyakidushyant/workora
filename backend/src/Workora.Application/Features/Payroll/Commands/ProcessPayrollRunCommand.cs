@@ -8,8 +8,8 @@ namespace Workora.Application.Features.Payroll.Commands;
 /// <summary>
 /// Command to compute earnings & deductions for a draft payroll run.
 /// </summary>
-public record ProcessPayrollRunCommand(int PayrollRunId) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
+public record ProcessPayrollRunCommand(Guid PayrollRunId) : IRequest<ApiResponse<PayrollRunDto>>, IPayrollRunCommand
 {
     /// <inheritdoc />
-    int IPayrollRunCommand.LockedRunId => PayrollRunId;
+    Guid IPayrollRunCommand.LockedRunId => PayrollRunId;
 }

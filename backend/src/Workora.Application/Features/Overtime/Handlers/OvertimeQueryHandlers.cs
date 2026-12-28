@@ -45,7 +45,7 @@ public class OvertimeQueryHandlers :
         var (items, total, hours) = await _requests.GetPagedAsync(companyId, request.Status, request.FromDate, request.ToDate,
             reviewer.IsHr ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<OvertimePageDto>.Success(new OvertimePageDto(
-            items.Select(o => OvertimeRequestDto.From(o, reviewer)).ToList(), total, request.PageNumber, request.PageSize, hours));
+            await OvertimeRequestDto.FromAsync(items, reviewer, _ids, cancellationToken), total, request.PageNumber, request.PageSize, hours));
     }
 
     /// <inheritdoc />
@@ -58,6 +58,6 @@ public class OvertimeQueryHandlers :
         }
 
         var items = await _requests.GetByEmployeeIdAsync(employee.Id, cancellationToken);
-        return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Success(items.Select(o => OvertimeRequestDto.From(o, null, own: true)).ToList());
+        return ApiResponse<IReadOnlyList<OvertimeRequestDto>>.Success(await OvertimeRequestDto.FromAsync(items, null, _ids, cancellationToken, own: true));
     }
 }

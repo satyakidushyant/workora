@@ -1,11 +1,13 @@
 using System.Globalization;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
@@ -24,11 +26,13 @@ public class SettleLoanCommandHandler : IRequestHandler<SettleLoanCommand, ApiRe
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public SettleLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, ITenantContext tenant,
-        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork, ICurrentUserService currentUser)
+        IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork, ICurrentUserService currentUser, IEntityIdResolver ids)
     {
+        _ids = ids;
         _currentUser = currentUser;
         _loans = loans;
         _self = self;
@@ -47,7 +51,7 @@ public class SettleLoanCommandHandler : IRequestHandler<SettleLoanCommand, ApiRe
             return ApiResponse<LoanDto>.Fail(LoanMessages.OnlyFinanceCloses);
         }
 
-        var loan = await _loans.GetWithSchedulesAsync(request.Id, cancellationToken);
+        var loan = await _loans.GetWithSchedulesAsync(await _ids.IdOrNoMatchAsync<LoanRecord>(request.Id, cancellationToken), cancellationToken);
         if (loan == null)
         {
             return ApiResponse<LoanDto>.Fail(LoanMessages.NotFound);
@@ -86,7 +90,7 @@ public class SettleLoanCommandHandler : IRequestHandler<SettleLoanCommand, ApiRe
             NotificationTexts.LoanSettled(request.Kind == LoanClosureKind.PaidOff, left, request.SettledOn), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return ApiResponse<LoanDto>.Success(LoanDto.From(loan, true),
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(loan, _ids, cancellationToken),
             request.Kind == LoanClosureKind.PaidOff ? LoanMessages.PaidOff : LoanMessages.WrittenOff);
     }
 }

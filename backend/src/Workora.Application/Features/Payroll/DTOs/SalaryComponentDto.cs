@@ -6,8 +6,8 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// DTO representing a salary component line item.
 /// </summary>
 public record SalaryComponentDto(
-    int Id,
-    int SalaryStructureId,
+    Guid Id,
+    Guid SalaryStructureId,
     string Name,
     string Code,
     ComponentType Type,

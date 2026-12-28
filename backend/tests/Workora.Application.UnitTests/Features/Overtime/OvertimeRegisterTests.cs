@@ -2,6 +2,7 @@ using FluentAssertions;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Overtime.Queries;
 using Workora.Application.Features.Overtime.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 
 namespace Workora.Application.UnitTests.Features.Overtime;
@@ -48,6 +49,7 @@ public class OvertimeRegisterTests
         return o;
     }
 
+    private static readonly Dictionary<int, Guid> Runs = new() { [7] = FakeEntityIdResolver.Uuid(7) };
     private static readonly Employee Ravi = Person(2, "EMP-2", "Ravi", "Shah", "Engineering");
     private static readonly Employee Asha = Person(1, "EMP-1", "Asha", "K", "Support");
 
@@ -56,7 +58,7 @@ public class OvertimeRegisterTests
     {
         var items = new[] { Ot(Ravi, 3, 18, 21, 7, 900m), Ot(Asha, 10, 18, 20), Ot(Ravi, 1, 18, 20, 7, 600m), Ot(Ravi, 20, 18, 19) };
 
-        var r = OvertimeRegister.Build(2026, 11, items, new Dictionary<int, (int, int)> { [7] = (11, 2026) }, 2);
+        var r = OvertimeRegister.Build(2026, 11, items, new Dictionary<int, (int, int)> { [7] = (11, 2026) }, Runs, 2);
 
         r.Rows.Select(x => x.EmployeeName).Should().Equal("Asha K", "Ravi Shah");
         var ravi = r.Rows[1];
@@ -67,6 +69,8 @@ public class OvertimeRegisterTests
         ravi.DepartmentName.Should().Be("Engineering");
         ravi.Lines.Select(l => l.Date.Day).Should().Equal(1, 3, 20);
         ravi.Lines[0].PaidInMonth.Should().Be(11);
+        ravi.Lines[0].PayrollRunId.Should().Be(FakeEntityIdResolver.Uuid(7));
+        ravi.Lines[2].PayrollRunId.Should().BeNull();
         ravi.Lines[2].Amount.Should().BeNull();
         r.ApprovedHours.Should().Be(8m);
         r.PaidAmount.Should().Be(1500m);
@@ -75,9 +79,19 @@ public class OvertimeRegisterTests
     }
 
     [Fact]
+    public void A_line_paid_by_a_run_that_is_not_found_still_counts_as_paid()
+    {
+        var r = OvertimeRegister.Build(2026, 11, new[] { Ot(Ravi, 3, 18, 21, 99, 900m) }, new Dictionary<int, (int, int)>(), Runs, 0);
+
+        r.Rows[0].Lines[0].PayrollRunId.Should().Be(Guid.Empty, "null would mean it still waits for payroll");
+        r.PaidHours.Should().Be(3m);
+        r.AwaitingHours.Should().Be(0m);
+    }
+
+    [Fact]
     public void An_empty_month_has_no_rows()
     {
-        var r = OvertimeRegister.Build(2026, 11, Array.Empty<OvertimeRequest>(), new Dictionary<int, (int, int)>(), 0);
+        var r = OvertimeRegister.Build(2026, 11, Array.Empty<OvertimeRequest>(), new Dictionary<int, (int, int)>(), Runs, 0);
 
         r.Rows.Should().BeEmpty();
         r.ApprovedHours.Should().Be(0m);
@@ -88,7 +102,7 @@ public class OvertimeRegisterTests
     public void Csv_has_a_line_per_request_and_a_total()
     {
         var r = OvertimeRegister.Build(2026, 11, new[] { Ot(Ravi, 3, 18, 21, 7, 900m), Ot(Ravi, 20, 18, 19) },
-            new Dictionary<int, (int, int)> { [7] = (12, 2026) }, 0);
+            new Dictionary<int, (int, int)> { [7] = (12, 2026) }, Runs, 0);
 
         var lines = OvertimeRegister.ToCsv(r).Split('\n', StringSplitOptions.RemoveEmptyEntries);
 

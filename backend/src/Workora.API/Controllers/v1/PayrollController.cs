@@ -48,9 +48,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The salary structure ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The salary structure details.</returns>
-    [HttpGet("structures/{id:int}")]
+    [HttpGet("structures/{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<SalaryStructureDto>> GetStructureById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryStructureDto>> GetStructureById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetSalaryStructureByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -82,9 +82,9 @@ public class PayrollController : ControllerBase
     /// <param name="command">The update command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated salary structure.</returns>
-    [HttpPut("structures/{id:int}")]
+    [HttpPut("structures/{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<SalaryStructureDto>> UpdateStructure(int id, [FromBody] UpdateSalaryStructureCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SalaryStructureDto>> UpdateStructure(Guid id, [FromBody] UpdateSalaryStructureCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -139,9 +139,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The payroll run details.</returns>
-    [HttpGet("runs/{id:int}")]
+    [HttpGet("runs/{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<PayrollRunDetailDto>> GetRunById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunDetailDto>> GetRunById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPayrollRunByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -173,9 +173,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The approved payroll run.</returns>
-    [HttpPost("runs/{id:int}/approve")]
+    [HttpPost("runs/{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Payroll.Approve)]
-    public async Task<ApiResponse<PayrollRunDto>> ApproveRun(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunDto>> ApproveRun(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ApprovePayrollRunCommand(id), cancellationToken);
 
     /// <summary>
@@ -184,9 +184,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the payroll run.</returns>
-    [HttpPost("runs/{id:int}/cancel")]
+    [HttpPost("runs/{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<PayrollRunDto>> CancelRun(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunDto>> CancelRun(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelPayrollRunCommand(id), cancellationToken);
 
     /// <summary>
@@ -195,9 +195,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The disbursed payroll run.</returns>
-    [HttpPost("runs/{id:int}/disburse")]
+    [HttpPost("runs/{id:guid}/disburse")]
     [Authorize(Policy = PolicyNames.Payroll.Disburse)]
-    public async Task<ApiResponse<PayrollRunDto>> DisburseRun(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunDto>> DisburseRun(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DisbursePayrollRunCommand(id), cancellationToken);
 
     /// <summary>
@@ -206,9 +206,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payslip ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The payslip details.</returns>
-    [HttpGet("payslips/{id:int}")]
+    [HttpGet("payslips/{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<PayslipDto>> GetPayslipById(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayslipDto>> GetPayslipById(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPayslipByIdQuery(id), cancellationToken);
 
     /// <summary>
@@ -228,9 +228,9 @@ public class PayrollController : ControllerBase
     /// <param name="payslipId">The payslip ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The PDF file.</returns>
-    [HttpGet("my-payslips/{payslipId:int}/pdf")]
+    [HttpGet("my-payslips/{payslipId:guid}/pdf")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
-    public async Task<IActionResult> DownloadMyPayslipPdf(int payslipId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadMyPayslipPdf(Guid payslipId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadMyPayslipPdfQuery(payslipId), cancellationToken));
 
     /// <summary>
@@ -239,9 +239,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Processed payroll run status.</returns>
-    [HttpPost("runs/{id:int}/process")]
+    [HttpPost("runs/{id:guid}/process")]
     [Authorize(Policy = PolicyNames.Payroll.Process)]
-    public async Task<ApiResponse<PayrollRunDto>> ProcessRun(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunDto>> ProcessRun(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ProcessPayrollRunCommand(id), cancellationToken);
 
     /// <summary>
@@ -251,9 +251,9 @@ public class PayrollController : ControllerBase
     /// <param name="empId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Single employee payslip details.</returns>
-    [HttpGet("runs/{id:int}/payslips/{empId:guid}")]
+    [HttpGet("runs/{id:guid}/payslips/{empId:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(int id, Guid empId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayslipDto>> GetEmployeeRunPayslip(Guid id, Guid empId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetEmployeePayslipQuery(id, empId), cancellationToken);
 
     /// <summary>
@@ -263,9 +263,9 @@ public class PayrollController : ControllerBase
     /// <param name="empId">The employee ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The PDF file.</returns>
-    [HttpGet("runs/{id:int}/payslips/{empId:guid}/pdf")]
+    [HttpGet("runs/{id:guid}/payslips/{empId:guid}/pdf")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<IActionResult> DownloadEmployeePayslipPdf(int id, Guid empId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadEmployeePayslipPdf(Guid id, Guid empId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadPayslipPdfQuery(id, empId), cancellationToken));
 
     /// <summary>
@@ -274,9 +274,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The ZIP file.</returns>
-    [HttpGet("runs/{id:int}/payslips/zip")]
+    [HttpGet("runs/{id:guid}/payslips/zip")]
     [Authorize(Policy = PolicyNames.Payroll.Export)]
-    public async Task<IActionResult> DownloadRunPayslips(int id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadRunPayslips(Guid id, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadRunPayslipsQuery(id), cancellationToken));
 
     /// <summary>
@@ -285,9 +285,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>Bank payment disbursement file information.</returns>
-    [HttpGet("runs/{id:int}/disbursement")]
+    [HttpGet("runs/{id:guid}/disbursement")]
     [Authorize(Policy = PolicyNames.Payroll.Export)]
-    public async Task<ApiResponse<PayrollDisbursementFileDto>> GetDisbursementFile(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollDisbursementFileDto>> GetDisbursementFile(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPayrollDisbursementFileQuery(id), cancellationToken);
 
     /// <summary>
@@ -334,9 +334,9 @@ public class PayrollController : ControllerBase
     /// <param name="id">The payroll run ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The run's approval.</returns>
-    [HttpGet("runs/{id:int}/approvals")]
+    [HttpGet("runs/{id:guid}/approvals")]
     [Authorize(Policy = PolicyNames.Payroll.View)]
-    public async Task<ApiResponse<PayrollRunApprovalsDto>> GetRunApprovals(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayrollRunApprovalsDto>> GetRunApprovals(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPayrollRunApprovalsQuery(id), cancellationToken);
 
     /// <summary>
@@ -346,9 +346,9 @@ public class PayrollController : ControllerBase
     /// <param name="request">The reason.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The run's approval after sending it back.</returns>
-    [HttpPost("runs/{id:int}/send-back")]
+    [HttpPost("runs/{id:guid}/send-back")]
     [Authorize(Policy = PolicyNames.Payroll.Approve)]
-    public async Task<ApiResponse<PayrollRunApprovalsDto>> SendBackRun(int id, [FromBody] PayrollSendBackRequestDto request,
+    public async Task<ApiResponse<PayrollRunApprovalsDto>> SendBackRun(Guid id, [FromBody] PayrollSendBackRequestDto request,
         CancellationToken cancellationToken = default)
         => await _mediator.Send(new SendBackPayrollRunCommand(id, request.Reason), cancellationToken);
 

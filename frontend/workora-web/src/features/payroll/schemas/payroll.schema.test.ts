@@ -19,22 +19,22 @@ describe('payroll schemas', () => {
   });
 
   it('needs a positive basic and a start date', () => {
-    expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 0, effectiveFrom: '2026-12-01' }).success).toBe(false);
-    expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 30000, effectiveFrom: '' }).success).toBe(false);
-    expect(salarySchema.safeParse({ salaryStructureId: 1, baseSalary: 30000, effectiveFrom: '2026-12-01' }).success).toBe(true);
+    expect(salarySchema.safeParse({ salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', baseSalary: 0, effectiveFrom: '2026-12-01' }).success).toBe(false);
+    expect(salarySchema.safeParse({ salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', baseSalary: 30000, effectiveFrom: '' }).success).toBe(false);
+    expect(salarySchema.safeParse({ salaryStructureId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', baseSalary: 30000, effectiveFrom: '2026-12-01' }).success).toBe(true);
   });
 
   it('checks an off-cycle run: month, reason, lines and net pay', () => {
     const asha = '4b3dc240-2f7f-4788-8f5c-1805306d17f3';
     const ravi = '5b3dc240-2f7f-4788-8f5c-1805306d17f3';
     const line = (employeeId: string, type: 1 | 2, amount: number) => ({ employeeId, name: 'Arrears', type, amount });
-    expect(offCycleSchema.safeParse({ runId: 4, reason: 'March arrears', lines: [line(asha, 1, 2000), line(asha, 2, 500)] }).success).toBe(true);
-    const empty = offCycleSchema.safeParse({ runId: Number.NaN, reason: ' ', lines: [] });
+    expect(offCycleSchema.safeParse({ runId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', reason: 'March arrears', lines: [line(asha, 1, 2000), line(asha, 2, 500)] }).success).toBe(true);
+    const empty = offCycleSchema.safeParse({ runId: '', reason: ' ', lines: [] });
     expect(empty.success).toBe(false);
     expect(empty.error!.issues.map((i) => i.path.join('.'))).toEqual(expect.arrayContaining(['runId', 'reason', 'lines']));
-    const below = offCycleSchema.safeParse({ runId: 4, reason: 'Fix', lines: [line(asha, 1, 100), line(ravi, 1, 50), line(asha, 2, 300)] });
+    const below = offCycleSchema.safeParse({ runId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', reason: 'Fix', lines: [line(asha, 1, 100), line(ravi, 1, 50), line(asha, 2, 300)] });
     expect(below.error!.issues.map((i) => i.path.join('.'))).toEqual(['lines.2.amount']);
-    const bad = offCycleSchema.safeParse({ runId: 4, reason: 'Fix', lines: [{ employeeId: '', name: '', type: 1, amount: 0 }] });
+    const bad = offCycleSchema.safeParse({ runId: '4b3dc240-2f7f-4788-8f5c-1805306d17f3', reason: 'Fix', lines: [{ employeeId: '', name: '', type: 1, amount: 0 }] });
     expect(bad.error!.issues.map((i) => i.path.join('.'))).toEqual(expect.arrayContaining(['lines.0.employeeId', 'lines.0.name', 'lines.0.amount']));
   });
 });

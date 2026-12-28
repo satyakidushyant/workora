@@ -42,6 +42,6 @@ public record OvertimeRegisterLineDto(
     TimeOnly EndTime,
     decimal Hours,
     decimal? Amount,
-    int? PayrollRunId,
+    Guid? PayrollRunId,
     int? PaidInMonth,
     int? PaidInYear);

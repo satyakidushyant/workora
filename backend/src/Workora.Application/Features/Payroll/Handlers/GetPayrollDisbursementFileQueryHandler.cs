@@ -1,4 +1,6 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
 using Workora.Domain.Entities;
@@ -16,12 +18,14 @@ public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayroll
 {
     private readonly IPayrollRepository _payrollRepository;
     private readonly IGenericRepository<EmployeeBankDetail> _bankDetails;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GetPayrollDisbursementFileQueryHandler"/> class.
     /// </summary>
-    public GetPayrollDisbursementFileQueryHandler(IPayrollRepository payrollRepository, IGenericRepository<EmployeeBankDetail> bankDetails)
+    public GetPayrollDisbursementFileQueryHandler(IPayrollRepository payrollRepository, IGenericRepository<EmployeeBankDetail> bankDetails, IEntityIdResolver ids)
     {
+        _ids = ids;
         _payrollRepository = payrollRepository;
         _bankDetails = bankDetails;
     }
@@ -29,7 +33,7 @@ public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayroll
     /// <inheritdoc />
     public async Task<ApiResponse<PayrollDisbursementFileDto>> Handle(GetPayrollDisbursementFileQuery request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.PayrollRunId, cancellationToken);
+        var run = await _payrollRepository.GetWithPayslipsAsync(await _ids.IdOrNoMatchAsync<PayrollRun>(request.PayrollRunId, cancellationToken), cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollDisbursementFileDto>.Fail(PayrollMessages.RunNotFound);
@@ -60,7 +64,7 @@ public class GetPayrollDisbursementFileQueryHandler : IRequestHandler<GetPayroll
 
         var dto = new PayrollDisbursementFileDto
         {
-            PayrollRunId = run.Id,
+            PayrollRunId = run.Uuid,
             PeriodMonth = run.PeriodMonth,
             PeriodYear = run.PeriodYear,
             TotalAmount = run.TotalNetPay,

@@ -10,7 +10,7 @@ export function useApprovalSetup() {
 }
 
 /** Where a run stands in the chain; payroll changes refresh it (the key starts with payroll-). */
-export function useRunApprovals(id: number) {
+export function useRunApprovals(id: string | null) {
   const company = useActiveCompanyUuid();
-  return useSWR(Number.isFinite(id) && id > 0 ? keys.payrollRunApprovals(company, id) : null, () => svc.run(id));
+  return useSWR(id ? keys.payrollRunApprovals(company, id) : null, () => svc.run(id!));
 }

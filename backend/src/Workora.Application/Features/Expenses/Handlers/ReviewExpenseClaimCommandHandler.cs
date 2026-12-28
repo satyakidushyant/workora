@@ -1,9 +1,12 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
 using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.Common;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -19,11 +22,13 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public ReviewExpenseClaimCommandHandler(IExpenseClaimRepository claims, IExpenseReviewerResolver reviewers, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork,
-        INotifier notifier)
+        INotifier notifier, IEntityIdResolver ids)
     {
+        _ids = ids;
         _claims = claims;
         _reviewers = reviewers;
         _self = self;
@@ -35,7 +40,7 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
     public async Task<ApiResponse<ExpenseClaimDto>> Handle(ReviewExpenseClaimCommand request, CancellationToken cancellationToken)
     {
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
-        var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        var claim = await _claims.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<ExpenseClaim>(request.Id, cancellationToken), cancellationToken);
         if (claim == null || !reviewer.CanSee(claim))
         {
             return ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimNotFound);
@@ -83,6 +88,6 @@ public class ReviewExpenseClaimCommandHandler : IRequestHandler<ReviewExpenseCla
         _claims.Update(claim);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         var message = request.Action == ExpenseReviewAction.Reject ? ExpenseMessages.ClaimRejected : ExpenseMessages.ClaimApproved;
-        return ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer), message);
+        return ApiResponse<ExpenseClaimDto>.Success(await ExpenseClaimDto.FromAsync(claim, reviewer, _ids, cancellationToken), message);
     }
 }

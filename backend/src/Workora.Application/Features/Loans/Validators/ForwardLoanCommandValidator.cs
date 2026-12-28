@@ -10,7 +10,7 @@ public class ForwardLoanCommandValidator : AbstractValidator<ForwardLoanCommand>
     /// <summary>Initializes validation rules.</summary>
     public ForwardLoanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Note).MaximumLength(500).WithMessage(LoanMessages.NoteTooLong);
     }
 }

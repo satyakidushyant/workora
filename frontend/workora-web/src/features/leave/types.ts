@@ -160,7 +160,7 @@ export interface LeaveEncashment {
   decidedAt: string | null;
   decisionNote: string | null;
   /** The payroll run that paid it, once paid. */
-  payrollRunId: number | null;
+  payrollRunId: string | null;
   paidAmount: number | null;
   canApprove: boolean;
   canReject: boolean;

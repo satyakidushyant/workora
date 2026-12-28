@@ -45,19 +45,19 @@ public class CreatePayheadCommandValidator : PayheadFieldsValidator<CreatePayhea
 public class UpdatePayheadCommandValidator : PayheadFieldsValidator<UpdatePayheadCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public UpdatePayheadCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayheadMessages.ValidIdRequired);
+    public UpdatePayheadCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(PayheadMessages.ValidIdRequired);
 }
 
 /// <summary>Checks <see cref="SetPayheadActiveCommand"/>.</summary>
 public class SetPayheadActiveCommandValidator : AbstractValidator<SetPayheadActiveCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public SetPayheadActiveCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayheadMessages.ValidIdRequired);
+    public SetPayheadActiveCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(PayheadMessages.ValidIdRequired);
 }
 
 /// <summary>Checks <see cref="DeletePayheadCommand"/>.</summary>
 public class DeletePayheadCommandValidator : AbstractValidator<DeletePayheadCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public DeletePayheadCommandValidator() => RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayheadMessages.ValidIdRequired);
+    public DeletePayheadCommandValidator() => RuleFor(x => x.Id).NotEmpty().WithMessage(PayheadMessages.ValidIdRequired);
 }

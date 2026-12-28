@@ -5,11 +5,11 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.FieldTracking.DTOs;
 
 /// <summary>A travel-allowance expense claim and where it is.</summary>
-public sealed record TravelClaimDto(int Id, ExpenseStatus Status, decimal Amount, decimal Km, decimal RatePerKm, string? RejectionReason)
+public sealed record TravelClaimDto(Guid Id, ExpenseStatus Status, decimal Amount, decimal Km, decimal RatePerKm, string? RejectionReason)
 {
     /// <summary>Maps a claim, or null.</summary>
     public static TravelClaimDto? From(ExpenseClaim? c) =>
-        c == null ? null : new(c.Id, c.Status, c.Amount, c.TravelKm ?? 0m, c.TravelRatePerKm ?? 0m, c.RejectionReason);
+        c == null ? null : new(c.Uuid, c.Status, c.Amount, c.TravelKm ?? 0m, c.TravelRatePerKm ?? 0m, c.RejectionReason);
 }
 
 /// <summary>One person's month: visits, km, the allowance at the rate, and their claim.</summary>

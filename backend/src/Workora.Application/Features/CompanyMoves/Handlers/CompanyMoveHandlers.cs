@@ -131,7 +131,7 @@ public class CompanyMoveHandlers :
                 designations.Where(d => depIds.ContainsKey(d.DepartmentId)).Select(d => new MoveDesignationDto(d.Uuid, d.Title, depIds[d.DepartmentId])).ToList(),
                 branches.Where(b => b.CompanyId == c.Id).Select(b => new MoveRefDto(b.Uuid, b.Name)).ToList(),
                 people.Where(p => p.CompanyId == c.Id).Select(p => new MoveRefDto(p.Uuid, $"{FullName(p)} ({p.EmployeeCode})")).ToList(),
-                structures.Where(s => s.CompanyId == c.Id).Select(s => new MoveChoiceDto(s.Id, s.Name)).ToList());
+                structures.Where(s => s.CompanyId == c.Id).Select(s => new MoveRefDto(s.Uuid, s.Name)).ToList());
         }).ToList();
 
         return ApiResponse<CompanyMoveOptionsDto>.Success(new CompanyMoveOptionsDto(e.Uuid, FullName(e), e.Company.Name, e.HireDate, blockers,
@@ -193,7 +193,10 @@ public class CompanyMoveHandlers :
             : null;
         if (request.ManagerId != null && manager == null)
             return FieldFail<CompanyMoveResultDto>("managerId", CompanyMoveMessages.ManagerNotThere);
-        if (request.SalaryStructureId is int s && (await _moves.GetStructuresAsync(there, cancellationToken)).All(x => x.Id != s))
+        var structure = request.SalaryStructureId is { } structureUuid
+            ? (await _moves.GetStructuresAsync(there, cancellationToken)).FirstOrDefault(s => s.Uuid == structureUuid)
+            : null;
+        if (request.SalaryStructureId != null && structure == null)
             return FieldFail<CompanyMoveResultDto>("salaryStructureId", CompanyMoveMessages.StructureNotThere);
 
         var paid = await _moves.GetLastPaidPeriodsAsync(new[] { old.CompanyId, target.Id }, cancellationToken);
@@ -217,8 +220,8 @@ public class CompanyMoveHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         await _moves.CopyContactsAsync(old, moved.Id, cancellationToken);
-        if (request.SalaryStructureId is int structureId && request.BaseSalary is decimal basic)
-            await _structures.AssignStructureAsync(EmployeeSalaryAssignment.Create(moved.Id, structureId, basic, request.MoveDate), cancellationToken);
+        if (structure != null && request.BaseSalary is decimal basic)
+            await _structures.AssignStructureAsync(EmployeeSalaryAssignment.Create(moved.Id, structure.Id, basic, request.MoveDate), cancellationToken);
 
         // The sign-in can now use the new company, and opens in it.
         if (userId is int uid && await _users.GetByIdAsync(uid, cancellationToken) is { } user)

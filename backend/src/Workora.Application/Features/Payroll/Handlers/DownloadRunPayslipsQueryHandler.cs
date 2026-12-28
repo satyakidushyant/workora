@@ -1,8 +1,11 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Payroll.Common;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Payroll.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -17,9 +20,11 @@ public sealed class DownloadRunPayslipsQueryHandler : IRequestHandler<DownloadRu
 
     /// <summary>Initializes a new instance of the <see cref="DownloadRunPayslipsQueryHandler"/> class.</summary>
     private readonly ICompanyLogoStore _logos;
+    private readonly IEntityIdResolver _ids;
 
-    public DownloadRunPayslipsQueryHandler(IPayslipArchiveReader reader, ICompanyLogoStore logos)
+    public DownloadRunPayslipsQueryHandler(IPayslipArchiveReader reader, ICompanyLogoStore logos, IEntityIdResolver ids)
     {
+        _ids = ids;
         _reader = reader;
         _logos = logos;
     }
@@ -27,7 +32,7 @@ public sealed class DownloadRunPayslipsQueryHandler : IRequestHandler<DownloadRu
     /// <inheritdoc />
     public async Task<ApiResponse<PayslipArchiveFile>> Handle(DownloadRunPayslipsQuery request, CancellationToken cancellationToken)
     {
-        var run = await _reader.RunAsync(request.Id, cancellationToken);
+        var run = await _reader.RunAsync(await _ids.IdOrNoMatchAsync<PayrollRun>(request.Id, cancellationToken), cancellationToken);
         if (run == null) return ApiResponse<PayslipArchiveFile>.Fail(PayrollMessages.RunNotFound);
         if (run.Status is not (PayrollStatus.Approved or PayrollStatus.Disbursed))
         {

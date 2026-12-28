@@ -1,9 +1,11 @@
 using System.Text;
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Common;
 using Workora.Application.Features.Overtime.DTOs;
 using Workora.Application.Features.Overtime.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Infrastructure;
 using Workora.Shared.Constants.Messages;
@@ -18,10 +20,12 @@ public class OvertimeRegisterQueryHandlers :
 {
     private readonly IOvertimeRequestRepository _requests;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OvertimeRegisterQueryHandlers(IOvertimeRequestRepository requests, ITenantContext tenant)
+    public OvertimeRegisterQueryHandlers(IOvertimeRequestRepository requests, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _requests = requests;
         _tenant = tenant;
     }
@@ -64,6 +68,7 @@ public class OvertimeRegisterQueryHandlers :
         var runs = await _requests.GetRunPeriodsAsync(
             approved.Where(o => o.PayrollRunId.HasValue).Select(o => o.PayrollRunId!.Value).Distinct().ToList(), cancellationToken);
         var pending = await _requests.CountPendingBetweenAsync(companyId, from, to, cancellationToken);
-        return OvertimeRegister.Build(year, month, approved, runs, pending);
+        var runUuids = await _ids.FindRunUuidsAsync(approved.Select(o => o.PayrollRunId), cancellationToken);
+        return OvertimeRegister.Build(year, month, approved, runs, runUuids, pending);
     }
 }

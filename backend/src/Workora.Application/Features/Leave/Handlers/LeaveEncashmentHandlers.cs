@@ -102,10 +102,16 @@ public class LeaveEncashmentHandlers :
     private static bool HasLeft(Employee e, DateOnly day) =>
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
-    private static LeaveEncashmentDto ToDto(LeaveEncashment e, Caller c, LeaveYear leaveYear) => new(
+    private static LeaveEncashmentDto Map(LeaveEncashment e, Caller c, LeaveYear leaveYear, IReadOnlyDictionary<int, Guid> runs) => new(
         e.Uuid, e.Employee.Uuid, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveType.Uuid, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
-        e.Reason, e.Status, e.RequestedAt, e.DecidedByName, e.DecidedAt, e.DecisionNote, e.PayrollRunId, e.PaidAmount,
+        e.Reason, e.Status, e.RequestedAt, e.DecidedByName, e.DecidedAt, e.DecisionNote, runs.PaidBy(e.PayrollRunId), e.PaidAmount,
         c.CanDecide(e), c.CanDecide(e), c.CanCancel(e), leaveYear.Name(e.Year));
+
+    private async Task<List<LeaveEncashmentDto>> ToDtosAsync(IReadOnlyCollection<LeaveEncashment> items, Caller caller, LeaveYear leaveYear, CancellationToken cancellationToken)
+    {
+        var runs = await _ids.FindRunUuidsAsync(items.Select(e => e.PayrollRunId), cancellationToken);
+        return items.Select(e => Map(e, caller, leaveYear, runs)).ToList();
+    }
 
     // Days of a type the employee may still encash this year, and why not more.
     private sealed record Room(decimal Available, decimal Used, decimal MaxNow, bool HasPending);
@@ -134,7 +140,7 @@ public class LeaveEncashmentHandlers :
     {
         _encashments.Update(item);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(item, caller, await _leaveYears.ForCompanyAsync(item.CompanyId, cancellationToken)), message);
+        return ApiResponse<LeaveEncashmentDto>.Success((await ToDtosAsync([item], caller, await _leaveYears.ForCompanyAsync(item.CompanyId, cancellationToken), cancellationToken))[0], message);
     }
 
     #region Queries
@@ -154,7 +160,7 @@ public class LeaveEncashmentHandlers :
         var visible = items.Where(caller.CanSee).ToList();
         var leaveYear = await _leaveYears.ForCompanyAsync(companyId.Value, cancellationToken);
         return ApiResponse<LeaveEncashmentListDto>.Success(new LeaveEncashmentListDto(
-            visible.Select(e => ToDto(e, caller, leaveYear)).ToList(), caller.IsHr, canAsk, visible.Count(caller.CanDecide)), LeaveEncashmentMessages.Listed);
+            await ToDtosAsync(visible, caller, leaveYear, cancellationToken), caller.IsHr, canAsk, visible.Count(caller.CanDecide)), LeaveEncashmentMessages.Listed);
     }
 
     /// <inheritdoc />
@@ -225,7 +231,7 @@ public class LeaveEncashmentHandlers :
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _encashments.GetInCompanyAsync(me.CompanyId, item.Id, cancellationToken);
-        return ApiResponse<LeaveEncashmentDto>.Success(ToDto(saved!, caller, leaveYear), LeaveEncashmentMessages.Asked);
+        return ApiResponse<LeaveEncashmentDto>.Success((await ToDtosAsync([saved!], caller, leaveYear, cancellationToken))[0], LeaveEncashmentMessages.Asked);
     }
 
     /// <inheritdoc />

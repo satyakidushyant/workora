@@ -11,7 +11,7 @@ public static class TaxDeclarationMapper
 {
     /// <summary>Maps a declaration (with its employee loaded) to a DTO.</summary>
     public static TaxDeclarationDto ToDto(TaxDeclaration d) => new(
-        d.Id,
+        d.Uuid,
         d.Employee?.Uuid ?? Guid.Empty,
         d.Employee?.EmployeeCode ?? string.Empty,
         d.Employee != null ? $"{d.Employee.FirstName} {d.Employee.LastName}".Trim() : string.Empty,
@@ -34,5 +34,5 @@ public static class TaxDeclarationMapper
 
     /// <summary>Maps a proof to a DTO.</summary>
     public static TaxProofDto ToDto(TaxDeclarationProof p) =>
-        new(p.Id, p.Section, p.Amount, p.Description, p.FileName, p.ContentType, p.SizeBytes, p.UploadedAt, p.Status, p.ReviewerComments, p.ReviewedAt);
+        new(p.Uuid, p.Section, p.Amount, p.Description, p.FileName, p.ContentType, p.SizeBytes, p.UploadedAt, p.Status, p.ReviewerComments, p.ReviewedAt);
 }

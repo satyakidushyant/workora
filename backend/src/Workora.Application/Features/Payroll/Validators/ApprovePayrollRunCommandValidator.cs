@@ -14,6 +14,6 @@ public class ApprovePayrollRunCommandValidator : AbstractValidator<ApprovePayrol
     /// </summary>
     public ApprovePayrollRunCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PayrollMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(PayrollMessages.ValidIdIsRequired);
     }
 }

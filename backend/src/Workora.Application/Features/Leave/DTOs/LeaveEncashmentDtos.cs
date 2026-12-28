@@ -19,7 +19,7 @@ public record LeaveEncashmentDto(
     string? DecidedByName,
     DateTimeOffset? DecidedAt,
     string? DecisionNote,
-    int? PayrollRunId,
+    Guid? PayrollRunId,
     decimal? PaidAmount,
     bool CanApprove,
     bool CanReject,

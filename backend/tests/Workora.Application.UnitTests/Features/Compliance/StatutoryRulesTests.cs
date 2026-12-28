@@ -106,12 +106,12 @@ public class StatutoryRulesTests
         var mumbai = NewEmployee("E2", new DateOnly(2024, 1, 1), uan: "100000000002");
         var puneRun = Run(PayrollStatus.Approved, NewPayslip(pune, 20000m, ("PF", ComponentType.Deduction, 1200m)));
         var mumbaiRun = Run(PayrollStatus.Calculated, NewPayslip(mumbai, 30000m, ("PF", ComponentType.Deduction, 1800m)));
-        mumbaiRun.Id = 8;
+        mumbaiRun.Uuid = FakeEntityIdResolver.Uuid(8);
 
         var waiting = StatutoryRules.BuildReport(11, 2026, [puneRun, mumbaiRun]);
 
         waiting.IsFinal.Should().BeFalse();
-        waiting.PayrollRunId.Should().Be(8, "the run still waiting is the one to open");
+        waiting.PayrollRunId.Should().Be(FakeEntityIdResolver.Uuid(8), "the run still waiting is the one to open");
         waiting.PayrollStatus.Should().Be(PayrollStatus.Calculated);
         waiting.Rows.Should().BeEmpty();
 
@@ -196,9 +196,9 @@ public class StatutoryRulesTests
     public void Rejecting_a_declaration_needs_a_comment()
     {
         var validator = new ReviewTaxDeclarationCommandValidator();
-        validator.Validate(new ReviewTaxDeclarationCommand(1, false, " ")).IsValid.Should().BeFalse();
-        validator.Validate(new ReviewTaxDeclarationCommand(1, false, "Attach rent receipts")).IsValid.Should().BeTrue();
-        validator.Validate(new ReviewTaxDeclarationCommand(1, true, null)).IsValid.Should().BeTrue();
+        validator.Validate(new ReviewTaxDeclarationCommand(FakeEntityIdResolver.Uuid(1), false, " ")).IsValid.Should().BeFalse();
+        validator.Validate(new ReviewTaxDeclarationCommand(FakeEntityIdResolver.Uuid(1), false, "Attach rent receipts")).IsValid.Should().BeTrue();
+        validator.Validate(new ReviewTaxDeclarationCommand(FakeEntityIdResolver.Uuid(1), true, null)).IsValid.Should().BeTrue();
     }
 
     [Fact]

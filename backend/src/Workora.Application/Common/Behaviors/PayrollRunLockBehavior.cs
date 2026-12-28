@@ -17,7 +17,7 @@ public class PayrollRunLockBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
     /// <summary>Initializes a new instance of the behavior.</summary>
     /// <param name="payrollLock">The payroll month lock.</param>
     /// <param name="tenant">The tenant context (the active company).</param>
-    /// <param name="ids">Turns the company uuid of the command into its id.</param>
+    /// <param name="ids">Turns the run or company uuid of the command into its id.</param>
     public PayrollRunLockBehavior(IPayrollRunLock payrollLock, ITenantContext tenant, IEntityIdResolver ids)
     {
         _lock = payrollLock;
@@ -31,7 +31,12 @@ public class PayrollRunLockBehavior<TRequest, TResponse> : IPipelineBehavior<TRe
         switch (request)
         {
             case IPayrollRunCommand run:
-                await _lock.AcquireForRunAsync(run.LockedRunId, cancellationToken);
+                // An unknown run takes no lock: the handler refuses it anyway.
+                if (await _ids.FindIdAsync<PayrollRun>(run.LockedRunId, cancellationToken) is int runId)
+                {
+                    await _lock.AcquireForRunAsync(runId, cancellationToken);
+                }
+
                 break;
             case IPayrollPeriodCommand period:
                 // An unknown company takes no lock: the handler refuses it anyway.

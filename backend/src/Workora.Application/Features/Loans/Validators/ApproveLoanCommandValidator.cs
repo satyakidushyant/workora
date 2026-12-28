@@ -10,7 +10,7 @@ public class ApproveLoanCommandValidator : AbstractValidator<ApproveLoanCommand>
     /// <summary>Initializes validation rules.</summary>
     public ApproveLoanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.DisbursementDate).NotEmpty().WithMessage(LoanMessages.ChooseWhenMoneyIsPaidOut);
     }
 }

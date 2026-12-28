@@ -45,16 +45,16 @@ public sealed record CreatePayheadCommand(string? Code, string? Name, ComponentT
     : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Changes a payhead; the code only while no salary structure uses it.</summary>
-public sealed record UpdatePayheadCommand(int Id, string? Code, string? Name, ComponentType Type, PayheadCategory Category,
+public sealed record UpdatePayheadCommand(Guid Id, string? Code, string? Name, ComponentType Type, PayheadCategory Category,
     CalculationType CalculationType, decimal DefaultValue, bool IsTaxable = true, [property: JsonConverter(typeof(PlainTextJsonConverter))] string? Formula = null,
     bool? IsPfWage = null, bool? IsEsiWage = null)
     : IPayheadFields, IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Offers a payhead for new structures again, or stops offering it.</summary>
-public sealed record SetPayheadActiveCommand(int Id, bool IsActive) : IRequest<ApiResponse<PayheadDto>>;
+public sealed record SetPayheadActiveCommand(Guid Id, bool IsActive) : IRequest<ApiResponse<PayheadDto>>;
 
 /// <summary>Removes a payhead no salary structure uses.</summary>
-public sealed record DeletePayheadCommand(int Id) : IRequest<ApiResponse<bool>>;
+public sealed record DeletePayheadCommand(Guid Id) : IRequest<ApiResponse<bool>>;
 
 /// <summary>Adds the usual payheads the active company does not have yet.</summary>
 public sealed record AddDefaultPayheadsCommand : IRequest<ApiResponse<PayheadListDto>>;

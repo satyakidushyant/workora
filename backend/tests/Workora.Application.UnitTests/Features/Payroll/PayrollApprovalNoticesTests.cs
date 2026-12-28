@@ -41,7 +41,8 @@ public class PayrollApprovalNoticesTests
     {
         Levels(PayrollApprovalLevel.Create(1, 2, "Finance", 20), PayrollApprovalLevel.Create(1, 1, "HR", 10));
 
-        await _notices.RunCalculatedAsync(Calculated(), CancellationToken.None);
+        var run = Calculated();
+        await _notices.RunCalculatedAsync(run, CancellationToken.None);
 
         var (to, content) = _sent.Should().ContainSingle().Subject;
         to.RoleId.Should().Be(10);
@@ -49,7 +50,7 @@ public class PayrollApprovalNoticesTests
         to.CompanyId.Should().Be(1);
         content.Title.Should().Be(PayrollApprovalMessages.WaitingTitle);
         content.Message.Should().Be("Payroll for November 2026 is waiting for HR to approve it.");
-        content.ActionUrl.Should().Be("/app/payroll/runs/42");
+        content.ActionUrl.Should().Be($"/app/payroll/runs/{run.Uuid}");
     }
 
     [Fact]

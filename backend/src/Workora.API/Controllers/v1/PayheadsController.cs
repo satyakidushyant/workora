@@ -68,9 +68,9 @@ public class PayheadsController : ControllerBase
     /// <param name="command">The changed payhead.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved payhead.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<PayheadDto>> UpdatePayhead(int id, [FromBody] UpdatePayheadCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayheadDto>> UpdatePayhead(Guid id, [FromBody] UpdatePayheadCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -80,9 +80,9 @@ public class PayheadsController : ControllerBase
     /// <param name="request">Whether it is offered.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The payhead.</returns>
-    [HttpPatch("{id:int}/active")]
+    [HttpPatch("{id:guid}/active")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<PayheadDto>> SetActive(int id, [FromBody] SetPayheadActiveRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PayheadDto>> SetActive(Guid id, [FromBody] SetPayheadActiveRequest request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetPayheadActiveCommand(id, request.IsActive), cancellationToken);
 
     /// <summary>
@@ -91,9 +91,9 @@ public class PayheadsController : ControllerBase
     /// <param name="id">The payhead ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when removed.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.Manage)]
-    public async Task<ApiResponse<bool>> DeletePayhead(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeletePayhead(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeletePayheadCommand(id), cancellationToken);
 
     #endregion

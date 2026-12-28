@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 /// One employee's statutory figures for a month, taken from their payslip.
 /// </summary>
 public record StatutoryRowDto(
-    int PayslipId,
+    Guid PayslipId,
     Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,

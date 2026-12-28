@@ -10,7 +10,7 @@ public class RejectLoanCommandValidator : AbstractValidator<RejectLoanCommand>
     /// <summary>Initializes validation rules.</summary>
     public RejectLoanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Reason).NotEmpty().WithMessage(LoanMessages.GiveReason).MaximumLength(500);
     }
 }

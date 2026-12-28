@@ -11,7 +11,7 @@ public class SettleLoanCommandValidator : AbstractValidator<SettleLoanCommand>
     /// <summary>Initializes validation rules.</summary>
     public SettleLoanCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Kind).IsInEnum().WithMessage(LoanMessages.ChooseHowClosed);
         RuleFor(x => x.SettledOn).NotEmpty().WithMessage(LoanMessages.ChooseClosingDate);
         RuleFor(x => x.Note).NotEmpty().WithMessage(LoanMessages.SayHowSettled)

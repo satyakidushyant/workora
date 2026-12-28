@@ -43,7 +43,7 @@ function SalaryModal({ open, onOpenChange, employeeId, hireDate, current }: {
     const firstOfMonth = `${today.slice(0, 8)}01`;
     const nextMonth = shiftDate(monthRange(today.slice(0, 7)).end, 1);
     reset({
-      salaryStructureId: current?.salaryStructureId ?? (undefined as unknown as number),
+      salaryStructureId: current?.salaryStructureId ?? '',
       baseSalary: current?.baseSalary ?? (undefined as unknown as number),
       // A change usually starts with the next month; a first salary from the joining date or this month.
       effectiveFrom: current ? (nextMonth > current.effectiveFrom ? nextMonth : shiftDate(current.effectiveFrom, 1)) : (hireDate > firstOfMonth ? hireDate : firstOfMonth),
@@ -82,7 +82,7 @@ function SalaryModal({ open, onOpenChange, employeeId, hireDate, current }: {
           <p className="text-sm text-amber-700 sm:col-span-2">There are no salary structures yet. <Link href="/app/payroll/structures" className="font-medium underline">Add one first</Link>.</p>
         )}
         <Field label="Salary structure" htmlFor="sal-structure" error={errors.salaryStructureId?.message} className="sm:col-span-2">
-          <Select id="sal-structure" aria-invalid={!!errors.salaryStructureId} {...register('salaryStructureId', { valueAsNumber: true })}>
+          <Select id="sal-structure" aria-invalid={!!errors.salaryStructureId} {...register('salaryStructureId')}>
             <option value="">Choose…</option>
             {structures?.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </Select>

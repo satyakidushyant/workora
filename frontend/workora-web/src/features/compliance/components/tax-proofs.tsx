@@ -86,7 +86,7 @@ export function MyProofsCard({ data }: { data: MyTaxDeclaration }) {
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [removing, setRemoving] = useState<number | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
 
   useEffect(() => { setSection(''); setAmount(''); setDescription(''); setFile(null); setError(null); }, [data.financialYearStart]);
 
@@ -185,7 +185,7 @@ export function ProofChecks({ declaration: d, canReview, onChange }: {
 }) {
   const refresh = useRefreshCompliance();
   const [busy, setBusy] = useState<string | null>(null);
-  const [rejecting, setRejecting] = useState<number | null>(null);
+  const [rejecting, setRejecting] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 

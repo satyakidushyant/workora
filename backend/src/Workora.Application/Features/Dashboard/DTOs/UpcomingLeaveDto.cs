@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Dashboard.DTOs;
 /// Upcoming leave entry on dashboard calendar.
 /// </summary>
 public record UpcomingLeaveDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
     string EmployeeName,
     string LeaveTypeName,

@@ -23,26 +23,26 @@ async function saveFile(url: string, fallbackName: string) {
 /** Payroll runs, salary structures and salaries of the active company. */
 export const payrollService = {
   runs: async (q: PayrollRunQuery) => unwrap(await api.get<ApiResponse<PagedResult<PayrollRun>>>(`${base}/runs`, { params: q })),
-  run: async (id: number) => unwrap(await api.get<ApiResponse<PayrollRunDetail>>(`${base}/runs/${id}`)),
+  run: async (id: string) => unwrap(await api.get<ApiResponse<PayrollRunDetail>>(`${base}/runs/${id}`)),
   createRun: async (companyId: string, periodMonth: number, periodYear: number, branchId: string | null = null) =>
     unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs`, { companyId, periodMonth, periodYear, branchId }, silent)),
   /** Which branches of a month already have a run (FR-28.1). */
   coverage: async (year: number, month: number) => unwrap(await api.get<ApiResponse<PayrollCoverage>>(`${base}/runs/coverage`, { params: { year, month } })),
   createOffCycle: async (input: OffCycleInput) => unwrap(await api.post<ApiResponse<PayrollRunDetail>>(`${base}/runs/off-cycle`, input, silent)),
-  recalculate: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/process`, undefined, silent)),
-  approve: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/approve`, undefined, silent)),
-  disburse: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/disburse`, undefined, silent)),
-  cancel: async (id: number) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/cancel`, undefined, silent)),
-  disbursement: async (id: number) => unwrap(await api.get<ApiResponse<DisbursementFile>>(`${base}/runs/${id}/disbursement`, silent)),
+  recalculate: async (id: string) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/process`, undefined, silent)),
+  approve: async (id: string) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/approve`, undefined, silent)),
+  disburse: async (id: string) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/disburse`, undefined, silent)),
+  cancel: async (id: string) => unwrap(await api.post<ApiResponse<PayrollRun>>(`${base}/runs/${id}/cancel`, undefined, silent)),
+  disbursement: async (id: string) => unwrap(await api.get<ApiResponse<DisbursementFile>>(`${base}/runs/${id}/disbursement`, silent)),
   /** Every payslip of an approved or paid run as print-ready pages in a ZIP (FR-28.4). */
-  payslipsZip: (id: number) => saveFile(`${base}/runs/${id}/payslips/zip`, `payslips-${id}.zip`),
+  payslipsZip: (id: string) => saveFile(`${base}/runs/${id}/payslips/zip`, `payslips-${id}.zip`),
   /** One employee's payslip of an approved or paid run as a PDF (FR-28.4). */
-  payslipPdf: (runId: number, employeeId: string) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
+  payslipPdf: (runId: string, employeeId: string) => saveFile(`${base}/runs/${runId}/payslips/${employeeId}/pdf`, 'payslip.pdf'),
 
   structures: async () => unwrap(await api.get<ApiResponse<SalaryStructure[]>>(`${base}/structures`)),
   createStructure: async (companyId: string, input: SalaryStructureInput) =>
     unwrap(await api.post<ApiResponse<SalaryStructure>>(`${base}/structures`, { companyId, ...input }, silent)),
-  updateStructure: async (id: number, input: SalaryStructureInput) =>
+  updateStructure: async (id: string, input: SalaryStructureInput) =>
     unwrap(await api.put<ApiResponse<SalaryStructure>>(`${base}/structures/${id}`, { id, ...input }, silent)),
 
   /** Works the lines out for a monthly basic over a full month, formulas included. */
@@ -54,5 +54,5 @@ export const payrollService = {
 
   myPayslips: async (year: number) => unwrap(await api.get<ApiResponse<Payslip[]>>(`${base}/my-payslips`, { params: { year } })),
   /** One of the signed-in employee's own payslips as a PDF. */
-  myPayslipPdf: (payslipId: number) => saveFile(`${base}/my-payslips/${payslipId}/pdf`, 'payslip.pdf'),
+  myPayslipPdf: (payslipId: string) => saveFile(`${base}/my-payslips/${payslipId}/pdf`, 'payslip.pdf'),
 };

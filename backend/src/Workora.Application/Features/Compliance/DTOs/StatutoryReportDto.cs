@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Compliance.DTOs;
 public record StatutoryReportDto(
     int Month,
     int Year,
-    int? PayrollRunId,
+    Guid? PayrollRunId,
     PayrollStatus? PayrollStatus,
     bool IsFinal,
     int EmployeeCount,

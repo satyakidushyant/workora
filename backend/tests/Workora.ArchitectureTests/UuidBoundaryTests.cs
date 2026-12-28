@@ -12,20 +12,25 @@ using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.CompanyMoves.DTOs;
+using Workora.Application.Features.Compliance.DTOs;
 using Workora.Application.Features.Dashboard.DTOs;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Application.Features.Leave.DTOs;
+using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.OrgChart.DTOs;
 using Workora.Application.Features.Overtime.DTOs;
+using Workora.Application.Features.Payheads.DTOs;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Permissions.DTOs;
 using Workora.Application.Features.Roles.DTOs;
+using Workora.Application.Features.SalaryRevisions.DTOs;
 using Workora.Application.Features.ShiftRosters.DTOs;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Users.DTOs;
@@ -45,10 +50,14 @@ public class UuidBoundaryTests
           "Employee", "User", "Role", "Document", "Permission",
           "AttendanceRecord", "AttendanceCorrection", "AttendanceDevice", "AttendancePunch", "QrPoint",
           "LeaveType", "LeaveRequest", "LeaveApproval", "LeaveBalance", "LeaveEncashment",
-          "EmployeeShiftAssignment", "ShiftRoster", "EmployeeRoster", "ShiftSwap", "OvertimeRequest", "FieldVisit", "FieldVisitFile" };
+          "EmployeeShiftAssignment", "ShiftRoster", "EmployeeRoster", "ShiftSwap", "OvertimeRequest", "FieldVisit", "FieldVisitFile",
+          "PayrollRun", "PayrollApprovalLevel", "PayrollRunApproval", "Payslip", "PayslipItem", "Payhead", "SalaryStructure", "SalaryComponent",
+          "EmployeeSalaryAssignment", "SalaryRevision", "SalaryArrear", "LoanRecord", "LoanEmiSchedule", "ExpenseClaim", "TaxDeclaration",
+          "TaxDeclarationProof" };
 
     /// <summary>Shorter names under which those records are referred to (<c>RecordId</c>, <c>DeviceId</c>, <c>VisitId</c>).</summary>
-    private static readonly string[] RecordAliases = { "Record", "Correction", "Device", "Punch", "Visit", "File", "Encashment", "Swap", "Overtime", "Roster" };
+    private static readonly string[] RecordAliases = { "Record", "Correction", "Device", "Punch", "Visit", "File", "Encashment", "Swap", "Overtime", "Roster",
+          "Run", "Structure", "Revision", "Loan", "Claim", "Declaration", "Proof" };
 
     /// <summary>
     /// Names other than the entity's own under which an employee, user or role is referred to (<c>ManagerId</c>, <c>ReviewerId</c>, <c>RaisedById</c>).
@@ -65,7 +74,8 @@ public class UuidBoundaryTests
         typeof(EmployeesController), typeof(UsersController), typeof(RolesController), typeof(DocumentsController), typeof(PermissionsController),
         typeof(AttendanceController), typeof(AttendanceDevicesController), typeof(QrPointsController), typeof(LeaveController),
         typeof(LeaveEncashmentsController), typeof(ShiftRostersController), typeof(ShiftSwapsController), typeof(OvertimeController),
-        typeof(FieldTrackingController)
+        typeof(FieldTrackingController), typeof(PayrollController), typeof(PayheadsController), typeof(SalaryRevisionsController),
+        typeof(LoansController), typeof(ExpensesController), typeof(ComplianceController)
     };
 
     /// <summary>DTOs whose own <c>Id</c> is the id of one of those entities.</summary>
@@ -80,7 +90,10 @@ public class UuidBoundaryTests
         typeof(AttendanceRecordDto), typeof(AttendanceCorrectionDto), typeof(AttendanceDeviceDto), typeof(AttendancePunchDto),
         typeof(LeaveTypeDto), typeof(LeaveRequestDto), typeof(LeaveApprovalDto), typeof(LeaveEncashmentDto), typeof(RecentLeaveDto),
         typeof(ShiftAssignmentDto), typeof(RosterEmployeeDto), typeof(ShiftSwapDto), typeof(OvertimeRequestDto), typeof(OvertimeRegisterLineDto),
-        typeof(FieldVisitDto), typeof(FieldVisitFileDto)
+        typeof(FieldVisitDto), typeof(FieldVisitFileDto), typeof(UpcomingLeaveDto),
+        typeof(PayrollRunDto), typeof(PayrollRunDetailDto), typeof(PayslipDto), typeof(PayslipItemDto), typeof(SalaryStructureDto), typeof(SalaryComponentDto),
+        typeof(EmployeeSalaryAssignmentDto), typeof(PayheadDto), typeof(SalaryRevisionDto), typeof(SalaryStructureOptionDto), typeof(LoanDto),
+        typeof(ExpenseClaimDto), typeof(TravelClaimDto), typeof(TaxDeclarationDto), typeof(TaxProofDto), typeof(MyLatestPayslipDto)
     };
 
     /// <summary>An id named after a converted entity or an alias, or a who-did-it field (<c>ApprovedBy</c>, <c>CreatedById</c>, <c>AssignedTo</c>).</summary>
@@ -194,7 +207,9 @@ public class UuidBoundaryTests
         records.ReferenceOf("UserRole", "RoleId").Should().Be("Role");
         records.ReferenceOf("LeaveRequest", "LeaveTypeId").Should().Be("LeaveType");
         records.ReferenceOf("AttendanceRecord", "CheckInQrPointId").Should().Be("QrPoint");
-        records.ReferenceOf("OvertimeRequest", "PayrollRunId").Should().BeNull("payroll runs are still known by number");
+        records.ReferenceOf("OvertimeRequest", "PayrollRunId").Should().Be("PayrollRun");
+        records.ReferenceOf("ExpenseClaim", "PayrollRunId").Should().Be("PayrollRun");
+        records.ReferenceOf("LoanEmiSchedule", "PayrollRunId").Should().Be("PayrollRun");
         records.ReferenceOf("Employee", "FirstName").Should().BeNull();
         records.ReferenceOf("Nothing", "ManagerId").Should().BeNull();
     }
@@ -224,12 +239,12 @@ public class UuidBoundaryTests
         EntityIdName.IsMatch("TargetCompanyId").Should().BeTrue();
         EntityIdName.IsMatch("BranchIds").Should().BeTrue();
         EntityIdName.IsMatch("ShiftRosterId").Should().BeTrue();
-        foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId" })
+        foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId", "PayrollRunId", "SalaryStructureId", "ProofId" })
         {
             EntityIdName.IsMatch(name).Should().BeTrue(name);
         }
 
-        foreach (var name in new[] { "PayrollRunId", "TaskId", "AssetId", "CandidateId", "Headcount" })
+        foreach (var name in new[] { "TaskId", "AssetId", "CandidateId", "Headcount" })
         {
             EntityIdName.IsMatch(name).Should().BeFalse(name);
         }

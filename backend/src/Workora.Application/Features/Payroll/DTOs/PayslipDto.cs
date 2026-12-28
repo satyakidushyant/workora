@@ -6,9 +6,8 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// One employee's payslip for a payroll run.
 /// </summary>
 public record PayslipDto(
-    int Id,
-    Guid Uuid,
-    int PayrollRunId,
+    Guid Id,
+    Guid PayrollRunId,
     int PeriodMonth,
     int PeriodYear,
     Guid EmployeeId,

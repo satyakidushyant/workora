@@ -36,14 +36,14 @@ describe('revisionTone', () => {
 });
 
 describe('arrears', () => {
-  const arrear = (amount: number, payrollRunId: number | null) =>
+  const arrear = (amount: number, payrollRunId: string | null) =>
     ({ periodYear: 2026, periodMonth: 6, month: 'June 2026', paidDays: 30, paidGross: 0, revisedGross: amount, amount, payrollRunId });
 
   it('says what is owed and what was paid', () => {
     expect(arrearsText({ arrears: [], arrearsTotal: 0 })).toBeNull();
     expect(arrearsText({ arrears: [arrear(4200, null), arrear(4200, null)], arrearsTotal: 8400 })).toBe('Arrears ₹8,400.00 to be paid');
-    expect(arrearsText({ arrears: [arrear(4200, 7), arrear(4200, 7)], arrearsTotal: 8400 })).toBe('Arrears ₹8,400.00 paid');
-    expect(arrearsText({ arrears: [arrear(4200, 7), arrear(4200, null)], arrearsTotal: 8400 })).toBe('Arrears ₹4,200.00 of ₹8,400.00 paid');
+    expect(arrearsText({ arrears: [arrear(4200, 'r-7'), arrear(4200, 'r-7')], arrearsTotal: 8400 })).toBe('Arrears ₹8,400.00 paid');
+    expect(arrearsText({ arrears: [arrear(4200, 'r-7'), arrear(4200, null)], arrearsTotal: 8400 })).toBe('Arrears ₹4,200.00 of ₹8,400.00 paid');
     expect(arrearState({ payrollRunId: null })).toBe('With the next payroll');
   });
 

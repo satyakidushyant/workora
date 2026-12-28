@@ -23,7 +23,7 @@ public class ProposeSalaryRevisionCommandValidator : AbstractValidator<ProposeSa
         RuleFor(x => x.Reason).NotEmpty().WithMessage(SalaryRevisionMessages.EnterReason)
             .MaximumLength(SalaryRevisionLimits.ReasonMaxLength)
             .WithMessage(string.Format(SalaryRevisionMessages.ReasonTooLongFormat, SalaryRevisionLimits.ReasonMaxLength));
-        RuleFor(x => x.NewStructureId).GreaterThan(0).When(x => x.NewStructureId.HasValue).WithMessage(SalaryRevisionMessages.StructureNotFound);
+        RuleFor(x => x.NewStructureId).NotEmpty().When(x => x.NewStructureId.HasValue).WithMessage(SalaryRevisionMessages.StructureNotFound);
     }
 }
 

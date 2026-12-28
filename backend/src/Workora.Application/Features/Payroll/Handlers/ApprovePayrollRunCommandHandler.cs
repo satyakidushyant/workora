@@ -59,7 +59,7 @@ public class ApprovePayrollRunCommandHandler : IRequestHandler<ApprovePayrollRun
     /// <inheritdoc />
     public async Task<ApiResponse<PayrollRunDto>> Handle(ApprovePayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var run = await _payrollRepository.GetWithPayslipsAsync(request.Id, cancellationToken);
+        var run = await _payrollRepository.GetWithPayslipsAsync(await _ids.IdOrNoMatchAsync<PayrollRun>(request.Id, cancellationToken), cancellationToken);
         if (run == null)
         {
             return ApiResponse<PayrollRunDto>.Fail(PayrollMessages.RunNotFound);

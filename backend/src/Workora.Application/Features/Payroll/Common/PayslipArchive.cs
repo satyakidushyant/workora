@@ -17,9 +17,9 @@ public static partial class PayslipArchive
 {
     private static readonly CultureInfo India = CultureInfo.GetCultureInfo("en-IN");
 
-    /// <summary>"payslips-2026-11.zip", or "payslips-2026-11-off-cycle-42.zip" for an off-cycle run.</summary>
+    /// <summary>"payslips-2026-11.zip", or "payslips-2026-11-off-cycle-3f2a9c1e.zip" for an off-cycle run.</summary>
     public static string ZipName(PayslipArchiveRun run) =>
-        $"payslips-{run.PeriodYear}-{run.PeriodMonth:D2}" + (run.RunType == PayrollRunType.OffCycle ? $"-off-cycle-{run.Id}" : "") + ".zip";
+        $"payslips-{run.PeriodYear}-{run.PeriodMonth:D2}" + (run.RunType == PayrollRunType.OffCycle ? $"-off-cycle-{run.Uuid.ToString("N")[..8]}" : "") + ".zip";
 
     /// <summary>"E001-asha-rao.html"; a second file of the same name gets "-2".</summary>
     public static string FileName(PayslipArchiveSlip slip, ISet<string> taken)

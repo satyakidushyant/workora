@@ -4,6 +4,7 @@ using Moq;
 using Workora.Application.Common;
 using Workora.Application.Features.Dashboard.Handlers;
 using Workora.Application.Features.Dashboard.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -27,13 +28,13 @@ public class MyDashboardTests
         self.Setup(s => s.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync((Me(7), (string?)null));
         var analytics = new Mock<IAnalyticsRepository>();
         analytics.Setup(a => a.GetEmployeeDashboardAsync(7, It.IsAny<CancellationToken>())).ReturnsAsync(new EmployeeDashboardData(
-            new LatestPayslipData(31, 2026, 11, 60000m, 7200m, 52800m, PaymentStatus.Paid), 1, 0, 1, 0, 2, 0));
+            new LatestPayslipData(FakeEntityIdResolver.Uuid(31), 2026, 11, 60000m, 7200m, 52800m, PaymentStatus.Paid), 1, 0, 1, 0, 2, 0));
 
         var r = await new GetMyDashboardQueryHandler(analytics.Object, self.Object).Handle(new GetMyDashboardQuery(), CancellationToken.None);
 
         r.IsSuccess.Should().BeTrue();
         var p = r.Data!.LatestPayslip!;
-        (p.Id, p.Year, p.Month, p.GrossPay, p.Deductions, p.NetPay, p.PaymentStatus).Should().Be((31, 2026, 11, 60000m, 7200m, 52800m, PaymentStatus.Paid));
+        (p.Id, p.Year, p.Month, p.GrossPay, p.Deductions, p.NetPay, p.PaymentStatus).Should().Be((FakeEntityIdResolver.Uuid(31), 2026, 11, 60000m, 7200m, 52800m, PaymentStatus.Paid));
         r.Data.Pending.Should().Match<Workora.Application.Features.Dashboard.DTOs.PendingApprovalsDto>(x =>
             x.Leave == 1 && x.Loans == 1 && x.Corrections == 2 && x.Total == 4);
         analytics.Verify(a => a.GetEmployeeDashboardAsync(It.Is<int>(id => id != 7), It.IsAny<CancellationToken>()), Times.Never);

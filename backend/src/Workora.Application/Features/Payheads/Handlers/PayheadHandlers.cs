@@ -61,14 +61,14 @@ public class PayheadHandlers :
             PayheadDefaults.All.Count(d => all.All(p => p.Code != d.Code)));
 
     /// <summary>The company's payheads, their use and the one asked for.</summary>
-    private async Task<(List<Payhead> All, Dictionary<string, int> Usage, Payhead? Payhead, string? Error)> LoadAsync(int? id, CancellationToken cancellationToken)
+    private async Task<(List<Payhead> All, Dictionary<string, int> Usage, Payhead? Payhead, string? Error)> LoadAsync(Guid? id, CancellationToken cancellationToken)
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return (new(), new(), null, PayheadMessages.NoCompany);
         var all = await _payheads.GetForCompanyAsync(companyId.Value, cancellationToken);
         var usage = await _payheads.GetStructureUsageAsync(companyId.Value, cancellationToken);
         if (id == null) return (all, usage, null, null);
-        var payhead = all.FirstOrDefault(p => p.Id == id);
+        var payhead = all.FirstOrDefault(p => p.Uuid == id);
         return (all, usage, payhead, payhead == null ? PayheadMessages.NotFound : null);
     }
 

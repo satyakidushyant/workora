@@ -28,11 +28,11 @@ public class PayrollRunLockBehaviorTests
     [Fact]
     public async Task Every_command_that_changes_a_run_locks_its_month()
     {
-        (await Run(new ProcessPayrollRunCommand(11))).Should().BeTrue();
-        await Run(new ApprovePayrollRunCommand(12));
-        await Run(new SendBackPayrollRunCommand(13, "Fix the bonus"));
-        await Run(new CancelPayrollRunCommand(14));
-        await Run(new DisbursePayrollRunCommand(15));
+        (await Run(new ProcessPayrollRunCommand(FakeEntityIdResolver.Uuid(11)))).Should().BeTrue();
+        await Run(new ApprovePayrollRunCommand(FakeEntityIdResolver.Uuid(12)));
+        await Run(new SendBackPayrollRunCommand(FakeEntityIdResolver.Uuid(13), "Fix the bonus"));
+        await Run(new CancelPayrollRunCommand(FakeEntityIdResolver.Uuid(14)));
+        await Run(new DisbursePayrollRunCommand(FakeEntityIdResolver.Uuid(15)));
         foreach (var id in new[] { 11, 12, 13, 14, 15 })
         {
             _lock.Verify(l => l.AcquireForRunAsync(id, It.IsAny<CancellationToken>()), Times.Once);
@@ -59,7 +59,7 @@ public class PayrollRunLockBehaviorTests
     [Fact]
     public async Task Other_requests_take_no_lock()
     {
-        (await Run(new GetPayrollRunByIdQuery(3))).Should().BeTrue();
+        (await Run(new GetPayrollRunByIdQuery(FakeEntityIdResolver.Uuid(3)))).Should().BeTrue();
         _lock.VerifyNoOtherCalls();
     }
 
@@ -71,7 +71,7 @@ public class PayrollRunLockBehaviorTests
         var called = false;
         var behavior = new PayrollRunLockBehavior<ProcessPayrollRunCommand, int>(_lock.Object, _tenant.Object, new FakeEntityIdResolver());
 
-        var act = () => behavior.Handle(new ProcessPayrollRunCommand(7), _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
+        var act = () => behavior.Handle(new ProcessPayrollRunCommand(FakeEntityIdResolver.Uuid(7)), _ => { called = true; return Task.FromResult(1); }, CancellationToken.None);
 
         (await act.Should().ThrowAsync<ConflictException>()).Which.ErrorCode.Should().Be(ErrorCodes.PayrollRunBusy);
         called.Should().BeFalse();

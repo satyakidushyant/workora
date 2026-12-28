@@ -1,9 +1,4 @@
-export interface MoveChoice {
-  id: number;
-  name: string;
-}
-
-/** A department, branch or manager to choose, by uuid (FR-AC.17). */
+/** A department, branch, manager or salary structure to choose, by uuid (FR-AC.17). */
 export interface MoveRef {
   id: string;
   name: string;
@@ -19,7 +14,7 @@ export interface MoveTarget {
   designations: { id: string; title: string; departmentId: string }[];
   branches: MoveRef[];
   managers: MoveRef[];
-  structures: MoveChoice[];
+  structures: MoveRef[];
 }
 
 export interface CompanyMoveOptions {
@@ -60,7 +55,7 @@ export interface MoveEmployeeInput {
   designationId: string;
   branchId: string;
   managerId: string | null;
-  salaryStructureId: number | null;
+  salaryStructureId: string | null;
   baseSalary: number | null;
   reason: string;
 }

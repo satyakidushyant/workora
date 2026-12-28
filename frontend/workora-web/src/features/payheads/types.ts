@@ -5,7 +5,7 @@ export const PayheadCategory = { 1: 'Fixed', 2: 'Variable', 3: 'Reimbursement', 
 export type PayheadCategoryCode = keyof typeof PayheadCategory;
 
 export interface Payhead {
-  id: number;
+  id: string;
   code: string;
   name: string;
   type: ComponentTypeCode;

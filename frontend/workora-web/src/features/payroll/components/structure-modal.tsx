@@ -193,7 +193,7 @@ export function StructureModal({ open, onOpenChange, editing }: { open: boolean;
             {offered.length > 0 && (
               <div className="w-56">
                 <Select aria-label={PayheadMessages.PickPayhead} value="" onChange={(e) => {
-                  const p = offered.find((x) => x.id === Number(e.target.value));
+                  const p = offered.find((x) => x.id === e.target.value);
                   if (p) append({ name: p.name, code: p.code, type: p.type, calculationType: p.calculationType, defaultValue: p.defaultValue, isTaxable: p.isTaxable, formula: p.formula ?? '', isPfWage: p.isPfWage, isEsiWage: p.isEsiWage });
                 }}>
                   <option value="">{PayheadMessages.PickPayhead}</option>

@@ -54,17 +54,17 @@ public class ExpenseQueryHandlers :
         var (items, total) = await _claims.GetPagedAsync(companyId, request.Status, request.Category,
             reviewer.IsFinance ? null : reviewer.EmployeeId, request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<PagedResponse<ExpenseClaimDto>>.Success(new PagedResponse<ExpenseClaimDto>(
-            items.Select(c => ExpenseClaimDto.From(c, reviewer)).ToList(), total, request.PageNumber, request.PageSize));
+            await ExpenseClaimDto.FromAsync(items, reviewer, _ids, cancellationToken), total, request.PageNumber, request.PageSize));
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<ExpenseClaimDto>> Handle(GetExpenseClaimByIdQuery request, CancellationToken cancellationToken)
     {
         var reviewer = await _reviewers.ResolveAsync(cancellationToken);
-        var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        var claim = await _claims.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<ExpenseClaim>(request.Id, cancellationToken), cancellationToken);
         return claim == null || !reviewer.CanSee(claim)
             ? ApiResponse<ExpenseClaimDto>.Fail(ExpenseMessages.ClaimNotFound)
-            : ApiResponse<ExpenseClaimDto>.Success(ExpenseClaimDto.From(claim, reviewer));
+            : ApiResponse<ExpenseClaimDto>.Success(await ExpenseClaimDto.FromAsync(claim, reviewer, _ids, cancellationToken));
     }
 
     /// <inheritdoc />
@@ -77,13 +77,13 @@ public class ExpenseQueryHandlers :
         }
 
         var claims = await _claims.GetByEmployeeIdAsync(employee.Id, cancellationToken);
-        return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Success(claims.Select(c => ExpenseClaimDto.From(c, null)).ToList());
+        return ApiResponse<IReadOnlyList<ExpenseClaimDto>>.Success(await ExpenseClaimDto.FromAsync(claims, null, _ids, cancellationToken));
     }
 
     /// <inheritdoc />
     public async Task<ApiResponse<ReceiptFile>> Handle(GetExpenseReceiptQuery request, CancellationToken cancellationToken)
     {
-        var claim = await _claims.GetWithEmployeeAsync(request.Id, cancellationToken);
+        var claim = await _claims.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<ExpenseClaim>(request.Id, cancellationToken), cancellationToken);
         if (claim == null || !claim.HasReceipt)
         {
             return ApiResponse<ReceiptFile>.Fail(ExpenseMessages.ReceiptNotFound);

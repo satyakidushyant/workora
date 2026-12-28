@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Loans.Commands;
@@ -20,11 +21,13 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICompanySettings _settings;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public ApplyForLoanCommandHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork,
-        ICompanySettings settings)
+        ICompanySettings settings, IEntityIdResolver ids)
     {
+        _ids = ids;
         _settings = settings;
         _loans = loans;
         _self = self;
@@ -73,6 +76,6 @@ public class ApplyForLoanCommandHandler : IRequestHandler<ApplyForLoanCommand, A
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         var saved = await _loans.GetWithSchedulesAsync(loan.Id, cancellationToken);
-        return ApiResponse<LoanDto>.Success(LoanDto.From(saved!, true), LoanMessages.Applied);
+        return ApiResponse<LoanDto>.Success(await LoanDto.WithScheduleAsync(saved!, _ids, cancellationToken), LoanMessages.Applied);
     }
 }

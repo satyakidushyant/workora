@@ -76,7 +76,7 @@ public class AnalyticsRepository : IAnalyticsRepository
             .Where(p => p.EmployeeId == employeeId
                 && (p.PayrollRun.Status == PayrollStatus.Approved || p.PayrollRun.Status == PayrollStatus.Disbursed))
             .OrderByDescending(p => p.PayrollRun.PeriodYear).ThenByDescending(p => p.PayrollRun.PeriodMonth).ThenByDescending(p => p.Id)
-            .Select(p => new LatestPayslipData(p.Id, p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth, p.GrossSalary, p.TotalDeductions,
+            .Select(p => new LatestPayslipData(p.Uuid, p.PayrollRun.PeriodYear, p.PayrollRun.PeriodMonth, p.GrossSalary, p.TotalDeductions,
                 p.NetSalary, p.PaymentStatus))
             .FirstOrDefaultAsync(cancellationToken);
 

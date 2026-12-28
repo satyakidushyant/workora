@@ -1,7 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
 using Workora.Application.Features.Loans.DTOs;
 using Workora.Application.Features.Loans.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Responses;
 
@@ -12,10 +15,12 @@ public class GetMyLoansQueryHandler : IRequestHandler<GetMyLoansQuery, ApiRespon
 {
     private readonly ILoanRepository _loans;
     private readonly ISelfServiceEmployeeResolver _self;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public GetMyLoansQueryHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self)
+    public GetMyLoansQueryHandler(ILoanRepository loans, ISelfServiceEmployeeResolver self, IEntityIdResolver ids)
     {
+        _ids = ids;
         _loans = loans;
         _self = self;
     }
@@ -30,6 +35,6 @@ public class GetMyLoansQueryHandler : IRequestHandler<GetMyLoansQuery, ApiRespon
         }
 
         var loans = await _loans.GetByEmployeeIdAsync(employee.Id, cancellationToken);
-        return ApiResponse<IReadOnlyList<LoanDto>>.Success(loans.Select(l => LoanDto.From(l, true)).ToList());
+        return ApiResponse<IReadOnlyList<LoanDto>>.Success(await LoanDto.WithSchedulesAsync(loans, _ids, cancellationToken));
     }
 }

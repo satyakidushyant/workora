@@ -4,9 +4,9 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// DTO representing an employee's assigned compensation structure.
 /// </summary>
 public record EmployeeSalaryAssignmentDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
-    int SalaryStructureId,
+    Guid SalaryStructureId,
     string SalaryStructureName,
     decimal BaseSalary,
     DateOnly EffectiveFrom,

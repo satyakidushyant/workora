@@ -111,16 +111,25 @@ public class SalaryRevisionHandlers :
 
     private static string FullName(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
 
-    private static SalaryRevisionDto ToDto(SalaryRevision r, Caller c) => new(
-        r.Id, r.Employee.Uuid, r.Employee.EmployeeCode, FullName(r.Employee), r.Employee.Department?.Name,
+    private static SalaryRevisionDto Map(SalaryRevision r, Caller c, IReadOnlyDictionary<int, Guid> runs) => new(
+        r.Uuid, r.Employee.Uuid, r.Employee.EmployeeCode, FullName(r.Employee), r.Employee.Department?.Name,
         r.Kind, r.Value, r.CurrentSalary, r.NewSalary, r.NewSalary - r.CurrentSalary, SalaryRevisionRules.ChangePercent(r.CurrentSalary, r.NewSalary),
         r.CurrentStructure.Name, r.NewStructure?.Name, r.EffectiveFrom, r.Reason, r.Status,
         r.ProposedByName, r.ProposedAt, r.HrReviewedByName, r.HrReviewedAt, r.HrNote, r.DecidedByName, r.DecidedAt, r.DecisionNote,
         c.CanForward(r), c.CanApproveIt(r), c.CanReject(r), c.CanCancel(r),
         r.Arrears.OrderBy(a => a.PeriodYear).ThenBy(a => a.PeriodMonth)
             .Select(a => new SalaryArrearDto(a.PeriodYear, a.PeriodMonth, SalaryRevisionRules.MonthName(a.PeriodYear * 12 + a.PeriodMonth - 1), a.PaidDays,
-                a.PaidGross, a.RevisedGross, a.Amount, a.PayrollRunId)).ToList(),
+                a.PaidGross, a.RevisedGross, a.Amount, runs.PaidBy(a.PayrollRunId))).ToList(),
         r.Arrears.Sum(a => a.Amount));
+
+    private async Task<List<SalaryRevisionDto>> ToDtosAsync(IReadOnlyCollection<SalaryRevision> revisions, Caller caller, CancellationToken cancellationToken)
+    {
+        var runs = await _ids.FindRunUuidsAsync(revisions.SelectMany(r => r.Arrears).Select(a => a.PayrollRunId), cancellationToken);
+        return revisions.Select(r => Map(r, caller, runs)).ToList();
+    }
+
+    private async Task<SalaryRevisionDto> ToDtoAsync(SalaryRevision revision, Caller caller, CancellationToken cancellationToken) =>
+        (await ToDtosAsync([revision], caller, cancellationToken))[0];
 
     /// <summary>
     /// The date rules every revision meets when proposed and again when approved: the employee is still employed then, it is not before
@@ -185,7 +194,7 @@ public class SalaryRevisionHandlers :
         var caller = await CallerAsync(cancellationToken);
         var visible = (await _revisions.GetForCompanyAsync(companyId.Value, request.Status, await _ids.FilterIdAsync<Employee>(request.EmployeeId, cancellationToken), cancellationToken))
             .Where(caller.CanSee).ToList();
-        var items = visible.Select(r => ToDto(r, caller)).ToList();
+        var items = await ToDtosAsync(visible, caller, cancellationToken);
         return ApiResponse<SalaryRevisionListDto>.Success(new SalaryRevisionListDto(items, caller.CanSeeAll, caller.CanReview, caller.CanApprove,
             visible.Count(r => r.Status == SalaryRevisionStatus.PendingHr), visible.Count(r => r.Status == SalaryRevisionStatus.PendingFinance)),
             SalaryRevisionMessages.Listed);
@@ -204,11 +213,11 @@ public class SalaryRevisionHandlers :
         var candidates = employees.Select(e =>
         {
             salaries.TryGetValue(e.Id, out var a);
-            return new SalaryRevisionCandidateDto(e.Uuid, e.EmployeeCode, FullName(e), e.Department?.Name, a?.BaseSalary, a?.SalaryStructureId,
+            return new SalaryRevisionCandidateDto(e.Uuid, e.EmployeeCode, FullName(e), e.Department?.Name, a?.BaseSalary, a?.SalaryStructure?.Uuid,
                 a?.SalaryStructure?.Name, open.Contains(e.Id));
         }).ToList();
         var structures = (await _structures.GetByCompanyIdAsync(companyId.Value, cancellationToken))
-            .Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => new SalaryStructureOptionDto(s.Id, s.Name)).ToList();
+            .Where(s => s.IsActive).OrderBy(s => s.Name).Select(s => new SalaryStructureOptionDto(s.Uuid, s.Name)).ToList();
         var lastPaid = await _revisions.GetLastPaidPeriodAsync(companyId.Value, cancellationToken);
         var firstOpen = SalaryRevisionRules.FirstOpenDay(lastPaid);
         var earliest = SalaryRevisionRules.EarliestArrearsDay(Today);
@@ -243,12 +252,17 @@ public class SalaryRevisionHandlers :
                 string.Format(SalaryRevisionMessages.NoSalaryFormat, FullName(employee), SalaryRevisionRules.Day(request.EffectiveFrom)));
 
         int? newStructureId = null;
-        if (request.NewStructureId is int sid && sid != current.SalaryStructureId)
+        if (request.NewStructureId is Guid structureUuid)
         {
-            var structure = await _structures.GetByIdAsync(sid, cancellationToken);
-            if (structure == null || structure.CompanyId != companyId || !structure.IsActive)
-                return FieldFail<SalaryRevisionDto>("newStructureId", SalaryRevisionMessages.StructureNotFound);
-            newStructureId = sid;
+            // An unknown structure is an error, not "keep the present one".
+            var structureId = await _ids.IdOrNoMatchAsync<SalaryStructure>(structureUuid, cancellationToken);
+            if (structureId != current.SalaryStructureId)
+            {
+                var structure = await _structures.GetByIdAsync(structureId, cancellationToken);
+                if (structure == null || structure.CompanyId != companyId || !structure.IsActive)
+                    return FieldFail<SalaryRevisionDto>("newStructureId", SalaryRevisionMessages.StructureNotFound);
+                newStructureId = structure.Id;
+            }
         }
 
         var newSalary = SalaryRevisionRules.NewSalary(current.BaseSalary, request.Kind, request.Value);
@@ -267,7 +281,7 @@ public class SalaryRevisionHandlers :
 
         var saved = (await _revisions.GetInCompanyAsync(companyId.Value, revision.Id, cancellationToken))!;
         await NotifyDeciders(saved, cancellationToken);
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(saved, caller),
+        return ApiResponse<SalaryRevisionDto>.Success(await ToDtoAsync(saved, caller, cancellationToken),
             saved.Status == SalaryRevisionStatus.PendingFinance ? SalaryRevisionMessages.ProposedToFinance : SalaryRevisionMessages.Proposed);
     }
 
@@ -282,7 +296,7 @@ public class SalaryRevisionHandlers :
         revision.Forward(caller.Name, Clean(request.Note), _clock.UtcNow);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
         await NotifyDeciders(revision, cancellationToken);
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Forwarded);
+        return ApiResponse<SalaryRevisionDto>.Success(await ToDtoAsync(revision, caller, cancellationToken), SalaryRevisionMessages.Forwarded);
     }
 
     /// <inheritdoc />
@@ -323,7 +337,7 @@ public class SalaryRevisionHandlers :
         if (owed > 0)
             await _notifier.NotifyAsync(NotificationRecipients.Employees(revision.EmployeeId), NotificationTexts.SalaryArrears(owed, months), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), owed > 0
+        return ApiResponse<SalaryRevisionDto>.Success(await ToDtoAsync(revision, caller, cancellationToken), owed > 0
             ? string.Format(SalaryRevisionMessages.ApprovedWithArrearsFormat, CompanySettingCatalog.Amount(owed), months)
             : SalaryRevisionMessages.Approved);
     }
@@ -345,7 +359,7 @@ public class SalaryRevisionHandlers :
                 NotificationTexts.SalaryRevisionRejected(FullName(revision.Employee), reason), cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
         }
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Rejected);
+        return ApiResponse<SalaryRevisionDto>.Success(await ToDtoAsync(revision, caller, cancellationToken), SalaryRevisionMessages.Rejected);
     }
 
     /// <inheritdoc />
@@ -358,16 +372,16 @@ public class SalaryRevisionHandlers :
 
         revision.Cancel(_clock.UtcNow);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
-        return ApiResponse<SalaryRevisionDto>.Success(ToDto(revision, caller), SalaryRevisionMessages.Cancelled);
+        return ApiResponse<SalaryRevisionDto>.Success(await ToDtoAsync(revision, caller, cancellationToken), SalaryRevisionMessages.Cancelled);
     }
     #endregion
 
     /// <summary>A revision of the active company the caller can see; another company's, or one hidden from the caller, is not found.</summary>
-    private async Task<(SalaryRevision? Revision, Caller? Caller, string? Error)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(SalaryRevision? Revision, Caller? Caller, string? Error)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return (null, null, SalaryRevisionMessages.NoCompany);
-        var revision = await _revisions.GetInCompanyAsync(companyId.Value, id, cancellationToken);
+        var revision = await _revisions.GetInCompanyAsync(companyId.Value, await _ids.IdOrNoMatchAsync<SalaryRevision>(id, cancellationToken), cancellationToken);
         var caller = await CallerAsync(cancellationToken);
         return revision == null || !caller.CanSee(revision) ? (null, null, SalaryRevisionMessages.NotFound) : (revision, caller, null);
     }

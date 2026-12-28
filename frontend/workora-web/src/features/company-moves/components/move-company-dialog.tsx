@@ -21,6 +21,8 @@ const fields = ['targetCompanyId', 'moveDate', 'departmentId', 'designationId', 
 const numberOrNull = (v: unknown) => (v === '' || v == null ? null : Number(v));
 /** A select's uuid value; the "Choose" option is ''. */
 const ref = (v: unknown) => (v == null ? '' : String(v));
+/** The same for an optional choice: null when nothing is chosen. */
+const refOrNull = (v: unknown) => (v ? String(v) : null);
 
 /** Moves an employee to another company of the organization: an exit here and a linked rehire there. */
 export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { employeeId: string; name: string; open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -112,7 +114,7 @@ export function MoveCompanyDialog({ employeeId, name, open, onOpenChange }: { em
               </Select>
             </Field>
             <Field label={Msg.Structure} htmlFor="mv-structure" error={errors.salaryStructureId?.message}>
-              <Select id="mv-structure" {...register('salaryStructureId', { setValueAs: numberOrNull })}>
+              <Select id="mv-structure" {...register('salaryStructureId', { setValueAs: refOrNull })}>
                 <option value="">{Msg.NoSalary}</option>
                 {target?.structures.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </Select>

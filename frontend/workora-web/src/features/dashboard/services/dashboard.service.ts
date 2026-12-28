@@ -51,7 +51,7 @@ export interface OrganizationSummary {
 export interface DashboardOverview { company: CompanyKpis; organization: OrganizationSummary | null }
 
 /** The caller's latest payslip of an approved or disbursed run. */
-export interface MyLatestPayslip { id: number; year: number; month: number; grossPay: number; deductions: number; netPay: number; paymentStatus: PaymentStatusCode }
+export interface MyLatestPayslip { id: string; year: number; month: number; grossPay: number; deductions: number; netPay: number; paymentStatus: PaymentStatusCode }
 
 /** The employee dashboard: latest payslip and the caller's own requests still waiting. */
 export interface MyDashboard { latestPayslip: MyLatestPayslip | null; pending: PendingApprovals }

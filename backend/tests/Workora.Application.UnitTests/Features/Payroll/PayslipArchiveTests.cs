@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 using FluentAssertions;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Xunit;
@@ -14,7 +15,7 @@ namespace Workora.Application.UnitTests.Features.Payroll;
 public class PayslipArchiveTests
 {
     private static PayslipArchiveRun Run(PayrollRunType type = PayrollRunType.Regular, string currency = "INR", string? logo = null, string? reason = null) =>
-        new(42, 1, 2026, 11, PayrollStatus.Approved, type, reason,
+        new(42, FakeEntityIdResolver.Uuid(42), 1, 2026, 11, PayrollStatus.Approved, type, reason,
             new PayslipIssuer("Acme & Sons", "12 MG Road, Pune", "hr@acme.test", null, null, "GSTIN1", null, logo, currency));
 
     private static PayslipArchiveSlip Slip(string code = "E001", string name = "Asha Rao", decimal net = 42300.50m) =>
@@ -58,7 +59,7 @@ public class PayslipArchiveTests
     public void Zip_names_carry_the_period_and_mark_off_cycle_runs()
     {
         PayslipArchive.ZipName(Run()).Should().Be("payslips-2026-11.zip");
-        PayslipArchive.ZipName(Run(PayrollRunType.OffCycle)).Should().Be("payslips-2026-11-off-cycle-42.zip");
+        PayslipArchive.ZipName(Run(PayrollRunType.OffCycle)).Should().Be("payslips-2026-11-off-cycle-0000002a.zip");
     }
 
     [Fact]

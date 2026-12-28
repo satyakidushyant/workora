@@ -1,4 +1,6 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Payroll.Commands;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
@@ -15,6 +17,7 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
     private readonly ISalaryStructureRepository _salaryStructureRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AssignSalaryStructureCommandHandler"/> class.
@@ -22,8 +25,9 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
     public AssignSalaryStructureCommandHandler(
         ISalaryStructureRepository salaryStructureRepository,
         IEmployeeRepository employeeRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _salaryStructureRepository = salaryStructureRepository;
         _employeeRepository = employeeRepository;
         _unitOfWork = unitOfWork;
@@ -38,7 +42,7 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
             return ApiResponse<bool>.Fail(EmployeeMessages.NotFound);
         }
 
-        var structure = await _salaryStructureRepository.GetByIdAsync(request.SalaryStructureId, cancellationToken);
+        var structure = await _salaryStructureRepository.GetByIdAsync(await _ids.IdOrNoMatchAsync<SalaryStructure>(request.SalaryStructureId, cancellationToken), cancellationToken);
         if (structure == null)
         {
             return ApiResponse<bool>.Fail(PayrollMessages.SalaryStructureNotFound);
@@ -76,7 +80,7 @@ public class AssignSalaryStructureCommandHandler : IRequestHandler<AssignSalaryS
 
         var assignment = EmployeeSalaryAssignment.Create(
             employee.Id,
-            request.SalaryStructureId,
+            structure.Id,
             request.BaseSalary,
             request.EffectiveFrom,
             request.EffectiveTo);

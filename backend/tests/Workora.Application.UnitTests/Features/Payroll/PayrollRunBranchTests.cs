@@ -208,7 +208,7 @@ public class PayrollRunBranchTests
 
         var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, _builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
             new FakeEntityIdResolver())
-            .Handle(new ProcessPayrollRunCommand(cancelled.Id), CancellationToken.None);
+            .Handle(new ProcessPayrollRunCommand(FakeEntityIdResolver.Uuid(cancelled.Id)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().StartWith("December 2026 is already run branch by branch (Pune)");
@@ -267,7 +267,7 @@ public class PayrollRunBranchTests
         coverage.Mode.Should().Be(PayrollRunLimits.ModeBranches);
         coverage.CompanyRun.Should().BeNull();
         coverage.Branches.Select(b => (b.BranchName, b.EmployeeCount, b.Run?.RunId)).Should().Equal(
-            ("Mumbai", 1, (int?)null), ("Pune", 2, pune.Id));
+            ("Mumbai", 1, (Guid?)null), ("Pune", 2, pune.Uuid));
         coverage.Branches.Single(b => b.BranchId == FakeEntityIdResolver.Uuid(Pune)).Run!.Status.Should().Be(PayrollStatus.Approved);
         coverage.EmployeesWithoutBranch.Should().Be(1, "the person in the closed Nagpur branch can only be paid by a company-wide run");
     }
@@ -281,8 +281,7 @@ public class PayrollRunBranchTests
         var coverage = PayrollCoverage.Build(Company, Year, Month, _runs, _branchById.Values, Array.Empty<Employee>());
 
         coverage.Mode.Should().Be(PayrollRunLimits.ModeCompany);
-        coverage.CompanyRun!.RunId.Should().Be(whole.Id);
-        coverage.CompanyRun.Uuid.Should().Be(whole.Uuid);
+        coverage.CompanyRun!.RunId.Should().Be(whole.Uuid);
         coverage.Branches.Should().OnlyContain(b => b.Run == null);
     }
 

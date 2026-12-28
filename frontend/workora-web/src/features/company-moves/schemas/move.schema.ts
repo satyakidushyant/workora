@@ -9,7 +9,7 @@ export const moveSchema = z.object({
   designationId: uuidRef(Msg.ChooseDesignation),
   branchId: uuidRef(Msg.ChooseBranch),
   managerId: optionalUuidRef,
-  salaryStructureId: z.number().int().positive().nullable(),
+  salaryStructureId: optionalUuidRef,
   baseSalary: z.number().positive(Msg.SalaryPositive).nullable(),
   reason: z.string().trim().min(1, Msg.EnterReason).max(300, Msg.TooLong),
 }).refine((v) => (v.salaryStructureId == null) === (v.baseSalary == null), { path: ['baseSalary'], message: Msg.SalaryBoth });

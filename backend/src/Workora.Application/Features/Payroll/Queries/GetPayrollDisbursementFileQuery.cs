@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Payroll.Queries;
 /// <summary>
 /// Query to generate bank disbursement file for a finalized payroll run.
 /// </summary>
-public record GetPayrollDisbursementFileQuery(int PayrollRunId) : IRequest<ApiResponse<PayrollDisbursementFileDto>>;
+public record GetPayrollDisbursementFileQuery(Guid PayrollRunId) : IRequest<ApiResponse<PayrollDisbursementFileDto>>;

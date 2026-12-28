@@ -52,7 +52,7 @@ public class WithdrawRequestTests
     }
 
     private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.Expenses.DTOs.ExpenseClaimDto>> WithdrawClaim() =>
-        new WithdrawExpenseClaimCommandHandler(_claims.Object, _self.Object, _unitOfWork.Object).Handle(new WithdrawExpenseClaimCommand(5), CancellationToken.None);
+        new WithdrawExpenseClaimCommandHandler(_claims.Object, _self.Object, _unitOfWork.Object, new FakeEntityIdResolver()).Handle(new WithdrawExpenseClaimCommand(FakeEntityIdResolver.Uuid(5)), CancellationToken.None);
 
     [Fact]
     public async Task A_pending_claim_is_withdrawn()
@@ -116,7 +116,7 @@ public class WithdrawRequestTests
     }
 
     private Task<Workora.Shared.Responses.ApiResponse<Workora.Application.Features.Loans.DTOs.LoanDto>> WithdrawLoan() =>
-        new WithdrawLoanCommandHandler(_loans.Object, _self.Object, _unitOfWork.Object).Handle(new WithdrawLoanCommand(6), CancellationToken.None);
+        new WithdrawLoanCommandHandler(_loans.Object, _self.Object, _unitOfWork.Object, new FakeEntityIdResolver()).Handle(new WithdrawLoanCommand(FakeEntityIdResolver.Uuid(6)), CancellationToken.None);
 
     [Fact]
     public async Task A_pending_loan_request_is_withdrawn()

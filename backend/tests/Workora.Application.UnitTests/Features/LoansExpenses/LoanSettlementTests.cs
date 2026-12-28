@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.Handlers;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -60,10 +61,10 @@ public class LoanSettlementTests
     }
 
     private SettleLoanCommandHandler Handler() =>
-        new(_loans.Object, _self.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _user.Object);
+        new(_loans.Object, _self.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, _user.Object, new FakeEntityIdResolver());
 
     private static SettleLoanCommand Settle(LoanClosureKind kind = LoanClosureKind.PaidOff, DateOnly? on = null) =>
-        new(70, kind, on ?? new DateOnly(2026, 6, 5), "Paid by bank transfer");
+        new(FakeEntityIdResolver.Uuid(70), kind, on ?? new DateOnly(2026, 6, 5), "Paid by bank transfer");
 
     [Fact]
     public async Task Only_finance_closes_a_loan_early()

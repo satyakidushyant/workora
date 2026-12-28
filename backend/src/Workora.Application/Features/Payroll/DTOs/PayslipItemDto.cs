@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Payroll.DTOs;
 /// DTO representing a line item on a payslip.
 /// </summary>
 public record PayslipItemDto(
-    int Id,
+    Guid Id,
     string ComponentName,
     string ComponentCode,
     ComponentType Type,

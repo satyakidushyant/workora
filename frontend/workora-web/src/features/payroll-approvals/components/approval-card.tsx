@@ -25,7 +25,7 @@ function StepIcon({ status }: { status: ApprovalStep['status'] }) {
 const statusTone = { Signed: 'success', Waiting: 'warning', Later: 'neutral' } as const;
 
 /** A run's approval chain: each level with who signed, the level waiting, sending back, and the history. */
-export function ApprovalCard({ runId, period, approvals, onChanged }: { runId: number; period: string; approvals: RunApprovals; onChanged: () => Promise<unknown> }) {
+export function ApprovalCard({ runId, period, approvals, onChanged }: { runId: string; period: string; approvals: RunApprovals; onChanged: () => Promise<unknown> }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);

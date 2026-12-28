@@ -11,8 +11,8 @@ export const salaryRevisionsService = {
     unwrap(await api.get<ApiResponse<SalaryRevisionList>>(base, { params: status ? { status } : undefined })),
   options: async () => unwrap(await api.get<ApiResponse<SalaryRevisionOptions>>(`${base}/options`)),
   propose: async (input: ProposeSalaryRevisionInput) => unwrap(await api.post<ApiResponse<SalaryRevision>>(base, input)),
-  forward: async (id: number, note?: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/forward`, { note })),
-  approve: async (id: number, note?: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/approve`, { note })),
-  reject: async (id: number, reason: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/reject`, { reason })),
-  cancel: async (id: number) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/cancel`, {})),
+  forward: async (id: string, note?: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/forward`, { note })),
+  approve: async (id: string, note?: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/approve`, { note })),
+  reject: async (id: string, reason: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/reject`, { reason })),
+  cancel: async (id: string) => unwrap(await api.post<ApiResponse<SalaryRevision>>(`${base}/${id}/cancel`, {})),
 };

@@ -5,13 +5,13 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.Payheads.DTOs;
 
 /// <summary>A payhead with how many salary structures use it and what the caller may do.</summary>
-public sealed record PayheadDto(int Id, string Code, string Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
+public sealed record PayheadDto(Guid Id, string Code, string Name, ComponentType Type, PayheadCategory Category, CalculationType CalculationType,
     decimal DefaultValue, bool IsTaxable, bool IsActive, bool IsStatutory, int UsedIn, bool CanChangeCode, bool CanDelete, string? Formula,
     bool IsPfWage, bool IsEsiWage)
 {
     /// <summary>Maps a payhead.</summary>
     public static PayheadDto From(Payhead p, int usedIn, bool canManage) =>
-        new(p.Id, p.Code, p.Name, p.Type, p.Category, p.CalculationType, p.DefaultValue, p.IsTaxable, p.IsActive, PayheadRules.IsStatutory(p.Code),
+        new(p.Uuid, p.Code, p.Name, p.Type, p.Category, p.CalculationType, p.DefaultValue, p.IsTaxable, p.IsActive, PayheadRules.IsStatutory(p.Code),
             usedIn, canManage && usedIn == 0, canManage && usedIn == 0, p.Formula, p.IsPfWage, p.IsEsiWage);
 }
 

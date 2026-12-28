@@ -110,9 +110,9 @@ public class ComplianceController : ControllerBase
     /// <param name="body">The verified amounts and remarks.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the declaration.</returns>
-    [HttpPost("declarations/{id:int}/verify")]
+    [HttpPost("declarations/{id:guid}/verify")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> VerifyDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> VerifyDeclaration(Guid id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewTaxDeclarationCommand(id, true, body?.Comments), cancellationToken);
 
     /// <summary>
@@ -122,9 +122,9 @@ public class ComplianceController : ControllerBase
     /// <param name="body">The verified amounts and remarks.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the declaration.</returns>
-    [HttpPost("declarations/{id:int}/reject")]
+    [HttpPost("declarations/{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> RejectDeclaration(int id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> RejectDeclaration(Guid id, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewTaxDeclarationCommand(id, false, body?.Comments), cancellationToken);
 
     /// <summary>
@@ -174,9 +174,9 @@ public class ComplianceController : ControllerBase
     /// <param name="proofId">The proof.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The declaration with its proofs.</returns>
-    [HttpDelete("declarations/mine/proofs/{proofId:int}")]
+    [HttpDelete("declarations/mine/proofs/{proofId:guid}")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
-    public async Task<ApiResponse<TaxDeclarationDto>> DeleteMyProof(int proofId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> DeleteMyProof(Guid proofId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteMyTaxProofCommand(proofId), cancellationToken);
 
     /// <summary>
@@ -185,10 +185,10 @@ public class ComplianceController : ControllerBase
     /// <param name="proofId">The proof.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("declarations/mine/proofs/{proofId:int}/file")]
+    [HttpGet("declarations/mine/proofs/{proofId:guid}/file")]
     [Authorize(Policy = PolicyNames.Payroll.Self)]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Png, ContentTypes.Jpeg)]
-    public async Task<IActionResult> GetMyProofFile(int proofId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetMyProofFile(Guid proofId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetMyTaxProofFileQuery(proofId), cancellationToken));
 
     /// <summary>
@@ -198,10 +198,10 @@ public class ComplianceController : ControllerBase
     /// <param name="proofId">The proof.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("declarations/{id:int}/proofs/{proofId:int}/file")]
+    [HttpGet("declarations/{id:guid}/proofs/{proofId:guid}/file")]
     [Authorize(Policy = PolicyNames.Compliance.View)]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Png, ContentTypes.Jpeg)]
-    public async Task<IActionResult> GetProofFile(int id, int proofId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetProofFile(Guid id, Guid proofId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetTaxProofFileQuery(id, proofId), cancellationToken));
 
     /// <summary>
@@ -212,9 +212,9 @@ public class ComplianceController : ControllerBase
     /// <param name="body">An optional comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The declaration with its proofs.</returns>
-    [HttpPost("declarations/{id:int}/proofs/{proofId:int}/verify")]
+    [HttpPost("declarations/{id:guid}/proofs/{proofId:guid}/verify")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> VerifyProof(int id, int proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> VerifyProof(Guid id, Guid proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewTaxProofCommand(id, proofId, true, body?.Comments), cancellationToken);
 
     /// <summary>
@@ -225,9 +225,9 @@ public class ComplianceController : ControllerBase
     /// <param name="body">Why it is not accepted.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The declaration with its proofs.</returns>
-    [HttpPost("declarations/{id:int}/proofs/{proofId:int}/reject")]
+    [HttpPost("declarations/{id:guid}/proofs/{proofId:guid}/reject")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> RejectProof(int id, int proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> RejectProof(Guid id, Guid proofId, [FromBody] ReviewTaxDeclarationRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewTaxProofCommand(id, proofId, false, body?.Comments), cancellationToken);
 
     /// <summary>
@@ -236,9 +236,9 @@ public class ComplianceController : ControllerBase
     /// <param name="id">The declaration.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The declaration with its proofs.</returns>
-    [HttpPost("declarations/{id:int}/proofs/close")]
+    [HttpPost("declarations/{id:guid}/proofs/close")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> CloseProofs(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> CloseProofs(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetTaxProofsClosedCommand(id, true), cancellationToken);
 
     /// <summary>
@@ -247,9 +247,9 @@ public class ComplianceController : ControllerBase
     /// <param name="id">The declaration.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The declaration with its proofs.</returns>
-    [HttpPost("declarations/{id:int}/proofs/reopen")]
+    [HttpPost("declarations/{id:guid}/proofs/reopen")]
     [Authorize(Policy = PolicyNames.Compliance.Manage)]
-    public async Task<ApiResponse<TaxDeclarationDto>> ReopenProofs(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TaxDeclarationDto>> ReopenProofs(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetTaxProofsClosedCommand(id, false), cancellationToken);
 
     #endregion

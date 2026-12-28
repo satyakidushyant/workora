@@ -169,7 +169,7 @@ public class OffCycleRunTests
 
         var result = await new ProcessPayrollRunCommandHandler(_payroll.Object, builder.Object, _unitOfWork.Object, _mapper, Mock.Of<IPayrollApprovalNotices>(),
             new FakeEntityIdResolver())
-            .Handle(new ProcessPayrollRunCommand(9), CancellationToken.None);
+            .Handle(new ProcessPayrollRunCommand(FakeEntityIdResolver.Uuid(9)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         builder.Verify(b => b.BuildAsync(It.IsAny<PayrollRun>(), It.IsAny<CancellationToken>()), Times.Never);

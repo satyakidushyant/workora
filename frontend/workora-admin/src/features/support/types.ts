@@ -40,7 +40,7 @@ export interface SupportLeaveRequest {
   startDate: string; endDate: string; daysCount: number; status: number;
 }
 export interface SupportPayrollRun {
-  uuid: string; periodMonth: number; periodYear: number; status: number; runType: number; totalEmployees: number; totalNetPay: number;
+  id: string; periodMonth: number; periodYear: number; status: number; runType: number; totalEmployees: number; totalNetPay: number;
 }
 
 export interface PageQuery {

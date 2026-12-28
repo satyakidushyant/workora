@@ -11,7 +11,7 @@ public class ReviewExpenseClaimCommandValidator : AbstractValidator<ReviewExpens
     /// <summary>Initializes validation rules.</summary>
     public ReviewExpenseClaimCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Action).IsInEnum();
         RuleFor(x => x.Reason).NotEmpty().When(x => x.Action == ExpenseReviewAction.Reject).WithMessage(ExpenseMessages.GiveReason);
         RuleFor(x => x.Reason).MaximumLength(500);

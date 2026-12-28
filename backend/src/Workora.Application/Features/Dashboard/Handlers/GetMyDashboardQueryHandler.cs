@@ -31,7 +31,7 @@ public class GetMyDashboardQueryHandler : IRequestHandler<GetMyDashboardQuery, A
 
         var d = await _analytics.GetEmployeeDashboardAsync(employee.Id, cancellationToken);
         var payslip = d.LatestPayslip is { } p
-            ? new MyLatestPayslipDto(p.Id, p.Year, p.Month, p.GrossSalary, p.TotalDeductions, p.NetSalary, p.PaymentStatus)
+            ? new MyLatestPayslipDto(p.Uuid, p.Year, p.Month, p.GrossSalary, p.TotalDeductions, p.NetSalary, p.PaymentStatus)
             : null;
         return ApiResponse<MyDashboardDto>.Success(new MyDashboardDto(payslip, new PendingApprovalsDto(d.PendingLeave, d.PendingExpenses, d.PendingLoans,
             d.PendingOvertime, d.PendingCorrections, d.PendingDeclarations, d.PendingTotal)));

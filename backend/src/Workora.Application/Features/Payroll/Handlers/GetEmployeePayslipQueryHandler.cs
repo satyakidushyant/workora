@@ -36,8 +36,9 @@ public class GetEmployeePayslipQueryHandler : IRequestHandler<GetEmployeePayslip
     public async Task<ApiResponse<PayslipDto>> Handle(GetEmployeePayslipQuery request, CancellationToken cancellationToken)
     {
         var employeeId = await _ids.IdOrNoMatchAsync<Employee>(request.EmployeeId, cancellationToken);
+        var runId = await _ids.IdOrNoMatchAsync<PayrollRun>(request.PayrollRunId, cancellationToken);
         var match = await _payslipRepository.GetFirstOrDefaultAsync(
-            p => p.PayrollRunId == request.PayrollRunId && p.EmployeeId == employeeId, cancellationToken);
+            p => p.PayrollRunId == runId && p.EmployeeId == employeeId, cancellationToken);
         var payslip = match == null ? null : await _payrollRepository.GetPayslipByIdAsync(match.Id, cancellationToken);
         if (payslip == null)
         {

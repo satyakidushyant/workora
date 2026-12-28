@@ -10,9 +10,11 @@ import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
 import { Alert, EmptyState, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
 import { Input } from '@workora/shared/components/ui/input';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { PayrollStatusBadge } from '@/features/payroll/components/payroll-status';
@@ -39,7 +41,7 @@ function downloadCsv(name: string, csv: string) {
   URL.revokeObjectURL(url);
 }
 
-function RunDetail({ id }: { id: number }) {
+function RunDetail({ id }: { id: string }) {
   const { data: run, error, isLoading, mutate } = usePayrollRun(id);
   const { data: approvals } = useRunApprovals(id);
   const refresh = useRefreshPayroll();
@@ -202,7 +204,7 @@ function RunDetail({ id }: { id: number }) {
           <DataTable
             columns={columns}
             rows={rows}
-            rowKey={(p) => p.uuid}
+            rowKey={(p) => p.id}
             onRowClick={setOpen}
             empty={<EmptyState title={search ? 'No matching payslips' : 'No payslips'} description={search ? undefined : 'Nobody employed this month has a salary assigned.'} />}
           />
@@ -229,5 +231,9 @@ function RunDetail({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.PayrollView}><RunDetail id={Number(id)} /></RequirePermission>;
+  return (
+    <RequirePermission permission={Permissions.PayrollView}>
+      {isUuid(id) ? <RunDetail id={id} /> : <LinkOutOfDate listHref="/app/payroll" listLabel="Payroll" />}
+    </RequirePermission>
+  );
 }

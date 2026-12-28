@@ -7,7 +7,7 @@ public sealed record PayslipIssuer(string Name, string? Address, string? Email, 
     string? LogoFileKey, string Currency, string? Tan = null, string? Gstin = null, string? PfEstablishmentCode = null, string? EsicEmployerCode = null);
 
 /// <summary>A payroll run whose payslips are being printed.</summary>
-public sealed record PayslipArchiveRun(int Id, int CompanyId, int PeriodYear, int PeriodMonth, PayrollStatus Status, PayrollRunType RunType, string? Reason,
+public sealed record PayslipArchiveRun(int Id, Guid Uuid, int CompanyId, int PeriodYear, int PeriodMonth, PayrollStatus Status, PayrollRunType RunType, string? Reason,
     PayslipIssuer Issuer);
 
 /// <summary>A line of a payslip.</summary>

@@ -74,22 +74,22 @@ public class PayheadHandlersTests
         _stored.Add(Head(1, "HRA", "House rent allowance"));
         _usage["HRA"] = 2;
 
-        var rename = await Handler().Handle(new UpdatePayheadCommand(1, "HRA_NEW", "House rent allowance", ComponentType.Earning,
+        var rename = await Handler().Handle(new UpdatePayheadCommand(_stored[0].Uuid, "HRA_NEW", "House rent allowance", ComponentType.Earning,
             PayheadCategory.Fixed, CalculationType.PercentageOfBasic, 50m), default);
         rename.Errors!.Single().Field.Should().Be("code");
 
-        var value = await Handler().Handle(new UpdatePayheadCommand(1, "hra", "House rent", ComponentType.Earning,
+        var value = await Handler().Handle(new UpdatePayheadCommand(_stored[0].Uuid, "hra", "House rent", ComponentType.Earning,
             PayheadCategory.Fixed, CalculationType.PercentageOfBasic, 50m), default);
         value.IsSuccess.Should().BeTrue();
         value.Data!.DefaultValue.Should().Be(50m);
         value.Data.UsedIn.Should().Be(2);
         value.Data.CanChangeCode.Should().BeFalse();
 
-        var remove = await Handler().Handle(new DeletePayheadCommand(1), default);
+        var remove = await Handler().Handle(new DeletePayheadCommand(_stored[0].Uuid), default);
         remove.Message.Should().Be(string.Format(PayheadMessages.InUseFormat, "House rent", 2));
         _stored.Should().ContainSingle();
 
-        var stop = await Handler().Handle(new SetPayheadActiveCommand(1, false), default);
+        var stop = await Handler().Handle(new SetPayheadActiveCommand(_stored[0].Uuid, false), default);
         stop.Data!.IsActive.Should().BeFalse();
     }
 
@@ -98,8 +98,8 @@ public class PayheadHandlersTests
     {
         _stored.Add(Head(1, "WFH", "Work from home"));
 
-        (await Handler().Handle(new DeletePayheadCommand(9), default)).Message.Should().Be(PayheadMessages.NotFound);
-        (await Handler().Handle(new DeletePayheadCommand(1), default)).Data.Should().BeTrue();
+        (await Handler().Handle(new DeletePayheadCommand(Guid.NewGuid()), default)).Message.Should().Be(PayheadMessages.NotFound);
+        (await Handler().Handle(new DeletePayheadCommand(_stored[0].Uuid), default)).Data.Should().BeTrue();
         _stored.Should().BeEmpty();
     }
 

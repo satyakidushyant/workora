@@ -17,9 +17,9 @@ public static class PayslipPdf
     private const float Bottom = SimplePdf.PageHeight - 60f;
     private static readonly CultureInfo India = CultureInfo.GetCultureInfo("en-IN");
 
-    /// <summary>"payslip-2026-11-e001-asha-rao.pdf"; off-cycle runs add their id.</summary>
+    /// <summary>"payslip-2026-11-e001-asha-rao.pdf"; off-cycle runs add the start of their uuid.</summary>
     public static string FileName(PayslipArchiveRun run, PayslipArchiveSlip slip) =>
-        $"payslip-{run.PeriodYear}-{run.PeriodMonth:D2}" + (run.RunType == PayrollRunType.OffCycle ? $"-off-cycle-{run.Id}" : "") + "-"
+        $"payslip-{run.PeriodYear}-{run.PeriodMonth:D2}" + (run.RunType == PayrollRunType.OffCycle ? $"-off-cycle-{run.Uuid.ToString("N")[..8]}" : "") + "-"
         + Path.GetFileNameWithoutExtension(PayslipArchive.FileName(slip, new HashSet<string>())) + ".pdf";
 
     /// <summary>"Rs. 1,23,456.00" for rupees, else "USD 1,23,456.00".</summary>

@@ -74,7 +74,7 @@ public static class StatutoryRules
         return new StatutoryReportDto(
             month,
             year,
-            run?.Id,
+            run?.Uuid,
             run?.Status,
             final,
             rows.Count,
@@ -122,7 +122,7 @@ public static class StatutoryRules
         var (epsWages, eps, difference) = pfEmployee > 0 ? EmployerPf(epfWages) : (0m, 0m, 0m);
 
         return new StatutoryRowDto(
-            payslip.Id,
+            payslip.Uuid,
             employee?.Uuid ?? Guid.Empty,
             payslip.EmployeeCode,
             payslip.EmployeeName,

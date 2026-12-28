@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.Payroll.Commands;
@@ -22,11 +23,13 @@ public sealed class SendBackPayrollRunCommandHandler : IRequestHandler<SendBackP
     private readonly INotifier _notifier;
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the <see cref="SendBackPayrollRunCommandHandler"/> class.</summary>
     public SendBackPayrollRunCommandHandler(IPayrollRepository runs, IPayrollApprovalRepository approvals, IPayrollApprovalLoader loader, INotifier notifier,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _runs = runs;
         _approvals = approvals;
         _loader = loader;
@@ -38,7 +41,7 @@ public sealed class SendBackPayrollRunCommandHandler : IRequestHandler<SendBackP
     /// <inheritdoc />
     public async Task<ApiResponse<PayrollRunApprovalsDto>> Handle(SendBackPayrollRunCommand request, CancellationToken cancellationToken)
     {
-        var run = await _runs.GetByIdAsync(request.Id, cancellationToken);
+        var run = await _runs.GetByIdAsync(await _ids.IdOrNoMatchAsync<PayrollRun>(request.Id, cancellationToken), cancellationToken);
         if (run == null) return ApiResponse<PayrollRunApprovalsDto>.Fail(PayrollMessages.RunNotFound);
         if (run.Status != PayrollStatus.Calculated) return ApiResponse<PayrollRunApprovalsDto>.Fail(PayrollApprovalMessages.OnlyCalculated);
 
@@ -58,7 +61,7 @@ public sealed class SendBackPayrollRunCommandHandler : IRequestHandler<SendBackP
         await _notifier.NotifyAsync(NotificationRecipients.PermissionHolders(PolicyNames.Payroll.Manage, run.CompanyId),
             new NotificationContent(PayrollApprovalMessages.SentBackTitle,
                 string.Format(PayrollApprovalMessages.SentBackFormat, PayrollApprovalView.MonthName(run), me.Name, reason),
-                NotificationType.Warning, $"/app/payroll/runs/{run.Id}"), cancellationToken);
+                NotificationType.Warning, PayrollApprovalNotices.RunUrl(run)), cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         return ApiResponse<PayrollRunApprovalsDto>.Success(await _loader.ViewAsync(run, cancellationToken), PayrollApprovalMessages.SentBack);

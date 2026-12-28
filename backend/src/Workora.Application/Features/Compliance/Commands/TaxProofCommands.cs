@@ -11,10 +11,10 @@ public record AddMyTaxProofCommand(int FinancialYearStart, TaxProofSection Secti
     : IRequest<ApiResponse<TaxDeclarationDto>>;
 
 /// <summary>The signed-in employee takes back a proof Finance has not checked yet.</summary>
-public record DeleteMyTaxProofCommand(int ProofId) : IRequest<ApiResponse<TaxDeclarationDto>>;
+public record DeleteMyTaxProofCommand(Guid ProofId) : IRequest<ApiResponse<TaxDeclarationDto>>;
 
 /// <summary>Finance verifies a proof or rejects it with a reason.</summary>
-public record ReviewTaxProofCommand(int DeclarationId, int ProofId, bool Accept, string? Comments) : IRequest<ApiResponse<TaxDeclarationDto>>;
+public record ReviewTaxProofCommand(Guid DeclarationId, Guid ProofId, bool Accept, string? Comments) : IRequest<ApiResponse<TaxDeclarationDto>>;
 
 /// <summary>Finance closes proof checking of a declaration (tax then follows the verified proofs) or opens it again.</summary>
-public record SetTaxProofsClosedCommand(int DeclarationId, bool Close) : IRequest<ApiResponse<TaxDeclarationDto>>;
+public record SetTaxProofsClosedCommand(Guid DeclarationId, bool Close) : IRequest<ApiResponse<TaxDeclarationDto>>;
