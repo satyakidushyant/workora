@@ -24,6 +24,9 @@ export const ComplianceMessages = {
   ProofRejected: 'Proof rejected',
   ProofCheckingClosed: 'Proof checking closed',
   ProofCheckingReopened: 'Proof checking reopened',
+  EarlierTaxAboveIncome: 'Tax cannot be more than the salary it was deducted from',
+  DeclarationReopened: 'Declaration reopened',
+  EmployeeCanChangeIt: 'The employee has been told and can change it.',
   VerifyDeclarationFirst: 'Verify the declaration first',
   CheckEveryProofFirst: 'Check every proof first',
 } as const;

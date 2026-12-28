@@ -92,6 +92,11 @@ public class Payslip : TenantAuditableEntity
     /// </summary>
     public decimal? EsiWages { get; private set; }
 
+    /// <summary>
+    /// Pay from components marked not taxable, left out of taxable income; null on payslips calculated before it was kept.
+    /// </summary>
+    public decimal? NonTaxablePay { get; private set; }
+
     private Payslip() { }
 
     /// <summary>
@@ -109,7 +114,8 @@ public class Payslip : TenantAuditableEntity
         decimal? paidDays = null,
         decimal? lopDays = null,
         decimal? pfWages = null,
-        decimal? esiWages = null)
+        decimal? esiWages = null,
+        decimal? nonTaxablePay = null)
     {
         var payslip = new Payslip
         {
@@ -124,6 +130,7 @@ public class Payslip : TenantAuditableEntity
             LopDays = lopDays,
             PfWages = pfWages,
             EsiWages = esiWages,
+            NonTaxablePay = nonTaxablePay,
             PaymentStatus = PaymentStatus.Pending,
             IsActive = true
         };

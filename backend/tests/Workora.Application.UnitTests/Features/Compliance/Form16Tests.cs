@@ -65,7 +65,7 @@ public class Form16Tests
         new PayslipIssuer("Acme India", "1 MG Road, Pune", null, null, null, "ABCDE1234F", null, null, "INR", "PNEA12345B"),
         "Asha Rao", "E001", "AAAPR1234C", 2026, new DateOnly(2026, 6, 15), new DateOnly(2027, 3, 31),
         new[] { (300_000m, 20_000m), (450_000m, 30_000m), (450_000m, 30_000m), (600_000m, 40_000m) },
-        720_000m, 288_000m, IncomeTax.Compute(regime, Year, new IncomeTax.Declared(150_000m, 25_000m, 360_000m, 0m, 0m)), deducted, through);
+        Year, IncomeTax.Compute(regime, Year, new IncomeTax.Declared(150_000m, 25_000m, 360_000m, 0m, 0m)), deducted, 0m, through);
 
     [Fact]
     public void Part_a_and_part_b_show_the_employer_the_quarters_and_the_computation()

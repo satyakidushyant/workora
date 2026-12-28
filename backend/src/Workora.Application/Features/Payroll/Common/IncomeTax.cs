@@ -52,28 +52,68 @@ public static class IncomeTax
         (250_000m, 0m), (500_000m, 0.05m), (1_000_000m, 0.20m), (decimal.MaxValue, 0.30m),
     };
 
-    /// <summary>A year's (or a month's) pay: wages (gross less reimbursements), basic, HRA and professional tax.</summary>
-    public sealed record Pay(decimal Wages, decimal Basic, decimal Hra, decimal ProfessionalTax)
+    /// <summary>The leave travel allowance component code.</summary>
+    public const string LtaCode = "LTA";
+
+    /// <summary>The part of the basic that counts for the HRA exemption outside the cities named by law.</summary>
+    public const decimal HraRateElsewhere = 0.40m;
+
+    /// <summary>The part of the basic that counts for the HRA exemption in the cities named by law.</summary>
+    public const decimal HraRateInCity = 0.50m;
+
+    /// <summary>The first tax year in which Bengaluru, Hyderabad, Pune and Ahmedabad count as such cities.</summary>
+    public const int MoreHraCitiesFrom = 2026;
+
+    // Where the surcharge starts or rises; just above each, tax with surcharge grows by no more than the income (marginal relief).
+    private static readonly decimal[] SurchargeSteps = { 50_000_000m, 20_000_000m, 10_000_000m, 5_000_000m };
+
+    /// <summary>
+    /// A year's (or a month's) pay: wages (gross less reimbursements), basic, HRA, professional tax, and the part of the wages from
+    /// components marked not taxable.
+    /// </summary>
+    public sealed record Pay(decimal Wages, decimal Basic, decimal Hra, decimal ProfessionalTax, decimal NonTaxable = 0m)
     {
         /// <summary>Nothing paid.</summary>
         public static readonly Pay None = new(0m, 0m, 0m, 0m);
 
         /// <summary>Adds two amounts of pay.</summary>
-        public Pay Plus(Pay other) => new(Wages + other.Wages, Basic + other.Basic, Hra + other.Hra, ProfessionalTax + other.ProfessionalTax);
+        public Pay Plus(Pay other) => new(Wages + other.Wages, Basic + other.Basic, Hra + other.Hra, ProfessionalTax + other.ProfessionalTax,
+            NonTaxable + other.NonTaxable);
 
         /// <summary>This pay times a number of months.</summary>
-        public Pay Times(int months) => new(Wages * months, Basic * months, Hra * months, ProfessionalTax * months);
+        public Pay Times(int months) => new(Wages * months, Basic * months, Hra * months, ProfessionalTax * months, NonTaxable * months);
     }
 
-    /// <summary>What the employee declared for the year (used under the old regime).</summary>
-    public sealed record Declared(decimal Section80C, decimal Section80D, decimal RentPaid, decimal HomeLoanInterest, decimal Other);
+    /// <summary>
+    /// What the employee declared for the year. The deductions, the rent and the HRA rate of the city they rent in are used under the
+    /// old regime; pay and tax from an earlier employer of the year under both.
+    /// </summary>
+    public sealed record Declared(decimal Section80C, decimal Section80D, decimal RentPaid, decimal HomeLoanInterest, decimal Other,
+        decimal HraRate = HraRateElsewhere, decimal EarlierIncome = 0m, decimal EarlierTax = 0m);
+
+    /// <summary>
+    /// True when a component's pay is left out of taxable income: an earning marked not taxable. HRA and LTA are never left out by the
+    /// mark, as their exemption depends on the rent paid and on proof of travel.
+    /// </summary>
+    public static bool IsLeftOut(PayrollCalculator.ComponentInput component) =>
+        component is { Type: ComponentType.Earning, IsTaxable: false }
+        && !string.Equals(component.Code, HraCode, StringComparison.OrdinalIgnoreCase)
+        && !string.Equals(component.Code, LtaCode, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The part of the basic that counts for the HRA exemption when renting in <paramref name="city"/> in a tax year.</summary>
+    public static decimal HraRate(RentCity? city, int financialYear) => city switch
+    {
+        RentCity.Delhi or RentCity.Mumbai or RentCity.Kolkata or RentCity.Chennai => HraRateInCity,
+        RentCity.Bengaluru or RentCity.Hyderabad or RentCity.Pune or RentCity.Ahmedabad when financialYear >= MoreHraCitiesFrom => HraRateInCity,
+        _ => HraRateElsewhere
+    };
 
     /// <summary>The months left in the financial year, this one included (April 12 ... March 1).</summary>
     public static int MonthsLeft(int month) => month >= 4 ? 16 - month : 4 - month;
 
-    /// <summary>The HRA exemption: the least of HRA received, rent less 10% of basic, and 40% of basic.</summary>
-    public static decimal HraExemption(decimal hra, decimal basic, decimal rentPaid) =>
-        Math.Max(0m, Math.Min(hra, Math.Min(rentPaid - 0.10m * basic, 0.40m * basic)));
+    /// <summary>The HRA exemption: the least of HRA received, rent less 10% of basic, and 40% (or the city's 50%) of basic.</summary>
+    public static decimal HraExemption(decimal hra, decimal basic, decimal rentPaid, decimal rate = HraRateElsewhere) =>
+        Math.Max(0m, Math.Min(hra, Math.Min(rentPaid - 0.10m * basic, rate * basic)));
 
     /// <summary>A year's income tax worked out line by line, as Form 16 Part B shows it.</summary>
     public sealed record Computation(
@@ -91,10 +131,12 @@ public static class IncomeTax
         decimal Rebate,
         decimal Surcharge,
         decimal Cess,
-        decimal Total)
+        decimal Total,
+        decimal NonTaxable = 0m,
+        decimal EarlierIncome = 0m)
     {
-        /// <summary>Income under the head "Salaries": wages less the HRA exemption, standard deduction and professional tax.</summary>
-        public decimal Salaries => Math.Max(0m, Wages - HraExemption - StandardDeduction - ProfessionalTax);
+        /// <summary>Income under the head "Salaries": taxable wages and an earlier employer's pay less the HRA exemption, standard deduction and professional tax.</summary>
+        public decimal Salaries => Math.Max(0m, Wages - NonTaxable + EarlierIncome - HraExemption - StandardDeduction - ProfessionalTax);
     }
 
     /// <summary>The regime and declared amounts that count for a year: the declaration's unless it was rejected (then the new regime).</summary>
@@ -108,16 +150,19 @@ public static class IncomeTax
         // Once Finance closes proof checking, only what the verified proofs show counts (FR-29.5).
         return (declaration.Regime, new Declared(declaration.AllowedFor(TaxProofSection.Section80C), declaration.AllowedFor(TaxProofSection.Section80D),
             declaration.AllowedFor(TaxProofSection.Rent), declaration.AllowedFor(TaxProofSection.HomeLoanInterest),
-            declaration.AllowedFor(TaxProofSection.Other)));
+            declaration.AllowedFor(TaxProofSection.Other), HraRate(declaration.RentCity, declaration.FinancialYearStart),
+            declaration.PreviousEmployerIncome, declaration.PreviousEmployerTax));
     }
 
     /// <summary>The year's tax worked out from its pay and declaration.</summary>
     public static Computation Compute(TaxRegime regime, Pay year, Declared? declared)
     {
+        var earlier = Math.Max(0m, declared?.EarlierIncome ?? 0m);
+        var salary = Math.Max(0m, year.Wages - year.NonTaxable) + earlier;
         decimal hra = 0m, standard, pt = 0m, home = 0m, c80 = 0m, d80 = 0m, other = 0m;
         if (regime != TaxRegime.Old)
         {
-            standard = Math.Min(NewStandardDeduction, Math.Max(0m, year.Wages));
+            standard = Math.Min(NewStandardDeduction, salary);
         }
         else
         {
@@ -128,12 +173,12 @@ public static class IncomeTax
             d80 = Math.Min(Math.Max(d.Section80D, 0m), Section80DLimit);
             home = Math.Min(Math.Max(d.HomeLoanInterest, 0m), HomeLoanInterestLimit);
             other = Math.Max(d.Other, 0m);
-            hra = HraExemption(year.Hra, year.Basic, d.RentPaid);
+            hra = HraExemption(year.Hra, year.Basic, d.RentPaid, d.HraRate);
         }
 
-        var taxable = Math.Max(0m, year.Wages - (standard + pt + c80 + d80 + home + other + hra));
+        var taxable = Math.Max(0m, salary - (standard + pt + c80 + d80 + home + other + hra));
         var (slab, rebate, surcharge, cess, total) = TaxParts(regime, taxable);
-        return new Computation(regime, year.Wages, hra, standard, pt, home, c80, d80, other, taxable, slab, rebate, surcharge, cess, total);
+        return new Computation(regime, year.Wages, hra, standard, pt, home, c80, d80, other, taxable, slab, rebate, surcharge, cess, total, year.NonTaxable, earlier);
     }
 
     /// <summary>The year's taxable income under the regime.</summary>
@@ -146,20 +191,8 @@ public static class IncomeTax
     public static (decimal SlabTax, decimal Rebate, decimal Surcharge, decimal Cess, decimal Total) TaxParts(TaxRegime regime, decimal taxable)
     {
         var slabs = regime == TaxRegime.Old ? OldSlabs : NewSlabs;
-        var tax = 0m;
-        var lower = 0m;
-        foreach (var (upTo, rate) in slabs)
-        {
-            if (taxable <= lower)
-            {
-                break;
-            }
-
-            tax += (Math.Min(taxable, upTo) - lower) * rate;
-            lower = upTo;
-        }
-
-        var slab = tax;
+        var slab = SlabTax(slabs, taxable);
+        var tax = slab;
 
         // Section 87A: no tax up to 12 lakh (new) or 5 lakh (old); just above 12 lakh the tax never exceeds the excess.
         if (regime == TaxRegime.Old)
@@ -175,8 +208,33 @@ public static class IncomeTax
         }
 
         var surcharge = tax * SurchargeRate(regime, taxable);
+        var step = SurchargeSteps.FirstOrDefault(s => taxable > s);
+        if (step > 0m)
+        {
+            var atStep = SlabTax(slabs, step) * (1m + SurchargeRate(regime, step));
+            surcharge = Math.Min(surcharge, Math.Max(0m, atStep + (taxable - step) - tax));
+        }
+
         var cess = (tax + surcharge) * CessRate;
         return (slab, slab - tax, surcharge, cess, Math.Round(tax + surcharge + cess, 0, MidpointRounding.AwayFromZero));
+    }
+
+    private static decimal SlabTax((decimal UpTo, decimal Rate)[] slabs, decimal taxable)
+    {
+        var tax = 0m;
+        var lower = 0m;
+        foreach (var (upTo, rate) in slabs)
+        {
+            if (taxable <= lower)
+            {
+                break;
+            }
+
+            tax += (Math.Min(taxable, upTo) - lower) * rate;
+            lower = upTo;
+        }
+
+        return tax;
     }
 
     /// <summary>The surcharge rate by taxable income (capped at 25% under the new regime).</summary>
@@ -203,6 +261,7 @@ public static class IncomeTax
         var left = MonthsLeft(month);
         var year = paidSoFar.Plus(thisMonth.Times(left));
         var tax = AnnualTax(regime, Taxable(regime, year, declared));
-        return Math.Max(0m, Math.Round((tax - deductedSoFar) / left, 0, MidpointRounding.AwayFromZero));
+        var deducted = deductedSoFar + Math.Max(0m, declared?.EarlierTax ?? 0m);
+        return Math.Max(0m, Math.Round((tax - deducted) / left, 0, MidpointRounding.AwayFromZero));
     }
 }

@@ -8,7 +8,7 @@ import { toast } from '@workora/shared/store/toast.store';
 import { Card, CardBody, CardHeader, DefinitionList } from '@workora/shared/components/ui/card';
 import { formatMoney, periodLabel } from '@/features/payroll/format';
 import { financialYearLabel } from '../format';
-import { TaxRegime, type TdsStatement } from '../types';
+import { ELSEWHERE, RentCity, TaxRegime, type TdsStatement } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
 
 const money = (v: number) => <span className="tabular-nums">{formatMoney(v)}</span>;
@@ -88,8 +88,13 @@ export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsSta
               { label: 'Section 80C', value: money(d.section80C) },
               { label: 'Section 80D', value: money(d.section80D) },
               { label: 'Rent paid in the year', value: money(d.rentPaidAnnual) },
+              ...(d.rentPaidAnnual > 0 ? [{ label: 'City rented in', value: d.rentCity ? RentCity[d.rentCity] : ELSEWHERE }] : []),
               { label: 'Home loan interest', value: money(d.homeLoanInterest) },
               { label: 'Other deductions', value: money(d.otherDeductions) },
+              ...(d.previousEmployerIncome > 0 ? [
+                { label: 'Salary from an earlier employer', value: money(d.previousEmployerIncome) },
+                { label: 'Tax they deducted', value: money(d.previousEmployerTax) },
+              ] : []),
             ]} />
           )}
         </CardBody>

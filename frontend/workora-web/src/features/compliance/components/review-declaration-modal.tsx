@@ -15,7 +15,7 @@ import { financialYearLabel } from '../format';
 import { useRefreshCompliance } from '../hooks/useCompliance';
 import { rejectSchema, type RejectForm } from '../schemas/compliance.schema';
 import { complianceService as svc } from '../services/compliance.service';
-import { TaxRegime, type TaxDeclaration } from '../types';
+import { ELSEWHERE, RentCity, TaxRegime, type TaxDeclaration } from '../types';
 import { DeclarationStatusBadge } from './declaration-status';
 import { ProofChecks } from './tax-proofs';
 import { ComplianceMessages } from '@/features/compliance/messages';
@@ -29,7 +29,7 @@ export function ReviewDeclarationModal({ declaration, canReview, onOpenChange }:
   const [current, setCurrent] = useState<TaxDeclaration | null>(declaration);
   useEffect(() => setCurrent(declaration), [declaration]);
   const d = current?.id === declaration?.id ? current : declaration;
-  const [busy, setBusy] = useState<'verify' | null>(null);
+  const [busy, setBusy] = useState<'verify' | 'reopen' | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<RejectForm>({ resolver: zodResolver(rejectSchema) });
 
@@ -55,6 +55,20 @@ export function ReviewDeclarationModal({ declaration, canReview, onOpenChange }:
     }
   };
 
+  const reopen = async () => {
+    setBusy('reopen');
+    setFormError(null);
+    try {
+      setCurrent(await svc.reopen(d.id));
+      toast.success(ComplianceMessages.DeclarationReopened, ComplianceMessages.EmployeeCanChangeIt);
+      await refresh();
+    } catch (e) {
+      setFormError(ApiError.from(e).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const reject = async (v: RejectForm) => {
     setFormError(null);
     try {
@@ -73,7 +87,12 @@ export function ReviewDeclarationModal({ declaration, canReview, onOpenChange }:
       footer={pending ? <>
         <Button type="submit" form="reject-decl" variant="secondary" loading={isSubmitting}>Send back</Button>
         <Button onClick={verify} loading={busy === 'verify'}>Verify</Button>
-      </> : <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>}>
+      </> : <>
+        {canReview && d.status === 2 && !d.proofsClosedAt && (
+          <Button variant="secondary" onClick={reopen} loading={busy === 'reopen'}>Reopen for the employee</Button>
+        )}
+        <Button variant="secondary" onClick={() => onOpenChange(false)}>Close</Button>
+      </>}>
       <div className="space-y-4">
         {formError && <Alert tone="danger" title={formError} />}
         <DefinitionList items={[
@@ -82,8 +101,13 @@ export function ReviewDeclarationModal({ declaration, canReview, onOpenChange }:
           { label: 'Section 80C', value: <span className="tabular-nums">{formatMoney(d.section80C)}</span> },
           { label: 'Section 80D', value: <span className="tabular-nums">{formatMoney(d.section80D)}</span> },
           { label: 'Rent paid in the year', value: <span className="tabular-nums">{formatMoney(d.rentPaidAnnual)}</span> },
+          ...(d.rentPaidAnnual > 0 ? [{ label: 'City rented in', value: d.rentCity ? RentCity[d.rentCity] : ELSEWHERE }] : []),
           { label: 'Home loan interest', value: <span className="tabular-nums">{formatMoney(d.homeLoanInterest)}</span> },
           { label: 'Other deductions', value: <span className="tabular-nums">{formatMoney(d.otherDeductions)}</span> },
+          ...(d.previousEmployerIncome > 0 ? [
+            { label: 'Salary from an earlier employer', value: <span className="tabular-nums">{formatMoney(d.previousEmployerIncome)}</span> },
+            { label: 'Tax they deducted', value: <span className="tabular-nums">{formatMoney(d.previousEmployerTax)}</span> },
+          ] : []),
         ]} />
         {d.reviewerComments && <Alert tone="info" title="Reviewer comment">{d.reviewerComments}</Alert>}
         <ProofChecks declaration={d} canReview={canReview} onChange={setCurrent} />

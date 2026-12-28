@@ -22,6 +22,7 @@ export const PayheadMessages = {
   Value: 'Usual value',
   Taxable: 'Taxable',
   NotTaxable: 'Not taxable',
+  TaxableHint: 'Pay that is not ticked is left out of income tax under both regimes, so untick it only for tax-free pay. HRA and LTA are always taxed as salary; HRA is exempted from the rent people declare.',
   Statutory: 'Read by compliance returns',
   StatutoryNote: 'PF, ESI, PT and TDS are the codes compliance returns read; keep them as deductions.',
   Stopped: 'Not offered',

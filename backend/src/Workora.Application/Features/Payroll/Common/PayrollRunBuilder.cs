@@ -163,7 +163,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             }
 
             var components = assignment.SalaryStructure.Components
-                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula, c.IsPfWage, c.IsEsiWage));
+                .Select(c => new PayrollCalculator.ComponentInput(c.Name, c.Code, c.Type, c.CalculationType, c.DefaultValue, c.Formula, c.IsPfWage, c.IsEsiWage, c.IsTaxable));
             var lop = Math.Min(lossOfPay.GetValueOrDefault(emp.Id), employedDays);
             var paidDays = employedDays - lop;
             var result = PayrollCalculator.Calculate(assignment.BaseSalary, components, paidDays, daysInMonth);
@@ -199,7 +199,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                     adjusted.Gross - adjusted.Reimbursement,
                     items.Where(i => i.ComponentCode == IncomeTax.BasicCode).Sum(i => i.Amount),
                     items.Where(i => i.ComponentCode == IncomeTax.HraCode).Sum(i => i.Amount),
-                    items.Where(i => i.ComponentCode == ProfessionalTax.Code).Sum(i => i.Amount)), cancellationToken);
+                    items.Where(i => i.ComponentCode == ProfessionalTax.Code).Sum(i => i.Amount),
+                    result.NonTaxable), cancellationToken);
                 if (tds > 0)
                 {
                     items.Add(PayslipItem.Create(0, IncomeTax.Name, IncomeTax.Code, ComponentType.Deduction, tds));
@@ -221,7 +222,8 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 lop,
                 result.PfWages,
                 // Overtime, arrears, encashment and the like are ESI wages too; reimbursements are not.
-                result.EsiWages + Math.Max(0m, adjusted.Gross - result.Gross - adjusted.Reimbursement)));
+                result.EsiWages + Math.Max(0m, adjusted.Gross - result.Gross - adjusted.Reimbursement),
+                result.NonTaxable));
         }
 
         return new Calculation(payslips, outcomes, open, withoutSalary);
@@ -236,11 +238,10 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                 employeeId, from, run.PeriodYear * 12 + run.PeriodMonth - 1, cancellationToken))
             .Where(p => p.PayrollRunId != run.Id && p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
             .ToList();
-        var paid = earlier.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(new IncomeTax.Pay(
-            StatutoryRules.Wages(p),
-            StatutoryRules.Amount(p, IncomeTax.BasicCode),
-            StatutoryRules.Amount(p, IncomeTax.HraCode),
-            StatutoryRules.Amount(p, ProfessionalTax.Code))));
+        // Pay from the person's earlier record in another company of the organization counts too (a move during the year).
+        earlier.AddRange((await _payrollRepository.GetEarlierRecordPayslipsAsync(employeeId, from, run.PeriodYear * 12 + run.PeriodMonth, cancellationToken))
+            .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed));
+        var paid = earlier.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(StatutoryRules.TaxPay(p)));
         var deducted = earlier.Sum(p => StatutoryRules.Amount(p, IncomeTax.Code));
 
         var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employeeId, year, cancellationToken));

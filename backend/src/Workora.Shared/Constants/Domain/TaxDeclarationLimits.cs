@@ -17,6 +17,9 @@ public static class TaxDeclarationLimits
     /// <summary>Upper bound for rent and other amounts, to catch typing mistakes.</summary>
     public const decimal Other = 10000000m;
 
+    /// <summary>Upper bound for pay from an earlier employer, to catch typing mistakes.</summary>
+    public const decimal PreviousEmployer = 1000000000m;
+
     /// <summary>Proofs one declaration may have (FR-29.5).</summary>
     public const int MaxProofs = 20;
 

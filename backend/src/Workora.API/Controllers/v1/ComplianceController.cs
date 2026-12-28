@@ -205,6 +205,17 @@ public class ComplianceController : ControllerBase
         => this.ToFileResult(await _mediator.Send(new GetTaxProofFileQuery(id, proofId), cancellationToken));
 
     /// <summary>
+    /// Reopens a verified declaration so the employee can change it (a new rent city, pay from an earlier employer), which they are told.
+    /// </summary>
+    /// <param name="id">The declaration.</param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The declaration.</returns>
+    [HttpPost("declarations/{id:guid}/reopen")]
+    [Authorize(Policy = PolicyNames.Compliance.Manage)]
+    public async Task<ApiResponse<TaxDeclarationDto>> ReopenDeclaration(Guid id, CancellationToken cancellationToken = default)
+        => await _mediator.Send(new ReopenTaxDeclarationCommand(id), cancellationToken);
+
+    /// <summary>
     /// Verifies a proof. Nobody checks their own.
     /// </summary>
     /// <param name="id">The declaration.</param>

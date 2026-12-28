@@ -15,4 +15,7 @@ public record SubmitMyTaxDeclarationCommand(
     decimal Section80D,
     decimal RentPaidAnnual,
     decimal HomeLoanInterest,
-    decimal OtherDeductions) : IRequest<ApiResponse<TaxDeclarationDto>>;
+    decimal OtherDeductions,
+    RentCity? RentCity = null,
+    decimal PreviousEmployerIncome = 0m,
+    decimal PreviousEmployerTax = 0m) : IRequest<ApiResponse<TaxDeclarationDto>>;

@@ -25,4 +25,7 @@ public record TaxDeclarationDto(
     IReadOnlyList<TaxProofDto> Proofs,
     IReadOnlyList<TaxProofSectionDto> Sections,
     int ProofsPending,
-    DateTimeOffset? ProofsClosedAt);
+    DateTimeOffset? ProofsClosedAt,
+    RentCity? RentCity,
+    decimal PreviousEmployerIncome,
+    decimal PreviousEmployerTax);

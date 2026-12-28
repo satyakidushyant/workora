@@ -16,6 +16,12 @@ public static class ComplianceMessages
     public const string TaxDeclarationLocked = "This declaration has been verified and can no longer be changed.";
     public const string TaxDeclarationVerified = "Tax declaration verified.";
     public const string TaxDeclarationRejected = "Tax declaration sent back to the employee.";
+    public const string TaxDeclarationReopened = "Declaration reopened. The employee can change it and submit it again.";
+    public const string TaxDeclarationNotVerified = "Only a verified declaration can be reopened.";
+    public const string TaxDeclarationReopenProofsFirst = "Reopen proof checking first, then the declaration.";
+    public const string TaxDeclarationOwnNotAllowed = "You cannot reopen your own declaration.";
+    public const string ChooseRentCity = "Choose a city from the list.";
+    public const string EarlierTaxAboveIncome = "Tax deducted cannot be more than the salary it was deducted from.";
     public const string TaxDeclarationNotPendingReview = "Only submitted declarations can be reviewed.";
     public const string TaxProofAdded = "Proof uploaded. Finance will check it.";
     public const string TaxProofRemoved = "Proof removed.";

@@ -61,11 +61,13 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
         var homeLoan = oldRegime ? request.HomeLoanInterest : 0m;
         var other = oldRegime ? request.OtherDeductions : 0m;
 
+        var city = rent > 0 ? request.RentCity : null;
+
         var declaration = await _declarations.GetForEmployeeAsync(employee.Id, request.FinancialYearStart, cancellationToken);
         if (declaration == null)
         {
             declaration = TaxDeclaration.Create(employee.CompanyId, employee.Id, request.FinancialYearStart,
-                request.Regime, c80, d80, rent, homeLoan, other);
+                request.Regime, c80, d80, rent, homeLoan, other, city, request.PreviousEmployerIncome, request.PreviousEmployerTax);
             await _declarations.AddAsync(declaration, cancellationToken);
         }
         else
@@ -75,7 +77,7 @@ public class SubmitMyTaxDeclarationCommandHandler : IRequestHandler<SubmitMyTaxD
                 return ApiResponse<TaxDeclarationDto>.Fail(ComplianceMessages.TaxDeclarationLocked);
             }
 
-            declaration.Submit(request.Regime, c80, d80, rent, homeLoan, other);
+            declaration.Submit(request.Regime, c80, d80, rent, homeLoan, other, city, request.PreviousEmployerIncome, request.PreviousEmployerTax);
             _declarations.Update(declaration);
         }
 

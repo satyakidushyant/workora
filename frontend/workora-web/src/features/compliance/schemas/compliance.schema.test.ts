@@ -19,7 +19,7 @@ describe('statutory ids', () => {
 });
 
 describe('declarations', () => {
-  const ok = { regime: 1 as const, section80C: 150000, section80D: 25000, rentPaidAnnual: 240000, homeLoanInterest: 0, otherDeductions: 0 };
+  const ok = { regime: 1 as const, section80C: 150000, section80D: 25000, rentPaidAnnual: 240000, homeLoanInterest: 0, otherDeductions: 0, rentCity: 7, previousEmployerIncome: 0, previousEmployerTax: 0 };
 
   it('accepts amounts within the limits', () => {
     expect(declarationSchema.safeParse(ok).success).toBe(true);
@@ -29,6 +29,12 @@ describe('declarations', () => {
     expect(declarationSchema.safeParse({ ...ok, section80C: 150001 }).success).toBe(false);
     expect(declarationSchema.safeParse({ ...ok, homeLoanInterest: 200001 }).success).toBe(false);
     expect(declarationSchema.safeParse({ ...ok, section80D: -1 }).success).toBe(false);
+  });
+
+  it('keeps tax from an earlier employer within its salary', () => {
+    expect(declarationSchema.safeParse({ ...ok, previousEmployerIncome: 500000, previousEmployerTax: 40000 }).success).toBe(true);
+    const r = declarationSchema.safeParse({ ...ok, previousEmployerIncome: 0, previousEmployerTax: 1 });
+    expect(r.error?.issues[0]?.path).toEqual(['previousEmployerTax']);
   });
 
   it('needs a comment to send back', () => {

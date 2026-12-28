@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
+using Workora.Shared.Constants.Domain;
 
 namespace Workora.Persistence.Repositories;
 
@@ -150,6 +151,33 @@ public class PayrollRepository : GenericRepository<PayrollRun>, IPayrollReposito
                 && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth <= toPeriodIndex)
             .OrderBy(p => p.PayrollRun.PeriodYear)
             .ThenBy(p => p.PayrollRun.PeriodMonth)
+            .ToListAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<Payslip>> GetEarlierRecordPayslipsAsync(int employeeId, int fromPeriodIndex, int toPeriodIndex, CancellationToken cancellationToken = default)
+    {
+        // The earlier company may be one the caller has no access to, so only the company filter is lifted; the tenant's stays.
+        var ids = new List<int>();
+        var current = employeeId;
+        while (ids.Count < CompanyMoveLimits.MaxRecords
+               && await _dbContext.Employees.IgnoreQueryFilters([QueryFilters.Company]).Where(e => e.Id == current)
+                   .Select(e => e.PreviousEmployeeId).FirstOrDefaultAsync(cancellationToken) is int previous
+               && !ids.Contains(previous))
+        {
+            ids.Add(previous);
+            current = previous;
+        }
+
+        if (ids.Count == 0) return Array.Empty<Payslip>();
+        return await _dbContext.Set<Payslip>()
+            .IgnoreQueryFilters([QueryFilters.Company])
+            .AsNoTracking()
+            .Include(p => p.Items)
+            .Include(p => p.PayrollRun)
+            .Where(p => ids.Contains(p.EmployeeId))
+            .Where(p => p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth >= fromPeriodIndex
+                && p.PayrollRun.PeriodYear * 12 + p.PayrollRun.PeriodMonth <= toPeriodIndex)
             .ToListAsync(cancellationToken);
     }
 

@@ -19,6 +19,8 @@ public class TaxDeclarationConfiguration : IEntityTypeConfiguration<TaxDeclarati
         builder.Property(x => x.RentPaidAnnual).HasPrecision(18, 2);
         builder.Property(x => x.HomeLoanInterest).HasPrecision(18, 2);
         builder.Property(x => x.OtherDeductions).HasPrecision(18, 2);
+        builder.Property(x => x.PreviousEmployerIncome).HasPrecision(18, 2);
+        builder.Property(x => x.PreviousEmployerTax).HasPrecision(18, 2);
         builder.Property(x => x.ReviewerComments).HasMaxLength(500);
 
         builder.HasOne(x => x.Employee)

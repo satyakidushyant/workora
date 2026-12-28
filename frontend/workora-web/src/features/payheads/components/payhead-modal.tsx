@@ -106,6 +106,7 @@ export function PayheadModal({ target, onOpenChange }: { target: Payhead | 'new'
           <input type="checkbox" className="h-4 w-4 rounded border-slate-300" {...register('isTaxable')} />
           {Msg.Taxable}
         </label>
+        {isEarning && <p className="text-xs text-slate-500">{Msg.TaxableHint}</p>}
         {isEarning && (
           <div className="space-y-1">
             <div className="flex flex-wrap gap-x-6 gap-y-2">

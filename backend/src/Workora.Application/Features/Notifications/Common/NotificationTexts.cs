@@ -186,6 +186,11 @@ public static class NotificationTexts
         new(M.TaxProofRejectedTitle, string.Format(Invariant, M.TaxProofRejectedFormat, section, Money(amount), comments.Trim()),
             NotificationType.Warning, NotificationLimits.MyTaxUrl);
 
+    /// <summary>To the employee: HR reopened their verified tax declaration.</summary>
+    public static NotificationContent TaxDeclarationReopened(int financialYear) =>
+        new(M.TaxDeclarationReopenedTitle, string.Format(Invariant, M.TaxDeclarationReopenedFormat, $"{financialYear}-{(financialYear + 1) % 100:D2}"),
+            NotificationType.Info, NotificationLimits.MyTaxUrl);
+
     /// <summary>To the colleague: someone asked to swap shifts.</summary>
     public static NotificationContent ShiftSwapAsked(string requester, DateOnly day) =>
         new(M.ShiftSwapAskedTitle, string.Format(Invariant, M.ShiftSwapAskedFormat, requester, Day(day)),

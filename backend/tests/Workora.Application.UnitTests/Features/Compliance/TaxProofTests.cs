@@ -25,6 +25,22 @@ public class TaxProofTests
         d.AddProof(section, amount, " LIC premium ", "key", "lic.pdf", ContentTypes.Pdf, 1000, Now);
 
     [Fact]
+    public void Only_a_verified_declaration_with_proof_checking_open_can_be_reopened()
+    {
+        var d = TaxDeclaration.Create(1, 7, 2026, TaxRegime.New, 0m, 0m, 0m, 0m, 0m, null, 500_000m, 20_000m);
+        d.Invoking(x => x.Reopen()).Should().Throw<DomainException>().WithMessage(ComplianceMessages.TaxDeclarationNotVerified);
+
+        d.Review(true, 3, null);
+        d.CloseProofs(3, DateTimeOffset.UtcNow);
+        d.Invoking(x => x.Reopen()).Should().Throw<DomainException>().WithMessage(ComplianceMessages.TaxDeclarationReopenProofsFirst);
+
+        d.ReopenProofs();
+        d.Reopen();
+        d.Status.Should().Be(TaxDeclarationStatus.Submitted);
+        d.PreviousEmployerIncome.Should().Be(500_000m, "what it says keeps counting");
+    }
+
+    [Fact]
     public void A_proof_starts_pending_with_a_trimmed_description()
     {
         var p = Add(Declaration(), TaxProofSection.Section80C, 50000m);

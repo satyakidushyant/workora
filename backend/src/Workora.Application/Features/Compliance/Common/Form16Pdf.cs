@@ -16,10 +16,10 @@ namespace Workora.Application.Features.Compliance.Common;
 /// <param name="From">First day with this employer in the year.</param>
 /// <param name="To">Last day with this employer in the year.</param>
 /// <param name="Quarters">Pay and tax deducted in each quarter, April-June first.</param>
-/// <param name="Basic">Basic pay for the year.</param>
-/// <param name="Hra">House rent allowance for the year.</param>
+/// <param name="Pay">This company's pay for the year.</param>
 /// <param name="Tax">The year's tax worked out.</param>
 /// <param name="Deducted">Tax deducted at source in the year.</param>
+/// <param name="DeductedElsewhere">Tax deducted in the year by an earlier employer, or by another company of the organization.</param>
 /// <param name="ThroughMonth">The last month counted when the year is not over yet, else null.</param>
 public sealed record Form16Data(
     PayslipIssuer Employer,
@@ -30,10 +30,10 @@ public sealed record Form16Data(
     DateOnly From,
     DateOnly To,
     IReadOnlyList<(decimal Paid, decimal Tds)> Quarters,
-    decimal Basic,
-    decimal Hra,
+    IncomeTax.Pay Pay,
     IncomeTax.Computation Tax,
     decimal Deducted,
+    decimal DeductedElsewhere,
     (int Year, int Month)? ThroughMonth);
 
 /// <summary>Form 16 (Part A and Part B) as a PDF under the company's letterhead (FR-29.6, FR-06.7).</summary>
@@ -111,14 +111,18 @@ public static class Form16Pdf
         y = Heading(pdf, y, $"Part B - Details of salary paid and tax deducted ({(old ? "old" : "new")} tax regime)");
         var lines = new List<(string Label, decimal? Amount, bool Bold, int Indent)>
         {
-            ("1. Gross salary", t.Wages, true, 0),
-            ("(a) Basic", d.Basic, false, 1),
-            ("(b) House rent allowance", d.Hra, false, 1),
-            ("(c) Other pay and allowances", Math.Max(0m, t.Wages - d.Basic - d.Hra), false, 1),
+            ("1. Gross salary", d.Pay.Wages, true, 0),
+            ("(a) Basic", d.Pay.Basic, false, 1),
+            ("(b) House rent allowance", d.Pay.Hra, false, 1),
+            ("(c) Other pay and allowances", Math.Max(0m, d.Pay.Wages - d.Pay.Basic - d.Pay.Hra), false, 1),
         };
-        if (old) lines.Add(("2. Less: HRA exempt under section 10(13A)", t.HraExemption, false, 0));
-        lines.Add(($"{(old ? "3" : "2")}. Less: Standard deduction under section 16(ia)", t.StandardDeduction, false, 0));
-        if (old) lines.Add(("4. Less: Professional tax under section 16(iii)", t.ProfessionalTax, false, 0));
+        var n = 2;
+        var elsewhere = t.Wages - d.Pay.Wages + t.EarlierIncome;
+        if (elsewhere > 0) lines.Add(($"{n++}. Add: Salary from other employers in the year", elsewhere, false, 0));
+        if (t.NonTaxable > 0) lines.Add(($"{n++}. Less: Pay that is not taxable", t.NonTaxable, false, 0));
+        if (old) lines.Add(($"{n++}. Less: HRA exempt under section 10(13A)", t.HraExemption, false, 0));
+        lines.Add(($"{n++}. Less: Standard deduction under section 16(ia)", t.StandardDeduction, false, 0));
+        if (old) lines.Add(($"{n}. Less: Professional tax under section 16(iii)", t.ProfessionalTax, false, 0));
         lines.Add(("Income chargeable under the head \"Salaries\"", t.Salaries, true, 0));
         if (old)
         {
@@ -136,7 +140,8 @@ public static class Form16Pdf
         lines.Add(("Add: Health and education cess", t.Cess, false, 0));
         lines.Add(("Tax payable", t.Total, true, 0));
         lines.Add(("Less: Tax deducted at source", d.Deducted, false, 0));
-        var balance = t.Total - d.Deducted;
+        if (d.DeductedElsewhere > 0) lines.Add(("Less: Tax deducted by other employers in the year", d.DeductedElsewhere, false, 0));
+        var balance = t.Total - d.Deducted - d.DeductedElsewhere;
         lines.Add((balance >= 0 ? "Balance tax payable" : "Tax deducted in excess (refundable)", Math.Abs(balance), true, 0));
 
         foreach (var (label, amount, bold, indent) in lines)

@@ -93,6 +93,8 @@ public static class NotificationMessages
     public const string CorrectionRejectedWithReasonFormat = "Your attendance correction for {0} was not approved: {1}";
     public const string TaxProofRejectedTitle = "Tax proof not accepted";
     public const string TaxProofRejectedFormat = "Finance did not accept your {0} proof of {1}: {2}";
+    public const string TaxDeclarationReopenedTitle = "Tax declaration reopened";
+    public const string TaxDeclarationReopenedFormat = "Your tax declaration for {0} can be changed again. Check it and submit it.";
     public const string ShiftSwapAskedTitle = "Shift swap request";
     public const string ShiftSwapAskedFormat = "{0} asked to swap shifts with you on {1}.";
     public const string ShiftSwapAcceptedTitle = "Shift swap accepted";

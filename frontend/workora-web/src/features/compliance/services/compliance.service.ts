@@ -57,6 +57,10 @@ export const complianceService = {
   reject: async (id: string, comments: string) =>
     unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/reject`, { comments }, silent)),
 
+  /** Opens a verified declaration again so the employee can change it. */
+  reopen: async (id: string) =>
+    unwrap(await api.post<ApiResponse<TaxDeclaration>>(`${base}/declarations/${id}/reopen`, undefined, silent)),
+
   myDeclaration: async (financialYear: number) =>
     unwrap(await api.get<ApiResponse<MyTaxDeclaration>>(`${base}/declarations/mine`, { params: { financialYear } })),
   submitMyDeclaration: async (input: DeclarationInput) =>

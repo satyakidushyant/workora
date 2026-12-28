@@ -99,6 +99,11 @@ export interface TaxProofInput {
   file: File;
 }
 
+/** Cities where half the basic counts for the HRA exemption; anywhere else it is 40%. The last four from 2026-27. */
+export const RentCity = { 1: 'Delhi', 2: 'Mumbai', 3: 'Kolkata', 4: 'Chennai', 5: 'Bengaluru', 6: 'Hyderabad', 7: 'Pune', 8: 'Ahmedabad' } as const;
+export type RentCityCode = keyof typeof RentCity;
+export const ELSEWHERE = 'Another city or town';
+
 export interface TaxDeclaration {
   id: string;
   employeeId: string;
@@ -121,6 +126,11 @@ export interface TaxDeclaration {
   proofsPending: number;
   /** When Finance closed proof checking; from then on tax follows the verified proofs. */
   proofsClosedAt: string | null;
+  /** Null for anywhere else. */
+  rentCity: RentCityCode | null;
+  /** Taxable salary and tax from an earlier employer in the year. */
+  previousEmployerIncome: number;
+  previousEmployerTax: number;
 }
 
 export interface MyTaxDeclaration {
@@ -137,6 +147,9 @@ export interface DeclarationInput {
   rentPaidAnnual: number;
   homeLoanInterest: number;
   otherDeductions: number;
+  rentCity: RentCityCode | null;
+  previousEmployerIncome: number;
+  previousEmployerTax: number;
 }
 
 export interface DeclarationQuery {

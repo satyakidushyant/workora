@@ -17,14 +17,14 @@ public static class PayrollCalculator
 
     /// <summary>One component of a salary structure.</summary>
     public sealed record ComponentInput(string Name, string Code, ComponentType Type, CalculationType CalculationType, decimal Value, string? Formula = null,
-        bool IsPfWage = false, bool IsEsiWage = true);
+        bool IsPfWage = false, bool IsEsiWage = true, bool IsTaxable = true);
 
     /// <summary>One line of the payslip.</summary>
     public sealed record Line(string Name, string Code, ComponentType Type, decimal Amount);
 
     /// <summary>The worked-out payslip.</summary>
     public sealed record Result(decimal PaidDays, int DaysInMonth, decimal Gross, decimal Deductions, decimal Net, IReadOnlyList<Line> Lines,
-        decimal PfWages = 0m, decimal EsiWages = 0m);
+        decimal PfWages = 0m, decimal EsiWages = 0m, decimal NonTaxable = 0m);
 
     /// <summary>
     /// Returns the days of the month the employee was employed (0 when not employed that month).
@@ -91,6 +91,7 @@ public static class PayrollCalculator
             .Zip(EarningOrder(flagged), (line, c) => counts(c) ? line.Amount : 0m).Sum();
         var pfWages = Wages(c => c.IsPfWage);
         var esiWages = Wages(c => c.IsEsiWage);
+        var nonTaxable = earnings.Skip(1).Zip(EarningOrder(flagged), (line, c) => IncomeTax.IsLeftOut(c) ? line.Amount : 0m).Sum();
         values[PayFormula.PfWages] = pfWages;
         values[PayFormula.EsiWages] = esiWages;
         var deductions = new List<Line>();
@@ -115,7 +116,7 @@ public static class PayrollCalculator
 
         var totalDeductions = deductions.Sum(l => l.Amount);
         var net = Math.Max(0m, gross - totalDeductions);
-        return new Result(paidDays, daysInMonth, gross, totalDeductions, net, earnings.Concat(deductions).ToList(), pfWages, esiWages);
+        return new Result(paidDays, daysInMonth, gross, totalDeductions, net, earnings.Concat(deductions).ToList(), pfWages, esiWages, nonTaxable);
     }
 
     // The earnings in the order Calculate adds their lines after the basic.

@@ -27,5 +27,10 @@ public class SubmitMyTaxDeclarationCommandValidator : AbstractValidator<SubmitMy
             .WithMessage(ComplianceMessages.EnterRentYouPayInYear);
         RuleFor(x => x.OtherDeductions).InclusiveBetween(0, TaxDeclarationLimits.Other)
             .WithMessage(ComplianceMessages.EnterValidAmount);
+        RuleFor(x => x.RentCity).IsInEnum().WithMessage(ComplianceMessages.ChooseRentCity);
+        RuleFor(x => x.PreviousEmployerIncome).InclusiveBetween(0, TaxDeclarationLimits.PreviousEmployer)
+            .WithMessage(ComplianceMessages.EnterValidAmount);
+        RuleFor(x => x.PreviousEmployerTax).GreaterThanOrEqualTo(0).WithMessage(ComplianceMessages.EnterValidAmount)
+            .LessThanOrEqualTo(x => x.PreviousEmployerIncome).WithMessage(ComplianceMessages.EarlierTaxAboveIncome);
     }
 }

@@ -30,7 +30,10 @@ public static class TaxDeclarationMapper
         d.Proofs.OrderBy(p => p.Section).ThenBy(p => p.UploadedAt).Select(ToDto).ToList(),
         TaxProofRules.Summary(d).Select(s => new TaxProofSectionDto(s.Section, s.Declared, s.Verified, s.Pending, s.Allowed)).ToList(),
         d.Proofs.Count(p => p.Status == TaxProofStatus.Pending),
-        d.ProofsClosedAt);
+        d.ProofsClosedAt,
+        d.RentCity,
+        d.PreviousEmployerIncome,
+        d.PreviousEmployerTax);
 
     /// <summary>Maps a proof to a DTO.</summary>
     public static TaxProofDto ToDto(TaxDeclarationProof p) =>

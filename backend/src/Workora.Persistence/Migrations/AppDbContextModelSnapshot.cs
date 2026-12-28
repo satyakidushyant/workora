@@ -6371,6 +6371,11 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("net_salary");
 
+                    b.Property<decimal?>("NonTaxablePay")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("non_taxable_pay");
+
                     b.Property<decimal?>("PaidDays")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)")
@@ -8901,6 +8906,16 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("other_deductions");
 
+                    b.Property<decimal>("PreviousEmployerIncome")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("previous_employer_income");
+
+                    b.Property<decimal>("PreviousEmployerTax")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("previous_employer_tax");
+
                     b.Property<DateTimeOffset?>("ProofsClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("proofs_closed_at");
@@ -8912,6 +8927,10 @@ namespace Workora.Persistence.Migrations
                     b.Property<int>("Regime")
                         .HasColumnType("integer")
                         .HasColumnName("regime");
+
+                    b.Property<int?>("RentCity")
+                        .HasColumnType("integer")
+                        .HasColumnName("rent_city");
 
                     b.Property<decimal>("RentPaidAnnual")
                         .HasPrecision(18, 2)

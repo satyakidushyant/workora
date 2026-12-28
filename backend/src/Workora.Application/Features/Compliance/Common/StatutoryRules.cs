@@ -149,6 +149,14 @@ public static class StatutoryRules
     public static decimal Wages(Payslip payslip) =>
         payslip.GrossSalary - Amount(payslip, PayrollAdjustments.ReimbursementCode);
 
+    /// <summary>A payslip's pay as income tax counts it.</summary>
+    public static IncomeTax.Pay TaxPay(Payslip payslip) => new(
+        Wages(payslip),
+        Amount(payslip, IncomeTax.BasicCode),
+        Amount(payslip, IncomeTax.HraCode),
+        Amount(payslip, ProfessionalTax.Code),
+        payslip.NonTaxablePay ?? 0m);
+
     /// <summary>PF (EPF) wages kept when the payslip was calculated; the basic on payslips from before they were kept.</summary>
     public static decimal PfWages(Payslip payslip) => payslip.PfWages ?? Amount(payslip, PayrollCalculator.BasicCode);
 

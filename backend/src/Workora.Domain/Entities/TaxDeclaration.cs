@@ -57,6 +57,15 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
     /// <summary>Gets the user who last reviewed it.</summary>
     public int? ReviewedByUserId { get; private set; }
 
+    /// <summary>Gets the city the employee rents in, for the HRA exemption; null for anywhere else.</summary>
+    public RentCity? RentCity { get; private set; }
+
+    /// <summary>Gets the taxable salary from an earlier employer in the year, before the standard deduction.</summary>
+    public decimal PreviousEmployerIncome { get; private set; }
+
+    /// <summary>Gets the tax that employer deducted.</summary>
+    public decimal PreviousEmployerTax { get; private set; }
+
     private readonly List<TaxDeclarationProof> _proofs = new();
 
     /// <summary>Gets the proofs uploaded for it (FR-29.5).</summary>
@@ -74,7 +83,8 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
     /// Creates a submitted declaration.
     /// </summary>
     public static TaxDeclaration Create(int companyId, int employeeId, int financialYearStart, TaxRegime regime,
-        decimal section80C, decimal section80D, decimal rentPaidAnnual, decimal homeLoanInterest, decimal otherDeductions)
+        decimal section80C, decimal section80D, decimal rentPaidAnnual, decimal homeLoanInterest, decimal otherDeductions,
+        RentCity? rentCity = null, decimal previousEmployerIncome = 0m, decimal previousEmployerTax = 0m)
     {
         var declaration = new TaxDeclaration
         {
@@ -83,14 +93,15 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
             FinancialYearStart = financialYearStart,
             IsActive = true
         };
-        declaration.Submit(regime, section80C, section80D, rentPaidAnnual, homeLoanInterest, otherDeductions);
+        declaration.Submit(regime, section80C, section80D, rentPaidAnnual, homeLoanInterest, otherDeductions, rentCity, previousEmployerIncome, previousEmployerTax);
         return declaration;
     }
 
     /// <summary>
     /// Replaces the amounts and sends the declaration to HR again (clears the last review).
     /// </summary>
-    public void Submit(TaxRegime regime, decimal section80C, decimal section80D, decimal rentPaidAnnual, decimal homeLoanInterest, decimal otherDeductions)
+    public void Submit(TaxRegime regime, decimal section80C, decimal section80D, decimal rentPaidAnnual, decimal homeLoanInterest, decimal otherDeductions,
+        RentCity? rentCity = null, decimal previousEmployerIncome = 0m, decimal previousEmployerTax = 0m)
     {
         Regime = regime;
         Section80C = section80C;
@@ -98,6 +109,9 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
         RentPaidAnnual = rentPaidAnnual;
         HomeLoanInterest = homeLoanInterest;
         OtherDeductions = otherDeductions;
+        RentCity = rentCity;
+        PreviousEmployerIncome = previousEmployerIncome;
+        PreviousEmployerTax = previousEmployerTax;
         Status = TaxDeclarationStatus.Submitted;
         SubmittedAt = DateTimeOffset.UtcNow;
         ReviewerComments = null;
@@ -168,6 +182,17 @@ public class TaxDeclaration : TenantAuditableEntity, ICompanyScoped
         if (ProofsClosedAt == null) throw new DomainException(ComplianceMessages.TaxProofsNotClosed);
         ProofsClosedAt = null;
         ProofsClosedByUserId = null;
+    }
+
+    /// <summary>Opens a verified declaration so the employee can change it; what it says keeps counting until they do.</summary>
+    public void Reopen()
+    {
+        if (Status != TaxDeclarationStatus.Verified) throw new DomainException(ComplianceMessages.TaxDeclarationNotVerified);
+        if (ProofsClosedAt != null) throw new DomainException(ComplianceMessages.TaxDeclarationReopenProofsFirst);
+        Status = TaxDeclarationStatus.Submitted;
+        ReviewerComments = null;
+        ReviewedAt = null;
+        ReviewedByUserId = null;
     }
 
     /// <summary>

@@ -28,7 +28,11 @@ export const declarationSchema = z.object({
   rentPaidAnnual: amount(10000000, 'Rent'),
   homeLoanInterest: amount(200000, ComplianceMessages.HomeLoanInterest),
   otherDeductions: amount(10000000, ComplianceMessages.OtherDeductions),
-});
+  /** 0 is anywhere outside the listed cities. */
+  rentCity: z.number().int().min(0).max(8),
+  previousEmployerIncome: amount(1000000000, 'Salary'),
+  previousEmployerTax: amount(1000000000, 'Tax'),
+}).refine((v) => v.previousEmployerTax <= v.previousEmployerIncome, { path: ['previousEmployerTax'], message: ComplianceMessages.EarlierTaxAboveIncome });
 export type DeclarationForm = z.infer<typeof declarationSchema>;
 
 export const rejectSchema = z.object({

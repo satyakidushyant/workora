@@ -72,11 +72,12 @@ public class DownloadForm16QueryHandler : IRequestHandler<DownloadForm16Query, A
         if (payslips.Count == 0) return ApiResponse<Form16File>.Fail(ComplianceMessages.Form16NoPayroll);
 
         var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employee.Id, year, cancellationToken));
-        var pay = payslips.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(new IncomeTax.Pay(
-            StatutoryRules.Wages(p),
-            StatutoryRules.Amount(p, IncomeTax.BasicCode),
-            StatutoryRules.Amount(p, IncomeTax.HraCode),
-            StatutoryRules.Amount(p, ProfessionalTax.Code))));
+        // Pay and tax from the person's earlier record in another company of the organization count towards the year's tax (FR-29.4).
+        var moved = (await _payroll.GetEarlierRecordPayslipsAsync(employee.Id, from, to, cancellationToken))
+            .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
+            .ToList();
+        var pay = payslips.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(StatutoryRules.TaxPay(p)));
+        var all = moved.Aggregate(pay, (sum, p) => sum.Plus(StatutoryRules.TaxPay(p)));
         var quarters = Enumerable.Range(0, 4).Select(q =>
         {
             var inQuarter = payslips.Where(p => Quarter(p.PayrollRun.PeriodMonth) == q).ToList();
@@ -92,8 +93,9 @@ public class DownloadForm16QueryHandler : IRequestHandler<DownloadForm16Query, A
         (int, int)? through = today <= yearEnd ? last : null;
 
         var data = new Form16Data(CompanyLetterhead.IssuerOf(company), $"{employee.FirstName} {employee.LastName}".Trim(), employee.EmployeeCode,
-            employee.Pan, year, start, end, quarters, pay.Basic, pay.Hra, IncomeTax.Compute(regime, pay, declared),
-            payslips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)), through);
+            employee.Pan, year, start, end, quarters, pay, IncomeTax.Compute(regime, all, declared),
+            payslips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)),
+            moved.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)) + (declared?.EarlierTax ?? 0m), through);
         var logo = await _logos.LoadAsync(company.LogoFileKey, cancellationToken);
         return ApiResponse<Form16File>.Success(new Form16File(new MemoryStream(Form16Pdf.Build(data, logo)), Form16Pdf.FileName(data), "application/pdf"));
     }
