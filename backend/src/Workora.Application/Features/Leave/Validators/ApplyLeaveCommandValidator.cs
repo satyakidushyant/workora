@@ -14,7 +14,7 @@ public class ApplyLeaveCommandValidator : AbstractValidator<ApplyLeaveCommand>
     /// </summary>
     public ApplyLeaveCommandValidator()
     {
-        RuleFor(x => x.LeaveTypeId).GreaterThan(0).WithMessage(LeaveMessages.ChooseLeaveType);
+        RuleFor(x => x.LeaveTypeId).NotEmpty().WithMessage(LeaveMessages.ChooseLeaveType);
         RuleFor(x => x.Reason).NotEmpty().WithMessage(LeaveMessages.ReasonIsRequired)
             .MaximumLength(500).WithMessage(LeaveMessages.ReasonMustBe500CharactersOr);
         RuleFor(x => x.EndDate).Must((cmd, end) => end >= cmd.StartDate).WithMessage(LeaveMessages.EndDateMustBeOnOr);

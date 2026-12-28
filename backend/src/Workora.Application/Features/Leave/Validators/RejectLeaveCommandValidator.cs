@@ -14,7 +14,7 @@ public class RejectLeaveCommandValidator : AbstractValidator<RejectLeaveCommand>
     /// </summary>
     public RejectLeaveCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(LeaveMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(LeaveMessages.ValidIdIsRequired);
 
         // FR-APPR.2: a rejection at any level carries a comment.
         RuleFor(x => x.Comments).NotEmpty().WithMessage(LeaveMessages.GiveRejectionReason)

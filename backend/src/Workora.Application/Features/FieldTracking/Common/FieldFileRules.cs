@@ -27,9 +27,13 @@ public static class FieldFileRules
     public static bool CanChange(FieldVisit visit, DateTimeOffset now) =>
         visit.IsOpen || FieldDay.Today(visit.CheckOutTime!.Value) == FieldDay.Today(now);
 
-    /// <summary>The name a file is downloaded under.</summary>
-    public static string FileName(FieldVisitFile file) =>
-        $"visit-{file.FieldVisitId}-{(file.Kind == FieldVisitFileKind.Signature ? "signature" : $"photo-{file.Id}")}{Extension(file.ContentType)}";
+    /// <summary>The name a file is downloaded under: the employee's code, the visit's day and, for a photo, its place among the photos.</summary>
+    public static string FileName(FieldVisit visit, FieldVisitFile file)
+    {
+        var photo = visit.Files.Count(f => f.Kind == FieldVisitFileKind.Photo && f.Id <= file.Id);
+        return $"visit-{visit.Employee.EmployeeCode}-{FieldDay.DateOf(visit.CheckInTime):yyyy-MM-dd}-"
+            + $"{(file.Kind == FieldVisitFileKind.Signature ? "signature" : $"photo-{photo}")}{Extension(file.ContentType)}";
+    }
 
     private static string Extension(string contentType) => contentType switch
     {

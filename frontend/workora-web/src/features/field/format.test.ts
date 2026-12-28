@@ -78,11 +78,11 @@ describe('when the signature and photos may change', () => {
     expect(canChangeFiles({ isOpen: false, checkOutAt: '2027-02-28T18:00:00Z' }, now)).toBe(false);
   });
   it('tells the signature from the photos', () => {
-    const f = (id: number, kind: FieldVisitFile['kind']): FieldVisitFile =>
+    const f = (id: string, kind: FieldVisitFile['kind']): FieldVisitFile =>
       ({ id, kind, contentType: 'image/png', sizeBytes: 1, signedBy: null, takenAt: '2027-03-01T06:00:00Z', latitude: null, longitude: null });
-    const files = [f(1, FieldFileKind.Photo), f(2, FieldFileKind.Signature), f(3, FieldFileKind.Photo)];
-    expect(signatureOf(files)?.id).toBe(2);
-    expect(photosOf(files).map((x) => x.id)).toEqual([1, 3]);
+    const files = [f('a', FieldFileKind.Photo), f('b', FieldFileKind.Signature), f('c', FieldFileKind.Photo)];
+    expect(signatureOf(files)?.id).toBe('b');
+    expect(photosOf(files).map((x) => x.id)).toEqual(['a', 'c']);
     expect(signatureOf([])).toBeNull();
   });
 });

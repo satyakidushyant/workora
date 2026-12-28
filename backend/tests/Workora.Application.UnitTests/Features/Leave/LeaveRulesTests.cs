@@ -65,11 +65,11 @@ public class LeaveRulesTests
     public void Validator_rejects_long_half_days_and_leaves_the_leave_year_to_the_handler()
     {
         var validator = new ApplyLeaveCommandValidator();
-        validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 30), new DateOnly(2027, 1, 2), "Trip"))
+        validator.Validate(new ApplyLeaveCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 12, 30), new DateOnly(2027, 1, 2), "Trip"))
             .IsValid.Should().BeTrue();
-        validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 8), "Doctor", HalfDay: true))
+        validator.Validate(new ApplyLeaveCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 8), "Doctor", HalfDay: true))
             .IsValid.Should().BeFalse();
-        validator.Validate(new ApplyLeaveCommand(1, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 7), "Doctor", HalfDay: true))
+        validator.Validate(new ApplyLeaveCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 7), "Doctor", HalfDay: true))
             .IsValid.Should().BeTrue();
     }
 
@@ -107,7 +107,7 @@ public class LeaveRulesTests
         rows.Should().OnlyContain(r => r.EmployeeId == FakeEntityIdResolver.Uuid(7));
         rows[0].AllocatedDays.Should().Be(15);
         rows[0].AvailableDays.Should().Be(13);
-        rows[1].Id.Should().Be(0);
+        rows[1].Id.Should().BeNull();
         rows[1].AvailableDays.Should().Be(6);
     }
 }

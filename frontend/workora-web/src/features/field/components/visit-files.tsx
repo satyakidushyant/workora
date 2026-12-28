@@ -14,7 +14,7 @@ import { fieldService as svc } from '../services/field.service';
 import { FieldFileKind, type FieldVisit, type FieldVisitFile } from '../types';
 
 /** A visit image, fetched with the caller's sign-in and shown from memory; opens full size in a new tab. */
-function StoredImage({ visitId, file, alt, className }: { visitId: number; file: FieldVisitFile; alt: string; className: string }) {
+function StoredImage({ visitId, file, alt, className }: { visitId: string; file: FieldVisitFile; alt: string; className: string }) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -82,7 +82,7 @@ export function VisitFiles({ visit, editable }: { visit: FieldVisit; editable: b
       for (const f of chosen) await svc.addFile(visit.id, FieldFileKind.Photo, f, f.name, where);
     }, Msg.PhotoAdded);
   };
-  const remove = (fileId: number) => void run(async () => { await svc.removeFile(visit.id, fileId); }, Msg.Removed);
+  const remove = (fileId: string) => void run(async () => { await svc.removeFile(visit.id, fileId); }, Msg.Removed);
 
   return (
     <div className="mt-2 flex flex-wrap items-end gap-3">

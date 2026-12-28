@@ -32,7 +32,7 @@ export const fieldService = {
   myDay: async (date: string) => unwrap(await api.get<ApiResponse<FieldDay>>(`${base}/me`, { params: { date } })),
   checkIn: async (body: { clientName: string; purpose: string; address: string | null; latitude: number; longitude: number; accuracyMeters: number | null }) =>
     unwrap(await api.post<ApiResponse<FieldVisit>>(`${base}/visits`, body)),
-  checkOut: async (id: number, body: { notes: string | null; latitude: number | null; longitude: number | null }) =>
+  checkOut: async (id: string, body: { notes: string | null; latitude: number | null; longitude: number | null }) =>
     unwrap(await api.post<ApiResponse<FieldVisit>>(`${base}/visits/${id}/check-out`, body)),
   /** Silent: a failed send is retried with the next one. */
   ping: async (pings: PingInput[]) =>
@@ -53,7 +53,7 @@ export const fieldService = {
     unwrap(await api.post<ApiResponse<MyTravelAllowance>>(`${base}/travel-allowance/mine/claim`, { year, month }, silent)),
 
   /** Adds the client's signature (in place of an earlier one) or a photo to the caller's visit. */
-  addFile: async (visitId: number, kind: FieldFileKindCode, file: Blob, name: string, extras: FileExtras = {}) => {
+  addFile: async (visitId: string, kind: FieldFileKindCode, file: Blob, name: string, extras: FileExtras = {}) => {
     const form = new FormData();
     form.append('kind', String(kind));
     form.append('file', file, name);
@@ -64,9 +64,9 @@ export const fieldService = {
     }
     return unwrap(await api.post<ApiResponse<FieldVisit>>(`${base}/visits/${visitId}/files`, form, { ...silent, timeout: 120_000 }));
   },
-  removeFile: async (visitId: number, fileId: number) => unwrap(await api.delete<ApiResponse<FieldVisit>>(`${base}/visits/${visitId}/files/${fileId}`, silent)),
+  removeFile: async (visitId: string, fileId: string) => unwrap(await api.delete<ApiResponse<FieldVisit>>(`${base}/visits/${visitId}/files/${fileId}`, silent)),
   /** The image as an object URL, fetched with the caller's sign-in; the caller revokes it. */
-  fileUrl: async (visitId: number, fileId: number) => {
+  fileUrl: async (visitId: string, fileId: string) => {
     const res = await api.get<Blob>(`${base}/visits/${visitId}/files/${fileId}`, { responseType: 'blob', ...silent });
     if (res.data.type.includes('json')) {
       const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;

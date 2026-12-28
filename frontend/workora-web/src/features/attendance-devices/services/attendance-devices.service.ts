@@ -11,11 +11,11 @@ const silent = { silent: true };
 export const attendanceDevicesService = {
   list: async () => unwrap(await api.get<ApiResponse<AttendanceDevice[]>>(base)),
   register: async (input: DeviceInput) => unwrap(await api.post<ApiResponse<IssuedDeviceKey>>(base, input, silent)),
-  update: async (id: number, input: DeviceInput) => unwrap(await api.put<ApiResponse<AttendanceDevice>>(`${base}/${id}`, { id, ...input }, silent)),
-  rotateKey: async (id: number) => unwrap(await api.post<ApiResponse<IssuedDeviceKey>>(`${base}/${id}/rotate-key`, {}, silent)),
-  setActive: async (id: number, active: boolean) =>
+  update: async (id: string, input: DeviceInput) => unwrap(await api.put<ApiResponse<AttendanceDevice>>(`${base}/${id}`, { id, ...input }, silent)),
+  rotateKey: async (id: string) => unwrap(await api.post<ApiResponse<IssuedDeviceKey>>(`${base}/${id}/rotate-key`, {}, silent)),
+  setActive: async (id: string, active: boolean) =>
     unwrap(await api.post<ApiResponse<AttendanceDevice>>(`${base}/${id}/${active ? 'activate' : 'deactivate'}`, {}, silent)),
   punches: async (q: PunchQuery) => unwrap(await api.get<ApiResponse<PunchPage>>(`${base}/punches`, { params: cleanQuery(q) })),
-  upload: async (deviceId: number | null, punches: DevicePunch[]) =>
+  upload: async (deviceId: string | null, punches: DevicePunch[]) =>
     unwrap(await api.post<ApiResponse<PunchBatchResult>>(`${base}/punches/upload`, { deviceId, punches }, silent)),
 };

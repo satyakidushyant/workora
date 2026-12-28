@@ -9,7 +9,7 @@ public sealed record CheckInCommand(string ClientName, string Purpose, decimal L
     string? Address = null) : IRequest<ApiResponse<FieldVisitDto>>;
 
 /// <summary>Checks the signed-in employee out of their visit.</summary>
-public sealed record CheckOutCommand(int Id, string? Notes, decimal? Latitude, decimal? Longitude) : IRequest<ApiResponse<FieldVisitDto>>;
+public sealed record CheckOutCommand(Guid Id, string? Notes, decimal? Latitude, decimal? Longitude) : IRequest<ApiResponse<FieldVisitDto>>;
 
 /// <summary>Stores locations sent by the signed-in employee's phone.</summary>
 public sealed record RecordPingsCommand(IReadOnlyList<FieldPingInput> Pings) : IRequest<ApiResponse<FieldPingResultDto>>;

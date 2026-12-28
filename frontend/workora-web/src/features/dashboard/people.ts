@@ -6,7 +6,7 @@ export interface PersonDate { employeeUuid: string; name: string; designation: s
 export interface Anniversary extends PersonDate { years: number }
 export interface UpcomingHoliday { date: string; name: string; type: HolidayTypeCode; dayOfWeek: string }
 export interface OutToday { employeeUuid: string; name: string; designation: string | null; reason: 'leave' | 'field'; detail: string | null }
-export interface RecentLeave { uuid?: string; id?: number; leaveTypeCode: string; leaveTypeName: string; fromDate: string; toDate: string; days: number; status: LeaveStatusCode }
+export interface RecentLeave { id: string; leaveTypeCode: string; leaveTypeName: string; fromDate: string; toDate: string; days: number; status: LeaveStatusCode }
 
 /** The employee dashboard's people widgets, from one call. */
 export interface MyPeople {

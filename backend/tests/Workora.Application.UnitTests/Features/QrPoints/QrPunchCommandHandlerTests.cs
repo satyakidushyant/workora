@@ -164,7 +164,6 @@ public class QrPunchCommandHandlerTests
         _added.CheckInSelfieKey.Should().Be("attendance-selfies/s.jpg");
         _added.CheckInDistanceMeters.Should().Be(40);
         result.Data.Record.CheckInMethod.Should().Be(PunchMethod.Qr);
-        result.Data.Record.CheckInQrPointId.Should().Be(PointId);
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 

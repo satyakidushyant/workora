@@ -8,7 +8,7 @@ const silent = { silent: true };
 
 export const attendanceService = {
   /** A check-in or check-out selfie as an object URL, fetched with the caller's sign-in; the caller revokes it. */
-  selfieUrl: async (recordId: number, side: 'in' | 'out') => {
+  selfieUrl: async (recordId: string, side: 'in' | 'out') => {
     const res = await api.get<Blob>(`${base}/records/${recordId}/selfie/${side}`, { responseType: 'blob', ...silent });
     if (res.data.type.includes('json')) {
       const body = JSON.parse(await res.data.text()) as ApiResponse<unknown>;
@@ -24,11 +24,11 @@ export const attendanceService = {
     unwrap(await api.get<ApiResponse<AttendanceSummary>>(`${base}/summary`, { params: { employeeId, year, month } })),
   corrections: async (q: CorrectionQuery) => unwrap(await api.get<ApiResponse<PagedResult<Correction>>>(`${base}/corrections`, { params: q })),
   /** Approves; the message says whether the day was corrected or the request now waits for HR. */
-  approve: async (id: number, remarks: string | null) => {
+  approve: async (id: string, remarks: string | null) => {
     const res = await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/approve`, { id, remarks }, silent);
     unwrap(res);
     return res.data.message;
   },
-  reject: async (id: number, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/reject`, { id, remarks }, silent)),
+  reject: async (id: string, remarks: string | null) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/corrections/${id}/reject`, { id, remarks }, silent)),
   mark: async (input: MarkInput) => unwrap(await api.post<ApiResponse<AttendanceRecord>>(`${base}/manual`, input, silent)),
 };

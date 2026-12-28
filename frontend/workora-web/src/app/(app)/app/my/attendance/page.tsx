@@ -165,7 +165,7 @@ function MyAttendance() {
           <DataTable
             columns={correctionColumns}
             rows={corrections.data?.items}
-            rowKey={(c) => c.uuid}
+            rowKey={(c) => c.id}
             loading={corrections.isLoading}
             error={corrections.error?.message}
             onRetry={() => corrections.mutate()}

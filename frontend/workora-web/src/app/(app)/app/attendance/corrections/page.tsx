@@ -152,7 +152,7 @@ export default function CorrectionsPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(c) => c.uuid}
+          rowKey={(c) => c.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

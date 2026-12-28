@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.AttendanceDevices.Commands;
@@ -32,10 +33,12 @@ public class AttendanceDeviceHandlers :
     private readonly ITenantContext _tenant;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     public AttendanceDeviceHandlers(IAttendanceDeviceRepository devices, IGenericRepository<Branch> branches, IPunchProcessor punches,
-        ITenantContext tenant, IUnitOfWork unitOfWork, IDateTimeProvider clock)
+        ITenantContext tenant, IUnitOfWork unitOfWork, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _devices = devices;
         _branches = branches;
         _punches = punches;
@@ -56,7 +59,7 @@ public class AttendanceDeviceHandlers :
     public async Task<ApiResponse<AttendancePunchPageDto>> Handle(GetAttendancePunchesQuery request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<AttendancePunchPageDto>.Fail(AttendanceDeviceMessages.NoCompany);
-        var (items, total) = await _devices.GetPunchesPagedAsync(companyId, request.DeviceId, request.Outcome, request.Date, request.PageNumber,
+        var (items, total) = await _devices.GetPunchesPagedAsync(companyId, await _ids.FilterIdAsync<AttendanceDevice>(request.DeviceId, cancellationToken), request.Outcome, request.Date, request.PageNumber,
             request.PageSize, cancellationToken);
         return ApiResponse<AttendancePunchPageDto>.Success(new AttendancePunchPageDto(items.Select(AttendancePunchDto.From).ToList(), total,
             request.PageNumber, request.PageSize));
@@ -86,7 +89,7 @@ public class AttendanceDeviceHandlers :
     public async Task<ApiResponse<AttendanceDeviceDto>> Handle(UpdateAttendanceDeviceCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NoCompany);
-        var device = await _devices.GetForCompanyAsync(request.Id, companyId, cancellationToken);
+        var device = await _devices.GetForCompanyAsync(await _ids.IdOrNoMatchAsync<AttendanceDevice>(request.Id, cancellationToken), companyId, cancellationToken);
         if (device == null) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NotFound);
         var name = request.Name.Trim();
         if (await _devices.NameTakenAsync(companyId, name, device.Id, cancellationToken)) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NameTaken);
@@ -103,7 +106,7 @@ public class AttendanceDeviceHandlers :
     public async Task<ApiResponse<IssuedDeviceKeyDto>> Handle(RotateDeviceKeyCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<IssuedDeviceKeyDto>.Fail(AttendanceDeviceMessages.NoCompany);
-        var device = await _devices.GetForCompanyAsync(request.Id, companyId, cancellationToken);
+        var device = await _devices.GetForCompanyAsync(await _ids.IdOrNoMatchAsync<AttendanceDevice>(request.Id, cancellationToken), companyId, cancellationToken);
         if (device == null) return ApiResponse<IssuedDeviceKeyDto>.Fail(AttendanceDeviceMessages.NotFound);
 
         var (key, prefix, hash) = DeviceKeys.Issue();
@@ -116,7 +119,7 @@ public class AttendanceDeviceHandlers :
     public async Task<ApiResponse<AttendanceDeviceDto>> Handle(SetDeviceActiveCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NoCompany);
-        var device = await _devices.GetForCompanyAsync(request.Id, companyId, cancellationToken);
+        var device = await _devices.GetForCompanyAsync(await _ids.IdOrNoMatchAsync<AttendanceDevice>(request.Id, cancellationToken), companyId, cancellationToken);
         if (device == null) return ApiResponse<AttendanceDeviceDto>.Fail(AttendanceDeviceMessages.NotFound);
 
         device.SetActive(request.Active);
@@ -129,12 +132,13 @@ public class AttendanceDeviceHandlers :
     public async Task<ApiResponse<PunchBatchResultDto>> Handle(UploadPunchesCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<PunchBatchResultDto>.Fail(AttendanceDeviceMessages.NoCompany);
-        if (request.DeviceId is int deviceId && await _devices.GetForCompanyAsync(deviceId, companyId, cancellationToken) == null)
+        var deviceId = await _ids.FilterIdAsync<AttendanceDevice>(request.DeviceId, cancellationToken);
+        if (deviceId is int id && await _devices.GetForCompanyAsync(id, companyId, cancellationToken) == null)
         {
             return ApiResponse<PunchBatchResultDto>.Fail(AttendanceDeviceMessages.NotFound);
         }
 
-        var result = await _punches.ProcessAsync(companyId, request.DeviceId, PunchSource.Upload, request.Punches, cancellationToken);
+        var result = await _punches.ProcessAsync(companyId, deviceId, PunchSource.Upload, request.Punches, cancellationToken);
         return ApiResponse<PunchBatchResultDto>.Success(result, AttendanceDeviceMessages.PunchesReceived);
     }
 

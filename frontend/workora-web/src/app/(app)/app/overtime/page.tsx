@@ -79,7 +79,7 @@ function Overtime() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(o) => String(o.id)}
+          rowKey={(o) => o.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

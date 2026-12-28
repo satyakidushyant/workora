@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Shifts.DTOs;
 public class EmployeeRosterDto
 {
     /// <summary>Assignment id.</summary>
-    public int AssignmentId { get; set; }
+    public Guid AssignmentId { get; set; }
 
     /// <summary>Employee id.</summary>
     public Guid EmployeeId { get; set; }

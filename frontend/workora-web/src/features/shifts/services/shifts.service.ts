@@ -25,6 +25,6 @@ export const shiftsService = {
   swapOptions: async (date: string) => unwrap(await api.get<ApiResponse<ShiftSwapOptions>>(`${base}/swaps/options`, { params: { date } })),
   askSwap: async (input: ShiftSwapInput) => unwrap(await api.post<ApiResponse<ShiftSwap>>(`${base}/swaps`, input, silent)),
   /** Accept, decline, approve, reject or withdraw; the note is ignored for a withdrawal. */
-  actOnSwap: async (id: number, action: SwapAction, note: string | null) =>
+  actOnSwap: async (id: string, action: SwapAction, note: string | null) =>
     unwrap(await api.post<ApiResponse<ShiftSwap>>(`${base}/swaps/${id}/${action}`, action === 'cancel' ? {} : { note }, silent)),
 };

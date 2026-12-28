@@ -4,6 +4,7 @@ using Workora.Application.Features.FieldTracking.Common;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FieldTracking.Queries;
 using Workora.Application.Features.FieldTracking.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Exceptions;
 using Xunit;
@@ -112,8 +113,8 @@ public class FieldRulesTests
     {
         new CheckInCommandValidator().Validate(new CheckInCommand("", "Demo", 91, 72)).Errors.Select(e => e.PropertyName)
             .Should().BeEquivalentTo("ClientName", "Latitude");
-        new CheckOutCommandValidator().Validate(new CheckOutCommand(1, null, 19, null)).IsValid.Should().BeFalse();
-        new CheckOutCommandValidator().Validate(new CheckOutCommand(1, null, null, null)).IsValid.Should().BeTrue();
+        new CheckOutCommandValidator().Validate(new CheckOutCommand(FakeEntityIdResolver.Uuid(1), null, 19, null)).IsValid.Should().BeFalse();
+        new CheckOutCommandValidator().Validate(new CheckOutCommand(FakeEntityIdResolver.Uuid(1), null, null, null)).IsValid.Should().BeTrue();
         new RecordPingsCommandValidator().Validate(new RecordPingsCommand(Array.Empty<FieldPingInput>())).IsValid.Should().BeFalse();
         new RecordPingsCommandValidator().Validate(new RecordPingsCommand(new[] { new FieldPingInput(19, 200, null, null, 101) })).Errors.Should().HaveCount(2);
         var v = new GetFieldVisitsQueryValidator();

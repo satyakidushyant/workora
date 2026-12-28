@@ -14,7 +14,7 @@ public class RequestAttendanceCorrectionCommandValidator : AbstractValidator<Req
     /// </summary>
     public RequestAttendanceCorrectionCommandValidator()
     {
-        RuleFor(x => x.AttendanceRecordId).GreaterThan(0).WithMessage(AttendanceMessages.ValidAttendanceRecordIDIsRequired);
+        RuleFor(x => x.AttendanceRecordId).NotEmpty().WithMessage(AttendanceMessages.ValidAttendanceRecordIDIsRequired);
         RuleFor(x => x.Reason).NotEmpty().MaximumLength(500).WithMessage(AttendanceMessages.ReasonForCorrectionIsRequired);
         RuleFor(x => x)
             .Must(x => x.RequestedCheckInTime.HasValue || x.RequestedCheckOutTime.HasValue)

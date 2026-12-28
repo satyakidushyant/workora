@@ -10,7 +10,7 @@ public class EndEmployeeRosterCommandValidator : AbstractValidator<EndEmployeeRo
     /// <summary>Initializes a new instance of the <see cref="EndEmployeeRosterCommandValidator"/> class.</summary>
     public EndEmployeeRosterCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(ShiftRosterMessages.AssignmentNotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(ShiftRosterMessages.AssignmentNotFound);
         RuleFor(x => x.EndDate).NotEqual(default(DateOnly)).WithMessage(ShiftRosterMessages.EndDateRequired);
     }
 }

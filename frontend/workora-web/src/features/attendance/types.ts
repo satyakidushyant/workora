@@ -14,7 +14,7 @@ export interface DailyRow extends PunchFields {
   employeeName: string;
   departmentName: string | null;
   shiftName: string | null;
-  recordId: number | null;
+  recordId: string | null;
   checkInTime: string | null;
   checkOutTime: string | null;
   workingHours: number;
@@ -44,8 +44,7 @@ export interface LiveStatus {
 }
 
 export interface AttendanceRecord extends PunchFields {
-  id: number;
-  uuid: string;
+  id: string;
   employeeId: string;
   attendanceDate: string;
   checkInTime: string | null;
@@ -73,9 +72,8 @@ export interface AttendanceSummary {
 }
 
 export interface Correction {
-  id: number;
-  uuid: string;
-  attendanceRecordId: number;
+  id: string;
+  attendanceRecordId: string;
   employeeId: string;
   employeeName: string | null;
   employeeCode: string | null;

@@ -15,6 +15,7 @@ public class AttendanceMappingProfile : Profile
     public AttendanceMappingProfile()
     {
         CreateMap<AttendanceRecord, AttendanceRecordDto>()
+            .ForMember(d => d.Id, opt => opt.MapFrom(s => s.Uuid))
             .ForMember(d => d.EmployeeId, opt => opt.Ignore()) // the uuid, filled by AttendanceDtoMapping
             .ForMember(d => d.EmployeeName, opt => opt.MapFrom(s => s.Employee != null ? $"{s.Employee.FirstName} {s.Employee.LastName}".Trim() : null))
             .ForMember(d => d.EmployeeCode, opt => opt.MapFrom(s => s.Employee != null ? s.Employee.EmployeeCode : null))
@@ -24,6 +25,8 @@ public class AttendanceMappingProfile : Profile
             .ForMember(d => d.HasCheckOutSelfie, opt => opt.MapFrom(s => s.CheckOutSelfieKey != null));
 
         CreateMap<AttendanceCorrection, AttendanceCorrectionDto>()
+            .ForMember(d => d.Id, opt => opt.MapFrom(s => s.Uuid))
+            .ForMember(d => d.AttendanceRecordId, opt => opt.MapFrom(s => s.AttendanceRecord != null ? s.AttendanceRecord.Uuid : Guid.Empty))
             .ForMember(d => d.EmployeeId, opt => opt.Ignore()) // the uuids, filled by AttendanceDtoMapping
             .ForMember(d => d.ApproverEmployeeId, opt => opt.Ignore())
             .ForMember(d => d.ManagerEmployeeId, opt => opt.Ignore())

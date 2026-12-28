@@ -14,7 +14,7 @@ public class ApproveAttendanceCorrectionCommandValidator : AbstractValidator<App
     /// </summary>
     public ApproveAttendanceCorrectionCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(AttendanceMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(AttendanceMessages.ValidIdIsRequired);
         RuleFor(x => x.Remarks).MaximumLength(500).WithMessage(AttendanceMessages.RemarksTooLong);
     }
 }

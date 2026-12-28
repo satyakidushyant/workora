@@ -40,7 +40,7 @@ public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeComm
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveTypeDto>> Handle(UpdateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.Id, cancellationToken);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(await _ids.IdOrNoMatchAsync<LeaveType>(request.Id, cancellationToken), cancellationToken);
         if (leaveType == null)
         {
             return ApiResponse<LeaveTypeDto>.Fail(LeaveMessages.TypeNotFound);

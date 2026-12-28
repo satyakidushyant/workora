@@ -14,6 +14,6 @@ public class CancelLeaveCommandValidator : AbstractValidator<CancelLeaveCommand>
     /// </summary>
     public CancelLeaveCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(LeaveMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(LeaveMessages.ValidIdIsRequired);
     }
 }

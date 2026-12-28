@@ -61,7 +61,7 @@ public class RejectLeaveCommandHandler : IRequestHandler<RejectLeaveCommand, Api
     /// <inheritdoc />
     public async Task<ApiResponse<LeaveRequestDto>> Handle(RejectLeaveCommand request, CancellationToken cancellationToken)
     {
-        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(request.Id, cancellationToken);
+        var leaveRequest = await _leaveRequestRepository.GetWithDetailsAsync(await _ids.IdOrNoMatchAsync<LeaveRequest>(request.Id, cancellationToken), cancellationToken);
         if (leaveRequest == null)
         {
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.RequestNotFound);

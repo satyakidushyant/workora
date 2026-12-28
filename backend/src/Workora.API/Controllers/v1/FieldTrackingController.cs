@@ -67,9 +67,9 @@ public class FieldTrackingController : ControllerBase
     /// <param name="request">Notes and, when the phone gave one, the location.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The closed visit.</returns>
-    [HttpPost("visits/{id:int}/check-out")]
+    [HttpPost("visits/{id:guid}/check-out")]
     [Authorize(Policy = PolicyNames.Field.Track)]
-    public async Task<ApiResponse<FieldVisitDto>> CheckOut(int id, [FromBody] CheckOutRequest request, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldVisitDto>> CheckOut(Guid id, [FromBody] CheckOutRequest request, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CheckOutCommand(id, request.Notes, request.Latitude, request.Longitude), cancellationToken);
 
     /// <summary>
@@ -92,12 +92,12 @@ public class FieldTrackingController : ControllerBase
     /// <param name="form">The file, its kind, who signed and where it was taken.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The visit with its signature and photos.</returns>
-    [HttpPost("visits/{id:int}/files")]
+    [HttpPost("visits/{id:guid}/files")]
     [Authorize(Policy = PolicyNames.Field.Track)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxFileRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxFileRequestBytes)]
-    public async Task<ApiResponse<FieldVisitDto>> AddFile(int id, [FromForm] FieldVisitFileForm form, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldVisitDto>> AddFile(Guid id, [FromForm] FieldVisitFileForm form, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AddFieldVisitFileCommand(id, form.Kind, form.File.ToUploadedFile(), form.SignedBy, form.Latitude, form.Longitude),
             cancellationToken);
 
@@ -108,9 +108,9 @@ public class FieldTrackingController : ControllerBase
     /// <param name="fileId">The signature or photo.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The visit with its signature and photos.</returns>
-    [HttpDelete("visits/{id:int}/files/{fileId:int}")]
+    [HttpDelete("visits/{id:guid}/files/{fileId:guid}")]
     [Authorize(Policy = PolicyNames.Field.Track)]
-    public async Task<ApiResponse<FieldVisitDto>> DeleteFile(int id, int fileId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<FieldVisitDto>> DeleteFile(Guid id, Guid fileId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteFieldVisitFileCommand(id, fileId), cancellationToken);
 
     /// <summary>
@@ -120,10 +120,10 @@ public class FieldTrackingController : ControllerBase
     /// <param name="fileId">The signature or photo.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The image.</returns>
-    [HttpGet("visits/{id:int}/files/{fileId:int}")]
+    [HttpGet("visits/{id:guid}/files/{fileId:guid}")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Png, ContentTypes.Jpeg, ContentTypes.Webp)]
-    public async Task<IActionResult> GetFile(int id, int fileId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetFile(Guid id, Guid fileId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetFieldVisitFileQuery(id, fileId), cancellationToken));
 
     #endregion

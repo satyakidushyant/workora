@@ -53,26 +53,26 @@ public class LeaveEncashmentsController : ControllerBase
     /// <param name="id">The request.</param>
     /// <param name="body">Optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
-    public async Task<ApiResponse<LeaveEncashmentDto>> Approve(int id, [FromBody] LeaveEncashmentNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveEncashmentDto>> Approve(Guid id, [FromBody] LeaveEncashmentNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ApproveLeaveEncashmentCommand(id, body?.Note), cancellationToken);
 
     /// <summary>HR rejects a pending request; the days go back to the balance.</summary>
     /// <param name="id">The request.</param>
     /// <param name="body">Optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
-    public async Task<ApiResponse<LeaveEncashmentDto>> Reject(int id, [FromBody] LeaveEncashmentNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveEncashmentDto>> Reject(Guid id, [FromBody] LeaveEncashmentNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectLeaveEncashmentCommand(id, body?.Note), cancellationToken);
 
     /// <summary>The employee withdraws their pending request.</summary>
     /// <param name="id">The request.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Leave.Apply)]
-    public async Task<ApiResponse<LeaveEncashmentDto>> Cancel(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveEncashmentDto>> Cancel(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelLeaveEncashmentCommand(id), cancellationToken);
     #endregion
 }

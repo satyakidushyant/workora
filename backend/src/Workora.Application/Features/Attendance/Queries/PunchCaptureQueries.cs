@@ -11,4 +11,4 @@ public sealed record GetCheckInOptionsQuery : IRequest<ApiResponse<CheckInOption
 public sealed record GetPlaceQuery(decimal Latitude, decimal Longitude) : IRequest<ApiResponse<PlaceDto>>;
 
 /// <summary>The selfie taken with a check-in (or, with <paramref name="CheckOut"/>, a check-out).</summary>
-public sealed record GetAttendanceSelfieQuery(int RecordId, bool CheckOut) : IRequest<ApiResponse<AttendanceSelfieContent>>;
+public sealed record GetAttendanceSelfieQuery(Guid RecordId, bool CheckOut) : IRequest<ApiResponse<AttendanceSelfieContent>>;

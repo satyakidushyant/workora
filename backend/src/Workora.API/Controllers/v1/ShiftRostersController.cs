@@ -118,9 +118,9 @@ public class ShiftRostersController : ControllerBase
     /// <param name="body">The last day on the roster.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated assignment.</returns>
-    [HttpPost("assignments/{id:int}/end")]
+    [HttpPost("assignments/{id:guid}/end")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
-    public async Task<ApiResponse<RosterEmployeeDto>> EndAssignment(int id, [FromBody] EndEmployeeRosterRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<RosterEmployeeDto>> EndAssignment(Guid id, [FromBody] EndEmployeeRosterRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new EndEmployeeRosterCommand(id, body.EndDate), cancellationToken);
 
     #endregion

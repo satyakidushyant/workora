@@ -4,10 +4,10 @@ using Workora.Domain.Enums;
 namespace Workora.Application.Features.AttendanceDevices.DTOs;
 
 /// <summary>A registered device, without its key.</summary>
-public sealed record AttendanceDeviceDto(int Id, Guid Uuid, string Name, string? SerialNumber, Guid? BranchId, string? BranchName,
+public sealed record AttendanceDeviceDto(Guid Id, string Name, string? SerialNumber, Guid? BranchId, string? BranchName,
     string KeyPrefix, DateTimeOffset KeyIssuedAt, DateTimeOffset? LastSeenAt, DateTimeOffset? LastPunchAt, bool IsActive, DateTimeOffset CreatedAt)
 {
-    public static AttendanceDeviceDto From(AttendanceDevice d) => new(d.Id, d.Uuid, d.Name, d.SerialNumber, d.Branch?.Uuid, d.Branch?.Name,
+    public static AttendanceDeviceDto From(AttendanceDevice d) => new(d.Uuid, d.Name, d.SerialNumber, d.Branch?.Uuid, d.Branch?.Name,
         d.KeyPrefix, d.KeyIssuedAt, d.LastSeenAt, d.LastPunchAt, d.IsActive, d.CreatedAt);
 }
 
@@ -25,12 +25,12 @@ public sealed record PunchBatchResultDto(int Received, int Applied, int Duplicat
 public sealed record DeviceHelloDto(string Device, string Company, string? Branch, DateTimeOffset ServerTime);
 
 /// <summary>A received punch in the log.</summary>
-public sealed record AttendancePunchDto(int Id, string EmployeeCode, Guid? EmployeeId, string? EmployeeName, DateTimeOffset PunchedAt,
-    DateTimeOffset ReceivedAt, PunchSource Source, PunchOutcome Outcome, DateOnly? AttendanceDate, int? DeviceId, string? DeviceName)
+public sealed record AttendancePunchDto(Guid Id, string EmployeeCode, Guid? EmployeeId, string? EmployeeName, DateTimeOffset PunchedAt,
+    DateTimeOffset ReceivedAt, PunchSource Source, PunchOutcome Outcome, DateOnly? AttendanceDate, Guid? DeviceId, string? DeviceName)
 {
-    public static AttendancePunchDto From(AttendancePunch p) => new(p.Id, p.EmployeeCode, p.Employee?.Uuid,
+    public static AttendancePunchDto From(AttendancePunch p) => new(p.Uuid, p.EmployeeCode, p.Employee?.Uuid,
         p.Employee == null ? null : $"{p.Employee.FirstName} {p.Employee.LastName}".Trim(), p.PunchedAt, p.ReceivedAt, p.Source, p.Outcome,
-        p.AttendanceDate, p.DeviceId, p.Device?.Name);
+        p.AttendanceDate, p.Device?.Uuid, p.Device?.Name);
 }
 
 /// <summary>A page of the punch log.</summary>

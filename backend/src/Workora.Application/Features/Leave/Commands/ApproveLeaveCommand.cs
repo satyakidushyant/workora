@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Leave.Commands;
 /// Command to approve a pending leave request.
 /// </summary>
 public record ApproveLeaveCommand(
-    int Id,
+    Guid Id,
     string? Comments = null) : IRequest<ApiResponse<LeaveRequestDto>>;

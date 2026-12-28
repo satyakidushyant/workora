@@ -1,6 +1,9 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Common;
 using Workora.Application.Features.Attendance.Commands;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -15,12 +18,14 @@ public sealed class WithdrawAttendanceCorrectionCommandHandler : IRequestHandler
     private readonly IAttendanceRepository _attendance;
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WithdrawAttendanceCorrectionCommandHandler"/> class.
     /// </summary>
-    public WithdrawAttendanceCorrectionCommandHandler(IAttendanceRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork)
+    public WithdrawAttendanceCorrectionCommandHandler(IAttendanceRepository repository, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendance = repository;
         _self = self;
         _unitOfWork = unitOfWork;
@@ -35,7 +40,7 @@ public sealed class WithdrawAttendanceCorrectionCommandHandler : IRequestHandler
             return ApiResponse<bool>.Fail(error!);
         }
 
-        var item = await _attendance.GetCorrectionByIdAsync(request.Id, cancellationToken);
+        var item = await _attendance.GetCorrectionByIdAsync(await _ids.IdOrNoMatchAsync<AttendanceCorrection>(request.Id, cancellationToken), cancellationToken);
         if (item == null || item.AttendanceRecord.EmployeeId != employee.Id)
         {
             return ApiResponse<bool>.Fail(AttendanceMessages.CorrectionNotFound);

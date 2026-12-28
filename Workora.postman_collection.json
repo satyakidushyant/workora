@@ -6161,7 +6161,7 @@
             "description": "Submits a regularization / punch correction request to reporting manager.\n\n**Module**: Attendance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `attendance.self`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"attendanceRecordId\": 1,\n  \"requestedCheckIn\": \"2026-08-20T09:00:00Z\",\n  \"requestedCheckOut\": \"2026-08-20T18:00:00Z\",\n  \"reason\": \"Biometric biometric reader was offline due to power outage.\"\n}",
+              "raw": "{\n  \"attendanceRecordId\": \"{{attendanceRecordId}}\",\n  \"requestedCheckIn\": \"2026-08-20T09:00:00Z\",\n  \"requestedCheckOut\": \"2026-08-20T18:00:00Z\",\n  \"reason\": \"Biometric biometric reader was offline due to power outage.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6293,7 +6293,7 @@
             "description": "Approves regularization request and updates the master attendance record.\n\n**Module**: Attendance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `attendance.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"reviewComments\": \"Approved by Reporting Manager.\"\n}",
+              "raw": "{\n  \"id\": \"{{correctionId}}\",\n  \"reviewComments\": \"Approved by Reporting Manager.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6360,7 +6360,7 @@
             "description": "Rejects attendance regularization request.\n\n**Module**: Attendance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `attendance.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"reviewComments\": \"Invalid reason, biometric device was operational.\"\n}",
+              "raw": "{\n  \"id\": \"{{correctionId}}\",\n  \"reviewComments\": \"Invalid reason, biometric device was operational.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6620,7 +6620,7 @@
             "description": "Submits a new formal leave application with leave type and dates.\n\n**Module**: Leave\n**Auth**: Bearer Token Required\n**Policy / Permission**: `leave.apply`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"leaveTypeId\": 1,\n  \"startDate\": \"2026-09-10\",\n  \"endDate\": \"2026-09-12\",\n  \"isHalfDay\": false,\n  \"halfDaySession\": null,\n  \"reason\": \"Attending family wedding ceremony.\",\n  \"contactDetailsDuringLeave\": \"+91 98765 43210\",\n  \"handoverEmployeeId\": \"{{otherEmployeeId}}\",\n  \"attachmentUrl\": null\n}",
+              "raw": "{\n  \"leaveTypeId\": \"{{leaveTypeId}}\",\n  \"startDate\": \"2026-09-10\",\n  \"endDate\": \"2026-09-12\",\n  \"isHalfDay\": false,\n  \"halfDaySession\": null,\n  \"reason\": \"Attending family wedding ceremony.\",\n  \"contactDetailsDuringLeave\": \"+91 98765 43210\",\n  \"handoverEmployeeId\": \"{{otherEmployeeId}}\",\n  \"attachmentUrl\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6758,7 +6758,7 @@
             "description": "Approves the leave request and deducts quota from leave balance.\n\n**Module**: Leave\n**Auth**: Bearer Token Required\n**Policy / Permission**: `leave.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"approverComments\": \"Approved by Manager. Enjoy your leave!\"\n}",
+              "raw": "{\n  \"id\": \"{{leaveRequestId}}\",\n  \"approverComments\": \"Approved by Manager. Enjoy your leave!\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6825,7 +6825,7 @@
             "description": "Rejects the leave request with feedback.\n\n**Module**: Leave\n**Auth**: Bearer Token Required\n**Policy / Permission**: `leave.approve`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"id\": 1,\n  \"approverComments\": \"Critical project milestone deadline on requested dates.\"\n}",
+              "raw": "{\n  \"id\": \"{{leaveRequestId}}\",\n  \"approverComments\": \"Critical project milestone deadline on requested dates.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10429,7 +10429,7 @@
             "description": "Records client meeting outcome notes, follow-up date, and checkout timestamp.\n\n**Module**: FieldTracking\n**Auth**: Bearer Token Required\n**Policy / Permission**: `field.track`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"visitId\": 1,\n  \"latitude\": 17.4504,\n  \"longitude\": 78.3808,\n  \"summaryNotes\": \"Successful presentation. Client requested commercial proposal for 1,500 seats.\",\n  \"nextFollowUpDate\": \"2026-09-05\"\n}",
+              "raw": "{\n  \"visitId\": \"{{visitId}}\",\n  \"latitude\": 17.4504,\n  \"longitude\": 78.3808,\n  \"summaryNotes\": \"Successful presentation. Client requested commercial proposal for 1,500 seats.\",\n  \"nextFollowUpDate\": \"2026-09-05\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

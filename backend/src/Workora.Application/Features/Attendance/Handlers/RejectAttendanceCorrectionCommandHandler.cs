@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
 using Workora.Shared.Responses;
@@ -19,6 +21,7 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
     private readonly ITenantContext _tenant;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RejectAttendanceCorrectionCommandHandler"/> class.
@@ -28,8 +31,9 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
         ICorrectionReviewerResolver reviewers,
         ITenantContext tenant,
         INotifier notifier,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendanceRepository = attendanceRepository;
         _reviewers = reviewers;
         _tenant = tenant;
@@ -40,7 +44,7 @@ public class RejectAttendanceCorrectionCommandHandler : IRequestHandler<RejectAt
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(RejectAttendanceCorrectionCommand request, CancellationToken cancellationToken)
     {
-        var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
+        var correction = await _attendanceRepository.GetCorrectionByIdAsync(await _ids.IdOrNoMatchAsync<AttendanceCorrection>(request.Id, cancellationToken), cancellationToken);
         var employee = correction?.AttendanceRecord?.Employee;
         if (correction == null || employee == null || !_tenant.AllowedCompanyIds.Contains(employee.CompanyId))
         {

@@ -7,12 +7,11 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// </summary>
 public class LeaveRequestDto
 {
-    public int Id { get; set; }
-    public Guid Uuid { get; set; }
+    public Guid Id { get; set; }
     public Guid EmployeeId { get; set; }
     public string? EmployeeName { get; set; }
     public string? EmployeeCode { get; set; }
-    public int LeaveTypeId { get; set; }
+    public Guid LeaveTypeId { get; set; }
     public string? LeaveTypeName { get; set; }
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }

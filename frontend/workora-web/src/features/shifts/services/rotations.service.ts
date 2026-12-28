@@ -15,7 +15,7 @@ export const rotationsService = {
   members: async (uuid: string) => unwrap(await api.get<ApiResponse<RotationMember[]>>(`${base}/${uuid}/employees`)),
   assign: async (uuid: string, input: RotationAssignInput) =>
     unwrap(await api.post<ApiResponse<{ assigned: number; filledUntil: string }>>(`${base}/${uuid}/assign`, input, silent)),
-  end: async (memberId: number, endDate: string) =>
+  end: async (memberId: string, endDate: string) =>
     unwrap(await api.post<ApiResponse<RotationMember>>(`${base}/assignments/${memberId}/end`, { endDate }, silent)),
   grid: async (year: number, month: number, departmentId: string | null) =>
     unwrap(await api.get<ApiResponse<RosterGrid>>('/api/v1/shifts/roster/grid', { params: { year, month, departmentId: departmentId ?? undefined } })),

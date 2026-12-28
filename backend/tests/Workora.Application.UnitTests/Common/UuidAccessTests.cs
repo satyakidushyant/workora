@@ -5,6 +5,11 @@ using Xunit;
 using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
+using Workora.Application.Features.AttendanceDevices.Commands;
+using Workora.Application.Features.AttendanceDevices.Common;
+using Workora.Application.Features.AttendanceDevices.DTOs;
+using Workora.Application.Features.AttendanceDevices.Handlers;
+using Workora.Application.Features.AttendanceDevices.Queries;
 using Workora.Application.Features.Documents.Commands;
 using Workora.Application.Features.Documents.Common;
 using Workora.Application.Features.Documents.Handlers;
@@ -127,7 +132,7 @@ public class UuidAccessTests
             current.Object, _unitOfWork.Object, new Mock<INotifier>().Object, new Mock<IMapper>().Object, Ids);
     }
 
-    private static ApplyLeaveCommand Apply(Guid? employeeId) => new(1, Today, Today, "Family event", EmployeeId: employeeId);
+    private static ApplyLeaveCommand Apply(Guid? employeeId) => new(FakeEntityIdResolver.Uuid(1), Today, Today, "Family event", EmployeeId: employeeId);
 
     [Fact]
     public async Task Leave_for_someone_else_needs_leave_manage()
@@ -141,6 +146,27 @@ public class UuidAccessTests
         (await Leave(manages: false).Handle(Apply(_asha.Uuid), default)).Message.Should().Be(LeaveMessages.TypeNotFound);
         (await Leave(manages: false).Handle(Apply(null), default)).Message.Should().Be(LeaveMessages.TypeNotFound);
         (await Leave(manages: true).Handle(Apply(_ravi.Uuid), default)).Message.Should().Be(LeaveMessages.TypeNotFound);
+    }
+
+    [Fact]
+    public async Task Punches_of_an_unknown_device_are_not_taken_as_punches_without_one()
+    {
+        var devices = new Mock<IAttendanceDeviceRepository>();
+        var punches = new Mock<IPunchProcessor>();
+        devices.Setup(d => d.GetPunchesPagedAsync(CompanyId, It.IsAny<int?>(), null, null, 1, 20, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((new List<AttendancePunch>(), 0));
+        var handler = new AttendanceDeviceHandlers(devices.Object, new Mock<IGenericRepository<Branch>>().Object, punches.Object, _tenant.Object,
+            _unitOfWork.Object, _clock.Object, Ids);
+
+        (await handler.Handle(new UploadPunchesCommand(Unknown, [new DevicePunchDto("E1", Now)]), default)).Message
+            .Should().Be(AttendanceDeviceMessages.NotFound);
+        punches.VerifyNoOtherCalls();
+
+        await handler.Handle(new GetAttendancePunchesQuery(Unknown), default);
+        devices.Verify(d => d.GetPunchesPagedAsync(CompanyId, EntityIdResolverExtensions.NoMatch, null, null, 1, 20, It.IsAny<CancellationToken>()), Times.Once,
+            "an unknown device lists nothing, not everything");
+        await handler.Handle(new GetAttendancePunchesQuery(), default);
+        devices.Verify(d => d.GetPunchesPagedAsync(CompanyId, null, null, null, 1, 20, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Theory]

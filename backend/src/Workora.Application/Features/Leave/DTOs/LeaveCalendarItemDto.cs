@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// </summary>
 public class LeaveCalendarItemDto
 {
-    public int LeaveRequestId { get; set; }
+    public Guid LeaveRequestId { get; set; }
     public Guid EmployeeId { get; set; }
     public string EmployeeName { get; set; } = string.Empty;
     public string LeaveTypeName { get; set; } = string.Empty;
@@ -19,7 +19,7 @@ public class LeaveCalendarItemDto
     public LeaveCalendarItemDto() { }
 
     public LeaveCalendarItemDto(
-        int leaveRequestId,
+        Guid leaveRequestId,
         Guid employeeId,
         string employeeName,
         string leaveTypeName,

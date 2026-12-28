@@ -7,8 +7,7 @@ namespace Workora.Application.Features.Attendance.DTOs;
 /// </summary>
 public class AttendanceRecordDto
 {
-    public int Id { get; set; }
-    public Guid Uuid { get; set; }
+    public Guid Id { get; set; }
     public Guid EmployeeId { get; set; }
     public string? EmployeeName { get; set; }
     public string? EmployeeCode { get; set; }
@@ -51,11 +50,7 @@ public class AttendanceRecordDto
     /// <summary>Whether a selfie was taken with the check-out.</summary>
     public bool HasCheckOutSelfie { get; set; }
 
-    /// <summary>The QR point scanned to check in, when the check-in method is Qr.</summary>
-    public int? CheckInQrPointId { get; set; }
 
-    /// <summary>The QR point scanned to check out, when the check-out method is Qr.</summary>
-    public int? CheckOutQrPointId { get; set; }
     public Guid? ShiftId { get; set; }
     public string? ShiftName { get; set; }
     public string? Remarks { get; set; }

@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Attendance.Commands;
 /// Command to request a correction to an existing attendance record.
 /// </summary>
 public record RequestAttendanceCorrectionCommand(
-    int AttendanceRecordId,
+    Guid AttendanceRecordId,
     DateTimeOffset? RequestedCheckInTime,
     DateTimeOffset? RequestedCheckOutTime,
     string Reason) : IRequest<ApiResponse<bool>>;

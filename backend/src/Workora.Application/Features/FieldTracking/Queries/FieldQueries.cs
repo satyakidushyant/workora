@@ -23,4 +23,4 @@ public sealed record GetFieldVisitsQuery(DateOnly From, DateOnly To, Guid? Emplo
     int PageSize = 20) : IRequest<ApiResponse<FieldVisitPageDto>>;
 
 /// <summary>Opens a visit's signature or photo, when the caller may see the visit.</summary>
-public sealed record GetFieldVisitFileQuery(int VisitId, int FileId) : IRequest<ApiResponse<FieldVisitFileContent>>;
+public sealed record GetFieldVisitFileQuery(Guid VisitId, Guid FileId) : IRequest<ApiResponse<FieldVisitFileContent>>;

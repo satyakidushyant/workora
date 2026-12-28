@@ -23,7 +23,7 @@ public static class OvertimeRegister
                 var lines = g.OrderBy(o => o.OvertimeDate).ThenBy(o => o.StartTime).Select(o =>
                 {
                     var paid = o.PayrollRunId is int run && runPeriods.TryGetValue(run, out var p) ? p : ((int Month, int Year)?)null;
-                    return new OvertimeRegisterLineDto(o.Id, o.OvertimeDate, o.StartTime, o.EndTime, o.HoursRequested,
+                    return new OvertimeRegisterLineDto(o.Uuid, o.OvertimeDate, o.StartTime, o.EndTime, o.HoursRequested,
                         o.PayrollRunId.HasValue ? o.PaidAmount : null, o.PayrollRunId, paid?.Month, paid?.Year);
                 }).ToList();
                 var paidLines = lines.Where(l => l.PayrollRunId.HasValue).ToList();

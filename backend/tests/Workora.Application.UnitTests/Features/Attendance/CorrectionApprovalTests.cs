@@ -6,6 +6,7 @@ using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.Handlers;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.SystemSettings.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -71,12 +72,12 @@ public class CorrectionApprovalTests
         _reviewers.Setup(r => r.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new CorrectionReviewer(employeeId, hr, approve));
 
     private Task<Workora.Shared.Responses.ApiResponse<bool>> Approve() =>
-        new ApproveAttendanceCorrectionCommandHandler(_attendance.Object, _reviewers.Object, _tenant.Object, _settings.Object, _notifier.Object, _unitOfWork.Object)
-            .Handle(new ApproveAttendanceCorrectionCommand(7, " Seen the CCTV "), CancellationToken.None);
+        new ApproveAttendanceCorrectionCommandHandler(_attendance.Object, _reviewers.Object, _tenant.Object, _settings.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver())
+            .Handle(new ApproveAttendanceCorrectionCommand(FakeEntityIdResolver.Uuid(7), " Seen the CCTV "), CancellationToken.None);
 
     private Task<Workora.Shared.Responses.ApiResponse<bool>> Reject() =>
-        new RejectAttendanceCorrectionCommandHandler(_attendance.Object, _reviewers.Object, _tenant.Object, _notifier.Object, _unitOfWork.Object)
-            .Handle(new RejectAttendanceCorrectionCommand(7, "No proof"), CancellationToken.None);
+        new RejectAttendanceCorrectionCommandHandler(_attendance.Object, _reviewers.Object, _tenant.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver())
+            .Handle(new RejectAttendanceCorrectionCommand(FakeEntityIdResolver.Uuid(7), "No proof"), CancellationToken.None);
 
     [Fact]
     public async Task Without_the_hr_step_the_manager_approval_corrects_the_day()

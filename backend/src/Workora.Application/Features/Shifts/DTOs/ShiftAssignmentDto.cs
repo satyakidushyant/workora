@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Shifts.DTOs;
 /// Data transfer object for active employee shift assignment.
 /// </summary>
 public record ShiftAssignmentDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
     Guid ShiftId,
     string ShiftName,

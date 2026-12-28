@@ -7,8 +7,7 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// </summary>
 public class LeaveTypeDto
 {
-    public int Id { get; set; }
-    public Guid Uuid { get; set; }
+    public Guid Id { get; set; }
     public Guid CompanyId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Code { get; set; } = string.Empty;

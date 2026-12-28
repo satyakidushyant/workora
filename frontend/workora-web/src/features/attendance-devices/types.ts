@@ -1,7 +1,6 @@
 /** A registered attendance device, without its key. */
 export interface AttendanceDevice {
-  id: number;
-  uuid: string;
+  id: string;
   name: string;
   serialNumber: string | null;
   branchId: string | null;
@@ -50,7 +49,7 @@ export const PunchSources = { Device: 1, Upload: 2 } as const;
 export type PunchSourceCode = (typeof PunchSources)[keyof typeof PunchSources];
 
 export interface AttendancePunch {
-  id: number;
+  id: string;
   employeeCode: string;
   employeeId: string | null;
   employeeName: string | null;
@@ -59,7 +58,7 @@ export interface AttendancePunch {
   source: PunchSourceCode;
   outcome: PunchOutcomeCode;
   attendanceDate: string | null;
-  deviceId: number | null;
+  deviceId: string | null;
   deviceName: string | null;
 }
 
@@ -71,7 +70,7 @@ export interface PunchPage {
 }
 
 export interface PunchQuery {
-  deviceId?: number;
+  deviceId?: string;
   outcome?: PunchOutcomeCode;
   date?: string;
   pageNumber: number;

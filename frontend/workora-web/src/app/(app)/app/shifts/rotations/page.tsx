@@ -48,7 +48,7 @@ function Members({ rotation, canManage, onEnd }: { rotation: Rotation; canManage
     },
   ];
   return (
-    <DataTable columns={columns} rows={data} rowKey={(m) => String(m.id)} loading={isLoading} error={error?.message} onRetry={() => mutate()}
+    <DataTable columns={columns} rows={data} rowKey={(m) => m.id} loading={isLoading} error={error?.message} onRetry={() => mutate()}
       empty={<EmptyState title="Nobody is on this rotation" description={canManage ? 'Use "Assign" to put people on it.' : undefined} />} />
   );
 }

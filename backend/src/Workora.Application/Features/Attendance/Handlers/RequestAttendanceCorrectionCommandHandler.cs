@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Notifications.Common;
@@ -22,6 +23,7 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
     private readonly ICurrentUserService _currentUserService;
     private readonly IUnitOfWork _unitOfWork;
     private readonly INotifier _notifier;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="RequestAttendanceCorrectionCommandHandler"/> class.
@@ -32,8 +34,9 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         IUserRepository userRepository,
         ICurrentUserService currentUserService,
         IUnitOfWork unitOfWork,
-        INotifier notifier)
+        INotifier notifier, IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendanceRepository = attendanceRepository;
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
@@ -54,7 +57,7 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
             return ApiResponse<bool>.Fail(EmployeeMessages.NoEmployeeLinkedToUser);
         }
 
-        var found = await _attendanceRepository.GetByIdAsync(request.AttendanceRecordId, cancellationToken);
+        var found = await _attendanceRepository.GetByIdAsync(await _ids.IdOrNoMatchAsync<AttendanceRecord>(request.AttendanceRecordId, cancellationToken), cancellationToken);
         if (found == null || found.EmployeeId != employee.Id)
         {
             return ApiResponse<bool>.Fail(AttendanceMessages.NotFound);
@@ -67,7 +70,7 @@ public class RequestAttendanceCorrectionCommandHandler : IRequestHandler<Request
         }
 
         var correction = AttendanceCorrection.Create(
-            request.AttendanceRecordId,
+            found.Id,
             request.RequestedCheckInTime,
             request.RequestedCheckOutTime,
             request.Reason);

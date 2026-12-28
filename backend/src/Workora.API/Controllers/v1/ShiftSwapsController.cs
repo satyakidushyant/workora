@@ -72,9 +72,9 @@ public class ShiftSwapsController : ControllerBase
     /// <param name="body">An optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The request.</returns>
-    [HttpPost("{id:int}/accept")]
+    [HttpPost("{id:guid}/accept")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<ShiftSwapDto>> Accept(int id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftSwapDto>> Accept(Guid id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AnswerShiftSwapCommand(id, true, body?.Note), cancellationToken);
 
     /// <summary>
@@ -84,9 +84,9 @@ public class ShiftSwapsController : ControllerBase
     /// <param name="body">An optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The request.</returns>
-    [HttpPost("{id:int}/decline")]
+    [HttpPost("{id:guid}/decline")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<ShiftSwapDto>> Decline(int id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftSwapDto>> Decline(Guid id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AnswerShiftSwapCommand(id, false, body?.Note), cancellationToken);
 
     /// <summary>
@@ -96,9 +96,9 @@ public class ShiftSwapsController : ControllerBase
     /// <param name="body">An optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The request.</returns>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
-    public async Task<ApiResponse<ShiftSwapDto>> Approve(int id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftSwapDto>> Approve(Guid id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ApproveShiftSwapCommand(id, body?.Note), cancellationToken);
 
     /// <summary>
@@ -108,9 +108,9 @@ public class ShiftSwapsController : ControllerBase
     /// <param name="body">An optional reason.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The request.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Shifts.Manage)]
-    public async Task<ApiResponse<ShiftSwapDto>> Reject(int id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftSwapDto>> Reject(Guid id, [FromBody] ShiftSwapNoteRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RejectShiftSwapCommand(id, body?.Note), cancellationToken);
 
     /// <summary>
@@ -119,9 +119,9 @@ public class ShiftSwapsController : ControllerBase
     /// <param name="id">The swap ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The request.</returns>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Shifts.View)]
-    public async Task<ApiResponse<ShiftSwapDto>> Cancel(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ShiftSwapDto>> Cancel(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelShiftSwapCommand(id), cancellationToken);
     #endregion
 }

@@ -73,7 +73,7 @@ function Encashments() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(e) => String(e.id)}
+          rowKey={(e) => e.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

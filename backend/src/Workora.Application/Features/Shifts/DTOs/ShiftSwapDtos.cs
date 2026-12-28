@@ -12,7 +12,7 @@ public sealed record ShiftSlotDto(Guid ShiftId, string Name, string Code, TimeOn
 
 /// <summary>A swap request and what the caller may do with it.</summary>
 public sealed record ShiftSwapDto(
-    int Id,
+    Guid Id,
     Guid RequesterId,
     string RequesterName,
     string RequesterCode,

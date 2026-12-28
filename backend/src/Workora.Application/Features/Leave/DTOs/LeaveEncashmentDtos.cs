@@ -4,11 +4,11 @@ namespace Workora.Application.Features.Leave.DTOs;
 
 /// <summary>A leave encashment request with what the caller may do with it.</summary>
 public record LeaveEncashmentDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
     string EmployeeName,
     string EmployeeCode,
-    int LeaveTypeId,
+    Guid LeaveTypeId,
     string LeaveTypeName,
     string LeaveTypeCode,
     int Year,
@@ -31,7 +31,7 @@ public record LeaveEncashmentListDto(IReadOnlyList<LeaveEncashmentDto> Items, bo
 
 /// <summary>A leave type the caller may encash, and how much of it.</summary>
 public record EncashableLeaveDto(
-    int LeaveTypeId,
+    Guid LeaveTypeId,
     string Name,
     string Code,
     decimal AvailableDays,

@@ -43,7 +43,7 @@ export interface ShiftQuery {
 
 /** One assignment in the monthly roster. */
 export interface RosterRow {
-  assignmentId: number;
+  assignmentId: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -72,7 +72,7 @@ export interface ShiftSlot {
 }
 
 export interface ShiftSwap {
-  id: number;
+  id: string;
   requesterId: string;
   requesterName: string;
   requesterCode: string;
@@ -154,7 +154,7 @@ export interface RotationInput { name: string; description: string | null; days:
 
 /** A person on a rotation. */
 export interface RotationMember {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;

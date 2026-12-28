@@ -146,8 +146,8 @@ export function RecentLeavesWidget({ p }: { p: MyPeople }) {
               <tr><th className="px-3 py-2 font-normal">Type</th><th className="px-3 py-2 font-normal">From</th><th className="px-3 py-2 font-normal">To</th><th className="px-3 py-2 text-right font-normal">Days</th><th className="px-3 py-2 font-normal">Status</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-900/5 dark:divide-white/10">
-              {p.recentLeaves.map((l, i) => (
-                <tr key={l.uuid ?? l.id ?? i}>
+              {p.recentLeaves.map((l) => (
+                <tr key={l.id}>
                   <td className="px-3 py-2.5"><span className="rounded-lg bg-slate-900/5 px-2 py-0.5 text-xs font-medium dark:bg-white/10" title={l.leaveTypeName}>{l.leaveTypeCode}</span></td>
                   <td className="px-3 py-2.5 tabular-nums">{formatDate(l.fromDate, 'dd MMM yyyy')}</td>
                   <td className="px-3 py-2.5 tabular-nums">{formatDate(l.toDate, 'dd MMM yyyy')}</td>

@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.Commands;
@@ -41,12 +42,14 @@ public class LeaveEncashmentHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Creates the handlers.</summary>
     public LeaveEncashmentHandlers(ILeaveEncashmentRepository encashments, ILeaveRequestRepository leave, ILeaveBalanceRepository balances, ILeaveYears leaveYears,
         ISalaryStructureRepository salaries, IUserRepository users, ISelfServiceEmployeeResolver self, ICurrentUserService currentUser,
-        ITenantContext tenant, IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork)
+        ITenantContext tenant, IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _encashments = encashments;
         _leave = leave;
         _balances = balances;
@@ -100,7 +103,7 @@ public class LeaveEncashmentHandlers :
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
     private static LeaveEncashmentDto ToDto(LeaveEncashment e, Caller c, LeaveYear leaveYear) => new(
-        e.Id, e.Employee.Uuid, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveTypeId, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
+        e.Uuid, e.Employee.Uuid, FullName(e.Employee), e.Employee.EmployeeCode, e.LeaveType.Uuid, e.LeaveType.Name, e.LeaveType.Code, e.Year, e.Days,
         e.Reason, e.Status, e.RequestedAt, e.DecidedByName, e.DecidedAt, e.DecisionNote, e.PayrollRunId, e.PaidAmount,
         c.CanDecide(e), c.CanDecide(e), c.CanCancel(e), leaveYear.Name(e.Year));
 
@@ -119,11 +122,11 @@ public class LeaveEncashmentHandlers :
         return new Room(available, used, maxNow, standing.Any(e => e.IsPending));
     }
 
-    private async Task<(LeaveEncashment? Item, Caller Caller)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(LeaveEncashment? Item, Caller Caller)> LoadAsync(Guid uuid, CancellationToken cancellationToken)
     {
         var caller = await CallerAsync(cancellationToken);
         var companyId = ActiveCompanyId() ?? caller.Employee?.CompanyId;
-        var item = companyId == null ? null : await _encashments.GetInCompanyAsync(companyId.Value, id, cancellationToken);
+        var item = companyId == null ? null : await _encashments.GetInCompanyAsync(companyId.Value, await _ids.IdOrNoMatchAsync<LeaveEncashment>(uuid, cancellationToken), cancellationToken);
         return (item != null && caller.CanSee(item) ? item : null, caller);
     }
 
@@ -173,7 +176,7 @@ public class LeaveEncashmentHandlers :
         foreach (var t in types)
         {
             var room = await RoomAsync(me, t, year, cancellationToken);
-            rows.Add(new EncashableLeaveDto(t.Id, t.Name, t.Code, room.Available, t.EncashMinBalance, t.EncashMaxDaysPerYear, room.Used, room.MaxNow, room.HasPending));
+            rows.Add(new EncashableLeaveDto(t.Uuid, t.Name, t.Code, room.Available, t.EncashMinBalance, t.EncashMaxDaysPerYear, room.Used, room.MaxNow, room.HasPending));
         }
 
         var salary = await _salaries.GetActiveEmployeeAssignmentAsync(me.Id, Today, cancellationToken);
@@ -191,7 +194,7 @@ public class LeaveEncashmentHandlers :
         if (me == null) return ApiResponse<LeaveEncashmentDto>.Fail(LeaveEncashmentMessages.OnlyEmployeesCanAsk);
         if (HasLeft(me, Today)) return ApiResponse<LeaveEncashmentDto>.Fail(LeaveEncashmentMessages.YouHaveLeft);
 
-        var type = await _leave.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
+        var type = await _leave.GetLeaveTypeByIdAsync(await _ids.IdOrNoMatchAsync<LeaveType>(request.LeaveTypeId, cancellationToken), cancellationToken);
         if (type == null || type.CompanyId != me.CompanyId || !type.IsActive)
             return FieldFail<LeaveEncashmentDto>("leaveTypeId", LeaveEncashmentMessages.ChooseLeaveType);
         if (!type.IsEncashable)

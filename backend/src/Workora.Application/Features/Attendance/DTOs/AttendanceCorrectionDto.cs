@@ -7,9 +7,8 @@ namespace Workora.Application.Features.Attendance.DTOs;
 /// </summary>
 public class AttendanceCorrectionDto
 {
-    public int Id { get; set; }
-    public Guid Uuid { get; set; }
-    public int AttendanceRecordId { get; set; }
+    public Guid Id { get; set; }
+    public Guid AttendanceRecordId { get; set; }
     public Guid EmployeeId { get; set; }
     public string? EmployeeName { get; set; }
     public string? EmployeeCode { get; set; }

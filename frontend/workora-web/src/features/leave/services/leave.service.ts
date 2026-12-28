@@ -15,28 +15,28 @@ export const leaveService = {
   myRequests: async (q: { pageNumber: number; pageSize: number; status?: LeaveStatusCode }) =>
     unwrap(await api.get<ApiResponse<PagedResult<LeaveRequest>>>(`${base}/requests/mine`, { params: q })),
   apply: async (input: ApplyLeaveInput) => unwrap(await api.post<ApiResponse<LeaveRequest>>(`${base}/requests`, input, silent)),
-  approve: async (id: number, comments: string | null) =>
+  approve: async (id: string, comments: string | null) =>
     unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/approve`, { id, comments }, silent)),
-  reject: async (id: number, comments: string | null) =>
+  reject: async (id: string, comments: string | null) =>
     unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/reject`, { id, comments }, silent)),
-  cancel: async (id: number) => unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/cancel`, undefined, silent)),
+  cancel: async (id: string) => unwrap(await api.patch<ApiResponse<LeaveRequest>>(`${base}/requests/${id}/cancel`, undefined, silent)),
 
   balances: async (employeeId: string, pick: LeaveYearPick) =>
     unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/${employeeId}`, { params: yearParams(pick) })),
   myBalances: async (pick: LeaveYearPick) => unwrap(await api.get<ApiResponse<LeaveBalance[]>>(`${base}/balances/me`, { params: yearParams(pick) })),
-  setAllocation: async (employeeId: string, leaveTypeId: number, year: number, allocatedDays: number) =>
+  setAllocation: async (employeeId: string, leaveTypeId: string, year: number, allocatedDays: number) =>
     unwrap(await api.put<ApiResponse<LeaveBalance>>(`${base}/balances/${employeeId}/${leaveTypeId}`, { employeeId, leaveTypeId, year, allocatedDays }, silent)),
 
   types: async () => unwrap(await api.get<ApiResponse<LeaveType[]>>(`${base}/types`)),
   createType: async (companyId: string, input: LeaveTypeInput) => unwrap(await api.post<ApiResponse<LeaveType>>(`${base}/types`, { companyId, ...input }, silent)),
-  updateType: async (id: number, input: LeaveTypeInput & { isActive: boolean }) =>
+  updateType: async (id: string, input: LeaveTypeInput & { isActive: boolean }) =>
     unwrap(await api.put<ApiResponse<LeaveType>>(`${base}/types/${id}`, { id, ...input }, silent)),
   encashments: async (status?: EncashmentStatusCode) =>
     unwrap(await api.get<ApiResponse<LeaveEncashmentList>>(`${base}/encashments`, { params: { status } })),
   encashmentOptions: async () => unwrap(await api.get<ApiResponse<LeaveEncashmentOptions>>(`${base}/encashments/options`)),
-  askEncashment: async (v: { leaveTypeId: number; days: number; reason?: string }) =>
+  askEncashment: async (v: { leaveTypeId: string; days: number; reason?: string }) =>
     unwrap(await api.post<ApiResponse<LeaveEncashment>>(`${base}/encashments`, { ...v, reason: v.reason || null }, silent)),
-  actOnEncashment: async (id: number, action: EncashmentAction, note: string | null) =>
+  actOnEncashment: async (id: string, action: EncashmentAction, note: string | null) =>
     unwrap(await api.post<ApiResponse<LeaveEncashment>>(`${base}/encashments/${id}/${action}`, action === 'cancel' ? undefined : { note }, silent)),
   runAccrual: async () => unwrap(await api.post<ApiResponse<LeaveAccrualResult>>(`${base}/accrual/run`, undefined, silent)),
 

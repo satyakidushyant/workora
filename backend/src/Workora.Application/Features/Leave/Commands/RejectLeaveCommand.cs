@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Leave.Commands;
 /// Command to reject a pending leave request.
 /// </summary>
 public record RejectLeaveCommand(
-    int Id,
+    Guid Id,
     string? Comments = null) : IRequest<ApiResponse<LeaveRequestDto>>;

@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Leave.Commands;
 /// Command to update an existing leave type definition.
 /// </summary>
 public record UpdateLeaveTypeCommand(
-    int Id,
+    Guid Id,
     string Name,
     string Code,
     decimal AnnualQuota,

@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Exceptions;
 using Workora.Application.Common.Interfaces;
@@ -34,11 +35,13 @@ public class FieldFileHandlers :
     private readonly IFileStorageService _storage;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public FieldFileHandlers(IFieldVisitRepository visits, ISelfServiceEmployeeResolver self, IFieldActorResolver actors, ITenantContext tenant,
-        IFileStorageService storage, IUnitOfWork unitOfWork, IDateTimeProvider clock)
+        IFileStorageService storage, IUnitOfWork unitOfWork, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _visits = visits;
         _self = self;
         _actors = actors;
@@ -49,11 +52,11 @@ public class FieldFileHandlers :
     }
 
     /// <summary>The signed-in employee's visit when its files may still change, or why not.</summary>
-    private async Task<(FieldVisit? Visit, string? Error)> OwnChangeableVisitAsync(int visitId, CancellationToken cancellationToken)
+    private async Task<(FieldVisit? Visit, string? Error)> OwnChangeableVisitAsync(Guid visitId, CancellationToken cancellationToken)
     {
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null) return (null, error);
-        var visit = await _visits.GetDetailAsync(visitId, cancellationToken);
+        var visit = await _visits.GetDetailAsync(await _ids.IdOrNoMatchAsync<FieldVisit>(visitId, cancellationToken), cancellationToken);
         if (visit == null) return (null, FieldTrackingMessages.VisitNotFound);
         if (visit.EmployeeId != employee.Id) return (null, FieldTrackingMessages.NotYourVisitFiles);
         if (!FieldFileRules.CanChange(visit, _clock.UtcNow)) return (null, FieldTrackingMessages.FilesClosed);
@@ -97,7 +100,7 @@ public class FieldFileHandlers :
     {
         var (visit, error) = await OwnChangeableVisitAsync(request.VisitId, cancellationToken);
         if (visit == null) return ApiResponse<FieldVisitDto>.Fail(error!);
-        var file = visit.Files.FirstOrDefault(f => f.Id == request.FileId);
+        var file = visit.Files.FirstOrDefault(f => f.Uuid == request.FileId);
         if (file == null) return ApiResponse<FieldVisitDto>.Fail(FieldTrackingMessages.FileNotFound);
 
         visit.RemoveFile(file);
@@ -115,14 +118,14 @@ public class FieldFileHandlers :
         }
 
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var visit = await _visits.GetDetailAsync(request.VisitId, cancellationToken);
+        var visit = await _visits.GetDetailAsync(await _ids.IdOrNoMatchAsync<FieldVisit>(request.VisitId, cancellationToken), cancellationToken);
         if (visit == null || !actor.CanSee(visit.Employee)) return ApiResponse<FieldVisitFileContent>.Fail(FieldTrackingMessages.VisitNotFound);
-        var file = visit.Files.FirstOrDefault(f => f.Id == request.FileId);
+        var file = visit.Files.FirstOrDefault(f => f.Uuid == request.FileId);
         if (file == null) return ApiResponse<FieldVisitFileContent>.Fail(FieldTrackingMessages.FileNotFound);
 
         var stream = await _storage.OpenReadAsync(file.FileKey, cancellationToken);
         return stream == null
             ? ApiResponse<FieldVisitFileContent>.Fail(FieldTrackingMessages.FileNotFound)
-            : ApiResponse<FieldVisitFileContent>.Success(new FieldVisitFileContent(stream, FieldFileRules.FileName(file), file.ContentType));
+            : ApiResponse<FieldVisitFileContent>.Success(new FieldVisitFileContent(stream, FieldFileRules.FileName(visit, file), file.ContentType));
     }
 }

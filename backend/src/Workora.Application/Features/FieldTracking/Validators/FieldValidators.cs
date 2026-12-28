@@ -40,7 +40,7 @@ public class CheckOutCommandValidator : AbstractValidator<CheckOutCommand>
     /// <summary>Initializes the rules.</summary>
     public CheckOutCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
         RuleFor(x => x.Notes).MaximumLength(FieldLimits.NotesMaxLength).WithMessage(FieldTrackingMessages.NotesTooLong);
         RuleFor(x => x.Latitude).Must(v => FieldRules.Latitude(v!.Value)).When(x => x.Latitude.HasValue).WithMessage(FieldTrackingMessages.LatitudeInvalid);
         RuleFor(x => x.Longitude).Must(v => FieldRules.Longitude(v!.Value)).When(x => x.Longitude.HasValue).WithMessage(FieldTrackingMessages.LongitudeInvalid);

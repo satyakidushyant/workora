@@ -14,6 +14,6 @@ public class ApproveLeaveCommandValidator : AbstractValidator<ApproveLeaveComman
     /// </summary>
     public ApproveLeaveCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(LeaveMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(LeaveMessages.ValidIdIsRequired);
     }
 }

@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Overtime.Commands;
@@ -23,11 +24,13 @@ public class OvertimeSelfServiceHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ICompanySettings _settings;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public OvertimeSelfServiceHandlers(IOvertimeRequestRepository requests, ISelfServiceEmployeeResolver self, IDateTimeProvider clock, IUnitOfWork unitOfWork,
-        ICompanySettings settings)
+        ICompanySettings settings, IEntityIdResolver ids)
     {
+        _ids = ids;
         _settings = settings;
         _requests = requests;
         _self = self;
@@ -84,7 +87,7 @@ public class OvertimeSelfServiceHandlers :
             return ApiResponse<OvertimeRequestDto>.Fail(error!);
         }
 
-        var overtime = await _requests.GetWithEmployeeAsync(request.Id, cancellationToken);
+        var overtime = await _requests.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<OvertimeRequest>(request.Id, cancellationToken), cancellationToken);
         if (overtime == null || overtime.EmployeeId != employee.Id)
         {
             return ApiResponse<OvertimeRequestDto>.Fail(OvertimeMessages.RequestNotFound);

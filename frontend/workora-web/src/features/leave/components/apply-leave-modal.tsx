@@ -19,7 +19,6 @@ import { leaveService as svc } from '../services/leave.service';
 import { LeaveMessages } from '@/features/leave/messages';
 
 const fields = ['employeeId', 'leaveTypeId', 'startDate', 'endDate', 'halfDay', 'reason'] as const;
-const optionalId = { setValueAs: (v: string) => (v === '' || v == null ? undefined : Number(v)) };
 
 /** Apply for leave: for yourself, or (HR) for another employee. */
 export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: boolean; onOpenChange: (v: boolean) => void; forSomeoneElse: boolean }) {
@@ -34,7 +33,7 @@ export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: 
     if (!open) return;
     setFormError(null);
     const today = localToday();
-    reset({ employeeId: null, forSomeoneElse, leaveTypeId: undefined, startDate: today, endDate: today, halfDay: false, reason: '' });
+    reset({ employeeId: null, forSomeoneElse, leaveTypeId: '', startDate: today, endDate: today, halfDay: false, reason: '' });
   }, [open, forSomeoneElse, reset]);
 
   const [employeeId, leaveTypeId, startDate, endDate, halfDay] = watch(['employeeId', 'leaveTypeId', 'startDate', 'endDate', 'halfDay']);
@@ -86,7 +85,7 @@ export function ApplyLeaveModal({ open, onOpenChange, forSomeoneElse }: { open: 
           className="sm:col-span-2"
           hint={balance ? `${formatDays(balance.availableDays)} left in ${balance.yearName || balance.year}.` : undefined}
         >
-          <Select id="al-type" aria-invalid={!!errors.leaveTypeId} {...register('leaveTypeId', optionalId)}>
+          <Select id="al-type" aria-invalid={!!errors.leaveTypeId} {...register('leaveTypeId')}>
             <option value="">{types ? (activeTypes.length ? 'Choose a leave type' : 'No leave types set up') : 'Loading…'}</option>
             {activeTypes.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </Select>

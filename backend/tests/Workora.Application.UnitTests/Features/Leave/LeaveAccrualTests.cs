@@ -168,7 +168,7 @@ public class LeaveAccrualTests
     {
         new CreateLeaveTypeCommandValidator().Validate(new CreateLeaveTypeCommand(FakeEntityIdResolver.Uuid(Company), "Casual", "CL", 12, false, false, null, true, (LeaveAccrualMethod)9, -1))
             .Errors.Select(e => e.PropertyName).Should().Contain(new[] { "AccrualMethod", "CarryForwardLimit" });
-        new UpdateLeaveTypeCommandValidator().Validate(new UpdateLeaveTypeCommand(1, "Casual", "CL", 12, false, false, null, true, null, null, 400))
+        new UpdateLeaveTypeCommandValidator().Validate(new UpdateLeaveTypeCommand(FakeEntityIdResolver.Uuid(1), "Casual", "CL", 12, false, false, null, true, null, null, 400))
             .Errors.Select(e => e.PropertyName).Should().Contain("CarryForwardLimit");
     }
 }

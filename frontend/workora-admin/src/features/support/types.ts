@@ -36,7 +36,7 @@ export interface SupportDepartment { id: string; code: string; name: string; com
 export interface SupportDesignation { id: string; title: string; departmentName: string | null; level: number; grade: string | null; isActive: boolean }
 export interface SupportBranch { id: string; code: string; name: string; location: string; timezone: string; isHeadOffice: boolean; isActive: boolean }
 export interface SupportLeaveRequest {
-  uuid: string; employeeName: string | null; employeeCode: string | null; leaveTypeName: string | null;
+  id: string; employeeName: string | null; employeeCode: string | null; leaveTypeName: string | null;
   startDate: string; endDate: string; daysCount: number; status: number;
 }
 export interface SupportPayrollRun {

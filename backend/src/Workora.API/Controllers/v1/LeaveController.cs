@@ -70,9 +70,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">Optional approval command.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
-    [HttpPatch("requests/{id:int}/approve")]
+    [HttpPatch("requests/{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Leave.Approve)]
-    public async Task<ApiResponse<LeaveRequestDto>> ApproveLeave(int id, [FromBody] ApproveLeaveCommand? command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveRequestDto>> ApproveLeave(Guid id, [FromBody] ApproveLeaveCommand? command, CancellationToken cancellationToken = default)
         => await _mediator.Send((command ?? new ApproveLeaveCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -82,9 +82,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">Optional rejection command.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
-    [HttpPatch("requests/{id:int}/reject")]
+    [HttpPatch("requests/{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Leave.Approve)]
-    public async Task<ApiResponse<LeaveRequestDto>> RejectLeave(int id, [FromBody] RejectLeaveCommand? command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveRequestDto>> RejectLeave(Guid id, [FromBody] RejectLeaveCommand? command, CancellationToken cancellationToken = default)
         => await _mediator.Send((command ?? new RejectLeaveCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -93,9 +93,9 @@ public class LeaveController : ControllerBase
     /// <param name="id">The leave request ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave request.</returns>
-    [HttpPatch("requests/{id:int}/cancel")]
+    [HttpPatch("requests/{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Leave.Apply)]
-    public async Task<ApiResponse<LeaveRequestDto>> CancelLeave(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveRequestDto>> CancelLeave(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelLeaveCommand(id), cancellationToken);
 
     #endregion
@@ -122,9 +122,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The allocation payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved balance.</returns>
-    [HttpPut("balances/{employeeId:guid}/{leaveTypeId:int}")]
+    [HttpPut("balances/{employeeId:guid}/{leaveTypeId:guid}")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
-    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(Guid employeeId, int leaveTypeId, [FromBody] SetLeaveAllocationCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveBalanceDto>> SetLeaveAllocation(Guid employeeId, Guid leaveTypeId, [FromBody] SetLeaveAllocationCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { EmployeeId = employeeId, LeaveTypeId = leaveTypeId }, cancellationToken);
 
     /// <summary>
@@ -171,9 +171,9 @@ public class LeaveController : ControllerBase
     /// <param name="command">The update leave type command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The updated leave type.</returns>
-    [HttpPut("types/{id:int}")]
+    [HttpPut("types/{id:guid}")]
     [Authorize(Policy = PolicyNames.Leave.Manage)]
-    public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(int id, [FromBody] UpdateLeaveTypeCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<LeaveTypeDto>> UpdateLeaveType(Guid id, [FromBody] UpdateLeaveTypeCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>

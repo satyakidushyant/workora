@@ -11,8 +11,7 @@ export type LeaveStatusCode = keyof typeof LeaveStatus;
 export const isPending = (s: LeaveStatusCode) => s === 1 || s === 2;
 
 export interface LeaveType {
-  id: number;
-  uuid: string;
+  id: string;
   companyId: string;
   name: string;
   code: string;
@@ -52,8 +51,8 @@ export interface LeaveTypeInput {
 }
 
 export interface LeaveApproval {
-  id: number;
-  approverEmployeeId: string;
+  id: string;
+  approverEmployeeId: string | null;
   approverRole: string;
   status: string;
   comments: string | null;
@@ -61,12 +60,11 @@ export interface LeaveApproval {
 }
 
 export interface LeaveRequest {
-  id: number;
-  uuid: string;
+  id: string;
   employeeId: string;
   employeeName: string | null;
   employeeCode: string | null;
-  leaveTypeId: number;
+  leaveTypeId: string;
   leaveTypeName: string | null;
   startDate: string;
   endDate: string;
@@ -82,10 +80,10 @@ export interface LeaveRequest {
 }
 
 export interface LeaveBalance {
-  /** 0 when nothing is stored yet and the annual quota applies. */
-  id: number;
+  /** Null when nothing is stored yet and the annual quota applies. */
+  id: string | null;
   employeeId: string;
-  leaveTypeId: number;
+  leaveTypeId: string;
   leaveTypeName: string;
   leaveTypeCode: string;
   year: number;
@@ -107,7 +105,7 @@ export interface LeaveBalance {
 export type LeaveYearPick = number | string;
 
 export interface LeaveCalendarItem {
-  leaveRequestId: number;
+  leaveRequestId: string;
   employeeId: string;
   employeeName: string;
   leaveTypeName: string;
@@ -127,7 +125,7 @@ export interface LeaveRequestQuery {
 }
 
 export interface ApplyLeaveInput {
-  leaveTypeId: number;
+  leaveTypeId: string;
   startDate: string;
   endDate: string;
   reason: string;
@@ -144,11 +142,11 @@ export type EncashmentStatusCode = 1 | 2 | 3 | 4;
 export type EncashmentAction = 'approve' | 'reject' | 'cancel';
 
 export interface LeaveEncashment {
-  id: number;
+  id: string;
   employeeId: string;
   employeeName: string;
   employeeCode: string;
-  leaveTypeId: number;
+  leaveTypeId: string;
   leaveTypeName: string;
   leaveTypeCode: string;
   year: number;
@@ -179,7 +177,7 @@ export interface LeaveEncashmentList {
 }
 
 export interface EncashableLeave {
-  leaveTypeId: number;
+  leaveTypeId: string;
   name: string;
   code: string;
   availableDays: number;

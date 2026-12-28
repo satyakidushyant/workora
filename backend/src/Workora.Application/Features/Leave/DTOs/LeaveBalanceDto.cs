@@ -5,9 +5,9 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// </summary>
 public class LeaveBalanceDto
 {
-    public int Id { get; set; }
+    public Guid? Id { get; set; }
     public Guid EmployeeId { get; set; }
-    public int LeaveTypeId { get; set; }
+    public Guid LeaveTypeId { get; set; }
     public string LeaveTypeName { get; set; } = string.Empty;
     public string LeaveTypeCode { get; set; } = string.Empty;
     public int Year { get; set; }
@@ -33,9 +33,9 @@ public class LeaveBalanceDto
     public LeaveBalanceDto() { }
 
     public LeaveBalanceDto(
-        int id,
+        Guid? id,
         Guid employeeId,
-        int leaveTypeId,
+        Guid leaveTypeId,
         string leaveTypeName,
         string leaveTypeCode,
         int year,

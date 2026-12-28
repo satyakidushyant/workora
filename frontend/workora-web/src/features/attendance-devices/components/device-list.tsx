@@ -70,7 +70,7 @@ export function DeviceList() {
   return (
     <Card>
       <CardHeader title={Msg.TabDevices} actions={<Button size="sm" onClick={() => setEditing({ device: null })}><Plus className="h-4 w-4" aria-hidden /> {Msg.AddDevice}</Button>} />
-      <DataTable columns={columns} rows={data} rowKey={(d) => d.uuid} loading={isLoading} error={error?.message} onRetry={() => mutate()}
+      <DataTable columns={columns} rows={data} rowKey={(d) => d.id} loading={isLoading} error={error?.message} onRetry={() => mutate()}
         empty={<EmptyState title={Msg.NoDevices} description={Msg.NoDevicesHint} />} />
       <DeviceFormModal open={!!editing} device={editing?.device ?? null} onOpenChange={(v) => !v && setEditing(null)} onIssued={setIssued} />
       <DeviceKeyModal issued={issued} onClose={() => setIssued(null)} />

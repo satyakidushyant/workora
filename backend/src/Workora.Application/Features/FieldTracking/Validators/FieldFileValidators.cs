@@ -13,7 +13,7 @@ public class AddFieldVisitFileCommandValidator : AbstractValidator<AddFieldVisit
     /// <summary>Initializes the rules.</summary>
     public AddFieldVisitFileCommandValidator()
     {
-        RuleFor(x => x.VisitId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.VisitId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
         RuleFor(x => x.Kind).IsInEnum().WithMessage(FieldTrackingMessages.FileKindInvalid);
         RuleFor(x => x.File).NotNull().WithMessage(FieldTrackingMessages.FileRequired);
         When(x => x.File != null, () =>
@@ -44,8 +44,8 @@ public class DeleteFieldVisitFileCommandValidator : AbstractValidator<DeleteFiel
     /// <summary>Initializes the rules.</summary>
     public DeleteFieldVisitFileCommandValidator()
     {
-        RuleFor(x => x.VisitId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
-        RuleFor(x => x.FileId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.VisitId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.FileId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
     }
 }
 
@@ -55,7 +55,7 @@ public class GetFieldVisitFileQueryValidator : AbstractValidator<GetFieldVisitFi
     /// <summary>Initializes the rules.</summary>
     public GetFieldVisitFileQueryValidator()
     {
-        RuleFor(x => x.VisitId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
-        RuleFor(x => x.FileId).GreaterThan(0).WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.VisitId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
+        RuleFor(x => x.FileId).NotEmpty().WithMessage(FieldTrackingMessages.ValidIdRequired);
     }
 }

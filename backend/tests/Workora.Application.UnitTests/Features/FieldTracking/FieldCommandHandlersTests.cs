@@ -5,6 +5,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FieldTracking.Commands;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FieldTracking.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Messages;
@@ -38,7 +39,7 @@ public class FieldCommandHandlersTests
             .ReturnsAsync(new List<FieldGpsPing>());
     }
 
-    private FieldCommandHandlers Handler() => new(_visits.Object, _self.Object, _unitOfWork.Object, _clock.Object);
+    private FieldCommandHandlers Handler() => new(_visits.Object, _self.Object, _unitOfWork.Object, _clock.Object, new FakeEntityIdResolver());
 
     [Fact]
     public async Task Check_in_is_always_for_the_signed_in_employee_and_their_company()
@@ -79,7 +80,7 @@ public class FieldCommandHandlersTests
         var theirs = FieldVisit.CheckIn(3, 8, "Acme", "Demo", 19m, 72m, null, Now.AddHours(-1), 0);
         _visits.Setup(v => v.GetDetailAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(theirs);
 
-        var result = await Handler().Handle(new CheckOutCommand(5, "done", null, null), CancellationToken.None);
+        var result = await Handler().Handle(new CheckOutCommand(FakeEntityIdResolver.Uuid(5), "done", null, null), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Be(FieldTrackingMessages.NotYourVisit);
@@ -92,7 +93,7 @@ public class FieldCommandHandlersTests
         var mine = FieldVisit.CheckIn(3, 7, "Acme", "Demo", 19m, 72m, null, Now.AddHours(-1), 0);
         _visits.Setup(v => v.GetDetailAsync(5, It.IsAny<CancellationToken>())).ReturnsAsync(mine);
 
-        var result = await Handler().Handle(new CheckOutCommand(5, " Order placed ", 19.01m, 72.01m), CancellationToken.None);
+        var result = await Handler().Handle(new CheckOutCommand(FakeEntityIdResolver.Uuid(5), " Order placed ", 19.01m, 72.01m), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         mine.CheckOutTime.Should().Be(Now);

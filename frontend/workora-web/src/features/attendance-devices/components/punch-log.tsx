@@ -22,7 +22,7 @@ export function PunchLog() {
   const [date, setDate] = useState('');
   const [page, setPage] = useState(1);
   const { data, error, isLoading, mutate } = useAttendancePunches({
-    deviceId: deviceId ? Number(deviceId) : undefined,
+    deviceId: deviceId || undefined,
     outcome: outcome ? (Number(outcome) as PunchOutcomeCode) : undefined,
     date: date || undefined,
     pageNumber: page,
@@ -63,7 +63,7 @@ export function PunchLog() {
         </Field>
         {data && <span className="ml-auto pb-2 text-sm text-slate-500">{Msg.Total(data.totalCount)}</span>}
       </div>
-      <DataTable columns={columns} rows={data?.items} rowKey={(p) => String(p.id)} loading={isLoading} error={error?.message} onRetry={() => mutate()}
+      <DataTable columns={columns} rows={data?.items} rowKey={(p) => p.id} loading={isLoading} error={error?.message} onRetry={() => mutate()}
         empty={<EmptyState title={Msg.NoPunches} />} />
       {data && <Pagination page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} />}
     </Card>

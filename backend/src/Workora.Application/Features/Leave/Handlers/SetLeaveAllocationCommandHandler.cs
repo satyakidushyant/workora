@@ -1,4 +1,6 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
+using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.DTOs;
@@ -20,6 +22,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
     private readonly ILeaveRequestRepository _leaveRequestRepository;
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SetLeaveAllocationCommandHandler"/> class.
@@ -28,8 +31,9 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
         ILeaveBalanceRepository leaveBalanceRepository, ILeaveYears leaveYears,
         ILeaveRequestRepository leaveRequestRepository,
         IEmployeeRepository employeeRepository,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _leaveBalanceRepository = leaveBalanceRepository;
         _leaveYears = leaveYears;
         _leaveRequestRepository = leaveRequestRepository;
@@ -46,7 +50,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
             return ApiResponse<LeaveBalanceDto>.Fail(EmployeeMessages.NotFound);
         }
 
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(await _ids.IdOrNoMatchAsync<LeaveType>(request.LeaveTypeId, cancellationToken), cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
             return ApiResponse<LeaveBalanceDto>.Fail(LeaveMessages.TypeNotFound);
@@ -76,7 +80,7 @@ public class SetLeaveAllocationCommandHandler : IRequestHandler<SetLeaveAllocati
 
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var dto = new LeaveBalanceDto(balance.Id, employee.Uuid, leaveType.Id, leaveType.Name, leaveType.Code, balance.Year,
+        var dto = new LeaveBalanceDto(balance.Uuid, employee.Uuid, leaveType.Uuid, leaveType.Name, leaveType.Code, balance.Year,
             balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
         {
             CarriedForwardDays = balance.CarriedForwardDays ?? 0,

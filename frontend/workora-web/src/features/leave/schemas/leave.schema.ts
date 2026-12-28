@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { optionalUuidRef } from '@workora/shared/validations/ids';
+import { optionalUuidRef, uuidRef } from '@workora/shared/validations/ids';
 import { LeaveMessages } from '@/features/leave/messages';
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, LeaveMessages.ChooseDate);
@@ -28,7 +28,7 @@ export const applyLeaveSchema = z
   .object({
     employeeId: optionalUuidRef,
     forSomeoneElse: z.boolean(),
-    leaveTypeId: z.number({ error: LeaveMessages.ChooseLeaveType }).int().positive(LeaveMessages.ChooseLeaveType),
+    leaveTypeId: uuidRef(LeaveMessages.ChooseLeaveType),
     startDate: date,
     endDate: date,
     halfDay: z.boolean(),
@@ -46,7 +46,7 @@ export const commentSchema = z.object({ comments: z.string().trim().max(500).opt
 export type CommentForm = z.infer<typeof commentSchema>;
 
 export const encashmentSchema = z.object({
-  leaveTypeId: z.number({ error: LeaveMessages.Encashment.ChooseLeave }).int().positive(LeaveMessages.Encashment.ChooseLeave),
+  leaveTypeId: uuidRef(LeaveMessages.Encashment.ChooseLeave),
   days: z.number({ error: LeaveMessages.Encashment.EnterDays }).positive(LeaveMessages.Encashment.EnterDays).max(365)
     .refine((n) => Number.isInteger(n * 2), LeaveMessages.UseWholeOrHalfDays),
   reason: z.string().trim().max(500).optional(),

@@ -6,20 +6,27 @@ using Microsoft.EntityFrameworkCore;
 using FluentAssertions;
 using MediatR;
 using Workora.API.Controllers.v1;
+using Workora.Application.Features.Attendance.DTOs;
+using Workora.Application.Features.AttendanceDevices.DTOs;
 using Workora.Application.Features.AuditLogs.DTOs;
 using Workora.Application.Features.Branches.DTOs;
 using Workora.Application.Features.Companies.DTOs;
 using Workora.Application.Features.CompanyMoves.DTOs;
+using Workora.Application.Features.Dashboard.DTOs;
 using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FinancialYears.DTOs;
 using Workora.Application.Features.Holidays.DTOs;
+using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.OrgChart.DTOs;
+using Workora.Application.Features.Overtime.DTOs;
 using Workora.Application.Features.Payroll.DTOs;
 using Workora.Application.Features.Permissions.DTOs;
 using Workora.Application.Features.Roles.DTOs;
+using Workora.Application.Features.ShiftRosters.DTOs;
 using Workora.Application.Features.Shifts.DTOs;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Persistence.Services;
@@ -35,7 +42,13 @@ public class UuidBoundaryTests
     /// <summary>The entities whose ids are uuids at the API boundary.</summary>
     private static readonly string[] UuidEntities =
         { "Company", "Branch", "Department", "Designation", "Holiday", "FinancialYear", "Shift", "WeeklyOffPolicy",
-          "Employee", "User", "Role", "Document", "Permission" };
+          "Employee", "User", "Role", "Document", "Permission",
+          "AttendanceRecord", "AttendanceCorrection", "AttendanceDevice", "AttendancePunch", "QrPoint",
+          "LeaveType", "LeaveRequest", "LeaveApproval", "LeaveBalance", "LeaveEncashment",
+          "EmployeeShiftAssignment", "ShiftRoster", "EmployeeRoster", "ShiftSwap", "OvertimeRequest", "FieldVisit", "FieldVisitFile" };
+
+    /// <summary>Shorter names under which those records are referred to (<c>RecordId</c>, <c>DeviceId</c>, <c>VisitId</c>).</summary>
+    private static readonly string[] RecordAliases = { "Record", "Correction", "Device", "Punch", "Visit", "File", "Encashment", "Swap", "Overtime", "Roster" };
 
     /// <summary>
     /// Names other than the entity's own under which an employee, user or role is referred to (<c>ManagerId</c>, <c>ReviewerId</c>, <c>RaisedById</c>).
@@ -49,7 +62,10 @@ public class UuidBoundaryTests
     {
         typeof(CompaniesController), typeof(BranchesController), typeof(DepartmentsController), typeof(DesignationsController),
         typeof(HolidaysController), typeof(FinancialYearsController), typeof(ShiftsController),
-        typeof(EmployeesController), typeof(UsersController), typeof(RolesController), typeof(DocumentsController), typeof(PermissionsController)
+        typeof(EmployeesController), typeof(UsersController), typeof(RolesController), typeof(DocumentsController), typeof(PermissionsController),
+        typeof(AttendanceController), typeof(AttendanceDevicesController), typeof(QrPointsController), typeof(LeaveController),
+        typeof(LeaveEncashmentsController), typeof(ShiftRostersController), typeof(ShiftSwapsController), typeof(OvertimeController),
+        typeof(FieldTrackingController)
     };
 
     /// <summary>DTOs whose own <c>Id</c> is the id of one of those entities.</summary>
@@ -60,12 +76,16 @@ public class UuidBoundaryTests
         typeof(OrgChartDepartmentDto), typeof(ConsolidatedCompanyDto), typeof(MoveRefDto), typeof(MoveDesignationDto),
         typeof(EmployeeDto), typeof(EmployeeDetailDto), typeof(EmergencyContactDto), typeof(BankDetailDto), typeof(EmploymentHistoryDto),
         typeof(OrgChartNodeDto), typeof(OrgChartPersonDto), typeof(UserDto), typeof(UserDetailDto), typeof(AuditUserDto), typeof(RoleDto),
-        typeof(RoleDetailDto), typeof(PayrollApproverRoleDto), typeof(PermissionDto), typeof(DocumentDto)
+        typeof(RoleDetailDto), typeof(PayrollApproverRoleDto), typeof(PermissionDto), typeof(DocumentDto),
+        typeof(AttendanceRecordDto), typeof(AttendanceCorrectionDto), typeof(AttendanceDeviceDto), typeof(AttendancePunchDto),
+        typeof(LeaveTypeDto), typeof(LeaveRequestDto), typeof(LeaveApprovalDto), typeof(LeaveEncashmentDto), typeof(RecentLeaveDto),
+        typeof(ShiftAssignmentDto), typeof(RosterEmployeeDto), typeof(ShiftSwapDto), typeof(OvertimeRequestDto), typeof(OvertimeRegisterLineDto),
+        typeof(FieldVisitDto), typeof(FieldVisitFileDto)
     };
 
     /// <summary>An id named after a converted entity or an alias, or a who-did-it field (<c>ApprovedBy</c>, <c>CreatedById</c>, <c>AssignedTo</c>).</summary>
     private static readonly Regex EntityIdName = new(
-        $"(?:(?:{string.Join('|', UuidEntities.Concat(PersonAliases))}|Emp)Ids?\\d*|[a-z](?:By|To)(?:Ids?)?)$", RegexOptions.Compiled);
+        $"(?:(?:{string.Join('|', UuidEntities.Concat(PersonAliases).Concat(RecordAliases))}|Emp)Ids?\\d*|[a-z](?:By|To)(?:Ids?)?)$", RegexOptions.Compiled);
 
     private static readonly Assembly ApiAssembly = typeof(BranchesController).Assembly;
     private static readonly Assembly ApplicationAssembly = typeof(BranchDto).Assembly;
@@ -172,7 +192,9 @@ public class UuidBoundaryTests
         records.ReferenceOf("LeaveApproval", "ApproverEmployeeId").Should().Be("Employee");
         records.ReferenceOf("PayrollRun", "ApprovedBy").Should().Be("User");
         records.ReferenceOf("UserRole", "RoleId").Should().Be("Role");
-        records.ReferenceOf("LeaveRequest", "LeaveTypeId").Should().BeNull("leave types are still known by number");
+        records.ReferenceOf("LeaveRequest", "LeaveTypeId").Should().Be("LeaveType");
+        records.ReferenceOf("AttendanceRecord", "CheckInQrPointId").Should().Be("QrPoint");
+        records.ReferenceOf("OvertimeRequest", "PayrollRunId").Should().BeNull("payroll runs are still known by number");
         records.ReferenceOf("Employee", "FirstName").Should().BeNull();
         records.ReferenceOf("Nothing", "ManagerId").Should().BeNull();
     }
@@ -201,7 +223,7 @@ public class UuidBoundaryTests
         BoundaryTypes().Should().Contain(new[] { typeof(BranchDto), typeof(PayrollRunDto) });
         EntityIdName.IsMatch("TargetCompanyId").Should().BeTrue();
         EntityIdName.IsMatch("BranchIds").Should().BeTrue();
-        EntityIdName.IsMatch("ShiftRosterId").Should().BeFalse();
+        EntityIdName.IsMatch("ShiftRosterId").Should().BeTrue();
         foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId" })
         {
             EntityIdName.IsMatch(name).Should().BeTrue(name);

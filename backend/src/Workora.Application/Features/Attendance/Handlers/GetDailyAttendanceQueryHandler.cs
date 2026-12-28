@@ -77,7 +77,7 @@ public class GetDailyAttendanceQueryHandler : IRequestHandler<GetDailyAttendance
                 EmployeeName = $"{e.FirstName} {e.LastName}".Trim(),
                 DepartmentName = e.Department?.Name,
                 ShiftName = record?.Shift?.Name ?? scheduled,
-                RecordId = record?.Id,
+                RecordId = record?.Uuid,
                 CheckInTime = record?.CheckInTime,
                 CheckOutTime = record?.CheckOutTime,
                 WorkingHours = record?.WorkingHours ?? 0,

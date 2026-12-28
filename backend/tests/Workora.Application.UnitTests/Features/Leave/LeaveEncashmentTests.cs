@@ -9,6 +9,7 @@ using Workora.Application.Features.Leave.Queries;
 using Workora.Application.Features.Leave.Validators;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.Payroll.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -101,7 +102,7 @@ public class LeaveEncashmentTests
 
     private LeaveEncashmentHandlers Handlers() => new(_encashments.Object, _leave.Object, _balances.Object,
         Mock.Of<ILeaveYears>(y => y.ForCompanyAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()) == Task.FromResult(LeaveYear.Calendar)), _salaries.Object, _users.Object,
-        _self.Object, _currentUser.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
+        _self.Object, _currentUser.Object, _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver());
 
     private LeaveEncashment Pending(decimal days = 4m)
     {
@@ -164,7 +165,7 @@ public class LeaveEncashmentTests
     [Fact]
     public async Task Asking_holds_the_days_and_tells_HR()
     {
-        var r = await Handlers().Handle(new AskLeaveEncashmentCommand(20, 4m, "Wedding"), default);
+        var r = await Handlers().Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 4m, "Wedding"), default);
         r.IsSuccess.Should().BeTrue(r.Message);
         r.Data!.Status.Should().Be(LeaveEncashmentStatus.Pending);
         r.Data.CanCancel.Should().BeTrue();
@@ -178,21 +179,21 @@ public class LeaveEncashmentTests
     {
         var h = Handlers();
         // 16 available, keep 5: at most 10 by the yearly limit, 11 by the balance.
-        (await h.Handle(new AskLeaveEncashmentCommand(20, 10.5m, null), default)).Errors!.Single().Field.Should().Be("days");
+        (await h.Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 10.5m, null), default)).Errors!.Single().Field.Should().Be("days");
 
         _balance.ReserveDays(4m); // 12 available now: keep 5, so 7
-        var tooMuch = await h.Handle(new AskLeaveEncashmentCommand(20, 8m, null), default);
+        var tooMuch = await h.Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 8m, null), default);
         tooMuch.Message.Should().Contain("must keep 5");
         _balance.ReleaseDays(4m);
 
         Pending(3m);
-        (await h.Handle(new AskLeaveEncashmentCommand(20, 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.AlreadyWaitingForThisLeave);
+        (await h.Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.AlreadyWaitingForThisLeave);
 
         _pl.SetEncashmentPolicy(false, 0m, 0m);
-        (await h.Handle(new AskLeaveEncashmentCommand(20, 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.ThisLeaveCannotBeEncashed);
+        (await h.Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.ThisLeaveCannotBeEncashed);
 
         As(null, hr: true);
-        (await h.Handle(new AskLeaveEncashmentCommand(20, 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.OnlyEmployeesCanAsk);
+        (await h.Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 1m, null), default)).Message.Should().Be(LeaveEncashmentMessages.OnlyEmployeesCanAsk);
     }
 
     [Fact]
@@ -204,7 +205,7 @@ public class LeaveEncashmentTests
         var options = (await Handlers().Handle(new GetLeaveEncashmentOptionsQuery(), default)).Data!;
         options.Types.Single().UsedThisYear.Should().Be(8m);
         options.Types.Single().MaxNow.Should().Be(2m);
-        (await Handlers().Handle(new AskLeaveEncashmentCommand(20, 2.5m, null), default)).Message.Should().Contain("at most 2");
+        (await Handlers().Handle(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 2.5m, null), default)).Message.Should().Contain("at most 2");
     }
 
     [Fact]
@@ -212,28 +213,28 @@ public class LeaveEncashmentTests
     {
         Pending(4m);
         As(Hana, hr: true);
-        var r = await Handlers().Handle(new ApproveLeaveEncashmentCommand(9, "Enjoy"), default);
+        var r = await Handlers().Handle(new ApproveLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), "Enjoy"), default);
         r.IsSuccess.Should().BeTrue(r.Message);
         r.Data!.Status.Should().Be(LeaveEncashmentStatus.Approved);
         r.Data.DecidedByName.Should().Be("Hana K");
         (_balance.UsedDays, _balance.PendingDays, _balance.EncashedDays).Should().Be((6m, 0m, 4m));
-        (await Handlers().Handle(new RejectLeaveEncashmentCommand(9, null), default)).Message.Should().Be(LeaveEncashmentMessages.NotWaiting);
+        (await Handlers().Handle(new RejectLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), null), default)).Message.Should().Be(LeaveEncashmentMessages.NotWaiting);
     }
 
     [Fact]
     public async Task Rejecting_or_withdrawing_gives_the_days_back()
     {
         Pending(4m);
-        (await Handlers().Handle(new ApproveLeaveEncashmentCommand(9, null), default)).IsSuccess.Should().BeFalse();
-        var w = await Handlers().Handle(new CancelLeaveEncashmentCommand(9), default);
+        (await Handlers().Handle(new ApproveLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), null), default)).IsSuccess.Should().BeFalse();
+        var w = await Handlers().Handle(new CancelLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9)), default);
         w.Data!.Status.Should().Be(LeaveEncashmentStatus.Cancelled);
         _balance.PendingDays.Should().Be(0m);
 
         _standing.Clear();
         Pending(2m);
         As(Hana, hr: true);
-        (await Handlers().Handle(new CancelLeaveEncashmentCommand(9), default)).Message.Should().Be(LeaveEncashmentMessages.OnlyTheRequesterCanWithdraw);
-        var rej = await Handlers().Handle(new RejectLeaveEncashmentCommand(9, "Not now"), default);
+        (await Handlers().Handle(new CancelLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9)), default)).Message.Should().Be(LeaveEncashmentMessages.OnlyTheRequesterCanWithdraw);
+        var rej = await Handlers().Handle(new RejectLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), "Not now"), default);
         rej.Data!.Status.Should().Be(LeaveEncashmentStatus.Rejected);
         _balance.PendingDays.Should().Be(0m);
     }
@@ -243,7 +244,7 @@ public class LeaveEncashmentTests
     {
         Pending(4m);
         As(Asha, hr: true);
-        (await Handlers().Handle(new ApproveLeaveEncashmentCommand(9, null), default)).Message.Should().Be(LeaveEncashmentMessages.NotYours);
+        (await Handlers().Handle(new ApproveLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), null), default)).Message.Should().Be(LeaveEncashmentMessages.NotYours);
     }
 
     [Fact]
@@ -252,7 +253,7 @@ public class LeaveEncashmentTests
         Pending(10m); // 6 left, keep 5
         _balance.SetAllocation(14m); // 2 left now
         As(Hana, hr: true);
-        var r = await Handlers().Handle(new ApproveLeaveEncashmentCommand(9, null), default);
+        var r = await Handlers().Handle(new ApproveLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(9), null), default);
         r.IsSuccess.Should().BeFalse();
         r.Message.Should().Contain("reject this request instead");
     }
@@ -261,9 +262,9 @@ public class LeaveEncashmentTests
     public void Days_are_whole_or_half()
     {
         var v = new AskLeaveEncashmentCommandValidator();
-        v.Validate(new AskLeaveEncashmentCommand(20, 1.5m, null)).IsValid.Should().BeTrue();
-        v.Validate(new AskLeaveEncashmentCommand(20, 1.25m, null)).IsValid.Should().BeFalse();
-        v.Validate(new AskLeaveEncashmentCommand(20, 0m, null)).IsValid.Should().BeFalse();
-        v.Validate(new AskLeaveEncashmentCommand(0, 1m, null)).IsValid.Should().BeFalse();
+        v.Validate(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 1.5m, null)).IsValid.Should().BeTrue();
+        v.Validate(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 1.25m, null)).IsValid.Should().BeFalse();
+        v.Validate(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(20), 0m, null)).IsValid.Should().BeFalse();
+        v.Validate(new AskLeaveEncashmentCommand(FakeEntityIdResolver.Uuid(0), 1m, null)).IsValid.Should().BeFalse();
     }
 }

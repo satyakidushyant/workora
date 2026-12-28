@@ -35,7 +35,7 @@ public class GetLeaveCalendarQueryHandler : IRequestHandler<GetLeaveCalendarQuer
             request.StartDate, request.EndDate, await _ids.FilterIdAsync<Department>(request.DepartmentId, cancellationToken), _tenantContext.ResolveCompanyId(), request.IncludePending, cancellationToken);
 
         var items = leaves.Select(l => new LeaveCalendarItemDto(
-            l.Id,
+            l.Uuid,
             l.Employee?.Uuid ?? Guid.Empty,
             l.Employee != null ? $"{l.Employee.FirstName} {l.Employee.LastName}".Trim() : string.Empty,
             l.LeaveType != null ? l.LeaveType.Name : string.Empty,

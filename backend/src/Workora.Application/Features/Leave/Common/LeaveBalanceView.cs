@@ -10,7 +10,7 @@ public static class LeaveBalanceView
 {
     /// <summary>
     /// Returns one row per leave type. Active types without a stored balance show the annual quota;
-    /// inactive types only appear when a balance exists. Rows not yet stored have id 0.
+    /// inactive types only appear when a balance exists. Rows not yet stored have no id.
     /// </summary>
     public static IReadOnlyList<LeaveBalanceDto> Build(
         Guid employeeId,
@@ -29,7 +29,7 @@ public static class LeaveBalanceView
         {
             if (byType.TryGetValue(type.Id, out var balance))
             {
-                rows.Add(new LeaveBalanceDto(balance.Id, employeeId, type.Id, type.Name, type.Code, year,
+                rows.Add(new LeaveBalanceDto(balance.Uuid, employeeId, type.Uuid, type.Name, type.Code, year,
                     balance.AllocatedDays, balance.UsedDays, balance.PendingDays, balance.AvailableDays)
                 {
                     CarriedForwardDays = balance.CarriedForwardDays ?? 0,
@@ -41,7 +41,7 @@ public static class LeaveBalanceView
             else if (type.IsActive)
             {
                 var opening = LeaveAccrual.Opening(type, year, asOf, leaveYear);
-                rows.Add(new LeaveBalanceDto(0, employeeId, type.Id, type.Name, type.Code, year,
+                rows.Add(new LeaveBalanceDto(null, employeeId, type.Uuid, type.Name, type.Code, year,
                     opening, 0, 0, opening) { YearName = yearName, YearStartMonth = startMonth });
             }
         }

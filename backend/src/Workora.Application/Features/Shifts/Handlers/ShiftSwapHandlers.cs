@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
@@ -40,14 +41,16 @@ public class ShiftSwapHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ShiftSwapHandlers"/> class.
     /// </summary>
     public ShiftSwapHandlers(IShiftSwapRepository swaps, IShiftRepository shifts, IEmployeeRepository employees, IUserRepository users,
         ISelfServiceEmployeeResolver self, ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock, INotifier notifier,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _swaps = swaps;
         _shifts = shifts;
         _employees = employees;
@@ -110,16 +113,16 @@ public class ShiftSwapHandlers :
         e.EmploymentStatus is EmploymentStatus.Resigned or EmploymentStatus.Terminated || (e.TerminationDate.HasValue && e.TerminationDate.Value < day);
 
     private static ShiftSwapDto ToDto(ShiftSwap s, Caller c) => new(
-        s.Id, s.Requester.Uuid, FullName(s.Requester), s.Requester.EmployeeCode, s.Colleague.Uuid, FullName(s.Colleague), s.Colleague.EmployeeCode,
+        s.Uuid, s.Requester.Uuid, FullName(s.Requester), s.Requester.EmployeeCode, s.Colleague.Uuid, FullName(s.Colleague), s.Colleague.EmployeeCode,
         s.SwapDate, ShiftSlotDto.From(s.RequesterShift), ShiftSlotDto.From(s.ColleagueShift), s.Reason, s.Status, s.RequestedAt,
         s.ColleagueAnsweredAt, s.ColleagueNote, s.DecidedByName, s.DecidedAt, s.DecisionNote,
         c.CanAnswer(s), c.CanApprove(s), c.CanReject(s), c.CanCancel(s));
 
-    private async Task<(ShiftSwap? Swap, Caller Caller)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(ShiftSwap? Swap, Caller Caller)> LoadAsync(Guid uuid, CancellationToken cancellationToken)
     {
         var caller = await CallerAsync(cancellationToken);
         var companyId = ActiveCompanyId() ?? caller.Employee?.CompanyId;
-        var swap = companyId == null ? null : await _swaps.GetInCompanyAsync(companyId.Value, id, cancellationToken);
+        var swap = companyId == null ? null : await _swaps.GetInCompanyAsync(companyId.Value, await _ids.IdOrNoMatchAsync<ShiftSwap>(uuid, cancellationToken), cancellationToken);
         return (swap != null && caller.CanSee(swap) ? swap : null, caller);
     }
 

@@ -9,6 +9,6 @@ public sealed class WithdrawAttendanceCorrectionCommandValidator : AbstractValid
     /// <summary>Initializes the validation rules.</summary>
     public WithdrawAttendanceCorrectionCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
     }
 }

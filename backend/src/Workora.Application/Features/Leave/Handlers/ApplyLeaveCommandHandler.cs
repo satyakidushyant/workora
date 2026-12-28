@@ -103,7 +103,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             return ApiResponse<LeaveRequestDto>.Fail(string.Format(LeaveMessages.LeaveCannotEndAfterLastWorkingFormat, employee.TerminationDate));
         }
 
-        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(request.LeaveTypeId, cancellationToken);
+        var leaveType = await _leaveRequestRepository.GetLeaveTypeByIdAsync(await _ids.IdOrNoMatchAsync<LeaveType>(request.LeaveTypeId, cancellationToken), cancellationToken);
         if (leaveType == null || leaveType.CompanyId != employee.CompanyId)
         {
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.TypeNotFound,
@@ -144,7 +144,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
             return ApiResponse<LeaveRequestDto>.Fail(LeaveMessages.AlreadyRequestedForRange);
         }
 
-        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, request.LeaveTypeId, year, cancellationToken);
+        var balance = await _leaveBalanceRepository.GetBalanceAsync(employee.Id, leaveType.Id, year, cancellationToken);
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var available = balance?.AvailableDays ?? LeaveAccrual.Opening(leaveType, year, today, leaveYear);
         if (!leaveType.AllowNegativeBalance && available < days)
@@ -163,7 +163,7 @@ public class ApplyLeaveCommandHandler : IRequestHandler<ApplyLeaveCommand, ApiRe
 
         var leaveRequest = LeaveRequest.Create(
             employee.Id,
-            request.LeaveTypeId,
+            leaveType.Id,
             request.StartDate,
             request.EndDate,
             days,

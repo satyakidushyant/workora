@@ -32,7 +32,7 @@ export function AskEncashmentModal({ open, onOpenChange }: { open: boolean; onOp
   const days = watch('days');
 
   useEffect(() => {
-    if (open) { setFormError(null); reset({ leaveTypeId: undefined, days: undefined, reason: '' }); }
+    if (open) { setFormError(null); reset({ leaveTypeId: '', days: undefined, reason: '' }); }
   }, [open, reset]);
 
   const onSubmit = async (v: EncashmentForm) => {
@@ -56,7 +56,7 @@ export function AskEncashmentModal({ open, onOpenChange }: { open: boolean; onOp
         {!isLoading && !choices.length && <p className="text-sm text-slate-500">{Msg.NothingToEncash}</p>}
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Leave" htmlFor="enc-type" error={errors.leaveTypeId?.message} className="sm:col-span-2">
-            <Select id="enc-type" aria-invalid={!!errors.leaveTypeId} {...register('leaveTypeId', num)}>
+            <Select id="enc-type" aria-invalid={!!errors.leaveTypeId} {...register('leaveTypeId')}>
               <option value="">Choose…</option>
               {choices.map((t) => <option key={t.leaveTypeId} value={t.leaveTypeId}>{t.name} ({formatDays(t.availableDays)} available)</option>)}
             </Select>

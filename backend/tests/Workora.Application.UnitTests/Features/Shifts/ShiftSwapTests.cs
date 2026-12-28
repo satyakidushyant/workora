@@ -113,7 +113,7 @@ public class ShiftSwapTests
     }
 
     private ShiftSwapHandlers Handlers() => new(_swaps.Object, _shifts.Object, _employees.Object, _users.Object, _self.Object, _currentUser.Object,
-        _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object);
+        _tenant.Object, _clock.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver());
 
     [Fact]
     public async Task Asking_records_both_shifts_and_tells_the_colleague()
@@ -186,10 +186,10 @@ public class ShiftSwapTests
     public async Task Only_the_colleague_answers_and_acceptance_goes_to_hr()
     {
         var swap = Swap();
-        (await Handlers().Handle(new AnswerShiftSwapCommand(7, true, null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
+        (await Handlers().Handle(new AnswerShiftSwapCommand(FakeEntityIdResolver.Uuid(7), true, null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
 
         As(Ravi, hr: false);
-        var result = await Handlers().Handle(new AnswerShiftSwapCommand(7, true, "Fine"), CancellationToken.None);
+        var result = await Handlers().Handle(new AnswerShiftSwapCommand(FakeEntityIdResolver.Uuid(7), true, "Fine"), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         swap.Status.Should().Be(ShiftSwapStatus.WithHr);
@@ -207,7 +207,7 @@ public class ShiftSwapTests
         _shifts.Setup(s => s.GetActiveAssignmentAsync(Ravi, SwapDay, It.IsAny<CancellationToken>())).ReturnsAsync(raviRoster);
         As(Hana, hr: true);
 
-        var result = await Handlers().Handle(new ApproveShiftSwapCommand(7, "OK"), CancellationToken.None);
+        var result = await Handlers().Handle(new ApproveShiftSwapCommand(FakeEntityIdResolver.Uuid(7), "OK"), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         swap.Status.Should().Be(ShiftSwapStatus.Approved);
@@ -227,7 +227,7 @@ public class ShiftSwapTests
         OnShift(Ravi, Night, new DateOnly(2027, 1, 1));
         As(Hana, hr: true);
 
-        (await Handlers().Handle(new ApproveShiftSwapCommand(7, null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.RosterChanged);
+        (await Handlers().Handle(new ApproveShiftSwapCommand(FakeEntityIdResolver.Uuid(7), null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.RosterChanged);
         swap.Status.Should().Be(ShiftSwapStatus.WithHr);
         _added.Should().BeEmpty();
     }
@@ -238,8 +238,8 @@ public class ShiftSwapTests
         Swap(ShiftSwapStatus.WithHr);
         As(Ravi, hr: true);
 
-        (await Handlers().Handle(new ApproveShiftSwapCommand(7, null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
-        (await Handlers().Handle(new RejectShiftSwapCommand(7, null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
+        (await Handlers().Handle(new ApproveShiftSwapCommand(FakeEntityIdResolver.Uuid(7), null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
+        (await Handlers().Handle(new RejectShiftSwapCommand(FakeEntityIdResolver.Uuid(7), null), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotAllowed);
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public class ShiftSwapTests
         Swap();
         As(Hana, hr: false);
 
-        (await Handlers().Handle(new CancelShiftSwapCommand(7), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotFound);
+        (await Handlers().Handle(new CancelShiftSwapCommand(FakeEntityIdResolver.Uuid(7)), CancellationToken.None)).Message.Should().Be(ShiftSwapMessages.NotFound);
     }
 
     [Fact]
@@ -256,7 +256,7 @@ public class ShiftSwapTests
     {
         var swap = Swap(ShiftSwapStatus.WithHr);
 
-        (await Handlers().Handle(new CancelShiftSwapCommand(7), CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await Handlers().Handle(new CancelShiftSwapCommand(FakeEntityIdResolver.Uuid(7)), CancellationToken.None)).IsSuccess.Should().BeTrue();
         swap.Status.Should().Be(ShiftSwapStatus.Cancelled);
     }
 

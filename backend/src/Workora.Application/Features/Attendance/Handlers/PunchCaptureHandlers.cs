@@ -1,9 +1,11 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.Attendance.Queries;
 using Workora.Application.Common.Exceptions;
+using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Errors;
 using Workora.Shared.Constants.Infrastructure;
@@ -24,10 +26,12 @@ public class PunchCaptureHandlers :
     private readonly IAttendanceRepository _attendance;
     private readonly IFileStorageService _storage;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     public PunchCaptureHandlers(IPunchCaptureService capture, ICurrentUserService currentUser, IUserRepository users, IEmployeeRepository employees,
-        IAttendanceRepository attendance, IFileStorageService storage, ITenantContext tenant)
+        IAttendanceRepository attendance, IFileStorageService storage, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _capture = capture;
         _currentUser = currentUser;
         _users = users;
@@ -59,7 +63,7 @@ public class PunchCaptureHandlers :
             throw new TenantAccessException(403, TenancyErrorCodes.SensitiveDataRestricted, PunchCaptureMessages.SelfiesNotAvailableInSupport);
         }
 
-        var record = await _attendance.GetWithEmployeeAsync(request.RecordId, cancellationToken);
+        var record = await _attendance.GetWithEmployeeAsync(await _ids.IdOrNoMatchAsync<AttendanceRecord>(request.RecordId, cancellationToken), cancellationToken);
         if (record?.Employee == null || !_tenant.AllowedCompanyIds.Contains(record.Employee.CompanyId))
         {
             return ApiResponse<AttendanceSelfieContent>.Fail(PunchCaptureMessages.RecordNotFound);

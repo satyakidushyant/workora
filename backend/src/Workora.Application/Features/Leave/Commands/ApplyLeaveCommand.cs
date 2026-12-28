@@ -14,7 +14,7 @@ namespace Workora.Application.Features.Leave.Commands;
 /// <param name="HalfDay">True for a half day; start and end must be the same day.</param>
 /// <param name="EmployeeId">Apply for another employee (needs leave.manage). Leave empty to apply for yourself.</param>
 public record ApplyLeaveCommand(
-    int LeaveTypeId,
+    Guid LeaveTypeId,
     DateOnly StartDate,
     DateOnly EndDate,
     string Reason,

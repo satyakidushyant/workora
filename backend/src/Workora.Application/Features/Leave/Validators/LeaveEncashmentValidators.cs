@@ -11,7 +11,7 @@ public class AskLeaveEncashmentCommandValidator : AbstractValidator<AskLeaveEnca
     /// <summary>Builds the rules.</summary>
     public AskLeaveEncashmentCommandValidator()
     {
-        RuleFor(x => x.LeaveTypeId).GreaterThan(0).WithMessage(LeaveEncashmentMessages.ChooseLeaveType);
+        RuleFor(x => x.LeaveTypeId).NotEmpty().WithMessage(LeaveEncashmentMessages.ChooseLeaveType);
         RuleFor(x => x.Days).GreaterThan(0).WithMessage(LeaveEncashmentMessages.EnterDays)
             .LessThanOrEqualTo(LeaveEncashmentLimits.MaxDaysPerYear).WithMessage(LeaveEncashmentMessages.EnterDays)
             .Must(d => d * 2 == Math.Floor(d * 2)).WithMessage(LeaveEncashmentMessages.UseWholeOrHalfDays);
@@ -25,7 +25,7 @@ public class ApproveLeaveEncashmentCommandValidator : AbstractValidator<ApproveL
     /// <summary>Builds the rules.</summary>
     public ApproveLeaveEncashmentCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Note).MaximumLength(LeaveEncashmentLimits.NoteMaxLength).WithMessage(LeaveEncashmentMessages.NoteTooLong);
     }
 }
@@ -36,7 +36,7 @@ public class RejectLeaveEncashmentCommandValidator : AbstractValidator<RejectLea
     /// <summary>Builds the rules.</summary>
     public RejectLeaveEncashmentCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Note).MaximumLength(LeaveEncashmentLimits.NoteMaxLength).WithMessage(LeaveEncashmentMessages.NoteTooLong);
     }
 }
@@ -47,6 +47,6 @@ public class CancelLeaveEncashmentCommandValidator : AbstractValidator<CancelLea
     /// <summary>Builds the rules.</summary>
     public CancelLeaveEncashmentCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
     }
 }

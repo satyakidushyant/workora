@@ -9,7 +9,7 @@ namespace Workora.Application.Features.AttendanceDevices.Queries;
 public sealed record GetAttendanceDevicesQuery : IRequest<ApiResponse<List<AttendanceDeviceDto>>>;
 
 /// <summary>The active company's received punches, newest first.</summary>
-public sealed record GetAttendancePunchesQuery(int? DeviceId = null, PunchOutcome? Outcome = null, DateOnly? Date = null, int PageNumber = 1,
+public sealed record GetAttendancePunchesQuery(Guid? DeviceId = null, PunchOutcome? Outcome = null, DateOnly? Date = null, int PageNumber = 1,
     int PageSize = 20) : IRequest<ApiResponse<AttendancePunchPageDto>>;
 
 /// <summary>A device checks its key and learns which company it serves and the server time.</summary>

@@ -10,7 +10,7 @@ export type FieldFileKindCode = (typeof FieldFileKind)[keyof typeof FieldFileKin
 
 /** The client's signature or a photo on a visit; the image is fetched separately. */
 export interface FieldVisitFile {
-  id: number;
+  id: string;
   kind: FieldFileKindCode;
   contentType: string;
   sizeBytes: number;
@@ -21,7 +21,7 @@ export interface FieldVisitFile {
 }
 
 export interface FieldVisit {
-  id: number;
+  id: string;
   employeeId: string;
   employeeName: string;
   employeeCode: string;
@@ -111,7 +111,7 @@ export interface Position {
 
 /** A travel-allowance claim (FR-27.3); status is the expense claim's. */
 export interface TravelClaim {
-  id: number;
+  id: string;
   status: ExpenseStatusCode;
   amount: number;
   km: number;

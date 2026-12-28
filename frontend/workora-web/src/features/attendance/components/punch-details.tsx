@@ -8,7 +8,7 @@ import { distanceText, mapLink, punchMethodLabel, sideOf, type PunchFields, type
 import { attendanceService } from '../services/attendance.service';
 
 /** A selfie, fetched with the caller's sign-in and shown from memory. */
-function SelfieModal({ target, onClose }: { target: { recordId: number; side: Side; name: string } | null; onClose: () => void }) {
+function SelfieModal({ target, onClose }: { target: { recordId: string; side: Side; name: string } | null; onClose: () => void }) {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
@@ -36,7 +36,7 @@ function SelfieModal({ target, onClose }: { target: { recordId: number; side: Si
 }
 
 /** How a time was made, where (distance from the branch, with a map link) and its selfie, under the time in the register. */
-export function PunchDetails({ row, side, recordId, name }: { row: PunchFields; side: Side; recordId: number | null; name: string }) {
+export function PunchDetails({ row, side, recordId, name }: { row: PunchFields; side: Side; recordId: string | null; name: string }) {
   const [open, setOpen] = useState(false);
   const s = sideOf(row, side);
   const method = punchMethodLabel(s.method);

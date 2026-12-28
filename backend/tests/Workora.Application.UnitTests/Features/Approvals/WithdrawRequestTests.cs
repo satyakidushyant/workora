@@ -9,6 +9,7 @@ using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.Handlers;
 using Workora.Application.Features.Loans.Commands;
 using Workora.Application.Features.Loans.Handlers;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -155,8 +156,8 @@ public class WithdrawRequestTests
     }
 
     private Task<Workora.Shared.Responses.ApiResponse<bool>> WithdrawCorrection() =>
-        new WithdrawAttendanceCorrectionCommandHandler(_attendance.Object, _self.Object, _unitOfWork.Object)
-            .Handle(new WithdrawAttendanceCorrectionCommand(7), CancellationToken.None);
+        new WithdrawAttendanceCorrectionCommandHandler(_attendance.Object, _self.Object, _unitOfWork.Object, new FakeEntityIdResolver())
+            .Handle(new WithdrawAttendanceCorrectionCommand(FakeEntityIdResolver.Uuid(7)), CancellationToken.None);
 
     [Fact]
     public async Task An_open_correction_is_withdrawn_even_after_the_manager_approved_it()

@@ -7,4 +7,4 @@ namespace Workora.Application.Features.Leave.Commands;
 /// <summary>
 /// Command to cancel a leave request.
 /// </summary>
-public record CancelLeaveCommand(int Id) : IRequest<ApiResponse<LeaveRequestDto>>;
+public record CancelLeaveCommand(Guid Id) : IRequest<ApiResponse<LeaveRequestDto>>;

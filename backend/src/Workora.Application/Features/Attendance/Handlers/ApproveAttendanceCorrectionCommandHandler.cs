@@ -1,9 +1,11 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Attendance.Commands;
 using Workora.Application.Features.Attendance.Common;
 using Workora.Application.Features.Notifications.Common;
 using Workora.Application.Features.SystemSettings.Common;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Authorization;
@@ -25,6 +27,7 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
     private readonly ICompanySettings _settings;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ApproveAttendanceCorrectionCommandHandler"/> class.
@@ -35,8 +38,9 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
         ITenantContext tenant,
         ICompanySettings settings,
         INotifier notifier,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _attendanceRepository = attendanceRepository;
         _reviewers = reviewers;
         _tenant = tenant;
@@ -48,7 +52,7 @@ public class ApproveAttendanceCorrectionCommandHandler : IRequestHandler<Approve
     /// <inheritdoc />
     public async Task<ApiResponse<bool>> Handle(ApproveAttendanceCorrectionCommand request, CancellationToken cancellationToken)
     {
-        var correction = await _attendanceRepository.GetCorrectionByIdAsync(request.Id, cancellationToken);
+        var correction = await _attendanceRepository.GetCorrectionByIdAsync(await _ids.IdOrNoMatchAsync<AttendanceCorrection>(request.Id, cancellationToken), cancellationToken);
         var employee = correction?.AttendanceRecord?.Employee;
         if (correction == null || employee == null || !_tenant.AllowedCompanyIds.Contains(employee.CompanyId))
         {

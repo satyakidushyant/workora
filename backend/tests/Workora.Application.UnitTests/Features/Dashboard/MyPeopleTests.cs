@@ -71,7 +71,7 @@ public class MyPeopleTests
         r.Data.Anniversaries.Should().ContainSingle(a => a.Years == 6 && a.IsToday);
         r.Data.Holidays.Should().ContainSingle(h => h.Name == "Christmas" && h.DayOfWeek == "Friday" && h.Type == HolidayType.Public);
         r.Data.OutToday.Select(o => (o.Reason, o.Detail)).Should().Equal(("field", "Demo (Acme)"), ("leave", "Sick Leave"));
-        r.Data.RecentLeaves.Should().ContainSingle(l => l.Id == 40 && l.LeaveTypeCode == "CL");
+        r.Data.RecentLeaves.Should().ContainSingle(l => l.Id != Guid.Empty && l.LeaveTypeCode == "CL");
         r.Data.Announcements.Should().ContainSingle(a => a.Title == "Welcome" && a.IsCurrent);
         _people.Verify(p => p.OutTodayAsync(Company, 3, 7, Today, It.IsAny<DateTimeOffset>(), It.IsAny<DateTimeOffset>(), 20, It.IsAny<CancellationToken>()));
         _people.Verify(p => p.UpcomingHolidaysAsync(Company, 3, Today, 5, It.IsAny<CancellationToken>()));

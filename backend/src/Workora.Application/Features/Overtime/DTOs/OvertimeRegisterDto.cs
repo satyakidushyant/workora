@@ -36,7 +36,7 @@ public record OvertimeRegisterRowDto(
 
 /// <summary>One approved request: when, how long, and the payroll month that paid it, if any.</summary>
 public record OvertimeRegisterLineDto(
-    int Id,
+    Guid Id,
     DateOnly Date,
     TimeOnly StartTime,
     TimeOnly EndTime,

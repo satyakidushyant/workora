@@ -48,9 +48,9 @@ export const myService = {
   corrections: async (q: { pageNumber: number; pageSize: number; status?: CorrectionStatusCode }) =>
     unwrap(await api.get<ApiResponse<PagedResult<Correction>>>('/api/v1/attendance/corrections/mine', { params: q })),
   /** Withdraws the signed-in employee's own correction request while it still waits for a decision. */
-  withdrawCorrection: async (id: number) =>
+  withdrawCorrection: async (id: string) =>
     unwrap(await api.post<ApiResponse<boolean>>(`/api/v1/attendance/corrections/mine/${id}/withdraw`, null, silent)),
-  requestCorrection: async (recordId: number, input: { requestedCheckInTime: string | null; requestedCheckOutTime: string | null; reason: string }) =>
+  requestCorrection: async (recordId: string, input: { requestedCheckInTime: string | null; requestedCheckOutTime: string | null; reason: string }) =>
     unwrap(await api.post<ApiResponse<boolean>>(`/api/v1/attendance/${recordId}/correction`, { attendanceRecordId: recordId, ...input }, silent)),
 
   profile: async () => unwrap(await api.get<ApiResponse<EmployeeDetail>>('/api/v1/employees/me')),

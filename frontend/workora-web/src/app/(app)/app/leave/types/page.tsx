@@ -82,7 +82,7 @@ function LeaveTypesPage() {
         <DataTable
           columns={columns}
           rows={data}
-          rowKey={(t) => t.uuid}
+          rowKey={(t) => t.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

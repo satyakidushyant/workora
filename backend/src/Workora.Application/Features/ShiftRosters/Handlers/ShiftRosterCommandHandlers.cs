@@ -185,7 +185,7 @@ public class ShiftRosterCommandHandlers :
     public async Task<ApiResponse<RosterEmployeeDto>> Handle(EndEmployeeRosterCommand request, CancellationToken cancellationToken)
     {
         if (ActiveCompanyId() is not int companyId) return ApiResponse<RosterEmployeeDto>.Fail(ShiftRosterMessages.ChooseCompany);
-        var employeeRoster = await _rosters.GetEmployeeRosterAsync(request.Id, cancellationToken);
+        var employeeRoster = await _rosters.GetEmployeeRosterAsync(await _ids.IdOrNoMatchAsync<EmployeeRoster>(request.Id, cancellationToken), cancellationToken);
         if (employeeRoster == null || employeeRoster.CompanyId != companyId)
         {
             return ApiResponse<RosterEmployeeDto>.Fail(ShiftRosterMessages.AssignmentNotFound);

@@ -7,5 +7,5 @@ namespace Workora.Application.Features.Attendance.Commands;
 /// Command to approve an attendance correction request.
 /// </summary>
 public record ApproveAttendanceCorrectionCommand(
-    int Id,
+    Guid Id,
     string? Remarks = null) : IRequest<ApiResponse<bool>>;

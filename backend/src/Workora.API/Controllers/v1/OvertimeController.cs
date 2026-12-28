@@ -96,9 +96,9 @@ public class OvertimeController : ControllerBase
     /// <param name="id">The overtime request ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the overtime request.</returns>
-    [HttpPost("me/{id:int}/cancel")]
+    [HttpPost("me/{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Overtime.Self)]
-    public async Task<ApiResponse<OvertimeRequestDto>> Cancel(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OvertimeRequestDto>> Cancel(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelOvertimeCommand(id), cancellationToken);
 
     /// <summary>
@@ -108,9 +108,9 @@ public class OvertimeController : ControllerBase
     /// <param name="body">The reviewer's remarks (optional).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the overtime request.</returns>
-    [HttpPost("{id:int}/approve")]
+    [HttpPost("{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Overtime.View)]
-    public async Task<ApiResponse<OvertimeRequestDto>> Approve(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OvertimeRequestDto>> Approve(Guid id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewOvertimeCommand(id, true, body?.Comments), cancellationToken);
 
     /// <summary>
@@ -120,9 +120,9 @@ public class OvertimeController : ControllerBase
     /// <param name="body">The reviewer's remarks (optional).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the overtime request.</returns>
-    [HttpPost("{id:int}/reject")]
+    [HttpPost("{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Overtime.View)]
-    public async Task<ApiResponse<OvertimeRequestDto>> Reject(int id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OvertimeRequestDto>> Reject(Guid id, [FromBody] ReviewOvertimeRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReviewOvertimeCommand(id, false, body?.Comments), cancellationToken);
 
     #endregion

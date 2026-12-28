@@ -3,7 +3,7 @@ export const OvertimeStatus = { 1: 'Pending', 3: 'Approved', 4: 'Rejected', 5: '
 export type OvertimeStatusCode = 1 | 3 | 4 | 5;
 
 export interface OvertimeRequest {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -48,7 +48,7 @@ export interface OvertimeInput {
 
 /** One approved request in the overtime register. */
 export interface OvertimeRegisterLine {
-  id: number;
+  id: string;
   date: string;
   startTime: string;
   endTime: string;

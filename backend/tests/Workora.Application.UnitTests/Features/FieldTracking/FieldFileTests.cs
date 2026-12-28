@@ -11,6 +11,7 @@ using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FieldTracking.Handlers;
 using Workora.Application.Features.FieldTracking.Queries;
 using Workora.Application.Features.FieldTracking.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -58,15 +59,15 @@ public class FieldFileTests
             });
     }
 
-    private FieldFileHandlers Handler() => new(_visits.Object, _self.Object, _actors.Object, _tenant.Object, _storage.Object, _unitOfWork.Object, _clock.Object);
+    private FieldFileHandlers Handler() => new(_visits.Object, _self.Object, _actors.Object, _tenant.Object, _storage.Object, _unitOfWork.Object, _clock.Object, new FakeEntityIdResolver());
 
     private static UploadedFile File(byte[] bytes, string name) => new(new MemoryStream(bytes), name, "application/octet-stream", bytes.Length);
 
     private Task<Workora.Shared.Responses.ApiResponse<FieldVisitDto>> Sign(string who = "R. Mehta", byte[]? bytes = null, string name = "sig.png") =>
-        Handler().Handle(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Signature, File(bytes ?? Png, name), who), CancellationToken.None);
+        Handler().Handle(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Signature, File(bytes ?? Png, name), who), CancellationToken.None);
 
     private Task<Workora.Shared.Responses.ApiResponse<FieldVisitDto>> Photo(byte[]? bytes = null, string name = "a.jpg") =>
-        Handler().Handle(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Photo, File(bytes ?? Jpeg, name), null, 19.07m, 72.87m), CancellationToken.None);
+        Handler().Handle(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Photo, File(bytes ?? Jpeg, name), null, 19.07m, 72.87m), CancellationToken.None);
 
     [Fact]
     public void The_type_is_told_from_the_bytes()
@@ -143,7 +144,7 @@ public class FieldFileTests
         var theirs = Visit(6, Person(8), Now.AddHours(-1));
         _visits.Setup(v => v.GetDetailAsync(6, It.IsAny<CancellationToken>())).ReturnsAsync(theirs);
 
-        var result = await Handler().Handle(new AddFieldVisitFileCommand(6, FieldVisitFileKind.Photo, File(Jpeg, "a.jpg")), CancellationToken.None);
+        var result = await Handler().Handle(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(6), FieldVisitFileKind.Photo, File(Jpeg, "a.jpg")), CancellationToken.None);
 
         result.Message.Should().Be(FieldTrackingMessages.NotYourVisitFiles);
         _uploaded.Should().BeEmpty();
@@ -159,7 +160,7 @@ public class FieldFileTests
         var yesterday = Visit(6, _me, Now.AddHours(-13));
         yesterday.CheckOut(null, null, null, Now.AddHours(-12));
         _visits.Setup(v => v.GetDetailAsync(6, It.IsAny<CancellationToken>())).ReturnsAsync(yesterday);
-        var result = await Handler().Handle(new AddFieldVisitFileCommand(6, FieldVisitFileKind.Photo, File(Jpeg, "a.jpg")), CancellationToken.None);
+        var result = await Handler().Handle(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(6), FieldVisitFileKind.Photo, File(Jpeg, "a.jpg")), CancellationToken.None);
 
         result.Message.Should().Be(FieldTrackingMessages.FilesClosed);
     }
@@ -170,13 +171,15 @@ public class FieldFileTests
         await Photo();
         await Photo();
         Set(_visit.Files.First(), "Id", 41);
+        Set(_visit.Files.First(), "Uuid", FakeEntityIdResolver.Uuid(41));
         Set(_visit.Files.Last(), "Id", 42);
+        Set(_visit.Files.Last(), "Uuid", FakeEntityIdResolver.Uuid(42));
 
-        var result = await Handler().Handle(new DeleteFieldVisitFileCommand(5, 41), CancellationToken.None);
-        var missing = await Handler().Handle(new DeleteFieldVisitFileCommand(5, 99), CancellationToken.None);
+        var result = await Handler().Handle(new DeleteFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(41)), CancellationToken.None);
+        var missing = await Handler().Handle(new DeleteFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(99)), CancellationToken.None);
 
         result.Message.Should().Be(FieldTrackingMessages.FileRemoved);
-        result.Data!.Files.Should().ContainSingle().Which.Id.Should().Be(42);
+        result.Data!.Files.Should().ContainSingle().Which.Id.Should().Be(FakeEntityIdResolver.Uuid(42));
         missing.Message.Should().Be(FieldTrackingMessages.FileNotFound);
     }
 
@@ -185,16 +188,17 @@ public class FieldFileTests
     {
         await Sign();
         Set(_visit.Files.Single(), "Id", 41);
+        Set(_visit.Files.Single(), "Uuid", FakeEntityIdResolver.Uuid(41));
         _storage.Setup(s => s.OpenReadAsync(_uploaded[0], It.IsAny<CancellationToken>())).ReturnsAsync(new MemoryStream(Png));
 
-        var mine = await Handler().Handle(new GetFieldVisitFileQuery(5, 41), CancellationToken.None);
-        mine.Data!.Should().Match<FieldVisitFileContent>(f => f.FileName == "visit-5-signature.png" && f.ContentType == ContentTypes.Png);
+        var mine = await Handler().Handle(new GetFieldVisitFileQuery(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(41)), CancellationToken.None);
+        mine.Data!.Should().Match<FieldVisitFileContent>(f => f.FileName == $"visit-{_me.EmployeeCode}-{FieldDay.DateOf(_visit.CheckInTime):yyyy-MM-dd}-signature.png" && f.ContentType == ContentTypes.Png);
 
         _actors.Setup(a => a.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new FieldActor(9, false, true));
-        (await Handler().Handle(new GetFieldVisitFileQuery(5, 41), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.VisitNotFound);
+        (await Handler().Handle(new GetFieldVisitFileQuery(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(41)), CancellationToken.None)).Message.Should().Be(FieldTrackingMessages.VisitNotFound);
 
         Set(_me, "ManagerId", 9);
-        (await Handler().Handle(new GetFieldVisitFileQuery(5, 41), CancellationToken.None)).IsSuccess.Should().BeTrue();
+        (await Handler().Handle(new GetFieldVisitFileQuery(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(41)), CancellationToken.None)).IsSuccess.Should().BeTrue();
     }
 
     [Fact]
@@ -202,7 +206,7 @@ public class FieldFileTests
     {
         _tenant.Setup(t => t.CanViewSensitiveData).Returns(false);
 
-        var act = () => Handler().Handle(new GetFieldVisitFileQuery(5, 41), CancellationToken.None);
+        var act = () => Handler().Handle(new GetFieldVisitFileQuery(FakeEntityIdResolver.Uuid(5), FakeEntityIdResolver.Uuid(41)), CancellationToken.None);
 
         await act.Should().ThrowAsync<TenantAccessException>();
     }
@@ -211,21 +215,21 @@ public class FieldFileTests
     public void The_validator_wants_a_signer_and_the_right_type_and_size()
     {
         var v = new AddFieldVisitFileCommandValidator();
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Signature, File(Png, "s.png"), " ")).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Signature, File(Png, "s.png"), " ")).Errors
             .Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.SignedByRequired);
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Signature, File(Png, "s.jpg"), "R")).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Signature, File(Png, "s.jpg"), "R")).Errors
             .Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.SignatureNotPng);
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Signature, new UploadedFile(Stream.Null, "s.png", "", FieldLimits.SignatureMaxBytes + 1), "R"))
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Signature, new UploadedFile(Stream.Null, "s.png", "", FieldLimits.SignatureMaxBytes + 1), "R"))
             .Errors.Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.SignatureTooLarge);
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Photo, new UploadedFile(Stream.Null, "a.JPG", "", FieldLimits.PhotoMaxBytes)))
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Photo, new UploadedFile(Stream.Null, "a.JPG", "", FieldLimits.PhotoMaxBytes)))
             .IsValid.Should().BeTrue();
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Photo, File(Pdf, "a.pdf"))).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Photo, File(Pdf, "a.pdf"))).Errors
             .Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.PhotoNotImage);
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Photo, null)).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Photo, null)).Errors
             .Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.FileRequired);
-        v.Validate(new AddFieldVisitFileCommand(5, (FieldVisitFileKind)9, File(Jpeg, "a.jpg"))).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), (FieldVisitFileKind)9, File(Jpeg, "a.jpg"))).Errors
             .Select(e => e.ErrorMessage).Should().Contain(FieldTrackingMessages.FileKindInvalid);
-        v.Validate(new AddFieldVisitFileCommand(5, FieldVisitFileKind.Photo, File(Jpeg, "a.jpg"), null, 19m)).Errors
+        v.Validate(new AddFieldVisitFileCommand(FakeEntityIdResolver.Uuid(5), FieldVisitFileKind.Photo, File(Jpeg, "a.jpg"), null, 19m)).Errors
             .Select(e => e.ErrorMessage).Should().Equal(FieldTrackingMessages.LocationIncomplete);
     }
 

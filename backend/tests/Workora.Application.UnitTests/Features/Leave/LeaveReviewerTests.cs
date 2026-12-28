@@ -8,6 +8,8 @@ using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Common;
 using Workora.Application.Features.Leave.Handlers;
 using Workora.Application.Features.Notifications.Common;
+using Workora.Application.UnitTests.Common;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -82,18 +84,18 @@ public class LeaveReviewerTests
 
     private async Task<string?> Approve() =>
         (await new ApproveLeaveCommandHandler(_requests.Object, Mock.Of<ILeaveBalanceRepository>(), Mock.Of<ILeaveYears>(), _employees.Object, _users.Object,
-            _me.Object, _unitOfWork.Object, Mock.Of<INotifier>(), Mock.Of<IMapper>(), Mock.Of<IEntityIdResolver>())
-            .Handle(new ApproveLeaveCommand(7, null), CancellationToken.None)).Message;
+            _me.Object, _unitOfWork.Object, Mock.Of<INotifier>(), Mock.Of<IMapper>(), new FakeEntityIdResolver())
+            .Handle(new ApproveLeaveCommand(FakeEntityIdResolver.Uuid(7), null), CancellationToken.None)).Message;
 
     private async Task<string?> Reject() =>
         (await new RejectLeaveCommandHandler(_requests.Object, Mock.Of<ILeaveBalanceRepository>(), Mock.Of<ILeaveYears>(), _employees.Object, _users.Object,
-            _me.Object, _unitOfWork.Object, Mock.Of<INotifier>(), Mock.Of<IMapper>(), Mock.Of<IEntityIdResolver>())
-            .Handle(new RejectLeaveCommand(7, "Busy week"), CancellationToken.None)).Message;
+            _me.Object, _unitOfWork.Object, Mock.Of<INotifier>(), Mock.Of<IMapper>(), new FakeEntityIdResolver())
+            .Handle(new RejectLeaveCommand(FakeEntityIdResolver.Uuid(7), "Busy week"), CancellationToken.None)).Message;
 
     private async Task<string?> Cancel() =>
         (await new CancelLeaveCommandHandler(_requests.Object, Mock.Of<ILeaveBalanceRepository>(), Mock.Of<ILeaveYears>(), _employees.Object, _users.Object,
-            _me.Object, _unitOfWork.Object, Mock.Of<IMapper>(), Mock.Of<IEntityIdResolver>())
-            .Handle(new CancelLeaveCommand(7), CancellationToken.None)).Message;
+            _me.Object, _unitOfWork.Object, Mock.Of<IMapper>(), new FakeEntityIdResolver())
+            .Handle(new CancelLeaveCommand(FakeEntityIdResolver.Uuid(7)), CancellationToken.None)).Message;
 
     private void SignIn(int employeeId, params string[] permissions)
     {

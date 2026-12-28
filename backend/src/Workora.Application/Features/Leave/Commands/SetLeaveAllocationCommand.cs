@@ -9,6 +9,6 @@ namespace Workora.Application.Features.Leave.Commands;
 /// </summary>
 public record SetLeaveAllocationCommand(
     Guid EmployeeId,
-    int LeaveTypeId,
+    Guid LeaveTypeId,
     int Year,
     decimal AllocatedDays) : IRequest<ApiResponse<LeaveBalanceDto>>;

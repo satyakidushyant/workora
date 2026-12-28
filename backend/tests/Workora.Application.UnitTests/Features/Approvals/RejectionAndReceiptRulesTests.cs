@@ -6,6 +6,7 @@ using Workora.Application.Features.Expenses.Commands;
 using Workora.Application.Features.Expenses.Validators;
 using Workora.Application.Features.Leave.Commands;
 using Workora.Application.Features.Leave.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Enums;
 using Workora.Shared.Constants.Messages;
 using Xunit;
@@ -21,28 +22,28 @@ public class RejectionAndReceiptRulesTests
     [InlineData("   ")]
     public void Rejecting_leave_without_a_comment_is_refused(string? comment)
     {
-        var result = new RejectLeaveCommandValidator().Validate(new RejectLeaveCommand(5, comment));
+        var result = new RejectLeaveCommandValidator().Validate(new RejectLeaveCommand(FakeEntityIdResolver.Uuid(5), comment));
 
         result.Errors.Should().ContainSingle(e => e.PropertyName == "Comments" && e.ErrorMessage == LeaveMessages.GiveRejectionReason);
     }
 
     [Fact]
     public void Rejecting_leave_with_a_comment_is_accepted() =>
-        new RejectLeaveCommandValidator().Validate(new RejectLeaveCommand(5, "Team is short that week")).IsValid.Should().BeTrue();
+        new RejectLeaveCommandValidator().Validate(new RejectLeaveCommand(FakeEntityIdResolver.Uuid(5), "Team is short that week")).IsValid.Should().BeTrue();
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     public void Rejecting_a_correction_without_a_comment_is_refused(string? remarks)
     {
-        var result = new RejectAttendanceCorrectionCommandValidator().Validate(new RejectAttendanceCorrectionCommand(7, remarks));
+        var result = new RejectAttendanceCorrectionCommandValidator().Validate(new RejectAttendanceCorrectionCommand(FakeEntityIdResolver.Uuid(7), remarks));
 
         result.Errors.Should().ContainSingle(e => e.PropertyName == "Remarks" && e.ErrorMessage == AttendanceMessages.GiveRejectionReason);
     }
 
     [Fact]
     public void Rejecting_a_correction_with_a_comment_is_accepted() =>
-        new RejectAttendanceCorrectionCommandValidator().Validate(new RejectAttendanceCorrectionCommand(7, "No proof")).IsValid.Should().BeTrue();
+        new RejectAttendanceCorrectionCommandValidator().Validate(new RejectAttendanceCorrectionCommand(FakeEntityIdResolver.Uuid(7), "No proof")).IsValid.Should().BeTrue();
 
     private static SubmitExpenseClaimCommand Claim(UploadedFile? receipt) =>
         new(ExpenseCategory.Travel, DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-2)), 450, "City Cabs", "Client visit", receipt);

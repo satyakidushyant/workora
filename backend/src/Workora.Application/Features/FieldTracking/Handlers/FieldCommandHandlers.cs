@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.FieldTracking.Commands;
@@ -22,10 +23,12 @@ public class FieldCommandHandlers :
     private readonly ISelfServiceEmployeeResolver _self;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public FieldCommandHandlers(IFieldVisitRepository visits, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, IDateTimeProvider clock)
+    public FieldCommandHandlers(IFieldVisitRepository visits, ISelfServiceEmployeeResolver self, IUnitOfWork unitOfWork, IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _visits = visits;
         _self = self;
         _unitOfWork = unitOfWork;
@@ -73,7 +76,7 @@ public class FieldCommandHandlers :
         var (employee, error) = await _self.ResolveAsync(cancellationToken);
         if (employee == null) return ApiResponse<FieldVisitDto>.Fail(error!);
 
-        var visit = await _visits.GetDetailAsync(request.Id, cancellationToken);
+        var visit = await _visits.GetDetailAsync(await _ids.IdOrNoMatchAsync<FieldVisit>(request.Id, cancellationToken), cancellationToken);
         if (visit == null) return ApiResponse<FieldVisitDto>.Fail(FieldTrackingMessages.VisitNotFound);
         if (visit.EmployeeId != employee.Id) return ApiResponse<FieldVisitDto>.Fail(FieldTrackingMessages.NotYourVisit);
         if (!visit.IsOpen) return ApiResponse<FieldVisitDto>.Fail(FieldTrackingMessages.AlreadyCheckedOut);

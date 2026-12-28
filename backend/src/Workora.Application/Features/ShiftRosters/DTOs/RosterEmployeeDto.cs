@@ -12,11 +12,11 @@ namespace Workora.Application.Features.ShiftRosters.DTOs;
 /// <param name="StartDay">The cycle day (from 1) worked on the start date.</param>
 /// <param name="EndDate">The last day on the roster, if set.</param>
 /// <param name="FilledUntil">The last day the shifts are written out to.</param>
-public record RosterEmployeeDto(int Id, Guid EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName,
+public record RosterEmployeeDto(Guid Id, Guid EmployeeId, string EmployeeCode, string EmployeeName, string? DepartmentName,
     DateOnly StartDate, int StartDay, DateOnly? EndDate, DateOnly FilledUntil)
 {
     /// <summary>Maps an assignment loaded with its employee and department.</summary>
-    public static RosterEmployeeDto From(EmployeeRoster r) => new(r.Id, r.Employee.Uuid, r.Employee.EmployeeCode,
+    public static RosterEmployeeDto From(EmployeeRoster r) => new(r.Uuid, r.Employee.Uuid, r.Employee.EmployeeCode,
         $"{r.Employee.FirstName} {r.Employee.LastName}".Trim(), r.Employee.Department?.Name, r.StartDate, r.StartDayIndex + 1, r.EndDate,
         r.FilledUntil);
 }

@@ -37,23 +37,23 @@ public class AttendanceDevicesController : ControllerBase
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>Changes a device's name, serial number and branch.</summary>
-    [HttpPut("{id:int}")]
-    public async Task<ApiResponse<AttendanceDeviceDto>> Update(int id, [FromBody] UpdateAttendanceDeviceCommand command, CancellationToken cancellationToken = default)
+    [HttpPut("{id:guid}")]
+    public async Task<ApiResponse<AttendanceDeviceDto>> Update(Guid id, [FromBody] UpdateAttendanceDeviceCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>Issues a new key; the old one stops working.</summary>
-    [HttpPost("{id:int}/rotate-key")]
-    public async Task<ApiResponse<IssuedDeviceKeyDto>> RotateKey(int id, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/rotate-key")]
+    public async Task<ApiResponse<IssuedDeviceKeyDto>> RotateKey(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RotateDeviceKeyCommand(id), cancellationToken);
 
     /// <summary>Turns a device off; it can no longer send punches.</summary>
-    [HttpPost("{id:int}/deactivate")]
-    public async Task<ApiResponse<AttendanceDeviceDto>> Deactivate(int id, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/deactivate")]
+    public async Task<ApiResponse<AttendanceDeviceDto>> Deactivate(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetDeviceActiveCommand(id, false), cancellationToken);
 
     /// <summary>Turns a device back on.</summary>
-    [HttpPost("{id:int}/activate")]
-    public async Task<ApiResponse<AttendanceDeviceDto>> Activate(int id, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/activate")]
+    public async Task<ApiResponse<AttendanceDeviceDto>> Activate(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetDeviceActiveCommand(id, true), cancellationToken);
 
     #endregion

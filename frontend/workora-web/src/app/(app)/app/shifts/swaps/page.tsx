@@ -90,7 +90,7 @@ export default function ShiftSwapsPage() {
         <DataTable
           columns={columns}
           rows={data?.items}
-          rowKey={(s) => String(s.id)}
+          rowKey={(s) => s.id}
           loading={isLoading}
           error={error?.message}
           onRetry={() => mutate()}

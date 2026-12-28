@@ -15,7 +15,7 @@ public class UpdateLeaveTypeCommandValidator : AbstractValidator<UpdateLeaveType
     /// </summary>
     public UpdateLeaveTypeCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(LeaveMessages.ValidLeaveTypeIDIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(LeaveMessages.ValidLeaveTypeIDIsRequired);
         RuleFor(x => x.Name).NotEmpty().MaximumLength(100).WithMessage(LeaveMessages.LeaveTypeNameIsRequired);
         RuleFor(x => x.Code).NotEmpty().MaximumLength(50).WithMessage(LeaveMessages.LeaveTypeCodeIsRequired);
         RuleFor(x => x.AnnualQuota).GreaterThanOrEqualTo(0).WithMessage(LeaveMessages.AnnualQuotaCannotBeNegative)

@@ -141,10 +141,10 @@ public class AttendanceController : ControllerBase
     /// <param name="side">"in" or "out".</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The image.</returns>
-    [HttpGet("records/{recordId:int}/selfie/{side:regex(^(in|out)$)}")]
+    [HttpGet("records/{recordId:guid}/selfie/{side:regex(^(in|out)$)}")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Png, ContentTypes.Jpeg, ContentTypes.Webp)]
-    public async Task<IActionResult> GetSelfie(int recordId, string side, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetSelfie(Guid recordId, string side, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetAttendanceSelfieQuery(recordId, side == "out"), cancellationToken));
 
     /// <summary>
@@ -211,9 +211,9 @@ public class AttendanceController : ControllerBase
     /// <param name="id">The request ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the result.</returns>
-    [HttpPost("corrections/mine/{id:int}/withdraw")]
+    [HttpPost("corrections/mine/{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
-    public async Task<ApiResponse<bool>> WithdrawMyCorrection(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> WithdrawMyCorrection(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new WithdrawAttendanceCorrectionCommand(id), cancellationToken);
 
     /// <summary>
@@ -271,9 +271,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">The correction command payload.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPost("{id:int}/correction")]
+    [HttpPost("{id:guid}/correction")]
     [Authorize(Policy = PolicyNames.Attendance.Self)]
-    public async Task<ApiResponse<bool>> RequestCorrection(int id, [FromBody] RequestAttendanceCorrectionCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> RequestCorrection(Guid id, [FromBody] RequestAttendanceCorrectionCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { AttendanceRecordId = id }, cancellationToken);
 
     /// <summary>
@@ -296,9 +296,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional approval command.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("corrections/{id:int}/approve")]
+    [HttpPatch("corrections/{id:guid}/approve")]
     [Authorize(Policy = PolicyNames.Attendance.Approve)]
-    public async Task<ApiResponse<bool>> ApproveCorrection(int id, [FromBody] ApproveAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> ApproveCorrection(Guid id, [FromBody] ApproveAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
         => await _mediator.Send((command ?? new ApproveAttendanceCorrectionCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -308,9 +308,9 @@ public class AttendanceController : ControllerBase
     /// <param name="command">Optional rejection command.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A confirmation response.</returns>
-    [HttpPatch("corrections/{id:int}/reject")]
+    [HttpPatch("corrections/{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Attendance.Approve)]
-    public async Task<ApiResponse<bool>> RejectCorrection(int id, [FromBody] RejectAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> RejectCorrection(Guid id, [FromBody] RejectAttendanceCorrectionCommand? command, CancellationToken cancellationToken = default)
         => await _mediator.Send((command ?? new RejectAttendanceCorrectionCommand(id, null)) with { Id = id }, cancellationToken);
 
     /// <summary>

@@ -43,7 +43,7 @@ export function PunchUpload() {
     const total: PunchBatchResult = { received: 0, applied: 0, duplicates: 0, unknownEmployees: 0, notEmployed: 0, outOfRange: 0, daysUpdated: 0 };
     try {
       for (const batch of batches(punches)) {
-        const r = await svc.upload(deviceId ? Number(deviceId) : null, batch);
+        const r = await svc.upload(deviceId || null, batch);
         (Object.keys(total) as (keyof PunchBatchResult)[]).forEach((k) => { total[k] += r[k]; });
       }
       toast.success(Msg.UploadDone);

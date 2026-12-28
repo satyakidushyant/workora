@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Leave.DTOs;
 /// Request payload for submitting a leave application.
 /// </summary>
 public record ApplyLeaveRequestDto(
-    int LeaveTypeId,
+    Guid LeaveTypeId,
     DateOnly StartDate,
     DateOnly EndDate,
     decimal DaysCount,

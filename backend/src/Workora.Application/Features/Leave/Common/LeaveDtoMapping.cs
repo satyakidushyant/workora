@@ -40,9 +40,10 @@ public static class LeaveDtoMapping
             var dto = mapper.Map<LeaveRequestDto>(r);
             dto.EmployeeId = uuids.Of(r.EmployeeId) ?? Guid.Empty;
             // An approver without an employee record (an HR admin account) is stored as 0 and has no uuid.
-            var approvers = r.Approvals.ToDictionary(a => a.Id, a => a.ApproverEmployeeId);
+            var approvers = r.Approvals.ToDictionary(a => a.Uuid, a => a.ApproverEmployeeId);
             foreach (var approval in dto.Approvals)
             {
+                approval.LeaveRequestId = r.Uuid;
                 approval.ApproverEmployeeId = uuids.Of(approvers.GetValueOrDefault(approval.Id));
             }
 

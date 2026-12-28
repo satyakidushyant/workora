@@ -23,7 +23,7 @@ public class DailyAttendanceRowDto
     public string? ShiftName { get; set; }
 
     /// <summary>Attendance record id, when one exists.</summary>
-    public int? RecordId { get; set; }
+    public Guid? RecordId { get; set; }
 
     /// <summary>Check-in time.</summary>
     public DateTimeOffset? CheckInTime { get; set; }

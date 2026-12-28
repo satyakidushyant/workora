@@ -10,7 +10,7 @@ public class ReviewOvertimeCommandValidator : AbstractValidator<ReviewOvertimeCo
     /// <summary>Initializes the rules.</summary>
     public ReviewOvertimeCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.Comments).NotEmpty().When(x => !x.Approve).WithMessage(OvertimeMessages.GiveReason);
         RuleFor(x => x.Comments).MaximumLength(500);
     }

@@ -198,7 +198,7 @@ public class ShiftRosterCommandHandlerTests
         var employeeRoster = OnRoster(3, Asha, _roster, Today);
         _rosters.Setup(r => r.GetEmployeeRosterAsync(3, It.IsAny<CancellationToken>())).ReturnsAsync(employeeRoster);
 
-        var result = await _handlers.Handle(new EndEmployeeRosterCommand(3, Today.AddDays(-2)), CancellationToken.None);
+        var result = await _handlers.Handle(new EndEmployeeRosterCommand(FakeEntityIdResolver.Uuid(3), Today.AddDays(-2)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Errors.Should().ContainSingle(e => e.Field == "EndDate");
