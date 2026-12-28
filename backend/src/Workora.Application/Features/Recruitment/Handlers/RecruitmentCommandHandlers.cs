@@ -9,6 +9,7 @@ using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.SystemSettings.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Domain.ValueObjects;
 using Workora.Domain.Interfaces;
 using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Domain;
@@ -389,7 +390,11 @@ public class RecruitmentCommandHandlers :
                 // Only the hash is kept; the link exists in this response and the candidate's email.
                 var raw = Convert.ToBase64String(RandomNumberGenerator.GetBytes(RecruitmentLimits.OfferTokenBytes)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
                 expiresAt = now.AddDays((double)await _settings.GetAsync(candidate.CompanyId, CompanySettingCatalog.OfferLinkDays, cancellationToken));
-                if (sending) candidate.SendOffer(offer, _tokens.HashToken(raw), expiresAt.Value, now);
+                if (sending)
+                {
+                    var company = await _companies.GetByIdAsync(candidate.CompanyId, cancellationToken);
+                    candidate.SendOffer(offer, _tokens.HashToken(raw), expiresAt.Value, now, OfferLetterTerms.Of(offer, company));
+                }
                 else offer.Resend(_tokens.HashToken(raw), expiresAt.Value, now);
                 link = _links.OfferLetter(raw);
                 Log(candidate, actor, sending ? RecruitmentMessages.SentOffer : RecruitmentMessages.ResentOffer);

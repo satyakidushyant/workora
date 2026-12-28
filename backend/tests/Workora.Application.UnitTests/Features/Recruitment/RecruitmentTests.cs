@@ -24,6 +24,8 @@ public class RecruitmentTests
     private static JobPosting Job() =>
         JobPosting.Create(1, 2, " Backend developer ", "Build APIs", ".NET, SQL", EmploymentType.FullTime, " Pune ", 2, 5, 800000, 1400000, 2, null);
 
+    private static readonly OfferLetterTerms Terms = new("Acme", "Asha Rao", "Backend developer", "Engineering", "Engineer", "Pune", EmploymentType.FullTime, "INR");
+
     private static Candidate Applied() =>
         Candidate.Create(1, 1, " Asha ", " Rao ", EmailAddress.Create("asha@example.com"), "98765", "Referral", null, Now);
 
@@ -127,7 +129,7 @@ public class RecruitmentTests
         Hr.Actions(offer).Should().Match<OfferActionsDto>(a => a.Edit && a.Send && a.Withdraw && !a.Resend);
         offer.Invoking(o => o.Accept(Now)).Should().Throw<DomainException>("a draft cannot be answered");
 
-        c.SendOffer(offer, "hash-1", Now.AddDays(7), Now);
+        c.SendOffer(offer, "hash-1", Now.AddDays(7), Now, Terms);
         c.Stage.Should().Be(CandidateStage.Offered);
         offer.CanRespondAt(Now.AddDays(6)).Should().BeTrue();
         offer.StatusAt(Now.AddDays(8)).Should().Be(OfferStatus.Expired);
@@ -153,7 +155,7 @@ public class RecruitmentTests
         var c = Applied();
         c.Shortlist();
         var offer = c.DraftOffer(9, 900000, new DateOnly(2027, 2, 1), null);
-        c.SendOffer(offer, "hash", Now.AddDays(7), Now);
+        c.SendOffer(offer, "hash", Now.AddDays(7), Now, Terms);
         offer.Invoking(o => o.Accept(Now.AddDays(8))).Should().Throw<DomainException>();
 
         c.DeclineOffer(offer, " Took another offer ", Now.AddDays(2));
@@ -169,7 +171,7 @@ public class RecruitmentTests
         var c = Applied();
         c.Shortlist();
         var offer = c.DraftOffer(9, 900000, new DateOnly(2027, 2, 1), null);
-        c.SendOffer(offer, "hash", Now.AddDays(7), Now);
+        c.SendOffer(offer, "hash", Now.AddDays(7), Now, Terms);
         c.Invoking(x => x.Reject(" ", Now)).Should().Throw<DomainException>();
 
         c.Reject("Salary expectations", Now);
@@ -188,7 +190,7 @@ public class RecruitmentTests
         var c = Applied();
         c.Shortlist();
         var offer = c.DraftOffer(9, 900000, new DateOnly(2027, 2, 1), null);
-        c.SendOffer(offer, "hash", Now.AddDays(7), Now);
+        c.SendOffer(offer, "hash", Now.AddDays(7), Now, Terms);
         c.WithdrawOffer(offer, Now);
         c.Stage.Should().Be(CandidateStage.Interview);
         Hr.Actions(c).Offer.Should().BeTrue("a new offer can be made");

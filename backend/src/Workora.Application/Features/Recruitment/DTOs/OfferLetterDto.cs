@@ -1,5 +1,6 @@
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
+using Workora.Domain.ValueObjects;
 
 namespace Workora.Application.Features.Recruitment.DTOs;
 
@@ -22,12 +23,14 @@ public record OfferLetterDto(
     DateTimeOffset? RespondedAt,
     bool CanRespond)
 {
-    /// <summary>Maps an offer loaded with candidate, posting, department and designation.</summary>
+    /// <summary>
+    /// Maps an offer loaded with candidate, posting, department and designation: a sent letter says what it said when it was sent, a
+    /// draft what it would say now.
+    /// </summary>
     public static OfferLetterDto From(JobOffer o, Company? company, DateTimeOffset now)
     {
-        var job = o.Candidate.JobPosting;
-        return new(company?.Name ?? string.Empty, o.Candidate.FullName, job.Title, job.Department?.Name ?? string.Empty, o.Designation?.Title,
-            o.OfferedSalary, company?.Currency ?? "INR", o.JoiningDate, job.Location, job.EmploymentType, o.Notes, o.StatusAt(now),
-            o.SentAt, o.LinkExpiresAt, o.RespondedAt, o.CanRespondAt(now));
+        var t = o.Letter ?? OfferLetterTerms.Of(o, company);
+        return new(t.CompanyName, t.CandidateName, t.JobTitle, t.DepartmentName, t.DesignationTitle, o.OfferedSalary, t.Currency, o.JoiningDate,
+            t.Location, t.EmploymentType, o.Notes, o.StatusAt(now), o.SentAt, o.LinkExpiresAt, o.RespondedAt, o.CanRespondAt(now));
     }
 }

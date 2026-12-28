@@ -7,8 +7,8 @@ namespace Workora.Application.Common.Pdf;
 /// <summary>
 /// A small PDF writer for plain documents such as payslips: A4 pages with text in Helvetica and Helvetica-Bold (the standard fonts every
 /// PDF reader has, so nothing is embedded), lines and shaded boxes. Positions are in points from the top-left corner. Text is written in
-/// the Windows-1252 set the standard fonts use; characters outside it become "?", so callers write symbols such as the rupee sign as
-/// letters. Page contents are compressed.
+/// the Windows-1252 set the standard fonts use; characters outside it become "?", except the rupee sign, which is written
+/// as "Rs.". Page contents are compressed.
 /// </summary>
 public sealed class SimplePdf
 {
@@ -113,7 +113,7 @@ public sealed class SimplePdf
     {
         var widths = bold ? Bold : Regular;
         var total = 0;
-        foreach (var c in text) total += c is >= ' ' and <= '~' ? widths[c - ' '] : 556;
+        foreach (var c in Plain(text)) total += c is >= ' ' and <= '~' ? widths[c - ' '] : 556;
         return total * size / 1000f;
     }
 
@@ -201,7 +201,7 @@ public sealed class SimplePdf
     public static string Literal(string text)
     {
         var s = new StringBuilder("(");
-        foreach (var c in text)
+        foreach (var c in Plain(text))
         {
             var b = ToByte(c);
             switch (b)
@@ -220,6 +220,9 @@ public sealed class SimplePdf
 
         return s.Append(')').ToString();
     }
+
+    // The standard fonts have no rupee sign.
+    private static string Plain(string text) => text.Replace("₹ ", "₹").Replace("₹", "Rs. ");
 
     private static byte ToByte(char c) => c switch
     {

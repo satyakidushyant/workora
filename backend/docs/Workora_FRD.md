@@ -632,6 +632,8 @@ Each subsection is one functional module. Every module states its **Tenancy scop
 
 **As built (2026-12-03):** FR-14.2, FR-14.3 and FR-14.5 are in place, with job postings, the candidate pipeline and interview rounds with interviewer feedback in front of them. FR-14.1 delivers the 7-day link; since 2026-12-10 the candidate downloads the letter as a PDF under the company's letterhead while the link is valid, and HR downloads any offer's PDF, drafts included. FR-14.4 moves to Onboarding.
 
+**As built (2026-12-28), offer letters keep their word (FR-14.1, FR-14.2):** a letter keeps what it said when it was sent: later edits to the job, department, candidate or company name do not change it, and a new link carries the same letter (to change the terms, withdraw the offer and make another). The letterhead's address and logo are the company's present ones. Once the link has expired it shows nothing of the letter, only that it expired; HR can still download the PDF. An offer is answered or withdrawn once: of two answers at the same moment the later is refused. Everyone who may make offers in the company is notified when the candidate accepts or declines, with the reason. Dates in the PDF are India's, and the rupee sign in the notes is written "Rs.". The PDF cannot yet show Hindi, Gujarati or other non-Latin text; it prints "?".
+
 **As built (2026-12-04):** FR-14.4 is delivered by Onboarding (§3.15): checklist items can ask for a document (Aadhaar, PAN, photo, education certificates, bank proof or another), the joiner hands it in, and HR accepts it or sends it back with a reason.
 
 ---

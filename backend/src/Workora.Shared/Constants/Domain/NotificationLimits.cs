@@ -83,6 +83,9 @@ public static class NotificationLimits
     /// <summary>The company's documents expiring within 30 days.</summary>
     public const string ExpiringDocumentsUrl = "/app/documents?expiry=1";
 
+    /// <summary>A candidate's page; the uuid follows.</summary>
+    public const string CandidateUrl = "/app/recruitment/candidates/";
+
     /// <summary>The audit log's sign-in history.</summary>
     public const string AuditSignInsUrl = "/app/audit?tab=signins";
 }

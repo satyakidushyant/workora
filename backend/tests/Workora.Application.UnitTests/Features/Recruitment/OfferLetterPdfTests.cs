@@ -54,6 +54,15 @@ public class OfferLetterPdfTests
     }
 
     [Fact]
+    public void Dates_are_indias_and_the_rupee_sign_is_spelled_out()
+    {
+        var letter = Letter(notes: "Bonus up to ₹50,000 or ₹ 60,000.") with { SentAt = new(2026, 12, 10, 20, 0, 0, TimeSpan.Zero) };
+        var page = Page(OfferLetterPdf.Build(letter, Issuer));
+        page.Should().Contain("(11 December 2026)").And.Contain("Bonus up to Rs. 50,000 or Rs. 60,000.");
+        page.Should().NotContain("?");
+    }
+
+    [Fact]
     public void Long_notes_wrap_and_run_onto_a_second_page_without_cutting_words()
     {
         var paragraph = string.Join(" ", Enumerable.Repeat("This offer is subject to the usual background checks and to the documents you share.", 6));

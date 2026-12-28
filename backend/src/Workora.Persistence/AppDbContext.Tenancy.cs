@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,16 @@ public partial class AppDbContext
         // EmailAddress is a value object stored as text. Declaring it here keeps EF from ever
         // discovering it as an entity type while the model is built.
         configurationBuilder.Properties<EmailAddress>().HaveConversion<EmailAddressConverter>();
+        configurationBuilder.Properties<OfferLetterTerms>().HaveConversion<OfferLetterTermsConverter>().HaveColumnType("jsonb");
         base.ConfigureConventions(configurationBuilder);
+    }
+
+    private sealed class OfferLetterTermsConverter : ValueConverter<OfferLetterTerms, string>
+    {
+        public OfferLetterTermsConverter()
+            : base(v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null), v => JsonSerializer.Deserialize<OfferLetterTerms>(v, (JsonSerializerOptions?)null)!)
+        {
+        }
     }
 
     private sealed class EmailAddressConverter : ValueConverter<EmailAddress, string>

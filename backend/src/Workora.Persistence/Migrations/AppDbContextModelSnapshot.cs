@@ -4056,6 +4056,10 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("joining_date");
 
+                    b.Property<string>("Letter")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("letter_terms");
+
                     b.Property<DateTimeOffset?>("LinkExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("link_expires_at");
@@ -4102,6 +4106,12 @@ namespace Workora.Persistence.Migrations
                     b.Property<Guid>("Uuid")
                         .HasColumnType("uuid")
                         .HasColumnName("uuid");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.HasKey("Id")
                         .HasName("pk_job_offers");

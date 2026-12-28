@@ -242,11 +242,11 @@ public class Candidate : TenantAuditableEntity, ICompanyScoped
     }
 
     /// <summary>
-    /// Sends the draft offer with a fresh link; the candidate moves to Offered.
+    /// Sends the draft offer with a fresh link, keeping what its letter says; the candidate moves to Offered.
     /// </summary>
-    public void SendOffer(JobOffer offer, string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at)
+    public void SendOffer(JobOffer offer, string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at, OfferLetterTerms letter)
     {
-        offer.Send(tokenHash, linkExpiresAt, at);
+        offer.Send(tokenHash, linkExpiresAt, at, letter);
         Stage = CandidateStage.Offered;
     }
 

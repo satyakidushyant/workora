@@ -109,7 +109,8 @@ public class PayslipPdfTests
     {
         SimplePdf.Literal(@"a(b)c\d").Should().Be(@"(a\(b\)c\\d)");
         SimplePdf.Literal("José").Should().Be(@"(Jos\351)");
-        SimplePdf.Literal("₹5").Should().Be("(?5)");
+        SimplePdf.Literal("₹5").Should().Be("(Rs. 5)");
+        SimplePdf.Literal("अ5").Should().Be("(?5)");
         PayslipPdf.Money(5m, "INR").Should().Be("Rs. 5.00");
     }
 

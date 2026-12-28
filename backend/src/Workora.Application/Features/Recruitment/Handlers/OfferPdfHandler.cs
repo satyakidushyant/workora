@@ -21,7 +21,7 @@ internal static class OfferPdf
         var letter = OfferLetterDto.From(offer, company, now);
         var issuer = company == null
             ? new PayslipIssuer(letter.CompanyName, null, null, null, null, null, null, null, letter.Currency)
-            : CompanyLetterhead.IssuerOf(company);
+            : CompanyLetterhead.IssuerOf(company) with { Name = letter.CompanyName };
         var logo = await logos.LoadAsync(company?.LogoFileKey, cancellationToken);
         return new OfferLetterFile(new MemoryStream(OfferLetterPdf.Build(letter, issuer, logo)), OfferLetterPdf.FileName(letter), "application/pdf");
     }

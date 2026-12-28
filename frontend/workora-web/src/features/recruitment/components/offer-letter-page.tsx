@@ -25,7 +25,6 @@ function standing(l: OfferLetter): { tone: 'info' | 'warning' | 'danger'; title:
     case 3: return { tone: 'info', title: `You accepted this offer${l.respondedAt ? ` on ${formatDate(l.respondedAt)}` : ''}. ${l.companyName} will be in touch about joining.` };
     case 4: return { tone: 'warning', title: `You declined this offer${l.respondedAt ? ` on ${formatDate(l.respondedAt)}` : ''}.` };
     case 5: return { tone: 'danger', title: `${l.companyName} has withdrawn this offer.` };
-    case 6: return { tone: 'danger', title: `This link expired on ${formatDate(l.linkExpiresAt)}. Ask ${l.companyName} to send a new one.` };
     default: return { tone: 'danger', title: 'This offer can no longer be answered.' };
   }
 }

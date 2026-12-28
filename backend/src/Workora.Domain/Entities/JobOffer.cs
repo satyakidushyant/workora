@@ -1,6 +1,7 @@
 using Workora.Domain.Common;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
+using Workora.Domain.ValueObjects;
 using Workora.Shared.Constants.Messages;
 
 namespace Workora.Domain.Entities;
@@ -13,6 +14,12 @@ namespace Workora.Domain.Entities;
 /// </summary>
 public class JobOffer : TenantAuditableEntity
 {
+    /// <summary>Row version (PostgreSQL <c>xmin</c>); an offer is answered or withdrawn once (NFR-CONC.1).</summary>
+    public uint Version { get; private set; }
+
+    /// <summary>What the letter said when it was sent; null while the offer is a draft.</summary>
+    public OfferLetterTerms? Letter { get; private set; }
+
     /// <summary>
     /// Foreign key identifier for the candidate.
     /// </summary>
@@ -121,10 +128,11 @@ public class JobOffer : TenantAuditableEntity
     /// <summary>
     /// Sends a draft with a new link; use <see cref="Entities.Candidate.SendOffer"/>.
     /// </summary>
-    internal void Send(string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at)
+    internal void Send(string tokenHash, DateTimeOffset linkExpiresAt, DateTimeOffset at, OfferLetterTerms letter)
     {
         if (Status != OfferStatus.Draft) throw new DomainException(string.Format(RecruitmentMessages.OfferIsNotFormat, "a draft"));
         SetLink(tokenHash, linkExpiresAt, at);
+        Letter = letter;
         Status = OfferStatus.Sent;
     }
 

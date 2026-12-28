@@ -19,6 +19,9 @@ public static class OfferLetterPdf
     private const float Bottom = SimplePdf.PageHeight - 60f;
     private const float LabelWidth = 130f;
 
+    // The letter goes to people in India: a letter sent at 1:30 am there is not dated the day before.
+    private static readonly TimeSpan India = TimeSpan.FromHours(5.5);
+
     /// <summary>"offer-letter-asha-rao.pdf".</summary>
     public static string FileName(OfferLetterDto letter)
     {
@@ -29,7 +32,8 @@ public static class OfferLetterPdf
     /// <summary>"10 December 2026".</summary>
     public static string Date(DateOnly date) => date.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
-    private static string Date(DateTimeOffset? at) => at.HasValue ? Date(DateOnly.FromDateTime(at.Value.UtcDateTime)) : string.Empty;
+    private static string Date(DateTimeOffset? at) => 
+        at.HasValue ? Date(DateOnly.FromDateTime(at.Value.ToOffset(India).DateTime)) : string.Empty;
 
     /// <summary>"full-time", "part-time", "contract", "internship".</summary>
     public static string Kind(EmploymentType type) => type switch

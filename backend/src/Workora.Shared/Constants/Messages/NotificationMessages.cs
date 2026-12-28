@@ -136,6 +136,11 @@ public static class NotificationMessages
     public const string NoActiveCompany = "Choose a company first.";
 
     // Sign-in alerts.
+    public const string OfferAcceptedTitle = "Offer accepted";
+    public const string OfferAcceptedFormat = "{0} accepted the offer for {1}, joining on {2}.";
+    public const string OfferDeclinedTitle = "Offer declined";
+    public const string OfferDeclinedFormat = "{0} declined the offer for {1}.";
+    public const string OfferDeclinedWithReasonFormat = "{0} declined the offer for {1}. Reason: {2}";
     public const string AccountLockedTitle = "Account locked after wrong passwords";
     public const string AccountLockedFormat = "{0} ({1}) is locked until {2} after {3} wrong passwords in a row. The last try came from {4}, {5}.";
 }

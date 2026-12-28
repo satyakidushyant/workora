@@ -240,6 +240,18 @@ public static class NotificationTexts
                 : string.Format(Invariant, M.EncashmentRejectedWithReasonFormat, null, days, leaveType, note.Trim()),
             NotificationType.Warning, NotificationLimits.LeaveEncashmentsUrl));
 
+    /// <summary>To whoever makes offers: the candidate accepted.</summary>
+    public static NotificationContent OfferAccepted(string candidate, string position, DateOnly joining, Guid candidateUuid) =>
+        new(M.OfferAcceptedTitle, string.Format(Invariant, M.OfferAcceptedFormat, candidate, position, Day(joining)),
+            NotificationType.Success, NotificationLimits.CandidateUrl + candidateUuid);
+
+    /// <summary>To whoever makes offers: the candidate declined.</summary>
+    public static NotificationContent OfferDeclined(string candidate, string position, string? reason, Guid candidateUuid) =>
+        new(M.OfferDeclinedTitle, string.IsNullOrWhiteSpace(reason)
+                ? string.Format(Invariant, M.OfferDeclinedFormat, candidate, position)
+                : string.Format(Invariant, M.OfferDeclinedWithReasonFormat, candidate, position, reason.Trim()),
+            NotificationType.Warning, NotificationLimits.CandidateUrl + candidateUuid);
+
     /// <summary>To whoever may read the audit log: an account was locked after wrong passwords.</summary>
     public static NotificationContent AccountLocked(string name, string email, string until, int attempts, string ip, string browser) =>
         new(M.AccountLockedTitle, string.Format(Invariant, M.AccountLockedFormat, string.IsNullOrWhiteSpace(name) ? email : name, email, until, attempts, ip, browser),
