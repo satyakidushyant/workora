@@ -1655,6 +1655,16 @@ namespace Workora.Persistence.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("tax_id");
 
+                    b.Property<string>("TaxSignatoryDesignation")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("tax_signatory_designation");
+
+                    b.Property<string>("TaxSignatoryName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("tax_signatory_name");
+
                     b.Property<int>("TenantId")
                         .HasColumnType("integer")
                         .HasColumnName("tenant_id");

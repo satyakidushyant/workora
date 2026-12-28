@@ -18,4 +18,6 @@ public record UpdateCompanyProfileRequestDto(
     string? PfEstablishmentCode = null,
     string? EsicEmployerCode = null,
     string? PtRegistrationNumber = null,
-    string? StateCode = null);
+    string? StateCode = null,
+    string? TaxSignatoryName = null,
+    string? TaxSignatoryDesignation = null);

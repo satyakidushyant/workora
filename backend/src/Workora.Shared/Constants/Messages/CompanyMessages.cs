@@ -3,6 +3,10 @@ namespace Workora.Shared.Constants.Messages;
 /// <summary>User-facing messages for company.</summary>
 public static class CompanyMessages
 {
+    public const string SignatoryNameRequired = "Enter the signatory's name.";
+    public const string SignatoryDesignationRequired = "Enter the signatory's designation.";
+    public const string SignatoryNameTooLong = "The signatory's name must not be longer than 150 characters.";
+    public const string SignatoryDesignationTooLong = "The signatory's designation must not be longer than 100 characters.";
     public const string Updated = "Company updated successfully.";
     public const string NotFound = "Company not found.";
     public const string SelectOrganizationFirst = "Select an organization first.";

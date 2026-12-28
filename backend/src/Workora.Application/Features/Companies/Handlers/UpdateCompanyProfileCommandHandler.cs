@@ -63,6 +63,7 @@ public class UpdateCompanyProfileCommandHandler : IRequestHandler<UpdateCompanyP
             request.Currency,
             request.Address);
         company.SetStatutoryIds(request.Tan, request.Gstin, request.PfEstablishmentCode, request.EsicEmployerCode, request.PtRegistrationNumber, request.StateCode);
+        company.SetTaxSignatory(request.TaxSignatoryName, request.TaxSignatoryDesignation);
 
         _companyRepository.Update(company);
         _unitOfWork.ExpectVersion(company, request.Version);

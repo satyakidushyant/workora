@@ -5,6 +5,7 @@ const base: CompanyProfileForm = {
   name: 'Acme India Pvt Ltd', email: '', phone: '', website: '', address: '', currency: 'INR', fiscalYearStartMonth: 4, stateCode: 'MH',
   registrationNumber: 'U72200MH2020PTC123456', taxId: 'ABCDE1234F', tan: 'MUMA12345B', gstin: '27ABCDE1234F1Z5',
   pfEstablishmentCode: 'MH/BAN/0012345/000', esicEmployerCode: '12345678901234567', ptRegistrationNumber: '27123456789P',
+  taxSignatoryName: 'Meera Shah', taxSignatoryDesignation: 'Finance Head',
 };
 const errors = (v: Partial<CompanyProfileForm>) => {
   const r = companyProfileSchema.safeParse({ ...base, ...v });
@@ -15,6 +16,12 @@ describe('company profile schema', () => {
   it('accepts a complete Indian profile, and an empty one', () => {
     expect(errors({})).toEqual({});
     expect(errors({ registrationNumber: '', taxId: '', tan: '', gstin: '', pfEstablishmentCode: '', esicEmployerCode: '', ptRegistrationNumber: '', stateCode: '' })).toEqual({});
+  });
+
+  it('wants the tax signatory with a designation, or neither', () => {
+    expect(errors({ taxSignatoryName: '', taxSignatoryDesignation: '' })).toEqual({});
+    expect(Object.keys(errors({ taxSignatoryName: '' }))).toEqual(['taxSignatoryName']);
+    expect(Object.keys(errors({ taxSignatoryDesignation: ' ' }))).toEqual(['taxSignatoryDesignation']);
   });
 
   it('checks each registration format', () => {

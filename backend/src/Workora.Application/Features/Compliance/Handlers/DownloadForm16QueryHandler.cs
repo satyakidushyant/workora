@@ -106,7 +106,8 @@ public class DownloadForm16QueryHandler : IRequestHandler<DownloadForm16Query, A
         var data = new Form16Data(CompanyLetterhead.IssuerOf(company), $"{employee.FirstName} {employee.LastName}".Trim(), employee.EmployeeCode,
             employee.Pan, year, start, end, quarters, pay, IncomeTax.Compute(regime, all, declared),
             payslips.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)),
-            moved.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)) + (declared?.EarlierTax ?? 0m), through, missing, declaration?.Status);
+            moved.Sum(p => StatutoryRules.Amount(p, StatutoryCodes.Tds)) + (declared?.EarlierTax ?? 0m), through, missing, declaration?.Status,
+            employee.Address, company.TaxSignatoryName, company.TaxSignatoryDesignation, today);
         var logo = await _logos.LoadAsync(company.LogoFileKey, cancellationToken);
         return ApiResponse<Form16File>.Success(new Form16File(new MemoryStream(Form16Pdf.Build(data, logo)), Form16Pdf.FileName(data), "application/pdf"));
     }

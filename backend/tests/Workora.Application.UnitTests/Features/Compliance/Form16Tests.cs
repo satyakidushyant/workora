@@ -101,6 +101,18 @@ public class Form16Tests
     }
 
     [Fact]
+    public void It_shows_both_addresses_and_who_signs_the_certificate()
+    {
+        var data = Data(TaxRegime.New, 0m) with
+        {
+            EmployeeAddress = "Flat 4,\nRose Villa, Baner Road\nPune 411045", SignatoryName = "Meera Shah", SignatoryDesignation = "Finance Head", PreparedOn = new DateOnly(2027, 4, 2)
+        };
+        Text(data).Should().Contain("Flat 4, Rose Villa, Baner Road Pune 411045").And.Contain("Address of employer").And.Contain("Meera Shah, Finance Head")
+            .And.Contain("not signed").And.Contain("2 Apr 2027");
+        Text(Data(TaxRegime.New, 0m)).Should().Contain("Not on file").And.Contain("Not set on the company profile");
+    }
+
+    [Fact]
     public void It_says_when_the_pan_is_missing()
     {
         Text(Data(TaxRegime.New, 0m) with { EmployeePan = null }).Should().Contain("PAN is not on file").And.Contain("at least 20%");

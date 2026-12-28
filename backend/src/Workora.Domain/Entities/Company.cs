@@ -85,6 +85,12 @@ public class Company : TenantAuditableEntity
     /// <summary>Professional tax registration number.</summary>
     public string? PtRegistrationNumber { get; private set; }
 
+    /// <summary>Who signs the tax certificates for the company, or null when not set (FR-29.6).</summary>
+    public string? TaxSignatoryName { get; private set; }
+
+    /// <summary>The designation of <see cref="TaxSignatoryName"/>.</summary>
+    public string? TaxSignatoryDesignation { get; private set; }
+
     /// <summary>Two-letter Indian state code of the registered office.</summary>
     public string? StateCode { get; private set; }
 
@@ -183,6 +189,13 @@ public class Company : TenantAuditableEntity
         EsicEmployerCode = esicEmployerCode;
         PtRegistrationNumber = ptRegistrationNumber;
         StateCode = stateCode;
+    }
+
+    /// <summary>Sets who signs the tax certificates; blank values are stored as null.</summary>
+    public void SetTaxSignatory(string? name, string? designation)
+    {
+        TaxSignatoryName = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        TaxSignatoryDesignation = string.IsNullOrWhiteSpace(designation) ? null : designation.Trim();
     }
 
     /// <summary>Stops the company being used; its data stays.</summary>

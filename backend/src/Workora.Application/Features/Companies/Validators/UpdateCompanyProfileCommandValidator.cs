@@ -50,5 +50,10 @@ public class UpdateCompanyProfileCommandValidator : AbstractValidator<UpdateComp
         RuleFor(x => x.EsicEmployerCode).Must(v => CompanyStatutoryIds.IsEsicCode(CompanyStatutoryIds.Normalize(v))).WithMessage(CompanyMessages.EsicCodeFormat);
         RuleFor(x => x.PtRegistrationNumber).Must(v => CompanyStatutoryIds.IsPtNumber(CompanyStatutoryIds.NormalizeCode(v))).WithMessage(CompanyMessages.PtNumberFormat);
         RuleFor(x => x.StateCode).Must(v => CompanyStatutoryIds.IsState(CompanyStatutoryIds.Normalize(v))).WithMessage(CompanyMessages.UnknownState);
+        RuleFor(x => x.TaxSignatoryName).MaximumLength(150).WithMessage(CompanyMessages.SignatoryNameTooLong);
+        RuleFor(x => x.TaxSignatoryDesignation).MaximumLength(100).WithMessage(CompanyMessages.SignatoryDesignationTooLong);
+        // The certificate names the signatory with their designation, so one is no use without the other.
+        RuleFor(x => x.TaxSignatoryName).NotEmpty().When(x => !string.IsNullOrWhiteSpace(x.TaxSignatoryDesignation)).WithMessage(CompanyMessages.SignatoryNameRequired);
+        RuleFor(x => x.TaxSignatoryDesignation).NotEmpty().When(x => !string.IsNullOrWhiteSpace(x.TaxSignatoryName)).WithMessage(CompanyMessages.SignatoryDesignationRequired);
     }
 }

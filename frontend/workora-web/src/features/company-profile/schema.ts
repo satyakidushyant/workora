@@ -23,7 +23,11 @@ export const companyProfileSchema = z.object({
   pfEstablishmentCode: text(30).refine((v) => !normalizeCode(v) || isPfCode(normalizeCode(v)), Msg.PfFormat),
   esicEmployerCode: text(30).refine((v) => !normalizeId(v) || isEsicCode(normalizeId(v)), Msg.EsicFormat),
   ptRegistrationNumber: text(40).refine((v) => !normalizeCode(v) || isPtNumber(normalizeCode(v)), Msg.PtFormat),
+  taxSignatoryName: text(150),
+  taxSignatoryDesignation: text(100),
 }).superRefine((v, ctx) => {
+  if (v.taxSignatoryDesignation && !v.taxSignatoryName) ctx.addIssue({ code: 'custom', path: ['taxSignatoryName'], message: Msg.SignatoryNameRequired });
+  if (v.taxSignatoryName && !v.taxSignatoryDesignation) ctx.addIssue({ code: 'custom', path: ['taxSignatoryDesignation'], message: Msg.SignatoryDesignationRequired });
   const gstin = normalizeId(v.gstin);
   const pan = normalizeId(v.taxId);
   const indian = v.currency === 'INR';
@@ -48,5 +52,6 @@ export function toProfileRequest(v: CompanyProfileForm) {
     currency: v.currency, fiscalYearStartMonth: v.fiscalYearStartMonth, stateCode: v.stateCode || null,
     registrationNumber: id(v.registrationNumber), taxId: id(v.taxId), tan: id(v.tan), gstin: id(v.gstin),
     pfEstablishmentCode: code(v.pfEstablishmentCode), esicEmployerCode: id(v.esicEmployerCode), ptRegistrationNumber: code(v.ptRegistrationNumber),
+    taxSignatoryName: orNull(v.taxSignatoryName), taxSignatoryDesignation: orNull(v.taxSignatoryDesignation),
   };
 }

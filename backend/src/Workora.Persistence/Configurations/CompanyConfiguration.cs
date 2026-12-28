@@ -48,6 +48,8 @@ public class CompanyConfiguration : IEntityTypeConfiguration<Company>
         builder.Property(x => x.PfEstablishmentCode).HasMaxLength(20);
         builder.Property(x => x.EsicEmployerCode).HasMaxLength(17);
         builder.Property(x => x.PtRegistrationNumber).HasMaxLength(30);
+        builder.Property(x => x.TaxSignatoryName).HasMaxLength(150);
+        builder.Property(x => x.TaxSignatoryDesignation).HasMaxLength(100);
         builder.Property(x => x.StateCode).HasMaxLength(2);
         builder.Property(x => x.LogoFileKey).HasMaxLength(300);
 

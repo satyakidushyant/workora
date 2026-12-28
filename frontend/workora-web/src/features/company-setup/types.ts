@@ -77,6 +77,9 @@ export interface CompanyRecord {
   pfEstablishmentCode: string | null;
   esicEmployerCode: string | null;
   ptRegistrationNumber: string | null;
+  /** Who signs the tax certificates (Form 16 / Form 130). */
+  taxSignatoryName: string | null;
+  taxSignatoryDesignation: string | null;
   stateCode: string | null;
   isActive: boolean;
 }

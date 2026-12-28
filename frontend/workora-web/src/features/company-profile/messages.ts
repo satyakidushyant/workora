@@ -57,4 +57,9 @@ export const CompanyProfileMessages = {
   Pf: 'PF establishment code',
   Esic: 'ESIC employer code',
   Pt: 'PT registration number',
+  SignatoryName: 'Tax signatory name',
+  SignatoryHint: 'Who signs Form 16 / Form 130 for the company.',
+  SignatoryDesignation: 'Tax signatory designation',
+  SignatoryNameRequired: "Enter the signatory's name",
+  SignatoryDesignationRequired: "Enter the signatory's designation",
 } as const;

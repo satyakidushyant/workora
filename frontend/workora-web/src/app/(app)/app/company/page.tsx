@@ -25,13 +25,13 @@ import { MonthNames } from '@/features/financial-years/messages';
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD'];
 const FIELDS = ['name', 'email', 'phone', 'website', 'address', 'currency', 'fiscalYearStartMonth', 'stateCode', 'registrationNumber', 'taxId',
-  'tan', 'gstin', 'pfEstablishmentCode', 'esicEmployerCode', 'ptRegistrationNumber'] as const;
+  'tan', 'gstin', 'pfEstablishmentCode', 'esicEmployerCode', 'ptRegistrationNumber', 'taxSignatoryName', 'taxSignatoryDesignation'] as const;
 
 const toForm = (c: CompanyRecord): CompanyProfileForm => ({
   name: c.name, email: c.email ?? '', phone: c.phone ?? '', website: c.website ?? '', address: c.address ?? '', currency: c.currency,
   fiscalYearStartMonth: c.fiscalYearStartMonth, stateCode: c.stateCode ?? '', registrationNumber: c.registrationNumber ?? '', taxId: c.taxId ?? '',
   tan: c.tan ?? '', gstin: c.gstin ?? '', pfEstablishmentCode: c.pfEstablishmentCode ?? '', esicEmployerCode: c.esicEmployerCode ?? '',
-  ptRegistrationNumber: c.ptRegistrationNumber ?? '',
+  ptRegistrationNumber: c.ptRegistrationNumber ?? '', taxSignatoryName: c.taxSignatoryName ?? '', taxSignatoryDesignation: c.taxSignatoryDesignation ?? '',
 });
 
 function CompanyProfile() {
@@ -110,6 +110,8 @@ function CompanyProfile() {
               <Field label={Msg.Pf} htmlFor="cp-pf" error={errors.pfEstablishmentCode?.message}><Input id="cp-pf" className="uppercase" {...register('pfEstablishmentCode')} /></Field>
               <Field label={Msg.Esic} htmlFor="cp-esic" error={errors.esicEmployerCode?.message}><Input id="cp-esic" inputMode="numeric" {...register('esicEmployerCode')} /></Field>
               <Field label={Msg.Pt} htmlFor="cp-pt" error={errors.ptRegistrationNumber?.message}><Input id="cp-pt" className="uppercase" {...register('ptRegistrationNumber')} /></Field>
+              <Field label={Msg.SignatoryName} htmlFor="cp-sig" hint={Msg.SignatoryHint} error={errors.taxSignatoryName?.message}><Input id="cp-sig" maxLength={150} {...register('taxSignatoryName')} /></Field>
+              <Field label={Msg.SignatoryDesignation} htmlFor="cp-sigd" error={errors.taxSignatoryDesignation?.message}><Input id="cp-sigd" maxLength={100} {...register('taxSignatoryDesignation')} /></Field>
             </div>
           </Card>
         </fieldset>

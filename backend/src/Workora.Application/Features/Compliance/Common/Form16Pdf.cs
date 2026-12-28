@@ -21,6 +21,10 @@ namespace Workora.Application.Features.Compliance.Common;
 /// <param name="Deducted">Tax deducted at source in the year.</param>
 /// <param name="DeductedElsewhere">Tax deducted in the year by an earlier employer, or by another company of the organization.</param>
 /// <param name="ThroughMonth">The last month counted when the year is not over yet, else null.</param>
+/// <param name="EmployeeAddress">The employee's address, or null when not on file.</param>
+/// <param name="SignatoryName">Who signs the certificate for the employer, or null when not set.</param>
+/// <param name="SignatoryDesignation">The signatory's designation.</param>
+/// <param name="PreparedOn">The day the copy was made.</param>
 /// <param name="Missing">Months in service without approved payroll.</param>
 /// <param name="Declaration">Where the employee's tax declaration stands, or null without one.</param>
 public sealed record Form16Data(
@@ -38,7 +42,11 @@ public sealed record Form16Data(
     decimal DeductedElsewhere,
     (int Year, int Month)? ThroughMonth,
     IReadOnlyList<(int Year, int Month)> Missing,
-    TaxDeclarationStatus? Declaration)
+    TaxDeclarationStatus? Declaration,
+    string? EmployeeAddress = null,
+    string? SignatoryName = null,
+    string? SignatoryDesignation = null,
+    DateOnly? PreparedOn = null)
 {
     /// <summary>True when every month is counted, so what is left to pay or due back can be worked out.</summary>
     public bool Complete => ThroughMonth == null && Missing.Count == 0;
@@ -103,6 +111,8 @@ public static class Form16Pdf
             ("Employee", $"{d.EmployeeName} ({d.EmployeeCode})"), ("PAN of employee", d.EmployeePan ?? "Not on file"),
             ("Period with employer", $"{Date(d.From)} to {Date(d.To)}")
         });
+        y2 = Address(pdf, y2, mid, "Address of employee", d.EmployeeAddress);
+        y = Address(pdf, y, Left, "Address of employer", d.Employer.Address);
         y = Math.Max(y, y2) + 6;
         if (act2025) y = Heading(pdf, y + 6, "Part B - Salary paid and tax deducted");
 
@@ -192,8 +202,16 @@ public static class Form16Pdf
                 + "which can be more than the tax worked out above.");
         }
 
-        Note(pdf, y, d.Complete ? declaration
+        y = Note(pdf, y, d.Complete ? declaration
             : $"{declaration} Whether tax is still due or was deducted in excess is known only when every month of the year is paid.");
+
+        // ----- Who signs the certificate; this copy is never signed. -----
+        y = Room(pdf, y + 14, 44);
+        Facts(pdf, y, Left, new[]
+        {
+            ("Person responsible for deducting tax", d.SignatoryName is { } who ? $"{who}, {d.SignatoryDesignation}" : "Not set on the company profile")
+        });
+        if (d.PreparedOn is { } on) Facts(pdf, y, mid, new[] { ("Working copy made on (not signed)", Date(on)) });
         return pdf.ToBytes($"{form} working copy {YearLabel(d.FinancialYear)} - {d.EmployeeName}");
     }
 
@@ -216,6 +234,21 @@ public static class Form16Pdf
         }
 
         return y;
+    }
+
+    // An address may have several lines and be long, so it wraps where the other facts are cut to one line.
+    private static float Address(SimplePdf pdf, float y, float x, string label, string? address)
+    {
+        pdf.Text(x, y, label, 8, gray: 0.45f);
+        y += 11;
+        var text = string.IsNullOrWhiteSpace(address) ? "Not on file" : System.Text.RegularExpressions.Regex.Replace(address.Trim(), "\\s+", " ");
+        foreach (var line in CompanyLetterhead.WrapWords(text, (Right - Left) / 2 - 12, Size, true))
+        {
+            pdf.Text(x, y, line, Size, bold: true);
+            y += 12;
+        }
+
+        return y + 3;
     }
 
     private static float Note(SimplePdf pdf, float y, string text, bool bold = false)
