@@ -16,8 +16,8 @@ public class AuditArchiveRepository : GenericRepository<AuditArchive>, IAuditArc
             .OrderByDescending(a => a.PeriodYear).ThenByDescending(a => a.PeriodMonth).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<AuditArchive?> GetAsync(int tenantId, int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<AuditArchive>().AsNoTracking().FirstOrDefaultAsync(a => a.TenantId == tenantId && a.Id == id, cancellationToken);
+    public async Task<AuditArchive?> GetAsync(int tenantId, Guid uuid, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<AuditArchive>().AsNoTracking().FirstOrDefaultAsync(a => a.TenantId == tenantId && a.Uuid == uuid, cancellationToken);
 
     /// <inheritdoc />
     public async Task<bool> ExistsAsync(int tenantId, int year, int month, CancellationToken cancellationToken = default) =>

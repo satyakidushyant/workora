@@ -10,6 +10,6 @@ export const notificationsService = {
   list: async (q: NotificationQuery) => unwrap(await api.get<ApiResponse<NotificationPage>>(base, { params: q })),
   // Polled in the background: a failure is not shown as a toast.
   unreadCount: async () => unwrap(await api.get<ApiResponse<{ unreadCount: number }>>(`${base}/unread-count`, { silent: true })).unreadCount,
-  markRead: async (id: number) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/read`)),
+  markRead: async (id: string) => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/${id}/read`)),
   markAllRead: async () => unwrap(await api.patch<ApiResponse<boolean>>(`${base}/read-all`)),
 };

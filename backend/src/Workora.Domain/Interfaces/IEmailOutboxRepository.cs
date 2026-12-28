@@ -10,7 +10,7 @@ public interface IEmailOutboxRepository : IRepository<OutboundEmail>
     Task<List<OutboundEmail>> GetDueAsync(DateTimeOffset now, int take, CancellationToken cancellationToken = default);
 
     /// <summary>Gets a company's email, tracked.</summary>
-    Task<OutboundEmail?> GetForCompanyAsync(int id, int companyId, CancellationToken cancellationToken = default);
+    Task<OutboundEmail?> GetForCompanyAsync(Guid uuid, int companyId, CancellationToken cancellationToken = default);
 
     /// <summary>Gets a page of a company's emails, newest first, with the total.</summary>
     Task<(List<OutboundEmail> Items, int Total)> GetPagedAsync(int companyId, EmailStatus? status, string? search, int pageNumber, int pageSize,

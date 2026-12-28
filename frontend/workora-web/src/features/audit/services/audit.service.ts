@@ -23,7 +23,7 @@ async function saveFile(url: string, params: object | undefined, fallbackName: s
 /** The organization's audit trail and sign-in history. */
 export const auditService = {
   list: async (q: AuditQuery) => unwrap(await api.get<ApiResponse<AuditPage>>(base, { params: cleanQuery(q) })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<AuditEntry>>(`${base}/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<AuditEntry>>(`${base}/${id}`)),
   options: async () => unwrap(await api.get<ApiResponse<AuditOptions>>(`${base}/options`)),
   /** A record's history, newest first (at most 200 entries). */
   history: async (entityName: string, entityId: string) =>
@@ -40,5 +40,5 @@ export const auditService = {
   /** Owner only: archive every due month now instead of waiting for the nightly run. */
   runArchive: async () => api.post<ApiResponse<AuditRetention>>(`${base}/archives/run`, {}, { timeout: 300_000 }).then((r) => r.data),
   /** Saves an archive's zip; refused if the stored file no longer matches its hash. */
-  downloadArchive: (id: number) => saveFile(`${base}/archives/${id}/download`, undefined, 'audit-archive.zip'),
+  downloadArchive: (id: string) => saveFile(`${base}/archives/${id}/download`, undefined, 'audit-archive.zip'),
 };

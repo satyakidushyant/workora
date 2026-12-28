@@ -22,7 +22,7 @@ export function useNotificationActions() {
   const { mutate } = useSWRConfig();
   const refresh = () => mutate((key) => Array.isArray(key) && key[0] === 'c' && key[1] === company && String(key[2]).startsWith('notif'));
   return {
-    markRead: async (id: number) => { await svc.markRead(id); await refresh(); },
+    markRead: async (id: string) => { await svc.markRead(id); await refresh(); },
     markAllRead: async () => { await svc.markAllRead(); await refresh(); },
   };
 }

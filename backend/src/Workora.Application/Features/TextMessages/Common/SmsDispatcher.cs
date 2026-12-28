@@ -45,7 +45,7 @@ public sealed class SmsDispatcher : ISmsDispatcher
         {
             try
             {
-                await _transport.SendAsync(new SmsEnvelope(sms.ToNumber, sms.Body, sms.Kind.ToString(), $"sms-{sms.Id}"), cancellationToken);
+                await _transport.SendAsync(new SmsEnvelope(sms.ToNumber, sms.Body, sms.Kind.ToString(), $"sms-{sms.Uuid}"), cancellationToken);
                 sms.MarkSent(_clock.UtcNow);
                 sent++;
             }

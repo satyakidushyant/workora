@@ -9,6 +9,7 @@ using Workora.Application.Features.AuditLogs.Common;
 using Workora.Application.Features.AuditLogs.Handlers;
 using Workora.Application.Features.AuditLogs.Queries;
 using Workora.Application.Features.AuditLogs.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -174,18 +175,18 @@ public class AuditRetentionTests
         tenant.Setup(t => t.TenantId).Returns(TenantId);
         var archive = AuditArchive.Create(2024, 10, 2, 1, "stored/audit-2024-10.zip", 9,
             Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("zip bytes"))), Now);
-        archives.Setup(a => a.GetAsync(TenantId, 4, It.IsAny<CancellationToken>())).ReturnsAsync(archive);
+        archives.Setup(a => a.GetAsync(TenantId, FakeEntityIdResolver.Uuid(4), It.IsAny<CancellationToken>())).ReturnsAsync(archive);
         storage.Setup(s => s.OpenReadAsync("stored/audit-2024-10.zip", It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => new MemoryStream(Encoding.UTF8.GetBytes(onDisk)));
         var handler = new AuditRetentionHandlers(Mock.Of<IAuditLogRepository>(), archives.Object, Mock.Of<IGenericRepository<Tenant>>(),
             Mock.Of<IUserRepository>(), Mock.Of<IAuditArchiver>(), storage.Object, Mock.Of<IUnitOfWork>(), tenant.Object,
             Mock.Of<ICurrentUserService>(), Mock.Of<IClientInfo>(), Mock.Of<IDateTimeProvider>());
 
-        var result = await handler.Handle(new DownloadAuditArchiveQuery(4), default);
+        var result = await handler.Handle(new DownloadAuditArchiveQuery(FakeEntityIdResolver.Uuid(4)), default);
 
         result.IsSuccess.Should().Be(served);
         if (served) result.Data!.FileName.Should().Be("audit-2024-10.zip");
         else result.Message.Should().Be(AuditLogMessages.ArchiveChanged);
-        (await handler.Handle(new DownloadAuditArchiveQuery(5), default)).Message.Should().Be(AuditLogMessages.ArchiveNotFound);
+        (await handler.Handle(new DownloadAuditArchiveQuery(FakeEntityIdResolver.Uuid(5)), default)).Message.Should().Be(AuditLogMessages.ArchiveNotFound);
     }
 }

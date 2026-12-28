@@ -52,14 +52,11 @@ public sealed class AuditIds
         return new AuditIds(ids, await ids.FindUuidsAsync(keys, cancellationToken));
     }
 
-    /// <summary>The id of the changed record: its uuid, or its number for a record the API still knows by number.</summary>
+    /// <summary>The uuid of the changed record; a key never leaves the API, not even for a record the lookup does not know.</summary>
     /// <param name="entry">The entry.</param>
     /// <returns>The id, or null when the record is gone or has no id of its own (a link between two records).</returns>
     public string? RecordId(AuditLog entry)
-    {
-        if (entry.EntityId == null || entry.EntityId.Contains(AuditKeySeparator)) return null;
-        return _ids.Records.Contains(entry.EntityName) ? Uuid(entry.EntityName, entry.EntityId) : entry.EntityId;
-    }
+        => Uuid(entry.EntityName, entry.EntityId);
 
     /// <summary>Who made the change.</summary>
     /// <param name="entry">The entry.</param>
@@ -75,8 +72,6 @@ public sealed class AuditIds
                 ? c
                 : new AuditChange(c.Field, Uuid(target, c.Old), Uuid(target, c.New)))
             .ToList();
-
-    private const char AuditKeySeparator = ':';
 
     private string? Uuid(string record, string? value) =>
         Key(value) is int id && _uuids.TryGetValue((record, id), out var uuid) ? uuid.ToString() : null;

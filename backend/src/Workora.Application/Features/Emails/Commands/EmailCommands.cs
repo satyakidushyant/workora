@@ -21,4 +21,4 @@ public sealed record ResetEmailTemplateCommand(EmailKind Kind) : IRequest<ApiRes
 public sealed record PreviewEmailTemplateCommand(EmailKind Kind, string Subject, string Body) : IRequest<ApiResponse<EmailPreviewDto>>;
 
 /// <summary>Sends a failed email of the active company again.</summary>
-public sealed record RetryEmailCommand(int Id) : IRequest<ApiResponse<OutboundEmailDto>>;
+public sealed record RetryEmailCommand(Guid Id) : IRequest<ApiResponse<OutboundEmailDto>>;

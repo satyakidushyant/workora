@@ -118,8 +118,8 @@ public class EmailsController : ControllerBase
     /// <param name="id">The email.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The email.</returns>
-    [HttpPost("{id:int}/retry")]
-    public async Task<ApiResponse<OutboundEmailDto>> Retry(int id, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/retry")]
+    public async Task<ApiResponse<OutboundEmailDto>> Retry(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RetryEmailCommand(id), cancellationToken);
 }
 

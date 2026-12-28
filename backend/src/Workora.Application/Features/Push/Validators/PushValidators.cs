@@ -30,6 +30,6 @@ public class RemovePushDeviceCommandValidator : AbstractValidator<RemovePushDevi
 {
     public RemovePushDeviceCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(PushMessages.NotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(PushMessages.NotFound);
     }
 }

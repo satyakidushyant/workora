@@ -10,6 +10,6 @@ public class MarkNotificationReadCommandValidator : AbstractValidator<MarkNotifi
     /// <summary>Initializes the rules.</summary>
     public MarkNotificationReadCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(NotificationMessages.ValidIdIsRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(NotificationMessages.ValidIdIsRequired);
     }
 }

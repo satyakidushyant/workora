@@ -70,7 +70,7 @@ public class ReportBuilderHandlers :
     }
 
     private static SavedReportDto ToDto(SavedReport r, string ownerName, int userId, ReportDefinitionDto definition) =>
-        new(r.Id, r.Name, r.IsShared, r.OwnerUserId == userId, ownerName, r.UpdatedAt ?? r.CreatedAt, definition);
+        new(r.Uuid, r.Name, r.IsShared, r.OwnerUserId == userId, ownerName, r.UpdatedAt ?? r.CreatedAt, definition);
 
     /// <inheritdoc />
     public async Task<ApiResponse<ReportBuilderOptionsDto>> Handle(GetReportBuilderOptionsQuery request, CancellationToken cancellationToken)
@@ -210,7 +210,7 @@ public class ReportBuilderHandlers :
             if (report.OwnerUserId != userId) return ApiResponse<SavedReportDto>.Fail(M.NotYours);
         }
 
-        if (name.Length > 0 && errors.All(e => e.Field != "name") && await _saved.NameTakenAsync(companyId, userId, name, request.Id, cancellationToken))
+        if (name.Length > 0 && errors.All(e => e.Field != "name") && await _saved.NameTakenAsync(companyId, userId, name, report?.Id, cancellationToken))
         {
             errors.Add(new("name", string.Format(M.NameTakenFormat, name)));
         }

@@ -43,7 +43,7 @@ public sealed record ExportAuditLogsQuery(DateOnly? From = null, DateOnly? To = 
     : IAuditFilter, IRequest<ApiResponse<AuditExportFile>>;
 
 /// <summary>One audit entry.</summary>
-public sealed record GetAuditLogQuery(int Id) : IRequest<ApiResponse<AuditLogDto>>;
+public sealed record GetAuditLogQuery(Guid Id) : IRequest<ApiResponse<AuditLogDto>>;
 
 /// <summary>The record names, actions and people in the audit log.</summary>
 public sealed record GetAuditOptionsQuery : IRequest<ApiResponse<AuditOptionsDto>>;

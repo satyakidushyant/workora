@@ -17,7 +17,7 @@ export interface SmsStatus {
 }
 
 export interface OutboundSms {
-  id: number;
+  id: string;
   kind: SmsKindCode;
   to: string;
   toName: string | null;

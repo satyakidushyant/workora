@@ -7,10 +7,10 @@ namespace Workora.Application.Features.AuditLogs.DTOs;
 
 /// <summary>
 /// An audit entry: who did what to which record, when and from where, with the fields before and after. <c>EntityId</c> is the record's
-/// uuid, or its number for a record the API still knows by number.
+/// uuid, or null when the record is gone or has no id of its own.
 /// </summary>
 public sealed record AuditLogDto(
-    int Id,
+    Guid Id,
     DateTimeOffset At,
     string Action,
     string EntityName,
@@ -28,7 +28,7 @@ public sealed record AuditLogDto(
     /// <param name="companies">The uuid of each company id (FR-AC.17).</param>
     /// <param name="ids">The uuids of the entry's record, user and field values.</param>
     /// <returns>The DTO.</returns>
-    public static AuditLogDto From(AuditLog a, IReadOnlyDictionary<int, Guid> companies, AuditIds ids) => new(a.Id, a.Timestamp, a.Action, a.EntityName, ids.RecordId(a),
+    public static AuditLogDto From(AuditLog a, IReadOnlyDictionary<int, Guid> companies, AuditIds ids) => new(a.Uuid, a.Timestamp, a.Action, a.EntityName, ids.RecordId(a),
         ids.UserId(a), a.ActorEmail, a.ViaSupport, a.CompanyId is int id && companies.TryGetValue(id, out var uuid) ? uuid : null, a.IpAddress, a.UserAgent,
         ids.Changes(a));
 }
@@ -43,10 +43,10 @@ public sealed record AuditUserDto(Guid Id, string Email);
 public sealed record AuditOptionsDto(IReadOnlyList<string> EntityNames, IReadOnlyList<string> Actions, IReadOnlyList<AuditUserDto> Users);
 
 /// <summary>A sign-in attempt.</summary>
-public sealed record SignInDto(int Id, DateTimeOffset At, string Email, bool IsSuccess, string? Details, string IpAddress, string UserAgent)
+public sealed record SignInDto(Guid Id, DateTimeOffset At, string Email, bool IsSuccess, string? Details, string IpAddress, string UserAgent)
 {
     /// <summary>Maps an attempt.</summary>
-    public static SignInDto From(LoginAuditLog l) => new(l.Id, l.CreatedAt, l.Email, l.IsSuccess, l.Details, l.IpAddress, l.UserAgent);
+    public static SignInDto From(LoginAuditLog l) => new(l.Uuid, l.CreatedAt, l.Email, l.IsSuccess, l.Details, l.IpAddress, l.UserAgent);
 }
 
 /// <summary>A page of sign-in attempts with the failed count over the dates and search.</summary>

@@ -4,7 +4,7 @@ import { History } from 'lucide-react';
 import { Badge } from '@workora/shared/components/ui/badge';
 import { Button } from '@workora/shared/components/ui/button';
 import { Modal } from '@workora/shared/components/ui/modal';
-import { actionLabel, actionTone, browserOf, recordNumber, shown, shownChange, when, words } from '../format';
+import { actionLabel, actionTone, browserOf, shown, shownChange, when, words } from '../format';
 import { AuditMessages as Msg } from '../messages';
 import type { AuditEntry } from '../types';
 
@@ -19,7 +19,7 @@ export function EntryModal({ entry, onOpenChange, onHistory }: {
   const showNew = entry ? entry.changes.some((c) => c.new != null) : false;
   return (
     <Modal open={!!entry} onOpenChange={onOpenChange} wide
-      title={entry ? `${actionLabel(entry.action)} · ${words(entry.entityName)}${recordNumber(entry.entityId) ? ` ${recordNumber(entry.entityId)}` : ''}` : ''}
+      title={entry ? `${actionLabel(entry.action)} · ${words(entry.entityName)}` : ''}
       description={entry ? `${when(entry.at)} · ${entry.actorEmail ?? Msg.System}` : undefined}
       footer={entry?.entityId && onHistory ? (
         <Button variant="secondary" onClick={() => onHistory(entry.entityName, entry.entityId!)}><History className="h-4 w-4" aria-hidden /> {Msg.RecordHistory}</Button>

@@ -40,7 +40,7 @@ export interface EmailPreview {
 }
 
 export interface OutboundEmail {
-  id: number;
+  id: string;
   kind: EmailKindCode;
   to: string;
   toName: string | null;

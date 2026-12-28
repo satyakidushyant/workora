@@ -24,7 +24,7 @@ public sealed record ReportColumnDto(string Key, string Label, string Type, bool
 public sealed record ReportDatasetDto(string Key, string Label, string Description, bool HasDates, IReadOnlyList<ReportColumnDto> Columns);
 
 /// <summary>A saved report the caller sees: their own or one shared in the company.</summary>
-public sealed record SavedReportDto(int Id, string Name, bool IsShared, bool IsMine, string OwnerName, DateTimeOffset SavedAt, ReportDefinitionDto Definition);
+public sealed record SavedReportDto(Guid Id, string Name, bool IsShared, bool IsMine, string OwnerName, DateTimeOffset SavedAt, ReportDefinitionDto Definition);
 
 /// <summary>What the builder offers the caller.</summary>
 public sealed record ReportBuilderOptionsDto(

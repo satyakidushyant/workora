@@ -8,4 +8,4 @@ namespace Workora.Application.Features.TextMessages.Commands;
 public sealed record SendTestSmsCommand(string? To) : IRequest<ApiResponse<OutboundSmsDto>>;
 
 /// <summary>Sends a failed text again.</summary>
-public sealed record RetrySmsCommand(int Id) : IRequest<ApiResponse<OutboundSmsDto>>;
+public sealed record RetrySmsCommand(Guid Id) : IRequest<ApiResponse<OutboundSmsDto>>;

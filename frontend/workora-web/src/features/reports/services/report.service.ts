@@ -35,9 +35,9 @@ export const reportService = {
   },
   save: async (body: { name: string; isShared: boolean; definition: ReportDefinition }) =>
     unwrap(await api.post<ApiResponse<SavedReport>>(`${base}/builder/saved`, { id: null, ...body }, { silent: true })),
-  updateSaved: async (id: number, body: { name: string; isShared: boolean; definition: ReportDefinition }) =>
+  updateSaved: async (id: string, body: { name: string; isShared: boolean; definition: ReportDefinition }) =>
     unwrap(await api.put<ApiResponse<SavedReport>>(`${base}/builder/saved/${id}`, { id, ...body }, { silent: true })),
-  deleteSaved: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/builder/saved/${id}`)),
+  deleteSaved: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/builder/saved/${id}`)),
 };
 
 /** Saves a downloaded .xlsx under the name the server gives it; a JSON body is the server saying why it could not. */

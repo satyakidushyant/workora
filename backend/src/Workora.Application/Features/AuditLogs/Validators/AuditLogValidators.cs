@@ -40,7 +40,7 @@ public class GetAuditLogQueryValidator : AbstractValidator<GetAuditLogQuery>
     /// <summary>Initializes the rules.</summary>
     public GetAuditLogQueryValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(AuditLogMessages.ValidIdRequired);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(AuditLogMessages.ValidIdRequired);
     }
 }
 

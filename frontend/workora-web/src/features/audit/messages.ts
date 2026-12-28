@@ -36,7 +36,7 @@ export const AuditMessages = {
   Browser: 'Browser',
   RecordHistory: 'Show this record\'s history',
   /** `number` is null for a record known by uuid, which is never shown (FR-AC.17). */
-  HistoryOf: (record: string, number: string | null) => (number ? `History of ${record} ${number}` : `History of one record: ${record}`),
+  HistoryOf: (record: string) => `History of one record: ${record}`,
   LinkedRecord: 'A linked record',
   OtherLinkedRecord: 'Another linked record',
   ClearHistory: 'Show everything',

@@ -3,7 +3,7 @@ export const NotificationType = { Info: 1, Warning: 2, Success: 3, Alert: 4 } as
 export type NotificationTypeCode = (typeof NotificationType)[keyof typeof NotificationType];
 
 export interface NotificationItem {
-  id: number;
+  id: string;
   title: string;
   message: string;
   type: NotificationTypeCode;

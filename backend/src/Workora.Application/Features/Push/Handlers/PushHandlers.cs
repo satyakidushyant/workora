@@ -99,7 +99,7 @@ public class PushHandlers :
     public async Task<ApiResponse<bool>> Handle(RemovePushDeviceCommand request, CancellationToken cancellationToken)
     {
         if (await MeAsync(cancellationToken) is not int me) return ApiResponse<bool>.Fail(CommonMessages.Unauthorized);
-        var device = (await _devices.ListForUserAsync(me, cancellationToken)).FirstOrDefault(d => d.Id == request.Id);
+        var device = (await _devices.ListForUserAsync(me, cancellationToken)).FirstOrDefault(d => d.Uuid == request.Id);
         if (device == null) return ApiResponse<bool>.Fail(PushMessages.NotFound);
         _devices.Remove(device);
         await _unitOfWork.SaveChangesAsync(cancellationToken);

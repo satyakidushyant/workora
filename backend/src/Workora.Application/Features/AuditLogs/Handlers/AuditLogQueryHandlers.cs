@@ -61,7 +61,7 @@ public class AuditLogQueryHandlers :
             q.CurrentCompanyOnly ? _tenant.CompanyId : null, Blank(q.SearchTerm)), Blank(q.EntityId), cancellationToken);
     }
 
-    // The trail holds keys. A uuid is looked up; a number is only the id of a record the API still knows by number.
+    // The trail holds keys, the API takes uuids: anything else finds nothing.
     private async Task<AuditLogFilter> WithRecordAsync(AuditLogFilter filter, string? entityId, CancellationToken cancellationToken)
     {
         if (entityId == null) return filter;
@@ -72,7 +72,7 @@ public class AuditLogQueryHandlers :
                 : filter with { EntityId = NoRecord };
         }
 
-        return filter with { EntityId = entityId, ExceptEntityNames = _records.Records };
+        return filter with { EntityId = NoRecord };
     }
 
     private static string? Blank(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

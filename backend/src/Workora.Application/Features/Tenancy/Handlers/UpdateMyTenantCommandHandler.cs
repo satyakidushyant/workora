@@ -48,7 +48,7 @@ public class UpdateMyTenantCommandHandler : IRequestHandler<UpdateMyTenantComman
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
 
         var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
-                     ?? throw new NotFoundException("Organization", tenantId);
+                     ?? throw new NotFoundException(PlatformMessages.OrganizationNotFound);
 
         tenant.UpdateProfile(request.Name, request.PrimaryEmail, request.Phone, request.LegalName);
         _tenants.Update(tenant);

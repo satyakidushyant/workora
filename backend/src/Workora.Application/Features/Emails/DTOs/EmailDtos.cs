@@ -17,11 +17,11 @@ public sealed record EmailTemplateDto(EmailKind Kind, string Name, string Descri
 public sealed record EmailPreviewDto(string Subject, string Html, string Text, string FromName, string? ReplyTo);
 
 /// <summary>An email in the log, without its body.</summary>
-public sealed record OutboundEmailDto(int Id, EmailKind Kind, string To, string? ToName, string Subject, EmailStatus Status, int Attempts,
+public sealed record OutboundEmailDto(Guid Id, EmailKind Kind, string To, string? ToName, string Subject, EmailStatus Status, int Attempts,
     DateTimeOffset QueuedAt, DateTimeOffset? SentAt, DateTimeOffset? NextAttemptAt, string? LastError, bool CanRetry)
 {
     /// <summary>Maps an email.</summary>
-    public static OutboundEmailDto From(OutboundEmail e) => new(e.Id, e.Kind, e.ToAddress, e.ToName, e.Subject, e.Status, e.Attempts, e.QueuedAt,
+    public static OutboundEmailDto From(OutboundEmail e) => new(e.Uuid, e.Kind, e.ToAddress, e.ToName, e.Subject, e.Status, e.Attempts, e.QueuedAt,
         e.SentAt, e.IsPending ? e.NextAttemptAt : null, e.LastError, e.Status == EmailStatus.Failed && e.HtmlBody.Length > 0);
 }
 

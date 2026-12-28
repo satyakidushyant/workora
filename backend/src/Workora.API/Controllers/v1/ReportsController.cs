@@ -175,9 +175,9 @@ public class ReportsController : ControllerBase
     /// <param name="command">The name, sharing and definition.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The saved report.</returns>
-    [HttpPut("builder/saved/{id:int}")]
+    [HttpPut("builder/saved/{id:guid}")]
     [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<SavedReportDto>> UpdateBuilderReport(int id, [FromBody] SaveReportCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<SavedReportDto>> UpdateBuilderReport(Guid id, [FromBody] SaveReportCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -186,9 +186,9 @@ public class ReportsController : ControllerBase
     /// <param name="id">The saved report.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when deleted.</returns>
-    [HttpDelete("builder/saved/{id:int}")]
+    [HttpDelete("builder/saved/{id:guid}")]
     [Authorize(Policy = PolicyNames.Reports.View)]
-    public async Task<ApiResponse<bool>> DeleteBuilderReport(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> DeleteBuilderReport(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeleteSavedReportCommand(id), cancellationToken);
 
     #endregion

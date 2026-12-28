@@ -1096,7 +1096,7 @@
             "description": "Registers a new tenant organization with provisioned administrator credentials and plan assignment.\n\n**Module**: SuperAdmin\n**Auth**: Bearer Token Required\n**Policy / Permission**: `superadmin.access`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Apex Global Technologies\",\n  \"code\": \"APEX\",\n  \"adminEmail\": \"admin@apexglobal.io\",\n  \"adminFirstName\": \"Rajesh\",\n  \"adminLastName\": \"Sharma\",\n  \"adminPassword\": \"Admin@Apex123\",\n  \"subscriptionPlanId\": 1,\n  \"subdomain\": \"apex\",\n  \"contactPhone\": \"+919876543210\",\n  \"address\": \"101 Cyber Towers, HITEC City, Hyderabad\"\n}",
+              "raw": "{\n  \"name\": \"Apex Global Technologies\",\n  \"code\": \"APEX\",\n  \"adminEmail\": \"admin@apexglobal.io\",\n  \"adminFirstName\": \"Rajesh\",\n  \"adminLastName\": \"Sharma\",\n  \"adminPassword\": \"Admin@Apex123\",\n  \"planUuid\": \"{{planId}}\",\n  \"subdomain\": \"apex\",\n  \"contactPhone\": \"+919876543210\",\n  \"address\": \"101 Cyber Towers, HITEC City, Hyderabad\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1209,7 +1209,7 @@
             "description": "Updates organization metadata, plan tier, and max seats.\n\n**Module**: SuperAdmin\n**Auth**: Bearer Token Required\n**Policy / Permission**: `superadmin.access`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Apex Global Technologies Pvt Ltd\",\n  \"contactPhone\": \"+919876543299\",\n  \"address\": \"Block A, HITEC City, Hyderabad, Telangana\",\n  \"subscriptionPlanId\": 2,\n  \"subdomain\": \"apex\",\n  \"maxUsers\": 500\n}",
+              "raw": "{\n  \"name\": \"Apex Global Technologies Pvt Ltd\",\n  \"contactPhone\": \"+919876543299\",\n  \"address\": \"Block A, HITEC City, Hyderabad, Telangana\",\n  \"planUuid\": \"{{planId}}\",\n  \"subdomain\": \"apex\",\n  \"maxUsers\": 500\n}",
               "options": {
                 "raw": {
                   "language": "json"

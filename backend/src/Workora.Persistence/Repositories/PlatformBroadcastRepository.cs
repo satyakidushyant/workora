@@ -32,11 +32,12 @@ public class PlatformBroadcastRepository : GenericRepository<PlatformBroadcast>,
     }
 
     /// <inheritdoc />
-    public async Task<Dictionary<int, string>> GetTenantNamesAsync(IReadOnlyCollection<int> tenantIds, CancellationToken cancellationToken = default)
+    public async Task<Dictionary<int, (Guid Uuid, string Name)>> GetTenantNamesAsync(IReadOnlyCollection<int> tenantIds, CancellationToken cancellationToken = default)
     {
-        if (tenantIds.Count == 0) return new Dictionary<int, string>();
-        return await _dbContext.Set<Tenant>().AsNoTracking().Where(t => tenantIds.Contains(t.Id))
-            .ToDictionaryAsync(t => t.Id, t => t.Name, cancellationToken);
+        if (tenantIds.Count == 0) return new Dictionary<int, (Guid Uuid, string Name)>();
+        var rows = await _dbContext.Set<Tenant>().AsNoTracking().Where(t => tenantIds.Contains(t.Id))
+            .Select(t => new { t.Id, t.Uuid, t.Name }).ToListAsync(cancellationToken);
+        return rows.ToDictionary(t => t.Id, t => (t.Uuid, t.Name));
     }
 
     /// <inheritdoc />

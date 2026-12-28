@@ -39,7 +39,7 @@ public class GetMyTenantQueryHandler : IRequestHandler<GetMyTenantQuery, ApiResp
                        ?? throw new TenantAccessException(400, TenancyErrorCodes.TenantContextMissing, TenancyMessages.NoOrganizationIsSelected);
 
         var tenant = await _tenants.GetByIdAsync(tenantId, cancellationToken)
-                     ?? throw new NotFoundException("Organization", tenantId);
+                     ?? throw new NotFoundException(PlatformMessages.OrganizationNotFound);
 
         return ApiResponse<TenantProfileDto>.Success(await TenantProfileMapper.MapAsync(tenant, _subscriptionReader, cancellationToken));
     }

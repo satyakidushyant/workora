@@ -4,6 +4,7 @@ using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Notifications.Commands;
 using Workora.Application.Features.Notifications.Handlers;
 using Workora.Application.Features.Notifications.Queries;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
@@ -53,9 +54,9 @@ public class NotificationHandlersTests
     [Fact]
     public async Task Someone_elses_notification_reads_as_not_found()
     {
-        _repo.Setup(r => r.GetForUserAsync(3, Me, It.IsAny<CancellationToken>())).ReturnsAsync((Notification?)null);
+        _repo.Setup(r => r.GetForUserAsync(FakeEntityIdResolver.Uuid(3), Me, It.IsAny<CancellationToken>())).ReturnsAsync((Notification?)null);
 
-        var result = await Handler().Handle(new MarkNotificationReadCommand(3), CancellationToken.None);
+        var result = await Handler().Handle(new MarkNotificationReadCommand(FakeEntityIdResolver.Uuid(3)), CancellationToken.None);
 
         result.IsSuccess.Should().BeFalse();
         result.Message.Should().Be(NotificationMessages.NotFound);
@@ -66,9 +67,9 @@ public class NotificationHandlersTests
     public async Task Marking_read_stamps_the_clock_time_and_saves()
     {
         var n = Notification.Create(Me, "Title", "Message", NotificationType.Info, null, _now.AddHours(-1));
-        _repo.Setup(r => r.GetForUserAsync(3, Me, It.IsAny<CancellationToken>())).ReturnsAsync(n);
+        _repo.Setup(r => r.GetForUserAsync(FakeEntityIdResolver.Uuid(3), Me, It.IsAny<CancellationToken>())).ReturnsAsync(n);
 
-        var result = await Handler().Handle(new MarkNotificationReadCommand(3), CancellationToken.None);
+        var result = await Handler().Handle(new MarkNotificationReadCommand(FakeEntityIdResolver.Uuid(3)), CancellationToken.None);
 
         result.IsSuccess.Should().BeTrue();
         n.ReadAt.Should().Be(_now);

@@ -15,6 +15,7 @@ public static class BroadcastMessages
     public const string UnknownOrganizations = "Some of the chosen organizations are not on Workora any more. Choose again.";
     public const string NoAdmins = "None of the chosen organizations has an active TenantAdmin with a sign-in.";
     public const string SentFormat = "Sent to {0} admins in {1} organizations.";
+    public const string RemovedOrganization = "Removed organization";
     public const string Loaded = "Broadcasts loaded.";
 }
 

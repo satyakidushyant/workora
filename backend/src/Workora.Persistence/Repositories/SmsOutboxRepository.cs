@@ -18,8 +18,8 @@ public class SmsOutboxRepository : GenericRepository<OutboundSms>, ISmsOutboxRep
             .Take(take).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<OutboundSms?> GetForCompanyAsync(int id, int companyId, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<OutboundSms>().FirstOrDefaultAsync(s => s.Id == id && s.CompanyId == companyId, cancellationToken);
+    public async Task<OutboundSms?> GetForCompanyAsync(Guid uuid, int companyId, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<OutboundSms>().FirstOrDefaultAsync(s => s.Uuid == uuid && s.CompanyId == companyId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<(List<OutboundSms> Items, int Total)> GetPagedAsync(int companyId, SmsStatus? status, string? search, int pageNumber,

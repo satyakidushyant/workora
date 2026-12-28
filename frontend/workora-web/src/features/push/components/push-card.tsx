@@ -20,7 +20,7 @@ export function PushCard() {
   const config = usePushConfig();
   const devices = usePushDevices();
   const [endpoint, setEndpoint] = useState<string | null | undefined>(undefined);
-  const [busy, setBusy] = useState<'on' | 'off' | 'test' | number | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let live = true;
@@ -35,7 +35,7 @@ export function PushCard() {
   const state: PushState = !pushSupported() ? 'unsupported' : !cfg?.available || !cfg.publicKey ? 'unavailable' : !cfg.companyEnabled ? 'company-off'
     : typeof Notification !== 'undefined' && Notification.permission === 'denied' ? 'denied' : thisDevice ? 'on' : 'off';
 
-  const run = async (what: 'on' | 'off' | 'test' | number, failed: string, act: () => Promise<string | undefined>) => {
+  const run = async (what: string, failed: string, act: () => Promise<string | undefined>) => {
     setBusy(what);
     try {
       const message = await act();
@@ -73,7 +73,7 @@ export function PushCard() {
     return res.message ?? undefined;
   });
 
-  const remove = (id: number) => run(id, Msg.RemoveFailed, async () => {
+  const remove = (id: string) => run(id, Msg.RemoveFailed, async () => {
     const res = await pushService.remove(id);
     if (!res.isSuccess) throw new ApiError(res.message || Msg.RemoveFailed, 400);
     if (list.find((d) => d.id === id)?.endpoint === endpoint) {

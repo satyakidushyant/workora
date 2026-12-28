@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, day, historyHref, keepChoices, recordNumber, shortHash, shown, shownChange, tabFromQuery, words } from './format';
+import { actionLabel, actionTone, browserOf, changeSummary, cleanQuery, day, historyHref, keepChoices, shortHash, shown, shownChange, tabFromQuery, words } from './format';
 import { AuditMessages } from './messages';
 import type { AuditEntry } from './types';
 
 const entry = (fields: string[]): AuditEntry => ({
-  id: 1, at: '2026-04-01T10:00:00Z', action: 'Updated', entityName: 'Employee', entityId: '5', userId: 'u-2', actorEmail: 'hr@acme.test',
+  id: '4b3dc240-2f7f-4788-8f5c-1805306d17f1', at: '2026-04-01T10:00:00Z', action: 'Updated', entityName: 'Employee', entityId: '5', userId: 'u-2', actorEmail: 'hr@acme.test',
   viaSupport: false, companyId: 'c-1', ipAddress: '::1', userAgent: null, changes: fields.map((field) => ({ field, old: null, new: 'x' })),
 });
 
@@ -56,14 +56,6 @@ describe('helpers', () => {
 describe('records known by uuid (FR-AC.17)', () => {
   const a = '4b3dc240-2f7f-4788-8f5c-1805306d17f3';
   const b = '5b3dc240-2f7f-4788-8f5c-1805306d17f3';
-
-  it('never shows the uuid', () => {
-    expect(recordNumber(a)).toBeNull();
-    expect(recordNumber('12')).toBe('12');
-    expect(recordNumber(null)).toBeNull();
-    expect(AuditMessages.HistoryOf('Employee', recordNumber(a))).not.toContain(a);
-    expect(AuditMessages.HistoryOf('Payroll run', recordNumber('12'))).toBe('History of Payroll run 12');
-  });
 
   it('says that a field points at a record, and whether it changed', () => {
     expect(shownChange({ old: null, new: a })).toEqual({ old: '—', new: AuditMessages.LinkedRecord });

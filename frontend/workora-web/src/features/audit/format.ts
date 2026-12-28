@@ -79,9 +79,6 @@ export const shortHash = (sha256: string) => sha256.slice(0, 12);
 /** A field value for display: empty shows as a dash. */
 export const shown = (value: string | null) => (value == null || value === '' ? '—' : value);
 
-/** A record's number, or null when it has none to show: records known by uuid never show it (FR-AC.17). */
-export const recordNumber = (entityId: string | null) => (!entityId || isUuid(entityId) ? null : entityId);
-
 /** A field before and after for display. A uuid points at another record and is not shown; two different ones read differently. */
 export function shownChange({ old, new: now }: Pick<AuditChange, 'old' | 'new'>): { old: string; new: string } {
   return {

@@ -19,7 +19,7 @@ import { cn } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { EntryModal } from '@/features/audit/components/entry-modal';
 import { RetentionPanel } from '@/features/audit/components/retention-panel';
-import { actionLabel, actionTone, browserOf, changeSummary, recordNumber, tabFromQuery, when, words } from '@/features/audit/format';
+import { actionLabel, actionTone, browserOf, changeSummary, tabFromQuery, when, words } from '@/features/audit/format';
 import { useAuditLogs, useAuditOptions, useSignIns } from '@/features/audit/hooks/useAudit';
 import { AuditMessages as Msg } from '@/features/audit/messages';
 import { auditService } from '@/features/audit/services/audit.service';
@@ -80,8 +80,7 @@ function Changes({ initialRecord }: { initialRecord: { name: string; id: string 
     ) },
     { key: 'action', header: Msg.Action, cell: (e) => <Badge tone={actionTone(e.action)}>{actionLabel(e.action)}</Badge> },
     { key: 'record', header: Msg.Record, cell: (e) => (
-      <span className="text-sm"><span className="font-medium text-slate-900 dark:text-slate-100">{words(e.entityName)}</span>
-        {recordNumber(e.entityId) && <span className="ml-1 text-xs text-slate-500">#{recordNumber(e.entityId)}</span>}</span>
+      <span className="text-sm"><span className="font-medium text-slate-900 dark:text-slate-100">{words(e.entityName)}</span></span>
     ) },
     { key: 'what', header: Msg.What, cell: (e) => <span className="block max-w-sm truncate text-sm text-slate-600 dark:text-slate-400">{changeSummary(e, Msg.More)}</span> },
   ];
@@ -91,7 +90,7 @@ function Changes({ initialRecord }: { initialRecord: { name: string; id: string 
       <div className="flex flex-wrap items-end gap-3 border-b border-slate-200 p-4 dark:border-slate-800">
         {record ? (
           <div className="flex items-center gap-2 pb-2 text-sm">
-            <span className="font-medium text-slate-900 dark:text-slate-100">{Msg.HistoryOf(words(record.name), recordNumber(record.id))}</span>
+            <span className="font-medium text-slate-900 dark:text-slate-100">{Msg.HistoryOf(words(record.name))}</span>
             <Button variant="ghost" size="sm" onClick={() => reset(setRecord)(null)}><X className="h-4 w-4" aria-hidden /> {Msg.ClearHistory}</Button>
           </div>
         ) : (

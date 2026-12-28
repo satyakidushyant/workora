@@ -9,7 +9,7 @@ public interface IAuditArchiveRepository : IRepository<AuditArchive>
     Task<IReadOnlyList<AuditArchive>> GetAllAsync(int tenantId, CancellationToken cancellationToken = default);
 
     /// <summary>One of the tenant's archives, or null.</summary>
-    Task<AuditArchive?> GetAsync(int tenantId, int id, CancellationToken cancellationToken = default);
+    Task<AuditArchive?> GetAsync(int tenantId, Guid uuid, CancellationToken cancellationToken = default);
 
     /// <summary>Whether the tenant already has an archive of this month.</summary>
     Task<bool> ExistsAsync(int tenantId, int year, int month, CancellationToken cancellationToken = default);

@@ -62,7 +62,7 @@ public sealed class TenantDataRequestsHandler :
         }
 
         var tenant = await _tenants.GetFirstOrDefaultAsync(t => t.Id == tenantId, cancellationToken)
-                     ?? throw new NotFoundException("Organization", tenantId);
+                     ?? throw new NotFoundException(PlatformMessages.OrganizationNotFound);
         return await ExportAsync(tenant, cancellationToken);
     }
 

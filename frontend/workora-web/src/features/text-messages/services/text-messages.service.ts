@@ -12,5 +12,5 @@ export const textMessagesService = {
   /** Queues a test text to a mobile number. */
   sendTest: async (to: string) => api.post<ApiResponse<OutboundSms>>(`${base}/test`, { to }).then((r) => r.data),
   list: async (q: SmsQuery) => unwrap(await api.get<ApiResponse<OutboundSmsPage>>(base, { params: cleanQuery(q) })),
-  retry: async (id: number) => api.post<ApiResponse<OutboundSms>>(`${base}/${id}/retry`, {}).then((r) => r.data),
+  retry: async (id: string) => api.post<ApiResponse<OutboundSms>>(`${base}/${id}/retry`, {}).then((r) => r.data),
 };

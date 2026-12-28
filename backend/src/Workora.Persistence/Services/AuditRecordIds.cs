@@ -28,6 +28,7 @@ public sealed class AuditRecordIds : IAuditRecordIds
         Of<OnboardingChecklist>(), Of<Onboarding>(), Of<OnboardingItem>(), Of<PerformanceCycle>(), Of<Appraisal>(), Of<Goal>(),
         Of<Policy>(), Of<PolicyVersion>(), Of<PolicyAcknowledgment>(), Of<TrainingProgram>(), Of<TrainingEnrollment>(),
         Of<JobPosting>(), Of<Candidate>(), Of<CandidateNote>(), Of<Interview>(), Of<JobOffer>(),
+        Of<Announcement>(), Of<EmailTemplate>(), Of<SavedReport>(), Of<SystemSetting>(), Of<UserCompanyAccess>(), Of<AuditArchive>(),
     }.ToDictionary(k => k.Name, StringComparer.Ordinal);
 
     private readonly AppDbContext _db;

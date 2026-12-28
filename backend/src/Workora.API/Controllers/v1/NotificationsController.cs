@@ -62,8 +62,8 @@ public class NotificationsController : ControllerBase
     /// <param name="id">The notification id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>True when it is marked read.</returns>
-    [HttpPatch("{id:int}/read")]
-    public async Task<ApiResponse<bool>> MarkRead(int id, CancellationToken cancellationToken = default)
+    [HttpPatch("{id:guid}/read")]
+    public async Task<ApiResponse<bool>> MarkRead(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkNotificationReadCommand(id), cancellationToken);
 
     /// <summary>
@@ -95,8 +95,8 @@ public class NotificationsController : ControllerBase
         => await _mediator.Send(command, cancellationToken);
 
     /// <summary>Turns push notifications off for one of the person's devices.</summary>
-    [HttpDelete("push/devices/{id:int}")]
-    public async Task<ApiResponse<bool>> RemovePushDevice(int id, CancellationToken cancellationToken = default)
+    [HttpDelete("push/devices/{id:guid}")]
+    public async Task<ApiResponse<bool>> RemovePushDevice(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RemovePushDeviceCommand(id), cancellationToken);
 
     /// <summary>Turns push notifications off for the browser with this push address.</summary>

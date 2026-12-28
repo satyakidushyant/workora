@@ -18,7 +18,6 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
         if (f.From.HasValue) query = query.Where(a => a.Timestamp >= f.From.Value);
         if (f.To.HasValue) query = query.Where(a => a.Timestamp < f.To.Value);
         if (!string.IsNullOrWhiteSpace(f.EntityName)) query = query.Where(a => a.EntityName == f.EntityName);
-        if (f.ExceptEntityNames is { Count: > 0 } except) query = query.Where(a => !except.Contains(a.EntityName));
         if (!string.IsNullOrWhiteSpace(f.EntityId)) query = query.Where(a => a.EntityId == f.EntityId);
         if (!string.IsNullOrWhiteSpace(f.Action)) query = query.Where(a => a.Action == f.Action);
         if (f.UserId.HasValue) query = query.Where(a => a.UserId == f.UserId);
@@ -54,8 +53,8 @@ public class AuditLogRepository : GenericRepository<AuditLog>, IAuditLogReposito
     }
 
     /// <inheritdoc />
-    public async Task<AuditLog?> GetAsync(int tenantId, int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<AuditLog>().AsNoTracking().FirstOrDefaultAsync(a => a.TenantId == tenantId && a.Id == id, cancellationToken);
+    public async Task<AuditLog?> GetAsync(int tenantId, Guid uuid, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<AuditLog>().AsNoTracking().FirstOrDefaultAsync(a => a.TenantId == tenantId && a.Uuid == uuid, cancellationToken);
 
     /// <inheritdoc />
     public async Task<(IReadOnlyList<string> EntityNames, IReadOnlyList<string> Actions, IReadOnlyList<(int Id, string Email)> Users)> GetOptionsAsync(

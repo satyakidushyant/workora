@@ -3,12 +3,13 @@ export const BroadcastKind = { 1: 'Information', 2: 'Maintenance', 3: 'Important
 export type BroadcastKindCode = 1 | 2 | 3;
 
 export interface BroadcastOrganization {
-  id: number;
+  /** Null once the organization has been removed from Workora. */
+  id: string | null;
   name: string;
 }
 
 export interface Broadcast {
-  id: number;
+  id: string;
   title: string;
   message: string;
   kind: BroadcastKindCode;

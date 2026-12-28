@@ -20,7 +20,7 @@ public interface INotificationRepository : IRepository<Notification>
     /// <summary>
     /// Gets one notification when it belongs to the user.
     /// </summary>
-    Task<Notification?> GetForUserAsync(int id, int userId, CancellationToken cancellationToken = default);
+    Task<Notification?> GetForUserAsync(Guid uuid, int userId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Marks all of a user's notifications as read.

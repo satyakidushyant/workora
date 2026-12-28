@@ -23,5 +23,5 @@ export const emailsService = {
     unwrap(await api.post<ApiResponse<EmailPreview>>(`${base}/templates/${kind}/preview`, { subject, body })),
 
   list: async (q: EmailQuery) => unwrap(await api.get<ApiResponse<OutboundEmailPage>>(base, { params: cleanQuery(q) })),
-  retry: async (id: number) => api.post<ApiResponse<OutboundEmail>>(`${base}/${id}/retry`, {}).then((r) => r.data),
+  retry: async (id: string) => api.post<ApiResponse<OutboundEmail>>(`${base}/${id}/retry`, {}).then((r) => r.data),
 };

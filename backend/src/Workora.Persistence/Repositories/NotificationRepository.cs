@@ -39,9 +39,9 @@ public class NotificationRepository : GenericRepository<Notification>, INotifica
     }
 
     /// <inheritdoc />
-    public async Task<Notification?> GetForUserAsync(int id, int userId, CancellationToken cancellationToken = default)
+    public async Task<Notification?> GetForUserAsync(Guid uuid, int userId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Set<Notification>().FirstOrDefaultAsync(n => n.Id == id && n.UserId == userId, cancellationToken);
+        return await _dbContext.Set<Notification>().FirstOrDefaultAsync(n => n.Uuid == uuid && n.UserId == userId, cancellationToken);
     }
 
     /// <inheritdoc />

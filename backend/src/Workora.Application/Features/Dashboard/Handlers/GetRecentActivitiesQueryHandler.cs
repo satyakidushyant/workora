@@ -44,7 +44,7 @@ public class GetRecentActivitiesQueryHandler : IRequestHandler<GetRecentActiviti
 
         var ids = await AuditIds.LoadAsync(_records, logs, withChanges: false, cancellationToken);
         var dtos = logs.Select(l => new RecentActivityDto(
-            l.Id,
+            l.Uuid,
             l.ActorEmail,
             l.Action,
             l.EntityName,

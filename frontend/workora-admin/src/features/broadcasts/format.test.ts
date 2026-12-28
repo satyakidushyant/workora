@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { audienceText, kindTone, noticeProblems, organizationsText } from './format';
 
-const orgs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `Org ${i + 1}` }));
+const orgs = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `org-${i + 1}`, name: `Org ${i + 1}` }));
 
 describe('organizationsText', () => {
   it('shows all with the count', () => {

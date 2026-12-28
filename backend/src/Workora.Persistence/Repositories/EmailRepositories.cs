@@ -19,8 +19,8 @@ public class EmailOutboxRepository : GenericRepository<OutboundEmail>, IEmailOut
             .Take(take).ToListAsync(cancellationToken);
 
     /// <inheritdoc />
-    public async Task<OutboundEmail?> GetForCompanyAsync(int id, int companyId, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<OutboundEmail>().FirstOrDefaultAsync(e => e.Id == id && e.CompanyId == companyId, cancellationToken);
+    public async Task<OutboundEmail?> GetForCompanyAsync(Guid uuid, int companyId, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<OutboundEmail>().FirstOrDefaultAsync(e => e.Uuid == uuid && e.CompanyId == companyId, cancellationToken);
 
     /// <inheritdoc />
     public async Task<(List<OutboundEmail> Items, int Total)> GetPagedAsync(int companyId, EmailStatus? status, string? search, int pageNumber,

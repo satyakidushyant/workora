@@ -25,7 +25,7 @@ export function SmsLog() {
   const [status, setStatus] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [retrying, setRetrying] = useState<number | null>(null);
+  const [retrying, setRetrying] = useState<string | null>(null);
   const searchTerm = useDebounce(search.trim());
   const { data, error, isLoading, mutate } = useTextMessages({
     status: status ? (Number(status) as SmsStatusCode) : undefined, searchTerm: searchTerm || undefined, pageNumber: page, pageSize: PAGE_SIZE,

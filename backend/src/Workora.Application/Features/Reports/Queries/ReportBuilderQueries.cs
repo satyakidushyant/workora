@@ -14,7 +14,7 @@ public sealed record RunReportQuery(ReportDefinitionDto Definition, bool AllComp
 public sealed record ExportBuiltReportQuery(ReportDefinitionDto Definition, bool AllCompanies = false, string? Name = null) : IRequest<ApiResponse<ReportFile>>;
 
 /// <summary>Saves a builder report under a name (a new one when <paramref name="Id"/> is null).</summary>
-public sealed record SaveReportCommand(int? Id, string Name, bool IsShared, ReportDefinitionDto Definition) : IRequest<ApiResponse<SavedReportDto>>;
+public sealed record SaveReportCommand(Guid? Id, string Name, bool IsShared, ReportDefinitionDto Definition) : IRequest<ApiResponse<SavedReportDto>>;
 
 /// <summary>Deletes one of the caller's saved reports.</summary>
-public sealed record DeleteSavedReportCommand(int Id) : IRequest<ApiResponse<bool>>;
+public sealed record DeleteSavedReportCommand(Guid Id) : IRequest<ApiResponse<bool>>;

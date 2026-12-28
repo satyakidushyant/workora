@@ -76,7 +76,7 @@ public class RetryEmailCommandValidator : AbstractValidator<RetryEmailCommand>
     /// <summary>Initializes the rules.</summary>
     public RetryEmailCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(EmailMessages.NotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(EmailMessages.NotFound);
     }
 }
 

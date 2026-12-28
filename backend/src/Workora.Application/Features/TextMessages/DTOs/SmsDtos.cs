@@ -7,10 +7,10 @@ namespace Workora.Application.Features.TextMessages.DTOs;
 public sealed record SmsStatusDto(bool Enabled, string Delivery, int Employees, int EmployeesWithNumber);
 
 /// <summary>A text in the log, without its words.</summary>
-public sealed record OutboundSmsDto(int Id, SmsKind Kind, string To, string? ToName, string Title, SmsStatus Status, int Attempts,
+public sealed record OutboundSmsDto(Guid Id, SmsKind Kind, string To, string? ToName, string Title, SmsStatus Status, int Attempts,
     DateTimeOffset QueuedAt, DateTimeOffset? SentAt, DateTimeOffset? NextAttemptAt, string? LastError, bool CanRetry)
 {
-    public static OutboundSmsDto From(OutboundSms s) => new(s.Id, s.Kind, s.ToNumber, s.ToName, s.Title, s.Status, s.Attempts, s.QueuedAt,
+    public static OutboundSmsDto From(OutboundSms s) => new(s.Uuid, s.Kind, s.ToNumber, s.ToName, s.Title, s.Status, s.Attempts, s.QueuedAt,
         s.SentAt, s.IsPending ? s.NextAttemptAt : null, s.LastError, s.CanRetry);
 }
 

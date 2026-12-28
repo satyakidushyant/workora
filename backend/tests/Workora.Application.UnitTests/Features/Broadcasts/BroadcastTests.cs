@@ -3,6 +3,7 @@ using Moq;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Broadcasts.Commands;
 using Workora.Application.Features.Broadcasts.Common;
+using Workora.Application.Features.Broadcasts.DTOs;
 using Workora.Application.Features.Broadcasts.Handlers;
 using Workora.Application.Features.Emails.Common;
 using Workora.Domain.Entities;
@@ -107,7 +108,7 @@ public class BroadcastTests
         _added.Select(n => n.UserId).Should().Equal(20);
         _saved.Single().TenantIds.Should().Equal(2);
         _saved.Single().AllOrganizations.Should().BeFalse();
-        result.Data!.Organizations.Select(o => o.Name).Should().Equal("Globex");
+        result.Data!.Organizations.Should().Equal(new BroadcastOrganizationDto(Globex, "Globex"));
     }
 
     [Fact]
@@ -151,6 +152,18 @@ public class BroadcastTests
         BroadcastRules.NotificationTypeOf(BroadcastKind.Important).Should().Be(NotificationType.Alert);
         BroadcastRules.NotificationTitle(BroadcastKind.Info, " New reports ").Should().Be("New reports");
         BroadcastRules.NotificationTitle(BroadcastKind.Important, "Renew by Friday").Should().Be("Important: Renew by Friday");
+    }
+
+    [Fact]
+    public void A_removed_organization_shows_no_number()
+    {
+        var sent = PlatformBroadcast.Send("t", "m", BroadcastKind.Info, false, new[] { 1, 9 }, false, 2, 0, null, "", Now);
+
+        var dto = BroadcastDto.From(sent, new Dictionary<int, BroadcastOrganizationDto> { [1] = new(Acme, "Acme") });
+
+        dto.Id.Should().Be(sent.Uuid);
+        dto.Organizations.Should().Equal(new BroadcastOrganizationDto(Acme, "Acme"),
+            new BroadcastOrganizationDto(null, BroadcastMessages.RemovedOrganization));
     }
 
     [Fact]

@@ -10,7 +10,7 @@ export interface PushConfig {
 
 /** A device the signed-in person gets push notifications on. */
 export interface PushDevice {
-  id: number;
+  id: string;
   label: string | null;
   endpoint: string;
   subscribedAt: string;

@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Push.DTOs;
 public sealed record PushConfigDto(bool Available, bool CompanyEnabled, string? PublicKey);
 
 /// <summary>A device the person gets push notifications on.</summary>
-public sealed record PushDeviceDto(int Id, string? Label, string Endpoint, DateTimeOffset SubscribedAt)
+public sealed record PushDeviceDto(Guid Id, string? Label, string Endpoint, DateTimeOffset SubscribedAt)
 {
-    public static PushDeviceDto From(PushSubscription s) => new(s.Id, s.Label, s.Endpoint, s.SubscribedAt);
+    public static PushDeviceDto From(PushSubscription s) => new(s.Uuid, s.Label, s.Endpoint, s.SubscribedAt);
 }

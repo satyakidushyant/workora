@@ -4,7 +4,7 @@ namespace Workora.Application.Features.Dashboard.DTOs;
 /// Recent activity feed item.
 /// </summary>
 public record RecentActivityDto(
-    int Id,
+    Guid Id,
     string? ActorEmail,
     string Action,
     string EntityName,

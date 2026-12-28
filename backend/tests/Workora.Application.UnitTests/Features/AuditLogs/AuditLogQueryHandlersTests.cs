@@ -64,16 +64,16 @@ public class AuditLogQueryHandlersTests
 
         (await Handler().Handle(new GetAuditLogsQuery(), default)).Message.Should().Be(AuditLogMessages.NoTenant);
         (await Handler().Handle(new GetSignInsQuery(), default)).IsSuccess.Should().BeFalse();
-        (await Handler().Handle(new GetAuditLogQuery(1), default)).IsSuccess.Should().BeFalse();
+        (await Handler().Handle(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(1)), default)).IsSuccess.Should().BeFalse();
         _logs.VerifyNoOtherCalls();
     }
 
     [Fact]
     public async Task Another_organizations_entry_is_not_found()
     {
-        _logs.Setup(l => l.GetAsync(Tenant, 5, It.IsAny<CancellationToken>())).ReturnsAsync((AuditLog?)null);
+        _logs.Setup(l => l.GetAsync(Tenant, FakeEntityIdResolver.Uuid(5), It.IsAny<CancellationToken>())).ReturnsAsync((AuditLog?)null);
 
-        (await Handler().Handle(new GetAuditLogQuery(5), default)).Message.Should().Be(AuditLogMessages.NotFound);
+        (await Handler().Handle(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(5)), default)).Message.Should().Be(AuditLogMessages.NotFound);
     }
 
     [Fact]
@@ -123,16 +123,16 @@ public class AuditLogQueryHandlersTests
 
         await Handler().Handle(new GetRecordHistoryQuery("Employee", id), default);
 
-        (seen!.EntityId == "-1" || seen.ExceptEntityNames!.Contains("Employee")).Should().BeTrue();
+        seen!.EntityId.Should().Be("-1");
     }
 
     [Fact]
-    public async Task Records_still_known_by_number_keep_it()
+    public async Task A_record_the_lookup_does_not_know_shows_no_number()
     {
-        _logs.Setup(l => l.GetPagedAsync(Tenant, It.Is<AuditLogFilter>(f => f.EntityName == "LeaveRequest" && f.EntityId == "12"), 1, 200,
-            It.IsAny<CancellationToken>())).ReturnsAsync((new[] { AuditLog.Create(AuditLimits.Updated, "LeaveRequest", "12") }, 1));
+        _logs.Setup(l => l.GetAsync(Tenant, FakeEntityIdResolver.Uuid(1), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(AuditLog.Create(AuditLimits.Updated, "AuditRetention", "12"));
 
-        (await Handler().Handle(new GetRecordHistoryQuery("LeaveRequest", "12"), default)).Data!.Single().EntityId.Should().Be("12");
+        (await Handler().Handle(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(1)), default)).Data!.EntityId.Should().BeNull();
     }
 
     [Fact]
@@ -140,9 +140,9 @@ public class AuditLogQueryHandlersTests
     {
         var entry = AuditLog.Create(AuditLimits.Updated, "Employee", "12", 4, "hr@acme.test", "{\"ManagerId\":\"5\",\"Grade\":\"3\"}",
             "{\"ManagerId\":\"6\",\"Grade\":\"4\"}");
-        _logs.Setup(l => l.GetAsync(Tenant, 1, It.IsAny<CancellationToken>())).ReturnsAsync(entry);
+        _logs.Setup(l => l.GetAsync(Tenant, FakeEntityIdResolver.Uuid(1), It.IsAny<CancellationToken>())).ReturnsAsync(entry);
 
-        var changes = (await Handler().Handle(new GetAuditLogQuery(1), default)).Data!.Changes;
+        var changes = (await Handler().Handle(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(1)), default)).Data!.Changes;
 
         changes.Should().Equal(
             new Workora.Application.Common.Auditing.AuditChange("ManagerId", FakeEntityIdResolver.Uuid(5).ToString(), FakeEntityIdResolver.Uuid(6).ToString()),
@@ -152,9 +152,9 @@ public class AuditLogQueryHandlersTests
     [Fact]
     public async Task A_link_between_two_records_shows_no_keys()
     {
-        _logs.Setup(l => l.GetAsync(Tenant, 1, It.IsAny<CancellationToken>())).ReturnsAsync(AuditLog.Create(AuditLimits.Created, "UserRole", "4:2"));
+        _logs.Setup(l => l.GetAsync(Tenant, FakeEntityIdResolver.Uuid(1), It.IsAny<CancellationToken>())).ReturnsAsync(AuditLog.Create(AuditLimits.Created, "UserRole", "4:2"));
 
-        (await Handler().Handle(new GetAuditLogQuery(1), default)).Data!.EntityId.Should().BeNull();
+        (await Handler().Handle(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(1)), default)).Data!.EntityId.Should().BeNull();
     }
 
     [Fact]
@@ -193,6 +193,6 @@ public class AuditLogQueryHandlersTests
         new GetAuditLogsQueryValidator().Validate(new GetAuditLogsQuery(new DateOnly(2026, 4, 1), new DateOnly(2026, 4, 1))).IsValid.Should().BeTrue();
         new GetRecordHistoryQueryValidator().Validate(new GetRecordHistoryQuery("Employee", " ")).IsValid.Should().BeFalse();
         new GetSignInsQueryValidator().Validate(new GetSignInsQuery(PageNumber: 0)).IsValid.Should().BeFalse();
-        new GetAuditLogQueryValidator().Validate(new GetAuditLogQuery(0)).IsValid.Should().BeFalse();
+        new GetAuditLogQueryValidator().Validate(new GetAuditLogQuery(FakeEntityIdResolver.Uuid(0))).IsValid.Should().BeFalse();
     }
 }

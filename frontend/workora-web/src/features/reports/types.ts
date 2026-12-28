@@ -158,7 +158,7 @@ export interface ReportDefinition {
 }
 
 export interface SavedReport {
-  id: number;
+  id: string;
   name: string;
   isShared: boolean;
   /** Saved by the caller, who alone may change or delete it. */

@@ -26,7 +26,7 @@ export function RetentionPanel() {
   const [keep, setKeep] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [downloading, setDownloading] = useState<number | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
 
   if (error) return <ErrorState message={error.message} onRetry={() => mutate()} />;
   if (isLoading || !data) return <Skeleton className="h-64" />;

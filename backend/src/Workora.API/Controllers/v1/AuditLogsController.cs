@@ -77,8 +77,8 @@ public class AuditLogsController : ControllerBase
     /// <param name="id">The entry id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The entry.</returns>
-    [HttpGet("{id:int}")]
-    public async Task<ApiResponse<AuditLogDto>> GetAuditLog(int id, CancellationToken cancellationToken = default)
+    [HttpGet("{id:guid}")]
+    public async Task<ApiResponse<AuditLogDto>> GetAuditLog(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAuditLogQuery(id), cancellationToken);
 
     #endregion
@@ -137,8 +137,8 @@ public class AuditLogsController : ControllerBase
     /// <param name="id">The archive id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The zip file.</returns>
-    [HttpGet("archives/{id:int}/download")]
-    public async Task<IActionResult> DownloadArchive(int id, CancellationToken cancellationToken = default)
+    [HttpGet("archives/{id:guid}/download")]
+    public async Task<IActionResult> DownloadArchive(Guid id, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadAuditArchiveQuery(id), cancellationToken));
 
     #endregion

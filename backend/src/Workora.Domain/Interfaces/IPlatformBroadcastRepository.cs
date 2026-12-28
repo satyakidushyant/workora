@@ -15,7 +15,7 @@ public interface IPlatformBroadcastRepository : IGenericRepository<PlatformBroad
     Task<List<BroadcastTenant>> GetTenantsAsync(IReadOnlyCollection<Guid>? uuids, CancellationToken cancellationToken = default);
 
     /// <summary>Names of these organizations by id, cancelled ones included.</summary>
-    Task<Dictionary<int, string>> GetTenantNamesAsync(IReadOnlyCollection<int> tenantIds, CancellationToken cancellationToken = default);
+    Task<Dictionary<int, (Guid Uuid, string Name)>> GetTenantNamesAsync(IReadOnlyCollection<int> tenantIds, CancellationToken cancellationToken = default);
 
     /// <summary>The active users holding the TenantAdmin role in these organizations, with their email when they have one.</summary>
     Task<List<BroadcastRecipient>> GetTenantAdminsAsync(IReadOnlyCollection<int> tenantIds, CancellationToken cancellationToken = default);

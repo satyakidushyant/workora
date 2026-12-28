@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Push.Commands;
 public sealed record SubscribePushCommand(string? Endpoint, string? P256dh, string? Auth, string? Label) : IRequest<ApiResponse<PushDeviceDto>>;
 
 /// <summary>Turns push off for one of the person's devices.</summary>
-public sealed record RemovePushDeviceCommand(int Id) : IRequest<ApiResponse<bool>>;
+public sealed record RemovePushDeviceCommand(Guid Id) : IRequest<ApiResponse<bool>>;
 
 /// <summary>Turns push off for the browser with this push address (the person's own row only).</summary>
 public sealed record UnsubscribePushCommand(string? Endpoint) : IRequest<ApiResponse<bool>>;

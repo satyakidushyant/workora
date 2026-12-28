@@ -17,7 +17,7 @@ public static class AuditRules
     public static readonly IReadOnlySet<string> SkippedRecords = new HashSet<string>(StringComparer.Ordinal)
     {
         "AuditLog", "LoginAuditLog", "FieldGpsPing", "Notification", "SentReminder", "OutboundEmail", "OutboundSms", "PushSubscription", "AttendancePunch", "RefreshToken", "PasswordResetToken",
-        "Tenant", "TenantSubscription", "TenantModuleOverride", "SubscriptionPlan", "PlanModule", "Permission",
+        "Tenant", "TenantSubscription", "TenantModuleOverride", "SubscriptionPlan", "PlanModule", "Permission", "PlatformBroadcast",
     };
 
     private static readonly HashSet<string> NoiseFields = new(StringComparer.Ordinal)

@@ -21,7 +21,7 @@ public class RetrySmsCommandValidator : AbstractValidator<RetrySmsCommand>
 {
     public RetrySmsCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0).WithMessage(SmsMessages.NotFound);
+        RuleFor(x => x.Id).NotEmpty().WithMessage(SmsMessages.NotFound);
     }
 }
 

@@ -94,8 +94,8 @@ public sealed class BroadcastHandlers :
         await _broadcasts.AddAsync(broadcast, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
-        var names = tenants.ToDictionary(t => t.Id, t => t.Name);
-        return ApiResponse<BroadcastDto>.Success(BroadcastDto.From(broadcast, names),
+        var organizations = tenants.ToDictionary(t => t.Id, t => new BroadcastOrganizationDto(t.Uuid, t.Name));
+        return ApiResponse<BroadcastDto>.Success(BroadcastDto.From(broadcast, organizations),
             string.Format(CultureInfo.InvariantCulture, BroadcastMessages.SentFormat, admins.Count, reached.Count));
     }
 
@@ -114,8 +114,9 @@ public sealed class BroadcastHandlers :
     public async Task<ApiResponse<PagedResult<BroadcastDto>>> Handle(GetBroadcastsQuery request, CancellationToken cancellationToken)
     {
         var (items, total) = await _broadcasts.GetPagedAsync(request.PageNumber, request.PageSize, cancellationToken);
-        var names = await _broadcasts.GetTenantNamesAsync(items.SelectMany(b => b.TenantIds).Distinct().ToList(), cancellationToken);
-        var page = new PagedResult<BroadcastDto>(items.Select(b => BroadcastDto.From(b, names)).ToList(), total, request.PageNumber, request.PageSize);
+        var organizations = (await _broadcasts.GetTenantNamesAsync(items.SelectMany(b => b.TenantIds).Distinct().ToList(), cancellationToken))
+            .ToDictionary(t => t.Key, t => new BroadcastOrganizationDto(t.Value.Uuid, t.Value.Name));
+        var page = new PagedResult<BroadcastDto>(items.Select(b => BroadcastDto.From(b, organizations)).ToList(), total, request.PageNumber, request.PageSize);
         return ApiResponse<PagedResult<BroadcastDto>>.Success(page, BroadcastMessages.Loaded);
     }
 

@@ -46,8 +46,8 @@ public class TextMessagesController : ControllerBase
         => await _mediator.Send(query, cancellationToken);
 
     /// <summary>Sends a failed text again.</summary>
-    [HttpPost("{id:int}/retry")]
-    public async Task<ApiResponse<OutboundSmsDto>> Retry(int id, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/retry")]
+    public async Task<ApiResponse<OutboundSmsDto>> Retry(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RetrySmsCommand(id), cancellationToken);
 
     #endregion

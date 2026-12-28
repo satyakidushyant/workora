@@ -3,7 +3,7 @@ using Workora.Domain.Entities;
 namespace Workora.Domain.Interfaces;
 
 /// <summary>
-/// Filters of the audit log; every one is optional. <c>EntityId</c> is the internal key; <c>ExceptEntityNames</c> leaves kinds of record out.
+/// Filters of the audit log; every one is optional. <c>EntityId</c> is the internal key.
 /// </summary>
 public sealed record AuditLogFilter(
     DateTimeOffset? From = null,
@@ -13,8 +13,7 @@ public sealed record AuditLogFilter(
     string? Action = null,
     int? UserId = null,
     int? CompanyId = null,
-    string? Search = null,
-    IReadOnlyCollection<string>? ExceptEntityNames = null);
+    string? Search = null);
 
 /// <summary>
 /// Repository for the audit trail and sign-in history. Every read names the tenant; rows of other tenants and platform rows
@@ -31,7 +30,7 @@ public interface IAuditLogRepository : IRepository<AuditLog>
         CancellationToken cancellationToken = default);
 
     /// <summary>One of the tenant's entries.</summary>
-    Task<AuditLog?> GetAsync(int tenantId, int id, CancellationToken cancellationToken = default);
+    Task<AuditLog?> GetAsync(int tenantId, Guid uuid, CancellationToken cancellationToken = default);
 
     /// <summary>The record names, actions and people found in the tenant's audit log, for the filters.</summary>
     Task<(IReadOnlyList<string> EntityNames, IReadOnlyList<string> Actions, IReadOnlyList<(int Id, string Email)> Users)> GetOptionsAsync(

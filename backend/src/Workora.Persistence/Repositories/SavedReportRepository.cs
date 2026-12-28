@@ -26,8 +26,8 @@ public class SavedReportRepository : GenericRepository<SavedReport>, ISavedRepor
     }
 
     /// <inheritdoc />
-    public async Task<SavedReport?> GetInCompanyAsync(int companyId, int id, CancellationToken cancellationToken = default) =>
-        await _dbContext.Set<SavedReport>().FirstOrDefaultAsync(r => r.CompanyId == companyId && r.Id == id, cancellationToken);
+    public async Task<SavedReport?> GetInCompanyAsync(int companyId, Guid uuid, CancellationToken cancellationToken = default) =>
+        await _dbContext.Set<SavedReport>().FirstOrDefaultAsync(r => r.CompanyId == companyId && r.Uuid == uuid, cancellationToken);
 
     /// <inheritdoc />
     public async Task<bool> NameTakenAsync(int companyId, int ownerUserId, string name, int? exceptId, CancellationToken cancellationToken = default)

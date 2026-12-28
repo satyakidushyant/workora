@@ -10,7 +10,7 @@ public interface ISmsOutboxRepository : IRepository<OutboundSms>
     Task<List<OutboundSms>> GetDueAsync(DateTimeOffset now, int take, CancellationToken cancellationToken = default);
 
     /// <summary>One of a company's texts, tracked.</summary>
-    Task<OutboundSms?> GetForCompanyAsync(int id, int companyId, CancellationToken cancellationToken = default);
+    Task<OutboundSms?> GetForCompanyAsync(Guid uuid, int companyId, CancellationToken cancellationToken = default);
 
     /// <summary>A page of a company's texts, newest first.</summary>
     Task<(List<OutboundSms> Items, int Total)> GetPagedAsync(int companyId, SmsStatus? status, string? search, int pageNumber, int pageSize,

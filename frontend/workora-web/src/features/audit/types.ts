@@ -3,7 +3,7 @@ export interface AuditChange { field: string; old: string | null; new: string | 
 
 /** Who did what to which record, when and from where. */
 export interface AuditEntry {
-  id: number;
+  id: string;
   at: string;
   action: string;
   entityName: string;
@@ -35,7 +35,7 @@ export interface AuditQuery {
   pageSize?: number;
 }
 
-export interface SignIn { id: number; at: string; email: string; isSuccess: boolean; details: string | null; ipAddress: string; userAgent: string }
+export interface SignIn { id: string; at: string; email: string; isSuccess: boolean; details: string | null; ipAddress: string; userAgent: string }
 
 export interface SignInPage { items: SignIn[]; totalCount: number; pageNumber: number; pageSize: number; failed: number }
 
@@ -43,7 +43,7 @@ export interface SignInQuery { from?: string; to?: string; success?: boolean; se
 
 /** A month moved out of the live log into a zip of two CSV files (audit trail and sign-ins). */
 export interface AuditArchive {
-  id: number;
+  id: string;
   periodYear: number;
   periodMonth: number;
   /** "October 2024". */
