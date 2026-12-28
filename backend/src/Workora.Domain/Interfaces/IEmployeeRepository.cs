@@ -122,6 +122,9 @@ public interface IEmployeeRepository : IRepository<Employee>
     /// </summary>
     Task<Employee?> GetByCodeAsync(string employeeCode, CancellationToken cancellationToken = default);
 
+    /// <summary>Which of the given employees have a PAN on file.</summary>
+    Task<IReadOnlySet<int>> GetIdsWithPanAsync(IReadOnlyCollection<int> employeeIds, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Tells which of the given statutory numbers another employee of the tenant already uses.
     /// </summary>

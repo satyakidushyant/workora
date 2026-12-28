@@ -71,8 +71,20 @@ export interface Payslip {
   isOffCycle?: boolean;
 }
 
+/** Someone taxed at 20% in a run because no PAN was on file when it was calculated. */
+export interface NoPanTax {
+  employeeId: string;
+  employeeCode: string;
+  employeeName: string;
+  tax: number;
+  /** A PAN has been added since; calculating again uses the normal tax. */
+  panAdded: boolean;
+}
+
 export interface PayrollRunDetail extends Omit<PayrollRun, 'totalEmployees'> {
   payslips: Payslip[];
+  /** Filled only while the run waits for approval. */
+  taxedWithoutPan: NoPanTax[];
 }
 
 export interface SalaryComponent {

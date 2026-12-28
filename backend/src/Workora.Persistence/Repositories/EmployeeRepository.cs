@@ -227,6 +227,13 @@ public class EmployeeRepository : GenericRepository<Employee>, IEmployeeReposito
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlySet<int>> GetIdsWithPanAsync(IReadOnlyCollection<int> employeeIds, CancellationToken cancellationToken = default) =>
+        await _dbContext.Employees.AsNoTracking()
+            .Where(e => employeeIds.Contains(e.Id) && e.Pan != null)
+            .Select(e => e.Id)
+            .ToHashSetAsync(cancellationToken);
+
+    /// <inheritdoc />
     public async Task<(bool Pan, bool Uan, bool EsicNumber)> GetStatutoryIdClashesAsync(
         int excludeEmployeeId, string? pan, string? uan, string? esicNumber, CancellationToken cancellationToken = default)
     {

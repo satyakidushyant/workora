@@ -17,6 +17,7 @@ import { ApiError } from '@workora/shared/lib/api-error';
 import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
+import { NoPanAlert } from '@/features/payroll/components/no-pan-alert';
 import { PayrollStatusBadge } from '@/features/payroll/components/payroll-status';
 import { PayslipModal } from '@/features/payroll/components/payslip-modal';
 import { disbursementCsv, formatMoney, payDaysText, periodLabel } from '@/features/payroll/format';
@@ -50,6 +51,7 @@ function RunDetail({ id }: { id: string }) {
   const canDisburse = useHasPermission(Permissions.PayrollDisburse);
   const canManage = useHasPermission(Permissions.PayrollManage);
   const canExport = useHasPermission(Permissions.PayrollExport);
+  const canOpenEmployees = useHasPermission(Permissions.EmployeesView);
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState<Payslip | null>(null);
   const [action, setAction] = useState<Action>(null);
@@ -113,14 +115,15 @@ function RunDetail({ id }: { id: string }) {
   // With approval levels, approving signs the level waiting; only the last signature approves the run.
   const waiting = approvals?.waiting ?? null;
   const after = approvals ? levelAfterWaiting(approvals.steps) : null;
+  const noPan = run.taxedWithoutPan?.length ? PayrollMessages.NoPanApprove(run.taxedWithoutPan.length) : '';
   const confirm = {
     approve: waiting && after ? {
       title: PayrollApprovalMessages.SignTitle(waiting, period), label: PayrollApprovalMessages.ApproveAs(waiting),
-      description: PayrollApprovalMessages.SignDescription(after),
+      description: PayrollApprovalMessages.SignDescription(after) + noPan,
       run: () => svc.approve(run.id).then(() => toast.success(PayrollApprovalMessages.SignedToast(waiting))),
     } : {
       title: `Approve payroll for ${period}?`, label: waiting ? PayrollApprovalMessages.ApproveAs(waiting) : 'Approve',
-      description: 'Employees can see their payslips once payroll is approved. To change anything afterwards, cancel the run and calculate it again.',
+      description: 'Employees can see their payslips once payroll is approved. To change anything afterwards, cancel the run and calculate it again.' + noPan,
       run: () => svc.approve(run.id).then(() => toast.success(PayrollMessages.PayrollApproved)),
     },
     disburse: {
@@ -188,6 +191,7 @@ function RunDetail({ id }: { id: string }) {
             They were employed this month but have no salary assigned, so they got no payslip. Set their salary on their employee profile, then calculate again.
           </Alert>
         )}
+        <NoPanAlert people={run.taxedWithoutPan} canOpen={canOpenEmployees} />
         {canApprove && s === 2 && approvals?.cannotApproveReason && <Alert tone="info" title={approvals.cannotApproveReason} />}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Payslips" value={run.payslips.length} />

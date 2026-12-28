@@ -57,6 +57,7 @@ public class PayrollMappingProfile : Profile
             .ForCtorParam(nameof(PayrollRunDetailDto.BranchId), opt => opt.MapFrom(_ => (Guid?)null))
             .ForCtorParam(nameof(PayrollRunDetailDto.BranchName), opt => opt.MapFrom(s => s.Branch != null ? s.Branch.Name : null))
             .ForMember(d => d.Payslips, opt => opt.MapFrom(s => s.Payslips))
+            .ForMember(d => d.TaxedWithoutPan, opt => opt.Ignore())
             .ForMember(d => d.EmployeesWithoutSalary, opt => opt.Ignore());
     }
 }
