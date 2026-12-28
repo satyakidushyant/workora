@@ -7,8 +7,10 @@ import { use } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { TicketActionButtons } from '@/features/helpdesk/components/ticket-actions';
 import { TicketPriorityBadge, TicketStatusBadge } from '@/features/helpdesk/components/ticket-badges';
@@ -17,7 +19,7 @@ import { nextStep } from '@/features/helpdesk/format';
 import { useTicket } from '@/features/helpdesk/hooks/useHelpdesk';
 import { TicketCategory } from '@/features/helpdesk/types';
 
-function TicketPage({ id }: { id: number }) {
+function TicketPage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useTicket(id);
   const fromMine = useSearchParams().get('from') === 'my';
   const isAgent = useHasPermission(Permissions.HelpdeskManage);
@@ -78,5 +80,7 @@ function TicketPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.HelpdeskView}><TicketPage id={Number(id)} /></RequirePermission>;
+  const isAgent = useHasPermission(Permissions.HelpdeskManage);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={isAgent ? '/app/helpdesk' : '/app/my/helpdesk'} listLabel={isAgent ? 'Helpdesk' : 'My tickets'} />;
+  return <RequirePermission permission={Permissions.HelpdeskView}><TicketPage id={id} /></RequirePermission>;
 }

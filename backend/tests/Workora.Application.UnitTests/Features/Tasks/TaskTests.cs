@@ -3,6 +3,7 @@ using Workora.Application.Features.Tasks.Commands;
 using Workora.Application.Features.Tasks.Common;
 using Workora.Application.Features.Tasks.DTOs;
 using Workora.Application.Features.Tasks.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -112,9 +113,9 @@ public class TaskTests
     public void Sending_back_needs_a_reason()
     {
         var v = new MoveTaskCommandValidator();
-        v.Validate(new MoveTaskCommand(1, TaskMove.SendBack, " ")).IsValid.Should().BeFalse();
-        v.Validate(new MoveTaskCommand(1, TaskMove.SendBack, "Add the totals")).IsValid.Should().BeTrue();
-        v.Validate(new MoveTaskCommand(1, TaskMove.Start, null)).IsValid.Should().BeTrue();
+        v.Validate(new MoveTaskCommand(FakeEntityIdResolver.Uuid(1), TaskMove.SendBack, " ")).IsValid.Should().BeFalse();
+        v.Validate(new MoveTaskCommand(FakeEntityIdResolver.Uuid(1), TaskMove.SendBack, "Add the totals")).IsValid.Should().BeTrue();
+        v.Validate(new MoveTaskCommand(FakeEntityIdResolver.Uuid(1), TaskMove.Start, null)).IsValid.Should().BeTrue();
     }
 
     private static Employee Employee(int id, int? managerId)

@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Training.Commands;
 
 /// <summary>Records whether an employee completed a program, with an optional score.</summary>
-public record RecordTrainingOutcomeCommand(int EnrollmentId, bool Completed, int? Score) : IRequest<ApiResponse<TrainingProgramDetailDto>>;
+public record RecordTrainingOutcomeCommand(Guid EnrollmentId, bool Completed, int? Score) : IRequest<ApiResponse<TrainingProgramDetailDto>>;

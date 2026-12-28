@@ -21,7 +21,7 @@ const fields = ['firstName', 'lastName', 'email', 'phone', 'source', 'resumeUrl'
 export function CandidateModal({ open, onOpenChange, jobId, candidate, onSaved }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  jobId: number;
+  jobId: string;
   candidate?: Candidate;
   onSaved?: (d: CandidateDetail) => void;
 }) {

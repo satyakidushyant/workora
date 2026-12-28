@@ -6,4 +6,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Recruitment.Commands;
 
 /// <summary>Opens, pauses, closes or reopens a job posting.</summary>
-public record MoveJobPostingCommand(int Id, JobMove Move) : IRequest<ApiResponse<JobDetailDto>>;
+public record MoveJobPostingCommand(Guid Id, JobMove Move) : IRequest<ApiResponse<JobDetailDto>>;

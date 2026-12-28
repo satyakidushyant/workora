@@ -16,20 +16,20 @@ const clean = (v: AssetInput) => ({
 /** Assets of the active company. */
 export const assetsService = {
   list: async (q: AssetQuery) => unwrap(await api.get<ApiResponse<AssetPage>>(base, { params: q })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<AssetDetail>>(`${base}/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<AssetDetail>>(`${base}/${id}`)),
   categories: async () => unwrap(await api.get<ApiResponse<string[]>>(`${base}/categories`)),
   mine: async () => unwrap(await api.get<ApiResponse<MyAsset[]>>(`${base}/me`)),
   create: async (v: AssetInput) => unwrap(await api.post<ApiResponse<AssetDetail>>(base, clean(v), silent)),
-  update: async (id: number, v: AssetInput) => unwrap(await api.put<ApiResponse<AssetDetail>>(`${base}/${id}`, clean(v), silent)),
-  assign: async (id: number, v: { employeeId: string; assignedDate: string; notes?: string }) =>
+  update: async (id: string, v: AssetInput) => unwrap(await api.put<ApiResponse<AssetDetail>>(`${base}/${id}`, clean(v), silent)),
+  assign: async (id: string, v: { employeeId: string; assignedDate: string; notes?: string }) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/assign`, { ...v, notes: v.notes || null }, silent)),
-  takeBack: async (id: number, v: { returnedDate: string; condition?: string; needsRepair: boolean }) =>
+  takeBack: async (id: string, v: { returnedDate: string; condition?: string; needsRepair: boolean }) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/return`, { ...v, condition: v.condition || null }, silent)),
-  sendToRepair: async (id: number, v: SendToRepairInput) =>
+  sendToRepair: async (id: string, v: SendToRepairInput) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/repair`, { ...v, vendor: v.vendor || null }, silent)),
-  repaired: async (id: number, v: RepairedInput) =>
+  repaired: async (id: string, v: RepairedInput) =>
     unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/repaired`,
       { ...v, vendor: v.vendor || null, cost: v.cost ?? null, notes: v.notes || null }, silent)),
-  retire: async (id: number) => unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/retire`, null, silent)),
+  retire: async (id: string) => unwrap(await api.post<ApiResponse<AssetDetail>>(`${base}/${id}/retire`, null, silent)),
   repairs: async (q: AssetRepairQuery) => unwrap(await api.get<ApiResponse<AssetRepairLog>>(`${base}/repairs`, { params: q })),
 };

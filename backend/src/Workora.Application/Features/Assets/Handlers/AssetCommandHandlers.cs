@@ -95,7 +95,7 @@ public class AssetCommandHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(UpdateAssetCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
@@ -111,7 +111,7 @@ public class AssetCommandHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(AssignAssetCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
@@ -141,7 +141,7 @@ public class AssetCommandHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(ReturnAssetCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
@@ -165,7 +165,7 @@ public class AssetCommandHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(SendAssetToRepairCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
@@ -189,7 +189,7 @@ public class AssetCommandHandlers :
 
     public async Task<ApiResponse<AssetDetailDto>> Handle(CompleteAssetRepairCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);
@@ -211,7 +211,7 @@ public class AssetCommandHandlers :
 
     public async Task<ApiResponse<AssetDetailDto>> Handle(RetireAssetCommand request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         if (asset == null)
         {
             return ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound);

@@ -50,7 +50,7 @@ public class AssetQueryHandlers :
     /// <inheritdoc />
     public async Task<ApiResponse<AssetDetailDto>> Handle(GetAssetQuery request, CancellationToken cancellationToken)
     {
-        var asset = await _assets.GetWithAssignmentsAsync(request.Id, cancellationToken);
+        var asset = await _assets.GetWithAssignmentsAsync(await _ids.IdOrNoMatchAsync<Asset>(request.Id, cancellationToken), cancellationToken);
         return asset == null
             ? ApiResponse<AssetDetailDto>.Fail(AssetMessages.NotFound)
             : ApiResponse<AssetDetailDto>.Success(AssetDetailDto.From(asset));

@@ -10,7 +10,7 @@ public class AddCandidateCommandValidator : AbstractValidator<AddCandidateComman
     /// <summary>Initializes a new instance of the <see cref="AddCandidateCommandValidator"/> class.</summary>
     public AddCandidateCommandValidator()
     {
-        RuleFor(x => x.JobPostingId).GreaterThan(0).WithMessage(RecruitmentMessages.ValidJobPostingIDIsRequired);
+        RuleFor(x => x.JobPostingId).NotEmpty().WithMessage(RecruitmentMessages.ValidJobPostingIDIsRequired);
         RuleFor(x => x.FirstName).NotEmpty().WithMessage(RecruitmentMessages.FirstNameIsRequired).MaximumLength(100).WithMessage(RecruitmentMessages.TextTooLong);
         RuleFor(x => x.LastName).NotEmpty().WithMessage(RecruitmentMessages.LastNameIsRequired).MaximumLength(100).WithMessage(RecruitmentMessages.TextTooLong);
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(255).WithMessage(RecruitmentMessages.ValidEmailIsRequired);

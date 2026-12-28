@@ -9,17 +9,17 @@ export function usePolicies(q: PolicyQuery) {
   return useSWR(keys.policies(company, q), () => svc.list(q), { keepPreviousData: true });
 }
 
-export function usePolicy(id: number) {
+export function usePolicy(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.policy(company, id), () => svc.get(id));
 }
 
-export function usePolicyAcknowledgments(id: number, q: PolicyAckQuery, enabled: boolean) {
+export function usePolicyAcknowledgments(id: string, q: PolicyAckQuery, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.policyAcknowledgments(company, id, q) : null, () => svc.acknowledgments(id, q), { keepPreviousData: true });
 }
 
-export function usePolicyVersion(id: number, versionId: number | null) {
+export function usePolicyVersion(id: string, versionId: string | null) {
   const company = useActiveCompanyUuid();
   return useSWR(versionId != null ? keys.policyVersion(company, id, versionId) : null, () => svc.version(id, versionId!));
 }

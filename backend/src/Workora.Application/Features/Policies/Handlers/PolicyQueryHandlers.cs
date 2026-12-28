@@ -71,7 +71,7 @@ public class PolicyQueryHandlers :
     public async Task<ApiResponse<PolicyDetailDto>> Handle(GetPolicyQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var policy = await _policies.GetDetailAsync(request.Id, cancellationToken);
+        var policy = await _policies.GetDetailAsync(await _ids.IdOrNoMatchAsync<Policy>(request.Id, cancellationToken), cancellationToken);
         if (policy == null || !actor.CanSee(policy)) return ApiResponse<PolicyDetailDto>.Fail(PolicyMessages.NotFound);
         return ApiResponse<PolicyDetailDto>.Success(await _views.DetailAsync(policy, actor, cancellationToken));
     }
@@ -80,8 +80,8 @@ public class PolicyQueryHandlers :
     public async Task<ApiResponse<PolicyVersionDto>> Handle(GetPolicyVersionQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var version = await _policies.GetVersionAsync(request.VersionId, cancellationToken);
-        var visible = version != null && version.PolicyId == request.Id && actor.CanSee(version.Policy) && (version.IsPublished || actor.CanManage);
+        var version = await _policies.GetVersionAsync(await _ids.IdOrNoMatchAsync<PolicyVersion>(request.VersionId, cancellationToken), cancellationToken);
+        var visible = version != null && version.Policy.Uuid == request.Id && actor.CanSee(version.Policy) && (version.IsPublished || actor.CanManage);
         return visible
             ? ApiResponse<PolicyVersionDto>.Success(PolicyVersionDto.From(version!))
             : ApiResponse<PolicyVersionDto>.Fail(PolicyMessages.VersionNotFound);
@@ -91,7 +91,7 @@ public class PolicyQueryHandlers :
     public async Task<ApiResponse<PolicyFile>> Handle(GetPolicyFileQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var version = await _policies.GetVersionAsync(request.VersionId, cancellationToken);
+        var version = await _policies.GetVersionAsync(await _ids.IdOrNoMatchAsync<PolicyVersion>(request.VersionId, cancellationToken), cancellationToken);
         var visible = version?.FileKey != null && actor.CanSee(version.Policy) && (version.IsPublished || actor.CanManage);
         if (!visible) return ApiResponse<PolicyFile>.Fail(PolicyMessages.VersionNotFound);
 
@@ -105,7 +105,7 @@ public class PolicyQueryHandlers :
     public async Task<ApiResponse<PolicyAcknowledgmentPageDto>> Handle(GetPolicyAcknowledgmentsQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var policy = await _policies.GetDetailAsync(request.Id, cancellationToken);
+        var policy = await _policies.GetDetailAsync(await _ids.IdOrNoMatchAsync<Policy>(request.Id, cancellationToken), cancellationToken);
         if (policy == null || !actor.CanManage) return ApiResponse<PolicyAcknowledgmentPageDto>.Fail(PolicyMessages.NotFound);
         var current = policy.Current;
         if (current == null || !policy.RequiresAcknowledgment) return ApiResponse<PolicyAcknowledgmentPageDto>.Fail(PolicyMessages.NoAcknowledgmentNeeded);

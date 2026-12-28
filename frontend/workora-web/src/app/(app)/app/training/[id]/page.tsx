@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { use } from 'react';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { todayIst } from '@/features/onboarding/format';
 import { ProgramStatusBadge } from '@/features/training/components/badges';
@@ -16,7 +18,7 @@ import { durationLabel, ratingLabel, seatsLabel, whenLabel } from '@/features/tr
 import { useTrainingProgram } from '@/features/training/hooks/useTraining';
 import { TrainingCategory, TrainingEnrollmentStatus, TrainingMode } from '@/features/training/types';
 
-function ProgramPage({ id }: { id: number }) {
+function ProgramPage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useTrainingProgram(id);
   const canManage = useHasPermission(Permissions.TrainingManage);
   const canViewEmployees = useHasPermission(Permissions.EmployeesView);
@@ -82,6 +84,8 @@ function ProgramPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const canManage = useHasPermission(Permissions.TrainingManage);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={canManage ? '/app/training' : '/app/my/training'} listLabel={canManage ? 'Training' : 'My training'} />;
   // No permission gate: employees open programs they are in or can sign up for; the server decides who may see it.
-  return <ProgramPage id={Number(id)} />;
+  return <ProgramPage id={id} />;
 }

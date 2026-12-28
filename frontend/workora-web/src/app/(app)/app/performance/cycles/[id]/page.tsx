@@ -11,8 +11,10 @@ import { Card, PageHeader } from '@workora/shared/components/ui/card';
 import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { DataTable, type Column } from '@workora/shared/components/ui/data-table';
 import { EmptyState, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { CycleFormModal } from '@/features/performance/components/cycle-form-modal';
@@ -25,7 +27,7 @@ import { PerformanceMessages } from '@/features/performance/messages';
 
 type Dialog = 'edit' | 'everyone' | 'one' | 'close' | null;
 
-function CycleDetail({ id }: { id: number }) {
+function CycleDetail({ id }: { id: string }) {
   const router = useRouter();
   const { data, error, isLoading, mutate } = useCycle(id);
   const refresh = useRefreshPerformance();
@@ -118,5 +120,6 @@ function CycleDetail({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.PerformanceManage}><CycleDetail id={Number(id)} /></RequirePermission>;
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/performance/cycles" listLabel="Review cycles" />;
+  return <RequirePermission permission={Permissions.PerformanceManage}><CycleDetail id={id} /></RequirePermission>;
 }

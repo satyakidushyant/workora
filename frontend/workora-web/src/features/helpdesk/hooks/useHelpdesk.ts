@@ -14,7 +14,7 @@ export function useMyTickets(view: MyTicketsView) {
   return useSWR(keys.myTickets(company, view), () => svc.mine(view));
 }
 
-export function useTicket(id: number) {
+export function useTicket(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.ticket(company, id), () => svc.get(id));
 }

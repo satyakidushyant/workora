@@ -9,7 +9,7 @@ import { policyService as svc } from '../services/policy.service';
 import type { PolicyVersion } from '../types';
 
 /** Opens a version's file in a new tab. */
-export function PolicyFileLink({ versionId, fileName, fileSizeBytes }: { versionId: number; fileName: string; fileSizeBytes?: number | null }) {
+export function PolicyFileLink({ versionId, fileName, fileSizeBytes }: { versionId: string; fileName: string; fileSizeBytes?: number | null }) {
   const [opening, setOpening] = useState(false);
   const open = async () => {
     setOpening(true);

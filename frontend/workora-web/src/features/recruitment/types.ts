@@ -32,7 +32,7 @@ export interface StageCounts {
 }
 
 export interface Job {
-  id: number;
+  id: string;
   title: string;
   departmentId: string;
   departmentName: string;
@@ -58,8 +58,8 @@ export interface Page<T> { items: T[]; totalCount: number; pageNumber: number; p
 export interface JobPage extends Page<Job> { counts: RecruitmentCounts }
 
 export interface Candidate {
-  id: number;
-  jobPostingId: number;
+  id: string;
+  jobPostingId: string;
   jobTitle: string;
   firstName: string;
   lastName: string;
@@ -81,7 +81,7 @@ export interface Candidate {
 export interface JobDetail { job: Job; candidates: Candidate[] }
 
 export interface Interview {
-  id: number;
+  id: string;
   round: number;
   interviewerId: string;
   interviewerName: string;
@@ -97,7 +97,7 @@ export interface Interview {
 
 export interface MyInterview {
   interview: Interview;
-  candidateId: number;
+  candidateId: string;
   candidateName: string;
   jobTitle: string;
   stage: CandidateStageCode;
@@ -105,8 +105,8 @@ export interface MyInterview {
 }
 
 export interface Offer {
-  id: number;
-  candidateId: number;
+  id: string;
+  candidateId: string;
   candidateName: string;
   jobTitle: string;
   designationId: string | null;
@@ -124,7 +124,7 @@ export interface Offer {
 }
 
 export interface CandidateNote {
-  id: number;
+  id: string;
   /** 1 note, 2 activity line. */
   kind: 1 | 2;
   authorName: string;
@@ -157,7 +157,7 @@ export interface OfferLetter {
 }
 
 export interface JobQuery { pageNumber: number; pageSize: number; status?: JobStatusCode; departmentId?: string; searchTerm?: string }
-export interface CandidateQuery { pageNumber: number; pageSize: number; jobPostingId?: number; stage?: CandidateStageCode; activeOnly?: boolean; searchTerm?: string }
+export interface CandidateQuery { pageNumber: number; pageSize: number; jobPostingId?: string; stage?: CandidateStageCode; activeOnly?: boolean; searchTerm?: string }
 export interface OfferQuery { pageNumber: number; pageSize: number; status?: OfferStatusCode; searchTerm?: string }
 
 export interface JobInput {

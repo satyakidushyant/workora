@@ -110,41 +110,41 @@ public class AssetRepairTests
     public async Task Sending_checks_the_status_and_the_day()
     {
         var h = Handlers();
-        (await h.Handle(new SendAssetToRepairCommand(1, Today.AddDays(1), "Fan", null), default))
+        (await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today.AddDays(1), "Fan", null), default))
             .Errors!.Single().Field.Should().Be("sentDate");
 
         _laptop.AssignTo(5, new DateOnly(2026, 2, 1), null, 9);
-        (await h.Handle(new SendAssetToRepairCommand(1, Today, "Fan", null), default)).Message.Should().Contain("Take it back first");
+        (await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "Fan", null), default)).Message.Should().Contain("Take it back first");
         _laptop.TakeBack(new DateOnly(2026, 6, 10), null, false, 9);
 
-        var early = await h.Handle(new SendAssetToRepairCommand(1, new DateOnly(2026, 6, 9), "Fan", null), default);
+        var early = await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 6, 9), "Fan", null), default);
         early.IsSuccess.Should().BeFalse();
         early.Errors!.Single().Field.Should().Be("sentDate");
 
-        var ok = await h.Handle(new SendAssetToRepairCommand(1, new DateOnly(2026, 6, 10), "Fan", "iCare"), default);
+        var ok = await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 6, 10), "Fan", "iCare"), default);
         ok.IsSuccess.Should().BeTrue();
         ok.Data!.Repairs.Single().Vendor.Should().Be("iCare");
         _unitOfWork.Verify(u => u.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
 
-        (await h.Handle(new SendAssetToRepairCommand(1, Today, "Again", null), default)).Message.Should().Be(AssetMessages.ThisAssetIsInRepair);
+        (await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "Again", null), default)).Message.Should().Be(AssetMessages.ThisAssetIsInRepair);
     }
 
     [Fact]
     public async Task Coming_back_cannot_be_before_it_went()
     {
         var h = Handlers();
-        (await h.Handle(new CompleteAssetRepairCommand(1, Today, null, null, null), default)).Message.Should().Be(AssetMessages.AssetIsNotInRepair);
+        (await h.Handle(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, null, null, null), default)).Message.Should().Be(AssetMessages.AssetIsNotInRepair);
 
         _laptop.SendToRepair(new DateOnly(2026, 6, 10), "Fan", null, 9);
-        var early = await h.Handle(new CompleteAssetRepairCommand(1, new DateOnly(2026, 6, 9), null, 100m, null), default);
+        var early = await h.Handle(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 6, 9), null, 100m, null), default);
         early.Errors!.Single().Field.Should().Be("returnedDate");
 
-        var ok = await h.Handle(new CompleteAssetRepairCommand(1, Today, "iCare", 1200m, "Fan replaced"), default);
+        var ok = await h.Handle(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "iCare", 1200m, "Fan replaced"), default);
         ok.IsSuccess.Should().BeTrue();
         ok.Data!.RepairCost.Should().Be(1200m);
         ok.Data.Asset.Status.Should().Be(AssetStatus.Available);
 
-        var again = await h.Handle(new SendAssetToRepairCommand(1, new DateOnly(2026, 6, 14), "Fan", null), default);
+        var again = await h.Handle(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 6, 14), "Fan", null), default);
         again.Errors!.Single().Field.Should().Be("sentDate");
     }
 
@@ -171,15 +171,15 @@ public class AssetRepairTests
     public void Validators_need_an_issue_and_a_sane_cost()
     {
         var send = new SendAssetToRepairCommandValidator();
-        send.Validate(new SendAssetToRepairCommand(1, Today, "  ", null)).IsValid.Should().BeFalse();
-        send.Validate(new SendAssetToRepairCommand(1, Today, "Fan", new string('x', 151))).IsValid.Should().BeFalse();
-        send.Validate(new SendAssetToRepairCommand(1, Today, "Fan", null)).IsValid.Should().BeTrue();
+        send.Validate(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "  ", null)).IsValid.Should().BeFalse();
+        send.Validate(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "Fan", new string('x', 151))).IsValid.Should().BeFalse();
+        send.Validate(new SendAssetToRepairCommand(FakeEntityIdResolver.Uuid(1), Today, "Fan", null)).IsValid.Should().BeTrue();
 
         var back = new CompleteAssetRepairCommandValidator();
-        back.Validate(new CompleteAssetRepairCommand(1, Today, null, -1m, null)).IsValid.Should().BeFalse();
-        back.Validate(new CompleteAssetRepairCommand(1, Today, null, 100_000_001m, null)).IsValid.Should().BeFalse();
-        back.Validate(new CompleteAssetRepairCommand(1, Today, null, 0m, null)).IsValid.Should().BeTrue();
-        back.Validate(new CompleteAssetRepairCommand(1, Today, null, null, null)).IsValid.Should().BeTrue();
+        back.Validate(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, null, -1m, null)).IsValid.Should().BeFalse();
+        back.Validate(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, null, 100_000_001m, null)).IsValid.Should().BeFalse();
+        back.Validate(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, null, 0m, null)).IsValid.Should().BeTrue();
+        back.Validate(new CompleteAssetRepairCommand(FakeEntityIdResolver.Uuid(1), Today, null, null, null)).IsValid.Should().BeTrue();
 
         new GetAssetRepairsQueryValidator().Validate(new GetAssetRepairsQuery(null, false, 1999)).IsValid.Should().BeFalse();
     }

@@ -12,9 +12,9 @@ import type { EmployeeExit } from '../types';
 /** The clearance steps; a step the caller may tick has a checkbox. */
 export function ExitChecklist({ exit }: { exit: EmployeeExit }) {
   const refresh = useRefreshExits();
-  const [busy, setBusy] = useState<number | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const toggle = async (itemId: number, done: boolean) => {
+  const toggle = async (itemId: string, done: boolean) => {
     setBusy(itemId);
     try {
       await svc.markItem(exit.id, itemId, done);

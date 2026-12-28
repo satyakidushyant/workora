@@ -50,9 +50,9 @@ public class CycleHandlers :
     private static ApiResponse<CycleDetailDto> FieldFail(string field, string message) =>
         ApiResponse<CycleDetailDto>.Fail(message, new List<FieldError> { new(field, message) });
 
-    private async Task<PerformanceCycle?> CycleAsync(int id, CancellationToken cancellationToken)
+    private async Task<PerformanceCycle?> CycleAsync(Guid id, CancellationToken cancellationToken)
     {
-        var cycle = await _repo.GetCycleAsync(id, cancellationToken);
+        var cycle = await _repo.GetCycleAsync(await _ids.IdOrNoMatchAsync<PerformanceCycle>(id, cancellationToken), cancellationToken);
         return cycle != null && cycle.CompanyId == CompanyId() ? cycle : null;
     }
 

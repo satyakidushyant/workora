@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Performance.Commands;
 
 /// <summary>Drops a goal.</summary>
-public record CancelGoalCommand(int Id) : IRequest<ApiResponse<GoalDto>>;
+public record CancelGoalCommand(Guid Id) : IRequest<ApiResponse<GoalDto>>;

@@ -92,7 +92,7 @@ public class TaskCommandHandlers :
         task.AddComment(TaskCommentKind.Activity, actor.UserId, actor.Name,
             employee.Id == actor.EmployeeId ? TaskMessages.CreatedTask : string.Format(TaskMessages.CreatedTaskForFormat, NameOf(employee)), _clock.UtcNow);
         await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id),
-            NotificationTexts.TaskAssigned(actor.Name, task.Title, task.DueDate, task.Id), cancellationToken);
+            NotificationTexts.TaskAssigned(actor.Name, task.Title, task.DueDate, task.Uuid), cancellationToken);
         return await SavedAsync(task, actor, TaskMessages.Created, cancellationToken);
     }
 
@@ -100,7 +100,7 @@ public class TaskCommandHandlers :
     public async Task<ApiResponse<TaskDetailDto>> Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
+        var task = await _tasks.GetDetailAsync(await _ids.IdOrNoMatchAsync<TaskItem>(request.Id, cancellationToken), cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
         if (!actor.Actions(task).Edit)
@@ -119,7 +119,7 @@ public class TaskCommandHandlers :
             task.Reassign(employee.Id);
             changes.Add($"gave it to {NameOf(employee)}");
             await _notifier.NotifyAsync(NotificationRecipients.Employees(employee.Id),
-                NotificationTexts.TaskAssigned(actor.Name, request.Title.Trim(), request.DueDate, task.Id), cancellationToken);
+                NotificationTexts.TaskAssigned(actor.Name, request.Title.Trim(), request.DueDate, task.Uuid), cancellationToken);
         }
 
         if (request.DueDate != task.DueDate) changes.Add($"moved the due date to {request.DueDate:dd MMM yyyy}");
@@ -139,7 +139,7 @@ public class TaskCommandHandlers :
     public async Task<ApiResponse<TaskDetailDto>> Handle(MoveTaskCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
+        var task = await _tasks.GetDetailAsync(await _ids.IdOrNoMatchAsync<TaskItem>(request.Id, cancellationToken), cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
 
@@ -168,7 +168,7 @@ public class TaskCommandHandlers :
     public async Task<ApiResponse<TaskDetailDto>> Handle(AddTaskCommentCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
+        var task = await _tasks.GetDetailAsync(await _ids.IdOrNoMatchAsync<TaskItem>(request.Id, cancellationToken), cancellationToken);
         if (task == null || !actor.CanSee(task))
             return ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound);
 

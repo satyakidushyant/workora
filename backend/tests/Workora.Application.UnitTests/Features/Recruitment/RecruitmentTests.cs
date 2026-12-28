@@ -3,6 +3,7 @@ using Workora.Application.Features.Recruitment.Commands;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.Recruitment.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -105,7 +106,7 @@ public class RecruitmentTests
         mine.Invoking(x => x.Cancel()).Should().Throw<DomainException>();
 
         var detail = CandidateDetailDto.From(c, null, Interviewer, Now);
-        detail.Interviews.Should().ContainSingle(i => i.Id == mine.Id);
+        detail.Interviews.Should().ContainSingle(i => i.Id == mine.Uuid);
         detail.Offers.Should().BeEmpty();
         detail.Notes.Should().BeEmpty();
     }
@@ -196,10 +197,10 @@ public class RecruitmentTests
     [Fact]
     public void Validators_need_a_reject_reason_and_a_web_resume_link()
     {
-        new MoveCandidateCommandValidator().Validate(new MoveCandidateCommand(1, CandidateMove.Reject, " ")).IsValid.Should().BeFalse();
-        new MoveCandidateCommandValidator().Validate(new MoveCandidateCommand(1, CandidateMove.Withdraw, null)).IsValid.Should().BeTrue();
-        new AddCandidateCommandValidator().Validate(new AddCandidateCommand(1, "A", "R", "a@x.com", null, null, "javascript:alert(1)")).IsValid.Should().BeFalse();
-        new AddCandidateCommandValidator().Validate(new AddCandidateCommand(1, "A", "R", "a@x.com", null, null, "https://cv.example.com/a")).IsValid.Should().BeTrue();
-        new SubmitInterviewFeedbackCommandValidator().Validate(new SubmitInterviewFeedbackCommand(1, InterviewResult.Passed, 0, "x")).IsValid.Should().BeFalse();
+        new MoveCandidateCommandValidator().Validate(new MoveCandidateCommand(FakeEntityIdResolver.Uuid(1), CandidateMove.Reject, " ")).IsValid.Should().BeFalse();
+        new MoveCandidateCommandValidator().Validate(new MoveCandidateCommand(FakeEntityIdResolver.Uuid(1), CandidateMove.Withdraw, null)).IsValid.Should().BeTrue();
+        new AddCandidateCommandValidator().Validate(new AddCandidateCommand(FakeEntityIdResolver.Uuid(1), "A", "R", "a@x.com", null, null, "javascript:alert(1)")).IsValid.Should().BeFalse();
+        new AddCandidateCommandValidator().Validate(new AddCandidateCommand(FakeEntityIdResolver.Uuid(1), "A", "R", "a@x.com", null, null, "https://cv.example.com/a")).IsValid.Should().BeTrue();
+        new SubmitInterviewFeedbackCommandValidator().Validate(new SubmitInterviewFeedbackCommand(FakeEntityIdResolver.Uuid(1), InterviewResult.Passed, 0, "x")).IsValid.Should().BeFalse();
     }
 }

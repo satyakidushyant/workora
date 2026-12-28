@@ -52,8 +52,9 @@ public class NotificationTextsTests
     [Fact]
     public void Task_and_ticket_texts_link_to_the_item()
     {
-        NotificationTexts.TaskAssigned("Ravi Kumar", "Send the report", Start, 42).ActionUrl.Should().Be("/app/tasks/42");
-        NotificationTexts.TicketAssigned("HD-0007", "Laptop is slow", 7).ActionUrl.Should().Be("/app/helpdesk/7");
+        var id = Guid.NewGuid();
+        NotificationTexts.TaskAssigned("Ravi Kumar", "Send the report", Start, id).ActionUrl.Should().Be($"/app/tasks/{id}");
+        NotificationTexts.TicketAssigned("HD-0007", "Laptop is slow", id).ActionUrl.Should().Be($"/app/helpdesk/{id}");
         NotificationTexts.TicketResolved("HD-0007", "Laptop is slow").ActionUrl.Should().Be(NotificationLimits.MyTicketsUrl);
     }
 

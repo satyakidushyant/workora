@@ -9,7 +9,7 @@ export function useJobs(q: JobQuery) {
   return useSWR(keys.jobs(company, q), () => svc.jobs(q), { keepPreviousData: true });
 }
 
-export function useJob(id: number) {
+export function useJob(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.job(company, id), () => svc.job(id));
 }
@@ -19,7 +19,7 @@ export function useCandidates(q: CandidateQuery) {
   return useSWR(keys.candidates(company, q), () => svc.candidates(q), { keepPreviousData: true });
 }
 
-export function useCandidate(id: number) {
+export function useCandidate(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.candidate(company, id), () => svc.candidate(id));
 }

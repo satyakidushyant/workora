@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Performance.Commands;
 public record UpdateCycleCommand : CycleFields, IRequest<ApiResponse<CycleDetailDto>>
 {
     /// <summary>Cycle.</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 }

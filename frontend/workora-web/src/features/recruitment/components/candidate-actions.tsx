@@ -76,7 +76,7 @@ export function CandidateActionButtons({ detail }: { detail: CandidateDetail }) 
 }
 
 function ReasonModal({ open, onOpenChange, candidateId, move, hasLiveOffer }: {
-  open: boolean; onOpenChange: (v: boolean) => void; candidateId: number; move: 'reject' | 'withdraw'; hasLiveOffer: boolean;
+  open: boolean; onOpenChange: (v: boolean) => void; candidateId: string; move: 'reject' | 'withdraw'; hasLiveOffer: boolean;
 }) {
   const refresh = useRefreshRecruitment();
   const rejecting = move === 'reject';

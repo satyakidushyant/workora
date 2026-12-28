@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Performance.Commands;
 
 /// <summary>Records progress on a goal.</summary>
-public record UpdateGoalProgressCommand(int Id, int Progress, string? Note) : IRequest<ApiResponse<GoalDto>>;
+public record UpdateGoalProgressCommand(Guid Id, int Progress, string? Note) : IRequest<ApiResponse<GoalDto>>;

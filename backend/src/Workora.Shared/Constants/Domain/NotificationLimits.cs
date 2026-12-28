@@ -41,10 +41,10 @@ public static class NotificationLimits
     /// <summary>The employee's expense claims.</summary>
     public const string MyExpensesUrl = "/app/my/expenses";
 
-    /// <summary>One task; {0} is its id.</summary>
+    /// <summary>One task; {0} is its uuid.</summary>
     public const string TaskUrlFormat = "/app/tasks/{0}";
 
-    /// <summary>One helpdesk ticket for the people working on it; {0} is its id.</summary>
+    /// <summary>One helpdesk ticket for the people working on it; {0} is its uuid.</summary>
     public const string TicketUrlFormat = "/app/helpdesk/{0}";
 
     /// <summary>The employee's own helpdesk tickets.</summary>

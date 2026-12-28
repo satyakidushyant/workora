@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Performance.DTOs;
 
 /// <summary>A goal.</summary>
 public record GoalDto(
-    int Id,
+    Guid Id,
     Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
@@ -26,7 +26,7 @@ public record GoalDto(
 {
     /// <summary>Maps a goal loaded with its employee.</summary>
     public static GoalDto From(Goal g, PerformanceActor actor, DateOnly today) => new(
-        g.Id, g.Employee?.Uuid ?? Guid.Empty, g.Employee?.EmployeeCode ?? string.Empty,
+        g.Uuid, g.Employee?.Uuid ?? Guid.Empty, g.Employee?.EmployeeCode ?? string.Empty,
         g.Employee != null ? $"{g.Employee.FirstName} {g.Employee.LastName}".Trim() : string.Empty,
         g.Title, g.Description, g.TargetDate, g.Status == GoalStatus.InProgress && g.TargetDate < today,
         g.ProgressPercentage, g.Status, g.ProgressNote, g.ProgressUpdatedAt, g.CompletedAt, g.SetByName, g.CreatedAt,

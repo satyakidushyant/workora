@@ -25,7 +25,7 @@ export interface PolicyActions {
 }
 
 export interface PolicyVersion {
-  id: number;
+  id: string;
   number: number;
   isPublished: boolean;
   content: string | null;
@@ -38,7 +38,7 @@ export interface PolicyVersion {
 }
 
 export interface PolicyVersionSummary {
-  id: number;
+  id: string;
   number: number;
   changeNote: string | null;
   effectiveDate: string;
@@ -48,7 +48,7 @@ export interface PolicyVersionSummary {
 }
 
 export interface PolicyDetail {
-  id: number;
+  id: string;
   title: string;
   category: PolicyCategoryCode;
   summary: string | null;
@@ -67,7 +67,7 @@ export interface PolicyDetail {
 }
 
 export interface PolicyListItem {
-  id: number;
+  id: string;
   title: string;
   category: PolicyCategoryCode;
   summary: string | null;

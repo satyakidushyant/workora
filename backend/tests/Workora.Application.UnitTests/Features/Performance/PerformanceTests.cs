@@ -3,6 +3,7 @@ using Workora.Application.Features.Performance.Commands;
 using Workora.Application.Features.Performance.Common;
 using Workora.Application.Features.Performance.DTOs;
 using Workora.Application.Features.Performance.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -124,9 +125,9 @@ public class PerformanceTests
     public void Rating_needs_comments_except_for_sign_off()
     {
         var v = new RateAppraisalCommandValidator();
-        v.Validate(new RateAppraisalCommand(1, AppraisalStep.SelfReview, 4, "")).IsValid.Should().BeFalse();
-        v.Validate(new RateAppraisalCommand(1, AppraisalStep.SelfReview, 0, "ok")).IsValid.Should().BeFalse();
-        v.Validate(new RateAppraisalCommand(1, AppraisalStep.ManagerReview, 3, "ok")).IsValid.Should().BeTrue();
-        v.Validate(new RateAppraisalCommand(1, AppraisalStep.Finalize, 3, null)).IsValid.Should().BeTrue();
+        v.Validate(new RateAppraisalCommand(FakeEntityIdResolver.Uuid(1), AppraisalStep.SelfReview, 4, "")).IsValid.Should().BeFalse();
+        v.Validate(new RateAppraisalCommand(FakeEntityIdResolver.Uuid(1), AppraisalStep.SelfReview, 0, "ok")).IsValid.Should().BeFalse();
+        v.Validate(new RateAppraisalCommand(FakeEntityIdResolver.Uuid(1), AppraisalStep.ManagerReview, 3, "ok")).IsValid.Should().BeTrue();
+        v.Validate(new RateAppraisalCommand(FakeEntityIdResolver.Uuid(1), AppraisalStep.Finalize, 3, null)).IsValid.Should().BeTrue();
     }
 }

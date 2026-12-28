@@ -6,8 +6,10 @@ import { use } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { AcknowledgeCard } from '@/features/policies/components/acknowledge-card';
 import { AckReport } from '@/features/policies/components/ack-report';
@@ -19,7 +21,7 @@ import { VersionHistory } from '@/features/policies/components/version-history';
 import { usePolicy } from '@/features/policies/hooks/usePolicies';
 import { PolicyCategory } from '@/features/policies/types';
 
-function PolicyPage({ id }: { id: number }) {
+function PolicyPage({ id }: { id: string }) {
   const { data: p, error, isLoading, mutate } = usePolicy(id);
   const canManage = useHasPermission(Permissions.PoliciesManage);
 
@@ -85,5 +87,6 @@ function PolicyPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.PoliciesView}><PolicyPage id={Number(id)} /></RequirePermission>;
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/policies" listLabel="Policies" />;
+  return <RequirePermission permission={Permissions.PoliciesView}><PolicyPage id={id} /></RequirePermission>;
 }

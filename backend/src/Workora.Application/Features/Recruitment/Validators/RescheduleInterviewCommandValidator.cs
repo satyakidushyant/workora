@@ -10,7 +10,7 @@ public class RescheduleInterviewCommandValidator : AbstractValidator<RescheduleI
     /// <summary>Initializes a new instance of the <see cref="RescheduleInterviewCommandValidator"/> class.</summary>
     public RescheduleInterviewCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.InterviewerEmployeeId).NotEmpty().WithMessage(RecruitmentMessages.ValidInterviewerIDIsRequired);
         RuleFor(x => x.ScheduledAt).NotEqual(default(DateTimeOffset)).WithMessage(RecruitmentMessages.ScheduledTimeIsRequired);
         RuleFor(x => x.LocationOrLink).NotEmpty().WithMessage(RecruitmentMessages.LocationOrMeetingLinkIsRequired).MaximumLength(500).WithMessage(RecruitmentMessages.TextTooLong);

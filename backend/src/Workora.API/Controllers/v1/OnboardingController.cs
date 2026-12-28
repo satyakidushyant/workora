@@ -65,9 +65,9 @@ public class OnboardingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the checklist item.</returns>
-    [HttpPut("checklist/{id:int}")]
+    [HttpPut("checklist/{id:guid}")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<ChecklistItemDto>> UpdateChecklistItem(int id, [FromBody] ChecklistItemRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ChecklistItemDto>> UpdateChecklistItem(Guid id, [FromBody] ChecklistItemRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateChecklistItemCommand(id, body.Title, body.Description, body.Owner, body.IsMandatory, body.DueDays, body.DocumentType), cancellationToken);
 
     /// <summary>
@@ -76,9 +76,9 @@ public class OnboardingController : ControllerBase
     /// <param name="id">The onboarding ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with true when removed.</returns>
-    [HttpDelete("checklist/{id:int}")]
+    [HttpDelete("checklist/{id:guid}")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<bool>> RemoveChecklistItem(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> RemoveChecklistItem(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RemoveChecklistItemCommand(id), cancellationToken);
 
     /// <summary>
@@ -122,9 +122,9 @@ public class OnboardingController : ControllerBase
     /// <param name="id">The onboarding ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<OnboardingDetailDto>> GetOnboarding(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> GetOnboarding(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetOnboardingQuery(id), cancellationToken);
 
     /// <summary>
@@ -155,9 +155,9 @@ public class OnboardingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("{id:int}/items")]
+    [HttpPost("{id:guid}/items")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<OnboardingDetailDto>> AddItem(int id, [FromBody] OnboardingItemRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> AddItem(Guid id, [FromBody] OnboardingItemRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AddOnboardingItemCommand(id, body.Title, body.Description, body.Owner, body.IsMandatory, body.DueDate, body.DocumentType), cancellationToken);
 
     /// <summary>
@@ -167,9 +167,9 @@ public class OnboardingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("{id:int}/cancel")]
+    [HttpPost("{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<OnboardingDetailDto>> Cancel(int id, [FromBody] CancelOnboardingRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> Cancel(Guid id, [FromBody] CancelOnboardingRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelOnboardingCommand(id, body.Reason), cancellationToken);
 
     #endregion
@@ -181,9 +181,9 @@ public class OnboardingController : ControllerBase
     /// <param name="itemId">The onboarding item ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("items/{itemId:int}/complete")]
+    [HttpPost("items/{itemId:guid}/complete")]
     [Authorize]
-    public async Task<ApiResponse<OnboardingDetailDto>> CompleteItem(int itemId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> CompleteItem(Guid itemId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOnboardingItemCommand(itemId, OnboardingItemMove.Complete, null), cancellationToken);
 
     /// <summary>
@@ -193,9 +193,9 @@ public class OnboardingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("items/{itemId:int}/send-back")]
+    [HttpPost("items/{itemId:guid}/send-back")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<OnboardingDetailDto>> SendBackItem(int itemId, [FromBody] OnboardingItemNoteRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> SendBackItem(Guid itemId, [FromBody] OnboardingItemNoteRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOnboardingItemCommand(itemId, OnboardingItemMove.SendBack, body.Note), cancellationToken);
 
     /// <summary>
@@ -205,9 +205,9 @@ public class OnboardingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("items/{itemId:int}/waive")]
+    [HttpPost("items/{itemId:guid}/waive")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<OnboardingDetailDto>> WaiveItem(int itemId, [FromBody] OnboardingItemNoteRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> WaiveItem(Guid itemId, [FromBody] OnboardingItemNoteRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOnboardingItemCommand(itemId, OnboardingItemMove.Waive, body.Note), cancellationToken);
 
     /// <summary>
@@ -216,9 +216,9 @@ public class OnboardingController : ControllerBase
     /// <param name="itemId">The onboarding item ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("items/{itemId:int}/reopen")]
+    [HttpPost("items/{itemId:guid}/reopen")]
     [Authorize(Policy = PolicyNames.Onboarding.Manage)]
-    public async Task<ApiResponse<OnboardingDetailDto>> ReopenItem(int itemId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> ReopenItem(Guid itemId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOnboardingItemCommand(itemId, OnboardingItemMove.Reopen, null), cancellationToken);
 
     /// <summary>
@@ -228,12 +228,12 @@ public class OnboardingController : ControllerBase
     /// <param name="form">The document file.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the onboarding and its items.</returns>
-    [HttpPost("items/{itemId:int}/document")]
+    [HttpPost("items/{itemId:guid}/document")]
     [Authorize]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<ApiResponse<OnboardingDetailDto>> UploadDocument(int itemId, [FromForm] UploadOnboardingDocumentForm form, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OnboardingDetailDto>> UploadDocument(Guid itemId, [FromForm] UploadOnboardingDocumentForm form, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UploadOnboardingDocumentCommand(itemId, form.File.ToUploadedFile()), cancellationToken);
 
     /// <summary>
@@ -242,10 +242,10 @@ public class OnboardingController : ControllerBase
     /// <param name="itemId">The onboarding item ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("items/{itemId:int}/document")]
+    [HttpGet("items/{itemId:guid}/document")]
     [Authorize]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf, ContentTypes.Jpeg, ContentTypes.Png)]
-    public async Task<IActionResult> GetDocument(int itemId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> GetDocument(Guid itemId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetOnboardingDocumentQuery(itemId), cancellationToken));
     #endregion
 }

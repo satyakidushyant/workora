@@ -57,8 +57,8 @@ public class TasksController : ControllerBase
     /// <param name="id">The task ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpGet("{id:int}")]
-    public async Task<ApiResponse<TaskDetailDto>> Get(int id, CancellationToken cancellationToken = default)
+    [HttpGet("{id:guid}")]
+    public async Task<ApiResponse<TaskDetailDto>> Get(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTaskQuery(id), cancellationToken);
 
     /// <summary>
@@ -78,8 +78,8 @@ public class TasksController : ControllerBase
     /// <param name="command">The task details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPut("{id:int}")]
-    public async Task<ApiResponse<TaskDetailDto>> Update(int id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken = default)
+    [HttpPut("{id:guid}")]
+    public async Task<ApiResponse<TaskDetailDto>> Update(Guid id, [FromBody] UpdateTaskCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -89,8 +89,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/comments")]
-    public async Task<ApiResponse<TaskDetailDto>> Comment(int id, [FromBody] AddTaskCommentRequest body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/comments")]
+    public async Task<ApiResponse<TaskDetailDto>> Comment(Guid id, [FromBody] AddTaskCommentRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AddTaskCommentCommand(id, body.Body), cancellationToken);
 
     /// <summary>
@@ -100,8 +100,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/start")]
-    public async Task<ApiResponse<TaskDetailDto>> Start(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/start")]
+    public async Task<ApiResponse<TaskDetailDto>> Start(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Start, body, cancellationToken);
 
     /// <summary>
@@ -111,8 +111,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/pause")]
-    public async Task<ApiResponse<TaskDetailDto>> Pause(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/pause")]
+    public async Task<ApiResponse<TaskDetailDto>> Pause(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Pause, body, cancellationToken);
 
     /// <summary>
@@ -122,8 +122,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/submit")]
-    public async Task<ApiResponse<TaskDetailDto>> Submit(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/submit")]
+    public async Task<ApiResponse<TaskDetailDto>> Submit(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Submit, body, cancellationToken);
 
     /// <summary>
@@ -133,8 +133,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/complete")]
-    public async Task<ApiResponse<TaskDetailDto>> Complete(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/complete")]
+    public async Task<ApiResponse<TaskDetailDto>> Complete(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Complete, body, cancellationToken);
 
     /// <summary>
@@ -144,8 +144,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/send-back")]
-    public async Task<ApiResponse<TaskDetailDto>> SendBack(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/send-back")]
+    public async Task<ApiResponse<TaskDetailDto>> SendBack(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.SendBack, body, cancellationToken);
 
     /// <summary>
@@ -155,8 +155,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/reopen")]
-    public async Task<ApiResponse<TaskDetailDto>> Reopen(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/reopen")]
+    public async Task<ApiResponse<TaskDetailDto>> Reopen(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Reopen, body, cancellationToken);
 
     /// <summary>
@@ -166,8 +166,8 @@ public class TasksController : ControllerBase
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the task and its comments.</returns>
-    [HttpPost("{id:int}/cancel")]
-    public async Task<ApiResponse<TaskDetailDto>> Cancel(int id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
+    [HttpPost("{id:guid}/cancel")]
+    public async Task<ApiResponse<TaskDetailDto>> Cancel(Guid id, [FromBody] MoveTaskRequest? body, CancellationToken cancellationToken = default)
         => await Move(id, TaskMove.Cancel, body, cancellationToken);
 
     #endregion
@@ -180,7 +180,7 @@ public class TasksController : ControllerBase
     /// <param name="move">The move to make.</param>
     /// <param name="body">The comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    private async Task<ApiResponse<TaskDetailDto>> Move(int id, TaskMove move, MoveTaskRequest? body, CancellationToken cancellationToken)
+    private async Task<ApiResponse<TaskDetailDto>> Move(Guid id, TaskMove move, MoveTaskRequest? body, CancellationToken cancellationToken)
         => await _mediator.Send(new MoveTaskCommand(id, move, body?.Comment), cancellationToken);
 
     #endregion

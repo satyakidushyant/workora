@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Helpdesk.DTOs;
 
 /// <summary>A ticket in a list.</summary>
 public record TicketDto(
-    int Id,
+    Guid Id,
     string TicketNumber,
     string Subject,
     string Description,
@@ -28,7 +28,7 @@ public record TicketDto(
 
     /// <summary>Maps a ticket loaded with its people.</summary>
     public static TicketDto From(HelpdeskTicket t, HelpdeskActor actor) => new(
-        t.Id, t.TicketNumber, t.Subject, t.Description, t.Category, t.Priority, t.Status,
+        t.Uuid, t.TicketNumber, t.Subject, t.Description, t.Category, t.Priority, t.Status,
         t.RaisedByEmployee?.Uuid ?? Guid.Empty, t.RaisedByEmployee?.EmployeeCode ?? string.Empty, t.RaisedByEmployee != null ? NameOf(t.RaisedByEmployee) : string.Empty,
         t.AssignedToEmployee?.Uuid, t.AssignedToEmployee != null ? NameOf(t.AssignedToEmployee) : null,
         t.ResolutionNotes, t.CreatedAt, t.ResolvedAt, t.ClosedAt, actor.Actions(t));

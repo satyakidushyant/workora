@@ -14,7 +14,7 @@ public class UpdateOfferCommandValidator : AbstractValidator<UpdateOfferCommand>
     /// <param name="ids">Looks the designation uuid up.</param>
     public UpdateOfferCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.DesignationId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RecruitmentMessages.ChooseDesignation)
             .MustAsync(ids.ExistsAsync<Designation>).WithMessage(ReferenceMessages.DesignationNotFound);

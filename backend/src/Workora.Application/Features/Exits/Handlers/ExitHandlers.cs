@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Common.Models;
@@ -45,11 +46,13 @@ public class ExitHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly INotifier _notifier;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public ExitHandlers(IEmployeeExitRepository exits, IEmployeeRepository employees, IUserRepository users, ISelfServiceEmployeeResolver self,
-        ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork)
+        ICurrentUserService currentUser, ITenantContext tenant, IDateTimeProvider clock, INotifier notifier, IUnitOfWork unitOfWork, IEntityIdResolver ids)
     {
+        _ids = ids;
         _exits = exits;
         _employees = employees;
         _users = users;
@@ -101,11 +104,11 @@ public class ExitHandlers :
         var mine = assets.Where(a => a.EmployeeId == x.EmployeeId).ToList();
         var blocked = ExitRules.CompleteBlockedBy(x, mine.Count, Today);
         var items = x.Items.OrderBy(i => i.SortOrder)
-            .Select(i => new ExitItemDto(i.Id, i.Area, i.Title, i.IsDone, i.DoneByName, i.DoneAt, i.Note, c.CanTick(x, i))).ToList();
-        return new ExitDto(x.Id, x.Employee.Uuid, x.Employee.EmployeeCode, FullName(x.Employee), x.Employee.Department?.Name, x.Type, x.Status,
+            .Select(i => new ExitItemDto(i.Uuid, i.Area, i.Title, i.IsDone, i.DoneByName, i.DoneAt, i.Note, c.CanTick(x, i))).ToList();
+        return new ExitDto(x.Uuid, x.Employee.Uuid, x.Employee.EmployeeCode, FullName(x.Employee), x.Employee.Department?.Name, x.Type, x.Status,
             x.RequestedLastDay, x.LastWorkingDay, x.Reason, x.SubmittedByName, x.SubmittedAt, x.AcceptedByName, x.AcceptedAt, x.HrNote,
             x.ClosedByName, x.ClosedAt, items, items.Count(i => i.IsDone),
-            mine.Select(a => new ExitAssetDto(a.AssetId, a.Asset.Name, a.Asset.AssetTag, a.Asset.Category, a.AssignedDate)).ToList(),
+            mine.Select(a => new ExitAssetDto(a.Asset.Uuid, a.Asset.Name, a.Asset.AssetTag, a.Asset.Category, a.AssignedDate)).ToList(),
             c.CanManage && !c.IsOwn(x) && x.Status == ExitStatus.Submitted,
             c.CanManage && !c.IsOwn(x) && x.IsOpen,
             c.CanManage && !c.IsOwn(x) && blocked == null,
@@ -269,7 +272,7 @@ public class ExitHandlers :
     {
         var (exit, caller, error) = await LoadAsync(request.Id, cancellationToken);
         if (error != null) return ApiResponse<ExitDto>.Fail(error);
-        var item = exit!.Items.FirstOrDefault(i => i.Id == request.ItemId);
+        var item = exit!.Items.FirstOrDefault(i => i.Uuid == request.ItemId);
         if (item == null) return ApiResponse<ExitDto>.Fail(ExitMessages.NotFound);
         if (exit.Status != ExitStatus.InClearance) return ApiResponse<ExitDto>.Fail(ExitMessages.NotInClearance);
         if (!caller!.CanTick(exit, item)) return ApiResponse<ExitDto>.Fail(caller.IsOwn(exit) ? ExitMessages.NotOwn : ExitMessages.CannotTick);
@@ -301,11 +304,11 @@ public class ExitHandlers :
     #endregion
 
     /// <summary>An exit of the active company; another company's is not found.</summary>
-    private async Task<(EmployeeExit? Exit, Caller? Caller, string? Error)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(EmployeeExit? Exit, Caller? Caller, string? Error)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var companyId = ActiveCompanyId();
         if (companyId == null) return (null, null, ExitMessages.NoCompany);
-        var exit = await _exits.GetInCompanyAsync(companyId.Value, id, cancellationToken);
+        var exit = await _exits.GetInCompanyAsync(companyId.Value, await _ids.IdOrNoMatchAsync<EmployeeExit>(id, cancellationToken), cancellationToken);
         return exit == null ? (null, null, ExitMessages.NotFound) : (exit, await CallerAsync(cancellationToken), null);
     }
 }

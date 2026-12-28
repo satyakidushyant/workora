@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Onboarding.Common;
 using Workora.Application.Features.Onboarding.DTOs;
 using Workora.Application.Features.Onboarding.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Infrastructure;
@@ -27,11 +29,13 @@ public class OnboardingQueryHandlers :
     private readonly IFileStorageService _storage;
     private readonly IDateTimeProvider _clock;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public OnboardingQueryHandlers(IOnboardingRepository onboarding, IEmployeeRepository employees, IOnboardingActorResolver actors,
-        IFileStorageService storage, IDateTimeProvider clock, ITenantContext tenant)
+        IFileStorageService storage, IDateTimeProvider clock, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _onboarding = onboarding;
         _employees = employees;
         _actors = actors;
@@ -63,7 +67,7 @@ public class OnboardingQueryHandlers :
     public async Task<ApiResponse<OnboardingDetailDto>> Handle(GetOnboardingQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var onboarding = await _onboarding.GetDetailAsync(request.Id, cancellationToken);
+        var onboarding = await _onboarding.GetDetailAsync(await _ids.IdOrNoMatchAsync<Domain.Entities.Onboarding>(request.Id, cancellationToken), cancellationToken);
         return onboarding == null || !actor.CanSee(onboarding)
             ? ApiResponse<OnboardingDetailDto>.Fail(OnboardingMessages.OnboardingNotFound)
             : ApiResponse<OnboardingDetailDto>.Success(OnboardingDetailDto.From(onboarding, actor, Today));
@@ -103,9 +107,9 @@ public class OnboardingQueryHandlers :
     public async Task<ApiResponse<OnboardingDocumentFile>> Handle(GetOnboardingDocumentQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var onboardingId = await _onboarding.GetOnboardingIdOfItemAsync(request.ItemId, cancellationToken);
+        var onboardingId = await _onboarding.GetOnboardingIdOfItemAsync(await _ids.IdOrNoMatchAsync<OnboardingItem>(request.ItemId, cancellationToken), cancellationToken);
         var onboarding = onboardingId.HasValue ? await _onboarding.GetDetailAsync(onboardingId.Value, cancellationToken) : null;
-        var item = onboarding?.Items.FirstOrDefault(i => i.Id == request.ItemId);
+        var item = onboarding?.Items.FirstOrDefault(i => i.Uuid == request.ItemId);
         if (onboarding == null || item == null || !actor.CanSee(onboarding) || !actor.Actions(onboarding, item).Download)
             return ApiResponse<OnboardingDocumentFile>.Fail(OnboardingMessages.DocumentNotFound);
 

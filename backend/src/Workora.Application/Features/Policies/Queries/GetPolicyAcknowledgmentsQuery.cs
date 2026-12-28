@@ -10,7 +10,7 @@ namespace Workora.Application.Features.Policies.Queries;
 public record GetPolicyAcknowledgmentsQuery : PagedQueryBase, IRequest<ApiResponse<PolicyAcknowledgmentPageDto>>
 {
     /// <summary>The policy (from the route).</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 
     /// <summary>Only those who acknowledged, or only those who have not.</summary>
     public PolicyAcknowledgmentFilter? Filter { get; init; }

@@ -14,7 +14,7 @@ import { recruitmentService as svc } from '../services/recruitment.service';
 import type { CandidateNote } from '../types';
 
 /** Notes and activity, oldest first, with a box for a new note. */
-export function CandidateTimeline({ candidateId, notes, canNote }: { candidateId: number; notes: CandidateNote[]; canNote: boolean }) {
+export function CandidateTimeline({ candidateId, notes, canNote }: { candidateId: string; notes: CandidateNote[]; canNote: boolean }) {
   const refresh = useRefreshRecruitment();
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<NoteForm>({
     resolver: zodResolver(noteSchema), defaultValues: { body: '' },

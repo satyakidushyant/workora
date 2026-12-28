@@ -15,16 +15,16 @@ public sealed record WithdrawMyResignationCommand : IRequest<ApiResponse<MyExitD
 public sealed record StartExitCommand(Guid EmployeeId, ExitType Type, DateOnly LastWorkingDay, string? Reason) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>HR accepts a resignation with the agreed last working day.</summary>
-public sealed record AcceptExitCommand(int Id, DateOnly LastWorkingDay, string? Note) : IRequest<ApiResponse<ExitDto>>;
+public sealed record AcceptExitCommand(Guid Id, DateOnly LastWorkingDay, string? Note) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>HR withdraws an exit; the employee stays.</summary>
-public sealed record WithdrawExitCommand(int Id, string? Note) : IRequest<ApiResponse<ExitDto>>;
+public sealed record WithdrawExitCommand(Guid Id, string? Note) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>Ticks or unticks a clearance step.</summary>
-public sealed record MarkExitItemCommand(int Id, int ItemId, bool Done, string? Note) : IRequest<ApiResponse<ExitDto>>;
+public sealed record MarkExitItemCommand(Guid Id, Guid ItemId, bool Done, string? Note) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>HR completes the exit: the employment ends on the last working day.</summary>
-public sealed record CompleteExitCommand(int Id) : IRequest<ApiResponse<ExitDto>>;
+public sealed record CompleteExitCommand(Guid Id) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>The body of <c>POST /exits/{id}/accept</c>.</summary>
 public sealed record AcceptExitRequest(DateOnly LastWorkingDay, string? Note);

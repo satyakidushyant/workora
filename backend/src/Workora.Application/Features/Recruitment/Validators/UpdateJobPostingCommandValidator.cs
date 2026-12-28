@@ -14,7 +14,7 @@ public class UpdateJobPostingCommandValidator : AbstractValidator<UpdateJobPosti
     /// <param name="ids">Looks the department uuid up.</param>
     public UpdateJobPostingCommandValidator(IEntityIdResolver ids)
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.DepartmentId).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(RecruitmentMessages.ValidDepartmentIDIsRequired)
             .MustAsync(ids.ExistsAsync<Department>).WithMessage(ReferenceMessages.DepartmentNotFound);

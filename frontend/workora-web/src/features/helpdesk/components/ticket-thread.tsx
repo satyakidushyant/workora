@@ -16,7 +16,7 @@ import type { TicketComment } from '../types';
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Replies, internal notes (agents only) and activity, oldest first, with a box to reply or add a note. */
-export function TicketThread({ ticketId, comments, canReply, canNote }: { ticketId: number; comments: TicketComment[]; canReply: boolean; canNote: boolean }) {
+export function TicketThread({ ticketId, comments, canReply, canNote }: { ticketId: string; comments: TicketComment[]; canReply: boolean; canNote: boolean }) {
   const refresh = useRefreshTickets();
   const { register, handleSubmit, reset, setError, watch, formState: { errors, isSubmitting } } = useForm<ReplyForm>({
     resolver: zodResolver(replySchema), defaultValues: { body: '', internal: false },

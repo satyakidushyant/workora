@@ -14,7 +14,7 @@ export function useOnboardings(q: OnboardingQuery) {
   return useSWR(keys.onboardings(company, q), () => svc.list(q), { keepPreviousData: true });
 }
 
-export function useOnboarding(id: number) {
+export function useOnboarding(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.onboarding(company, id), () => svc.get(id));
 }

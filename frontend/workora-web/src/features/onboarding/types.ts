@@ -12,7 +12,7 @@ export type OnboardingItemStatusCode = 1 | 2 | 3 | 4;
 
 /** An item of the company's onboarding checklist (the template). */
 export interface ChecklistItem {
-  id: number;
+  id: string;
   title: string;
   description: string | null;
   owner: OnboardingOwnerCode;
@@ -49,7 +49,7 @@ export interface OnboardingItemActions {
 }
 
 export interface OnboardingItem {
-  id: number;
+  id: string;
   title: string;
   description: string | null;
   owner: OnboardingOwnerCode;
@@ -69,7 +69,7 @@ export interface OnboardingItem {
 }
 
 export interface Onboarding {
-  id: number;
+  id: string;
   employeeId: string;
   employeeName: string;
   employeeCode: string;

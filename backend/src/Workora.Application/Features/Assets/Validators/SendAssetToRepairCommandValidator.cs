@@ -11,7 +11,7 @@ public class SendAssetToRepairCommandValidator : AbstractValidator<SendAssetToRe
     /// <summary>Builds the rules.</summary>
     public SendAssetToRepairCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.SentDate).NotEmpty().WithMessage(AssetMessages.EnterDate);
         RuleFor(x => x.Issue).NotEmpty().WithMessage(AssetMessages.SayWhatIsWrong)
             .Must(s => !string.IsNullOrWhiteSpace(s)).WithMessage(AssetMessages.SayWhatIsWrong)

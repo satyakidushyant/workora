@@ -59,9 +59,9 @@ public class TrainingController : ControllerBase
     /// <param name="id">The program id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpGet("programs/{id:int}")]
+    [HttpGet("programs/{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> GetProgram(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> GetProgram(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTrainingProgramQuery(id), cancellationToken);
 
     /// <summary>
@@ -71,9 +71,9 @@ public class TrainingController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPut("programs/{id:int}")]
+    [HttpPut("programs/{id:guid}")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> UpdateProgram(int id, [FromBody] TrainingProgramRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> UpdateProgram(Guid id, [FromBody] TrainingProgramRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateTrainingProgramCommand(id, body.Title, body.Description, body.Category, body.Mode, body.TrainerName, body.Location, body.StartDate, body.EndDate, body.Capacity, body.AllowSelfEnrol), cancellationToken);
 
     /// <summary>
@@ -82,9 +82,9 @@ public class TrainingController : ControllerBase
     /// <param name="id">The program id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("programs/{id:int}/publish")]
+    [HttpPost("programs/{id:guid}/publish")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> PublishProgram(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> PublishProgram(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveTrainingProgramCommand(id, TrainingProgramMove.Publish), cancellationToken);
 
     /// <summary>
@@ -93,9 +93,9 @@ public class TrainingController : ControllerBase
     /// <param name="id">The program id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("programs/{id:int}/complete")]
+    [HttpPost("programs/{id:guid}/complete")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> CompleteProgram(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> CompleteProgram(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveTrainingProgramCommand(id, TrainingProgramMove.Complete), cancellationToken);
 
     /// <summary>
@@ -105,9 +105,9 @@ public class TrainingController : ControllerBase
     /// <param name="body">The reason.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("programs/{id:int}/cancel")]
+    [HttpPost("programs/{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> CancelProgram(int id, [FromBody] CancelTrainingProgramRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> CancelProgram(Guid id, [FromBody] CancelTrainingProgramRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveTrainingProgramCommand(id, TrainingProgramMove.Cancel, body.Reason), cancellationToken);
     #endregion
 
@@ -119,9 +119,9 @@ public class TrainingController : ControllerBase
     /// <param name="search">Part of a name or employee code.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the employees.</returns>
-    [HttpGet("programs/{id:int}/nominees")]
+    [HttpGet("programs/{id:guid}/nominees")]
     [Authorize]
-    public async Task<ApiResponse<IReadOnlyList<TrainingNomineeDto>>> GetNominees(int id, [FromQuery] string? search, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<IReadOnlyList<TrainingNomineeDto>>> GetNominees(Guid id, [FromQuery] string? search, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetTrainingNomineesQuery(id, search), cancellationToken);
 
     /// <summary>
@@ -131,9 +131,9 @@ public class TrainingController : ControllerBase
     /// <param name="body">The employees and/or the department.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("programs/{id:int}/nominate")]
+    [HttpPost("programs/{id:guid}/nominate")]
     [Authorize]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> Nominate(int id, [FromBody] NominateForTrainingRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> Nominate(Guid id, [FromBody] NominateForTrainingRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new NominateForTrainingCommand(id, body.EmployeeIds ?? Array.Empty<Guid>(), body.DepartmentId), cancellationToken);
 
     /// <summary>
@@ -142,9 +142,9 @@ public class TrainingController : ControllerBase
     /// <param name="id">The program id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("programs/{id:int}/enrol")]
+    [HttpPost("programs/{id:guid}/enrol")]
     [Authorize]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> Enrol(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> Enrol(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new EnrolInTrainingCommand(id), cancellationToken);
 
     /// <summary>
@@ -153,9 +153,9 @@ public class TrainingController : ControllerBase
     /// <param name="enrollmentId">The enrolment id.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("enrollments/{enrollmentId:int}/withdraw")]
+    [HttpPost("enrollments/{enrollmentId:guid}/withdraw")]
     [Authorize]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> Withdraw(int enrollmentId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> Withdraw(Guid enrollmentId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new WithdrawFromTrainingCommand(enrollmentId), cancellationToken);
 
     /// <summary>
@@ -165,9 +165,9 @@ public class TrainingController : ControllerBase
     /// <param name="body">Completed or not, and the score.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("enrollments/{enrollmentId:int}/outcome")]
+    [HttpPost("enrollments/{enrollmentId:guid}/outcome")]
     [Authorize(Policy = PolicyNames.Training.Manage)]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> RecordOutcome(int enrollmentId, [FromBody] TrainingOutcomeRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> RecordOutcome(Guid enrollmentId, [FromBody] TrainingOutcomeRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RecordTrainingOutcomeCommand(enrollmentId, body.Completed, body.Score), cancellationToken);
 
     /// <summary>
@@ -177,9 +177,9 @@ public class TrainingController : ControllerBase
     /// <param name="body">The rating and an optional comment.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the program.</returns>
-    [HttpPost("enrollments/{enrollmentId:int}/feedback")]
+    [HttpPost("enrollments/{enrollmentId:guid}/feedback")]
     [Authorize]
-    public async Task<ApiResponse<TrainingProgramDetailDto>> GiveFeedback(int enrollmentId, [FromBody] TrainingFeedbackRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<TrainingProgramDetailDto>> GiveFeedback(Guid enrollmentId, [FromBody] TrainingFeedbackRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GiveTrainingFeedbackCommand(enrollmentId, body.Rating, body.Comment), cancellationToken);
     #endregion
 

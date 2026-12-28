@@ -11,7 +11,7 @@ import { PolicyText } from './policy-text';
 
 /** Published versions, latest first; any can be read. */
 export function VersionHistory({ policy: p }: { policy: PolicyDetail }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
   const { data, error, mutate } = usePolicyVersion(p.id, open);
   const chosen = p.history.find((h) => h.id === open);
 

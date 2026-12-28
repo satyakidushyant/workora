@@ -11,24 +11,24 @@ const silent = { silent: true };
 /** Training programs of the active company, enrolments and each employee's training. */
 export const trainingService = {
   list: async (q: TrainingProgramQuery) => unwrap(await api.get<ApiResponse<TrainingProgramPage>>(`${base}/programs`, { params: q })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}`)),
   create: async (v: TrainingProgramInput) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs`, v, silent)),
-  update: async (id: number, v: TrainingProgramInput) => unwrap(await api.put<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}`, v, silent)),
-  publish: async (id: number) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/publish`, null, silent)),
-  complete: async (id: number) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/complete`, null, silent)),
-  cancel: async (id: number, reason: string) =>
+  update: async (id: string, v: TrainingProgramInput) => unwrap(await api.put<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}`, v, silent)),
+  publish: async (id: string) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/publish`, null, silent)),
+  complete: async (id: string) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/complete`, null, silent)),
+  cancel: async (id: string, reason: string) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/cancel`, { reason }, silent)),
 
-  nominees: async (id: number, search?: string) =>
+  nominees: async (id: string, search?: string) =>
     unwrap(await api.get<ApiResponse<TrainingNominee[]>>(`${base}/programs/${id}/nominees`, { params: { search: search || undefined }, ...silent })),
-  nominate: async (id: number, employeeIds: string[], departmentId: string | null) =>
+  nominate: async (id: string, employeeIds: string[], departmentId: string | null) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/nominate`, { employeeIds, departmentId }, silent)),
-  enrol: async (id: number) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/enrol`, null, silent)),
-  withdraw: async (enrollmentId: number) =>
+  enrol: async (id: string) => unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/programs/${id}/enrol`, null, silent)),
+  withdraw: async (enrollmentId: string) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/enrollments/${enrollmentId}/withdraw`, null, silent)),
-  recordOutcome: async (enrollmentId: number, completed: boolean, score: number | null) =>
+  recordOutcome: async (enrollmentId: string, completed: boolean, score: number | null) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/enrollments/${enrollmentId}/outcome`, { completed, score }, silent)),
-  giveFeedback: async (enrollmentId: number, rating: number, comment: string | null) =>
+  giveFeedback: async (enrollmentId: string, rating: number, comment: string | null) =>
     unwrap(await api.post<ApiResponse<TrainingProgramDetail>>(`${base}/enrollments/${enrollmentId}/feedback`, { rating, comment }, silent)),
 
   mine: async () => unwrap(await api.get<ApiResponse<MyTraining>>(`${base}/me`)),

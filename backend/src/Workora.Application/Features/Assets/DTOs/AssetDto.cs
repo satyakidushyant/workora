@@ -5,7 +5,7 @@ namespace Workora.Application.Features.Assets.DTOs;
 
 /// <summary>An asset in the list.</summary>
 public record AssetDto(
-    int Id,
+    Guid Id,
     string Name,
     string AssetTag,
     string? SerialNumber,
@@ -21,7 +21,7 @@ public record AssetDto(
     public static AssetDto From(Asset a)
     {
         var current = a.CurrentAssignment;
-        return new AssetDto(a.Id, a.Name, a.AssetTag, a.SerialNumber, a.Category, a.Status, a.PurchaseCost, a.PurchaseDate, a.Notes,
+        return new AssetDto(a.Uuid, a.Name, a.AssetTag, a.SerialNumber, a.Category, a.Status, a.PurchaseCost, a.PurchaseDate, a.Notes,
             current == null ? null : new AssetHolderDto(current.Employee?.Uuid ?? Guid.Empty, current.Employee?.EmployeeCode ?? string.Empty,
                 AssetAssignmentDto.NameOf(current.Employee), current.AssignedDate),
             a.CreatedAt);

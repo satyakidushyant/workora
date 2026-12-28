@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Tasks.DTOs;
 
 /// <summary>A task in a list.</summary>
 public record TaskDto(
-    int Id,
+    Guid Id,
     string Title,
     string? Description,
     TaskPriority Priority,
@@ -25,7 +25,7 @@ public record TaskDto(
 {
     /// <summary>Maps a task loaded with its assignee.</summary>
     public static TaskDto From(TaskItem t, TaskActor actor, DateOnly today) => new(
-        t.Id, t.Title, t.Description, t.Priority, t.Status, t.DueDate, t.IsOverdue(today),
+        t.Uuid, t.Title, t.Description, t.Priority, t.Status, t.DueDate, t.IsOverdue(today),
         t.AssignedToEmployee?.Uuid ?? Guid.Empty, t.AssignedToEmployee?.EmployeeCode ?? string.Empty,
         t.AssignedToEmployee != null ? $"{t.AssignedToEmployee.FirstName} {t.AssignedToEmployee.LastName}".Trim() : string.Empty,
         t.CreatedByEmployee?.Uuid, t.CreatedByName, t.IsSelfTask, t.CreatedAt, t.CompletedAt, actor.Actions(t));

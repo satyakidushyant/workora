@@ -65,7 +65,7 @@ public class AssistantMatchingTests
     [Fact]
     public void Only_open_tasks_are_listed_overdue_first()
     {
-        TaskDto Task(string title, TaskItemStatus status, string due, bool overdue) => new(1, title, null, TaskPriority.Medium, status, DateOnly.Parse(due), overdue,
+        TaskDto Task(string title, TaskItemStatus status, string due, bool overdue) => new(FakeEntityIdResolver.Uuid(1), title, null, TaskPriority.Medium, status, DateOnly.Parse(due), overdue,
             FakeEntityIdResolver.Uuid(1), "E1", "Asha", null, "Asha", true, DateTimeOffset.UnixEpoch, null, default!);
 
         var result = AssistantAnswers.Tasks(

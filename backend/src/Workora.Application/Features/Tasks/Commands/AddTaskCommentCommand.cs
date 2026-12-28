@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Tasks.Commands;
 
 /// <summary>Adds a comment.</summary>
-public record AddTaskCommentCommand(int Id, string Body) : IRequest<ApiResponse<TaskDetailDto>>;
+public record AddTaskCommentCommand(Guid Id, string Body) : IRequest<ApiResponse<TaskDetailDto>>;

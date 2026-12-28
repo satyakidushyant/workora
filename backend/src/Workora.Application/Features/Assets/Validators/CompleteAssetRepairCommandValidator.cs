@@ -11,7 +11,7 @@ public class CompleteAssetRepairCommandValidator : AbstractValidator<CompleteAss
     /// <summary>Builds the rules.</summary>
     public CompleteAssetRepairCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.ReturnedDate).NotEmpty().WithMessage(AssetMessages.EnterDate);
         RuleFor(x => x.Vendor).MaximumLength(AssetRepairLimits.VendorMaxLength);
         RuleFor(x => x.Cost).InclusiveBetween(0m, AssetRepairLimits.MaxCost).When(x => x.Cost.HasValue)

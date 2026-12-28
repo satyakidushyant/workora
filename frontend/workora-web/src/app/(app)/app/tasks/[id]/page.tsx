@@ -7,8 +7,10 @@ import { use } from 'react';
 import { RequirePermission } from '@workora/shared/components/access/access';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { TaskActionButtons } from '@/features/tasks/components/task-actions';
 import { TaskDue, TaskPriorityBadge, TaskStatusBadge } from '@/features/tasks/components/task-badges';
@@ -16,7 +18,7 @@ import { TaskComments } from '@/features/tasks/components/task-comments';
 import { useTask } from '@/features/tasks/hooks/useTasks';
 import { localToday } from '@/lib/dates';
 
-function TaskPage({ id }: { id: number }) {
+function TaskPage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useTask(id);
   const fromMine = useSearchParams().get('from') === 'my';
   const canTeam = useHasPermission(Permissions.TasksCreate);
@@ -71,5 +73,7 @@ function TaskPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.TasksView}><TaskPage id={Number(id)} /></RequirePermission>;
+  const canTeam = useHasPermission(Permissions.TasksCreate);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={canTeam ? '/app/tasks' : '/app/my/tasks'} listLabel={canTeam ? 'Tasks' : 'My tasks'} />;
+  return <RequirePermission permission={Permissions.TasksView}><TaskPage id={id} /></RequirePermission>;
 }

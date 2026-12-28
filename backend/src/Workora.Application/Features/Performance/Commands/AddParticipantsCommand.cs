@@ -8,7 +8,7 @@ namespace Workora.Application.Features.Performance.Commands;
 public record AddParticipantsCommand : IRequest<ApiResponse<CycleDetailDto>>
 {
     /// <summary>Cycle.</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 
     /// <summary>Every current employee who joined by the end of the period.</summary>
     public bool Everyone { get; init; }

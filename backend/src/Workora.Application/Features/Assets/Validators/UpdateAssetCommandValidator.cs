@@ -7,5 +7,5 @@ namespace Workora.Application.Features.Assets.Validators;
 public class UpdateAssetCommandValidator : AssetFieldsValidator<UpdateAssetCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public UpdateAssetCommandValidator() => RuleFor(x => x.Id).GreaterThan(0);
+    public UpdateAssetCommandValidator() => RuleFor(x => x.Id).NotEmpty();
 }

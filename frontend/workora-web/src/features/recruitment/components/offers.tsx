@@ -24,7 +24,7 @@ import { OfferStatusBadge } from './badges';
 
 /** Draft an offer for a candidate, or change the draft. */
 export function OfferModal({ open, onOpenChange, candidateId, offer }: {
-  open: boolean; onOpenChange: (v: boolean) => void; candidateId: number; offer?: Offer;
+  open: boolean; onOpenChange: (v: boolean) => void; candidateId: string; offer?: Offer;
 }) {
   const refresh = useRefreshRecruitment();
   const designations = useLookup('designations');
@@ -95,12 +95,12 @@ async function copy(text: string) {
 }
 
 /** The candidate's offers, newest first, with send, resend and withdraw. */
-export function OfferList({ offers, candidateId }: { offers: Offer[]; candidateId: number }) {
+export function OfferList({ offers, candidateId }: { offers: Offer[]; candidateId: string }) {
   const refresh = useRefreshRecruitment();
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState<Offer | null>(null);
   const [withdrawing, setWithdrawing] = useState<Offer | null>(null);
-  const [link, setLink] = useState<{ offerId: number; url: string } | null>(null);
+  const [link, setLink] = useState<{ offerId: string; url: string } | null>(null);
 
   const move = async (o: Offer, m: OfferMove) => {
     setBusy(`${o.id}-${m}`);

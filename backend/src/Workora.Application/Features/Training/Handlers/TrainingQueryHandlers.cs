@@ -1,8 +1,10 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Training.Common;
 using Workora.Application.Features.Training.DTOs;
 using Workora.Application.Features.Training.Queries;
+using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Interfaces;
 using Workora.Shared.Constants.Domain;
@@ -24,11 +26,13 @@ public class TrainingQueryHandlers :
     private readonly ITrainingActorResolver _actors;
     private readonly IDateTimeProvider _clock;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public TrainingQueryHandlers(ITrainingRepository training, IEmployeeRepository employees, ITrainingActorResolver actors,
-        IDateTimeProvider clock, ITenantContext tenant)
+        IDateTimeProvider clock, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _training = training;
         _employees = employees;
         _actors = actors;
@@ -71,7 +75,7 @@ public class TrainingQueryHandlers :
     public async Task<ApiResponse<TrainingProgramDetailDto>> Handle(GetTrainingProgramQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var program = await _training.GetDetailAsync(request.Id, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.Id, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return ApiResponse<TrainingProgramDetailDto>.Fail(TrainingMessages.ProgramNotFound);
         return ApiResponse<TrainingProgramDetailDto>.Success(TrainingProgramDetailDto.From(program, actor, Today));
     }
@@ -108,7 +112,7 @@ public class TrainingQueryHandlers :
     public async Task<ApiResponse<IReadOnlyList<TrainingNomineeDto>>> Handle(GetTrainingNomineesQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var program = await _training.GetDetailAsync(request.ProgramId, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.ProgramId, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return ApiResponse<IReadOnlyList<TrainingNomineeDto>>.Fail(TrainingMessages.ProgramNotFound);
         if (!actor.Actions(program, Today).Nominate) return ApiResponse<IReadOnlyList<TrainingNomineeDto>>.Fail(TrainingMessages.ActionNotAllowed);
 

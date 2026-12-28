@@ -92,9 +92,9 @@ public class ExitsController : ControllerBase
     /// <param name="id">The exit ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The exit.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Exits.View)]
-    public async Task<ApiResponse<ExitDto>> GetExit(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExitDto>> GetExit(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetExitQuery(id), cancellationToken);
 
     /// <summary>
@@ -115,9 +115,9 @@ public class ExitsController : ControllerBase
     /// <param name="body">The last working day and an optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The exit.</returns>
-    [HttpPost("{id:int}/accept")]
+    [HttpPost("{id:guid}/accept")]
     [Authorize(Policy = PolicyNames.Exits.Manage)]
-    public async Task<ApiResponse<ExitDto>> Accept(int id, [FromBody] AcceptExitRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExitDto>> Accept(Guid id, [FromBody] AcceptExitRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AcceptExitCommand(id, body.LastWorkingDay, body.Note), cancellationToken);
 
     /// <summary>
@@ -127,9 +127,9 @@ public class ExitsController : ControllerBase
     /// <param name="body">Why it is withdrawn.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The exit.</returns>
-    [HttpPost("{id:int}/withdraw")]
+    [HttpPost("{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Exits.Manage)]
-    public async Task<ApiResponse<ExitDto>> Withdraw(int id, [FromBody] WithdrawExitRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExitDto>> Withdraw(Guid id, [FromBody] WithdrawExitRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new WithdrawExitCommand(id, body.Note), cancellationToken);
 
     /// <summary>
@@ -140,9 +140,9 @@ public class ExitsController : ControllerBase
     /// <param name="body">Done or not, and an optional note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The exit.</returns>
-    [HttpPatch("{id:int}/items/{itemId:int}")]
+    [HttpPatch("{id:guid}/items/{itemId:guid}")]
     [Authorize(Policy = PolicyNames.Exits.View)]
-    public async Task<ApiResponse<ExitDto>> MarkItem(int id, int itemId, [FromBody] MarkExitItemRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExitDto>> MarkItem(Guid id, Guid itemId, [FromBody] MarkExitItemRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MarkExitItemCommand(id, itemId, body.Done, body.Note), cancellationToken);
 
     /// <summary>
@@ -151,9 +151,9 @@ public class ExitsController : ControllerBase
     /// <param name="id">The exit ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The exit.</returns>
-    [HttpPost("{id:int}/complete")]
+    [HttpPost("{id:guid}/complete")]
     [Authorize(Policy = PolicyNames.Exits.Manage)]
-    public async Task<ApiResponse<ExitDto>> Complete(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<ExitDto>> Complete(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CompleteExitCommand(id), cancellationToken);
     #endregion
 }

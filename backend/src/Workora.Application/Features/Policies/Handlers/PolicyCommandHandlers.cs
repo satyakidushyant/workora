@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Policies.Commands;
 using Workora.Application.Features.Policies.Common;
@@ -31,11 +32,13 @@ public class PolicyCommandHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public PolicyCommandHandlers(IPolicyRepository policies, IPolicyActorResolver actors, IPolicyViewBuilder views, IFileStorageService storage,
-        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
+        IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _policies = policies;
         _actors = actors;
         _views = views;
@@ -58,15 +61,15 @@ public class PolicyCommandHandlers :
         return ApiResponse<PolicyDetailDto>.Success(await _views.DetailAsync(saved!, actor, cancellationToken), message);
     }
 
-    private async Task<(Policy? Policy, PolicyActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(Policy? Policy, PolicyActor Actor)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var policy = await _policies.GetDetailAsync(id, cancellationToken);
+        var policy = await _policies.GetDetailAsync(await _ids.IdOrNoMatchAsync<Policy>(id, cancellationToken), cancellationToken);
         return (policy != null && actor.CanSee(policy) ? policy : null, actor);
     }
 
     /// <summary>Loads the policy, checks the action is allowed and runs the change; a domain refusal becomes a failed response.</summary>
-    private async Task<ApiResponse<PolicyDetailDto>> ChangeAsync(int id, Func<PolicyActionsDto, bool> allowed, Action<Policy, PolicyActor> change,
+    private async Task<ApiResponse<PolicyDetailDto>> ChangeAsync(Guid id, Func<PolicyActionsDto, bool> allowed, Action<Policy, PolicyActor> change,
         string message, CancellationToken cancellationToken)
     {
         var (policy, actor) = await LoadAsync(id, cancellationToken);

@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Performance.Commands;
 public record UpdateGoalCommand : GoalFields, IRequest<ApiResponse<GoalDto>>
 {
     /// <summary>Goal.</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 }

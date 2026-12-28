@@ -8,7 +8,7 @@ export type ExitStatusCode = 1 | 2 | 3 | 4;
 export type ExitArea = 1 | 2 | 3 | 4;
 
 export interface ExitItem {
-  id: number;
+  id: string;
   area: ExitArea;
   title: string;
   isDone: boolean;
@@ -19,7 +19,7 @@ export interface ExitItem {
 }
 
 export interface ExitAsset {
-  assetId: number;
+  assetId: string;
   name: string;
   assetTag: string;
   category: string;
@@ -27,7 +27,7 @@ export interface ExitAsset {
 }
 
 export interface EmployeeExit {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;

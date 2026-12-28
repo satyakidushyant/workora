@@ -6,7 +6,7 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 
 /// <summary>A job posting with its candidate counts.</summary>
 public record JobDto(
-    int Id,
+    Guid Id,
     string Title,
     Guid DepartmentId,
     string DepartmentName,
@@ -27,7 +27,7 @@ public record JobDto(
 {
     /// <summary>Maps a posting loaded with its department.</summary>
     public static JobDto From(JobPosting j, StageCountsDto counts, RecruitmentActor actor) => new(
-        j.Id, j.Title, j.Department?.Uuid ?? Guid.Empty, j.Department?.Name ?? string.Empty, j.EmploymentType, j.Location,
+        j.Uuid, j.Title, j.Department?.Uuid ?? Guid.Empty, j.Department?.Name ?? string.Empty, j.EmploymentType, j.Location,
         j.ExperienceYearsMin, j.ExperienceYearsMax, j.SalaryMin, j.SalaryMax, j.Openings, j.Status, j.ClosingDate,
         j.Description, j.Requirements, j.CreatedAt, counts, actor.Actions(j));
 }

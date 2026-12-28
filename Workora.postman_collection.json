@@ -10751,7 +10751,7 @@
             "description": "Allocates hardware asset to an employee.\n\n**Module**: Assets\n**Auth**: Bearer Token Required\n**Policy / Permission**: `assets.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"assetId\": 1,\n  \"employeeId\": \"{{employeeId}}\",\n  \"assignedDate\": \"2026-02-20\",\n  \"conditionAtHandover\": \"Brand New In Box\",\n  \"notes\": \"Handed over by IT Support with power adapter and laptop sleeve.\"\n}",
+              "raw": "{\n  \"assetId\": \"{{assetId}}\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"assignedDate\": \"2026-02-20\",\n  \"conditionAtHandover\": \"Brand New In Box\",\n  \"notes\": \"Handed over by IT Support with power adapter and laptop sleeve.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -10816,7 +10816,7 @@
             "description": "Checks asset back into available inventory.\n\n**Module**: Assets\n**Auth**: Bearer Token Required\n**Policy / Permission**: `assets.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"assetId\": 1,\n  \"returnDate\": \"2026-08-27\",\n  \"conditionAtReturn\": \"Good - Minor wear on casing\",\n  \"notes\": \"Returned during departmental transfer.\"\n}",
+              "raw": "{\n  \"assetId\": \"{{assetId}}\",\n  \"returnDate\": \"2026-08-27\",\n  \"conditionAtReturn\": \"Good - Minor wear on casing\",\n  \"notes\": \"Returned during departmental transfer.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11554,7 +11554,7 @@
             "description": "Opens an appraisal review for an employee.\n\n**Module**: Performance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `performance.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"performanceCycleId\": 1,\n  \"evaluatorManagerId\": \"{{employeeId}}\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"performanceCycleId\": \"{{performanceCycleId}}\",\n  \"evaluatorManagerId\": \"{{employeeId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11826,7 +11826,7 @@
             "description": "Sets a measurable Key Performance Indicator (KPI) / OKR goal.\n\n**Module**: Performance\n**Auth**: Bearer Token Required\n**Policy / Permission**: `performance.self`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"Achieve 99.99% Core API Availability\",\n  \"description\": \"Implement distributed health monitoring and automated failover pipelines.\",\n  \"targetMetric\": \"99.99% Uptime\",\n  \"startDate\": \"2026-09-01\",\n  \"dueDate\": \"2026-12-31\",\n  \"weightagePercentage\": 30,\n  \"performanceCycleId\": 1\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"title\": \"Achieve 99.99% Core API Availability\",\n  \"description\": \"Implement distributed health monitoring and automated failover pipelines.\",\n  \"targetMetric\": \"99.99% Uptime\",\n  \"startDate\": \"2026-09-01\",\n  \"dueDate\": \"2026-12-31\",\n  \"weightagePercentage\": 30,\n  \"performanceCycleId\": \"{{performanceCycleId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12206,7 +12206,7 @@
             "description": "Enrolls an employee into a training course.\n\n**Module**: Training\n**Auth**: Bearer Token Required\n**Policy / Permission**: `training.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"trainingProgramId\": 1,\n  \"employeeId\": \"{{employeeId}}\",\n  \"notes\": \"Nominated by Engineering Manager.\"\n}",
+              "raw": "{\n  \"trainingProgramId\": \"{{programId}}\",\n  \"employeeId\": \"{{employeeId}}\",\n  \"notes\": \"Nominated by Engineering Manager.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13913,7 +13913,7 @@
             "description": "Registers a new applicant into the ATS hiring pipeline.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"jobPostingId\": 1,\n  \"firstName\": \"Pooja\",\n  \"lastName\": \"Rao\",\n  \"email\": \"pooja.rao.dev@example.com\",\n  \"phone\": \"+91 98888 77766\",\n  \"currentCompany\": \"TechMahindra Pvt Ltd\",\n  \"currentDesignation\": \"Senior Software Engineer\",\n  \"totalExperienceYears\": 5.5,\n  \"expectedCtc\": 1800000,\n  \"currentCtc\": 1350000,\n  \"noticePeriodDays\": 30,\n  \"resumeUrl\": \"https://workora-storage.s3.amazonaws.com/resumes/pooja_rao_cv.pdf\",\n  \"coverLetter\": \"Passionate about Clean Architecture and building resilient .NET backends.\",\n  \"portfolioUrl\": \"https://github.com/poojarao\",\n  \"skills\": [\n    \"C#\",\n    \"ASP.NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"AWS\"\n  ],\n  \"source\": \"LinkedIn\"\n}",
+              "raw": "{\n  \"jobPostingId\": \"{{jobPostingId}}\",\n  \"firstName\": \"Pooja\",\n  \"lastName\": \"Rao\",\n  \"email\": \"pooja.rao.dev@example.com\",\n  \"phone\": \"+91 98888 77766\",\n  \"currentCompany\": \"TechMahindra Pvt Ltd\",\n  \"currentDesignation\": \"Senior Software Engineer\",\n  \"totalExperienceYears\": 5.5,\n  \"expectedCtc\": 1800000,\n  \"currentCtc\": 1350000,\n  \"noticePeriodDays\": 30,\n  \"resumeUrl\": \"https://workora-storage.s3.amazonaws.com/resumes/pooja_rao_cv.pdf\",\n  \"coverLetter\": \"Passionate about Clean Architecture and building resilient .NET backends.\",\n  \"portfolioUrl\": \"https://github.com/poojarao\",\n  \"skills\": [\n    \"C#\",\n    \"ASP.NET Core\",\n    \"Angular\",\n    \"PostgreSQL\",\n    \"AWS\"\n  ],\n  \"source\": \"LinkedIn\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -14230,7 +14230,7 @@
             "description": "Schedules an interview round and sends calendar invites.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"candidateId\": 1,\n  \"interviewerId\": \"{{employeeId}}\",\n  \"roundName\": \"Technical Architecture & Live Coding Round\",\n  \"interviewDate\": \"2026-09-02T10:30:00Z\",\n  \"durationMinutes\": 60,\n  \"interviewType\": 1,\n  \"meetingLinkOrLocation\": \"https://meet.google.com/xyz-workora-interview\",\n  \"instructions\": \"Please be prepared for live system design and concurrency coding.\"\n}",
+              "raw": "{\n  \"candidateId\": \"{{candidateId}}\",\n  \"interviewerId\": \"{{employeeId}}\",\n  \"roundName\": \"Technical Architecture & Live Coding Round\",\n  \"interviewDate\": \"2026-09-02T10:30:00Z\",\n  \"durationMinutes\": 60,\n  \"interviewType\": 1,\n  \"meetingLinkOrLocation\": \"https://meet.google.com/xyz-workora-interview\",\n  \"instructions\": \"Please be prepared for live system design and concurrency coding.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -14421,7 +14421,7 @@
             "description": "Drafts formal employment offer package.\n\n**Module**: Recruitment\n**Auth**: Bearer Token Required\n**Policy / Permission**: `recruitment.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"candidateId\": 1,\n  \"offeredDesignationId\": \"{{designationId}}\",\n  \"offeredDepartmentId\": \"{{departmentId}}\",\n  \"offeredCtc\": 1800000,\n  \"joiningDate\": \"2026-10-01\",\n  \"expiryDate\": \"2026-09-10\",\n  \"termsAndConditions\": \"Standard 3-month probation period. Annual performance review cycle in April.\"\n}",
+              "raw": "{\n  \"candidateId\": \"{{candidateId}}\",\n  \"offeredDesignationId\": \"{{designationId}}\",\n  \"offeredDepartmentId\": \"{{departmentId}}\",\n  \"offeredCtc\": 1800000,\n  \"joiningDate\": \"2026-10-01\",\n  \"expiryDate\": \"2026-09-10\",\n  \"termsAndConditions\": \"Standard 3-month probation period. Annual performance review cycle in April.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15005,7 +15005,7 @@
             "description": "Marks an onboarding checklist task as verified.\n\n**Module**: Onboarding\n**Auth**: Bearer Token Required\n**Policy / Permission**: `onboarding.manage`\n**Expected Status**: 200",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"checklistId\": 1,\n  \"verifiedByUserId\": \"{{userId}}\",\n  \"notes\": \"Signed NDA document verified and archived in digital repository.\"\n}",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"checklistId\": \"{{checklistId}}\",\n  \"verifiedByUserId\": \"{{userId}}\",\n  \"notes\": \"Signed NDA document verified and archived in digital repository.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

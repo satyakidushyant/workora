@@ -5,8 +5,10 @@ import Link from 'next/link';
 import { use } from 'react';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { StageBadge } from '@/features/recruitment/components/badges';
 import { CandidateActionButtons } from '@/features/recruitment/components/candidate-actions';
@@ -16,7 +18,7 @@ import { OfferList } from '@/features/recruitment/components/offers';
 import { useCandidate } from '@/features/recruitment/hooks/useRecruitment';
 
 /** One candidate. Open to the hiring team, and to interviewers for their own rounds (the server trims what they see). */
-function CandidatePage({ id }: { id: number }) {
+function CandidatePage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useCandidate(id);
   const seesPipeline = useHasPermission(Permissions.RecruitmentView);
   const seesOffers = useHasPermission(Permissions.RecruitmentOffer);
@@ -82,5 +84,7 @@ function CandidatePage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <CandidatePage id={Number(id)} />;
+  const seesPipeline = useHasPermission(Permissions.RecruitmentView);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={seesPipeline ? '/app/recruitment' : '/app/my/interviews'} listLabel={seesPipeline ? 'Recruitment' : 'My interviews'} />;
+  return <CandidatePage id={id} />;
 }

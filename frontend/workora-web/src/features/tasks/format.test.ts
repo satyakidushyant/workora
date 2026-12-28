@@ -13,7 +13,7 @@ describe('task format', () => {
   });
 
   it('puts the earliest due first, then the higher priority', () => {
-    const t = (id: number, dueDate: string, priority: 1 | 2 | 3 | 4) => ({ id, dueDate, priority, status: 1, completedAt: null }) as unknown as Task;
-    expect(sortTasks([t(1, '2026-12-09', 4), t(2, '2026-12-05', 1), t(3, '2026-12-05', 3)]).map((x) => x.id)).toEqual([3, 2, 1]);
+    const t = (id: string, dueDate: string, priority: 1 | 2 | 3 | 4) => ({ id, dueDate, priority, status: 1, completedAt: null }) as unknown as Task;
+    expect(sortTasks([t('t-1', '2026-12-09', 4), t('t-2', '2026-12-05', 1), t('t-3', '2026-12-05', 3)]).map((x) => x.id)).toEqual(['t-3', 't-2', 't-1']);
   });
 });

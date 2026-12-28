@@ -111,7 +111,7 @@ public class AssistantTools : IAssistantTools
         var searches = search == null ? new List<string?> { null } : new List<string?> { search };
         if (search != null) searches.AddRange(search.Split(' ', StringSplitOptions.RemoveEmptyEntries).Where(w => w != search));
 
-        var found = new Dictionary<int, PolicyListItemDto>();
+        var found = new Dictionary<Guid, PolicyListItemDto>();
         var total = 0;
         foreach (var term in searches)
         {

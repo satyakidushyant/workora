@@ -51,10 +51,10 @@ public class GoalHandlers :
     private static ApiResponse<GoalDto> FieldFail(string field, string message) =>
         ApiResponse<GoalDto>.Fail(message, new List<FieldError> { new(field, message) });
 
-    private async Task<(Goal? Goal, PerformanceActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(Goal? Goal, PerformanceActor Actor)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var g = await _repo.GetGoalAsync(id, cancellationToken);
+        var g = await _repo.GetGoalAsync(await _ids.IdOrNoMatchAsync<Goal>(id, cancellationToken), cancellationToken);
         return (g != null && actor.CanSee(g) ? g : null, actor);
     }
 

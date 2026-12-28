@@ -9,6 +9,6 @@ public class RetireAssetCommandValidator : AbstractValidator<RetireAssetCommand>
     /// <summary>Builds the rules.</summary>
     public RetireAssetCommandValidator()
     {
-        RuleFor(x => x.Id).GreaterThan(0);
+        RuleFor(x => x.Id).NotEmpty();
     }
 }

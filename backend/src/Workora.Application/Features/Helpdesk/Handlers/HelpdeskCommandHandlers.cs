@@ -55,10 +55,10 @@ public class HelpdeskCommandHandlers :
 
     private static string NameOf(Employee e) => $"{e.FirstName} {e.LastName}".Trim();
 
-    private async Task<(HelpdeskTicket? Ticket, HelpdeskActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(HelpdeskTicket? Ticket, HelpdeskActor Actor)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var ticket = await _tickets.GetDetailAsync(id, cancellationToken);
+        var ticket = await _tickets.GetDetailAsync(await _ids.IdOrNoMatchAsync<HelpdeskTicket>(id, cancellationToken), cancellationToken);
         return (ticket != null && actor.CanSee(ticket) ? ticket : null, actor);
     }
 
@@ -126,7 +126,7 @@ public class HelpdeskCommandHandlers :
 
         ticket.Assign(agent.Id);
         await _notifier.NotifyAsync(NotificationRecipients.Employees(agent.Id),
-            NotificationTexts.TicketAssigned(ticket.TicketNumber, ticket.Subject, ticket.Id), cancellationToken);
+            NotificationTexts.TicketAssigned(ticket.TicketNumber, ticket.Subject, ticket.Uuid), cancellationToken);
         ticket.AddComment(TicketCommentKind.Activity, actor.UserId, actor.Name,
             taking ? HelpdeskMessages.TookTicket : string.Format(HelpdeskMessages.AssignedToFormat, NameOf(agent)));
         return await SavedAsync(ticket, actor, HelpdeskMessages.TicketAssigned, cancellationToken);

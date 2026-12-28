@@ -19,7 +19,7 @@ export interface CycleCounts {
 }
 
 export interface Cycle {
-  id: number;
+  id: string;
   name: string;
   periodStart: string;
   periodEnd: string;
@@ -40,8 +40,8 @@ export interface ReviewActions {
 }
 
 export interface Review {
-  id: number;
-  cycleId: number;
+  id: string;
+  cycleId: string;
   cycleName: string;
   cycleStatus: CycleStatusCode;
   periodStart: string;
@@ -84,7 +84,7 @@ export interface Page<T> {
 export interface ReviewQuery {
   pageNumber: number;
   pageSize: number;
-  cycleId?: number;
+  cycleId?: string;
   status?: ReviewStatusCode;
   searchTerm?: string;
 }
@@ -96,7 +96,7 @@ export interface GoalActions {
 }
 
 export interface Goal {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;

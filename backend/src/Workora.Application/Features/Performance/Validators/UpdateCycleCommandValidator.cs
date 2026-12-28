@@ -7,5 +7,5 @@ namespace Workora.Application.Features.Performance.Validators;
 public class UpdateCycleCommandValidator : CycleFieldsValidator<UpdateCycleCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public UpdateCycleCommandValidator() => RuleFor(x => x.Id).GreaterThan(0);
+    public UpdateCycleCommandValidator() => RuleFor(x => x.Id).NotEmpty();
 }

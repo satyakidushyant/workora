@@ -9,12 +9,12 @@ export function useTrainingPrograms(q: TrainingProgramQuery) {
   return useSWR(keys.trainingPrograms(company, q), () => svc.list(q), { keepPreviousData: true });
 }
 
-export function useTrainingProgram(id: number) {
+export function useTrainingProgram(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.trainingProgram(company, id), () => svc.get(id));
 }
 
-export function useTrainingNominees(id: number, search: string, enabled: boolean) {
+export function useTrainingNominees(id: string, search: string, enabled: boolean) {
   const company = useActiveCompanyUuid();
   return useSWR(enabled ? keys.trainingNominees(company, id, search) : null, () => svc.nominees(id, search), { keepPreviousData: true });
 }

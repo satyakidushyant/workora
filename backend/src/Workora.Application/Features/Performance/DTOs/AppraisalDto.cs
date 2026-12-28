@@ -6,8 +6,8 @@ namespace Workora.Application.Features.Performance.DTOs;
 
 /// <summary>One employee's review, with the parts this user may read.</summary>
 public record AppraisalDto(
-    int Id,
-    int CycleId,
+    Guid Id,
+    Guid CycleId,
     string CycleName,
     PerformanceCycleStatus CycleStatus,
     DateOnly PeriodStart,
@@ -40,7 +40,7 @@ public record AppraisalDto(
     public static AppraisalDto From(Appraisal a, PerformanceActor actor)
     {
         var outcome = actor.SeesOutcome(a);
-        return new AppraisalDto(a.Id, a.CycleId, a.Cycle?.Name ?? string.Empty, a.Cycle?.Status ?? PerformanceCycleStatus.Open,
+        return new AppraisalDto(a.Uuid, a.Cycle?.Uuid ?? Guid.Empty, a.Cycle?.Name ?? string.Empty, a.Cycle?.Status ?? PerformanceCycleStatus.Open,
             a.Cycle?.PeriodStart ?? default, a.Cycle?.PeriodEnd ?? default, a.Cycle?.DueDate ?? default,
             a.Employee?.Uuid ?? Guid.Empty, a.Employee?.EmployeeCode ?? string.Empty, NameOf(a.Employee),
             a.Reviewer?.Uuid, a.Reviewer != null ? NameOf(a.Reviewer) : null,

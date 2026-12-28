@@ -54,7 +54,7 @@ public class RecruitmentQueryHandlers :
     public async Task<ApiResponse<JobDetailDto>> Handle(GetJobPostingQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var job = actor.SeesPipeline ? await _recruitment.GetJobAsync(request.Id, cancellationToken) : null;
+        var job = actor.SeesPipeline ? await _recruitment.GetJobAsync(await _ids.IdOrNoMatchAsync<JobPosting>(request.Id, cancellationToken), cancellationToken) : null;
         if (job == null) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         var counts = await _recruitment.GetStageCountsAsync(new[] { job.Id }, cancellationToken);
         var candidates = await _recruitment.GetCandidatesForJobAsync(job.Id, cancellationToken);
@@ -69,7 +69,7 @@ public class RecruitmentQueryHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var companyId = actor.SeesPipeline ? await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1 : -1;
-        var (items, total) = await _recruitment.GetCandidatesPagedAsync(companyId, request.JobPostingId, request.Stage, request.ActiveOnly,
+        var (items, total) = await _recruitment.GetCandidatesPagedAsync(companyId, await _ids.FilterIdAsync<JobPosting>(request.JobPostingId, cancellationToken), request.Stage, request.ActiveOnly,
             request.SearchTerm, request.PageNumber, request.PageSize, cancellationToken);
         var now = _clock.UtcNow;
         return ApiResponse<CandidatePageDto>.Success(new CandidatePageDto(
@@ -80,7 +80,7 @@ public class RecruitmentQueryHandlers :
     public async Task<ApiResponse<CandidateDetailDto>> Handle(GetCandidateQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var candidate = await _recruitment.GetCandidateDetailAsync(request.Id, cancellationToken);
+        var candidate = await _recruitment.GetCandidateDetailAsync(await _ids.IdOrNoMatchAsync<Candidate>(request.Id, cancellationToken), cancellationToken);
         return candidate == null || !actor.CanSee(candidate)
             ? ApiResponse<CandidateDetailDto>.Fail(RecruitmentMessages.CandidateNotFound)
             : ApiResponse<CandidateDetailDto>.Success(CandidateDetailDto.From(candidate, await _ids.FindUuidAsync<Employee>(candidate.EmployeeId, cancellationToken), actor, _clock.UtcNow));

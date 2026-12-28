@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Assets.Commands;
 public record UpdateAssetCommand : AssetFields, IRequest<ApiResponse<AssetDetailDto>>
 {
     /// <summary>The asset (from the route).</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 }

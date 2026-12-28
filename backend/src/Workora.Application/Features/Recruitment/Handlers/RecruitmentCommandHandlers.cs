@@ -126,7 +126,7 @@ public class RecruitmentCommandHandlers :
     public async Task<ApiResponse<JobDetailDto>> Handle(UpdateJobPostingCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var job = await _recruitment.GetJobAsync(request.Id, cancellationToken);
+        var job = await _recruitment.GetJobAsync(await _ids.IdOrNoMatchAsync<JobPosting>(request.Id, cancellationToken), cancellationToken);
         if (job == null) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.JobPostingNotFound);
         if (!actor.Actions(job).Edit) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.ActionNotAllowed);
         var (error, departmentId) = await CheckDepartmentAsync(request.DepartmentId, job.CompanyId, cancellationToken);
@@ -142,7 +142,7 @@ public class RecruitmentCommandHandlers :
     public async Task<ApiResponse<JobDetailDto>> Handle(MoveJobPostingCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var job = await _recruitment.GetJobAsync(request.Id, cancellationToken);
+        var job = await _recruitment.GetJobAsync(await _ids.IdOrNoMatchAsync<JobPosting>(request.Id, cancellationToken), cancellationToken);
         if (job == null) return ApiResponse<JobDetailDto>.Fail(RecruitmentMessages.JobPostingNotFound);
 
         var can = actor.Actions(job);
@@ -160,7 +160,10 @@ public class RecruitmentCommandHandlers :
 
     // ---- candidates ----
 
-    private async Task<(Candidate? Candidate, RecruitmentActor Actor)> LoadAsync(int candidateId, CancellationToken cancellationToken)
+    private async Task<(Candidate? Candidate, RecruitmentActor Actor)> LoadAsync(Guid candidateId, CancellationToken cancellationToken) =>
+        await LoadByKeyAsync(await _ids.IdOrNoMatchAsync<Candidate>(candidateId, cancellationToken), cancellationToken);
+
+    private async Task<(Candidate? Candidate, RecruitmentActor Actor)> LoadByKeyAsync(int candidateId, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var candidate = await _recruitment.GetCandidateDetailAsync(candidateId, cancellationToken);
@@ -180,7 +183,7 @@ public class RecruitmentCommandHandlers :
     public async Task<ApiResponse<CandidateDetailDto>> Handle(AddCandidateCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var job = await _recruitment.GetJobAsync(request.JobPostingId, cancellationToken);
+        var job = await _recruitment.GetJobAsync(await _ids.IdOrNoMatchAsync<JobPosting>(request.JobPostingId, cancellationToken), cancellationToken);
         if (job == null) return FieldFail<CandidateDetailDto>("jobPostingId", RecruitmentMessages.JobPostingNotFound);
         if (!actor.CanManage) return NotAllowed();
         if (!job.IsOpen) return FieldFail<CandidateDetailDto>("jobPostingId", RecruitmentMessages.JobNotTakingCandidates);
@@ -272,11 +275,11 @@ public class RecruitmentCommandHandlers :
         return await SavedAsync(candidate, actor, RecruitmentMessages.InterviewScheduled, cancellationToken);
     }
 
-    private async Task<(Candidate? Candidate, Interview? Interview, RecruitmentActor Actor)> LoadInterviewAsync(int interviewId, CancellationToken cancellationToken)
+    private async Task<(Candidate? Candidate, Interview? Interview, RecruitmentActor Actor)> LoadInterviewAsync(Guid interviewId, CancellationToken cancellationToken)
     {
-        var candidateId = await _recruitment.GetCandidateIdOfInterviewAsync(interviewId, cancellationToken);
-        var (candidate, actor) = await LoadAsync(candidateId ?? 0, cancellationToken);
-        var interview = candidate?.Interviews.FirstOrDefault(i => i.Id == interviewId);
+        var candidateId = await _recruitment.GetCandidateIdOfInterviewAsync(await _ids.IdOrNoMatchAsync<Interview>(interviewId, cancellationToken), cancellationToken);
+        var (candidate, actor) = await LoadByKeyAsync(candidateId ?? EntityIdResolverExtensions.NoMatch, cancellationToken);
+        var interview = candidate?.Interviews.FirstOrDefault(i => i.Uuid == interviewId);
         return interview != null && actor.CanSee(interview) ? (candidate, interview, actor) : (null, null, actor);
     }
 
@@ -345,11 +348,11 @@ public class RecruitmentCommandHandlers :
         return await SavedAsync(candidate, actor, RecruitmentMessages.OfferCreated, cancellationToken);
     }
 
-    private async Task<(Candidate? Candidate, JobOffer? Offer, RecruitmentActor Actor)> LoadOfferAsync(int offerId, CancellationToken cancellationToken)
+    private async Task<(Candidate? Candidate, JobOffer? Offer, RecruitmentActor Actor)> LoadOfferAsync(Guid offerId, CancellationToken cancellationToken)
     {
-        var candidateId = await _recruitment.GetCandidateIdOfOfferAsync(offerId, cancellationToken);
-        var (candidate, actor) = await LoadAsync(candidateId ?? 0, cancellationToken);
-        var offer = actor.SeesOffers ? candidate?.Offers.FirstOrDefault(o => o.Id == offerId) : null;
+        var candidateId = await _recruitment.GetCandidateIdOfOfferAsync(await _ids.IdOrNoMatchAsync<JobOffer>(offerId, cancellationToken), cancellationToken);
+        var (candidate, actor) = await LoadByKeyAsync(candidateId ?? EntityIdResolverExtensions.NoMatch, cancellationToken);
+        var offer = actor.SeesOffers ? candidate?.Offers.FirstOrDefault(o => o.Uuid == offerId) : null;
         return offer != null ? (candidate, offer, actor) : (null, null, actor);
     }
 

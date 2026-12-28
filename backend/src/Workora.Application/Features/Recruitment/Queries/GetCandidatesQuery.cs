@@ -13,7 +13,7 @@ public record GetCandidatesQuery : PagedQueryBase, IRequest<ApiResponse<Candidat
     public Guid? CompanyId { get; init; }
 
     /// <summary>One job posting.</summary>
-    public int? JobPostingId { get; init; }
+    public Guid? JobPostingId { get; init; }
 
     /// <summary>One stage.</summary>
     public CandidateStage? Stage { get; init; }

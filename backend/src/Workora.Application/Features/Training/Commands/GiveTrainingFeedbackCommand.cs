@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Training.Commands;
 
 /// <summary>The employee rates a program they completed.</summary>
-public record GiveTrainingFeedbackCommand(int EnrollmentId, int Rating, string? Comment) : IRequest<ApiResponse<TrainingProgramDetailDto>>;
+public record GiveTrainingFeedbackCommand(Guid EnrollmentId, int Rating, string? Comment) : IRequest<ApiResponse<TrainingProgramDetailDto>>;

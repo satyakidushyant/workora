@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Onboarding.Commands;
 using Workora.Application.Features.Onboarding.Common;
@@ -41,10 +42,12 @@ public class OnboardingChecklistHandlers :
     private readonly IOnboardingActorResolver _actors;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
-    public OnboardingChecklistHandlers(IOnboardingRepository onboarding, IOnboardingActorResolver actors, IUnitOfWork unitOfWork, ITenantContext tenant)
+    public OnboardingChecklistHandlers(IOnboardingRepository onboarding, IOnboardingActorResolver actors, IUnitOfWork unitOfWork, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _onboarding = onboarding;
         _actors = actors;
         _unitOfWork = unitOfWork;
@@ -81,7 +84,7 @@ public class OnboardingChecklistHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (!actor.CanManage) return ApiResponse<ChecklistItemDto>.Fail(OnboardingMessages.ActionNotAllowed);
-        var item = await _onboarding.GetChecklistItemAsync(request.Id, cancellationToken);
+        var item = await _onboarding.GetChecklistItemAsync(await _ids.IdOrNoMatchAsync<OnboardingChecklist>(request.Id, cancellationToken), cancellationToken);
         if (item == null) return ApiResponse<ChecklistItemDto>.Fail(OnboardingMessages.ChecklistItemNotFound);
 
         item.Update(request.Title, request.Description, request.Owner, request.IsMandatory, request.DueDays, request.DocumentType);
@@ -94,7 +97,7 @@ public class OnboardingChecklistHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (!actor.CanManage) return ApiResponse<bool>.Fail(OnboardingMessages.ActionNotAllowed);
-        var item = await _onboarding.GetChecklistItemAsync(request.Id, cancellationToken);
+        var item = await _onboarding.GetChecklistItemAsync(await _ids.IdOrNoMatchAsync<OnboardingChecklist>(request.Id, cancellationToken), cancellationToken);
         if (item == null) return ApiResponse<bool>.Fail(OnboardingMessages.ChecklistItemNotFound);
 
         item.Remove();

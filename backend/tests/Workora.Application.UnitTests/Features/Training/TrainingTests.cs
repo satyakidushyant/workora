@@ -2,6 +2,7 @@ using FluentAssertions;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.Common;
 using Workora.Application.Features.Training.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -157,11 +158,11 @@ public class TrainingTests
         program.Validate(ok with { Capacity = 0 }).IsValid.Should().BeFalse();
         program.Validate(ok with { Category = (TrainingCategory)99 }).IsValid.Should().BeFalse();
 
-        new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(1, TrainingProgramMove.Cancel, " ")).IsValid.Should().BeFalse();
-        new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(1, TrainingProgramMove.Publish)).IsValid.Should().BeTrue();
-        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(1, Array.Empty<Guid>(), null)).IsValid.Should().BeFalse();
-        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(1, Array.Empty<Guid>(), Guid.NewGuid())).IsValid.Should().BeTrue();
-        new GiveTrainingFeedbackCommandValidator().Validate(new GiveTrainingFeedbackCommand(1, 0, null)).IsValid.Should().BeFalse();
-        new RecordTrainingOutcomeCommandValidator().Validate(new RecordTrainingOutcomeCommand(1, true, -1)).IsValid.Should().BeFalse();
+        new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(FakeEntityIdResolver.Uuid(1), TrainingProgramMove.Cancel, " ")).IsValid.Should().BeFalse();
+        new MoveTrainingProgramCommandValidator().Validate(new MoveTrainingProgramCommand(FakeEntityIdResolver.Uuid(1), TrainingProgramMove.Publish)).IsValid.Should().BeTrue();
+        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(FakeEntityIdResolver.Uuid(1), Array.Empty<Guid>(), null)).IsValid.Should().BeFalse();
+        new NominateForTrainingCommandValidator().Validate(new NominateForTrainingCommand(FakeEntityIdResolver.Uuid(1), Array.Empty<Guid>(), Guid.NewGuid())).IsValid.Should().BeTrue();
+        new GiveTrainingFeedbackCommandValidator().Validate(new GiveTrainingFeedbackCommand(FakeEntityIdResolver.Uuid(1), 0, null)).IsValid.Should().BeFalse();
+        new RecordTrainingOutcomeCommandValidator().Validate(new RecordTrainingOutcomeCommand(FakeEntityIdResolver.Uuid(1), true, -1)).IsValid.Should().BeFalse();
     }
 }

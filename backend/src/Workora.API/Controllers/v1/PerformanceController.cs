@@ -47,9 +47,9 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the cycle and its reviews.</returns>
-    [HttpGet("cycles/{id:int}")]
+    [HttpGet("cycles/{id:guid}")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<CycleDetailDto>> GetCycle(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CycleDetailDto>> GetCycle(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCycleQuery(id), cancellationToken);
 
     /// <summary>
@@ -70,9 +70,9 @@ public class PerformanceController : ControllerBase
     /// <param name="command">The details to save.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the cycle and its reviews.</returns>
-    [HttpPut("cycles/{id:int}")]
+    [HttpPut("cycles/{id:guid}")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<CycleDetailDto>> UpdateCycle(int id, [FromBody] UpdateCycleCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CycleDetailDto>> UpdateCycle(Guid id, [FromBody] UpdateCycleCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -82,9 +82,9 @@ public class PerformanceController : ControllerBase
     /// <param name="command">The details to save.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the cycle and its reviews.</returns>
-    [HttpPost("cycles/{id:int}/participants")]
+    [HttpPost("cycles/{id:guid}/participants")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<CycleDetailDto>> AddParticipants(int id, [FromBody] AddParticipantsCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CycleDetailDto>> AddParticipants(Guid id, [FromBody] AddParticipantsCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -93,9 +93,9 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the cycle and its reviews.</returns>
-    [HttpPost("cycles/{id:int}/close")]
+    [HttpPost("cycles/{id:guid}/close")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<CycleDetailDto>> CloseCycle(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CycleDetailDto>> CloseCycle(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CloseCycleCommand(id), cancellationToken);
 
     #endregion
@@ -127,8 +127,8 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpGet("appraisals/{id:int}")]
-    public async Task<ApiResponse<AppraisalDto>> GetAppraisal(int id, CancellationToken cancellationToken = default)
+    [HttpGet("appraisals/{id:guid}")]
+    public async Task<ApiResponse<AppraisalDto>> GetAppraisal(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAppraisalQuery(id), cancellationToken);
 
     /// <summary>
@@ -138,8 +138,8 @@ public class PerformanceController : ControllerBase
     /// <param name="body">The ratings and comments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPost("appraisals/{id:int}/self-review")]
-    public async Task<ApiResponse<AppraisalDto>> SelfReview(int id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
+    [HttpPost("appraisals/{id:guid}/self-review")]
+    public async Task<ApiResponse<AppraisalDto>> SelfReview(Guid id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RateAppraisalCommand(id, AppraisalStep.SelfReview, body.Rating, body.Comments), cancellationToken);
 
     /// <summary>
@@ -149,8 +149,8 @@ public class PerformanceController : ControllerBase
     /// <param name="body">The ratings and comments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPost("appraisals/{id:int}/manager-review")]
-    public async Task<ApiResponse<AppraisalDto>> ManagerReview(int id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
+    [HttpPost("appraisals/{id:guid}/manager-review")]
+    public async Task<ApiResponse<AppraisalDto>> ManagerReview(Guid id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RateAppraisalCommand(id, AppraisalStep.ManagerReview, body.Rating, body.Comments), cancellationToken);
 
     /// <summary>
@@ -160,9 +160,9 @@ public class PerformanceController : ControllerBase
     /// <param name="body">The ratings and comments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPost("appraisals/{id:int}/finalize")]
+    [HttpPost("appraisals/{id:guid}/finalize")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<AppraisalDto>> Finalize(int id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AppraisalDto>> Finalize(Guid id, [FromBody] RateAppraisalRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RateAppraisalCommand(id, AppraisalStep.Finalize, body.Rating, body.Comments), cancellationToken);
 
     /// <summary>
@@ -171,9 +171,9 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPost("appraisals/{id:int}/skip-self-review")]
+    [HttpPost("appraisals/{id:guid}/skip-self-review")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<AppraisalDto>> SkipSelfReview(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AppraisalDto>> SkipSelfReview(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveAppraisalCommand(id, AppraisalMove.SkipSelfReview), cancellationToken);
 
     /// <summary>
@@ -182,9 +182,9 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPost("appraisals/{id:int}/return-to-manager")]
+    [HttpPost("appraisals/{id:guid}/return-to-manager")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<AppraisalDto>> ReturnToManager(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AppraisalDto>> ReturnToManager(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveAppraisalCommand(id, AppraisalMove.ReturnToManager), cancellationToken);
 
     /// <summary>
@@ -194,9 +194,9 @@ public class PerformanceController : ControllerBase
     /// <param name="body">The ratings and comments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the review.</returns>
-    [HttpPut("appraisals/{id:int}/reviewer")]
+    [HttpPut("appraisals/{id:guid}/reviewer")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<AppraisalDto>> ChangeReviewer(int id, [FromBody] ChangeReviewerRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AppraisalDto>> ChangeReviewer(Guid id, [FromBody] ChangeReviewerRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ChangeReviewerCommand(id, body.ReviewerEmployeeId), cancellationToken);
 
     /// <summary>
@@ -205,9 +205,9 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response indicating success.</returns>
-    [HttpDelete("appraisals/{id:int}")]
+    [HttpDelete("appraisals/{id:guid}")]
     [Authorize(Policy = PolicyNames.Performance.Manage)]
-    public async Task<ApiResponse<bool>> RemoveAppraisal(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> RemoveAppraisal(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RemoveAppraisalCommand(id), cancellationToken);
 
     #endregion
@@ -250,8 +250,8 @@ public class PerformanceController : ControllerBase
     /// <param name="command">The details to save.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the goal.</returns>
-    [HttpPut("goals/{id:int}")]
-    public async Task<ApiResponse<GoalDto>> UpdateGoal(int id, [FromBody] UpdateGoalCommand command, CancellationToken cancellationToken = default)
+    [HttpPut("goals/{id:guid}")]
+    public async Task<ApiResponse<GoalDto>> UpdateGoal(Guid id, [FromBody] UpdateGoalCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -261,8 +261,8 @@ public class PerformanceController : ControllerBase
     /// <param name="body">The ratings and comments.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the goal.</returns>
-    [HttpPost("goals/{id:int}/progress")]
-    public async Task<ApiResponse<GoalDto>> UpdateProgress(int id, [FromBody] UpdateGoalProgressRequest body, CancellationToken cancellationToken = default)
+    [HttpPost("goals/{id:guid}/progress")]
+    public async Task<ApiResponse<GoalDto>> UpdateProgress(Guid id, [FromBody] UpdateGoalProgressRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateGoalProgressCommand(id, body.Progress, body.Note), cancellationToken);
 
     /// <summary>
@@ -271,8 +271,8 @@ public class PerformanceController : ControllerBase
     /// <param name="id">The ID of the cycle, review or goal.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the goal.</returns>
-    [HttpPost("goals/{id:int}/cancel")]
-    public async Task<ApiResponse<GoalDto>> CancelGoal(int id, CancellationToken cancellationToken = default)
+    [HttpPost("goals/{id:guid}/cancel")]
+    public async Task<ApiResponse<GoalDto>> CancelGoal(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelGoalCommand(id), cancellationToken);
 
     #endregion

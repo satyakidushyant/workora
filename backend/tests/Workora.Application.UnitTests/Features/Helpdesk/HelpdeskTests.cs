@@ -3,6 +3,7 @@ using Workora.Application.Features.Helpdesk.Commands;
 using Workora.Application.Features.Helpdesk.Common;
 using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Application.Features.Helpdesk.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -112,9 +113,9 @@ public class HelpdeskTests
         new CreateTicketCommandValidator().Validate(new CreateTicketCommand { Subject = "s", Description = "d" }).Errors
             .Should().ContainSingle(e => e.PropertyName == "Category", "a category must be chosen");
         var move = new MoveTicketCommandValidator();
-        move.Validate(new MoveTicketCommand(1, TicketMove.Resolve, " ")).IsValid.Should().BeFalse();
-        move.Validate(new MoveTicketCommand(1, TicketMove.Reopen, null)).IsValid.Should().BeFalse();
-        move.Validate(new MoveTicketCommand(1, TicketMove.Close, null)).IsValid.Should().BeTrue();
-        new AddTicketCommentCommandValidator().Validate(new AddTicketCommentCommand(1, "  ", false)).IsValid.Should().BeFalse();
+        move.Validate(new MoveTicketCommand(FakeEntityIdResolver.Uuid(1), TicketMove.Resolve, " ")).IsValid.Should().BeFalse();
+        move.Validate(new MoveTicketCommand(FakeEntityIdResolver.Uuid(1), TicketMove.Reopen, null)).IsValid.Should().BeFalse();
+        move.Validate(new MoveTicketCommand(FakeEntityIdResolver.Uuid(1), TicketMove.Close, null)).IsValid.Should().BeTrue();
+        new AddTicketCommentCommandValidator().Validate(new AddTicketCommentCommand(FakeEntityIdResolver.Uuid(1), "  ", false)).IsValid.Should().BeFalse();
     }
 }

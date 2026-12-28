@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using FluentAssertions;
 using MediatR;
 using Workora.API.Controllers.v1;
+using Workora.Application.Features.Assets.DTOs;
 using Workora.Application.Features.Attendance.DTOs;
 using Workora.Application.Features.AttendanceDevices.DTOs;
 using Workora.Application.Features.AuditLogs.DTOs;
@@ -18,21 +19,29 @@ using Workora.Application.Features.Departments.DTOs;
 using Workora.Application.Features.Designations.DTOs;
 using Workora.Application.Features.Documents.DTOs;
 using Workora.Application.Features.Employees.DTOs;
+using Workora.Application.Features.Exits.DTOs;
 using Workora.Application.Features.Expenses.DTOs;
 using Workora.Application.Features.FieldTracking.DTOs;
 using Workora.Application.Features.FinancialYears.DTOs;
+using Workora.Application.Features.Helpdesk.DTOs;
 using Workora.Application.Features.Holidays.DTOs;
 using Workora.Application.Features.Leave.DTOs;
 using Workora.Application.Features.Loans.DTOs;
+using Workora.Application.Features.Onboarding.DTOs;
 using Workora.Application.Features.OrgChart.DTOs;
 using Workora.Application.Features.Overtime.DTOs;
 using Workora.Application.Features.Payheads.DTOs;
 using Workora.Application.Features.Payroll.DTOs;
+using Workora.Application.Features.Performance.DTOs;
 using Workora.Application.Features.Permissions.DTOs;
+using Workora.Application.Features.Policies.DTOs;
+using Workora.Application.Features.Recruitment.DTOs;
 using Workora.Application.Features.Roles.DTOs;
 using Workora.Application.Features.SalaryRevisions.DTOs;
 using Workora.Application.Features.ShiftRosters.DTOs;
 using Workora.Application.Features.Shifts.DTOs;
+using Workora.Application.Features.Tasks.DTOs;
+using Workora.Application.Features.Training.DTOs;
 using Workora.Application.Features.Users.DTOs;
 using Workora.Persistence.Services;
 
@@ -53,11 +62,15 @@ public class UuidBoundaryTests
           "EmployeeShiftAssignment", "ShiftRoster", "EmployeeRoster", "ShiftSwap", "OvertimeRequest", "FieldVisit", "FieldVisitFile",
           "PayrollRun", "PayrollApprovalLevel", "PayrollRunApproval", "Payslip", "PayslipItem", "Payhead", "SalaryStructure", "SalaryComponent",
           "EmployeeSalaryAssignment", "SalaryRevision", "SalaryArrear", "LoanRecord", "LoanEmiSchedule", "ExpenseClaim", "TaxDeclaration",
-          "TaxDeclarationProof" };
+          "TaxDeclarationProof",
+          "Asset", "AssetAssignment", "AssetRepair", "EmployeeExit", "EmployeeExitItem", "HelpdeskTicket", "HelpdeskTicketComment", "TaskItem", "TaskComment",
+          "OnboardingChecklist", "Onboarding", "OnboardingItem", "PerformanceCycle", "Appraisal", "Goal", "Policy", "PolicyVersion", "PolicyAcknowledgment",
+          "TrainingProgram", "TrainingEnrollment", "JobPosting", "Candidate", "CandidateNote", "Interview", "JobOffer" };
 
     /// <summary>Shorter names under which those records are referred to (<c>RecordId</c>, <c>DeviceId</c>, <c>VisitId</c>).</summary>
     private static readonly string[] RecordAliases = { "Record", "Correction", "Device", "Punch", "Visit", "File", "Encashment", "Swap", "Overtime", "Roster",
-          "Run", "Structure", "Revision", "Loan", "Claim", "Declaration", "Proof" };
+          "Run", "Structure", "Revision", "Loan", "Claim", "Declaration", "Proof",
+          "Assignment", "Repair", "Exit", "Item", "Ticket", "Task", "Comment", "Checklist", "Cycle", "Review", "Version", "Program", "Enrollment", "Job", "Note", "Offer" };
 
     /// <summary>
     /// Names other than the entity's own under which an employee, user or role is referred to (<c>ManagerId</c>, <c>ReviewerId</c>, <c>RaisedById</c>).
@@ -75,7 +88,9 @@ public class UuidBoundaryTests
         typeof(AttendanceController), typeof(AttendanceDevicesController), typeof(QrPointsController), typeof(LeaveController),
         typeof(LeaveEncashmentsController), typeof(ShiftRostersController), typeof(ShiftSwapsController), typeof(OvertimeController),
         typeof(FieldTrackingController), typeof(PayrollController), typeof(PayheadsController), typeof(SalaryRevisionsController),
-        typeof(LoansController), typeof(ExpensesController), typeof(ComplianceController)
+        typeof(LoansController), typeof(ExpensesController), typeof(ComplianceController),
+        typeof(AssetsController), typeof(ExitsController), typeof(HelpdeskController), typeof(TasksController), typeof(OnboardingController),
+        typeof(PerformanceController), typeof(PoliciesController), typeof(RecruitmentController), typeof(TrainingController)
     };
 
     /// <summary>DTOs whose own <c>Id</c> is the id of one of those entities.</summary>
@@ -93,7 +108,11 @@ public class UuidBoundaryTests
         typeof(FieldVisitDto), typeof(FieldVisitFileDto), typeof(UpcomingLeaveDto),
         typeof(PayrollRunDto), typeof(PayrollRunDetailDto), typeof(PayslipDto), typeof(PayslipItemDto), typeof(SalaryStructureDto), typeof(SalaryComponentDto),
         typeof(EmployeeSalaryAssignmentDto), typeof(PayheadDto), typeof(SalaryRevisionDto), typeof(SalaryStructureOptionDto), typeof(LoanDto),
-        typeof(ExpenseClaimDto), typeof(TravelClaimDto), typeof(TaxDeclarationDto), typeof(TaxProofDto), typeof(MyLatestPayslipDto)
+        typeof(ExpenseClaimDto), typeof(TravelClaimDto), typeof(TaxDeclarationDto), typeof(TaxProofDto), typeof(MyLatestPayslipDto),
+        typeof(AssetDto), typeof(AssetAssignmentDto), typeof(AssetRepairDto), typeof(ExitDto), typeof(ExitItemDto), typeof(TicketDto), typeof(TicketCommentDto),
+        typeof(TaskDto), typeof(TaskCommentDto), typeof(ChecklistItemDto), typeof(OnboardingDto), typeof(OnboardingItemDto), typeof(CycleDto),
+        typeof(AppraisalDto), typeof(GoalDto), typeof(PolicyDetailDto), typeof(PolicyListItemDto), typeof(PolicyVersionDto), typeof(PolicyVersionSummaryDto),
+        typeof(TrainingProgramDto), typeof(TrainingEnrollmentDto), typeof(JobDto), typeof(CandidateDto), typeof(CandidateNoteDto), typeof(InterviewDto), typeof(OfferDto)
     };
 
     /// <summary>An id named after a converted entity or an alias, or a who-did-it field (<c>ApprovedBy</c>, <c>CreatedById</c>, <c>AssignedTo</c>).</summary>
@@ -210,6 +229,9 @@ public class UuidBoundaryTests
         records.ReferenceOf("OvertimeRequest", "PayrollRunId").Should().Be("PayrollRun");
         records.ReferenceOf("ExpenseClaim", "PayrollRunId").Should().Be("PayrollRun");
         records.ReferenceOf("LoanEmiSchedule", "PayrollRunId").Should().Be("PayrollRun");
+        records.ReferenceOf("Appraisal", "CycleId").Should().Be("PerformanceCycle");
+        records.ReferenceOf("JobOffer", "CandidateId").Should().Be("Candidate");
+        records.ReferenceOf("AssetRepair", "AssetId").Should().Be("Asset");
         records.ReferenceOf("Employee", "FirstName").Should().BeNull();
         records.ReferenceOf("Nothing", "ManagerId").Should().BeNull();
     }
@@ -239,12 +261,13 @@ public class UuidBoundaryTests
         EntityIdName.IsMatch("TargetCompanyId").Should().BeTrue();
         EntityIdName.IsMatch("BranchIds").Should().BeTrue();
         EntityIdName.IsMatch("ShiftRosterId").Should().BeTrue();
-        foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId", "PayrollRunId", "SalaryStructureId", "ProofId" })
+        foreach (var name in new[] { "EmployeeId", "EmployeeIds", "ManagerId", "ApproverEmployeeId", "RaisedById", "ApprovedBy", "RoleId", "PayrollRunId", "SalaryStructureId", "ProofId",
+                     "TaskId", "AssetId", "CandidateId", "ItemId", "CycleId", "PolicyId", "EnrollmentId" })
         {
             EntityIdName.IsMatch(name).Should().BeTrue(name);
         }
 
-        foreach (var name in new[] { "TaskId", "AssetId", "CandidateId", "Headcount" })
+        foreach (var name in new[] { "NotificationId", "ArchiveId", "Headcount" })
         {
             EntityIdName.IsMatch(name).Should().BeFalse(name);
         }

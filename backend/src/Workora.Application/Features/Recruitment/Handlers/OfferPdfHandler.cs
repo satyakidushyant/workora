@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Features.Companies.Common;
 using Workora.Application.Features.Recruitment.Common;
 using Workora.Application.Features.Recruitment.DTOs;
@@ -34,11 +35,13 @@ public class OfferPdfHandler : IRequestHandler<DownloadOfferPdfQuery, ApiRespons
     private readonly ICompanyRepository _companies;
     private readonly ICompanyLogoStore _logos;
     private readonly IDateTimeProvider _clock;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public OfferPdfHandler(IRecruitmentRepository recruitment, IRecruitmentActorResolver actors, ICompanyRepository companies, ICompanyLogoStore logos,
-        IDateTimeProvider clock)
+        IDateTimeProvider clock, IEntityIdResolver ids)
     {
+        _ids = ids;
         _recruitment = recruitment;
         _actors = actors;
         _companies = companies;
@@ -50,9 +53,9 @@ public class OfferPdfHandler : IRequestHandler<DownloadOfferPdfQuery, ApiRespons
     public async Task<ApiResponse<OfferLetterFile>> Handle(DownloadOfferPdfQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var candidateId = await _recruitment.GetCandidateIdOfOfferAsync(request.OfferId, cancellationToken);
+        var candidateId = await _recruitment.GetCandidateIdOfOfferAsync(await _ids.IdOrNoMatchAsync<JobOffer>(request.OfferId, cancellationToken), cancellationToken);
         var candidate = candidateId == null ? null : await _recruitment.GetCandidateDetailAsync(candidateId.Value, cancellationToken);
-        var offer = candidate != null && actor.CanSee(candidate) && actor.SeesOffers ? candidate.Offers.FirstOrDefault(o => o.Id == request.OfferId) : null;
+        var offer = candidate != null && actor.CanSee(candidate) && actor.SeesOffers ? candidate.Offers.FirstOrDefault(o => o.Uuid == request.OfferId) : null;
         if (offer == null) return ApiResponse<OfferLetterFile>.Fail(RecruitmentMessages.OfferNotFound);
 
         var company = await _companies.GetByIdAsync(candidate!.CompanyId, cancellationToken);

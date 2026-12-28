@@ -45,7 +45,7 @@ export function OnboardingActionButtons({ detail }: { detail: OnboardingDetail }
   );
 }
 
-function ExtraItemModal({ onboardingId, open, onOpenChange }: { onboardingId: number; open: boolean; onOpenChange: (v: boolean) => void }) {
+function ExtraItemModal({ onboardingId, open, onOpenChange }: { onboardingId: string; open: boolean; onOpenChange: (v: boolean) => void }) {
   const refresh = useRefreshOnboarding();
   const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<ExtraItemForm>({ resolver: zodResolver(extraItemSchema) });

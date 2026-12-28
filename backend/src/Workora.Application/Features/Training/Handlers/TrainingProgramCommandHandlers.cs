@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Training.Commands;
 using Workora.Application.Features.Training.Common;
@@ -23,11 +24,13 @@ public class TrainingProgramCommandHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public TrainingProgramCommandHandlers(ITrainingRepository training, ITrainingActorResolver actors, IDateTimeProvider clock,
-        IUnitOfWork unitOfWork, ITenantContext tenant)
+        IUnitOfWork unitOfWork, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _training = training;
         _actors = actors;
         _clock = clock;
@@ -76,7 +79,7 @@ public class TrainingProgramCommandHandlers :
     public async Task<ApiResponse<TrainingProgramDetailDto>> Handle(UpdateTrainingProgramCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var program = await _training.GetDetailAsync(request.Id, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.Id, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return NotFound();
         if (!actor.Actions(program, Today).Edit) return NotAllowed();
         if (request.Capacity.HasValue && request.Capacity.Value < program.SeatsTaken)
@@ -98,7 +101,7 @@ public class TrainingProgramCommandHandlers :
     public async Task<ApiResponse<TrainingProgramDetailDto>> Handle(MoveTrainingProgramCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var program = await _training.GetDetailAsync(request.Id, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.Id, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return NotFound();
 
         var today = Today;

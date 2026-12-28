@@ -10,7 +10,7 @@ public class ScheduleInterviewCommandValidator : AbstractValidator<ScheduleInter
     /// <summary>Initializes a new instance of the <see cref="ScheduleInterviewCommandValidator"/> class.</summary>
     public ScheduleInterviewCommandValidator()
     {
-        RuleFor(x => x.CandidateId).GreaterThan(0);
+        RuleFor(x => x.CandidateId).NotEmpty();
         RuleFor(x => x.InterviewerEmployeeId).NotEmpty().WithMessage(RecruitmentMessages.ValidInterviewerIDIsRequired);
         RuleFor(x => x.ScheduledAt).NotEqual(default(DateTimeOffset)).WithMessage(RecruitmentMessages.ScheduledTimeIsRequired);
         RuleFor(x => x.LocationOrLink).NotEmpty().WithMessage(RecruitmentMessages.LocationOrMeetingLinkIsRequired).MaximumLength(500).WithMessage(RecruitmentMessages.TextTooLong);

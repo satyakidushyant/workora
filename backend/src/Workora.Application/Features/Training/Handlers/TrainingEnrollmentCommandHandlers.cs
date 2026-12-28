@@ -50,12 +50,12 @@ public class TrainingEnrollmentCommandHandlers :
         return ApiResponse<TrainingProgramDetailDto>.Success(TrainingProgramDetailDto.From(saved!, actor, Today), message);
     }
 
-    private async Task<(TrainingProgram? Program, TrainingEnrollment? Enrollment, TrainingActor Actor)> LoadEnrollmentAsync(int enrollmentId, CancellationToken cancellationToken)
+    private async Task<(TrainingProgram? Program, TrainingEnrollment? Enrollment, TrainingActor Actor)> LoadEnrollmentAsync(Guid enrollmentId, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var programId = await _training.GetProgramIdOfEnrollmentAsync(enrollmentId, cancellationToken);
+        var programId = await _training.GetProgramIdOfEnrollmentAsync(await _ids.IdOrNoMatchAsync<TrainingEnrollment>(enrollmentId, cancellationToken), cancellationToken);
         var program = programId.HasValue ? await _training.GetDetailAsync(programId.Value, cancellationToken) : null;
-        var enrollment = program?.Enrollments.FirstOrDefault(e => e.Id == enrollmentId);
+        var enrollment = program?.Enrollments.FirstOrDefault(e => e.Uuid == enrollmentId);
         if (program == null || enrollment == null || !actor.SeesEnrollment(enrollment)) return (null, null, actor);
         return (program, enrollment, actor);
     }
@@ -64,7 +64,7 @@ public class TrainingEnrollmentCommandHandlers :
     public async Task<ApiResponse<TrainingProgramDetailDto>> Handle(NominateForTrainingCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var program = await _training.GetDetailAsync(request.ProgramId, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.ProgramId, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return ApiResponse<TrainingProgramDetailDto>.Fail(TrainingMessages.ProgramNotFound);
         if (!actor.Actions(program, Today).Nominate) return NotAllowed();
 
@@ -100,7 +100,7 @@ public class TrainingEnrollmentCommandHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         if (!actor.EmployeeId.HasValue) return ApiResponse<TrainingProgramDetailDto>.Fail(TrainingMessages.NotLinked);
-        var program = await _training.GetDetailAsync(request.ProgramId, cancellationToken);
+        var program = await _training.GetDetailAsync(await _ids.IdOrNoMatchAsync<TrainingProgram>(request.ProgramId, cancellationToken), cancellationToken);
         if (program == null || !actor.CanSee(program)) return ApiResponse<TrainingProgramDetailDto>.Fail(TrainingMessages.ProgramNotFound);
 
         var today = Today;

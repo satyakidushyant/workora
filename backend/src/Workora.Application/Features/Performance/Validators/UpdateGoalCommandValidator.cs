@@ -7,5 +7,5 @@ namespace Workora.Application.Features.Performance.Validators;
 public class UpdateGoalCommandValidator : GoalFieldsValidator<UpdateGoalCommand>
 {
     /// <summary>Initializes the rules.</summary>
-    public UpdateGoalCommandValidator() => RuleFor(x => x.Id).GreaterThan(0);
+    public UpdateGoalCommandValidator() => RuleFor(x => x.Id).NotEmpty();
 }

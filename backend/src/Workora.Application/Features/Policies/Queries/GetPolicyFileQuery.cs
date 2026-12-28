@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Policies.Queries;
 
 /// <summary>A version's attached file, for download.</summary>
-public record GetPolicyFileQuery(int VersionId) : IRequest<ApiResponse<PolicyFile>>;
+public record GetPolicyFileQuery(Guid VersionId) : IRequest<ApiResponse<PolicyFile>>;

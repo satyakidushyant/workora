@@ -11,7 +11,7 @@ export const TrainingEnrollmentStatus = { 1: 'Enrolled', 2: 'Completed', 3: 'Not
 export type TrainingEnrollmentStatusCode = 1 | 2 | 3 | 4;
 
 export interface TrainingProgram {
-  id: number;
+  id: string;
   title: string;
   description: string | null;
   category: TrainingCategoryCode;
@@ -53,7 +53,7 @@ export interface TrainingEnrollmentActions {
 }
 
 export interface TrainingEnrollment {
-  id: number;
+  id: string;
   employeeId: string;
   employeeName: string;
   employeeCode: string;

@@ -13,7 +13,7 @@ public record GetAppraisalsQuery : PagedQueryBase, IRequest<ApiResponse<Appraisa
     public Guid? CompanyId { get; init; }
 
     /// <summary>One cycle.</summary>
-    public int? CycleId { get; init; }
+    public Guid? CycleId { get; init; }
 
     /// <summary>One status.</summary>
     public AppraisalStatus? Status { get; init; }

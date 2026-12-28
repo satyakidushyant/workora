@@ -9,7 +9,7 @@ export function useCycles(enabled = true) {
   return useSWR(enabled ? keys.perfCycles(company) : null, () => svc.cycles());
 }
 
-export function useCycle(id: number) {
+export function useCycle(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.perfCycle(company, id), () => svc.cycle(id));
 }
@@ -19,7 +19,7 @@ export function useReviews(q: ReviewQuery, enabled = true) {
   return useSWR(enabled ? keys.perfReviews(company, q) : null, () => svc.reviews(q), { keepPreviousData: true });
 }
 
-export function useReview(id: number) {
+export function useReview(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.perfReview(company, id), () => svc.review(id));
 }

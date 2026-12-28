@@ -4,6 +4,7 @@ using Workora.Application.Features.Onboarding.Commands;
 using Workora.Application.Features.Onboarding.Common;
 using Workora.Application.Features.Onboarding.DTOs;
 using Workora.Application.Features.Onboarding.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -198,15 +199,15 @@ public class OnboardingTests
     public void Validators_check_reasons_files_and_due_days()
     {
         var move = new MoveOnboardingItemCommandValidator();
-        move.Validate(new MoveOnboardingItemCommand(1, OnboardingItemMove.SendBack, " ")).IsValid.Should().BeFalse();
-        move.Validate(new MoveOnboardingItemCommand(1, OnboardingItemMove.Waive, null)).IsValid.Should().BeFalse();
-        move.Validate(new MoveOnboardingItemCommand(1, OnboardingItemMove.Complete, null)).IsValid.Should().BeTrue();
+        move.Validate(new MoveOnboardingItemCommand(FakeEntityIdResolver.Uuid(1), OnboardingItemMove.SendBack, " ")).IsValid.Should().BeFalse();
+        move.Validate(new MoveOnboardingItemCommand(FakeEntityIdResolver.Uuid(1), OnboardingItemMove.Waive, null)).IsValid.Should().BeFalse();
+        move.Validate(new MoveOnboardingItemCommand(FakeEntityIdResolver.Uuid(1), OnboardingItemMove.Complete, null)).IsValid.Should().BeTrue();
 
         var upload = new UploadOnboardingDocumentCommandValidator();
-        upload.Validate(new UploadOnboardingDocumentCommand(1, null)).IsValid.Should().BeFalse();
-        upload.Validate(new UploadOnboardingDocumentCommand(1, new UploadedFile(Stream.Null, "pan.exe", "", 10))).IsValid.Should().BeFalse();
-        upload.Validate(new UploadOnboardingDocumentCommand(1, new UploadedFile(Stream.Null, "pan.pdf", "", 6 * 1024 * 1024))).IsValid.Should().BeFalse();
-        upload.Validate(new UploadOnboardingDocumentCommand(1, new UploadedFile(Stream.Null, "PAN.JPG", "", 1000))).IsValid.Should().BeTrue();
+        upload.Validate(new UploadOnboardingDocumentCommand(FakeEntityIdResolver.Uuid(1), null)).IsValid.Should().BeFalse();
+        upload.Validate(new UploadOnboardingDocumentCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "pan.exe", "", 10))).IsValid.Should().BeFalse();
+        upload.Validate(new UploadOnboardingDocumentCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "pan.pdf", "", 6 * 1024 * 1024))).IsValid.Should().BeFalse();
+        upload.Validate(new UploadOnboardingDocumentCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "PAN.JPG", "", 1000))).IsValid.Should().BeTrue();
 
         var item = new CreateChecklistItemCommandValidator();
         item.Validate(new CreateChecklistItemCommand("ID card", null, OnboardingOwner.Admin, true, 91, null)).IsValid.Should().BeFalse();

@@ -14,7 +14,7 @@ export function useMyTasks(view: 'assigned' | 'created') {
   return useSWR(keys.myTasks(company, view), () => svc.mine(view));
 }
 
-export function useTask(id: number) {
+export function useTask(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.task(company, id), () => svc.get(id));
 }

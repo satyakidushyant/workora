@@ -77,9 +77,9 @@ public class AssetsController : ControllerBase
     /// <param name="id">The asset ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the asset and its history.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Assets.View)]
-    public async Task<ApiResponse<AssetDetailDto>> Get(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Get(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetAssetQuery(id), cancellationToken);
 
     /// <summary>
@@ -100,9 +100,9 @@ public class AssetsController : ControllerBase
     /// <param name="command">The asset details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the asset and its history.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Update(int id, [FromBody] UpdateAssetCommand command, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Update(Guid id, [FromBody] UpdateAssetCommand command, CancellationToken cancellationToken = default)
         => await _mediator.Send(command with { Id = id }, cancellationToken);
 
     /// <summary>
@@ -112,9 +112,9 @@ public class AssetsController : ControllerBase
     /// <param name="body">The employee and hand-over details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the asset and its history.</returns>
-    [HttpPost("{id:int}/assign")]
+    [HttpPost("{id:guid}/assign")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Assign(int id, [FromBody] AssignAssetRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Assign(Guid id, [FromBody] AssignAssetRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AssignAssetCommand(id, body.EmployeeId, body.AssignedDate, body.Notes), cancellationToken);
 
     /// <summary>
@@ -124,35 +124,35 @@ public class AssetsController : ControllerBase
     /// <param name="body">The employee and hand-over details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the asset and its history.</returns>
-    [HttpPost("{id:int}/return")]
+    [HttpPost("{id:guid}/return")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Return(int id, [FromBody] ReturnAssetRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Return(Guid id, [FromBody] ReturnAssetRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ReturnAssetCommand(id, body.ReturnedDate, body.Condition, body.NeedsRepair), cancellationToken);
 
     /// <summary>Sends an available asset for repair or maintenance, logging the day, what is wrong and who repairs it.</summary>
     /// <param name="id">The asset.</param>
     /// <param name="body">Day sent, issue and optional vendor.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/repair")]
+    [HttpPost("{id:guid}/repair")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repair(int id, [FromBody] SendAssetToRepairRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Repair(Guid id, [FromBody] SendAssetToRepairRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SendAssetToRepairCommand(id, body.SentDate, body.Issue, body.Vendor), cancellationToken);
 
     /// <summary>Brings an asset back from repair into stock, logging the day, cost and a note.</summary>
     /// <param name="id">The asset.</param>
     /// <param name="body">Day back, optional vendor, cost and note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/repaired")]
+    [HttpPost("{id:guid}/repaired")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Repaired(int id, [FromBody] CompleteAssetRepairRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Repaired(Guid id, [FromBody] CompleteAssetRepairRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CompleteAssetRepairCommand(id, body.ReturnedDate, body.Vendor, body.Cost, body.Notes), cancellationToken);
 
     /// <summary>Retires an asset that is not with anyone; a repair still open is closed as written off.</summary>
     /// <param name="id">The asset.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
-    [HttpPost("{id:int}/retire")]
+    [HttpPost("{id:guid}/retire")]
     [Authorize(Policy = PolicyNames.Assets.Manage)]
-    public async Task<ApiResponse<AssetDetailDto>> Retire(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<AssetDetailDto>> Retire(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RetireAssetCommand(id), cancellationToken);
 
     #endregion

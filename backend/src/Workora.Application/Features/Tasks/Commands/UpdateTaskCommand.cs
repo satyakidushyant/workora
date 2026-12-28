@@ -8,5 +8,5 @@ namespace Workora.Application.Features.Tasks.Commands;
 public record UpdateTaskCommand : TaskFields, IRequest<ApiResponse<TaskDetailDto>>
 {
     /// <summary>The task (from the route).</summary>
-    public int Id { get; init; }
+    public Guid Id { get; init; }
 }

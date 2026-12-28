@@ -83,7 +83,7 @@ public class SmsTests
         NotificationTexts.ShiftSwapRejected(day, null).Text.Should().BeTrue();
         NotificationTexts.EncashmentApproved("2", "Earned").Text.Should().BeTrue();
         NotificationTexts.LeaveApplied("Asha", "Casual", day, day, 1m).Text.Should().BeFalse();
-        NotificationTexts.TaskAssigned("Mona", "Report", day, 4).Text.Should().BeFalse();
+        NotificationTexts.TaskAssigned("Mona", "Report", day, Guid.NewGuid()).Text.Should().BeFalse();
     }
 
     [Fact]

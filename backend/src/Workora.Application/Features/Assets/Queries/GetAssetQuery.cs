@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Assets.Queries;
 
 /// <summary>An asset with its hand-over history.</summary>
-public record GetAssetQuery(int Id) : IRequest<ApiResponse<AssetDetailDto>>;
+public record GetAssetQuery(Guid Id) : IRequest<ApiResponse<AssetDetailDto>>;

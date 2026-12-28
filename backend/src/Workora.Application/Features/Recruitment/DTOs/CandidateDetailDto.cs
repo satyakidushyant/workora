@@ -19,6 +19,6 @@ public record CandidateDetailDto(CandidateDto Candidate, IReadOnlyList<Interview
         c.Interviews.Where(actor.CanSee).OrderBy(i => i.Round).ThenBy(i => i.Id).Select(i => InterviewDto.From(i, actor)).ToList(),
         actor.SeesOffers ? c.Offers.OrderByDescending(o => o.Id).Select(o => OfferDto.From(o, c, actor, now)).ToList() : new List<OfferDto>(),
         actor.SeesPipeline
-            ? c.Notes.OrderBy(n => n.CreatedAt).ThenBy(n => n.Id).Select(n => new CandidateNoteDto(n.Id, n.Kind, n.AuthorName, n.Body, n.CreatedAt)).ToList()
+            ? c.Notes.OrderBy(n => n.CreatedAt).ThenBy(n => n.Id).Select(n => new CandidateNoteDto(n.Uuid, n.Kind, n.AuthorName, n.Body, n.CreatedAt)).ToList()
             : new List<CandidateNoteDto>());
 }

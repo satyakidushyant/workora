@@ -3,6 +3,7 @@ using Workora.Application.Common.Models;
 using Workora.Application.Features.Policies.Commands;
 using Workora.Application.Features.Policies.Common;
 using Workora.Application.Features.Policies.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -146,14 +147,14 @@ public class PolicyTests
         new CreatePolicyCommandValidator().Validate(new CreatePolicyCommand("Leave", PolicyCategory.Other, null, true, "Text", null)).IsValid.Should().BeTrue();
         new CreatePolicyCommandValidator().Validate(new CreatePolicyCommand(" ", PolicyCategory.Other, null, true, null, null)).IsValid.Should().BeFalse();
         new CreatePolicyCommandValidator().Validate(new CreatePolicyCommand("Leave", (PolicyCategory)0, null, true, null, null)).IsValid.Should().BeFalse();
-        new SavePolicyDraftCommandValidator().Validate(new SavePolicyDraftCommand(1, null, new string('x', 1001), null)).IsValid.Should().BeFalse();
+        new SavePolicyDraftCommandValidator().Validate(new SavePolicyDraftCommand(FakeEntityIdResolver.Uuid(1), null, new string('x', 1001), null)).IsValid.Should().BeFalse();
 
         var file = new SetPolicyDraftFileCommandValidator();
-        file.Validate(new SetPolicyDraftFileCommand(1, new UploadedFile(Stream.Null, "leave.pdf", "application/pdf", 100))).IsValid.Should().BeTrue();
-        file.Validate(new SetPolicyDraftFileCommand(1, new UploadedFile(Stream.Null, "leave.png", "image/png", 100))).IsValid.Should().BeFalse();
-        file.Validate(new SetPolicyDraftFileCommand(1, new UploadedFile(Stream.Null, "leave.pdf", "application/pdf", 0))).IsValid.Should().BeFalse();
-        file.Validate(new SetPolicyDraftFileCommand(1, null)).IsValid.Should().BeFalse();
-        file.Validate(new SetPolicyDraftFileCommand(1, null, Remove: true)).IsValid.Should().BeTrue();
-        new AcknowledgePolicyCommandValidator().Validate(new AcknowledgePolicyCommand(1, 0)).IsValid.Should().BeFalse();
+        file.Validate(new SetPolicyDraftFileCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "leave.pdf", "application/pdf", 100))).IsValid.Should().BeTrue();
+        file.Validate(new SetPolicyDraftFileCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "leave.png", "image/png", 100))).IsValid.Should().BeFalse();
+        file.Validate(new SetPolicyDraftFileCommand(FakeEntityIdResolver.Uuid(1), new UploadedFile(Stream.Null, "leave.pdf", "application/pdf", 0))).IsValid.Should().BeFalse();
+        file.Validate(new SetPolicyDraftFileCommand(FakeEntityIdResolver.Uuid(1), null)).IsValid.Should().BeFalse();
+        file.Validate(new SetPolicyDraftFileCommand(FakeEntityIdResolver.Uuid(1), null, Remove: true)).IsValid.Should().BeTrue();
+        new AcknowledgePolicyCommandValidator().Validate(new AcknowledgePolicyCommand(FakeEntityIdResolver.Uuid(1), 0)).IsValid.Should().BeFalse();
     }
 }

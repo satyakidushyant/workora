@@ -6,4 +6,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Training.Commands;
 
 /// <summary>Announces, marks as held or cancels a program (a reason is needed to cancel).</summary>
-public record MoveTrainingProgramCommand(int Id, TrainingProgramMove Move, string? Reason = null) : IRequest<ApiResponse<TrainingProgramDetailDto>>;
+public record MoveTrainingProgramCommand(Guid Id, TrainingProgramMove Move, string? Reason = null) : IRequest<ApiResponse<TrainingProgramDetailDto>>;

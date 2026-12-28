@@ -23,6 +23,11 @@ public sealed class AuditRecordIds : IAuditRecordIds
         Of<PayrollRun>(), Of<PayrollApprovalLevel>(), Of<PayrollRunApproval>(), Of<Payslip>(), Of<PayslipItem>(), Of<Payhead>(),
         Of<SalaryStructure>(), Of<SalaryComponent>(), Of<EmployeeSalaryAssignment>(), Of<SalaryRevision>(), Of<SalaryArrear>(),
         Of<LoanRecord>(), Of<LoanEmiSchedule>(), Of<ExpenseClaim>(), Of<TaxDeclaration>(), Of<TaxDeclarationProof>(),
+        Of<Asset>(), Of<AssetAssignment>(), Of<AssetRepair>(), Of<EmployeeExit>(), Of<EmployeeExitItem>(),
+        Of<HelpdeskTicket>(), Of<HelpdeskTicketComment>(), Of<TaskItem>(), Of<TaskComment>(),
+        Of<OnboardingChecklist>(), Of<Onboarding>(), Of<OnboardingItem>(), Of<PerformanceCycle>(), Of<Appraisal>(), Of<Goal>(),
+        Of<Policy>(), Of<PolicyVersion>(), Of<PolicyAcknowledgment>(), Of<TrainingProgram>(), Of<TrainingEnrollment>(),
+        Of<JobPosting>(), Of<Candidate>(), Of<CandidateNote>(), Of<Interview>(), Of<JobOffer>(),
     }.ToDictionary(k => k.Name, StringComparer.Ordinal);
 
     private readonly AppDbContext _db;

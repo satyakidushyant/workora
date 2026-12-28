@@ -27,36 +27,36 @@ async function saveFile(res: AxiosResponse<Blob>, fallbackName: string) {
 /** Recruitment of the active company. */
 export const recruitmentService = {
   jobs: async (q: JobQuery) => unwrap(await api.get<R<JobPage>>(`${base}/jobs`, { params: q })),
-  job: async (id: number) => unwrap(await api.get<R<JobDetail>>(`${base}/jobs/${id}`)),
+  job: async (id: string) => unwrap(await api.get<R<JobDetail>>(`${base}/jobs/${id}`)),
   createJob: async (v: JobInput) => unwrap(await api.post<R<JobDetail>>(`${base}/jobs`, v, silent)),
-  updateJob: async (id: number, v: JobInput) => unwrap(await api.put<R<JobDetail>>(`${base}/jobs/${id}`, v, silent)),
-  moveJob: async (id: number, move: JobMove) => unwrap(await api.post<R<JobDetail>>(`${base}/jobs/${id}/${move}`, null, silent)),
+  updateJob: async (id: string, v: JobInput) => unwrap(await api.put<R<JobDetail>>(`${base}/jobs/${id}`, v, silent)),
+  moveJob: async (id: string, move: JobMove) => unwrap(await api.post<R<JobDetail>>(`${base}/jobs/${id}/${move}`, null, silent)),
 
   candidates: async (q: CandidateQuery) => unwrap(await api.get<R<Page<Candidate>>>(`${base}/candidates`, { params: q })),
-  candidate: async (id: number) => unwrap(await api.get<R<CandidateDetail>>(`${base}/candidates/${id}`)),
-  addCandidate: async (jobPostingId: number, v: CandidateInput) =>
+  candidate: async (id: string) => unwrap(await api.get<R<CandidateDetail>>(`${base}/candidates/${id}`)),
+  addCandidate: async (jobPostingId: string, v: CandidateInput) =>
     unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates`, { jobPostingId, ...v }, silent)),
-  updateCandidate: async (id: number, v: CandidateInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/candidates/${id}`, v, silent)),
-  moveCandidate: async (id: number, move: CandidateMove, reason?: string) =>
+  updateCandidate: async (id: string, v: CandidateInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/candidates/${id}`, v, silent)),
+  moveCandidate: async (id: string, move: CandidateMove, reason?: string) =>
     unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${id}/${move}`, { reason: reason || null }, silent)),
-  addNote: async (id: number, body: string) => unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${id}/notes`, { body }, silent)),
-  hire: async (id: number, v: HireInput) => unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${id}/hire`, v, silent)),
+  addNote: async (id: string, body: string) => unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${id}/notes`, { body }, silent)),
+  hire: async (id: string, v: HireInput) => unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${id}/hire`, v, silent)),
 
   myInterviews: async () => unwrap(await api.get<R<MyInterview[]>>(`${base}/interviews/me`)),
-  schedule: async (candidateId: number, v: InterviewInput) =>
+  schedule: async (candidateId: string, v: InterviewInput) =>
     unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${candidateId}/interviews`, v, silent)),
-  reschedule: async (id: number, v: InterviewInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/interviews/${id}`, v, silent)),
-  cancelInterview: async (id: number) => unwrap(await api.post<R<CandidateDetail>>(`${base}/interviews/${id}/cancel`, null, silent)),
-  feedback: async (id: number, v: FeedbackInput) => unwrap(await api.post<R<CandidateDetail>>(`${base}/interviews/${id}/feedback`, v, silent)),
+  reschedule: async (id: string, v: InterviewInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/interviews/${id}`, v, silent)),
+  cancelInterview: async (id: string) => unwrap(await api.post<R<CandidateDetail>>(`${base}/interviews/${id}/cancel`, null, silent)),
+  feedback: async (id: string, v: FeedbackInput) => unwrap(await api.post<R<CandidateDetail>>(`${base}/interviews/${id}/feedback`, v, silent)),
 
   offers: async (q: OfferQuery) => unwrap(await api.get<R<Page<Offer>>>(`${base}/offers`, { params: q })),
-  draftOffer: async (candidateId: number, v: OfferInput) =>
+  draftOffer: async (candidateId: string, v: OfferInput) =>
     unwrap(await api.post<R<CandidateDetail>>(`${base}/candidates/${candidateId}/offers`, v, silent)),
-  updateOffer: async (id: number, v: OfferInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/offers/${id}`, v, silent)),
+  updateOffer: async (id: string, v: OfferInput) => unwrap(await api.put<R<CandidateDetail>>(`${base}/offers/${id}`, v, silent)),
   /** The offer's letter as a PDF, drafts included (FR-14.1). */
-  offerPdf: async (id: number) =>
+  offerPdf: async (id: string) =>
     saveFile(await api.get<Blob>(`${base}/offers/${id}/pdf`, { responseType: 'blob', silent: true, timeout: 60_000 }), 'offer-letter.pdf'),
-  moveOffer: async (id: number, move: OfferMove) => unwrap(await api.post<R<OfferLink>>(`${base}/offers/${id}/${move}`, null, silent)),
+  moveOffer: async (id: string, move: OfferMove) => unwrap(await api.post<R<OfferLink>>(`${base}/offers/${id}/${move}`, null, silent)),
 };
 
 /** The candidate's offer link: no sign-in, the token travels in the body. */

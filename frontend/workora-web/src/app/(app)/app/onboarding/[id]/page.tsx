@@ -5,15 +5,17 @@ import Link from 'next/link';
 import { use } from 'react';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { Alert, ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { OnboardingActionButtons } from '@/features/onboarding/components/onboarding-actions';
 import { OnboardingItems } from '@/features/onboarding/components/onboarding-items';
 import { OnboardingProgress, OnboardingStatusBadge } from '@/features/onboarding/components/badges';
 import { useOnboarding } from '@/features/onboarding/hooks/useOnboarding';
 
-function OnboardingPage({ id }: { id: number }) {
+function OnboardingPage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useOnboarding(id);
   const canView = useHasPermission(Permissions.OnboardingView);
   const toList = canView && !data?.isSelf;
@@ -62,6 +64,8 @@ function OnboardingPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
+  const canView = useHasPermission(Permissions.OnboardingView);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={canView ? '/app/onboarding' : '/app/my/onboarding'} listLabel={canView ? 'Onboarding' : 'My onboarding'} />;
   // No permission gate: the new joiner opens their own; the server decides who may see it.
-  return <OnboardingPage id={Number(id)} />;
+  return <OnboardingPage id={id} />;
 }

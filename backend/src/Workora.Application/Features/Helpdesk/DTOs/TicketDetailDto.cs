@@ -14,7 +14,7 @@ public record TicketDetailDto(TicketDto Ticket, IReadOnlyList<TicketCommentDto> 
         return new(TicketDto.From(t, actor),
             t.Comments.Where(c => notes || c.Kind != TicketCommentKind.InternalNote)
                 .OrderBy(c => c.CreatedAt).ThenBy(c => c.Id)
-                .Select(c => new TicketCommentDto(c.Id, c.Kind, c.AuthorName, c.Body, c.CreatedAt, c.AuthorUserId == actor.UserId && actor.UserId != 0))
+                .Select(c => new TicketCommentDto(c.Uuid, c.Kind, c.AuthorName, c.Body, c.CreatedAt, c.AuthorUserId == actor.UserId && actor.UserId != 0))
                 .ToList());
     }
 }

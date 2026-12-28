@@ -130,12 +130,12 @@ public static class NotificationTexts
         new(M.SalaryArrearsTitle, string.Format(Invariant, M.SalaryArrearsFormat, Money(amount), months), NotificationType.Success, NotificationLimits.MyPayslipsUrl);
 
     /// <summary>To the assignee of a new or reassigned task.</summary>
-    public static NotificationContent TaskAssigned(string by, string title, DateOnly due, int taskId) =>
+    public static NotificationContent TaskAssigned(string by, string title, DateOnly due, Guid taskId) =>
         new(M.TaskAssignedTitle, string.Format(Invariant, M.TaskAssignedFormat, by, title, Day(due)),
             NotificationType.Info, string.Format(Invariant, NotificationLimits.TaskUrlFormat, taskId));
 
     /// <summary>To the agent a ticket was given to.</summary>
-    public static NotificationContent TicketAssigned(string number, string subject, int ticketId) =>
+    public static NotificationContent TicketAssigned(string number, string subject, Guid ticketId) =>
         new(M.TicketAssignedTitle, string.Format(Invariant, M.TicketAssignedFormat, number, subject),
             NotificationType.Info, string.Format(Invariant, NotificationLimits.TicketUrlFormat, ticketId));
 

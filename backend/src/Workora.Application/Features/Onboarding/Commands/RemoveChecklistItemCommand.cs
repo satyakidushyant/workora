@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Onboarding.Commands;
 
 /// <summary>Takes an item out of the checklist.</summary>
-public record RemoveChecklistItemCommand(int Id) : IRequest<ApiResponse<bool>>;
+public record RemoveChecklistItemCommand(Guid Id) : IRequest<ApiResponse<bool>>;

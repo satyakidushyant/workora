@@ -21,7 +21,7 @@ export interface TicketActions {
 }
 
 export interface Ticket {
-  id: number;
+  id: string;
   ticketNumber: string;
   subject: string;
   description: string;
@@ -41,7 +41,7 @@ export interface Ticket {
 }
 
 export interface TicketComment {
-  id: number;
+  id: string;
   /** 1 reply, 2 internal note, 3 activity line. */
   kind: 1 | 2 | 3;
   authorName: string;

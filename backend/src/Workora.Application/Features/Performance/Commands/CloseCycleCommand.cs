@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Performance.Commands;
 
 /// <summary>Closes a cycle once every review is final.</summary>
-public record CloseCycleCommand(int Id) : IRequest<ApiResponse<CycleDetailDto>>;
+public record CloseCycleCommand(Guid Id) : IRequest<ApiResponse<CycleDetailDto>>;

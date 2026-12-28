@@ -9,7 +9,7 @@ namespace Workora.Application.Features.Exits.Queries;
 public sealed record GetExitsQuery(ExitStatus? Status = null) : IRequest<ApiResponse<ExitListDto>>;
 
 /// <summary>One exit of the active company.</summary>
-public sealed record GetExitQuery(int Id) : IRequest<ApiResponse<ExitDto>>;
+public sealed record GetExitQuery(Guid Id) : IRequest<ApiResponse<ExitDto>>;
 
 /// <summary>The employees HR may start an exit for.</summary>
 public sealed record GetExitCandidatesQuery : IRequest<ApiResponse<IReadOnlyList<ExitCandidateDto>>>;

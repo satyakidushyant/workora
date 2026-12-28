@@ -18,7 +18,7 @@ export interface TaskActions {
 }
 
 export interface Task {
-  id: number;
+  id: string;
   title: string;
   description: string | null;
   priority: TaskPriorityCode;
@@ -37,7 +37,7 @@ export interface Task {
 }
 
 export interface TaskComment {
-  id: number;
+  id: string;
   /** 1 comment, 2 activity line. */
   kind: 1 | 2;
   authorName: string;

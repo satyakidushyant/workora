@@ -8,9 +8,11 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { AssetFormModal } from '@/features/assets/components/asset-form-modal';
@@ -27,7 +29,7 @@ import { AssetMessages } from '@/features/assets/messages';
 
 type Dialog = 'edit' | 'assign' | 'return' | 'repair' | 'repaired' | 'retire' | null;
 
-function AssetDetail({ id }: { id: number }) {
+function AssetDetail({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useAsset(id);
   const refresh = useRefreshAssets();
   const canManage = useHasPermission(Permissions.AssetsManage);
@@ -167,5 +169,6 @@ function AssetDetail({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.AssetsView}><AssetDetail id={Number(id)} /></RequirePermission>;
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/assets" listLabel="Assets" />;
+  return <RequirePermission permission={Permissions.AssetsView}><AssetDetail id={id} /></RequirePermission>;
 }

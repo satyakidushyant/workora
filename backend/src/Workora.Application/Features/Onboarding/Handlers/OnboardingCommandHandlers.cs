@@ -1,4 +1,5 @@
 using MediatR;
+using Workora.Application.Common.Identifiers;
 using Workora.Application.Common.Interfaces;
 using Workora.Application.Features.Onboarding.Commands;
 using Workora.Application.Features.Onboarding.Common;
@@ -28,11 +29,13 @@ public class OnboardingCommandHandlers :
     private readonly IDateTimeProvider _clock;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ITenantContext _tenant;
+    private readonly IEntityIdResolver _ids;
 
     /// <summary>Initializes a new instance of the handler.</summary>
     public OnboardingCommandHandlers(IOnboardingRepository onboarding, IEmployeeRepository employees, IOnboardingActorResolver actors,
-        IFileStorageService storage, IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant)
+        IFileStorageService storage, IDateTimeProvider clock, IUnitOfWork unitOfWork, ITenantContext tenant, IEntityIdResolver ids)
     {
+        _ids = ids;
         _onboarding = onboarding;
         _employees = employees;
         _actors = actors;
@@ -58,13 +61,13 @@ public class OnboardingCommandHandlers :
         return ApiResponse<OnboardingDetailDto>.Success(OnboardingDetailDto.From(saved!, actor, Today), message);
     }
 
-    private async Task<(Domain.Entities.Onboarding? Onboarding, OnboardingItem? Item, OnboardingActor Actor)> LoadItemAsync(int itemId, CancellationToken cancellationToken)
+    private async Task<(Domain.Entities.Onboarding? Onboarding, OnboardingItem? Item, OnboardingActor Actor)> LoadItemAsync(Guid itemId, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var onboardingId = await _onboarding.GetOnboardingIdOfItemAsync(itemId, cancellationToken);
+        var onboardingId = await _onboarding.GetOnboardingIdOfItemAsync(await _ids.IdOrNoMatchAsync<OnboardingItem>(itemId, cancellationToken), cancellationToken);
         var onboarding = onboardingId.HasValue ? await _onboarding.GetDetailAsync(onboardingId.Value, cancellationToken) : null;
         if (onboarding == null || !actor.CanSee(onboarding)) return (null, null, actor);
-        return (onboarding, onboarding.Items.First(i => i.Id == itemId), actor);
+        return (onboarding, onboarding.Items.First(i => i.Uuid == itemId), actor);
     }
 
     /// <inheritdoc />
@@ -94,7 +97,7 @@ public class OnboardingCommandHandlers :
     public async Task<ApiResponse<OnboardingDetailDto>> Handle(AddOnboardingItemCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var onboarding = await _onboarding.GetDetailAsync(request.OnboardingId, cancellationToken);
+        var onboarding = await _onboarding.GetDetailAsync(await _ids.IdOrNoMatchAsync<Domain.Entities.Onboarding>(request.OnboardingId, cancellationToken), cancellationToken);
         if (onboarding == null || !actor.CanSee(onboarding)) return NotFound();
         if (!actor.Actions(onboarding).AddItem) return NotAllowed();
 
@@ -143,7 +146,7 @@ public class OnboardingCommandHandlers :
     public async Task<ApiResponse<OnboardingDetailDto>> Handle(CancelOnboardingCommand request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var onboarding = await _onboarding.GetDetailAsync(request.Id, cancellationToken);
+        var onboarding = await _onboarding.GetDetailAsync(await _ids.IdOrNoMatchAsync<Domain.Entities.Onboarding>(request.Id, cancellationToken), cancellationToken);
         if (onboarding == null || !actor.CanSee(onboarding)) return NotFound();
         if (!actor.Actions(onboarding).Cancel) return NotAllowed();
 

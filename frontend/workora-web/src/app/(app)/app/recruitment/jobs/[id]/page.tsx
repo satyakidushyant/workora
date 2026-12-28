@@ -8,8 +8,10 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { EmploymentType } from '@/features/employees/types';
@@ -76,7 +78,7 @@ function CandidateCard({ c }: { c: Candidate }) {
   );
 }
 
-function JobPage({ id }: { id: number }) {
+function JobPage({ id }: { id: string }) {
   const { data, error, isLoading, mutate } = useJob(id);
   const back = (
     <Link href="/app/recruitment" className="mb-4 inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-700">
@@ -162,5 +164,6 @@ function JobPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.RecruitmentView}><JobPage id={Number(id)} /></RequirePermission>;
+  if (!isUuid(id)) return <LinkOutOfDate listHref="/app/recruitment" listLabel="Recruitment" />;
+  return <RequirePermission permission={Permissions.RecruitmentView}><JobPage id={id} /></RequirePermission>;
 }

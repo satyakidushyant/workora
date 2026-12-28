@@ -9,7 +9,7 @@ export interface AssetHolder {
 }
 
 export interface Asset {
-  id: number;
+  id: string;
   name: string;
   assetTag: string;
   serialNumber: string | null;
@@ -23,7 +23,7 @@ export interface Asset {
 }
 
 export interface AssetAssignment {
-  id: number;
+  id: string;
   employeeId: string;
   employeeCode: string;
   employeeName: string;
@@ -37,7 +37,7 @@ export interface AssetAssignment {
 export type AssetRepairOutcome = 1 | 2;
 
 export interface AssetRepair {
-  id: number;
+  id: string;
   sentDate: string;
   issue: string;
   vendor: string | null;
@@ -55,7 +55,7 @@ export interface AssetDetail {
 }
 
 export interface AssetRepairLogItem {
-  assetId: number;
+  assetId: string;
   assetTag: string;
   assetName: string;
   category: string;
@@ -102,8 +102,8 @@ export interface AssetPage {
 }
 
 export interface MyAsset {
-  assignmentId: number;
-  assetId: number;
+  assignmentId: string;
+  assetId: string;
   name: string;
   assetTag: string;
   serialNumber: string | null;

@@ -65,9 +65,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpGet("{id:int}")]
+    [HttpGet("{id:guid}")]
     [Authorize(Policy = PolicyNames.Policies.View)]
-    public async Task<ApiResponse<PolicyDetailDto>> GetPolicy(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> GetPolicy(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPolicyQuery(id), cancellationToken);
 
     /// <summary>
@@ -77,9 +77,9 @@ public class PoliciesController : ControllerBase
     /// <param name="body">The details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPut("{id:int}")]
+    [HttpPut("{id:guid}")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> Update(int id, [FromBody] PolicyDetailsRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> Update(Guid id, [FromBody] PolicyDetailsRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdatePolicyCommand(id, body.Title, body.Category, body.Summary, body.RequiresAcknowledgment), cancellationToken);
 
     /// <summary>
@@ -88,9 +88,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response.</returns>
-    [HttpDelete("{id:int}")]
+    [HttpDelete("{id:guid}")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<bool>> Delete(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<bool>> Delete(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new DeletePolicyCommand(id), cancellationToken);
 
     /// <summary>
@@ -99,9 +99,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/publish")]
+    [HttpPost("{id:guid}/publish")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> Publish(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> Publish(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MovePolicyCommand(id, PolicyMove.Publish), cancellationToken);
 
     /// <summary>
@@ -110,9 +110,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/archive")]
+    [HttpPost("{id:guid}/archive")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> Archive(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> Archive(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MovePolicyCommand(id, PolicyMove.Archive), cancellationToken);
 
     /// <summary>
@@ -121,9 +121,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/restore")]
+    [HttpPost("{id:guid}/restore")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> Restore(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> Restore(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MovePolicyCommand(id, PolicyMove.Restore), cancellationToken);
 
     /// <summary>
@@ -133,9 +133,9 @@ public class PoliciesController : ControllerBase
     /// <param name="body">The version number they read.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/acknowledge")]
+    [HttpPost("{id:guid}/acknowledge")]
     [Authorize(Policy = PolicyNames.Policies.View)]
-    public async Task<ApiResponse<PolicyDetailDto>> Acknowledge(int id, [FromBody] AcknowledgePolicyRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> Acknowledge(Guid id, [FromBody] AcknowledgePolicyRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AcknowledgePolicyCommand(id, body.VersionNumber), cancellationToken);
 
     /// <summary>
@@ -145,9 +145,9 @@ public class PoliciesController : ControllerBase
     /// <param name="query">Acknowledged or pending, department, search and paging.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with a page of employees.</returns>
-    [HttpGet("{id:int}/acknowledgments")]
+    [HttpGet("{id:guid}/acknowledgments")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyAcknowledgmentPageDto>> GetAcknowledgments(int id, [FromQuery] GetPolicyAcknowledgmentsQuery query,
+    public async Task<ApiResponse<PolicyAcknowledgmentPageDto>> GetAcknowledgments(Guid id, [FromQuery] GetPolicyAcknowledgmentsQuery query,
         CancellationToken cancellationToken = default)
         => await _mediator.Send(query with { Id = id }, cancellationToken);
     #endregion
@@ -159,9 +159,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/versions")]
+    [HttpPost("{id:guid}/versions")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> StartVersion(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> StartVersion(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new StartPolicyVersionCommand(id), cancellationToken);
 
     /// <summary>
@@ -171,9 +171,9 @@ public class PoliciesController : ControllerBase
     /// <param name="body">The draft.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPut("{id:int}/draft")]
+    [HttpPut("{id:guid}/draft")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> SaveDraft(int id, [FromBody] PolicyDraftRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> SaveDraft(Guid id, [FromBody] PolicyDraftRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SavePolicyDraftCommand(id, body.Content, body.ChangeNote, body.EffectiveDate), cancellationToken);
 
     /// <summary>
@@ -182,9 +182,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpDelete("{id:int}/draft")]
+    [HttpDelete("{id:guid}/draft")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> DiscardDraft(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> DiscardDraft(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MovePolicyCommand(id, PolicyMove.DiscardDraft), cancellationToken);
 
     /// <summary>
@@ -194,12 +194,12 @@ public class PoliciesController : ControllerBase
     /// <param name="form">The file.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpPost("{id:int}/draft/file")]
+    [HttpPost("{id:guid}/draft/file")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
     [Consumes("multipart/form-data")]
     [RequestSizeLimit(MaxRequestBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxRequestBytes)]
-    public async Task<ApiResponse<PolicyDetailDto>> AttachFile(int id, [FromForm] PolicyFileForm form, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> AttachFile(Guid id, [FromForm] PolicyFileForm form, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetPolicyDraftFileCommand(id, form.File.ToUploadedFile()), cancellationToken);
 
     /// <summary>
@@ -208,9 +208,9 @@ public class PoliciesController : ControllerBase
     /// <param name="id">The policy ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the policy.</returns>
-    [HttpDelete("{id:int}/draft/file")]
+    [HttpDelete("{id:guid}/draft/file")]
     [Authorize(Policy = PolicyNames.Policies.Manage)]
-    public async Task<ApiResponse<PolicyDetailDto>> RemoveFile(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyDetailDto>> RemoveFile(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SetPolicyDraftFileCommand(id, null, Remove: true), cancellationToken);
 
     /// <summary>
@@ -220,9 +220,9 @@ public class PoliciesController : ControllerBase
     /// <param name="versionId">The version ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the version.</returns>
-    [HttpGet("{id:int}/versions/{versionId:int}")]
+    [HttpGet("{id:guid}/versions/{versionId:guid}")]
     [Authorize(Policy = PolicyNames.Policies.View)]
-    public async Task<ApiResponse<PolicyVersionDto>> GetVersion(int id, int versionId, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<PolicyVersionDto>> GetVersion(Guid id, Guid versionId, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetPolicyVersionQuery(id, versionId), cancellationToken);
 
     /// <summary>
@@ -231,10 +231,10 @@ public class PoliciesController : ControllerBase
     /// <param name="versionId">The version ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The file.</returns>
-    [HttpGet("versions/{versionId:int}/file")]
+    [HttpGet("versions/{versionId:guid}/file")]
     [Authorize(Policy = PolicyNames.Policies.View)]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK, ContentTypes.Pdf)]
-    public async Task<IActionResult> DownloadFile(int versionId, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadFile(Guid versionId, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new GetPolicyFileQuery(versionId), cancellationToken));
     #endregion
 }

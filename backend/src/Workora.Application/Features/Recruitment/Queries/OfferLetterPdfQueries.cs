@@ -8,4 +8,4 @@ namespace Workora.Application.Features.Recruitment.Queries;
 public record DownloadOfferLetterPdfQuery(string Token) : IRequest<ApiResponse<OfferLetterFile>>;
 
 /// <summary>An offer's letter as a PDF for those who handle offers, drafts included.</summary>
-public record DownloadOfferPdfQuery(int OfferId) : IRequest<ApiResponse<OfferLetterFile>>;
+public record DownloadOfferPdfQuery(Guid OfferId) : IRequest<ApiResponse<OfferLetterFile>>;

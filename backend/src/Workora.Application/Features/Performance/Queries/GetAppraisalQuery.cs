@@ -5,4 +5,4 @@ using Workora.Shared.Responses;
 namespace Workora.Application.Features.Performance.Queries;
 
 /// <summary>One review.</summary>
-public record GetAppraisalQuery(int Id) : IRequest<ApiResponse<AppraisalDto>>;
+public record GetAppraisalQuery(Guid Id) : IRequest<ApiResponse<AppraisalDto>>;

@@ -9,7 +9,7 @@ export function useAssets(q: AssetQuery, enabled = true) {
   return useSWR(enabled ? keys.assets(company, q) : null, () => svc.list(q), { keepPreviousData: true });
 }
 
-export function useAsset(id: number) {
+export function useAsset(id: string) {
   const company = useActiveCompanyUuid();
   return useSWR(keys.asset(company, id), () => svc.get(id));
 }

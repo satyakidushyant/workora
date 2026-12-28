@@ -49,10 +49,10 @@ public class AppraisalHandlers :
 
     private static ApiResponse<AppraisalDto> NotAllowed() => ApiResponse<AppraisalDto>.Fail(PerformanceMessages.ActionNotAllowed);
 
-    private async Task<(Appraisal? Appraisal, PerformanceActor Actor)> LoadAsync(int id, CancellationToken cancellationToken)
+    private async Task<(Appraisal? Appraisal, PerformanceActor Actor)> LoadAsync(Guid id, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var a = await _repo.GetAppraisalAsync(id, cancellationToken);
+        var a = await _repo.GetAppraisalAsync(await _ids.IdOrNoMatchAsync<Appraisal>(id, cancellationToken), cancellationToken);
         return (a != null && actor.CanSee(a) ? a : null, actor);
     }
 
@@ -68,7 +68,7 @@ public class AppraisalHandlers :
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
         var scope = new PerformanceScope(await _tenant.ResolveCompanyIdAsync(_ids, request.CompanyId, cancellationToken) ?? -1, actor.IsHr, actor.EmployeeId);
-        var (items, total) = await _repo.GetAppraisalsPagedAsync(scope, request.CycleId, request.Status, request.SearchTerm,
+        var (items, total) = await _repo.GetAppraisalsPagedAsync(scope, await _ids.FilterIdAsync<PerformanceCycle>(request.CycleId, cancellationToken), request.Status, request.SearchTerm,
             request.PageNumber, request.PageSize, cancellationToken);
         return ApiResponse<AppraisalPageDto>.Success(new AppraisalPageDto(items.Select(a => AppraisalDto.From(a, actor)).ToList(),
             total, request.PageNumber, request.PageSize));

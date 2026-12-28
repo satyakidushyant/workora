@@ -11,12 +11,12 @@ export const exitsService = {
     unwrap(await api.get<ApiResponse<ExitList>>(base, { params: status ? { status } : undefined })),
   candidates: async () => unwrap(await api.get<ApiResponse<ExitCandidate[]>>(`${base}/candidates`)),
   start: async (input: StartExitInput) => unwrap(await api.post<ApiResponse<EmployeeExit>>(base, input)),
-  accept: async (id: number, lastWorkingDay: string, note?: string) =>
+  accept: async (id: string, lastWorkingDay: string, note?: string) =>
     unwrap(await api.post<ApiResponse<EmployeeExit>>(`${base}/${id}/accept`, { lastWorkingDay, note })),
-  withdraw: async (id: number, note: string) => unwrap(await api.post<ApiResponse<EmployeeExit>>(`${base}/${id}/withdraw`, { note })),
-  markItem: async (id: number, itemId: number, done: boolean, note?: string | null) =>
+  withdraw: async (id: string, note: string) => unwrap(await api.post<ApiResponse<EmployeeExit>>(`${base}/${id}/withdraw`, { note })),
+  markItem: async (id: string, itemId: string, done: boolean, note?: string | null) =>
     unwrap(await api.patch<ApiResponse<EmployeeExit>>(`${base}/${id}/items/${itemId}`, { done, note })),
-  complete: async (id: number) => unwrap(await api.post<ApiResponse<EmployeeExit>>(`${base}/${id}/complete`, {})),
+  complete: async (id: string) => unwrap(await api.post<ApiResponse<EmployeeExit>>(`${base}/${id}/complete`, {})),
   mine: async () => unwrap(await api.get<ApiResponse<MyExit>>(`${base}/me`)),
   resign: async (lastWorkingDay: string, reason: string) => unwrap(await api.post<ApiResponse<MyExit>>(`${base}/me`, { lastWorkingDay, reason })),
   withdrawMine: async () => unwrap(await api.post<ApiResponse<MyExit>>(`${base}/me/withdraw`, {})),

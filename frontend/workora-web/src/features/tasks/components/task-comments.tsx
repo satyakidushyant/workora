@@ -15,7 +15,7 @@ import type { TaskComment } from '../types';
 const when = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Comments and activity, oldest first, with a box to add a comment. */
-export function TaskComments({ taskId, comments, canComment }: { taskId: number; comments: TaskComment[]; canComment: boolean }) {
+export function TaskComments({ taskId, comments, canComment }: { taskId: string; comments: TaskComment[]; canComment: boolean }) {
   const refresh = useRefreshTasks();
   const { register, handleSubmit, reset, setError, formState: { errors, isSubmitting } } = useForm<CommentForm>({
     resolver: zodResolver(commentSchema), defaultValues: { body: '' },

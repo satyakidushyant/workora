@@ -7,7 +7,7 @@ namespace Workora.Application.Features.Recruitment.Commands;
 
 /// <summary>Creates the employee record of a candidate who accepted their offer (seat-checked).</summary>
 public record HireCandidateCommand(
-    int Id,
+    Guid Id,
     Guid BranchId,
     Guid? ManagerId,
     EmploymentType? EmploymentType,

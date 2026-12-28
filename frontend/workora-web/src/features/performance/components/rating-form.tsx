@@ -19,7 +19,7 @@ const done: Record<ReviewStep, string> = { 'self-review': PerformanceMessages.Se
 
 /** Rating plus comments for one step of a review. */
 export function RatingFormCard({ reviewId, step, label, hint, submitLabel, initialRating }: {
-  reviewId: number;
+  reviewId: string;
   step: ReviewStep;
   label: string;
   hint?: string;

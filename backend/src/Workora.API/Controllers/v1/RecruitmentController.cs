@@ -49,9 +49,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The job posting ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpGet("jobs/{id:int}")]
+    [HttpGet("jobs/{id:guid}")]
     [Authorize(Policy = PolicyNames.Recruitment.View)]
-    public async Task<ApiResponse<JobDetailDto>> GetJob(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> GetJob(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetJobPostingQuery(id), cancellationToken);
 
     /// <summary>
@@ -72,9 +72,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The job details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpPut("jobs/{id:int}")]
+    [HttpPut("jobs/{id:guid}")]
     [Authorize(Policy = PolicyNames.Recruitment.Create)]
-    public async Task<ApiResponse<JobDetailDto>> UpdateJob(int id, [FromBody] JobPostingRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> UpdateJob(Guid id, [FromBody] JobPostingRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateJobPostingCommand(id, body.DepartmentId, body.Title, body.Description, body.Requirements, body.EmploymentType, body.Location, body.ExperienceYearsMin, body.ExperienceYearsMax, body.SalaryMin, body.SalaryMax, body.Openings, body.ClosingDate), cancellationToken);
 
     /// <summary>
@@ -83,9 +83,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The job posting ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpPost("jobs/{id:int}/publish")]
+    [HttpPost("jobs/{id:guid}/publish")]
     [Authorize(Policy = PolicyNames.Recruitment.Create)]
-    public async Task<ApiResponse<JobDetailDto>> PublishJob(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> PublishJob(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveJobPostingCommand(id, JobMove.Publish), cancellationToken);
 
     /// <summary>
@@ -94,9 +94,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The job posting ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpPost("jobs/{id:int}/hold")]
+    [HttpPost("jobs/{id:guid}/hold")]
     [Authorize(Policy = PolicyNames.Recruitment.Create)]
-    public async Task<ApiResponse<JobDetailDto>> HoldJob(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> HoldJob(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveJobPostingCommand(id, JobMove.Hold), cancellationToken);
 
     /// <summary>
@@ -105,9 +105,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The job posting ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpPost("jobs/{id:int}/close")]
+    [HttpPost("jobs/{id:guid}/close")]
     [Authorize(Policy = PolicyNames.Recruitment.Create)]
-    public async Task<ApiResponse<JobDetailDto>> CloseJob(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> CloseJob(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveJobPostingCommand(id, JobMove.Close), cancellationToken);
 
     /// <summary>
@@ -116,9 +116,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The job posting ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the job posting and its candidates.</returns>
-    [HttpPost("jobs/{id:int}/reopen")]
+    [HttpPost("jobs/{id:guid}/reopen")]
     [Authorize(Policy = PolicyNames.Recruitment.Create)]
-    public async Task<ApiResponse<JobDetailDto>> ReopenJob(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<JobDetailDto>> ReopenJob(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveJobPostingCommand(id, JobMove.Reopen), cancellationToken);
 
     #endregion
@@ -141,9 +141,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The candidate ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpGet("candidates/{id:int}")]
+    [HttpGet("candidates/{id:guid}")]
     [Authorize]
-    public async Task<ApiResponse<CandidateDetailDto>> GetCandidate(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> GetCandidate(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new GetCandidateQuery(id), cancellationToken);
 
     /// <summary>
@@ -164,9 +164,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The candidate details.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPut("candidates/{id:int}")]
+    [HttpPut("candidates/{id:guid}")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> UpdateCandidate(int id, [FromBody] CandidateRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> UpdateCandidate(Guid id, [FromBody] CandidateRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateCandidateCommand(id, body.FirstName, body.LastName, body.Email, body.Phone, body.Source, body.ResumeUrl), cancellationToken);
 
     /// <summary>
@@ -176,9 +176,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">Not used.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/screen")]
+    [HttpPost("candidates/{id:guid}/screen")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> ScreenCandidate(int id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> ScreenCandidate(Guid id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveCandidateCommand(id, CandidateMove.Screen, body?.Reason), cancellationToken);
 
     /// <summary>
@@ -188,9 +188,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">Not used.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/shortlist")]
+    [HttpPost("candidates/{id:guid}/shortlist")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> ShortlistCandidate(int id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> ShortlistCandidate(Guid id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveCandidateCommand(id, CandidateMove.Shortlist, body?.Reason), cancellationToken);
 
     /// <summary>
@@ -200,9 +200,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The reason (required).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/reject")]
+    [HttpPost("candidates/{id:guid}/reject")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> RejectCandidate(int id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> RejectCandidate(Guid id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveCandidateCommand(id, CandidateMove.Reject, body?.Reason), cancellationToken);
 
     /// <summary>
@@ -212,9 +212,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The reason (optional).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/withdraw")]
+    [HttpPost("candidates/{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> WithdrawCandidate(int id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> WithdrawCandidate(Guid id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveCandidateCommand(id, CandidateMove.Withdraw, body?.Reason), cancellationToken);
 
     /// <summary>
@@ -224,9 +224,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">Not used.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/reconsider")]
+    [HttpPost("candidates/{id:guid}/reconsider")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> ReconsiderCandidate(int id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> ReconsiderCandidate(Guid id, [FromBody] CandidateMoveRequest? body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveCandidateCommand(id, CandidateMove.Reconsider, body?.Reason), cancellationToken);
 
     /// <summary>
@@ -236,9 +236,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The note.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/notes")]
+    [HttpPost("candidates/{id:guid}/notes")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> AddNote(int id, [FromBody] CandidateNoteRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> AddNote(Guid id, [FromBody] CandidateNoteRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new AddCandidateNoteCommand(id, body.Body), cancellationToken);
 
     /// <summary>
@@ -248,9 +248,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">What the employee record needs beyond the candidate and the offer.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/hire")]
+    [HttpPost("candidates/{id:guid}/hire")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<CandidateDetailDto>> Hire(int id, [FromBody] HireCandidateRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> Hire(Guid id, [FromBody] HireCandidateRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new HireCandidateCommand(id, body.BranchId, body.ManagerId, body.EmploymentType, body.NationalId, body.DateOfBirth, body.Gender, body.MaritalStatus, body.Address), cancellationToken);
 
     #endregion
@@ -273,9 +273,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The interviewer, time and place.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/interviews")]
+    [HttpPost("candidates/{id:guid}/interviews")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> ScheduleInterview(int id, [FromBody] InterviewRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> ScheduleInterview(Guid id, [FromBody] InterviewRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new ScheduleInterviewCommand(id, body.InterviewerEmployeeId, body.ScheduledAt, body.LocationOrLink), cancellationToken);
 
     /// <summary>
@@ -285,9 +285,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The interviewer, time and place.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPut("interviews/{id:int}")]
+    [HttpPut("interviews/{id:guid}")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> RescheduleInterview(int id, [FromBody] InterviewRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> RescheduleInterview(Guid id, [FromBody] InterviewRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new RescheduleInterviewCommand(id, body.InterviewerEmployeeId, body.ScheduledAt, body.LocationOrLink), cancellationToken);
 
     /// <summary>
@@ -296,9 +296,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The interview ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("interviews/{id:int}/cancel")]
+    [HttpPost("interviews/{id:guid}/cancel")]
     [Authorize(Policy = PolicyNames.Recruitment.Manage)]
-    public async Task<ApiResponse<CandidateDetailDto>> CancelInterview(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> CancelInterview(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CancelInterviewCommand(id), cancellationToken);
 
     /// <summary>
@@ -308,9 +308,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The result, rating and feedback.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("interviews/{id:int}/feedback")]
+    [HttpPost("interviews/{id:guid}/feedback")]
     [Authorize(Policy = PolicyNames.Recruitment.Interview)]
-    public async Task<ApiResponse<CandidateDetailDto>> SubmitFeedback(int id, [FromBody] InterviewFeedbackRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> SubmitFeedback(Guid id, [FromBody] InterviewFeedbackRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new SubmitInterviewFeedbackCommand(id, body.Result, body.Rating, body.Feedback), cancellationToken);
 
     #endregion
@@ -333,9 +333,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The offer.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The PDF, or an API response saying why not.</returns>
-    [HttpGet("offers/{id:int}/pdf")]
+    [HttpGet("offers/{id:guid}/pdf")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<IActionResult> DownloadOfferPdf(int id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> DownloadOfferPdf(Guid id, CancellationToken cancellationToken = default)
         => this.ToFileResult(await _mediator.Send(new DownloadOfferPdfQuery(id), cancellationToken));
 
     /// <summary>
@@ -345,9 +345,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The designation, salary, joining date and notes.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPost("candidates/{id:int}/offers")]
+    [HttpPost("candidates/{id:guid}/offers")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<CandidateDetailDto>> CreateOffer(int id, [FromBody] OfferRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> CreateOffer(Guid id, [FromBody] OfferRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new CreateOfferCommand(id, body.DesignationId, body.OfferedSalary, body.JoiningDate, body.Notes), cancellationToken);
 
     /// <summary>
@@ -357,9 +357,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="body">The designation, salary, joining date and notes.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, their rounds, offers and timeline.</returns>
-    [HttpPut("offers/{id:int}")]
+    [HttpPut("offers/{id:guid}")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<CandidateDetailDto>> UpdateOffer(int id, [FromBody] OfferRequest body, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<CandidateDetailDto>> UpdateOffer(Guid id, [FromBody] OfferRequest body, CancellationToken cancellationToken = default)
         => await _mediator.Send(new UpdateOfferCommand(id, body.DesignationId, body.OfferedSalary, body.JoiningDate, body.Notes), cancellationToken);
 
     /// <summary>
@@ -368,9 +368,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The offer ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, and the new link when the offer was sent.</returns>
-    [HttpPost("offers/{id:int}/send")]
+    [HttpPost("offers/{id:guid}/send")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<OfferLinkDto>> SendOffer(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OfferLinkDto>> SendOffer(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOfferCommand(id, OfferMove.Send), cancellationToken);
 
     /// <summary>
@@ -379,9 +379,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The offer ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, and the new link when the offer was sent.</returns>
-    [HttpPost("offers/{id:int}/resend")]
+    [HttpPost("offers/{id:guid}/resend")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<OfferLinkDto>> ResendOffer(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OfferLinkDto>> ResendOffer(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOfferCommand(id, OfferMove.Resend), cancellationToken);
 
     /// <summary>
@@ -390,9 +390,9 @@ public class RecruitmentController : ControllerBase
     /// <param name="id">The offer ID.</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>An API response with the candidate, and the new link when the offer was sent.</returns>
-    [HttpPost("offers/{id:int}/withdraw")]
+    [HttpPost("offers/{id:guid}/withdraw")]
     [Authorize(Policy = PolicyNames.Recruitment.Offer)]
-    public async Task<ApiResponse<OfferLinkDto>> WithdrawOffer(int id, CancellationToken cancellationToken = default)
+    public async Task<ApiResponse<OfferLinkDto>> WithdrawOffer(Guid id, CancellationToken cancellationToken = default)
         => await _mediator.Send(new MoveOfferCommand(id, OfferMove.Withdraw), cancellationToken);
 
     #endregion

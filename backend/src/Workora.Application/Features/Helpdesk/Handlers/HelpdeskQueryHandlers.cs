@@ -59,7 +59,7 @@ public class HelpdeskQueryHandlers :
     public async Task<ApiResponse<TicketDetailDto>> Handle(GetTicketQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var ticket = await _tickets.GetDetailAsync(request.Id, cancellationToken);
+        var ticket = await _tickets.GetDetailAsync(await _ids.IdOrNoMatchAsync<HelpdeskTicket>(request.Id, cancellationToken), cancellationToken);
         return ticket == null || !actor.CanSee(ticket)
             ? ApiResponse<TicketDetailDto>.Fail(HelpdeskMessages.TicketNotFound)
             : ApiResponse<TicketDetailDto>.Success(TicketDetailDto.From(ticket, actor));

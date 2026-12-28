@@ -12,11 +12,11 @@ export const tasksService = {
   list: async (q: TaskQuery) => unwrap(await api.get<ApiResponse<TaskPage>>(base, { params: q })),
   mine: async (view: 'assigned' | 'created') =>
     unwrap(await api.get<ApiResponse<Task[]>>(`${base}/me`, { params: { view: view === 'created' ? 2 : 1 } })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<TaskDetail>>(`${base}/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<TaskDetail>>(`${base}/${id}`)),
   create: async (v: TaskInput) => unwrap(await api.post<ApiResponse<TaskDetail>>(base, clean(v), silent)),
-  update: async (id: number, v: TaskInput) => unwrap(await api.put<ApiResponse<TaskDetail>>(`${base}/${id}`, clean(v), silent)),
-  move: async (id: number, move: TaskMove, comment?: string) =>
+  update: async (id: string, v: TaskInput) => unwrap(await api.put<ApiResponse<TaskDetail>>(`${base}/${id}`, clean(v), silent)),
+  move: async (id: string, move: TaskMove, comment?: string) =>
     unwrap(await api.post<ApiResponse<TaskDetail>>(`${base}/${id}/${move}`, { comment: comment || null }, silent)),
-  comment: async (id: number, body: string) =>
+  comment: async (id: string, body: string) =>
     unwrap(await api.post<ApiResponse<TaskDetail>>(`${base}/${id}/comments`, { body }, silent)),
 };

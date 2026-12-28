@@ -33,7 +33,7 @@ function Reviews({ isHr }: { isHr: boolean }) {
   const searchTerm = useDebounce(search.trim());
   const { data: cycles } = useCycles(isHr);
   const { data, error, isLoading, mutate } = useReviews({
-    pageNumber: page, pageSize: PAGE_SIZE, cycleId: cycleId ? Number(cycleId) : undefined,
+    pageNumber: page, pageSize: PAGE_SIZE, cycleId: cycleId || undefined,
     status: status ? (Number(status) as ReviewStatusCode) : undefined, searchTerm: searchTerm || undefined,
   });
 

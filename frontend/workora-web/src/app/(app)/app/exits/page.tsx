@@ -19,7 +19,7 @@ import type { EmployeeExit } from '@/features/exits/types';
 export default function ExitsPage() {
   const [status, setStatus] = useState('');
   const [starting, setStarting] = useState(false);
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const { data, error, isLoading, mutate } = useExits(status ? Number(status) : null);
   const open = data?.items.find((x) => x.id === openId) ?? null;
 

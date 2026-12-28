@@ -55,9 +55,14 @@ public class ExitHandlersTests
             .Callback<EmployeeExit, CancellationToken>((x, _) =>
             {
                 Set(x, "Id", _stored.Count + 1);
+                Set(x, "Uuid", FakeEntityIdResolver.Uuid(x.Id));
                 Set(x, "Employee", new[] { _hana, _asha }.Single(e => e.Id == x.EmployeeId));
                 var n = 0;
-                foreach (var i in x.Items) Set(i, "Id", ++n);
+                foreach (var i in x.Items)
+                {
+                    Set(i, "Id", ++n);
+                    Set(i, "Uuid", FakeEntityIdResolver.Uuid(n));
+                }
                 _stored.Add(x);
             })
             .ReturnsAsync((EmployeeExit x, CancellationToken _) => x);
@@ -73,7 +78,7 @@ public class ExitHandlersTests
     }
 
     private ExitHandlers Handler() => new(_exits.Object, _employees.Object, _users.Object, _self.Object, _user.Object, _tenant.Object,
-        _clock.Object, _notifier.Object, _unitOfWork.Object);
+        _clock.Object, _notifier.Object, _unitOfWork.Object, new FakeEntityIdResolver());
 
     private void As(Employee? me, params string[] permissions)
     {
@@ -119,7 +124,7 @@ public class ExitHandlersTests
 
         await Handler().Handle(new ResignCommand(Today.AddDays(30), "Moving city"), default);
         As(_hana, PolicyNames.Exits.Manage);
-        var accepted = await Handler().Handle(new AcceptExitCommand(1, Today.AddDays(20), "Agreed"), default);
+        var accepted = await Handler().Handle(new AcceptExitCommand(FakeEntityIdResolver.Uuid(1), Today.AddDays(20), "Agreed"), default);
         accepted.Data!.Status.Should().Be(ExitStatus.InClearance);
         accepted.Data.LastWorkingDay.Should().Be(Today.AddDays(20));
         accepted.Data.RequestedLastDay.Should().Be(Today.AddDays(30));
@@ -138,7 +143,7 @@ public class ExitHandlersTests
         As(_asha, PolicyNames.Exits.Self);
         await Handler().Handle(new ResignCommand(Today.AddDays(5), "Moving city"), default);
         As(_asha, PolicyNames.Exits.Self, PolicyNames.Exits.Manage);
-        (await Handler().Handle(new AcceptExitCommand(1, Today.AddDays(5), null), default)).Message.Should().Be(ExitMessages.NotOwn);
+        (await Handler().Handle(new AcceptExitCommand(FakeEntityIdResolver.Uuid(1), Today.AddDays(5), null), default)).Message.Should().Be(ExitMessages.NotOwn);
     }
 
     [Fact]
@@ -149,8 +154,8 @@ public class ExitHandlersTests
         var interview = exit.Items.First(i => i.Area == ExitClearanceArea.Hr);
         As(Person(5, first: "Ravi"), PolicyNames.Exits.View, PolicyNames.Payroll.Manage);
 
-        (await Handler().Handle(new MarkExitItemCommand(exit.Id, interview.Id, true, null), default)).Message.Should().Be(ExitMessages.CannotTick);
-        var ticked = await Handler().Handle(new MarkExitItemCommand(exit.Id, settlement.Id, true, "Paid with June payroll"), default);
+        (await Handler().Handle(new MarkExitItemCommand(FakeEntityIdResolver.Uuid(exit.Id), FakeEntityIdResolver.Uuid(interview.Id), true, null), default)).Message.Should().Be(ExitMessages.CannotTick);
+        var ticked = await Handler().Handle(new MarkExitItemCommand(FakeEntityIdResolver.Uuid(exit.Id), FakeEntityIdResolver.Uuid(settlement.Id), true, "Paid with June payroll"), default);
 
         ticked.IsSuccess.Should().BeTrue();
         ticked.Data!.StepsDone.Should().Be(1);
@@ -162,16 +167,16 @@ public class ExitHandlersTests
     public async Task Completing_needs_the_clearance_and_the_assets_back_then_the_employee_has_resigned()
     {
         var exit = await InClearance();
-        (await Handler().Handle(new CompleteExitCommand(exit.Id), default)).Message.Should().Contain("step(s) open");
+        (await Handler().Handle(new CompleteExitCommand(FakeEntityIdResolver.Uuid(exit.Id)), default)).Message.Should().Contain("step(s) open");
 
-        foreach (var i in exit.Items) await Handler().Handle(new MarkExitItemCommand(exit.Id, i.Id, true, null), default);
+        foreach (var i in exit.Items) await Handler().Handle(new MarkExitItemCommand(FakeEntityIdResolver.Uuid(exit.Id), FakeEntityIdResolver.Uuid(i.Id), true, null), default);
         var laptop = (AssetAssignment)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(AssetAssignment));
         Set(laptop, "EmployeeId", _asha.Id);
         _assetsOut.Add(laptop);
-        (await Handler().Handle(new CompleteExitCommand(exit.Id), default)).Message.Should().Contain("1 asset(s)");
+        (await Handler().Handle(new CompleteExitCommand(FakeEntityIdResolver.Uuid(exit.Id)), default)).Message.Should().Contain("1 asset(s)");
 
         _assetsOut.Clear();
-        var done = await Handler().Handle(new CompleteExitCommand(exit.Id), default);
+        var done = await Handler().Handle(new CompleteExitCommand(FakeEntityIdResolver.Uuid(exit.Id)), default);
 
         done.IsSuccess.Should().BeTrue();
         done.Data!.Status.Should().Be(ExitStatus.Completed);
@@ -187,7 +192,7 @@ public class ExitHandlersTests
         _tenant.Setup(t => t.CompanyId).Returns(8);
         _tenant.Setup(t => t.AllowedCompanyIds).Returns(new[] { 8 });
 
-        (await Handler().Handle(new GetExitQuery(1), default)).Message.Should().Be(ExitMessages.NotFound);
+        (await Handler().Handle(new GetExitQuery(FakeEntityIdResolver.Uuid(1)), default)).Message.Should().Be(ExitMessages.NotFound);
     }
 
     private static Employee Person(int id, int? managerId = null, string first = "Mira")

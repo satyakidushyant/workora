@@ -24,7 +24,7 @@ import { ResultBadge, Stars } from './badges';
 
 /** Schedule a new round for a candidate, or move an existing one. */
 export function InterviewModal({ open, onOpenChange, candidateId, interview }: {
-  open: boolean; onOpenChange: (v: boolean) => void; candidateId: number; interview?: Interview;
+  open: boolean; onOpenChange: (v: boolean) => void; candidateId: string; interview?: Interview;
 }) {
   const refresh = useRefreshRecruitment();
   const [formError, setFormError] = useState<string | null>(null);
@@ -131,7 +131,7 @@ export function FeedbackModal({ open, onOpenChange, interview, candidateName }: 
 }
 
 /** Interview rounds of one candidate, with what the viewer may do with each. */
-export function InterviewList({ interviews, candidateId, candidateName }: { interviews: Interview[]; candidateId: number; candidateName: string }) {
+export function InterviewList({ interviews, candidateId, candidateName }: { interviews: Interview[]; candidateId: string; candidateName: string }) {
   const refresh = useRefreshRecruitment();
   const [moving, setMoving] = useState<Interview | null>(null);
   const [cancelling, setCancelling] = useState<Interview | null>(null);

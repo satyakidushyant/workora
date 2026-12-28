@@ -9,9 +9,11 @@ import { Button } from '@workora/shared/components/ui/button';
 import { Card, CardBody, CardHeader, DefinitionList, PageHeader } from '@workora/shared/components/ui/card';
 import { ConfirmModal } from '@workora/shared/components/ui/confirm-modal';
 import { ErrorState, Skeleton } from '@workora/shared/components/ui/feedback';
+import { LinkOutOfDate } from '@workora/shared/components/ui/link-out-of-date';
 import { Permissions } from '@workora/shared/constants/permissions';
 import { useHasPermission } from '@workora/shared/hooks/usePermission';
 import { ApiError } from '@workora/shared/lib/api-error';
+import { isUuid } from '@workora/shared/lib/ids';
 import { formatDate } from '@workora/shared/lib/utils';
 import { toast } from '@workora/shared/store/toast.store';
 import { EmployeeChoiceModal } from '@/features/performance/components/employee-choice-modal';
@@ -37,7 +39,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return <Card><CardHeader title={title} /><CardBody>{children}</CardBody></Card>;
 }
 
-function ReviewPage({ id }: { id: number }) {
+function ReviewPage({ id }: { id: string }) {
   const router = useRouter();
   const { data: r, error, isLoading, mutate } = useReview(id);
   const refresh = useRefreshPerformance();
@@ -148,5 +150,7 @@ function ReviewPage({ id }: { id: number }) {
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RequirePermission permission={Permissions.PerformanceSelf}><ReviewPage id={Number(id)} /></RequirePermission>;
+  const canTeam = useHasPermission(Permissions.PerformanceView);
+  if (!isUuid(id)) return <LinkOutOfDate listHref={canTeam ? '/app/performance' : '/app/my/performance'} listLabel={canTeam ? 'Performance' : 'My performance'} />;
+  return <RequirePermission permission={Permissions.PerformanceSelf}><ReviewPage id={id} /></RequirePermission>;
 }

@@ -6,8 +6,8 @@ namespace Workora.Application.Features.Recruitment.DTOs;
 
 /// <summary>A candidate in a list or on the board.</summary>
 public record CandidateDto(
-    int Id,
-    int JobPostingId,
+    Guid Id,
+    Guid JobPostingId,
     string JobTitle,
     string FirstName,
     string LastName,
@@ -36,7 +36,7 @@ public record CandidateDto(
         var next = c.Interviews.Where(i => i.Status == InterviewStatus.Scheduled && actor.CanSee(i))
             .OrderBy(i => i.ScheduledAt).Select(i => (DateTimeOffset?)i.ScheduledAt).FirstOrDefault();
         var offer = actor.SeesOffers ? c.Offers.OrderByDescending(o => o.Id).FirstOrDefault()?.StatusAt(now) : null;
-        return new(c.Id, c.JobPostingId, c.JobPosting?.Title ?? string.Empty, c.FirstName, c.LastName, c.FullName, c.Email.Value,
+        return new(c.Uuid, c.JobPosting?.Uuid ?? Guid.Empty, c.JobPosting?.Title ?? string.Empty, c.FirstName, c.LastName, c.FullName, c.Email.Value,
             c.Phone, c.Source, c.ResumeUrl, c.Stage, c.RejectionReason, c.AppliedDate, employeeId, c.HiredAt, next, offer, actor.Actions(c));
     }
 }

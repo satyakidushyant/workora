@@ -206,12 +206,12 @@ public class UuidAccessTests
         var handler = new HelpdeskCommandHandlers(tickets.Object, _employees.Object, actors.Object, _clock.Object, _unitOfWork.Object, _tenant.Object,
             new Mock<INotifier>().Object, Ids);
 
-        (await handler.Handle(new AssignTicketCommand(1, Unknown), default)).Errors.Should()
+        (await handler.Handle(new AssignTicketCommand(FakeEntityIdResolver.Uuid(1), Unknown), default)).Errors.Should()
             .ContainSingle(e => e.Field == "assigneeId" && e.Message == HelpdeskMessages.ChooseAgentOfThisCompany);
-        (await handler.Handle(new AssignTicketCommand(1, U(2)), default)).Message.Should().Be(HelpdeskMessages.CannotAssignToRaiser);
+        (await handler.Handle(new AssignTicketCommand(FakeEntityIdResolver.Uuid(1), U(2)), default)).Message.Should().Be(HelpdeskMessages.CannotAssignToRaiser);
         ticket.AssignedToEmployeeId.Should().BeNull();
 
-        await handler.Handle(new AssignTicketCommand(1, _asha.Uuid), default);
+        await handler.Handle(new AssignTicketCommand(FakeEntityIdResolver.Uuid(1), _asha.Uuid), default);
         ticket.AssignedToEmployeeId.Should().Be(10);
     }
 
@@ -227,8 +227,8 @@ public class UuidAccessTests
         actors.Setup(a => a.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new TrainingActor(4, "Ravi K", false, false, new HashSet<int> { 10 }));
         var handler = new TrainingEnrollmentCommandHandlers(training.Object, actors.Object, _clock.Object, _unitOfWork.Object, Ids);
 
-        (await handler.Handle(new NominateForTrainingCommand(1, [U(10), U(11)], null), default)).Message.Should().Be(TrainingMessages.OnlyYourReports);
-        (await handler.Handle(new NominateForTrainingCommand(1, [U(10), Unknown], null), default)).Message.Should().Be(TrainingMessages.OnlyYourReports);
+        (await handler.Handle(new NominateForTrainingCommand(FakeEntityIdResolver.Uuid(1), [U(10), U(11)], null), default)).Message.Should().Be(TrainingMessages.OnlyYourReports);
+        (await handler.Handle(new NominateForTrainingCommand(FakeEntityIdResolver.Uuid(1), [U(10), Unknown], null), default)).Message.Should().Be(TrainingMessages.OnlyYourReports);
         program.Enrollments.Should().BeEmpty();
     }
 
@@ -244,8 +244,8 @@ public class UuidAccessTests
         actors.Setup(a => a.ResolveAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new PerformanceActor(3, "Hana K", true, false));
         var handler = new AppraisalHandlers(repository.Object, _employees.Object, actors.Object, _tenant.Object, _clock.Object, _unitOfWork.Object, Ids);
 
-        (await handler.Handle(new ChangeReviewerCommand(1, U(10)), default)).Message.Should().Be(PerformanceMessages.NobodyReviewsThemselves);
-        (await handler.Handle(new ChangeReviewerCommand(1, Unknown), default)).Message.Should().Be(PerformanceMessages.ChooseEmployeeOfThisCompany);
+        (await handler.Handle(new ChangeReviewerCommand(FakeEntityIdResolver.Uuid(1), U(10)), default)).Message.Should().Be(PerformanceMessages.NobodyReviewsThemselves);
+        (await handler.Handle(new ChangeReviewerCommand(FakeEntityIdResolver.Uuid(1), Unknown), default)).Message.Should().Be(PerformanceMessages.ChooseEmployeeOfThisCompany);
         appraisal.ReviewerEmployeeId.Should().Be(11);
     }
 

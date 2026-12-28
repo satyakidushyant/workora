@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Workora.Application.Features.Assets.Commands;
 using Workora.Application.Features.Assets.Validators;
+using Workora.Application.UnitTests.Common;
 using Workora.Domain.Entities;
 using Workora.Domain.Enums;
 using Workora.Domain.Exceptions;
@@ -76,7 +77,7 @@ public class AssetTests
     public void Returning_for_repair_needs_a_note()
     {
         var v = new ReturnAssetCommandValidator();
-        v.Validate(new ReturnAssetCommand(1, new DateOnly(2026, 3, 1), null, true)).IsValid.Should().BeFalse();
-        v.Validate(new ReturnAssetCommand(1, new DateOnly(2026, 3, 1), null, false)).IsValid.Should().BeTrue();
+        v.Validate(new ReturnAssetCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 3, 1), null, true)).IsValid.Should().BeFalse();
+        v.Validate(new ReturnAssetCommand(FakeEntityIdResolver.Uuid(1), new DateOnly(2026, 3, 1), null, false)).IsValid.Should().BeTrue();
     }
 }

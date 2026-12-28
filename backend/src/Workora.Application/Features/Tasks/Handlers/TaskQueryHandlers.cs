@@ -64,7 +64,7 @@ public class TaskQueryHandlers :
     public async Task<ApiResponse<TaskDetailDto>> Handle(GetTaskQuery request, CancellationToken cancellationToken)
     {
         var actor = await _actors.ResolveAsync(cancellationToken);
-        var task = await _tasks.GetDetailAsync(request.Id, cancellationToken);
+        var task = await _tasks.GetDetailAsync(await _ids.IdOrNoMatchAsync<TaskItem>(request.Id, cancellationToken), cancellationToken);
         return task == null || !actor.CanSee(task)
             ? ApiResponse<TaskDetailDto>.Fail(TaskMessages.NotFound)
             : ApiResponse<TaskDetailDto>.Success(TaskDetailDto.From(task, actor, Today));

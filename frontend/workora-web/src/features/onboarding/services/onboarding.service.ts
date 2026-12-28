@@ -12,33 +12,33 @@ const silent = { silent: true };
 export const onboardingService = {
   checklist: async () => unwrap(await api.get<ApiResponse<ChecklistItem[]>>(`${base}/checklist`)),
   addChecklistItem: async (v: ChecklistItemInput) => unwrap(await api.post<ApiResponse<ChecklistItem>>(`${base}/checklist`, v, silent)),
-  updateChecklistItem: async (id: number, v: ChecklistItemInput) =>
+  updateChecklistItem: async (id: string, v: ChecklistItemInput) =>
     unwrap(await api.put<ApiResponse<ChecklistItem>>(`${base}/checklist/${id}`, v, silent)),
-  removeChecklistItem: async (id: number) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/checklist/${id}`, silent)),
+  removeChecklistItem: async (id: string) => unwrap(await api.delete<ApiResponse<boolean>>(`${base}/checklist/${id}`, silent)),
   addSuggested: async () => unwrap(await api.post<ApiResponse<ChecklistItem[]>>(`${base}/checklist/suggested`, null, silent)),
 
   list: async (q: OnboardingQuery) => unwrap(await api.get<ApiResponse<OnboardingPage>>(base, { params: q })),
-  get: async (id: number) => unwrap(await api.get<ApiResponse<OnboardingDetail>>(`${base}/${id}`)),
+  get: async (id: string) => unwrap(await api.get<ApiResponse<OnboardingDetail>>(`${base}/${id}`)),
   /** Silent: the profile card hides itself when the caller may not see it. */
   forEmployee: async (employeeId: string) => unwrap(await api.get<ApiResponse<EmployeeOnboarding>>(`${base}/employee/${employeeId}`, silent)),
   mine: async () => unwrap(await api.get<ApiResponse<EmployeeOnboarding>>(`${base}/me`)),
   /** Without a start date the employee's hire date is used. */
   start: async (employeeId: string, startDate?: string) =>
     unwrap(await api.post<ApiResponse<OnboardingDetail>>(base, { employeeId, startDate: startDate || null }, silent)),
-  addItem: async (id: number, v: ExtraItemInput) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/items`, v, silent)),
-  cancel: async (id: number, reason: string) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/cancel`, { reason }, silent)),
+  addItem: async (id: string, v: ExtraItemInput) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/items`, v, silent)),
+  cancel: async (id: string, reason: string) => unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/${id}/cancel`, { reason }, silent)),
 
-  move: async (itemId: number, move: ItemMove, note?: string) =>
+  move: async (itemId: string, move: ItemMove, note?: string) =>
     unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/items/${itemId}/${move}`,
       move === 'send-back' || move === 'waive' ? { note: note ?? '' } : null, silent)),
-  upload: async (itemId: number, file: File) => {
+  upload: async (itemId: string, file: File) => {
     const form = new FormData();
     form.append('file', file, file.name);
     return unwrap(await api.post<ApiResponse<OnboardingDetail>>(`${base}/items/${itemId}/document`, form, { ...silent, timeout: 120_000 }));
   },
 
   /** Opens a handed-in document in a new tab. */
-  openDocument: async (itemId: number) => {
+  openDocument: async (itemId: string) => {
     // Open the tab first so the browser does not treat it as a pop-up after the await.
     const tab = window.open('', '_blank');
     try {
