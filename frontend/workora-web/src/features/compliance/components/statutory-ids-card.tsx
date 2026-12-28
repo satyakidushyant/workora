@@ -39,7 +39,7 @@ export function StatutoryIdsCard({ employeeId, pan, uan, esicNumber, canEdit }: 
       />
       <CardBody>
         <DefinitionList items={[
-          { label: 'PAN', value: show(pan) },
+          { label: 'PAN', value: pan ?? <span className="text-amber-700 dark:text-amber-400">Not added. Payroll deducts at least 20% tax without it.</span> },
           { label: 'UAN (PF)', value: show(uan) },
           { label: 'ESIC number', value: show(esicNumber) },
         ]} />
@@ -84,7 +84,7 @@ function StatutoryIdsDialog({ open, onOpenChange, employeeId, current }: {
       </>}>
       <form id="stat-ids" onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-4">
         {formError && <Alert tone="danger" title={formError} />}
-        <Field label="PAN" htmlFor="si-pan" error={errors.pan?.message} hint="10 characters, like ABCDE1234F.">
+        <Field label="PAN" htmlFor="si-pan" error={errors.pan?.message} hint="10 characters, like ABCDE1234F. Without it, payroll deducts at least 20% tax.">
           <Input id="si-pan" className="uppercase" autoComplete="off" aria-invalid={!!errors.pan} {...register('pan')} />
         </Field>
         <Field label="UAN" htmlFor="si-uan" error={errors.uan?.message} hint="12-digit universal account number for PF.">

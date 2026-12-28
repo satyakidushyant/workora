@@ -61,6 +61,12 @@ public static class IncomeTax
     /// <summary>The part of the basic that counts for the HRA exemption in the cities named by law.</summary>
     public const decimal HraRateInCity = 0.50m;
 
+    /// <summary>The least rate of tax on salary without a PAN.</summary>
+    public const decimal NoPanRate = 0.20m;
+
+    /// <summary>The payslip line when the 20% rate set the tax, so HR and the employee see why.</summary>
+    public const string NoPanName = "Income tax (TDS) at 20%, no PAN";
+
     /// <summary>The first tax year these rates are for.</summary>
     public const int FirstYear = 2025;
 
@@ -267,4 +273,28 @@ public static class IncomeTax
         var deducted = deductedSoFar + Math.Max(0m, declared?.EarlierTax ?? 0m);
         return Math.Max(0m, Math.Round((tax - deducted) / left, 0, MidpointRounding.AwayFromZero));
     }
+
+    /// <summary>
+    /// This month's TDS for someone who has not given a PAN: 20% of the month's share of the year's taxable income, without cess,
+    /// when that is more than the normal tax (section 206AA of the 1961 Act, section 397(2) of the 2025 Act). Earlier months are
+    /// not caught up. Nobody pays it whose taxable income is within the tax-free slab.
+    /// </summary>
+    /// <returns>The tax, and whether the 20% rate set it.</returns>
+    public static (decimal Tax, bool AtNoPanRate) MonthlyWithoutPan(TaxRegime regime, Pay paidSoFar, Pay thisMonth, int month, decimal deductedSoFar, Declared? declared)
+    {
+        var normal = Monthly(regime, paidSoFar, thisMonth, month, deductedSoFar, declared);
+        var year = Compute(regime, paidSoFar.Plus(thisMonth.Times(MonthsLeft(month))), declared);
+        var yearTax = NoPanRate * year.Taxable;
+        if (year.Taxable <= TaxFreeSlab(regime) || year.Total >= yearTax) return (normal, false);
+
+        var salary = year.Wages - year.NonTaxable + year.EarlierIncome;
+        var share = yearTax * Math.Max(0m, thisMonth.Wages - thisMonth.NonTaxable) / salary;
+        // Never more than 20% over the whole year, whatever was deducted before.
+        var left = yearTax - deductedSoFar - Math.Max(0m, declared?.EarlierTax ?? 0m);
+        var tax = Math.Max(0m, Math.Round(Math.Min(share, left), 0, MidpointRounding.AwayFromZero));
+        return tax > normal ? (tax, true) : (normal, false);
+    }
+
+    /// <summary>The taxable income below which there is no tax: the first slab of the regime.</summary>
+    public static decimal TaxFreeSlab(TaxRegime regime) => (regime == TaxRegime.Old ? OldSlabs : NewSlabs)[0].UpTo;
 }

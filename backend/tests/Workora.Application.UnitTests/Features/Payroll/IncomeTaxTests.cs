@@ -62,6 +62,45 @@ public class IncomeTaxTests
         IncomeTax.Monthly(TaxRegime.New, IncomeTax.Pay.None, month, 4, 0m, null).Should().Be(12_567m);
     }
 
+    [Theory]
+    [InlineData(39_000, 0, false)]      // 393,000 taxable: within the tax-free 4 lakh
+    [InlineData(40_000, 6_750, true)]   // 405,000 taxable: 20% is 81,000 a year, although the rebate makes the normal tax nil
+    [InlineData(100_000, 18_750, true)] // 1,125,000 taxable: 225,000 a year, no cess
+    [InlineData(150_000, 28_750, true)] // 1,725,000 taxable: 345,000 a year against 150,800
+    public void Without_a_pan_the_month_pays_20_percent_of_its_taxable_income(int wages, int tax, bool atRate)
+    {
+        var month = new IncomeTax.Pay(wages, wages * 0.5m, 0m, 0m);
+        IncomeTax.MonthlyWithoutPan(TaxRegime.New, IncomeTax.Pay.None, month, 4, 0m, null).Should().Be(((decimal)tax, atRate));
+    }
+
+    [Fact]
+    public void Without_a_pan_the_normal_tax_stands_when_it_is_above_20_percent()
+    {
+        var month = new IncomeTax.Pay(600_000m, 300_000m, 0m, 0m);
+        var normal = IncomeTax.Monthly(TaxRegime.New, IncomeTax.Pay.None, month, 4, 0m, null);
+        IncomeTax.MonthlyWithoutPan(TaxRegime.New, IncomeTax.Pay.None, month, 4, 0m, null).Should().Be((normal, false));
+    }
+
+    [Fact]
+    public void Without_a_pan_earlier_months_are_not_caught_up_and_the_year_never_passes_20_percent()
+    {
+        var month = new IncomeTax.Pay(100_000m, 50_000m, 0m, 0m);
+        // December, nothing deducted for eight months: this month's own share only.
+        IncomeTax.MonthlyWithoutPan(TaxRegime.New, month.Times(8), month, 12, 0m, null).Should().Be((18_750m, true));
+        // 220,000 of the year's 225,000 already deducted.
+        IncomeTax.MonthlyWithoutPan(TaxRegime.New, month.Times(8), month, 12, 220_000m, null).Tax.Should().Be(5_000m);
+        IncomeTax.MonthlyWithoutPan(TaxRegime.New, month.Times(8), month, 12, 230_000m, null).Tax.Should().Be(0m);
+    }
+
+    [Fact]
+    public void Without_a_pan_a_declaration_still_lowers_the_taxable_income()
+    {
+        var month = new IncomeTax.Pay(50_000m, 25_000m, 0m, 0m);
+        // Old regime: 600,000 - 50,000 - 150,000 = 400,000 taxable; 80,000 a year.
+        IncomeTax.MonthlyWithoutPan(TaxRegime.Old, IncomeTax.Pay.None, month, 4, 0m, new IncomeTax.Declared(150_000m, 0m, 0m, 0m, 0m))
+            .Should().Be((6_667m, true));
+    }
+
     [Fact]
     public void Later_months_take_off_what_was_already_deducted()
     {

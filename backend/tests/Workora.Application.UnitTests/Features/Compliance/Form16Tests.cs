@@ -101,6 +101,13 @@ public class Form16Tests
     }
 
     [Fact]
+    public void It_says_when_the_pan_is_missing()
+    {
+        Text(Data(TaxRegime.New, 0m) with { EmployeePan = null }).Should().Contain("PAN is not on file").And.Contain("at least 20%");
+        Text(Data(TaxRegime.New, 0m)).Should().NotContain("PAN is not on file");
+    }
+
+    [Fact]
     public void Missing_months_are_named_and_no_refund_is_claimed()
     {
         var text = Text(Data(TaxRegime.New, 900_000m, year: 2025, missing: new[] { (2025, 9), (2026, 3) }));

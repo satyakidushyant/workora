@@ -1,3 +1,5 @@
+using Workora.Application.Common.Security;
+
 namespace Workora.Application.Features.Compliance.DTOs;
 
 /// <summary>
@@ -7,7 +9,7 @@ public record TdsStatementDto(
     Guid EmployeeId,
     string EmployeeCode,
     string EmployeeName,
-    string? Pan,
+    [property: SensitiveData] string? Pan,
     string CompanyName,
     int FinancialYearStart,
     IReadOnlyList<TdsMonthDto> Months,

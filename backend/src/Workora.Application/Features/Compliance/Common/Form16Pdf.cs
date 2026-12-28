@@ -186,6 +186,12 @@ public static class Form16Pdf
             TaxDeclarationStatus.Submitted => "The employee's tax declaration is counted as submitted; HR has not verified it.",
             _ => "HR sent the employee's tax declaration back, so the new tax regime applies."
         };
+        if (string.IsNullOrWhiteSpace(d.EmployeePan))
+        {
+            y = Note(pdf, y, "The employee's PAN is not on file. Until it is, payroll deducts at least 20% of taxable income above the tax-free slab, "
+                + "which can be more than the tax worked out above.");
+        }
+
         Note(pdf, y, d.Complete ? declaration
             : $"{declaration} Whether tax is still due or was deducted in excess is known only when every month of the year is paid.");
         return pdf.ToBytes($"{form} working copy {YearLabel(d.FinancialYear)} - {d.EmployeeName}");

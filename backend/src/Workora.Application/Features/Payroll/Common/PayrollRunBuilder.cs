@@ -195,7 +195,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
             if (ProfessionalTax.InIndia(state)
                 && !assignment.SalaryStructure.Components.Any(c => string.Equals(c.Code, IncomeTax.Code, StringComparison.OrdinalIgnoreCase)))
             {
-                var tds = await IncomeTaxAsync(run, emp.Id, new IncomeTax.Pay(
+                var (tds, atNoPanRate) = await IncomeTaxAsync(run, emp, new IncomeTax.Pay(
                     adjusted.Gross - adjusted.Reimbursement,
                     items.Where(i => i.ComponentCode == IncomeTax.BasicCode).Sum(i => i.Amount),
                     items.Where(i => i.ComponentCode == IncomeTax.HraCode).Sum(i => i.Amount),
@@ -203,7 +203,7 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
                     result.NonTaxable), cancellationToken);
                 if (tds > 0)
                 {
-                    items.Add(PayslipItem.Create(0, IncomeTax.Name, IncomeTax.Code, ComponentType.Deduction, tds));
+                    items.Add(PayslipItem.Create(0, atNoPanRate ? IncomeTax.NoPanName : IncomeTax.Name, IncomeTax.Code, ComponentType.Deduction, tds));
                     deductions += tds;
                     net -= tds;
                 }
@@ -230,21 +230,23 @@ public sealed class PayrollRunBuilder : IPayrollRunBuilder
     }
 
     // This month's TDS from the financial year's earlier approved payslips and the employee's declaration.
-    private async Task<decimal> IncomeTaxAsync(PayrollRun run, int employeeId, IncomeTax.Pay thisMonth, CancellationToken cancellationToken)
+    private async Task<(decimal Tax, bool AtNoPanRate)> IncomeTaxAsync(PayrollRun run, Employee employee, IncomeTax.Pay thisMonth, CancellationToken cancellationToken)
     {
         var year = TaxYear.For(new DateOnly(run.PeriodYear, run.PeriodMonth, 1));
         var (from, _) = TaxYear.PeriodRange(year);
         var earlier = (await _payrollRepository.GetEmployeePayslipsForPeriodAsync(
-                employeeId, from, run.PeriodYear * 12 + run.PeriodMonth - 1, cancellationToken))
+                employee.Id, from, run.PeriodYear * 12 + run.PeriodMonth - 1, cancellationToken))
             .Where(p => p.PayrollRunId != run.Id && p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed)
             .ToList();
         // Pay from the person's earlier record in another company of the organization counts too (a move during the year).
-        earlier.AddRange((await _payrollRepository.GetEarlierRecordPayslipsAsync(employeeId, from, run.PeriodYear * 12 + run.PeriodMonth, cancellationToken))
+        earlier.AddRange((await _payrollRepository.GetEarlierRecordPayslipsAsync(employee.Id, from, run.PeriodYear * 12 + run.PeriodMonth, cancellationToken))
             .Where(p => p.PayrollRun.Status is PayrollStatus.Approved or PayrollStatus.Disbursed));
         var paid = earlier.Aggregate(IncomeTax.Pay.None, (sum, p) => sum.Plus(StatutoryRules.TaxPay(p)));
         var deducted = earlier.Sum(p => StatutoryRules.Amount(p, IncomeTax.Code));
 
-        var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employeeId, year, cancellationToken));
-        return IncomeTax.Monthly(regime, paid, thisMonth, run.PeriodMonth, deducted, declared);
+        var (regime, declared) = IncomeTax.For(await _declarations.GetForEmployeeAsync(employee.Id, year, cancellationToken));
+        return string.IsNullOrWhiteSpace(employee.Pan)
+            ? IncomeTax.MonthlyWithoutPan(regime, paid, thisMonth, run.PeriodMonth, deducted, declared)
+            : (IncomeTax.Monthly(regime, paid, thisMonth, run.PeriodMonth, deducted, declared), false);
     }
 }

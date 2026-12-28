@@ -44,7 +44,7 @@ export function TdsStatementView({ statement: s, onForm16 }: { statement: TdsSta
         <CardBody>
           <DefinitionList items={[
             { label: 'Employee', value: `${s.employeeName} (${s.employeeCode})` },
-            { label: 'PAN', value: s.pan ?? <span className="text-amber-700 dark:text-amber-400">Not on file</span> },
+            { label: 'PAN', value: s.pan ?? <span className="text-amber-700 dark:text-amber-400">Not on file. Payroll deducts at least 20% tax above the tax-free limit until HR adds it.</span> },
             { label: 'Gross salary paid', value: money(s.totalGross) },
             { label: 'Tax deducted (TDS)', value: money(s.totalTds) },
           ]} />
